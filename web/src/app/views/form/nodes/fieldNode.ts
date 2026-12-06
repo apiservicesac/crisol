@@ -24,7 +24,7 @@ import { widgetRegistry } from '../widgets/widgetRegistry';
             [attr.title]="labelHint()"
           >
             {{ label() }}
-            @if (required()) {
+            @if (required() && !readonly()) {
               <span class="text-danger" aria-hidden="true"> *</span>
             }
           </label>
