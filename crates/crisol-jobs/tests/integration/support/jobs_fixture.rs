@@ -1,24 +1,29 @@
 use std::time::Duration;
 
 use crisol_core::{FieldValues, Value};
-use crisol_jobs::{ClaimedJob, JobClaimer, JobQueue, NewJob};
+use crisol_jobs::{
+    ClaimedJob, JobClaimer, JobExecutor, JobQueue, JobRuntime, NewJob, WorkerSettings,
+};
 use crisol_module_base::BaseModule;
-use crisol_orm::Environment;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::{Environment, RegistryHandle};
+use crisol_security::PermissionEngine;
 use crisol_testkit::TestDatabase;
 use sqlx::Row;
 
 use super::JobsTestModule;
 
-/// A database with base and the test handlers.
+/// A database with base and the test handlers, and the runtime of its workers.
 pub struct JobsFixture {
     pub database: TestDatabase,
+    pub runtime: JobRuntime,
 }
 
 impl JobsFixture {
     pub const TEMPLATE: &'static str = "jobs_test";
     pub const WORKER: &'static str = "test-worker";
     pub const LEASE: Duration = Duration::from_secs(60);
+    pub const TIMEOUT: Duration = Duration::from_secs(30);
 
     pub async fn new(label: &str) -> Self {
         let database = TestDatabase::installed_from_template(
@@ -28,7 +33,13 @@ impl JobsFixture {
             &[JobsTestModule::NAME],
         )
         .await;
-        Self { database }
+        let runtime = JobRuntime {
+            pool: database.pool.clone(),
+            registry: RegistryHandle::new(database.registry.clone()),
+            permissions: PermissionEngine::new(),
+            attachment_store: None,
+        };
+        Self { database, runtime }
     }
 
     pub async fn environment(&self) -> Environment {
@@ -53,6 +64,18 @@ impl JobsFixture {
         job
     }
 
+    pub fn executor(&self, timeout: Duration) -> JobExecutor {
+        JobExecutor::new(self.runtime.clone(), timeout)
+    }
+
+    /// Settings of fast workers for tests.
+    pub fn settings(&self, concurrency: usize) -> WorkerSettings {
+        let mut settings = WorkerSettings::new(Self::WORKER);
+        settings.concurrency = concurrency;
+        settings.poll_interval = Duration::from_millis(20);
+        settings
+    }
+
     /// The fields of a record, read as the superuser.
     pub async fn read(&self, model: &str, id: i64, fields: &[&str]) -> FieldValues {
         let mut environment = self.environment().await;
@@ -71,6 +94,14 @@ impl JobsFixture {
             .and_then(Value::as_text)
             .unwrap()
             .to_owned()
+    }
+
+    /// Committed runs of a job, one `jobs_test.run` row each.
+    pub async fn runs(&self, job_id: i64) -> i64 {
+        self.scalar(&format!(
+            "SELECT count(*) FROM jobs_test_run WHERE job_id = {job_id}"
+        ))
+        .await
     }
 
     /// Runs SQL and commits (tests only: values are formatted in).
