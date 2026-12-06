@@ -15,6 +15,15 @@ pub trait Module: Send + Sync {
         Vec::new()
     }
 
+    /// CSV files (`old_id,new_id`, full `module.name` identifiers) of the
+    /// external identifiers the module renamed. Before any data file loads,
+    /// each old identifier still in the database takes its new name and keeps
+    /// its record, as Odoo's pre-migration `rename_xmlid` does, so the
+    /// records linked to it survive the update.
+    fn renamed_identifiers(&self) -> Vec<ModuleDataFile> {
+        Vec::new()
+    }
+
     /// The `.po` files of `i18n/` and `i18n_extra/`, one per language, and the
     /// `i18n/<module>.pot` template. Compiled modules embed them with `include_str!`.
     fn translation_files(&self) -> Vec<ModuleTranslationFile> {

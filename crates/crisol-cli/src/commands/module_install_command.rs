@@ -38,6 +38,7 @@ impl ModuleInstallCommand {
             report.schema.tables_created.len(),
             report.schema.columns_added.len()
         );
+        println!("identifiers renamed: {}", report.identifiers_renamed);
         println!(
             "records created: {}, updated: {}, removed: {}",
             report.records_created,

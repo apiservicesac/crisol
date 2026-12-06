@@ -2,6 +2,7 @@
 //! parallel. Modules are public, as each test file was a crate root before.
 
 pub mod data_translation_test;
+pub mod identifier_rename_test;
 pub mod module_installer_test;
 pub mod module_update_test;
 pub mod odoo_permission_import_test;

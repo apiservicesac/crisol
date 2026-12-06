@@ -5,6 +5,8 @@ use crisol_orm::SchemaReport;
 pub struct InstallReport {
     pub schema: SchemaReport,
     pub modules: Vec<String>,
+    /// External identifiers that took their new name (`ExternalIdentifierRenamer`).
+    pub identifiers_renamed: u64,
     pub records_created: usize,
     pub records_updated: usize,
     /// Records the modules no longer ship, deleted (`OrphanCleaner`).

@@ -3,14 +3,16 @@ use std::collections::HashMap;
 use crisol_orm::{Environment, Module, SchemaSynchronizer};
 
 use crate::{
-    DataFileLoader, InstallReport, LanguageInstaller, LoadedIdentifiers, LoaderError,
-    ModelReflector, ModuleRecorder, OrphanCleaner, TranslationCatalog, TranslationOverwrite,
+    DataFileLoader, ExternalIdentifierRenamer, InstallReport, LanguageInstaller, LoadedIdentifiers,
+    LoaderError, ModelReflector, ModuleRecorder, OrphanCleaner, TranslationCatalog,
+    TranslationOverwrite,
 };
 
 /// Installs or updates the registry's modules in one transaction: schema,
 /// model reflection (`ir.model`, `ir.model.fields`), `ir.module.module`
-/// rows (the available modules not installed too, as `uninstalled`), then
-/// for each module in dependency order its data files and its terms in
+/// rows (the available modules not installed too, as `uninstalled`), the
+/// external identifiers the modules renamed (`ExternalIdentifierRenamer`),
+/// then for each module in dependency order its data files and its terms in
 /// every active language. A language a module
 /// activates also gets the terms of the modules loaded before it. Records
 /// the modules no longer ship are deleted at the end (`OrphanCleaner`).
@@ -34,6 +36,15 @@ impl ModuleInstaller {
         let mut languages = LanguageInstaller::active_codes(environment).await?;
         let order = environment.registry().module_order().to_vec();
         let mut loaded = LoadedIdentifiers::new();
+        for name in &order {
+            if let Some(module) = modules.get(name) {
+                for file in module.renamed_identifiers() {
+                    let renames = ExternalIdentifierRenamer::read(name, &file)?;
+                    report.identifiers_renamed +=
+                        ExternalIdentifierRenamer::rename(environment, &renames).await?;
+                }
+            }
+        }
         for name in order {
             let module = modules
                 .get(&name)

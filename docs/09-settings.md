@@ -122,3 +122,15 @@ Not there yet: inviting users by email (with mail, phase 2.6), document layout (
 ## Records a module no longer ships
 
 At every install or update (`ModuleInstaller`, so `crisol module-install` too, which now always updates the modules already installed with the ones it is given), the records of the updated modules whose external identifier was not loaded by their data files this time and is not `noupdate` are deleted with their identifier, newest first (`OrphanCleaner`, Odoo's `_process_end`). A record that also has an identifier of another module only loses this one. A deletion a `restrict` link refuses is rolled back to a savepoint and listed in `InstallReport::orphans_kept` (the command prints them); the update goes on. Reflection rows (`ir.model`, `ir.model.fields`, options) are left to the reflection. An empty many2one in a data file (`<field name="parent_id"/>`) clears the link, so a record can move to the top level when ids are renamed.
+
+## Renamed external identifiers
+
+A module that renames the external identifier of a record lists the rename in a CSV file returned by `Module::renamed_identifiers()` (compiled modules embed it with `include_str!`, by convention `migrations/renamed_identifiers.csv`):
+
+```csv
+old_id,new_id
+base.country_pe,base.pe
+base.currency_pen,base.PEN
+```
+
+Before any data file loads, `ExternalIdentifierRenamer` gives each old identifier still in `ir.model.data` its new name in one statement, keeping `res_id` (Odoo's `rename_xmlid` in a pre-migration). The data file then updates the same record under the new name, so partners, companies and anything else linked to it keep working, and the orphan cleanup finds nothing to delete. An old identifier that is not in the database (a new installation, or a second update) or whose new name already exists is left alone, so the file can stay in the module for as long as older databases may need it. `InstallReport::identifiers_renamed` counts the renames, and `crisol module-install` prints it.
