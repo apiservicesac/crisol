@@ -146,7 +146,9 @@ export class One2manyWidget extends FieldWidget {
       ? fieldElements(arch).flatMap((element) => {
           const name = element.attrs['name'] ?? '';
           const field = fields[name];
-          return field ? [{ name, field, widget: element.attrs['widget'] ?? null }] : [];
+          return field
+            ? [{ name, field, widget: element.attrs['widget'] ?? null, invisible: element.attrs['invisible'] }]
+            : [];
         })
       : [];
   });
