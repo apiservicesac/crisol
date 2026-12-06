@@ -1,14 +1,12 @@
-mod support;
-
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_orm::SearchOptions;
 use crisol_security::{Authenticator, ClientDescription, DeviceTracker};
+use crisol_testkit::TestDatabase;
 use serde_json::json;
-use support::BaseDatabase;
 
 #[tokio::test]
 async fn users_are_contacts_and_their_logins_are_logged() {
-    let database = BaseDatabase::create("base_users").await;
+    let database = TestDatabase::with_base("base_users").await;
     let mut environment = database.environment().await;
     let spanish = Domain::condition("code", DomainOperator::Equal, json!("es_PE"));
     environment
@@ -105,7 +103,7 @@ async fn users_are_contacts_and_their_logins_are_logged() {
 
 #[tokio::test]
 async fn devices_follow_sessions_and_revoking_logs_them_out() {
-    let database = BaseDatabase::create("base_devices").await;
+    let database = TestDatabase::with_base("base_devices").await;
     let mut environment = database.environment().await;
     Authenticator::set_password(&mut environment, "admin", "admin-password")
         .await

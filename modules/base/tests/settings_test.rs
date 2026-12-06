@@ -1,14 +1,13 @@
-mod support;
-
 use crisol_core::{
     Domain, DomainOperator, FieldDefinition, FieldValues, ModelExtension, ModuleManifest, Value,
 };
+use crisol_module_base::BaseModule;
 use crisol_module_base::services::{
     ConfigParameters, DefaultValues, GroupImplication, XmlReferences,
 };
 use crisol_orm::{Module, ModuleDataFile, RegistryBuilder, SearchOptions};
+use crisol_testkit::TestDatabase;
 use serde_json::json;
-use support::BaseDatabase;
 
 /// A module with one setting of each kind.
 struct SalesModule;
@@ -66,10 +65,10 @@ impl Module for ReportsModule {
 
 #[tokio::test]
 async fn execute_saves_each_kind_of_setting_where_odoo_does() {
-    let database = BaseDatabase::create_with(
+    let database = TestDatabase::installed(
         "base_settings",
-        &[&SalesModule, &MarginModule, &ReportsModule],
-        "sales",
+        &[&BaseModule, &SalesModule, &MarginModule, &ReportsModule],
+        &["sales"],
     )
     .await;
     let mut environment = database.environment().await;
@@ -246,7 +245,7 @@ async fn execute_saves_each_kind_of_setting_where_odoo_does() {
 
 #[tokio::test]
 async fn general_settings_count_users_languages_and_companies() {
-    let database = BaseDatabase::create("base_general_settings").await;
+    let database = TestDatabase::with_base("base_general_settings").await;
     let environment = database.environment().await;
     let mut environment = environment.with_companies(vec![1]);
     let peru = environment

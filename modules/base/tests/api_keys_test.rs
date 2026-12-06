@@ -1,15 +1,13 @@
-mod support;
-
 use chrono::{Duration, Utc};
 use crisol_core::{Domain, DomainOperator, Value};
 use crisol_orm::SearchOptions;
 use crisol_security::{ApiKeyAuthenticator, UserContextLoader};
+use crisol_testkit::TestDatabase;
 use serde_json::json;
-use support::BaseDatabase;
 
 #[tokio::test]
 async fn api_keys_are_shown_once_and_log_their_user_in() {
-    let database = BaseDatabase::create("base_api_keys").await;
+    let database = TestDatabase::with_base("base_api_keys").await;
     let mut environment = database.environment().await;
     let admin = environment
         .search(
@@ -97,7 +95,7 @@ async fn api_keys_are_shown_once_and_log_their_user_in() {
 
 #[tokio::test]
 async fn new_api_keys_ask_for_the_password_then_show_the_key_once() {
-    let database = BaseDatabase::create("base_api_key_wizard").await;
+    let database = TestDatabase::with_base("base_api_key_wizard").await;
     let mut environment = database.environment().await;
     let admin = environment
         .search(

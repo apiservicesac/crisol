@@ -1,9 +1,8 @@
-mod support;
-
 use crisol_core::{Domain, DomainOperator, ModuleManifest, Value};
+use crisol_module_base::BaseModule;
 use crisol_orm::{Module, RegistryBuilder, SearchOptions};
+use crisol_testkit::TestDatabase;
 use serde_json::json;
-use support::BaseDatabase;
 
 struct SalesModule;
 
@@ -44,8 +43,12 @@ async fn module_id(environment: &mut crisol_orm::Environment, name: &str) -> (i6
 
 #[tokio::test]
 async fn apps_install_upgrade_and_uninstall_through_odoo_buttons() {
-    let database =
-        BaseDatabase::create_with("base_apps", &[&SalesModule, &MarginModule], "sales").await;
+    let database = TestDatabase::installed(
+        "base_apps",
+        &[&BaseModule, &SalesModule, &MarginModule],
+        &["sales"],
+    )
+    .await;
     let mut environment = database.environment().await;
     let (margin, state) = module_id(&mut environment, "sales_margin").await;
     assert_eq!(
@@ -119,7 +122,7 @@ async fn apps_install_upgrade_and_uninstall_through_odoo_buttons() {
 
 #[tokio::test]
 async fn base_is_an_application_so_the_apps_filter_lists_it() {
-    let database = BaseDatabase::create("base_apps_application").await;
+    let database = TestDatabase::with_base("base_apps_application").await;
     let mut environment = database.environment().await;
     let applications = environment
         .search_read(

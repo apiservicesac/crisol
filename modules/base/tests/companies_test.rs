@@ -1,12 +1,10 @@
-mod support;
-
 use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::SearchOptions;
-use support::BaseDatabase;
+use crisol_testkit::TestDatabase;
 
 #[tokio::test]
 async fn companies_are_contacts_with_branches_and_bank_accounts() {
-    let database = BaseDatabase::create("base_companies").await;
+    let database = TestDatabase::with_base("base_companies").await;
     let mut environment = database.environment().await;
     let main = environment
         .search(

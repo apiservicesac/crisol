@@ -1,8 +1,6 @@
-mod support;
-
 use crisol_core::{FieldValues, Value};
 use crisol_module_base::services::{GroupImplication, XmlReferences};
-use support::BaseDatabase;
+use crisol_testkit::TestDatabase;
 
 async fn new_user_groups(environment: &mut crisol_orm::Environment, login: &str) -> Vec<i64> {
     let user = environment
@@ -31,7 +29,7 @@ async fn new_user_groups(environment: &mut crisol_orm::Environment, login: &str)
 
 #[tokio::test]
 async fn new_users_get_internal_user_and_the_default_access_rights() {
-    let database = BaseDatabase::create("base_new_user_groups").await;
+    let database = TestDatabase::with_base("base_new_user_groups").await;
     let mut environment = database.environment().await;
     let internal = XmlReferences::record_id(&mut environment, "base.group_user")
         .await

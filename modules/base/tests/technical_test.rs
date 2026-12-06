@@ -1,11 +1,9 @@
-mod support;
-
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore, ViewArchService};
 use crisol_orm::{Environment, SearchOptions};
+use crisol_testkit::TestDatabase;
 use crisol_views::XmlDocumentWriter;
 use serde_json::json;
-use support::BaseDatabase;
 
 async fn field(environment: &mut Environment, model: &str, name: &str) -> FieldValues {
     let domain = Domain::condition("model", DomainOperator::Equal, json!(model)).and(
@@ -44,7 +42,7 @@ async fn resolved_form(environment: &mut Environment) -> String {
 
 #[tokio::test]
 async fn reflection_describes_storage_relations_and_views() {
-    let database = BaseDatabase::create("base_technical").await;
+    let database = TestDatabase::with_base("base_technical").await;
     let mut environment = database.environment().await;
 
     let tags = field(&mut environment, "res.partner", "category_id").await;
@@ -131,7 +129,7 @@ async fn reflection_describes_storage_relations_and_views() {
 
 #[tokio::test]
 async fn installed_modules_carry_their_manifest() {
-    let database = BaseDatabase::create("base_modules").await;
+    let database = TestDatabase::with_base("base_modules").await;
     let mut environment = database.environment().await;
     let modules = environment
         .search_read(

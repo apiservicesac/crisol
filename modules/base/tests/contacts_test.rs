@@ -1,9 +1,7 @@
-mod support;
-
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_orm::{Environment, SearchOptions};
+use crisol_testkit::TestDatabase;
 use serde_json::json;
-use support::BaseDatabase;
 
 async fn country(environment: &mut Environment, code: &str) -> i64 {
     let domain = Domain::condition("code", DomainOperator::Equal, json!(code));
@@ -48,7 +46,7 @@ async fn names(environment: &mut Environment, ids: &[i64]) -> Vec<(Value, Value,
 
 #[tokio::test]
 async fn people_of_a_company_show_its_name_and_follow_it() {
-    let database = BaseDatabase::create("base_contacts").await;
+    let database = TestDatabase::with_base("base_contacts").await;
     let mut environment = database.environment().await;
     let acme = create(
         &mut environment,
@@ -166,7 +164,7 @@ async fn people_of_a_company_show_its_name_and_follow_it() {
 
 #[tokio::test]
 async fn addresses_follow_the_country_format_and_accounts_are_sanitized() {
-    let database = BaseDatabase::create("base_addresses").await;
+    let database = TestDatabase::with_base("base_addresses").await;
     let mut environment = database.environment().await;
     let united_states = country(&mut environment, "US").await;
     let state = environment
@@ -236,7 +234,7 @@ async fn addresses_follow_the_country_format_and_accounts_are_sanitized() {
 
 #[tokio::test]
 async fn company_type_is_computed_from_is_company_and_written_back() {
-    let database = BaseDatabase::create("base_company_type").await;
+    let database = TestDatabase::with_base("base_company_type").await;
     let mut environment = database.environment().await;
     let acme = create(
         &mut environment,
@@ -299,7 +297,7 @@ async fn company_type_is_computed_from_is_company_and_written_back() {
 
 #[tokio::test]
 async fn languages_and_timezones_are_selections_and_contacts_take_their_company_language() {
-    let database = BaseDatabase::create("base_partner_language").await;
+    let database = TestDatabase::with_base("base_partner_language").await;
     let mut environment = database.environment().await;
     let spanish = Domain::condition("code", DomainOperator::Equal, json!("es_PE"));
     environment

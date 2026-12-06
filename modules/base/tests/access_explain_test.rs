@@ -1,9 +1,7 @@
-mod support;
-
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_orm::SearchOptions;
+use crisol_testkit::TestDatabase;
 use serde_json::json;
-use support::BaseDatabase;
 
 async fn first_id(environment: &mut crisol_orm::Environment, model: &str, domain: Domain) -> i64 {
     environment
@@ -15,7 +13,7 @@ async fn first_id(environment: &mut crisol_orm::Environment, model: &str, domain
 
 #[tokio::test]
 async fn explain_access_answers_with_the_deciding_permissions_first() {
-    let database = BaseDatabase::create("base_access_explain").await;
+    let database = TestDatabase::with_base("base_access_explain").await;
     let mut environment = database.environment().await;
     let admin = first_id(
         &mut environment,
@@ -99,7 +97,7 @@ async fn explain_access_answers_with_the_deciding_permissions_first() {
 
 #[tokio::test]
 async fn see_as_this_user_answers_the_client_action_with_the_user() {
-    let database = BaseDatabase::create("base_see_as_user").await;
+    let database = TestDatabase::with_base("base_see_as_user").await;
     let mut environment = database.environment().await;
     let admin = first_id(
         &mut environment,

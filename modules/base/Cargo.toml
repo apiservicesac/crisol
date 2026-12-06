@@ -18,6 +18,7 @@ serde_json = "1.0.154"
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
 
 [dev-dependencies]
+crisol-testkit = { path = "../../crates/crisol-testkit" }
 crisol-loader = { path = "../../crates/crisol-loader" }
 crisol-views = { path = "../../crates/crisol-views" }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }

@@ -1,9 +1,7 @@
-mod support;
-
 use crisol_core::{FieldValues, Value};
 use crisol_module_base::services::DefaultValues;
+use crisol_testkit::TestDatabase;
 use serde_json::json;
-use support::BaseDatabase;
 
 async fn new_partner_city(environment: &mut crisol_orm::Environment) -> Option<Value> {
     let created = environment
@@ -21,7 +19,7 @@ async fn new_partner_city(environment: &mut crisol_orm::Environment) -> Option<V
 
 #[tokio::test]
 async fn stored_defaults_apply_by_user_then_company_then_everyone() {
-    let database = BaseDatabase::create("base_default_values").await;
+    let database = TestDatabase::with_base("base_default_values").await;
     let mut environment = database.environment().await;
     let admin = environment
         .search(
