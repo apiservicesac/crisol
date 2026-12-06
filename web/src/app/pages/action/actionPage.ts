@@ -51,7 +51,8 @@ import { MobileListGroup } from '../../views/list/mobileListGroup';
 import { MobileRecordRow } from '../../views/list/mobileRecordRow';
 import { FormContext } from '../../views/form/formContext';
 import { archCapabilities } from '../../views/shared/archCapabilities';
-import { childElements, fieldElements } from '../../views/shared/archQueries';
+import { childElements } from '../../views/shared/archQueries';
+import { buildCardFields } from '../../views/kanban/cardFields';
 import { ActionSearchContext } from '../../views/shared/actionSearchContext';
 import { domainAnd } from '../../views/shared/domainAlgebra';
 
@@ -185,13 +186,7 @@ export class ActionPage {
     if (!arch || this.viewType() !== 'kanban') {
       return [];
     }
-    return fieldElements(arch).flatMap((element) => {
-      const name = element.attrs['name'] ?? '';
-      const field = this.fields()[name];
-      return field
-        ? [{ name, field, widget: element.attrs['widget'] ?? null, invisible: element.attrs['invisible'] }]
-        : [];
-    });
+    return buildCardFields(arch, this.fields());
   });
   /** Odoo's `create`, `edit` and `delete` of the list or kanban arch: New, archiving and deleting. */
   protected readonly capabilities = computed(() => archCapabilities(this.viewQuery.data()?.arch));

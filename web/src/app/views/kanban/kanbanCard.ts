@@ -8,6 +8,7 @@ import { Button } from '../../design/button/button';
 import { ToastStore } from '../../design/toast/toastStore';
 import { ActionRunner } from '../dialogs/actionRunner';
 import { ContentUrls } from '../../core/api/contentUrls';
+import { relationIds } from '../../core/api/narrow';
 import type { FieldDescription } from '../../core/api/types/fieldDescription';
 import type { ServerRecord } from '../../core/api/types/recordValues';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
@@ -15,6 +16,7 @@ import { Badge } from '../../design/badge/badge';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
 import { mimetypeIcon } from '../../design/icon/mimetypeIcon';
+import { RelatedTags } from '../shared/relatedTags';
 
 export interface CardField {
   name: string;
@@ -23,17 +25,19 @@ export interface CardField {
   widget: string | null;
   /** The arch's `invisible`: the field is read (for the buttons' modifiers) but not shown. */
   invisible?: string | undefined;
+  /** `many2many_tags` with `options="{'color_field': 'color'}"`: the related field holding each tag's color. */
+  colorField?: string | null;
 }
 
 /**
  * Kanban card as in the mockups: the arch's image as portrait (none without one), the title, contact lines with
  * icons and badges, and the object buttons of the arch's `<footer>` (Odoo's card buttons, such as the Apps'
- * Activate), which run on the card's record and follow the action they answer. Lines of related records without a
- * label of their own (one2many and many2many counts) are left out.
+ * Activate), which run on the card's record and follow the action they answer. `many2many_tags` show their tags in
+ * their colors; other lines of related records (one2many and many2many counts) are left out.
  */
 @Component({
   selector: 'crisol-kanban-card',
-  imports: [Badge, Button, Icon],
+  imports: [Badge, Button, Icon, RelatedTags],
   template: `
     <button type="button" class="flex min-h-28 w-full flex-1 items-stretch text-left" (click)="opened.emit()">
       @if (imageUrl(); as url) {
@@ -54,6 +58,14 @@ export interface CardField {
             }
             <span class="truncate">{{ line.text }}</span>
           </span>
+        }
+        @for (tags of tagFields(); track tags.name) {
+          <crisol-related-tags
+            class="pt-1"
+            [relation]="tags.field.relation ?? ''"
+            [ids]="tags.ids"
+            [colorField]="tags.colorField ?? null"
+          />
         }
         @if (badges().length > 0) {
           <span class="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
@@ -89,6 +101,7 @@ export interface CardField {
 export class KanbanCard {
   private static readonly badgeWidget = 'badge';
   private static readonly mimetypeWidget = 'image_mimetype';
+  private static readonly tagsWidget = 'many2many_tags';
   private static readonly lineIcons: Record<string, IconName | undefined> = {
     city: 'mapPin',
     email: 'mail',
@@ -157,6 +170,15 @@ export class KanbanCard {
           !KanbanCard.isRelationList(entry.field),
       )
       .map((entry) => ({ name: entry.name, text: entry.text, icon: KanbanCard.lineIcons[entry.name] ?? null })),
+  );
+  /** `many2many_tags` fields: their tags under the lines. */
+  protected readonly tagFields = computed(() =>
+    this.shownFields().flatMap((cardField) => {
+      const ids = relationIds(this.record()[cardField.name]);
+      return cardField.widget === KanbanCard.tagsWidget && cardField.field.type === 'many2many' && ids.length > 0
+        ? [{ ...cardField, ids }]
+        : [];
+    }),
   );
   protected readonly badges = computed(() =>
     this.texts()

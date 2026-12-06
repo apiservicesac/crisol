@@ -1,37 +1,42 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
+import { relationIds } from '../../../core/api/narrow';
 import { RecordApi } from '../../../core/api/recordApi';
 import type { Many2oneValue } from '../../../core/api/types/recordValues';
 import { Icon } from '../../../design/icon/icon';
+import { Tag } from '../../../design/tag/tag';
+import { archOption } from '../../shared/archQueries';
+import type { RelatedTag } from '../../shared/relatedTagsStore';
 import { RecordAutocomplete } from './recordAutocomplete';
 import { FieldWidget } from './fieldWidget';
 
-/** Tags: the related records' names as chips, removable, plus an autocomplete to add one. */
+/**
+ * Tags: the related records' names as chips in their colors (`options="{'color_field': 'color'}"`), removable, plus
+ * an autocomplete to add one.
+ */
 @Component({
   selector: 'crisol-many2many-widget',
-  imports: [Icon, RecordAutocomplete, TranslocoPipe],
+  imports: [Icon, RecordAutocomplete, Tag, TranslocoPipe],
   template: `
     <div
       class="flex min-h-8 flex-wrap items-center gap-1.5 border-b border-transparent py-1 hover:border-line-strong focus-within:border-accent"
       [class.bg-dirty]="changed()"
     >
-      @for (tag of tags(); track tag[0]) {
-        <span
-          class="inline-flex h-5.5 items-center gap-1 rounded-full bg-accent-soft pr-1 pl-2 text-xs font-semibold text-accent"
-        >
-          {{ tag[1] }}
+      @for (tag of tags(); track tag.id) {
+        <crisol-tag class="pr-1" [color]="tag.color">
+          {{ tag.name }}
           @if (!readonly()) {
             <button
               type="button"
               class="rounded-full opacity-70 hover:opacity-100"
-              [attr.aria-label]="'many2many.remove' | transloco: { name: tag[1] }"
-              (click)="remove(tag[0])"
+              [attr.aria-label]="'many2many.remove' | transloco: { name: tag.name }"
+              (click)="remove(tag.id)"
             >
               <crisol-icon name="close" [size]="12" />
             </button>
           }
-        </span>
+        </crisol-tag>
       }
       @if (!readonly()) {
         <crisol-record-autocomplete
@@ -50,11 +55,7 @@ import { FieldWidget } from './fieldWidget';
 })
 export class Many2manyWidget extends FieldWidget {
   private readonly recordApi = inject(RecordApi);
-  protected readonly ids = computed(() => {
-    const value = this.value();
-    const items: unknown[] = Array.isArray(value) ? value : [];
-    return items.filter((item): item is number => typeof item === 'number');
-  });
+  protected readonly ids = computed(() => relationIds(this.value()));
   private readonly names = injectQuery(() => ({
     ...this.recordApi.readQuery(this.field().relation ?? '', this.ids(), []),
     enabled: this.ids().length > 0 && Boolean(this.field().relation),
@@ -62,12 +63,21 @@ export class Many2manyWidget extends FieldWidget {
   /** Names of tags just picked, shown until the read of the related records catches up. */
   private readonly pickedNames = signal<ReadonlyMap<number, string>>(new Map());
 
-  protected readonly tags = computed<Many2oneValue[]>(() => {
+  /** `options="{'color_field': 'color'}"`: the related field holding each tag's color. */
+  private readonly colorField = computed(() => archOption(this.node(), 'color_field') ?? null);
+
+  protected readonly tags = computed<RelatedTag[]>(() => {
     const records = new Map((this.names.data() ?? []).map((record) => [record.id, record]));
+    const colorField = this.colorField();
     return this.ids().map((id) => {
       const record = records.get(id);
       const name = record?.['name'];
-      return [id, typeof name === 'string' ? name : (this.pickedNames().get(id) ?? `#${id}`)];
+      const color = colorField ? record?.[colorField] : 0;
+      return {
+        id,
+        name: typeof name === 'string' ? name : (this.pickedNames().get(id) ?? `#${id}`),
+        color: typeof color === 'number' ? color : 0,
+      };
     });
   });
 

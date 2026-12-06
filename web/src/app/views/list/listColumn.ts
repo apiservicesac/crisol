@@ -3,7 +3,7 @@ import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/expressions/expressionEvaluator';
 import { isNumericFieldType } from '../../core/format/fieldTypes';
 import { archCapabilities } from '../shared/archCapabilities';
-import { childElements } from '../shared/archQueries';
+import { archOption, childElements } from '../shared/archQueries';
 
 export interface ListColumn {
   name: string;
@@ -20,6 +20,8 @@ export interface ListColumn {
   imageField: string | null;
   /** The arch's `widget` (`many2one_avatar`, `boolean_toggle`, `badge`...), null without one. */
   widget: string | null;
+  /** `options="{'color_field': 'color'}"` of `many2many_tags`: the related field holding each tag's color. */
+  colorField: string | null;
   /** Odoo's `sum="..."` or `avg="..."` on a numeric column: the footer and group rows show it; null shows nothing. */
   aggregate: 'sum' | 'avg' | null;
   /** The list is editable (`editable="top"` or `"bottom"`) and so is the field: its value changes in place. */
@@ -52,6 +54,7 @@ export function buildListColumns(arch: ArchElement, fields: FieldDescriptions, m
         model,
         imageField: index === 0 ? imageField : null,
         widget: element.attrs['widget'] ?? null,
+        colorField: archOption(element, 'color_field') ?? null,
         aggregate: listAggregate(element, field),
         editable: editableList && !field.readonly && !evaluateModifier(element.attrs['readonly'], {}),
       };

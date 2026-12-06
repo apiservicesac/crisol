@@ -9,3 +9,9 @@ export function trustServerJson<Result>(json: unknown): Result {
 export function isRecordObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
+
+/** The ids of a one2many or many2many value; anything else has none. */
+export function relationIds(value: unknown): number[] {
+  const items: unknown[] = Array.isArray(value) ? value : [];
+  return items.filter((item): item is number => typeof item === 'number');
+}

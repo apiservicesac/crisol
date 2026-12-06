@@ -3,7 +3,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
 import { ErrorDescriber } from '../../../core/api/errorDescriber';
 import { ModelApi } from '../../../core/api/modelApi';
-import { isRecordObject } from '../../../core/api/narrow';
+import { isRecordObject, relationIds } from '../../../core/api/narrow';
 import { RecordApi } from '../../../core/api/recordApi';
 import type { RecordValues } from '../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../core/api/types/viewArch';
@@ -13,12 +13,13 @@ import { IconButton } from '../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../design/skeleton/skeleton';
 import { ToastStore } from '../../../design/toast/toastStore';
 import { ActionRunner } from '../../dialogs/actionRunner';
+import { buildCardFields } from '../../kanban/cardFields';
 import { KanbanCard, type CardField } from '../../kanban/kanbanCard';
 import { buildListColumns } from '../../list/listColumn';
 import { ListEditing } from '../../list/listEditing';
 import { ListView } from '../../list/listView';
 import { archCapabilities } from '../../shared/archCapabilities';
-import { childElements, fieldElements } from '../../shared/archQueries';
+import { childElements } from '../../shared/archQueries';
 import { FormContext } from '../formContext';
 import { FieldWidget } from './fieldWidget';
 
@@ -113,11 +114,7 @@ export class One2manyWidget extends FieldWidget {
   protected readonly kanban = computed(() => this.node().attrs['mode'] === 'kanban');
   private readonly subViewType = computed(() => (this.kanban() ? 'kanban' : 'list'));
 
-  protected readonly ids = computed(() => {
-    const value = this.value();
-    const items: unknown[] = Array.isArray(value) ? value : [];
-    return items.filter((item): item is number => typeof item === 'number');
-  });
+  protected readonly ids = computed(() => relationIds(this.value()));
   protected readonly relationFields = injectQuery(() => ({
     ...this.modelApi.fieldsQuery(this.relation()),
     enabled: this.relation() !== '',
@@ -141,16 +138,7 @@ export class One2manyWidget extends FieldWidget {
   });
   protected readonly cardFields = computed<CardField[]>(() => {
     const arch = this.subArch();
-    const fields = this.relationFields.data() ?? {};
-    return arch && this.kanban()
-      ? fieldElements(arch).flatMap((element) => {
-          const name = element.attrs['name'] ?? '';
-          const field = fields[name];
-          return field
-            ? [{ name, field, widget: element.attrs['widget'] ?? null, invisible: element.attrs['invisible'] }]
-            : [];
-        })
-      : [];
+    return arch && this.kanban() ? buildCardFields(arch, this.relationFields.data() ?? {}) : [];
   });
   protected readonly cardButtons = computed(() => {
     const arch = this.subArch();
