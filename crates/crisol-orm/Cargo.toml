@@ -22,4 +22,5 @@ tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "fs"] }
 tracing = "0.1.44"
 
 [dev-dependencies]
+crisol-testkit = { path = "../crisol-testkit" }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "fs"] }

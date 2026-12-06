@@ -81,7 +81,8 @@ impl Module for LanguageModule {
 #[tokio::test]
 async fn dynamic_selections_take_their_options_from_a_method() {
     let database =
-        TestDatabase::create("orm2_selection_method", &[&LanguageModule], &["languages"]).await;
+        TestDatabase::synchronized("orm2_selection_method", &[&LanguageModule], &["languages"])
+            .await;
     let mut environment = database.environment().await;
     environment
         .create(

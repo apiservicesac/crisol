@@ -18,7 +18,7 @@ fn line(name: &str, quantity: i64, price: i64) -> FieldValues {
 
 #[tokio::test]
 async fn macro_declared_modules_compute_override_and_read_typed_records() {
-    let database = TestDatabase::create(
+    let database = TestDatabase::synchronized(
         "macros_sales",
         &[&SalesModule, &SalesStockModule],
         &["sales"],
@@ -106,7 +106,7 @@ async fn macro_declared_modules_compute_override_and_read_typed_records() {
 
 #[tokio::test]
 async fn read_as_refuses_a_struct_of_another_model() {
-    let database = TestDatabase::create("macros_read_as", &[&SalesModule], &["sales"]).await;
+    let database = TestDatabase::synchronized("macros_read_as", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let partner = environment
         .create(Partner::NAME, vec![FieldValues::new().with("name", "Acme")])
@@ -129,7 +129,7 @@ async fn read_as_refuses_a_struct_of_another_model() {
 
 #[tokio::test]
 async fn without_the_bridge_the_rust_call_runs_the_original_alone() {
-    let database = TestDatabase::create("macros_alone", &[&SalesModule], &["sales"]).await;
+    let database = TestDatabase::synchronized("macros_alone", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let partner = environment
         .create(Partner::NAME, vec![FieldValues::new().with("name", "Acme")])

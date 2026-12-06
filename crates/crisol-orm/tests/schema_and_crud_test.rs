@@ -6,7 +6,7 @@ use support::{SalesModule, TestDatabase};
 
 #[tokio::test]
 async fn schema_synchronization_is_idempotent() {
-    let database = TestDatabase::create("schema", &[&SalesModule], &["sales"]).await;
+    let database = TestDatabase::synchronized("schema", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let report = SchemaSynchronizer::synchronize(&mut environment)
         .await
@@ -16,7 +16,7 @@ async fn schema_synchronization_is_idempotent() {
 
 #[tokio::test]
 async fn create_read_write_unlink() {
-    let database = TestDatabase::create("crud", &[&SalesModule], &["sales"]).await;
+    let database = TestDatabase::synchronized("crud", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let partners = environment
         .create(
@@ -64,7 +64,7 @@ async fn create_read_write_unlink() {
 
 #[tokio::test]
 async fn validation_rejects_missing_required_and_bad_selection() {
-    let database = TestDatabase::create("validation", &[&SalesModule], &["sales"]).await;
+    let database = TestDatabase::synchronized("validation", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     assert!(
         environment
@@ -114,7 +114,7 @@ async fn trigram_index_serves_ilike_searches() {
             );
         }
     }
-    let database = TestDatabase::create("trigram", &[&SearchModule], &["search"]).await;
+    let database = TestDatabase::synchronized("trigram", &[&SearchModule], &["search"]).await;
     let rows = sqlx::query("SELECT indexdef FROM pg_indexes WHERE tablename = 'x_document'")
         .fetch_all(&database.pool)
         .await

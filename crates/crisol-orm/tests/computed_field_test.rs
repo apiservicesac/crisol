@@ -194,7 +194,7 @@ impl Module for ContactModule {
 }
 
 async fn database(name: &str) -> TestDatabase {
-    TestDatabase::create(name, &[&ContactModule], &["contacts"]).await
+    TestDatabase::synchronized(name, &[&ContactModule], &["contacts"]).await
 }
 
 #[tokio::test]

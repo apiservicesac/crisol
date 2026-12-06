@@ -31,7 +31,8 @@ impl Module for CatalogModule {
 
 #[tokio::test]
 async fn rec_name_defaults_to_name_and_can_be_chosen() {
-    let database = TestDatabase::create("orm2_rec_name", &[&CatalogModule], &["catalog"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_rec_name", &[&CatalogModule], &["catalog"]).await;
     let registry = &database.registry;
     assert_eq!(
         registry.model("catalog.tag").unwrap().rec_name.as_deref(),

@@ -109,7 +109,7 @@ fn validation_message(error: OrmError) -> String {
 
 #[tokio::test]
 async fn rust_constraints_run_after_create_and_write() {
-    let database = TestDatabase::create(
+    let database = TestDatabase::synchronized(
         "orm2_constraints",
         &[&ProductModule, &ProductCodeModule],
         &["product", "product_code"],
@@ -171,7 +171,7 @@ async fn rust_constraints_run_after_create_and_write() {
 #[tokio::test]
 async fn constraints_skip_writes_to_unrelated_fields() {
     let database =
-        TestDatabase::create("orm2_constraint_skip", &[&ProductModule], &["product"]).await;
+        TestDatabase::synchronized("orm2_constraint_skip", &[&ProductModule], &["product"]).await;
     let mut environment = database.environment().await;
     let items = environment
         .create(
@@ -195,7 +195,7 @@ async fn constraints_skip_writes_to_unrelated_fields() {
 
 #[tokio::test]
 async fn sql_checks_become_validation_errors() {
-    let database = TestDatabase::create(
+    let database = TestDatabase::synchronized(
         "orm2_checks",
         &[&ProductModule, &ProductCodeModule],
         &["product_code"],

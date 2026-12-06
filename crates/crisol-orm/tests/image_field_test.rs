@@ -101,7 +101,8 @@ async fn size_of(store: &DiskAttachmentStore, value: Option<&Value>) -> (u32, u3
 
 #[tokio::test]
 async fn writing_an_image_scales_it_and_its_resized_copies() {
-    let database = TestDatabase::create("orm2_image_resize", &[&GalleryModule], &["gallery"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_image_resize", &[&GalleryModule], &["gallery"]).await;
     let (mut environment, store) = environment(&database, "orm2_image_resize").await;
     let items = environment
         .create(
@@ -140,7 +141,8 @@ async fn writing_an_image_scales_it_and_its_resized_copies() {
 
 #[tokio::test]
 async fn small_images_are_never_enlarged_and_share_one_file() {
-    let database = TestDatabase::create("orm2_image_small", &[&GalleryModule], &["gallery"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_image_small", &[&GalleryModule], &["gallery"]).await;
     let (mut environment, store) = environment(&database, "orm2_image_small").await;
     let small = jpeg(100, 50);
     let items = environment
@@ -165,7 +167,8 @@ async fn small_images_are_never_enlarged_and_share_one_file() {
 
 #[tokio::test]
 async fn clearing_an_image_clears_its_copies() {
-    let database = TestDatabase::create("orm2_image_clear", &[&GalleryModule], &["gallery"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_image_clear", &[&GalleryModule], &["gallery"]).await;
     let (mut environment, _) = environment(&database, "orm2_image_clear").await;
     let items = environment
         .create(
@@ -199,7 +202,7 @@ async fn clearing_an_image_clears_its_copies() {
 #[tokio::test]
 async fn images_are_checked_and_copies_are_not_written() {
     let database =
-        TestDatabase::create("orm2_image_refused", &[&GalleryModule], &["gallery"]).await;
+        TestDatabase::synchronized("orm2_image_refused", &[&GalleryModule], &["gallery"]).await;
     let (mut environment, _) = environment(&database, "orm2_image_refused").await;
     let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>"#.to_vec();
     let error = environment

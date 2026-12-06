@@ -9,7 +9,7 @@ use support::{FixedPolicy, SalesModule, TestDatabase};
 
 #[tokio::test]
 async fn an_access_policy_filters_searches_and_guards_every_operation() {
-    let database = TestDatabase::create("access_policy", &[&SalesModule], &["sales"]).await;
+    let database = TestDatabase::synchronized("access_policy", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let partners = environment
         .create(
@@ -127,7 +127,8 @@ async fn an_access_policy_filters_searches_and_guards_every_operation() {
 
 #[tokio::test]
 async fn reads_under_a_policy_keep_their_query_budget() {
-    let database = TestDatabase::create("access_policy_budget", &[&SalesModule], &["sales"]).await;
+    let database =
+        TestDatabase::synchronized("access_policy_budget", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let partners = environment
         .create(

@@ -51,7 +51,7 @@ impl Module for OrderModule {
 #[tokio::test]
 async fn computed_fields_follow_the_fields_they_depend_on() {
     let database =
-        TestDatabase::create("orm2_computation_order", &[&OrderModule], &["ordered"]).await;
+        TestDatabase::synchronized("orm2_computation_order", &[&OrderModule], &["ordered"]).await;
     let schema = database.registry.model("x.tag").unwrap();
     let order: Vec<&str> = schema
         .same_record_computed_fields()

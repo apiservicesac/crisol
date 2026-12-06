@@ -27,7 +27,7 @@ impl Module for LeadModule {
 
 #[tokio::test]
 async fn properties_store_a_json_object() {
-    let database = TestDatabase::create("orm2_properties", &[&LeadModule], &["lead"]).await;
+    let database = TestDatabase::synchronized("orm2_properties", &[&LeadModule], &["lead"]).await;
     let mut environment = database.environment().await;
     let leads = environment
         .create(

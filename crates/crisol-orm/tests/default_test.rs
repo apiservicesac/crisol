@@ -80,7 +80,7 @@ impl Module for StoredDefaultsModule {
 #[tokio::test]
 async fn dynamic_defaults_come_from_the_environment() {
     let database =
-        TestDatabase::create("orm2_dynamic_defaults", &[&ProjectModule], &["project"]).await;
+        TestDatabase::synchronized("orm2_dynamic_defaults", &[&ProjectModule], &["project"]).await;
     let mut environment = database.environment().await;
     let company = environment
         .create("res.company", vec![FieldValues::new().with("name", "Acme")])
@@ -156,7 +156,8 @@ async fn dynamic_defaults_come_from_the_environment() {
 #[tokio::test]
 async fn without_user_or_company_dynamic_defaults_are_empty() {
     let database =
-        TestDatabase::create("orm2_defaults_anonymous", &[&ProjectModule], &["project"]).await;
+        TestDatabase::synchronized("orm2_defaults_anonymous", &[&ProjectModule], &["project"])
+            .await;
     let mut environment = database.environment().await;
     let tasks = environment
         .create(
@@ -176,7 +177,7 @@ async fn without_user_or_company_dynamic_defaults_are_empty() {
 #[tokio::test]
 async fn today_follows_the_user_timezone() {
     let database =
-        TestDatabase::create("orm2_defaults_timezone", &[&ProjectModule], &["project"]).await;
+        TestDatabase::synchronized("orm2_defaults_timezone", &[&ProjectModule], &["project"]).await;
     for timezone in ["Pacific/Kiritimati", "Pacific/Pago_Pago"] {
         let mut environment = database.environment().await.with_timezone(timezone);
         let tasks = environment
@@ -203,7 +204,7 @@ async fn today_follows_the_user_timezone() {
 
 #[tokio::test]
 async fn stored_defaults_override_field_defaults() {
-    let database = TestDatabase::create(
+    let database = TestDatabase::synchronized(
         "orm2_stored_defaults",
         &[&ProjectModule, &StoredDefaultsModule],
         &["stored_defaults"],
@@ -249,7 +250,7 @@ async fn stored_defaults_override_field_defaults() {
 #[tokio::test]
 async fn language_and_timezone_follow_the_user() {
     let database =
-        TestDatabase::create("orm2_defaults_language", &[&ProjectModule], &["project"]).await;
+        TestDatabase::synchronized("orm2_defaults_language", &[&ProjectModule], &["project"]).await;
     let mut environment = database
         .environment()
         .await

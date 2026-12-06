@@ -45,7 +45,8 @@ impl Module for ContactsModule {
 }
 
 async fn seeded() -> (TestDatabase, Environment, Vec<i64>, Vec<i64>) {
-    let database = TestDatabase::create("orm2_related", &[&ContactsModule], &["contacts"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_related", &[&ContactsModule], &["contacts"]).await;
     let mut environment = database.environment().await;
     let countries = environment
         .create(

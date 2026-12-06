@@ -85,7 +85,8 @@ fn domains_serialize_back_to_prefix_notation() {
 
 #[tokio::test]
 async fn parent_path_follows_creates_and_moves() {
-    let database = TestDatabase::create("orm2_hierarchy", &[&HIERARCHICAL], &["catalog"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_hierarchy", &[&HIERARCHICAL], &["catalog"]).await;
     let field = database
         .registry
         .model("product.category")
@@ -220,7 +221,7 @@ async fn parent_path_follows_creates_and_moves() {
 #[tokio::test]
 async fn maintaining_a_thousand_records_stays_set_based() {
     let database =
-        TestDatabase::create("orm2_hierarchy_budget", &[&HIERARCHICAL], &["catalog"]).await;
+        TestDatabase::synchronized("orm2_hierarchy_budget", &[&HIERARCHICAL], &["catalog"]).await;
     let mut environment = database.environment().await;
     let root = create(&mut environment, "Root", None).await;
     let branches: Vec<FieldValues> = (0..10)
@@ -292,7 +293,8 @@ async fn enabling_parent_store_on_existing_data_computes_the_paths() {
     let plain = CatalogModule {
         parent_store: false,
     };
-    let database = TestDatabase::create("orm2_hierarchy_rebuild", &[&plain], &["catalog"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_hierarchy_rebuild", &[&plain], &["catalog"]).await;
     let mut environment = database.environment().await;
     let root = create(&mut environment, "Root", None).await;
     let child = create(&mut environment, "Child", Some(root)).await;

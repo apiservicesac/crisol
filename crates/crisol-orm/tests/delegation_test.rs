@@ -63,7 +63,7 @@ impl Module for LocalizationModule {
 }
 
 async fn database(name: &str) -> TestDatabase {
-    TestDatabase::create(name, &[&BaseModule, &LocalizationModule], &["l10n_pe"]).await
+    TestDatabase::synchronized(name, &[&BaseModule, &LocalizationModule], &["l10n_pe"]).await
 }
 
 async fn user_logins(environment: &mut Environment, domain: serde_json::Value) -> Vec<String> {

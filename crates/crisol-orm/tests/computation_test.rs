@@ -35,7 +35,7 @@ fn money(units: i64, cents: u32) -> Value {
 
 #[tokio::test]
 async fn nested_create_computes_lines_and_aggregates_with_a_query_budget() {
-    let database = TestDatabase::create("compute_create", &[&SalesModule], &["sales"]).await;
+    let database = TestDatabase::synchronized("compute_create", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let partner = environment
         .create("res.partner", vec![FieldValues::new().with("name", "Acme")])
@@ -63,7 +63,7 @@ async fn nested_create_computes_lines_and_aggregates_with_a_query_budget() {
 
 #[tokio::test]
 async fn editing_moving_and_deleting_lines_keeps_totals_right() {
-    let database = TestDatabase::create("compute_write", &[&SalesModule], &["sales"]).await;
+    let database = TestDatabase::synchronized("compute_write", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let partner = environment
         .create("res.partner", vec![FieldValues::new().with("name", "Acme")])

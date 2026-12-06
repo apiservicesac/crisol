@@ -64,7 +64,8 @@ fn the_fallback_chain_goes_to_the_base_language_then_english() {
 
 #[tokio::test]
 async fn translatable_fields_read_write_search_and_order_by_language() {
-    let database = TestDatabase::create("orm2_translations", &[&CountryModule], &["country"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_translations", &[&CountryModule], &["country"]).await;
     let mut environment = database.environment().await;
     let countries = environment
         .create(
@@ -209,7 +210,8 @@ async fn term_translated_fields_drop_other_languages_when_the_source_changes() {
             );
         }
     }
-    let database = TestDatabase::create("orm2_term_translations", &[&ViewModule], &["views"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_term_translations", &[&ViewModule], &["views"]).await;
     let mut environment = database.environment().await;
     let view = environment
         .create(
@@ -259,7 +261,7 @@ async fn a_field_that_becomes_translatable_keeps_its_text_as_english() {
         }
     }
     let database =
-        TestDatabase::create("orm2_translatable_column", &[&PlainModule], &["plain"]).await;
+        TestDatabase::synchronized("orm2_translatable_column", &[&PlainModule], &["plain"]).await;
     let mut environment = database.environment().await;
     let peru = environment
         .create("res.country", vec![FieldValues::new().with("name", "Peru")])

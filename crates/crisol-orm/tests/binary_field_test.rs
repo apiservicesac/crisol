@@ -87,7 +87,8 @@ async fn the_disk_store_is_content_addressed() {
 
 #[tokio::test]
 async fn binary_fields_keep_a_reference_and_the_content_in_the_store() {
-    let database = TestDatabase::create("orm2_binary", &[&DocumentModule], &["document"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_binary", &[&DocumentModule], &["document"]).await;
     let store = store("orm2_binary");
     let mut environment = database
         .environment()
@@ -149,7 +150,8 @@ async fn binary_fields_keep_a_reference_and_the_content_in_the_store() {
 #[tokio::test]
 async fn binary_fields_live_in_attachments_linked_by_res_field() {
     let database =
-        TestDatabase::create("orm2_binary_attachments", &[&DocumentModule], &["document"]).await;
+        TestDatabase::synchronized("orm2_binary_attachments", &[&DocumentModule], &["document"])
+            .await;
     let mut environment = database
         .environment()
         .await
@@ -263,7 +265,7 @@ async fn binary_fields_live_in_attachments_linked_by_res_field() {
 #[tokio::test]
 async fn deleting_records_deletes_their_attachments() {
     let database =
-        TestDatabase::create("orm2_binary_unlink", &[&DocumentModule], &["document"]).await;
+        TestDatabase::synchronized("orm2_binary_unlink", &[&DocumentModule], &["document"]).await;
     let mut environment = database
         .environment()
         .await
@@ -295,7 +297,8 @@ fn binary_fields_need_the_attachment_model() {
 
 #[tokio::test]
 async fn images_respect_their_size_limit() {
-    let database = TestDatabase::create("orm2_image_size", &[&DocumentModule], &["document"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_image_size", &[&DocumentModule], &["document"]).await;
     let mut environment = database
         .environment()
         .await
@@ -316,7 +319,7 @@ async fn images_respect_their_size_limit() {
 #[tokio::test]
 async fn without_a_store_binary_writes_fail() {
     let database =
-        TestDatabase::create("orm2_binary_no_store", &[&DocumentModule], &["document"]).await;
+        TestDatabase::synchronized("orm2_binary_no_store", &[&DocumentModule], &["document"]).await;
     let mut environment = database.environment().await;
     let error = environment
         .create(
@@ -345,7 +348,8 @@ fn api_json_takes_base64_or_a_reference() {
 
 #[tokio::test]
 async fn garbage_collection_deletes_unreferenced_contents_only() {
-    let database = TestDatabase::create("orm2_binary_gc", &[&DocumentModule], &["document"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_binary_gc", &[&DocumentModule], &["document"]).await;
     let store = store("orm2_binary_gc");
     let mut environment = database
         .environment()

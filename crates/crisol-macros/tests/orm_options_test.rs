@@ -330,7 +330,7 @@ fn field_options_become_definition_calls() {
 
 #[tokio::test]
 async fn macro_declared_options_work_against_the_database() {
-    let database = TestDatabase::create(
+    let database = TestDatabase::synchronized(
         "orm2_macro_options",
         &[&OptionsModule, &PeruModule],
         &["l10n_pe"],

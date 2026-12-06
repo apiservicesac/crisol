@@ -26,7 +26,7 @@ async fn names(
 }
 
 async fn seeded() -> (TestDatabase, Environment) {
-    let database = TestDatabase::create("domain", &[&SalesModule], &["sales"]).await;
+    let database = TestDatabase::synchronized("domain", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let partners = environment
         .create(

@@ -6,7 +6,7 @@ use support::{SalesModule, TestDatabase};
 
 #[tokio::test]
 async fn groups_with_counts_sums_and_empty_values_last() {
-    let database = TestDatabase::create("group", &[&SalesModule], &["sales"]).await;
+    let database = TestDatabase::synchronized("group", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let partners = environment
         .create(

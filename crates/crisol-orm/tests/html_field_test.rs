@@ -54,7 +54,7 @@ fn the_allow_list_keeps_formatting_and_drops_active_content() {
 
 #[tokio::test]
 async fn html_fields_are_sanitized_on_create_and_write() {
-    let database = TestDatabase::create("orm2_html", &[&NoteModule], &["note"]).await;
+    let database = TestDatabase::synchronized("orm2_html", &[&NoteModule], &["note"]).await;
     let mut environment = database.environment().await;
     let notes = environment
         .create(

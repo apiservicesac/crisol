@@ -5,7 +5,7 @@ use support::{SalesModule, SalesStockModule, TestDatabase};
 
 #[tokio::test]
 async fn bridge_module_is_auto_installed_and_extends_the_model() {
-    let database = TestDatabase::create(
+    let database = TestDatabase::synchronized(
         "inherit_fields",
         &[&SalesModule, &SalesStockModule],
         &["sales"],
@@ -19,7 +19,7 @@ async fn bridge_module_is_auto_installed_and_extends_the_model() {
 
 #[tokio::test]
 async fn override_runs_around_the_original_like_super() {
-    let database = TestDatabase::create(
+    let database = TestDatabase::synchronized(
         "inherit_methods",
         &[&SalesModule, &SalesStockModule],
         &["sales"],
@@ -62,7 +62,7 @@ async fn override_runs_around_the_original_like_super() {
 
 #[tokio::test]
 async fn without_the_bridge_the_original_runs_alone() {
-    let database = TestDatabase::create("inherit_alone", &[&SalesModule], &["sales"]).await;
+    let database = TestDatabase::synchronized("inherit_alone", &[&SalesModule], &["sales"]).await;
     assert_eq!(
         database
             .registry

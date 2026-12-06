@@ -6,7 +6,7 @@ use support::{SalesModule, TestDatabase};
 
 #[tokio::test]
 async fn company_rule_applies_to_read_write_and_unlink_by_id() {
-    let database = TestDatabase::create("access", &[&SalesModule], &["sales"]).await;
+    let database = TestDatabase::synchronized("access", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let companies = environment
         .create(

@@ -81,7 +81,8 @@ async fn stored(environment: &mut Environment, ids: &[i64]) -> Vec<(Value, Value
 
 #[tokio::test]
 async fn stored_related_fields_follow_their_sources() {
-    let database = TestDatabase::create("orm2_stored_related", &[&StoredModule], &["stored"]).await;
+    let database =
+        TestDatabase::synchronized("orm2_stored_related", &[&StoredModule], &["stored"]).await;
     let schema = database.registry.model("sale.order").unwrap();
     assert!(schema.field("partner_lang").unwrap().has_column());
     assert_eq!(database.registry.related_triggers("res.country").len(), 1);

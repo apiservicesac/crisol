@@ -16,6 +16,7 @@ quote = "1.0.47"
 syn = { version = "3.0.10", features = ["full"] }
 
 [dev-dependencies]
+crisol-testkit = { path = "../crisol-testkit" }
 chrono = "0.4.45"
 crisol-core = { version = "0.1.0", path = "../crisol-core" }
 crisol-orm = { version = "0.1.0", path = "../crisol-orm" }
