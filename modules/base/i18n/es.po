@@ -144,6 +144,15 @@ msgid "A full application rather than a technical module"
 msgstr "Una aplicación completa y no un módulo técnico"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain__permission
+msgid ""
+"A permission a method of the model declares (`#[api(permission = ..)]`); it "
+"replaces the operation"
+msgstr ""
+"Un permiso que declara un método del modelo (`#[api(permission = ..)]`); "
+"reemplaza a la operación"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__reason__granted
 msgid "A permission of the user gives the operation"
 msgstr "Un permiso del usuario da la operación"
@@ -13387,7 +13396,8 @@ msgstr "Lista de módulos en los que está definido o heredado el objeto"
 #. module: base
 #: model:ir.model.fields,help:base.field_base_module_uninstall__show_all
 msgid "List the technical modules that go too, not only the applications"
-msgstr "Listar también los módulos técnicos que se van, no solo las aplicaciones"
+msgstr ""
+"Listar también los módulos técnicos que se van, no solo las aplicaciones"
 
 #. module: base
 #: model:res.country,name:base.country_lt
@@ -16025,6 +16035,11 @@ msgstr "Nombre con su compañía, p. ej., Acme, Juan Pérez"
 #: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
 msgid "Name your key"
 msgstr "Nombre su clave"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__permission
+msgid "Named Operation"
+msgstr "Operación con nombre"
 
 #. module: base
 #: model:res.country.state,name:base.state_ao_nam
