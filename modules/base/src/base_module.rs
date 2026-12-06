@@ -6,11 +6,11 @@ use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, 
 use crate::models::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
     ApiKeyDescription, ApiKeyShow, Attachment, AuditEntry, Bank, Company, ConfigParameter,
-    ConfigSettings, Country, CountryGroup, CountryState, Currency, CurrencyRate, DefaultValue,
-    Device, DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group, GroupPrivilege,
-    IdentityCheckWizard, InstalledModule, Language, Menu, ModuleCategory, ModuleDependency,
-    ModuleUninstall, OwnPasswordChange, Partner, PartnerBank, PartnerCategory, PartnerIndustry,
-    PermissionState, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
+    ConfigSettings, Country, CountryGroup, CountryState, Cron, CronTrigger, Currency, CurrencyRate,
+    DefaultValue, Device, DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group,
+    GroupPrivilege, IdentityCheckWizard, InstalledModule, Job, Language, Menu, ModuleCategory,
+    ModuleDependency, ModuleUninstall, OwnPasswordChange, Partner, PartnerBank, PartnerCategory,
+    PartnerIndustry, PermissionState, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
     SequenceDateRange, Session, User, UserLog, View, WindowAction,
 };
 
@@ -92,6 +92,9 @@ impl Module for BaseModule {
         registry.model(AccessExplanationWizard::definition());
         registry.model(AccessExplanationLine::definition());
         registry.model(AccessExplanationField::definition());
+        registry.model(Cron::definition());
+        registry.model(CronTrigger::definition());
+        registry.model(Job::definition());
         Partner::register_methods(registry);
         CurrencyRate::register_methods(registry);
         Currency::register_methods(registry);
@@ -107,6 +110,7 @@ impl Module for BaseModule {
         ApiKeyDescription::register_methods(registry);
         AccessExplanationWizard::register_methods(registry);
         OwnPasswordChange::register_methods(registry);
+        Cron::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));

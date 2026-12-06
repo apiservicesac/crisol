@@ -314,6 +314,24 @@
         <field name="group_id" ref="group_system"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
+    <record id="grant_cron_system" model="crisol.grant">
+        <field name="name">Scheduled actions for administrators</field>
+        <field name="model">ir.cron</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_cron_trigger_system" model="crisol.grant">
+        <field name="name">Scheduled action triggers for administrators</field>
+        <field name="model">ir.cron.trigger</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_job_system" model="crisol.grant">
+        <field name="name">Jobs for administrators</field>
+        <field name="model">crisol.job</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,unlink</field>
+    </record>
     <record id="grant_default_system" model="crisol.grant">
         <field name="name">Default values for administrators</field>
         <field name="model">ir.default</field>
