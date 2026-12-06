@@ -15,9 +15,29 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "(Same"
+msgstr "(mismo"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid ")"
+msgstr ")"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid ") and"
+msgstr ") y"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_partner_industry__active
 msgid "Archived industries are hidden"
 msgstr "Las industrias archivadas se ocultan"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_currency_rate__company_rate
+msgid "Company Rate"
+msgstr "Tasa de la empresa"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__company_id
@@ -104,6 +124,13 @@ msgid "Name of the industry in the classification"
 msgstr "Nombre de la industria en la clasificación"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__same_company_registry_partner_id
+#: model:ir.model.fields,field_description:base.field_res_partner__same_company_registry_partner_id
+#: model:ir.model.fields,field_description:base.field_res_users__same_company_registry_partner_id
+msgid "Partner with same Company Registry"
+msgstr "Contacto con el mismo registro de empresa"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__company_type__person
 #: model:ir.model.fields.selection,name:base.selection__res_partner__company_type__person
 #: model:ir.model.fields.selection,name:base.selection__res_users__company_type__person
@@ -157,11 +184,16 @@ msgid "Technical Rate"
 msgstr "Tasa técnica"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_currency_rate__company_rate
+msgid "The currency of rate 1 to the rate of the currency."
+msgstr "La divisa de la tasa 1 a la tasa de la divisa."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__rate
 msgid "The rate of the currency to the currency of rate 1"
 msgstr "La tasa de la moneda respecto a la moneda de tasa 1"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__inverse_company_rate
-msgid "Units of the currency of rate 1 for one unit of this currency"
-msgstr "Unidades de la moneda de tasa 1 por una unidad de esta moneda"
+msgid "The rate of the currency to the currency of rate 1 "
+msgstr "La tasa de la divisa a la divisa de la tasa 1 "

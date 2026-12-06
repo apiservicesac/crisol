@@ -33,6 +33,21 @@ msgid "'new' is reserved, and can not be used as path."
 msgstr "'new' está reservado y no se puede usar como ruta."
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "(Same"
+msgstr "("
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid ")"
+msgstr "es igual)"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid ") and"
+msgstr "es igual) y"
+
+#. module: base
 #. odoo-python
 #: code:modules/base/src/services/api_key_duration.rs:0
 msgid "1 Day"
@@ -409,6 +424,13 @@ msgstr "Activar"
 #: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "Active"
 msgstr "Activo"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__active_lang_count
+#: model:ir.model.fields,field_description:base.field_res_partner__active_lang_count
+#: model:ir.model.fields,field_description:base.field_res_users__active_lang_count
+msgid "Active Lang Count"
+msgstr "Número de idiomas activos"
 
 #. module: base
 #: model:res.country.state,name:base.state_om_da
@@ -5276,6 +5298,11 @@ msgid "Company Name..."
 msgstr "Nombre de la compañía..."
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_currency_rate__company_rate
+msgid "Company Rate"
+msgstr "Tasa de la compañía"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__report_header
 msgid "Company Tagline"
 msgstr "Eslogan de la compañía"
@@ -5722,14 +5749,18 @@ msgstr "Cree un contacto en su libreta de direcciones."
 #: model:ir.actions.act_window,help:base.action_access
 msgid ""
 "Create a permission: what a group, a user or everyone may do on a model."
-msgstr "Cree un permiso: lo que un grupo, un usuario o todos pueden hacer en un modelo."
+msgstr ""
+"Cree un permiso: lo que un grupo, un usuario o todos pueden hacer en un "
+"modelo."
 
 #. module: base
 #: model:ir.actions.act_window,help:base.action_restrictions
 msgid ""
 "Create a restriction: the records a group, a user or everyone is limited to,"
 " or never sees."
-msgstr "Cree una restricción: los registros a los que se limita un grupo, un usuario o todos, o que nunca ven."
+msgstr ""
+"Cree una restricción: los registros a los que se limita un grupo, un usuario"
+" o todos, o que nunca ven."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__perm_create
@@ -7572,7 +7603,9 @@ msgstr "Euros"
 msgid ""
 "Every change to groups, privileges, users, permissions and field access is "
 "listed here."
-msgstr "Aquí se lista cada cambio en grupos, privilegios, usuarios, permisos y acceso a campos."
+msgstr ""
+"Aquí se lista cada cambio en grupos, privilegios, usuarios, permisos y "
+"acceso a campos."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
@@ -9678,7 +9711,8 @@ msgstr ""
 #. module: base
 #: model:ir.actions.act_window,help:base.action_field_access
 msgid "Hide a field or make it read-only for a group, a user or everyone."
-msgstr "Oculte un campo o hágalo de solo lectura para un grupo, un usuario o todos."
+msgstr ""
+"Oculte un campo o hágalo de solo lectura para un grupo, un usuario o todos."
 
 #. module: base
 #: model:res.country.state,name:base.state_do_39
@@ -18084,6 +18118,20 @@ msgid "Partner Tags"
 msgstr "Etiquetas de contacto"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__same_company_registry_partner_id
+#: model:ir.model.fields,field_description:base.field_res_partner__same_company_registry_partner_id
+#: model:ir.model.fields,field_description:base.field_res_users__same_company_registry_partner_id
+msgid "Partner with same Company Registry"
+msgstr "Contacto con el mismo registro de compañía"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__same_vat_partner_id
+#: model:ir.model.fields,field_description:base.field_res_partner__same_vat_partner_id
+#: model:ir.model.fields,field_description:base.field_res_users__same_vat_partner_id
+msgid "Partner with same Tax ID"
+msgstr "Contacto con la misma identificación fiscal"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_users__partner_id
 msgid "Partner-related data of the user"
 msgstr "Datos del contacto del usuario"
@@ -18822,6 +18870,11 @@ msgstr "Municipalidad del Postojina"
 #: model:res.country.state,name:base.state_gy_pt
 msgid "Potaro-Siparuni"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "Potential duplicates:"
+msgstr "Posibles duplicados:"
 
 #. module: base
 #: model:res.country.state,name:base.state_bo_p
@@ -21303,13 +21356,16 @@ msgstr "Configure reglas de acceso personalizadas para usuarios nuevos"
 msgid ""
 "Setting a value makes this action available in the sidebar for the given "
 "model."
-msgstr "Establezca un valor hace que esta acción esté disponible desde el menú lateral del modelo."
+msgstr ""
+"Establezca un valor hace que esta acción esté disponible desde el menú "
+"lateral del modelo."
 
 #. module: base
 #. odoo-python
 #: code:modules/base/src/models/own_password_change.rs:0
 msgid "Setting empty passwords is not allowed for security reasons!"
-msgstr "¡No se permite establecer contraseñas vacías por motivos de seguridad!"
+msgstr ""
+"¡No se permite establecer contraseñas vacías por motivos de seguridad!"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_general_configuration
@@ -23687,6 +23743,11 @@ msgstr ""
 "nombres de campos separados por puntos."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_currency_rate__company_rate
+msgid "The currency of rate 1 to the rate of the currency."
+msgstr "La moneda del tipo 1 al tipo de la moneda."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_attachment__res_model
 msgid "The database object this attachment will be attached to."
 msgstr "El objeto de la base de datos al que se adjuntará este archivo."
@@ -23817,9 +23878,15 @@ msgid "The rate of the currency to the currency of rate 1"
 msgstr "El tipo de cambio de la moneda respecto a la moneda de tipo 1"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_currency_rate__inverse_company_rate
+msgid "The rate of the currency to the currency of rate 1 "
+msgstr "El tipo de la moneda respecto a la moneda del tipo 1 "
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__reason__company
 msgid "The record belongs to a company of which the user is not a member"
-msgstr "El registro pertenece a una empresa de la que el usuario no es miembro"
+msgstr ""
+"El registro pertenece a una empresa de la que el usuario no es miembro"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_attachment__res_id
@@ -24027,6 +24094,13 @@ msgstr "Formato de hora"
 #: model:ir.model.fields,field_description:base.field_res_users__tz
 msgid "Timezone"
 msgstr "Zona horaria"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__tz_offset
+#: model:ir.model.fields,field_description:base.field_res_partner__tz_offset
+#: model:ir.model.fields,field_description:base.field_res_users__tz_offset
+msgid "Timezone offset"
+msgstr "Compensación de zona horaria"
 
 #. module: base
 #: model:res.country.state,name:base.state_dz_49
@@ -24916,11 +24990,6 @@ msgid "Units"
 msgstr "Unidades"
 
 #. module: base
-#: model:ir.model.fields,help:base.field_res_currency_rate__inverse_company_rate
-msgid "Units of the currency of rate 1 for one unit of this currency"
-msgstr "Unidades de la moneda de tipo 1 por una unidad de esta moneda"
-
-#. module: base
 #: model:res.country.state,name:base.state_ss_uy
 msgid "Unity"
 msgstr "Unidad"
@@ -25799,6 +25868,7 @@ msgid "Visible"
 msgstr "Visible"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_currency_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "Visible to all"
 msgstr "Visible para todos"
@@ -26478,7 +26548,10 @@ msgid ""
 "Without group nor user, the permission applies to everyone. The permissions "
 "that allow are combined with OR; restrictions and prohibitions are combined "
 "with AND and always win."
-msgstr "Sin grupo ni usuario, el permiso se aplica a todos. Los permisos que permiten se combinan con O; las restricciones y prohibiciones se combinan con Y y siempre prevalecen."
+msgstr ""
+"Sin grupo ni usuario, el permiso se aplica a todos. Los permisos que "
+"permiten se combinan con O; las restricciones y prohibiciones se combinan "
+"con Y y siempre prevalecen."
 
 #. module: base
 #: model:res.country.state,name:base.state_ga_9
@@ -27059,6 +27132,11 @@ msgstr "Zúrich"
 #: model_terms:ir.ui.view,arch_db:base.view_grant_form
 msgid "[[\"user_id\", \"=\", \"${user_id}\"]]"
 msgstr "[[\"user_id\", \"=\", \"${user_id}\"]]"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "and"
+msgstr "y"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__ttype
