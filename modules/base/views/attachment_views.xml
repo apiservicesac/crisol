@@ -13,7 +13,7 @@
                             <field name="type"/>
                             <field name="url" invisible="type != 'url'" required="type == 'url'"/>
                             <field name="mimetype" invisible="type != 'binary'"/>
-                            <field name="file_size" invisible="type != 'binary'"/>
+                            <field name="file_size" widget="binary_size" invisible="type != 'binary'"/>
                         </group>
                         <group name="attached_to" string="Attached To">
                             <field name="res_model"/>
@@ -41,7 +41,7 @@
                 <field name="res_id"/>
                 <field name="type"/>
                 <field name="mimetype" optional="show"/>
-                <field name="file_size"/>
+                <field name="file_size" widget="binary_size"/>
                 <field name="company_id" optional="hide"/>
                 <field name="create_uid" optional="show"/>
                 <field name="create_date"/>
@@ -54,9 +54,9 @@
         <field name="model">ir.attachment</field>
         <field name="arch" type="xml">
             <kanban>
+                <field name="mimetype" widget="image_mimetype"/>
                 <field name="name"/>
-                <field name="mimetype"/>
-                <field name="file_size"/>
+                <field name="file_size" widget="binary_size"/>
                 <field name="create_date"/>
             </kanban>
         </field>

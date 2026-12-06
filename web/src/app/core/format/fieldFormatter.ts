@@ -15,7 +15,15 @@ export class FieldFormatter {
   private readonly localeStore = inject(LocaleStore);
   private readonly transloco = inject(TranslocoService);
 
-  format(value: FieldValue | undefined, field: FieldDescription): string {
+  /** Odoo's `binary_size`: a byte count as a file size. */
+  static readonly binarySize = 'binary_size';
+  private static readonly sizeUnits = ['bytes', 'KB', 'MB', 'GB', 'TB'];
+
+  /** `widget` is the arch's: `binary_size` writes a byte count as a size. */
+  format(value: FieldValue | undefined, field: FieldDescription, widget: string | null = null): string {
+    if (widget === FieldFormatter.binarySize && typeof value === 'number') {
+      return this.formatSize(value);
+    }
     if (field.type === 'boolean') {
       return this.transloco.translate(value ? 'common.yes' : 'common.no');
     }
@@ -56,6 +64,17 @@ export class FieldFormatter {
       default:
         return String(value);
     }
+  }
+
+  /** `32 bytes`, `1.21 KB`, `3.40 MB`, as Odoo's `human_size`. */
+  formatSize(bytes: number): string {
+    let size = bytes;
+    let unit = 0;
+    while (size >= 1024 && unit < FieldFormatter.sizeUnits.length - 1) {
+      size /= 1024;
+      unit++;
+    }
+    return `${unit === 0 ? this.formatNumber(size, 0) : this.formatNumber(size, 2)} ${FieldFormatter.sizeUnits[unit] ?? ''}`;
   }
 
   formatNumber(value: number, fractionDigits: number): string {

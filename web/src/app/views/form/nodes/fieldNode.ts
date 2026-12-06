@@ -98,7 +98,9 @@ export class FieldNode {
   });
   protected readonly readonlyText = computed(() => {
     const field = this.field();
-    return field ? this.formatter.format(this.form.state.values()[this.fieldName()], field) : '';
+    return field
+      ? this.formatter.format(this.form.state.values()[this.fieldName()], field, this.node().attrs['widget'] ?? null)
+      : '';
   });
   protected readonly widget = computed(
     () => namedWidgets[this.node().attrs['widget'] ?? ''] ?? widgetRegistry[this.field()?.type ?? 'char'],

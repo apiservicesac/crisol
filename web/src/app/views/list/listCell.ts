@@ -68,7 +68,9 @@ export class ListCell {
   readonly column = input.required<ListColumn>();
   readonly record = input.required<ServerRecord>();
   protected readonly value = computed(() => this.record()[this.column().name]);
-  protected readonly text = computed(() => this.formatter.format(this.value(), this.column().field));
+  protected readonly text = computed(() =>
+    this.formatter.format(this.value(), this.column().field, this.column().widget),
+  );
   protected readonly colorIndex = computed(() => Number(this.value() ?? 0) || 0);
   protected readonly presentation = computed<CellPresentation>(() => {
     const column = this.column();

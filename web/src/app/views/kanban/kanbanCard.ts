@@ -14,6 +14,7 @@ import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Badge } from '../../design/badge/badge';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
+import { mimetypeIcon } from '../../design/icon/mimetypeIcon';
 
 export interface CardField {
   name: string;
@@ -38,6 +39,10 @@ export interface CardField {
       @if (imageUrl(); as url) {
         <span class="w-19 shrink-0 bg-sunken" aria-hidden="true">
           <img class="size-full object-cover" alt="" loading="lazy" [src]="url" />
+        </span>
+      } @else if (typeIcon(); as icon) {
+        <span class="grid w-19 shrink-0 place-items-center bg-sunken text-muted" aria-hidden="true">
+          <crisol-icon [name]="icon" [size]="32" />
         </span>
       }
       <span class="flex min-w-0 flex-1 flex-col gap-0.75 px-3 py-2.5">
@@ -83,6 +88,7 @@ export interface CardField {
 })
 export class KanbanCard {
   private static readonly badgeWidget = 'badge';
+  private static readonly mimetypeWidget = 'image_mimetype';
   private static readonly lineIcons: Record<string, IconName | undefined> = {
     city: 'mapPin',
     email: 'mail',
@@ -114,7 +120,7 @@ export class KanbanCard {
   private readonly texts = computed(() =>
     this.shownFields().map((cardField) => ({
       ...cardField,
-      text: this.formatter.format(this.record()[cardField.name], cardField.field),
+      text: this.formatter.format(this.record()[cardField.name], cardField.field, cardField.widget),
     })),
   );
   /** The card's title: `name`, else the first field of the arch that is not an image. */
@@ -136,6 +142,12 @@ export class KanbanCard {
       this.fields().find((cardField) => cardField.field.type === 'image')?.name ?? null,
     ),
   );
+  /** Odoo's `image_mimetype`: the field holding the MIME type shows as the icon of the file's type. */
+  protected readonly typeIcon = computed(() => {
+    const mimetypeField = this.fields().find((cardField) => cardField.widget === KanbanCard.mimetypeWidget);
+    const mimetype = mimetypeField ? this.record()[mimetypeField.name] : null;
+    return typeof mimetype === 'string' ? mimetypeIcon(mimetype) : null;
+  });
   protected readonly lines = computed(() =>
     this.texts()
       .filter(
@@ -143,6 +155,7 @@ export class KanbanCard {
           entry.name !== this.titleField()?.name &&
           entry.text !== '' &&
           entry.widget !== KanbanCard.badgeWidget &&
+          entry.widget !== KanbanCard.mimetypeWidget &&
           !KanbanCard.isRelationList(entry.field),
       )
       .map((entry) => ({ name: entry.name, text: entry.text, icon: KanbanCard.lineIcons[entry.name] ?? null })),
