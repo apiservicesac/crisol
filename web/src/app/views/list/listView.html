@@ -76,6 +76,7 @@
               [selectable]="selection() !== null"
               [selected]="selection()?.has(record.id) ?? false"
               [actions]="rowActions()"
+              [mutedWhen]="arch()?.attrs['decoration-muted']"
               (toggled)="selection()?.toggle(record.id, $event)"
               (opened)="open(record.id)"
             ></tr>

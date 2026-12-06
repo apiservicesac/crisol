@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, type TemplateRef } from '@angular/core';
+import { evaluateModifier } from '../../core/expressions/expressionEvaluator';
 import type { ServerRecord } from '../../core/api/types/recordValues';
 import { Checkbox } from '../../design/checkbox/checkbox';
 import type { ListColumn } from './listColumn';
@@ -32,6 +33,7 @@ export interface RowActionsContext {
   host: {
     class: 'cursor-pointer hover:bg-canvas',
     '[class.bg-accent-soft]': 'selected()',
+    '[class.text-muted]': 'muted()',
     '(click)': 'opened.emit()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +44,9 @@ export class ListRow {
   readonly selected = input(false);
   readonly selectable = input(true);
   readonly actions = input<TemplateRef<RowActionsContext> | null>(null);
+  /** The list arch's `decoration-muted` (`not active`): the row reads muted when it holds for the record. */
+  readonly mutedWhen = input<string | undefined>(undefined);
+  protected readonly muted = computed(() => evaluateModifier(this.mutedWhen(), this.record()));
   readonly toggled = output<boolean>();
   readonly opened = output();
 

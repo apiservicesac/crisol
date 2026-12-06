@@ -75,6 +75,7 @@ import type { ListSelection } from './listSelection';
             [columns]="columns()"
             [selectable]="selection() !== null"
             [selected]="selection()?.has(record.id) ?? false"
+            [mutedWhen]="arch()?.attrs['decoration-muted']"
             (toggled)="selection()?.toggle(record.id, $event)"
             (opened)="open(record.id)"
           ></tr>
