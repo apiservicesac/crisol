@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
 @Component({
   selector: 'button[crisol-toggle]',
@@ -13,10 +13,14 @@ import { ChangeDetectionStrategy, Component, model } from '@angular/core';
     '[class.bg-accent]': 'checked()',
     '[class.bg-line-strong]': '!checked()',
     '[attr.aria-checked]': 'checked()',
+    '[disabled]': 'disabled()',
+    '[class.opacity-50]': 'disabled()',
+    '[class.cursor-not-allowed]': 'disabled()',
     '(click)': 'checked.set(!checked())',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Toggle {
   readonly checked = model(false);
+  readonly disabled = input(false);
 }

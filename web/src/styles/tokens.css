@@ -32,6 +32,19 @@
   --color-portrait-5: #9b1c3c;
   --color-portrait-6: #5a5fa8;
   --color-portrait-7: #6b6b2e;
+  /* Odoo's twelve tag colors (color index 0 to 11 of tags and other colored records). */
+  --color-tag-0: #e2e6ea;
+  --color-tag-1: #f06050;
+  --color-tag-2: #f4a460;
+  --color-tag-3: #f7cd1f;
+  --color-tag-4: #6cc1ed;
+  --color-tag-5: #814968;
+  --color-tag-6: #eb7e7f;
+  --color-tag-7: #2c8397;
+  --color-tag-8: #475577;
+  --color-tag-9: #d6145f;
+  --color-tag-10: #30c381;
+  --color-tag-11: #9365b8;
   --color-overlay: rgb(21 25 29 / 0.4);
   --color-home-start: #dff0f0;
   --color-home-middle: #eef3f3;

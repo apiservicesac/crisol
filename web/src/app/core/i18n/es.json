@@ -308,5 +308,19 @@
     },
     "attachments": "Adjuntos",
     "preview": "Vista previa"
+  },
+  "colors": {
+    "0": "Sin color",
+    "1": "Rojo",
+    "2": "Naranja",
+    "3": "Amarillo",
+    "4": "Cian",
+    "5": "Morado",
+    "6": "Almendra",
+    "7": "Verde azulado",
+    "8": "Azul",
+    "9": "Frambuesa",
+    "10": "Verde",
+    "11": "Violeta"
   }
 }

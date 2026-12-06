@@ -116,13 +116,13 @@
         <field name="name">res.currency.list</field>
         <field name="model">res.currency</field>
         <field name="arch" type="xml">
-            <list string="Currencies">
+            <list string="Currencies" decoration-muted="(not active)">
                 <field name="name"/>
-                <field name="full_name"/>
                 <field name="symbol"/>
+                <field name="full_name" string="Name" optional="show"/>
                 <field name="position" optional="hide"/>
                 <field name="rounding" optional="hide"/>
-                <field name="active"/>
+                <field name="active" widget="boolean_toggle"/>
             </list>
         </field>
     </record>

@@ -308,5 +308,19 @@
     },
     "attachments": "Attachments",
     "preview": "Preview"
+  },
+  "colors": {
+    "0": "No color",
+    "1": "Red",
+    "2": "Orange",
+    "3": "Yellow",
+    "4": "Cyan",
+    "5": "Purple",
+    "6": "Almond",
+    "7": "Teal",
+    "8": "Blue",
+    "9": "Raspberry",
+    "10": "Green",
+    "11": "Violet"
   }
 }

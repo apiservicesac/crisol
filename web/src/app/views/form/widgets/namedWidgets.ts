@@ -1,7 +1,9 @@
 import type { Type } from '@angular/core';
 import { AttachmentPreviewWidget } from './attachmentPreviewWidget';
 import { BinaryWidget } from './binaryWidget';
+import { BooleanToggleWidget } from './booleanToggleWidget';
 import { CodeWidget } from './codeWidget';
+import { ColorPickerWidget } from './colorPickerWidget';
 import { CopyClipboardWidget } from './copyClipboardWidget';
 import type { FieldWidget } from './fieldWidget';
 import { ImageWidget } from './imageWidget';
@@ -11,7 +13,9 @@ import { UserPrivilegesWidget } from './userPrivilegesWidget';
 export const namedWidgets: Readonly<Record<string, Type<FieldWidget>>> = {
   attachment_preview: AttachmentPreviewWidget,
   binary: BinaryWidget,
+  boolean_toggle: BooleanToggleWidget,
   code: CodeWidget,
+  color_picker: ColorPickerWidget,
   CopyClipboardChar: CopyClipboardWidget,
   image: ImageWidget,
   user_privileges: UserPrivilegesWidget,

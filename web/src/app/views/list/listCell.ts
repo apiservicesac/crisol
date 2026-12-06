@@ -4,25 +4,50 @@ import type { ServerRecord } from '../../core/api/types/recordValues';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Avatar } from '../../design/avatar/avatar';
 import { Badge } from '../../design/badge/badge';
+import { Checkbox } from '../../design/checkbox/checkbox';
+import { ColorDot } from '../../design/colorDot/colorDot';
+import { BooleanToggleCell } from './booleanToggleCell';
 import type { ListColumn } from './listColumn';
 
+/** How a cell shows its value, from the column's field type and the arch's `widget`. */
+type CellPresentation = 'avatar' | 'checkbox' | 'toggle' | 'color' | 'badge' | 'text';
+
 /**
- * One cell: the column carrying the arch's image and a `many2one_avatar` get an avatar (initials while the image is
- * empty), selections show as badges, the rest as formatted text. A model without image has no avatar, as in Odoo.
+ * One cell, as Odoo's list renders it: the column carrying the arch's image and a `many2one_avatar` get an avatar
+ * (initials while the image is empty), booleans a read-only checkbox (`boolean_toggle` a switch that saves at once),
+ * `color_picker` the color's dot, `widget="badge"` a badge, the rest formatted text. A model without image has no
+ * avatar.
  */
 @Component({
   selector: 'td[crisol-list-cell]',
-  imports: [Avatar, Badge],
+  imports: [Avatar, Badge, BooleanToggleCell, Checkbox, ColorDot],
   template: `
-    @if (imageUrl() && text()) {
-      <span class="flex items-center gap-2.5 font-medium">
-        <crisol-avatar size="initial" [name]="text()" [src]="imageUrl()" />
-        <span class="truncate">{{ text() }}</span>
-      </span>
-    } @else if (column().field.type === 'selection' && text()) {
-      <crisol-badge>{{ text() }}</crisol-badge>
-    } @else {
-      {{ text() }}
+    @switch (presentation()) {
+      @case ('avatar') {
+        <span class="flex items-center gap-2.5 font-medium">
+          <crisol-avatar size="initial" [name]="text()" [src]="imageUrl()" />
+          <span class="truncate">{{ text() }}</span>
+        </span>
+      }
+      @case ('checkbox') {
+        <crisol-checkbox [checked]="value() === true" [disabled]="true" [label]="column().label" />
+      }
+      @case ('toggle') {
+        <crisol-boolean-toggle-cell
+          [column]="column()"
+          [record]="record()"
+          [readonly]="column().field.readonly ?? false"
+        />
+      }
+      @case ('color') {
+        <crisol-color-dot [color]="colorIndex()" />
+      }
+      @case ('badge') {
+        <crisol-badge>{{ text() }}</crisol-badge>
+      }
+      @default {
+        {{ text() }}
+      }
     }
   `,
   host: {
@@ -33,6 +58,9 @@ import type { ListColumn } from './listColumn';
 })
 export class ListCell {
   static readonly many2oneAvatar = 'many2one_avatar';
+  static readonly booleanToggle = 'boolean_toggle';
+  static readonly colorPicker = 'color_picker';
+  static readonly badge = 'badge';
   /** The image a `many2one_avatar` shows of the linked record. */
   private static readonly avatarField = 'image_128';
 
@@ -40,9 +68,23 @@ export class ListCell {
   private readonly contentUrls = inject(ContentUrls);
   readonly column = input.required<ListColumn>();
   readonly record = input.required<ServerRecord>();
-  protected readonly text = computed(() =>
-    this.formatter.format(this.record()[this.column().name], this.column().field),
-  );
+  protected readonly value = computed(() => this.record()[this.column().name]);
+  protected readonly text = computed(() => this.formatter.format(this.value(), this.column().field));
+  protected readonly colorIndex = computed(() => Number(this.value() ?? 0) || 0);
+  protected readonly presentation = computed<CellPresentation>(() => {
+    const column = this.column();
+    if (this.imageUrl() && this.text()) {
+      return 'avatar';
+    }
+    if (column.field.type === 'boolean') {
+      return column.widget === ListCell.booleanToggle ? 'toggle' : 'checkbox';
+    }
+    if (column.widget === ListCell.colorPicker) {
+      return 'color';
+    }
+    const badge = column.widget === ListCell.badge || column.field.type === 'selection';
+    return badge && this.text() ? 'badge' : 'text';
+  });
   protected readonly imageUrl = computed(() => {
     const column = this.column();
     const value = this.record()[column.name];
