@@ -86,7 +86,6 @@
   "views": {
     "list": "List",
     "kanban": "Kanban",
-    "permission_matrix": "Permission matrix",
     "field_matrix": "Field matrix",
     "access_explain": "Why?"
   },
@@ -228,16 +227,10 @@
   },
   "permissions": {
     "model": "Model",
-    "filterGroups": "Search a group or user",
-    "onlyGranted": "Only with permissions",
     "subject": "Group or user",
     "scopeLabel": "Scope",
     "everyone": "Everyone",
-    "denied": "Denied",
-    "restricted": "Restricted",
     "saved": "Permissions saved",
-    "noSubjects": "No group has permissions on this model.",
-    "matrixHint": "Click a cell to give or take the operation. * marks an extra domain; open the permission for its domain.",
     "fieldMatrixHint": "A user's own entry wins over their groups', and a group's over everyone's. “Default” changes nothing.",
     "addGroup": "Add a group column",
     "chooseGroup": "Choose a group",

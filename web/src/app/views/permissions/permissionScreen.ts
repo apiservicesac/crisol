@@ -9,12 +9,11 @@ import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
 import { ViewSwitcher } from '../controlPanel/viewSwitcher';
 import { AccessExplain } from './accessExplain';
 import { FieldMatrix } from './fieldMatrix';
-import { PermissionMatrix } from './permissionMatrix';
 
-/** An action shown through a screen the client draws: the permission matrix, the field matrix or explain. */
+/** An action shown through a screen the client draws: the field matrix or explain. */
 @Component({
   selector: 'crisol-permission-screen',
-  imports: [AccessExplain, Breadcrumbs, ControlPanel, FieldMatrix, PermissionMatrix, ViewSwitcher],
+  imports: [AccessExplain, Breadcrumbs, ControlPanel, FieldMatrix, ViewSwitcher],
   template: `
     <crisol-control-panel centerWidth="auto">
       <div panelStart class="flex min-w-0 items-center gap-2.5">
@@ -32,9 +31,6 @@ import { PermissionMatrix } from './permissionMatrix';
     </crisol-control-panel>
     <div class="min-h-0 flex-1 overflow-auto p-3 md:p-4">
       @switch (viewType()) {
-        @case ('permission_matrix') {
-          <crisol-permission-matrix [trail]="trail()" />
-        }
         @case ('field_matrix') {
           <crisol-field-matrix />
         }

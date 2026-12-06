@@ -86,7 +86,6 @@
   "views": {
     "list": "Lista",
     "kanban": "Kanban",
-    "permission_matrix": "Matriz de permisos",
     "field_matrix": "Matriz de campos",
     "access_explain": "¿Por qué?"
   },
@@ -228,16 +227,10 @@
   },
   "permissions": {
     "model": "Modelo",
-    "filterGroups": "Buscar grupo o usuario",
-    "onlyGranted": "Solo con permisos",
     "subject": "Grupo o usuario",
     "scopeLabel": "Alcance",
     "everyone": "Todos",
-    "denied": "Prohibido",
-    "restricted": "Restringido",
     "saved": "Permisos guardados",
-    "noSubjects": "Ningún grupo tiene permisos en este modelo.",
-    "matrixHint": "Haz clic en una celda para dar o quitar la operación. * indica un dominio adicional; abre el permiso para ver su dominio.",
     "fieldMatrixHint": "El permiso del usuario gana sobre el de sus grupos, y el de un grupo sobre el de todos. «Por defecto» no cambia nada.",
     "addGroup": "Agregar columna de grupo",
     "chooseGroup": "Elige un grupo",

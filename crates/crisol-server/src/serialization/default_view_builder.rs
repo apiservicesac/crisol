@@ -8,8 +8,7 @@ pub struct DefaultViewBuilder;
 impl DefaultViewBuilder {
     pub const LIST_COLUMNS: usize = 6;
     /// View types the web client draws itself; their arch is an empty root.
-    pub const CLIENT_VIEW_TYPES: [&'static str; 3] =
-        ["permission_matrix", "field_matrix", "access_explain"];
+    pub const CLIENT_VIEW_TYPES: [&'static str; 2] = ["field_matrix", "access_explain"];
 
     pub fn build(schema: &ModelSchema, view_type: &str) -> XmlElement {
         let fields = Self::visible_fields(schema);

@@ -35,19 +35,19 @@ src/
 
 The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is not in the URL: the URL is the breadcrumb stack, one `[active_id/]<path>[/<id>|/new]` group per entry, where `<path>` is the action's `path` (`docs/03-api.md`).
 
-| Screen                                                                     | URL                                                                       |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Login                                                                      | `/login`                                                                  |
-| Home (apps)                                                                | `/crisol` (`/` redirects to it)                                           |
-| An action's list or kanban                                                 | `/crisol/contacts`                                                        |
-| A record                                                                   | `/crisol/contacts/5`                                                      |
-| A new record                                                               | `/crisol/contacts/new`                                                    |
-| General settings (an app of it)                                            | `/crisol/settings` (`/crisol/settings#general_settings`)                  |
-| Permission matrix, field matrix, explain (client views)                    | `/crisol/access-rights`, `/crisol/field-access`, `/crisol/access-explain` |
-| A record opened from another record (active id 5)                          | `/crisol/contacts/5/companies/3`                                          |
-| An action whose active id (6) is not the record before (5)                 | `/crisol/contacts/5/6/companies`                                          |
-| The attachments of a record (the chatter's paperclip)                      | `/crisol/contacts/5/attachments`                                          |
-| Every attachment (Settings ▸ Technical ▸ Database Structure ▸ Attachments) | `/crisol/attachments`                                                     |
+| Screen                                                                     | URL                                                      |
+| -------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Login                                                                      | `/login`                                                 |
+| Home (apps)                                                                | `/crisol` (`/` redirects to it)                          |
+| An action's list or kanban                                                 | `/crisol/contacts`                                       |
+| A record                                                                   | `/crisol/contacts/5`                                     |
+| A new record                                                               | `/crisol/contacts/new`                                   |
+| General settings (an app of it)                                            | `/crisol/settings` (`/crisol/settings#general_settings`) |
+| Field matrix, explain (client views)                                       | `/crisol/field-access`, `/crisol/access-explain`         |
+| A record opened from another record (active id 5)                          | `/crisol/contacts/5/companies/3`                         |
+| An action whose active id (6) is not the record before (5)                 | `/crisol/contacts/5/6/companies`                         |
+| The attachments of a record (the chatter's paperclip)                      | `/crisol/contacts/5/attachments`                         |
+| Every attachment (Settings ▸ Technical ▸ Database Structure ▸ Attachments) | `/crisol/attachments`                                    |
 
 - `shell/router/crisolUrl.ts` serializes and parses the stack (`ActionStackEntry`: `path`, `activeId`, `resId`). As in Odoo, a number or `new` after a path is that entry's record and a number before a path is its active id; `/crisol/contacts/5` is the stack `contacts` (list) → `contacts` record 5, and the list entry folds into the record's when serialized. Any other segment (`action-…`, `m-…`, model names, ids not next to a path) makes the URL not found.
 - `shell/router/actionStack.ts` builds the moves: open a record from a list (`withRecord`), pager and "New" in a form (`withRecordReplaced`), back to the previous breadcrumb (`parent`).
@@ -68,7 +68,7 @@ The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is
 
 The navbar shows the menus of `GET /api/v1/menus` as the server sends them (`shell/menuStore.ts`): a leaf is a link, a submenu a dropdown with one section per nested submenu, and the Settings app starts with General Settings (its first menu, as in Odoo). The client hides nothing on its own: which menus a user sees is decided by their groups on the server. Developer mode (Settings ▸ General Settings ▸ Developer Tools, kept in this browser by `core/preferences/developerModeStore.ts`) sends `X-Crisol-Debug: 1` with every request, so the menus and view elements of Technical Features (`base.group_no_one`) come back for internal users, as in Odoo 19's debug mode; the menu and view queries key on it, so switching it fetches them again. Without it the Settings navbar reads General Settings and Users & Companies; with it, Translations and Technical are added, and Users & Companies lists Groups and Privileges. Currencies and their rates are in Contacts ▸ Configuration ▸ Localization until Invoicing exists.
 
-Actions whose view modes include `permission_matrix`, `field_matrix` or `access_explain` show those screens (`views/permissions/`), drawn by the client from the permission API (`docs/08-permissions.md`); the view switcher moves between them and the list. While "See as this user" is active, every request carries `X-Crisol-Simulate-User` (`core/session/simulationStore.ts`) and a banner offers the way back.
+Actions whose view modes include `field_matrix` or `access_explain` show those screens (`views/permissions/`), drawn by the client from the permission API (`docs/08-permissions.md`); the view switcher moves between them and the list. While "See as this user" is active, every request carries `X-Crisol-Simulate-User` (`core/session/simulationStore.ts`) and a banner offers the way back.
 
 The buttons and statusbar of the arch's `<header>` form the bar at the top of the sheet, as in Odoo; buttons elsewhere in the sheet flow inline. Fields look as in Odoo: no box, a line under them on hover and focus (`design/input`, `design/select` with `inline`), and read-only values as plain text. Form views are metadata driven: the chatter (the record's history) shows only when the arch has Odoo 19's `<chatter/>` after the sheet, as the contact and company forms do. The edited values are one signal map keyed by field name (`views/form/formState.ts`) and each field type has a widget in `views/form/widgets/widgetRegistry.ts`, checked against the API's field types at compile time; `widget="..."` picks one of `views/form/widgets/namedWidgets.ts` instead (`user_privileges`, `image`, `binary`, `attachment_preview`, `code`, `boolean_toggle`, `color_picker`, and `email`, `phone` and `url`, whose icon sends, calls or visits). In lists and kanban cards a selection reads as text and becomes a badge only with `widget="badge"`, as in Odoo. In lists, booleans show a read-only checkbox, `boolean_toggle` a switch that saves the record at once and `color_picker` the color's dot (Odoo's twelve tag colors are tokens).
 

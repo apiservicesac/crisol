@@ -49,7 +49,7 @@
     >
       {{ 'permissions.why' | transloco }}
     </button>
-    <button crisol-button type="button" icon="permission_matrix" [disabled]="busy() || !userId()" (click)="summarize()">
+    <button crisol-button type="button" icon="shield" [disabled]="busy() || !userId()" (click)="summarize()">
       {{ 'permissions.summary' | transloco }}
     </button>
     <button crisol-button type="button" icon="eye" [disabled]="!userId()" (click)="seeAs()">
