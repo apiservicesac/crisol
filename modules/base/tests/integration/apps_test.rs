@@ -43,7 +43,8 @@ async fn module_id(environment: &mut crisol_orm::Environment, name: &str) -> (i6
 
 #[tokio::test]
 async fn apps_install_upgrade_and_uninstall_through_odoo_buttons() {
-    let database = TestDatabase::installed(
+    let database = TestDatabase::installed_from_template(
+        "base_sales_apps",
         "base_apps",
         &[&BaseModule, &SalesModule, &MarginModule],
         &["sales"],

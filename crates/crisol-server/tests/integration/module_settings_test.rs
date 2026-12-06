@@ -9,7 +9,7 @@ use crisol_module_base::BaseModule;
 use crisol_orm::{DiskAttachmentStore, Environment, Module, ModuleDataFile, RegistryBuilder};
 use crisol_security::{Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, RegistryHandle, ServerState};
-use crisol_testkit::DisposableDatabase;
+use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -131,28 +131,36 @@ async fn save_notes_setting(router: &Router, cookie: &str, on: bool) {
 
 #[tokio::test]
 async fn settings_install_and_uninstall_modules_while_the_server_runs() {
-    let database = DisposableDatabase::create("api_module_settings").await;
-    let pool = database.pool.clone();
     let shared: Vec<Arc<dyn Module>> = vec![
         Arc::new(BaseModule),
         Arc::new(NotesSettingModule),
         Arc::new(NotesModule),
     ];
     let modules: Vec<&dyn Module> = shared.iter().map(|module| module.as_ref()).collect();
-    let registry =
-        Arc::new(RegistryBuilder::build(&modules, &["notes_setting".to_owned()]).unwrap());
-    let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
-    ModuleInstaller::install(&mut environment, &modules)
-        .await
-        .unwrap();
-    Authenticator::set_password(&mut environment, "admin", "admin-password")
-        .await
-        .unwrap();
-    environment.commit().await.unwrap();
+    let template =
+        DatabaseTemplate::prepare("server_notes_setting", async |pool: &sqlx::PgPool| {
+            let registry = TestDatabase::registry_of(&modules, &["notes_setting"]);
+            let mut environment = Environment::begin(registry, pool).await.unwrap();
+            ModuleInstaller::install(&mut environment, &modules)
+                .await
+                .unwrap();
+            Authenticator::set_password(&mut environment, "admin", "admin-password")
+                .await
+                .unwrap();
+            environment.commit().await.unwrap();
+        })
+        .await;
+    let database = TestDatabase::from_template(
+        &template,
+        "api_module_settings",
+        &modules,
+        &["notes_setting"],
+    )
+    .await;
     let state = ServerState {
-        registry: RegistryHandle::new(registry),
+        registry: RegistryHandle::new(database.registry.clone()),
         modules: Arc::new(shared.clone()),
-        pool,
+        pool: database.pool.clone(),
         translations: Arc::new(TranslationCatalog::from_modules(&modules).unwrap()),
         permissions: PermissionEngine::new(),
         secure_cookie: false,

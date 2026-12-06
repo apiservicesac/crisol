@@ -65,7 +65,8 @@ impl Module for ReportsModule {
 
 #[tokio::test]
 async fn execute_saves_each_kind_of_setting_where_odoo_does() {
-    let database = TestDatabase::installed(
+    let database = TestDatabase::installed_from_template(
+        "base_sales_settings",
         "base_settings",
         &[&BaseModule, &SalesModule, &MarginModule, &ReportsModule],
         &["sales"],
