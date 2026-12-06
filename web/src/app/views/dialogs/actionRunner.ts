@@ -100,6 +100,11 @@ export class ActionRunner {
       context: action.context ?? {},
       viewXmlId: typeof formView === 'string' ? formView : null,
     };
+    return this.openFormDialog(request, keepOnNavigation);
+  }
+
+  /** Opens a form in a dialog (a one2many line, a wizard); resolves to what it closed with, null when dismissed. */
+  async openFormDialog(request: FormDialogRequest, keepOnNavigation = false): Promise<unknown> {
     // Loaded on demand: the dialog renders forms, whose widgets run actions through this service.
     const { FormDialog } = await import('./formDialog');
     const dialogRef = this.dialog.open<unknown, FormDialogRequest>(FormDialog, {

@@ -9,6 +9,7 @@ import type { RecordValues } from '../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateExpression } from '../../../core/expressions/expressionEvaluator';
 import { isIconName, type IconName } from '../../../design/icon/iconSet';
+import { Button } from '../../../design/button/button';
 import { IconButton } from '../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../design/skeleton/skeleton';
 import { ToastStore } from '../../../design/toast/toastStore';
@@ -19,13 +20,14 @@ import { buildListColumns } from '../../list/listColumn';
 import { ListEditing } from '../../list/listEditing';
 import { ListView } from '../../list/listView';
 import { archCapabilities } from '../../shared/archCapabilities';
-import { childElements } from '../../shared/archQueries';
+import { archDisables, childElements } from '../../shared/archQueries';
 import { FormContext } from '../formContext';
 import { FieldWidget } from './fieldWidget';
 
 /**
  * A one2many as Odoo draws it: with `mode="kanban"` the lines are cards (with the object buttons of the kanban's
- * `<footer>`, such as a device's Log out), otherwise a list with the object buttons of the list on each line (an API
+ * `<footer>`, such as a device's Log out) that open in a dialog with the field's own `<form>` (else the related
+ * model's), and "Add" opens a new line there with the field's `context` defaults; otherwise a list with the object buttons of the list on each line (an API
  * key's trash). The sub-view is the field's own `<list>` or `<kanban>`, else the related model's primary one. An
  * editable list (`editable="bottom"`) edits its lines in place, adds them with "Add a line" (the record pointing back
  * and the field's `context` defaults given) and deletes them with their trash; lines are saved at once, so the record
@@ -33,11 +35,23 @@ import { FieldWidget } from './fieldWidget';
  */
 @Component({
   selector: 'crisol-one2many-widget',
-  imports: [IconButton, KanbanCard, ListView, Skeleton, TranslocoPipe],
+  imports: [Button, IconButton, KanbanCard, ListView, Skeleton, TranslocoPipe],
   template: `
     @if (lines.isPending() && ids().length > 0) {
       <crisol-skeleton class="my-3 h-4 w-1/2" />
     } @else if (kanban()) {
+      @if (addable()) {
+        <button
+          crisol-button
+          type="button"
+          variant="secondary"
+          class="mb-2.5"
+          [disabled]="busy() || form.recordId() === null"
+          (click)="openLine(null)"
+        >
+          {{ 'form.add' | transloco }}
+        </button>
+      }
       @if (ids().length === 0) {
         <p class="px-3 py-4 text-muted">{{ 'values.none' | transloco }}</p>
       } @else {
@@ -48,6 +62,7 @@ import { FieldWidget } from './fieldWidget';
               [record]="record"
               [fields]="cardFields()"
               [buttons]="cardButtons()"
+              (opened)="openable() && openLine(record.id)"
             />
           }
         </div>
@@ -169,6 +184,17 @@ export class One2manyWidget extends FieldWidget {
     const arch = this.subArch();
     return this.inPlace() && arch !== null && archCapabilities(arch).delete;
   });
+  /** Cards open their line in a dialog with the field's own `<form>`, else the related model's primary form. */
+  private readonly lineFormArch = computed(
+    () => childElements(this.node()).find((element) => element.tag === 'form') ?? null,
+  );
+  /** Odoo's `can_open="0"` keeps the cards closed (a device). */
+  protected readonly openable = computed(() => !archDisables(this.subArch()?.attrs['can_open']));
+  /** "Add" above the cards, when the record may change and the kanban allows creating. */
+  protected readonly addable = computed(() => {
+    const arch = this.subArch();
+    return this.kanban() && !this.readonly() && arch !== null && archCapabilities(arch).create;
+  });
   protected readonly hasRowActions = computed(() => this.buttons().length > 0 || this.deletable());
   protected readonly busy = signal(false);
 
@@ -201,6 +227,21 @@ export class One2manyWidget extends FieldWidget {
     });
   }
 
+  /** Opens a line (null: a new one, with the field's `context` defaults and the record) in a dialog. */
+  protected async openLine(recordId: number | null): Promise<void> {
+    await this.run(async () => {
+      await this.actionRunner.openFormDialog({
+        model: this.relation(),
+        resId: recordId,
+        title: this.field().string,
+        context: recordId === null ? this.newLineContext() : {},
+        viewXmlId: null,
+        arch: this.lineFormArch(),
+        recordDialog: true,
+      });
+    });
+  }
+
   protected async remove(recordId: number): Promise<void> {
     await this.run(async () => {
       await this.recordApi.unlink(this.relation(), [recordId]);
@@ -215,6 +256,17 @@ export class One2manyWidget extends FieldWidget {
     const inverse = this.field().relation_field;
     const recordId = this.form.recordId();
     return inverse && recordId !== null ? { ...values, [inverse]: recordId } : values;
+  }
+
+  /** The context of a new line: the field's `context` and the record it belongs to, as `default_` values. */
+  private newLineContext(): Record<string, unknown> {
+    const context = evaluateExpression(this.node().attrs['context'], this.form.state.values());
+    const inverse = this.field().relation_field;
+    const recordId = this.form.recordId();
+    return {
+      ...(isRecordObject(context) ? context : {}),
+      ...(inverse && recordId !== null ? { [`${FormContext.defaultPrefix}${inverse}`]: recordId } : {}),
+    };
   }
 
   private async run(operation: () => Promise<void>): Promise<void> {

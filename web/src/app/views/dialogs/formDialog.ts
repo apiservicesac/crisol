@@ -21,7 +21,8 @@ import type { FormDialogRequest } from './formDialogRequest';
 /**
  * A form in a dialog, Odoo's `target: new` window actions (wizards, My Preferences): the sheet of the form view and
  * the buttons of its `<footer>`. An object button saves the record, calls its method and closes the dialog with what
- * the method answered, which `ActionRunner` follows; `special="cancel"` closes it.
+ * the method answered, which `ActionRunner` follows; `special="cancel"` closes it. A one2many line opened from its
+ * record shows the form its field writes, and saves or discards it.
  */
 @Component({
   selector: 'crisol-form-dialog',
@@ -45,10 +46,11 @@ export class FormDialog {
   private readonly errorDescriber = inject(ErrorDescriber);
 
   private readonly fieldsQuery = injectQuery(() => this.modelApi.fieldsQuery(this.request.model));
-  private readonly viewQuery = injectQuery(() =>
-    this.modelApi.viewQuery(this.request.model, 'form', this.request.viewXmlId),
-  );
-  private readonly arch = computed(() => this.viewQuery.data()?.arch ?? null);
+  private readonly viewQuery = injectQuery(() => ({
+    ...this.modelApi.viewQuery(this.request.model, 'form', this.request.viewXmlId),
+    enabled: !this.request.arch,
+  }));
+  private readonly arch = computed(() => this.request.arch ?? this.viewQuery.data()?.arch ?? null);
   private readonly fields = computed(() => this.fieldsQuery.data() ?? {});
   private readonly fieldNames = computed(() => formFieldNames(this.arch(), this.fields()));
   private readonly recordQuery = injectQuery(() => ({
@@ -62,10 +64,14 @@ export class FormDialog {
     const arch = this.arch();
     return arch ? FormDialog.footerButtons(arch) : [];
   });
+  /** A one2many line without buttons of its own gets Save & Close and Discard. */
+  protected readonly savesRecord = computed(
+    () => this.request.recordDialog === true && this.footerButtons().length === 0,
+  );
   protected readonly loading = computed(
     () =>
       this.fieldsQuery.isPending() ||
-      this.viewQuery.isPending() ||
+      (!this.request.arch && this.viewQuery.isPending()) ||
       (this.request.resId !== null && this.recordQuery.isPending()),
   );
   protected readonly setupError = computed(
@@ -117,6 +123,13 @@ export class FormDialog {
     if (button.attrs['type'] === 'object' && methodName) {
       const context = evaluateExpression(button.attrs['context'], this.form.state.values());
       await this.runMethod(methodName, isRecordObject(context) ? context : {});
+    }
+  }
+
+  /** Save & Close: saves the line and closes with `true`. */
+  protected async saveAndClose(): Promise<void> {
+    if ((await this.editor.persist()) !== null) {
+      this.dialogRef.close(true);
     }
   }
 

@@ -173,7 +173,10 @@
     "copied": "Copied to the clipboard.",
     "copyFailed": "Could not copy; select the text and copy it.",
     "timezoneMismatch": "Timezone Mismatch : This timezone is different from that of your browser.\nPlease, set the same timezone as your browser's to avoid time discrepancies in your system.",
-    "timezoneMissing": "Set a timezone on your user"
+    "timezoneMissing": "Set a timezone on your user",
+    "saveAndClose": "Save & Close",
+    "dialogDiscard": "Discard",
+    "add": "Add"
   },
   "chatter": {
     "sendMessage": "Send message",

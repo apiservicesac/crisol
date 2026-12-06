@@ -26,6 +26,19 @@
   }
 </div>
 <div class="flex flex-wrap justify-start gap-2 border-t border-line bg-sunken px-5 py-3">
+  @if (savesRecord()) {
+    <button crisol-button type="button" variant="primary" [disabled]="form.busy()" (click)="saveAndClose()">
+      {{ 'form.saveAndClose' | transloco }}
+    </button>
+    <button
+      crisol-button
+      type="button"
+      variant="secondary"
+      (click)="press({ tag: 'button', attrs: { special: 'cancel' }, children: [] })"
+    >
+      {{ 'form.dialogDiscard' | transloco }}
+    </button>
+  }
   @for (button of footerButtons(); track $index) {
     @if (visible(button)) {
       <button

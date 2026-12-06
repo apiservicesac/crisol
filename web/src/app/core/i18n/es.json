@@ -173,7 +173,10 @@
     "copied": "Copiado al portapapeles.",
     "copyFailed": "No se pudo copiar; selecciona el texto y cópialo.",
     "timezoneMismatch": "No coinciden las zonas horarias: esta zona horaria es diferente a la de su navegador.\nEstablezca la misma zona horaria que su navegador para evitar discrepancias de tiempo en su sistema.",
-    "timezoneMissing": "Establezca una zona horaria en su usuario"
+    "timezoneMissing": "Establezca una zona horaria en su usuario",
+    "saveAndClose": "Guardar y cerrar",
+    "dialogDiscard": "Descartar",
+    "add": "Agregar"
   },
   "chatter": {
     "sendMessage": "Enviar mensaje",
