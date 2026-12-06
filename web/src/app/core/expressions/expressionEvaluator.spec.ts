@@ -58,3 +58,12 @@ describe('evaluateExpression', () => {
     expect(evaluateExpression('{', {})).toBeNull();
   });
 });
+
+describe('evaluateExpression with and / or', () => {
+  it('answers an operand, as Python does', () => {
+    const typeOf =
+      '{"op":"or","left":{"op":"and","left":{"field":"is_company"},"right":{"value":"contact"}},"right":{"value":"other"}}';
+    expect(evaluateExpression(typeOf, { is_company: true })).toBe('contact');
+    expect(evaluateExpression(typeOf, { is_company: false })).toBe('other');
+  });
+});

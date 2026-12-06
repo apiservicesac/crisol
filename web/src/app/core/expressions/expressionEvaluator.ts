@@ -78,10 +78,15 @@ function evaluate(expression: Expression, values: RecordValues): unknown {
   switch (expression.op) {
     case 'not':
       return !isTruthy(evaluate(expression.operand, values));
-    case 'and':
-      return isTruthy(evaluate(expression.left, values)) && isTruthy(evaluate(expression.right, values));
-    case 'or':
-      return isTruthy(evaluate(expression.left, values)) || isTruthy(evaluate(expression.right, values));
+    case 'and': {
+      // Python's: the first falsy operand, else the last one (`is_company and 'contact' or 'other'`).
+      const left = evaluate(expression.left, values);
+      return isTruthy(left) ? evaluate(expression.right, values) : left;
+    }
+    case 'or': {
+      const left = evaluate(expression.left, values);
+      return isTruthy(left) ? left : evaluate(expression.right, values);
+    }
     default:
       return compare(expression.op, evaluate(expression.left, values), evaluate(expression.right, values));
   }
