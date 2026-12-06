@@ -270,7 +270,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ph_02
 msgid "Abra"
-msgstr ""
+msgstr "Valle del Cagayán"
 
 #. module: base
 #: model:res.country.state,name:base.state_ae_az
@@ -280,7 +280,7 @@ msgstr "Abu Dabi"
 #. module: base
 #: model:res.country.state,name:base.state_az_abs
 msgid "Abşeron"
-msgstr ""
+msgstr "Abşeron"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__user_ids
@@ -625,7 +625,7 @@ msgstr "Aguascalientes"
 #. module: base
 #: model:res.country.state,name:base.state_ph_03
 msgid "Agusan del Norte"
-msgstr ""
+msgstr "Luzón Central"
 
 #. module: base
 #: model:res.country.state,name:base.state_ph_04
@@ -645,7 +645,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_002
 msgid "Aizkraukles novads"
-msgstr ""
+msgstr "Municipio de Aizkraukle"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_003
@@ -655,7 +655,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ge_aj
 msgid "Ajaria"
-msgstr ""
+msgstr "Ayaria"
 
 #. module: base
 #: model:res.country.state,name:base.state_jo_aj
@@ -670,7 +670,7 @@ msgstr "Ajmán"
 #. module: base
 #: model:res.country.state,name:base.state_ph_05
 msgid "Aklan"
-msgstr ""
+msgstr "Bicolandia"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_004
@@ -705,7 +705,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_sa_6
 msgid "Al Bahah"
-msgstr "Provincia de Baha"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_iq_02
@@ -730,23 +730,23 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_sa_10
 msgid "Al Jawf"
-msgstr "Provincia de Yauf"
+msgstr "Provincia de Najrán"
 
 #. module: base
 #: model:res.country.state,name:base.state_sa_11
 msgid "Al Jubayl Industrial City"
-msgstr ""
+msgstr "Provincia de Baha"
 
 #. module: base
 #: model:res.country.state,name:base.state_sa_12
 msgid "Al Kharj"
-msgstr ""
+msgstr "Provincia de Yauf"
 
 #. module: base
 #: model:res.country.state,name:base.state_sa_13
 #: model:res.country.state,name:base.state_sa_14
 msgid "Al Khobar"
-msgstr ""
+msgstr "Provincia de Asir"
 
 #. module: base
 #: model:res.country.state,name:base.state_sa_15
@@ -841,7 +841,7 @@ msgstr "lek albanés"
 #. module: base
 #: model:res.country.state,name:base.state_ph_06
 msgid "Albay"
-msgstr ""
+msgstr "Bisayas Occidentales"
 
 #. module: base
 #: model:res.country.state,name:base.state_ca_ab
@@ -945,12 +945,12 @@ msgstr "Altái"
 #. module: base
 #: model:res.country.state,name:base.state_lt_al
 msgid "Alytaus apskritis"
-msgstr ""
+msgstr "Provincia de Alytus"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_007
 msgid "Alūksnes novads"
-msgstr ""
+msgstr "Municipalidad de Alūksne"
 
 #. module: base
 #: model:res.country.state,name:base.state_br_ap
@@ -1049,7 +1049,7 @@ msgstr "Andhra Pradesh"
 #. module: base
 #: model:res.country.state,name:base.state_uz_an
 msgid "Andijon"
-msgstr ""
+msgstr "Provincia de Andillán"
 
 #. module: base
 #: model:res.country,name:base.ad
@@ -1104,7 +1104,7 @@ msgstr "Antioquia"
 #. module: base
 #: model:res.country.state,name:base.state_ph_07
 msgid "Antique"
-msgstr ""
+msgstr "Bisayas Centrales"
 
 #. module: base
 #: model:res.country.state,name:base.state_cl_02
@@ -1129,7 +1129,7 @@ msgstr "Aosta"
 #. module: base
 #: model:res.country.state,name:base.state_ph_08
 msgid "Apayao"
-msgstr ""
+msgstr "Bisayas Orientales"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_009
@@ -1259,7 +1259,7 @@ msgstr "Arad"
 #. module: base
 #: model:res.country.state,name:base.state_am_ag
 msgid "Aragaçotn"
-msgstr ""
+msgstr "Aragatsotn"
 
 #. module: base
 #: model:res.country.state,name:base.state_sa_23
@@ -1629,7 +1629,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ph_09
 msgid "Aurora"
-msgstr ""
+msgstr "Península de Zamboanga"
 
 #. module: base
 #: model:res.country,name:base.au
@@ -1735,7 +1735,7 @@ msgstr "Azores"
 #. module: base
 #: model:res.country.state,name:base.state_az_agc
 msgid "Ağcabədi"
-msgstr ""
+msgstr "Ağcabədi"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_agm
@@ -1745,7 +1745,7 @@ msgstr "Ağdam"
 #. module: base
 #: model:res.country.state,name:base.state_az_ags
 msgid "Ağdaş"
-msgstr ""
+msgstr "Ağdaş"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_04
@@ -1880,12 +1880,12 @@ msgstr "Baja Verapaz"
 #. module: base
 #: model:res.country.state,name:base.state_az_ba
 msgid "Bakı"
-msgstr ""
+msgstr "Bakú"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_bal
 msgid "Balakən"
-msgstr ""
+msgstr "Balakən"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.PAB
@@ -1925,7 +1925,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_015
 msgid "Balvu novads"
-msgstr ""
+msgstr "Municipalidad de Balvi"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_10
@@ -2103,7 +2103,7 @@ msgstr "Condado de Baringo"
 #. module: base
 #: model:res.country.state,name:base.state_bd_a
 msgid "Barishal"
-msgstr ""
+msgstr "Barisal"
 
 #. module: base
 #: model:res.country.state,name:base.state_it_bt
@@ -2163,7 +2163,7 @@ msgstr "Cantón de Basilea-Ciudad"
 #. module: base
 #: model:res.country.state,name:base.state_ph_10
 msgid "Basilan"
-msgstr ""
+msgstr "Mindanao del Norte"
 
 #. module: base
 #: model:res.country.state,name:base.state_ch_bl_it
@@ -2178,17 +2178,17 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ph_11
 msgid "Bataan"
-msgstr ""
+msgstr "Región de Davao"
 
 #. module: base
 #: model:res.country.state,name:base.state_ph_12
 msgid "Batanes"
-msgstr ""
+msgstr "Región XII"
 
 #. module: base
 #: model:res.country.state,name:base.state_ph_13
 msgid "Batangas"
-msgstr ""
+msgstr "Caraga"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_72
@@ -2203,7 +2203,7 @@ msgstr "Bauchi"
 #. module: base
 #: model:res.country.state,name:base.state_lv_016
 msgid "Bauskas novads"
-msgstr ""
+msgstr "Municipalidad de Bauska"
 
 #. module: base
 #: model:res.country.state,name:base.state_nz_bop
@@ -2223,7 +2223,7 @@ msgstr "Bayelsa"
 #. module: base
 #: model:res.country.state,name:base.state_de_by
 msgid "Bayern"
-msgstr ""
+msgstr "Baviera"
 
 #. module: base
 #: model:res.country.state,name:base.state_uk7
@@ -2309,7 +2309,7 @@ msgstr "Bengkulu"
 #. module: base
 #: model:res.country.state,name:base.state_ph_14
 msgid "Benguet"
-msgstr ""
+msgstr "Mindanao Musulmán"
 
 #. module: base
 #: model:res.country.state,name:base.state_eg_bns
@@ -2384,7 +2384,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_bey
 msgid "Beyləqan"
-msgstr ""
+msgstr "Beyləqan"
 
 #. module: base
 #: model:res.country,name:base.bt
@@ -2419,12 +2419,12 @@ msgstr "Provincia de Bilecik"
 #. module: base
 #: model:res.country.state,name:base.state_ph_15
 msgid "Biliran"
-msgstr ""
+msgstr "La Cordillera"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_bil
 msgid "Biləsuvar"
-msgstr ""
+msgstr "Biləsuvar"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__binding_model_id
@@ -2469,7 +2469,7 @@ msgstr "En blanco"
 #. module: base
 #: model:res.country.state,name:base.state_se_k
 msgid "Blekinge län"
-msgstr ""
+msgstr "provincia de Blekinge"
 
 #. module: base
 #: model:res.country.state,name:base.state_co_03
@@ -2800,7 +2800,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_uz_bu
 msgid "Buxoro"
-msgstr ""
+msgstr "Provincia de Bujara"
 
 #. module: base
 #: model:res.country.state,name:base.RO_BZ
@@ -2830,7 +2830,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_bar
 msgid "Bərdə"
-msgstr ""
+msgstr "Bərdə"
 
 #. module: base
 #: model:res.country.state,name:base.state_vn_VN-56
@@ -3378,7 +3378,7 @@ msgstr "Chhattisgarh"
 #. module: base
 #: model:res.country.state,name:base.state_bd_b
 msgid "Chattogram"
-msgstr ""
+msgstr "Chittagong"
 
 #. module: base
 #: model:res.country.state,name:base.state_ru_ce
@@ -4717,17 +4717,17 @@ msgstr "Călărași"
 #. module: base
 #: model:res.country.state,name:base.state_lv_022
 msgid "Cēsu novads"
-msgstr ""
+msgstr "Municipalidad de Cēsis"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_cab
 msgid "Cəbrayıl"
-msgstr ""
+msgstr "Cəbrayıl"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_cal
 msgid "Cəlilabad"
-msgstr ""
+msgstr "Cəlilabad"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_D
@@ -4762,7 +4762,7 @@ msgstr "Dacalia"
 #. module: base
 #: model:res.country.state,name:base.state_se_w
 msgid "Dalarnas län"
-msgstr ""
+msgstr "provincia de Dalarna"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.GMD
@@ -4874,7 +4874,7 @@ msgstr "Día: %(day)s"
 #. module: base
 #: model:res.country.state,name:base.state_az_das
 msgid "Daşkəsən"
-msgstr ""
+msgstr "Daşkəsən"
 
 #. module: base
 #: model:res.country.state,name:base.state_tm_d
@@ -5126,7 +5126,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_bd_c
 msgid "Dhaka"
-msgstr ""
+msgstr "Daca²"
 
 #. module: base
 #: model:res.country.state,name:base.state_iq_09
@@ -5290,7 +5290,7 @@ msgstr "franco yibutiano"
 #. module: base
 #: model:res.country.state,name:base.state_lv_026
 msgid "Dobeles novads"
-msgstr ""
+msgstr "Municipalidad de Dobele"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.STN
@@ -5787,7 +5787,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_am_er
 msgid "Erevan"
-msgstr ""
+msgstr "Ereván"
 
 #. module: base
 #: model:res.country,name:base.er
@@ -5857,17 +5857,17 @@ msgstr "Esuatini"
 #. module: base
 #: model:res.country.state,name:base.state_fi_02
 msgid "Etelä-Karjala"
-msgstr ""
+msgstr "Karelia del Sur"
 
 #. module: base
 #: model:res.country.state,name:base.state_fi_03
 msgid "Etelä-Pohjanmaa"
-msgstr ""
+msgstr "Ostrobotnia del Sur"
 
 #. module: base
 #: model:res.country.state,name:base.state_fi_04
 msgid "Etelä-Savo"
-msgstr ""
+msgstr "Savonia del Sur"
 
 #. module: base
 #: model:res.country,name:base.et
@@ -6032,7 +6032,7 @@ msgstr "F - CONSTRUCCIÓN"
 #. module: base
 #: model:res.country.state,name:base.state_ng_fc
 msgid "FCT"
-msgstr ""
+msgstr "Territorio de la Capital Federal"
 
 #. module: base
 #: model:res.country.state,name:base.state_eg_fym
@@ -6052,7 +6052,7 @@ msgstr "libra malvinense"
 #. module: base
 #: model:res.country.state,name:base.state_uz_fa
 msgid "Farg‘ona"
-msgstr ""
+msgstr "Provincia de Fergana"
 
 #. module: base
 #: model:res.country.state,name:base.state_pt_pt-08
@@ -6575,7 +6575,7 @@ msgstr "Nombre completo de la moneda, por ejemplo dólar estadounidense"
 #. module: base
 #: model:res.country.state,name:base.state_az_fuz
 msgid "Füzuli"
-msgstr ""
+msgstr "Füzuli"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_G
@@ -6756,7 +6756,7 @@ msgstr "Alemania"
 #. module: base
 #: model:res.country.state,name:base.state_am_gr
 msgid "Geġarkunik"
-msgstr ""
+msgstr "Geghark’unik’"
 
 #. module: base
 #: model:res.country,name:base.gh
@@ -6906,7 +6906,7 @@ msgstr "Gorontalo"
 #. module: base
 #: model:res.country.state,name:base.state_se_i
 msgid "Gotlands län"
-msgstr ""
+msgstr "provincia de Gotland"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.HTG
@@ -7146,7 +7146,7 @@ msgstr "Guyarat"
 #. module: base
 #: model:res.country.state,name:base.state_lv_033
 msgid "Gulbenes novads"
-msgstr ""
+msgstr "Municipalidad de Gulbene"
 
 #. module: base
 #: model:res.country.group,name:base.gulf_cooperation_council
@@ -7186,7 +7186,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_se_x
 msgid "Gävleborgs län"
-msgstr ""
+msgstr "provincia de Gävleborg"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_gyg
@@ -7196,7 +7196,7 @@ msgstr "Göygöl"
 #. module: base
 #: model:res.country.state,name:base.state_az_goy
 msgid "Göyçay"
-msgstr ""
+msgstr "Göyçay"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_29
@@ -7206,12 +7206,12 @@ msgstr "Provincia de Gümüşhane"
 #. module: base
 #: model:res.country.state,name:base.state_az_gad
 msgid "Gədəbəy"
-msgstr ""
+msgstr "Gədəbəy"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_ga
 msgid "Gəncə"
-msgstr ""
+msgstr "Ganja"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_H
@@ -7221,7 +7221,7 @@ msgstr "H - TRANSPORTE Y ALMACENAMIENTO"
 #. module: base
 #: model:res.country.state,name:base.state_az_hac
 msgid "Hacıqabul"
-msgstr ""
+msgstr "Hacıqabul"
 
 #. module: base
 #: model:res.country.state,name:base.state_sa_34
@@ -7266,7 +7266,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_se_n
 msgid "Hallands län"
-msgstr ""
+msgstr "provincia de Halland"
 
 #. module: base
 #: model:res.country.state,name:base.state_de_hh
@@ -7291,7 +7291,7 @@ msgstr "Harghita"
 #. module: base
 #: model:res.country.state,name:base.state_ee_37
 msgid "Harjumaa"
-msgstr ""
+msgstr "Condado de Harju"
 
 #. module: base
 #: model:res.country.state,name:base.state_et_7
@@ -7385,7 +7385,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_de_he
 msgid "Hessen"
-msgstr ""
+msgstr "Hasse"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_menu__web_icon_color
@@ -7428,7 +7428,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ee_39
 msgid "Hiiumaa"
-msgstr ""
+msgstr "Condado de Hiiu"
 
 #. module: base
 #: model:res.country.state,name:base.state_in_hp
@@ -8197,7 +8197,7 @@ msgstr "Es un documento público"
 #. module: base
 #: model:res.country.state,name:base.state_ph_40
 msgid "Isabela"
-msgstr ""
+msgstr "Región IV-A"
 
 #. module: base
 #: model:res.country.state,name:base.state_it_is
@@ -8541,7 +8541,7 @@ msgstr "Jelgava"
 #. module: base
 #: model:res.country.state,name:base.state_lv_041
 msgid "Jelgavas novads"
-msgstr ""
+msgstr "Municipalidad de Jelgava"
 
 #. module: base
 #: model:res.country.state,name:base.state_jo_ja
@@ -8576,7 +8576,7 @@ msgstr "Provincia de Jizán"
 #. module: base
 #: model:res.country.state,name:base.state_uz_ji
 msgid "Jizzax"
-msgstr ""
+msgstr "Provincia de Djizaks"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__function
@@ -8648,7 +8648,7 @@ msgstr "Jutiapa"
 #. module: base
 #: model:res.country.state,name:base.state_se_z
 msgid "Jämtlands län"
-msgstr ""
+msgstr "provincia de Jämtland"
 
 #. module: base
 #: model:res.country.state,name:base.state_ee_51
@@ -8663,7 +8663,7 @@ msgstr "Condado de Jõgeva"
 #. module: base
 #: model:res.country.state,name:base.state_se_f
 msgid "Jönköpings län"
-msgstr ""
+msgstr "provincia de Jönköping"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_jkb
@@ -8673,7 +8673,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_042
 msgid "Jēkabpils novads"
-msgstr ""
+msgstr "Municipalidad de Jēkabpils"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_jur
@@ -8753,7 +8753,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ph_41
 msgid "Kalinga"
-msgstr ""
+msgstr "Región IV-B"
 
 #. module: base
 #: model:res.country.state,name:base.state_ru_kgd
@@ -8763,7 +8763,7 @@ msgstr "Óblast de Kaliningrado"
 #. module: base
 #: model:res.country.state,name:base.state_se_h
 msgid "Kalmar län"
-msgstr ""
+msgstr "provincia de Kalmar"
 
 #. module: base
 #: model:res.country.state,name:base.state_ru_klu
@@ -8799,7 +8799,7 @@ msgstr "Kansas"
 #. module: base
 #: model:res.country.state,name:base.state_fi_06
 msgid "Kanta-Häme"
-msgstr ""
+msgstr "Tavastia Propia"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.BYR
@@ -8854,7 +8854,7 @@ msgstr "Katsina"
 #. module: base
 #: model:res.country.state,name:base.state_lt_ku
 msgid "Kauno apskritis"
-msgstr ""
+msgstr "Provincia de Kaunas"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_38
@@ -8934,12 +8934,12 @@ msgstr "Condado de Kerry"
 #. module: base
 #: model:res.country.state,name:base.state_fi_07
 msgid "Keski-Pohjanmaa"
-msgstr ""
+msgstr "Ostrobotnia Central"
 
 #. module: base
 #: model:res.country.state,name:base.state_fi_08
 msgid "Keski-Suomi"
-msgstr ""
+msgstr "Finlandia Central"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__key
@@ -8983,7 +8983,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_bd_d
 msgid "Khulna"
-msgstr ""
+msgstr "Khulna²"
 
 #. module: base
 #: model:res.country.state,name:base.state_pk_kp
@@ -9103,7 +9103,7 @@ msgstr "Condado de Kitui"
 #. module: base
 #: model:res.country.state,name:base.state_lt_kl
 msgid "Klaipėdos apskritis"
-msgstr ""
+msgstr "Provincia de Klaipėda"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.NGN
@@ -9225,7 +9225,7 @@ msgstr "Coronas danesas"
 #. module: base
 #: model:res.country.state,name:base.state_se_g
 msgid "Kronobergs län"
-msgstr ""
+msgstr "provincia de Kronoberg"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_049
@@ -9235,7 +9235,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_047
 msgid "Krāslavas novads"
-msgstr ""
+msgstr "Municipalidad de Krāslava"
 
 #. module: base
 #: model:res.country.state,name:base.state_my_kul
@@ -9245,7 +9245,7 @@ msgstr "Kuala Lumpur"
 #. module: base
 #: model:res.country.state,name:base.state_lv_050
 msgid "Kuldīgas novads"
-msgstr ""
+msgstr "Municipalidad de Kuldīga"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.HRK
@@ -9341,7 +9341,7 @@ msgstr "Carintia"
 #. module: base
 #: model:res.country.state,name:base.state_az_kur
 msgid "Kürdəmir"
-msgstr ""
+msgstr "Kürdəmir"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_43
@@ -9376,7 +9376,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_kal
 msgid "Kəlbəcər"
-msgstr ""
+msgstr "Kəlbəcər"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_L
@@ -9579,7 +9579,7 @@ msgstr "Laos"
 #. module: base
 #: model:res.country.state,name:base.state_fi_10
 msgid "Lappi"
-msgstr ""
+msgstr "Laponia finlandesa"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.GEL
@@ -9771,7 +9771,7 @@ msgstr "Diseño de los documentos impresos"
 #. module: base
 #: model:res.country.state,name:base.state_az_lac
 msgid "Laçın"
-msgstr ""
+msgstr "Laçın"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.module_view_kanban
@@ -9953,7 +9953,7 @@ msgstr "Lima"
 #. module: base
 #: model:res.country.state,name:base.state_lv_054
 msgid "Limbažu novads"
-msgstr ""
+msgstr "Municipalidad de Limbaži"
 
 #. module: base
 #: model:res.country.state,name:base.state_be_2
@@ -10214,7 +10214,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_058
 msgid "Ludzas novads"
-msgstr ""
+msgstr "Municipalidad de Ludza"
 
 #. module: base
 #: model:res.country.state,name:base.state_es_lu
@@ -10275,17 +10275,17 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_056
 msgid "Līvānu novads"
-msgstr ""
+msgstr "Municipalidad de Līvāni"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_la
 msgid "Lənkəran"
-msgstr ""
+msgstr "Lənkəran"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_lan
 msgid "Lənkəran rayon"
-msgstr ""
+msgstr "Lankaran"
 
 #. module: base
 #: model:res.country.state,name:base.state_vn_VN-09
@@ -10300,7 +10300,7 @@ msgstr "M - ACTIVIDADES PROFESIONALES, CIENTÍFICAS Y TÉCNICAS"
 #. module: base
 #: model:res.country.state,name:base.state_jo_mn
 msgid "Maan"
-msgstr ""
+msgstr "Gobernación de Ma’an"
 
 #. module: base
 #: model:res.currency,full_name:base.MOP
@@ -10355,7 +10355,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_059
 msgid "Madonas novads"
-msgstr ""
+msgstr "Municipalidad de Madona"
 
 #. module: base
 #: model:res.country.state,name:base.state_pe_17
@@ -10650,7 +10650,7 @@ msgstr "Mari-El"
 #. module: base
 #: model:res.country.state,name:base.state_lt_mr
 msgid "Marijampolės apskritis"
-msgstr ""
+msgstr "Marijampolė²"
 
 #. module: base
 #: model:res.country.state,name:base.state_ph_49
@@ -10701,7 +10701,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_mas
 msgid "Masallı"
-msgstr ""
+msgstr "Masallı"
 
 #. module: base
 #: model:res.country.state,name:base.state_ph_50
@@ -11001,7 +11001,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_mi
 msgid "Mingəçevir"
-msgstr ""
+msgstr "Mingachevir"
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_B
@@ -11432,7 +11432,7 @@ msgstr "kiat de Myanmar"
 #. module: base
 #: model:res.country.state,name:base.state_bd_h
 msgid "Mymensingh"
-msgstr ""
+msgstr "Mymensingh²"
 
 #. module: base
 #: model:res.country.state,name:base.state_es_ma
@@ -11457,7 +11457,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_062
 msgid "Mārupes novads"
-msgstr ""
+msgstr "Municipalidad de Mārupe"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_063
@@ -11513,7 +11513,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ke_30
 msgid "Nairobi City"
-msgstr ""
+msgstr "Nairobi"
 
 #. module: base
 #: model:res.country.state,name:base.state_iq_17
@@ -11523,7 +11523,7 @@ msgstr "Gobernación de Nayaf"
 #. module: base
 #: model:res.country.state,name:base.state_sa_58
 msgid "Najran"
-msgstr "Provincia de Najrán"
+msgstr ""
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.ERN
@@ -11711,7 +11711,7 @@ msgstr "Nasarawa"
 #. module: base
 #: model:res.country.state,name:base.state_ph_01
 msgid "National Capital Region"
-msgstr ""
+msgstr "Ilocos"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_064
@@ -11756,7 +11756,7 @@ msgstr "Nebraska"
 #. module: base
 #: model:res.country.state,name:base.state_az_nef
 msgid "Neftçala"
-msgstr ""
+msgstr "Neftçala"
 
 #. module: base
 #: model:res.country.state,name:base.state_my_nsn
@@ -11980,7 +11980,7 @@ msgstr "Nidwalden"
 #. module: base
 #: model:res.country.state,name:base.state_de_ni
 msgid "Niedersachsen"
-msgstr ""
+msgstr "Baja Sajonia"
 
 #. module: base
 #: model:res.country.state,name:base.state_at_3
@@ -12079,7 +12079,7 @@ msgstr "Nordland"
 #. module: base
 #: model:res.country.state,name:base.state_de_nw
 msgid "Nordrhein-Westfalen"
-msgstr ""
+msgstr "Renania del Norte-Westfalia"
 
 #. module: base
 #: model:res.country.state,name:base.state_uk119
@@ -12094,7 +12094,7 @@ msgstr "Isla Norfolk"
 #. module: base
 #: model:res.country.state,name:base.state_se_bd
 msgid "Norrbottens län"
-msgstr ""
+msgstr "provincia de Norrbotten"
 
 #. module: base
 #: model:res.country.state,name:base.state_co_18
@@ -12394,7 +12394,7 @@ msgstr "Ogliastra"
 #. module: base
 #: model:res.country.state,name:base.state_lv_067
 msgid "Ogres novads"
-msgstr ""
+msgstr "Municipalidad de Ogre"
 
 #. module: base
 #: model:res.country.state,name:base.state_ng_og
@@ -12414,7 +12414,7 @@ msgstr "Oklahoma"
 #. module: base
 #: model:res.country.state,name:base.state_lv_068
 msgid "Olaines novads"
-msgstr ""
+msgstr "Municipalidad de Olaine"
 
 #. module: base
 #: model:res.country.state,name:base.state_it_ot
@@ -12798,7 +12798,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_ogu
 msgid "Oğuz"
-msgstr ""
+msgstr "Oğuz"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_P
@@ -12886,7 +12886,7 @@ msgstr "balboa panameño"
 #. module: base
 #: model:res.country.state,name:base.state_lt_pn
 msgid "Panevėžio apskritis"
-msgstr ""
+msgstr "Provincia de Panevėžys"
 
 #. module: base
 #: model:res.country.state,name:base.state_ph_63
@@ -13445,22 +13445,22 @@ msgstr "Plataforma"
 #. module: base
 #: model:res.country.state,name:base.state_fi_12
 msgid "Pohjanmaa"
-msgstr ""
+msgstr "Ostrobotnia"
 
 #. module: base
 #: model:res.country.state,name:base.state_fi_13
 msgid "Pohjois-Karjala"
-msgstr ""
+msgstr "Carelia del Norte"
 
 #. module: base
 #: model:res.country.state,name:base.state_fi_14
 msgid "Pohjois-Pohjanmaa"
-msgstr ""
+msgstr "Ostrobotnia del Norte"
 
 #. module: base
 #: model:res.country.state,name:base.state_fi_15
 msgid "Pohjois-Savo"
-msgstr ""
+msgstr "Savonia del Norte"
 
 #. module: base
 #: model:res.country,name:base.pl
@@ -13629,7 +13629,7 @@ msgstr "Prefijo del registro para la secuencia"
 #. module: base
 #: model:res.country.state,name:base.state_lv_073
 msgid "Preiļu novads"
-msgstr ""
+msgstr "Municipalidad de Preiļi"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_currency_form
@@ -13812,7 +13812,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_fi_16
 msgid "Päijät-Häme"
-msgstr ""
+msgstr "Päijänne Tavastia"
 
 #. module: base
 #: model:res.country.state,name:base.state_ee_67
@@ -13887,12 +13887,12 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_qax
 msgid "Qax"
-msgstr ""
+msgstr "Qax"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_qaz
 msgid "Qazax"
-msgstr ""
+msgstr "Qazax"
 
 #. module: base
 #: model:res.country.state,name:base.state_eg_kn
@@ -13907,12 +13907,12 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_qob
 msgid "Qobustan"
-msgstr ""
+msgstr "Qobustan"
 
 #. module: base
 #: model:res.country.state,name:base.state_uz_qr
 msgid "Qoraqalpog‘iston Respublikasi"
-msgstr ""
+msgstr "Karakalpakia"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_qba
@@ -13922,7 +13922,7 @@ msgstr "Quba"
 #. module: base
 #: model:res.country.state,name:base.state_az_qbi
 msgid "Qubadlı"
-msgstr ""
+msgstr "Qubadlı"
 
 #. module: base
 #: model:res.country.state,name:base.state_ca_qc
@@ -14002,7 +14002,7 @@ msgstr "Quảng Trị"
 #. module: base
 #: model:res.country.state,name:base.state_az_qab
 msgid "Qəbələ"
-msgstr ""
+msgstr "Qəbələ"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_R
@@ -14065,7 +14065,7 @@ msgstr "Rajastán"
 #. module: base
 #: model:res.country.state,name:base.state_bd_e
 msgid "Rajshahi"
-msgstr ""
+msgstr "Rajshahi²"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__font__raleway
@@ -14080,7 +14080,7 @@ msgstr "Rands sudafricanos"
 #. module: base
 #: model:res.country.state,name:base.state_bd_f
 msgid "Rangpur"
-msgstr ""
+msgstr "Rangpur²"
 
 #. module: base
 #: model:res.country.state,name:base.state_ee_70
@@ -14389,7 +14389,7 @@ msgstr "Revocado"
 #. module: base
 #: model:res.country.state,name:base.state_de_rp
 msgid "Rheinland-Pfalz"
-msgstr ""
+msgstr "Renania-Palatinado"
 
 #. module: base
 #: model:res.country.state,name:base.state_us_40
@@ -14551,7 +14551,7 @@ msgstr "Rondonia"
 #. module: base
 #: model:res.country.state,name:base.state_lv_080
 msgid "Ropažu novads"
-msgstr ""
+msgstr "Municipalidad de Ropaži"
 
 #. module: base
 #: model:res.country.state,name:base.state_br_rr
@@ -14716,7 +14716,7 @@ msgstr "Rēzekne"
 #. module: base
 #: model:res.country.state,name:base.state_lv_077
 msgid "Rēzeknes novads"
-msgstr ""
+msgstr "Municipalidad de Rēzekne"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_rix
@@ -14757,7 +14757,7 @@ msgstr "SHA-256 del token de sesión"
 #. module: base
 #: model:res.country.state,name:base.state_ee_74
 msgid "Saaremaa"
-msgstr ""
+msgstr "Condado de Saare"
 
 #. module: base
 #: model:res.country.state,name:base.state_de_sl
@@ -14767,7 +14767,7 @@ msgstr "Sarre"
 #. module: base
 #: model:res.country.state,name:base.state_az_sat
 msgid "Saatlı"
-msgstr ""
+msgstr "Saatlı"
 
 #. module: base
 #: model:res.country.state,name:base.state_nl_bq2
@@ -14792,12 +14792,12 @@ msgstr "Sacatepéquez"
 #. module: base
 #: model:res.country.state,name:base.state_de_sn
 msgid "Sachsen"
-msgstr ""
+msgstr "Sajonia"
 
 #. module: base
 #: model:res.country.state,name:base.state_de_st
 msgid "Sachsen-Anhalt"
-msgstr ""
+msgstr "Sajonia-Anhalt"
 
 #. module: base
 #: model:res.country.state,name:base.state_sa_72
@@ -14892,7 +14892,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_087
 msgid "Salaspils novads"
-msgstr ""
+msgstr "Municipalidad de Salaspils"
 
 #. module: base
 #: model:res.country.state,name:base.state_sa_73
@@ -14902,7 +14902,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_088
 msgid "Saldus novads"
-msgstr ""
+msgstr "Municipalidad de Saldus"
 
 #. module: base
 #: model:res.country.state,name:base.state_it_sa
@@ -14997,7 +14997,7 @@ msgstr "Samtsje-Yavajeti"
 #. module: base
 #: model:res.country.state,name:base.state_az_smx
 msgid "Samux"
-msgstr ""
+msgstr "Samux"
 
 #. module: base
 #: model:res.country.state,name:base.state_co_28
@@ -15204,7 +15204,7 @@ msgstr "rial saudí"
 #. module: base
 #: model:res.country.state,name:base.state_lv_089
 msgid "Saulkrastu novads"
-msgstr ""
+msgstr "Municipalidad de Saulkrasti"
 
 #. module: base
 #: model:res.country.state,name:base.state_it_sv
@@ -15714,7 +15714,7 @@ msgstr "Firma añadida a los correos que envía el usuario"
 #. module: base
 #: model:res.country.state,name:base.state_lv_091
 msgid "Siguldas novads"
-msgstr ""
+msgstr "Municipalidad de Sigulda"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_56
@@ -15789,7 +15789,7 @@ msgstr "Provincia de Sivas"
 #. module: base
 #: model:res.country.state,name:base.state_az_siy
 msgid "Siyəzən"
-msgstr ""
+msgstr "Siyəzən"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_attachment__file_size
@@ -15809,7 +15809,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_se_m
 msgid "Skåne län"
-msgstr ""
+msgstr "provincia de Escania"
 
 #. module: base
 #: model:res.country.state,name:base.state_ie_22
@@ -15834,7 +15834,7 @@ msgstr "Unidad mínima, por ejemplo 0.01"
 #. module: base
 #: model:res.country.state,name:base.state_lv_094
 msgid "Smiltenes novads"
-msgstr ""
+msgstr "Municipalidad de Smiltene"
 
 #. module: base
 #: model:res.country.state,name:base.state_ru_smo
@@ -16187,7 +16187,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_se_ab
 msgid "Stockholms län"
-msgstr ""
+msgstr "provincia de Estocolmo"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_095
@@ -16404,7 +16404,7 @@ msgstr "Resumen"
 #. module: base
 #: model:res.country.state,name:base.state_az_sm
 msgid "Sumqayıt"
-msgstr ""
+msgstr "Sumqayit"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__week_start__7
@@ -16499,7 +16499,7 @@ msgstr "Suiza y Liechtenstein"
 #. module: base
 #: model:res.country.state,name:base.state_bd_g
 msgid "Sylhet"
-msgstr ""
+msgstr "Sylhet²"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency__symbol
@@ -16583,7 +16583,7 @@ msgstr "dobra (1977–2017)"
 #. module: base
 #: model:res.country.state,name:base.state_se_d
 msgid "Södermanlands län"
-msgstr ""
+msgstr "provincia de Södermanland"
 
 #. module: base
 #: model:res.country.state,name:base.RO_SJ
@@ -16674,7 +16674,7 @@ msgstr "Departamento de Tacuarembó"
 #. module: base
 #: model:res.country.state,name:base.state_jo_at
 msgid "Tafileh"
-msgstr ""
+msgstr "Gobernación de Tafila"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
@@ -16748,7 +16748,7 @@ msgstr "Talas samoanos"
 #. module: base
 #: model:res.country.state,name:base.state_lv_097
 msgid "Talsu novads"
-msgstr ""
+msgstr "Municipalidad de Talsi"
 
 #. module: base
 #: model:res.country.state,name:base.state_mx_tamps
@@ -16838,12 +16838,12 @@ msgstr "Tasmania"
 #. module: base
 #: model:res.country.state,name:base.state_lt_ta
 msgid "Tauragės apskritis"
-msgstr ""
+msgstr "Provincia de Tauragė"
 
 #. module: base
 #: model:res.country.state,name:base.state_am_tv
 msgid "Tavuš"
-msgstr ""
+msgstr "Tavush"
 
 #. module: base
 #: model:res.country.state,name:base.state_ph_79
@@ -16941,7 +16941,7 @@ msgstr "Teleorman"
 #. module: base
 #: model:res.country.state,name:base.state_lt_te
 msgid "Telšių apskritis"
-msgstr ""
+msgstr "Provincia de Telšiai"
 
 #. module: base
 #: model:res.country.state,name:base.state_bn_p
@@ -17381,7 +17381,7 @@ msgstr "Thái Nguyên"
 #. module: base
 #: model:res.country.state,name:base.state_de_th
 msgid "Thüringen"
-msgstr ""
+msgstr "Turingia"
 
 #. module: base
 #: model:res.country.state,name:base.state_vn_VN-26
@@ -17556,12 +17556,12 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_uz_tk
 msgid "Toshkent (shahar)"
-msgstr ""
+msgstr "Taskent"
 
 #. module: base
 #: model:res.country.state,name:base.state_uz_to
 msgid "Toshkent (viloyat)"
-msgstr ""
+msgstr "Provincia de Taskent"
 
 #. module: base
 #: model:res.country.state,name:base.state_gt_tot
@@ -17652,7 +17652,7 @@ msgstr "Tripura"
 #. module: base
 #: model:res.country.state,name:base.state_no_54
 msgid "Troms og Finnmark / Romsa ja Finnmárku"
-msgstr ""
+msgstr "Troms og Finnmark"
 
 #. module: base
 #: model:res.country.state,name:base.state_no_50
@@ -17677,7 +17677,7 @@ msgstr "Tugriks mongoles"
 #. module: base
 #: model:res.country.state,name:base.state_lv_099
 msgid "Tukuma novads"
-msgstr ""
+msgstr "Municipalidad de Tukums"
 
 #. module: base
 #: model:res.country.state,name:base.state_ru_tul
@@ -17831,7 +17831,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_tar
 msgid "Tərtər"
-msgstr ""
+msgstr "Tərtər"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_U
@@ -17862,7 +17862,7 @@ msgstr "Condado de Uasin Gishu"
 #. module: base
 #: model:res.country.state,name:base.state_az_uca
 msgid "Ucar"
-msgstr ""
+msgstr "Ucar"
 
 #. module: base
 #: model:res.country.state,name:base.state_pe_25
@@ -18034,7 +18034,7 @@ msgstr "Actualizar"
 #. module: base
 #: model:res.country.state,name:base.state_se_c
 msgid "Uppsala län"
-msgstr ""
+msgstr "provincia de Upsala"
 
 #. module: base
 #: model:res.country.state,name:base.state_ch_ur
@@ -18242,7 +18242,7 @@ msgstr "Utah"
 #. module: base
 #: model:res.country.state,name:base.state_lt_ut
 msgid "Utenos apskritis"
-msgstr ""
+msgstr "Provincia de Utena"
 
 #. module: base
 #: model:res.country.state,name:base.state_nl_ut
@@ -18329,7 +18329,7 @@ msgstr "condado de Valga"
 #. module: base
 #: model:res.country.state,name:base.state_lv_101
 msgid "Valkas novads"
-msgstr ""
+msgstr "Municipalidad de Valka"
 
 #. module: base
 #: model:res.country.state,name:base.state_es_va
@@ -18395,7 +18395,7 @@ msgstr "vatu vanuatense"
 #. module: base
 #: model:res.country.state,name:base.state_lv_102
 msgid "Varakļānu novads"
-msgstr ""
+msgstr "Municipalidad de Varakļāni"
 
 #. module: base
 #: model:res.country.state,name:base.state_it_va
@@ -18405,7 +18405,7 @@ msgstr "Varese"
 #. module: base
 #: model:res.country.state,name:base.state_fi_19
 msgid "Varsinais-Suomi"
-msgstr ""
+msgstr "Finlandia Propia"
 
 #. module: base
 #: model:res.country.state,name:base.RO_VS
@@ -18435,7 +18435,7 @@ msgstr "Vaupés"
 #. module: base
 #: model:res.country.state,name:base.state_am_vd
 msgid "Vayoć Jor"
-msgstr ""
+msgstr "Vayots’ Dzor"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_104
@@ -18475,7 +18475,7 @@ msgstr "Ventspils"
 #. module: base
 #: model:res.country.state,name:base.state_lv_106
 msgid "Ventspils novads"
-msgstr ""
+msgstr "Municipalidad de Ventspils"
 
 #. module: base
 #: model:res.country.state,name:base.state_mx_ver
@@ -18645,12 +18645,12 @@ msgstr "Distrito de Vila Real"
 #. module: base
 #: model:res.country.state,name:base.state_ee_84
 msgid "Viljandimaa"
-msgstr ""
+msgstr "Condado de Viljandi"
 
 #. module: base
 #: model:res.country.state,name:base.state_lt_vl
 msgid "Vilniaus apskritis"
-msgstr ""
+msgstr "Provincia de Vilna"
 
 #. module: base
 #: model:res.country.state,name:base.state_us_vi
@@ -18751,27 +18751,27 @@ msgstr "Vâlcea"
 #. module: base
 #: model:res.country.state,name:base.state_se_s
 msgid "Värmlands län"
-msgstr ""
+msgstr "provincia de Värmland"
 
 #. module: base
 #: model:res.country.state,name:base.state_se_ac
 msgid "Västerbottens län"
-msgstr ""
+msgstr "provincia de Västerbotten"
 
 #. module: base
 #: model:res.country.state,name:base.state_se_y
 msgid "Västernorrlands län"
-msgstr ""
+msgstr "provincia de Västernorrland"
 
 #. module: base
 #: model:res.country.state,name:base.state_se_u
 msgid "Västmanlands län"
-msgstr ""
+msgstr "provincia de Västmanland"
 
 #. module: base
 #: model:res.country.state,name:base.state_se_o
 msgid "Västra Götalands län"
-msgstr ""
+msgstr "provincia de Västra Götaland"
 
 #. module: base
 #: model:res.country.state,name:base.state_ee_86
@@ -19243,22 +19243,22 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_xa
 msgid "Xankəndi"
-msgstr ""
+msgstr "Stepanakert"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_xac
 msgid "Xaçmaz"
-msgstr ""
+msgstr "Xaçmaz"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_xci
 msgid "Xocalı"
-msgstr ""
+msgstr "Xocalı"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_xvd
 msgid "Xocavənd"
-msgstr ""
+msgstr "Xocavənd"
 
 #. module: base
 #: model:res.country.state,name:base.state_uz_xo
@@ -19273,7 +19273,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_xiz
 msgid "Xızı"
-msgstr ""
+msgstr "Xızı"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_77
@@ -19298,7 +19298,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_yar
 msgid "Yardımlı"
-msgstr ""
+msgstr "Yardımlı"
 
 #. module: base
 #: model:res.country.state,name:base.state_ru_yar
@@ -19330,12 +19330,12 @@ msgstr "Sí"
 #. module: base
 #: model:res.country.state,name:base.state_az_ye
 msgid "Yevlax"
-msgstr ""
+msgstr "Yevlax"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_yev
 msgid "Yevlax rayon"
-msgstr ""
+msgstr "Yevlax²"
 
 #. module: base
 #: model:res.country.state,name:base.state_ng_yo
@@ -19564,12 +19564,12 @@ msgstr "Zúrich"
 #. module: base
 #: model:res.country.state,name:base.state_az_zan
 msgid "Zəngilan"
-msgstr ""
+msgstr "Zəngilan (raión)"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_zar
 msgid "Zərdab"
-msgstr ""
+msgstr "Zərdab (raión)"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_grant_form
@@ -19806,17 +19806,17 @@ msgstr "Distrito de Évora"
 #. module: base
 #: model:res.country.state,name:base.state_se_t
 msgid "Örebro län"
-msgstr ""
+msgstr "provincia de Örebro"
 
 #. module: base
 #: model:res.country.state,name:base.state_se_e
 msgid "Östergötlands län"
-msgstr ""
+msgstr "provincia de Östergötland"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_011
 msgid "Ādažu novads"
-msgstr ""
+msgstr "Municipalidad de Ādaži"
 
 #. module: base
 #: model:res.country.state,name:base.state_vn_VN-71
@@ -19846,12 +19846,12 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_imi
 msgid "İmişli"
-msgstr ""
+msgstr "İmişli (raión)"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_ism
 msgid "İsmayıllı"
-msgstr ""
+msgstr "İsmayıllı (raión)"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_34
@@ -19871,7 +19871,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_052
 msgid "Ķekavas novads"
-msgstr ""
+msgstr "Municipalidad de Ķekava"
 
 #. module: base
 #: model:res.country.state,name:base.state_pl_ld
@@ -19891,7 +19891,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_sbn
 msgid "Şabran"
-msgstr ""
+msgstr "Şabran (raión)"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_sah
@@ -19901,7 +19901,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_smi
 msgid "Şamaxı"
-msgstr ""
+msgstr "Şamaxı"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_63
@@ -19911,12 +19911,12 @@ msgstr "Provincia de Sanliurfa"
 #. module: base
 #: model:res.country.state,name:base.state_az_sr
 msgid "Şirvan"
-msgstr ""
+msgstr "Shirvan"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_sus
 msgid "Şuşa"
-msgstr ""
+msgstr "Şuşa"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_73
@@ -19926,17 +19926,17 @@ msgstr "Provincia de Şırnak"
 #. module: base
 #: model:res.country.state,name:base.state_az_sa
 msgid "Şəki"
-msgstr ""
+msgstr "Şəki"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_sak
 msgid "Şəki rayon"
-msgstr ""
+msgstr "Şəki²"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_skr
 msgid "Şəmkir"
-msgstr ""
+msgstr "Şəmkir"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_sar
@@ -19946,32 +19946,32 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lt_sa
 msgid "Šiaulių apskritis"
-msgstr ""
+msgstr "Provincia de Šiauliai"
 
 #. module: base
 #: model:res.country.state,name:base.state_am_sh
 msgid "Širak"
-msgstr ""
+msgstr "Shirak"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_10
 msgid "Абайская область"
-msgstr ""
+msgstr "provincia de Abai"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_11
 msgid "Акмолинская область"
-msgstr ""
+msgstr "provincia de Akmolá"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_15
 msgid "Актюбинская область"
-msgstr ""
+msgstr "provincia de Aktobé"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_19
 msgid "Алматинская область"
-msgstr ""
+msgstr "provincia de Almatý"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_01
@@ -19981,12 +19981,12 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_kz_23
 msgid "Атырауская область"
-msgstr ""
+msgstr "provincia de Atirau"
 
 #. module: base
 #: model:res.country.state,name:base.state_kg_b
 msgid "Баткенская область"
-msgstr ""
+msgstr "Provincia de Batken"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_02
@@ -20001,7 +20001,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_kg_gb
 msgid "Бишкек"
-msgstr ""
+msgstr "Biskek"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_04
@@ -20011,22 +20011,22 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_tj_gb
 msgid "Вилояти Мухтори Кӯҳистони Бадахшон"
-msgstr ""
+msgstr "Provincia de Alto Badajshán"
 
 #. module: base
 #: model:res.country.state,name:base.state_tj_su
 msgid "Вилояти Суғд"
-msgstr ""
+msgstr "Provincia de Sughd"
 
 #. module: base
 #: model:res.country.state,name:base.state_tj_kt
 msgid "Вилояти Хатлон"
-msgstr ""
+msgstr "Provincia de Khatlon"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_63
 msgid "Восточно-Казахстанская область"
-msgstr ""
+msgstr "provincia de Kazajistán Oriental"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_05
@@ -20041,17 +20041,17 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_kz_75
 msgid "Город Алма-Ата"
-msgstr ""
+msgstr "Alma Ata"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_71
 msgid "Город Астана"
-msgstr ""
+msgstr "Astana"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_79
 msgid "Город Шымкент"
-msgstr ""
+msgstr "Shymkent"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_19
@@ -20061,7 +20061,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_kg_j
 msgid "Джалал-Абадская область"
-msgstr ""
+msgstr "Provincia de Jalal-Abad"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_06
@@ -20081,17 +20081,17 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_tj_du
 msgid "Душанбе"
-msgstr ""
+msgstr "Dusambé"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_31
 msgid "Жамбылская область"
-msgstr ""
+msgstr "provincia de Jambyl"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_33
 msgid "Жетысуская область"
-msgstr ""
+msgstr "provincia de Jetisu"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_09
@@ -20101,42 +20101,42 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_kz_27
 msgid "Западно-Казахстанская область"
-msgstr ""
+msgstr "provincia de Kazajistán Occidental"
 
 #. module: base
 #: model:res.country.state,name:base.state_kg_y
 msgid "Иссык-Кульская область"
-msgstr ""
+msgstr "Provincia de Ysyk-Kol"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_35
 msgid "Карагандинская область"
-msgstr ""
+msgstr "provincia de Karagandá"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_39
 msgid "Костанайская область"
-msgstr ""
+msgstr "provincia de Kostanái"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_43
 msgid "Кызылординская область"
-msgstr ""
+msgstr "provincia de Kyzylorda"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_47
 msgid "Мангистауская область"
-msgstr ""
+msgstr "provincia de Mangystau"
 
 #. module: base
 #: model:res.country.state,name:base.state_kg_n
 msgid "Нарынская область"
-msgstr ""
+msgstr "Provincia de Naryn"
 
 #. module: base
 #: model:res.country.state,name:base.state_tj_ra
 msgid "Ноҳияҳои тобеи ҷумҳурӣ"
-msgstr ""
+msgstr "Región bajo subordinación republicana"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_20
@@ -20146,22 +20146,22 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_kg_go
 msgid "Ош"
-msgstr ""
+msgstr "Osh"
 
 #. module: base
 #: model:res.country.state,name:base.state_kg_o
 msgid "Ошская область"
-msgstr ""
+msgstr "Provincia de Osh"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_55
 msgid "Павлодарская область"
-msgstr ""
+msgstr "provincia de Pavlodar"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_59
 msgid "Северо-Казахстанская область"
-msgstr ""
+msgstr "provincia de Kazajistán Septentrional"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_13
@@ -20176,12 +20176,12 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_kg_t
 msgid "Таласская область"
-msgstr ""
+msgstr "Talas"
 
 #. module: base
 #: model:res.country.state,name:base.state_kz_61
 msgid "Туркестанская область"
-msgstr ""
+msgstr "provincia de Turkestán"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_14
@@ -20241,7 +20241,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_kz_62
 msgid "Улытауская область"
-msgstr ""
+msgstr "provincia de Ulytau"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_16
@@ -20261,7 +20261,7 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_kg_c
 msgid "Чуйская область"
-msgstr ""
+msgstr "Provincia de Chuy"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_10
@@ -21266,84 +21266,84 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_kr_42
 msgid "강원도"
-msgstr ""
+msgstr "Gangwon"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_41
 msgid "경기도"
-msgstr ""
+msgstr "Gyeonggi"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_48
 msgid "경상남도"
-msgstr ""
+msgstr "Gyeongsang del Sur"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_47
 msgid "경상북도"
-msgstr ""
+msgstr "Gyeongsang del Norte"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_29
 msgid "광주광역시"
-msgstr ""
+msgstr "Gwangju"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_27
 msgid "대구광역시"
-msgstr ""
+msgstr "Daegu"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_30
 msgid "대전광역시"
-msgstr ""
+msgstr "Daejeon"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_26
 msgid "부산광역시"
-msgstr ""
+msgstr "Busan"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_11
 msgid "서울특별시"
-msgstr ""
+msgstr "Seúl"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_50
 msgid "세종특별자치시"
-msgstr ""
+msgstr "Sejong"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_31
 msgid "울산광역시"
-msgstr ""
+msgstr "Ulsan"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_28
 msgid "인천광역시"
-msgstr ""
+msgstr "Incheon"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_46
 msgid "전라남도"
-msgstr ""
+msgstr "Jeolla del Sur"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_45
 msgid "전라북도"
-msgstr ""
+msgstr "Jeolla del Norte"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_49
 msgid "제주특별자치도"
-msgstr ""
+msgstr "Jeju-do"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_44
 msgid "충청남도"
-msgstr ""
+msgstr "Chungcheong del Sur"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_43
 msgid "충청북도"
-msgstr ""
+msgstr "Chungcheong del Norte"
