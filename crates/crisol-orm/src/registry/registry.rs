@@ -3,7 +3,9 @@ use std::sync::Arc;
 
 use crisol_core::{CrisolError, ModuleManifest};
 
-use super::{AggregateTrigger, ChangeObserver, DefaultsProvider, ModelSchema, RelatedTrigger};
+use super::{
+    AggregateTrigger, ChangeObserver, DefaultsProvider, JobHandler, ModelSchema, RelatedTrigger,
+};
 use crate::MethodChain;
 
 /// Every model, method chain and trigger of one set of installed modules.
@@ -18,6 +20,8 @@ pub struct Registry {
     pub(crate) check_messages: HashMap<String, String>,
     pub(crate) defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
     pub(crate) change_observers: Vec<Arc<dyn ChangeObserver>>,
+    /// Job handlers by name (`base.autovacuum`).
+    pub(crate) job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
     pub(crate) module_order: Vec<String>,
     pub(crate) available_modules: Vec<ModuleManifest>,
 }
@@ -81,6 +85,18 @@ impl Registry {
 
     pub fn defaults_providers(&self) -> &[Arc<dyn DefaultsProvider>] {
         &self.defaults_providers
+    }
+
+    /// The job handler registered under a name.
+    pub fn job_handler(&self, name: &str) -> Option<&Arc<dyn JobHandler>> {
+        self.job_handlers.get(name)
+    }
+
+    /// Every job handler with its name, by name.
+    pub fn job_handlers(&self) -> impl Iterator<Item = (&str, &Arc<dyn JobHandler>)> {
+        self.job_handlers
+            .iter()
+            .map(|(name, handler)| (name.as_str(), handler))
     }
 
     /// The manifests of every module the binary offers, installed or not.

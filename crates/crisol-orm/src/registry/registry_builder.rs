@@ -8,7 +8,7 @@ use crisol_core::{
 
 use super::{
     AggregateTrigger, ChangeObserver, DefaultsProvider, DelegationResolver, DependencyPath,
-    ModelSchema, Registry, RelatedResolver, RelatedTrigger,
+    JobHandler, ModelSchema, Registry, RelatedResolver, RelatedTrigger,
 };
 use crate::access::Operation;
 use crate::sql::{ConstraintName, SqlIdentifier};
@@ -26,6 +26,7 @@ pub struct RegistryBuilder {
     constraints: Vec<(String, ConstraintDefinition)>,
     defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
     change_observers: Vec<Arc<dyn ChangeObserver>>,
+    job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
     errors: Vec<CrisolError>,
 }
 
@@ -104,6 +105,25 @@ impl RegistryBuilder {
         self.defaults_providers.push(provider);
     }
 
+    /// Registers a job handler under `name`, which starts with the module's
+    /// name and a dot (`base.autovacuum`) and is unique.
+    pub fn job_handler(&mut self, name: &str, handler: Arc<dyn JobHandler>) {
+        let prefix = format!("{}.", self.current_module);
+        if !name.starts_with(&prefix) || name.len() == prefix.len() {
+            self.errors.push(CrisolError::InvalidDefinition(format!(
+                "job handler `{name}` must be named `{prefix}<name>`"
+            )));
+            return;
+        }
+        if self.job_handlers.contains_key(name) {
+            self.errors.push(CrisolError::InvalidDefinition(format!(
+                "job handler `{name}` is registered twice"
+            )));
+            return;
+        }
+        self.job_handlers.insert(name.to_owned(), handler);
+    }
+
     fn finish(mut self, order: Vec<String>) -> Result<Registry, CrisolError> {
         if let Some(error) = self.errors.pop() {
             return Err(error);
@@ -132,6 +152,7 @@ impl RegistryBuilder {
             check_messages,
             defaults_providers: self.defaults_providers,
             change_observers: self.change_observers,
+            job_handlers: self.job_handlers,
             module_order: order,
             available_modules: Vec::new(),
         })
