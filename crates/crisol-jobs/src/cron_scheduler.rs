@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use crisol_core::{CodeTerm, FieldKind, FieldValues, Value};
 use crisol_orm::Environment;
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlParameters, SqlStatement, TranslatedText};
 use sqlx::Row;
 
 use crate::{CronInterval, IntervalUnit, JobQueue, JobState, JobsError, NewJob};
@@ -111,17 +111,22 @@ impl CronScheduler {
         JobsError::Validation(Self::ALREADY_RUNNING.source.to_owned())
     }
 
-    /// Queues the job of a locked cron, moves its next call past `now` when
-    /// it has come, and deletes the triggers that have come.
+    /// Queues the job of a locked cron, named in English as Odoo's
+    /// `cron_name`, moves its next call past `now` when it has come, and
+    /// deletes the triggers that have come.
     async fn queue(
         environment: &mut Environment,
         cron_id: i64,
         now: DateTime<Utc>,
     ) -> Result<i64, JobsError> {
+        let language = environment.language().to_owned();
+        environment.set_language(TranslatedText::SOURCE_LANGUAGE);
         let crons = environment
             .browse(Self::MODEL, vec![cron_id])
             .read(environment, &Self::FIELDS)
-            .await?;
+            .await;
+        environment.set_language(&language);
+        let crons = crons?;
         let Some(cron) = crons.first() else {
             return Err(JobsError::Orm(crisol_orm::OrmError::MissingRecords {
                 model: Self::MODEL.to_owned(),
