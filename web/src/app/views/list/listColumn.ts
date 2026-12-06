@@ -17,6 +17,8 @@ export interface ListColumn {
   imageField: string | null;
   /** The arch's `widget` (`many2one_avatar`, `boolean_toggle`, `badge`...), null without one. */
   widget: string | null;
+  /** Odoo's `sum="..."` or `avg="..."` on a numeric column: the footer and group rows show it; null shows nothing. */
+  aggregate: 'sum' | 'avg' | null;
 }
 
 export function buildListColumns(arch: ArchElement, fields: FieldDescriptions, model: string): ListColumn[] {
@@ -42,6 +44,22 @@ export function buildListColumns(arch: ArchElement, fields: FieldDescriptions, m
         model,
         imageField: index === 0 ? imageField : null,
         widget: element.attrs['widget'] ?? null,
+        aggregate: listAggregate(element, field),
       };
     });
+}
+
+function listAggregate(element: ArchElement, field: FieldDescription): 'sum' | 'avg' | null {
+  if (!isNumericFieldType(field.type)) {
+    return null;
+  }
+  return element.attrs['sum'] !== undefined ? 'sum' : element.attrs['avg'] !== undefined ? 'avg' : null;
+}
+
+/** The value a column's footer or group row shows: its sum, or the average over the records counted. */
+export function aggregatedValue(column: ListColumn, sum: number | undefined, count: number): number | undefined {
+  if (column.aggregate === null || sum === undefined) {
+    return undefined;
+  }
+  return column.aggregate === 'avg' ? (count > 0 ? sum / count : 0) : sum;
 }

@@ -6,7 +6,7 @@ import { Checkbox } from '../../design/checkbox/checkbox';
 import { Icon } from '../../design/icon/icon';
 import { Skeleton } from '../../design/skeleton/skeleton';
 import { injectGroupRecords } from './groupedRecords';
-import type { ListColumn } from './listColumn';
+import { aggregatedValue, type ListColumn } from './listColumn';
 import { ListRow } from './listRow';
 import type { ListSelection } from './listSelection';
 
@@ -37,7 +37,7 @@ import type { ListSelection } from './listSelection';
       </td>
       @for (column of trailingColumns(); track column.name) {
         <td class="h-9 border-b border-line px-3" [class.text-right]="column.numeric">
-          {{ column.numeric ? formatter.formatAggregate(group().aggregates[column.name], column.field) : '' }}
+          {{ groupTotal(column) }}
         </td>
       }
       <td class="border-b border-line"></td>
@@ -85,10 +85,18 @@ export class ListGroup {
   });
   protected readonly recordIds = computed(() => this.groupRecords.records().map((record) => record.id));
 
-  /** The group label spans the leading text columns; numeric columns show the group totals. */
+  /** The group label spans the leading columns; columns the arch sums or averages show the group's value. */
   protected readonly labelSpan = computed(() => {
-    const firstNumeric = this.columns().findIndex((column) => column.numeric);
-    return firstNumeric === -1 ? this.columns().length : Math.max(firstNumeric, 1);
+    const firstAggregated = this.columns().findIndex((column) => column.aggregate !== null);
+    return firstAggregated === -1 ? this.columns().length : Math.max(firstAggregated, 1);
   });
   protected readonly trailingColumns = computed(() => this.columns().slice(this.labelSpan()));
+
+  protected groupTotal(column: ListColumn): string {
+    const group = this.group();
+    return this.formatter.formatAggregate(
+      aggregatedValue(column, group.aggregates[column.name], group.count),
+      column.field,
+    );
+  }
 }

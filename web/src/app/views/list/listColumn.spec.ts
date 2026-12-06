@@ -1,6 +1,6 @@
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { buildListColumns } from './listColumn';
+import { aggregatedValue, buildListColumns } from './listColumn';
 
 describe('buildListColumns', () => {
   const fields: FieldDescriptions = {
@@ -34,5 +34,25 @@ describe('buildListColumns', () => {
       children: [field('name'), { tag: 'field', attrs: { name: 'email', widget: 'email' }, children: [] }],
     };
     expect(buildListColumns(arch, fields, 'res.partner').map((column) => column.widget)).toEqual([null, 'email']);
+  });
+
+  it('sums or averages only the numeric columns the arch asks for', () => {
+    const numericFields: FieldDescriptions = {
+      color: { type: 'integer', string: 'Color' },
+      amount: { type: 'float', string: 'Amount' },
+      rate: { type: 'float', string: 'Rate' },
+    };
+    const arch: ArchElement = {
+      tag: 'list',
+      attrs: {},
+      children: [
+        field('color'),
+        { tag: 'field', attrs: { name: 'amount', sum: 'Total' }, children: [] },
+        { tag: 'field', attrs: { name: 'rate', avg: 'Average' }, children: [] },
+      ],
+    };
+    const columns = buildListColumns(arch, numericFields, 'res.currency');
+    expect(columns.map((column) => column.aggregate)).toEqual([null, 'sum', 'avg']);
+    expect(columns.map((column) => aggregatedValue(column, 12, 4))).toEqual([undefined, 12, 3]);
   });
 });

@@ -6,7 +6,7 @@ import type { ServerRecord } from '../../core/api/types/recordValues';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Checkbox } from '../../design/checkbox/checkbox';
 import { SortHeader, type SortDirection } from '../../design/table/sortHeader';
-import type { ListColumn } from './listColumn';
+import { aggregatedValue, type ListColumn } from './listColumn';
 import { ListGroup } from './listGroup';
 import { ListRow } from './listRow';
 import type { ListSelection } from './listSelection';
@@ -17,7 +17,7 @@ export interface RecordOpening {
   recordIds: number[];
 }
 
-/** Desktop list: sortable columns, selection, optional columns, groups with totals and a footer total. */
+/** Desktop list: sortable columns, selection, optional columns, groups, and the totals the arch asks for. */
 @Component({
   selector: 'crisol-list-view',
   imports: [Checkbox, ListGroup, ListRow, OptionalColumns, SortHeader, TranslocoPipe],
@@ -43,14 +43,16 @@ export class ListView {
 
   protected readonly groups = computed(() => this.grouped()?.groups ?? null);
   protected readonly visibleIds = computed(() => this.records().map((record) => record.id));
-  protected readonly hasTotals = computed(() => this.columns().some((column) => column.numeric));
+  /** Odoo sums (or averages) only the columns whose arch asks for it with `sum` or `avg`. */
+  protected readonly hasTotals = computed(() => this.columns().some((column) => column.aggregate !== null));
 
   protected totalOf(column: ListColumn): string {
     const grouped = this.grouped();
-    const total = grouped
+    const count = grouped ? grouped.totals.count : this.records().length;
+    const sum = grouped
       ? grouped.totals.aggregates[column.name]
-      : this.records().reduce((sum, record) => sum + Number(record[column.name] || 0), 0);
-    return this.formatter.formatAggregate(total, column.field);
+      : this.records().reduce((total, record) => total + Number(record[column.name] || 0), 0);
+    return this.formatter.formatAggregate(aggregatedValue(column, sum, count), column.field);
   }
 
   protected sortDirection(fieldName: string): SortDirection {

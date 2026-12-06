@@ -240,7 +240,7 @@ export class ActionPage {
         domain: this.domain(),
         groupby: groupBy?.groupBy ?? '',
         aggregates: this.columns()
-          .filter((column) => column.numeric)
+          .filter((column) => column.aggregate !== null)
           .map((column) => column.name),
       }),
       enabled: groupBy !== null && this.ready(),

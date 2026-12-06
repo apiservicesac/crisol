@@ -64,7 +64,7 @@
           <td class="h-10"></td>
           @for (column of columns(); track column.name; let first = $first) {
             <td class="h-10 px-3" [class.text-right]="column.numeric">
-              {{ first ? ('list.total' | transloco) : column.numeric ? totalOf(column) : '' }}
+              {{ column.aggregate ? totalOf(column) : first ? ('list.total' | transloco) : '' }}
             </td>
           }
           <td></td>
