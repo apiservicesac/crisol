@@ -6,7 +6,7 @@ use crisol_orm::{Environment, Operation, OrmError, RecordSet};
 use serde_json::{Value as JsonValue, json};
 
 use super::{ApiKey, ApiKeyDescription, Company, Device, Group, OwnPasswordChange, Partner};
-use crate::services::IdentityCheck;
+use crate::services::{DeviceRevocation, IdentityCheck};
 
 /// `res.users`: people who log in. Like Odoo, a user is a contact
 /// (delegation to `res.partner`): name, email, language, timezone and
@@ -176,6 +176,31 @@ impl User {
             "target": "new",
             "views": [[false, "form"]],
         }))
+    }
+
+    /// Log out from all devices: after the identity check, every session of
+    /// the user ends but this one, and the page reloads
+    #[api(write)]
+    async fn action_revoke_all_devices(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        if let Some(check) = IdentityCheck::require(
+            environment,
+            &records,
+            "action_revoke_all_devices",
+            &arguments,
+        )
+        .await?
+        {
+            return Ok(check);
+        }
+        environment.enter_sudo();
+        let revoked = DeviceRevocation::revoke_others(environment, records.ids()).await;
+        environment.leave_sudo();
+        revoked?;
+        Ok(json!({ "type": "ir.actions.client", "tag": "reload" }))
     }
 
     /// Add API Key: after the identity check, the New API Key dialog

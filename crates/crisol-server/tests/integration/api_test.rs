@@ -1573,3 +1573,102 @@ async fn an_active_test_false_context_finds_archived_records_too() {
         .await;
     assert_eq!(groups["groups"][0]["count"], 1);
 }
+
+#[tokio::test]
+async fn my_preferences_change_the_password_and_log_out_the_other_devices() {
+    let server = TestServer::start("api_preferences_security").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let other_device = server.login("admin", "admin-password").await;
+    let (_, session, _) = server
+        .call("GET", "/api/v1/session", Some(&cookie), json!(null))
+        .await;
+    let admin = session["user"]["id"].as_i64().unwrap();
+    let models = "/api/v1/models";
+    let (status, asked, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/call/preference_change_password"),
+            Some(&cookie),
+            json!({ "ids": [admin], "arguments": {} }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(asked["result"]["res_model"], "res.users.identitycheck");
+    let (status, wrong, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users.identitycheck/call/run_check"),
+            Some(&cookie),
+            json!({ "ids": [asked["result"]["res_id"]], "arguments": { "password": "wrong" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{wrong}");
+    let (_, dialog, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users.identitycheck/call/run_check"),
+            Some(&cookie),
+            json!({ "ids": [asked["result"]["res_id"]], "arguments": { "password": "admin-password" } }),
+        )
+        .await;
+    assert_eq!(dialog["result"]["res_model"], "change.password.own");
+    let (_, wizard, _) = server
+        .call(
+            "POST",
+            &format!("{models}/change.password.own/create"),
+            Some(&cookie),
+            json!({ "values": {} }),
+        )
+        .await;
+    let (status, changed, _) = server
+        .call(
+            "POST",
+            &format!("{models}/change.password.own/call/change_password"),
+            Some(&cookie),
+            json!({
+                "ids": [wizard["id"]],
+                "arguments": { "new_password": "new-secret", "confirm_password": "new-secret" }
+            }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(changed["result"]["tag"], "reload");
+    let (status, _, _) = server
+        .call(
+            "POST",
+            "/api/v1/session/login",
+            None,
+            json!({ "login": "admin", "password": "admin-password" }),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::UNAUTHORIZED,
+        "the old password no longer works"
+    );
+    let newest_device = server.login("admin", "new-secret").await;
+
+    let (status, logged_out, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/call/action_revoke_all_devices"),
+            Some(&cookie),
+            json!({ "ids": [admin], "arguments": {} }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        logged_out["result"]["tag"], "reload",
+        "the identity was checked a moment ago"
+    );
+    for (device, expected) in [
+        (&cookie, StatusCode::OK),
+        (&other_device, StatusCode::UNAUTHORIZED),
+        (&newest_device, StatusCode::UNAUTHORIZED),
+    ] {
+        let (status, _, _) = server
+            .call("GET", "/api/v1/session", Some(device), json!(null))
+            .await;
+        assert_eq!(status, expected, "only this device stays logged in");
+    }
+}

@@ -32,7 +32,11 @@
                         <page string="Preferences" name="preferences">
                             <group>
                                 <group name="preferences_main">
-                                    <field name="lang" required="1"/>
+                                    <label for="lang"/>
+                                    <div class="o_row">
+                                        <field name="lang" required="1"/>
+                                        <button type="action" name="%(base.action_view_base_language_install)d" class="oe_edit_only btn-sm btn-link mb4 fa fa-globe" groups="base.group_system" aria-label="Add a language" title="Add a language"/>
+                                    </div>
                                     <field name="signature"/>
                                 </group>
                                 <group name="other_preferences"/>
@@ -78,7 +82,11 @@
                         <page string="Preferences" name="preferences_page">
                             <group>
                                 <group>
-                                    <field name="lang" required="1" readonly="0"/>
+                                    <label for="lang"/>
+                                    <div class="o_row">
+                                        <field name="lang" required="1" readonly="0"/>
+                                        <button type="action" name="%(base.action_view_base_language_install)d" class="oe_edit_only btn-sm btn-link mb4 fa fa-globe" groups="base.group_system" aria-label="Add a language" title="Add a language"/>
+                                    </div>
                                     <field name="signature" readonly="0"/>
                                 </group>
                                 <group name="other_preferences"/>
@@ -116,7 +124,10 @@
                                     <h4>Devices</h4>
                                     <p>Check if they are yours.</p>
                                 </div>
-                                <field name="device_ids" mode="kanban"/>
+                                <div>
+                                    <field name="device_ids" mode="kanban"/>
+                                    <button name="action_revoke_all_devices" type="object" string="Log out from all devices" class="btn btn-secondary"/>
+                                </div>
                             </div>
                         </page>
                     </notebook>
