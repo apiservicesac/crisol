@@ -116,15 +116,22 @@
         <field name="name">crisol.grant.list</field>
         <field name="model">crisol.grant</field>
         <field name="arch" type="xml">
-            <list string="Permissions">
-                <field name="model"/>
+            <list string="Permissions" editable="bottom">
                 <field name="name"/>
-                <field name="effect"/>
+                <field name="model"/>
                 <field name="group_id"/>
-                <field name="user_id"/>
-                <field name="operations"/>
+                <field name="user_id" optional="show"/>
+                <field name="effect"/>
                 <field name="scope"/>
-                <field name="active"/>
+                <field name="perm_read"/>
+                <field name="perm_create"/>
+                <field name="perm_write"/>
+                <field name="perm_unlink"/>
+                <field name="perm_archive" optional="hide"/>
+                <field name="perm_export" optional="hide"/>
+                <field name="perm_import" optional="hide"/>
+                <field name="perm_print" optional="hide"/>
+                <field name="active" widget="boolean_toggle" optional="hide"/>
             </list>
         </field>
     </record>
