@@ -6,6 +6,7 @@ mod dependency_path;
 mod job_handler;
 mod job_run;
 mod model_schema;
+mod record_observer;
 #[allow(clippy::module_inception)]
 mod registry;
 mod registry_builder;
@@ -21,6 +22,7 @@ pub use dependency_path::DependencyPath;
 pub use job_handler::{JobFuture, JobHandler};
 pub use job_run::JobRun;
 pub use model_schema::ModelSchema;
+pub use record_observer::RecordObserver;
 pub use registry::Registry;
 pub use registry_builder::RegistryBuilder;
 pub use registry_handle::RegistryHandle;

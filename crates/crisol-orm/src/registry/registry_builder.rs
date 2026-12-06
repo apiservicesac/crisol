@@ -8,7 +8,7 @@ use crisol_core::{
 
 use super::{
     AggregateTrigger, ChangeObserver, DefaultsProvider, DelegationResolver, DependencyPath,
-    JobHandler, ModelSchema, Registry, RelatedResolver, RelatedTrigger,
+    JobHandler, ModelSchema, RecordObserver, Registry, RelatedResolver, RelatedTrigger,
 };
 use crate::access::Operation;
 use crate::sql::{ConstraintName, SqlIdentifier};
@@ -27,6 +27,7 @@ pub struct RegistryBuilder {
     constraints: Vec<(String, ConstraintDefinition)>,
     defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
     change_observers: Vec<Arc<dyn ChangeObserver>>,
+    record_observers: Vec<Arc<dyn RecordObserver>>,
     job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
     errors: Vec<CrisolError>,
 }
@@ -108,6 +109,12 @@ impl RegistryBuilder {
         self.change_observers.push(observer);
     }
 
+    /// Observes the records of some models as they are created, written
+    /// and deleted, see `RecordObserver`.
+    pub fn record_observer(&mut self, observer: Arc<dyn RecordObserver>) {
+        self.record_observers.push(observer);
+    }
+
     pub fn defaults_provider(&mut self, provider: Arc<dyn DefaultsProvider>) {
         self.defaults_providers.push(provider);
     }
@@ -160,6 +167,7 @@ impl RegistryBuilder {
             check_messages,
             defaults_providers: self.defaults_providers,
             change_observers: self.change_observers,
+            record_observers: self.record_observers,
             job_handlers: self.job_handlers,
             module_order: order,
             available_modules: Vec::new(),
@@ -185,6 +193,11 @@ impl RegistryBuilder {
             }
             for field in extension.fields {
                 schema.add_field_module(&field.name, &module);
+                schema.put_field(field);
+            }
+            for (field_name, sequence) in extension.tracking {
+                let mut field = schema.field(&field_name)?.clone();
+                field.tracking = Some(sequence);
                 schema.put_field(field);
             }
             schema.constraints.extend(extension.constraints);

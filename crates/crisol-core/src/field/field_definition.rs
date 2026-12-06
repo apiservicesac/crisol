@@ -41,6 +41,9 @@ pub struct FieldDefinition {
     /// `selection='_lang_get'`): the method of the model declaring the
     /// field answers `[[value, label], ...]`.
     pub selection_method: Option<String>,
+    /// Changes are logged in the record's chatter by `mail.thread`, in
+    /// this order (Odoo's `tracking=True` / `tracking=2`).
+    pub tracking: Option<u32>,
 }
 
 impl FieldDefinition {
@@ -71,6 +74,7 @@ impl FieldDefinition {
             resized_from: None,
             settings: SettingsParameters::default(),
             selection_method: None,
+            tracking: None,
         }
     }
 
@@ -225,6 +229,13 @@ impl FieldDefinition {
     /// GIN trigram index for fast `ilike` searches on text columns.
     pub fn trigram_index(mut self) -> Self {
         self.index = FieldIndex::Trigram;
+        self
+    }
+
+    /// Logs the field's changes in the chatter of models inheriting
+    /// `mail.thread`, ordered by `sequence` (Odoo's `tracking=sequence`).
+    pub fn tracking(mut self, sequence: u32) -> Self {
+        self.tracking = Some(sequence);
         self
     }
 

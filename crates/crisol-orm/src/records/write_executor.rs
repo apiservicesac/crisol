@@ -1,6 +1,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::future::Future;
 use std::pin::Pin;
+use std::sync::Arc;
 
 use crisol_core::{CrisolError, FieldKind, FieldValues, Value};
 
@@ -11,7 +12,7 @@ use super::{
 };
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
-use crate::{Environment, FieldAttachments, ModelSchema, OrmError};
+use crate::{Environment, FieldAttachments, ModelSchema, OrmError, RecordObserver};
 
 /// Writes the same values on many records: one UPDATE for the columns, then
 /// many2many replacement, new one2many children, related and delegated values
@@ -45,12 +46,61 @@ impl WriteExecutor {
             field_access.ensure_writable(&values)?;
         }
         RecordGuard::ensure(environment, model, ids, &rules).await?;
+        let registry = environment.registry().clone();
+        let observers = registry.record_observers(model);
         environment.enter_sudo();
-        let written = Self::write_with_inverse_inputs(environment, model, ids, values).await;
+        let written = Self::write_observed(environment, model, ids, &values, &observers).await;
         environment.leave_sudo();
-        written?;
+        let previous = written?;
         RecordGuard::ensure_after(environment, model, ids, &rules).await?;
-        environment.records_changed(model).await
+        environment.records_changed(model).await?;
+        for observer in observers {
+            observer
+                .written(environment, model, &previous, &values)
+                .await?;
+        }
+        Ok(())
+    }
+
+    /// Reads what the observers want, then writes; answers what was read.
+    async fn write_observed(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        values: &FieldValues,
+        observers: &[Arc<dyn RecordObserver>],
+    ) -> Result<Vec<FieldValues>, OrmError> {
+        let previous = Self::previous_values(environment, model, ids, values, observers).await?;
+        Self::write_with_inverse_inputs(environment, model, ids, values.clone()).await?;
+        Ok(previous)
+    }
+
+    /// The values the observers want before the write, of the written
+    /// fields they watch, with each record's id; read as the superuser.
+    async fn previous_values(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        values: &FieldValues,
+        observers: &[Arc<dyn RecordObserver>],
+    ) -> Result<Vec<FieldValues>, OrmError> {
+        if observers.is_empty() {
+            return Ok(Vec::new());
+        }
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
+        let mut names: BTreeSet<String> = BTreeSet::new();
+        for observer in observers {
+            names.extend(
+                observer
+                    .previous_fields(schema)
+                    .into_iter()
+                    .filter(|name| values.contains(name)),
+            );
+        }
+        names.insert(ModelSchema::ID.to_owned());
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        ReadExecutor::read(environment, model, ids, &names).await
     }
 
     /// Writing `active` alone archives or restores (operation `archive`);

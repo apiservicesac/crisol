@@ -316,6 +316,19 @@ ModelDefinition::new("res.config.settings", "Config Settings").transient()
 
 Odoo's `TransientModel`: records for wizards and settings. Creating records of a transient model deletes its rows written more than `TransientVacuum::MAX_AGE_HOURS` (1) ago, through the ORM as the superuser; `TransientVacuum::vacuum_all` cleans every transient model.
 
+### Tracked fields
+
+```rust
+FieldDefinition::char("email").tracking(1)                 // #[field(tracking = 1)]; #[field(tracking)] is 100
+ModelExtension::new("res.partner").tracking("email", 1)     // tracks a field another module declared
+```
+
+Odoo's `tracking=`: the field's changes are logged in the chatter of models inheriting `mail.thread` (`docs/11-messaging.md`), in the order of the number. The ORM only keeps the flag; `mail` reads it.
+
+### Record observers
+
+`RecordObserver` (`RegistryBuilder::record_observer`) is told about the records of the models it `observes` as the public API creates (`created`, after the rows exist), writes (`written`, with each record's values of its `previous_fields` that the write gave, read before the write as the superuser) and deletes them (`unlinking`, before the rows go). It runs after the access checks, in the caller's environment, inside the same transaction: Odoo's overrides of `create`, `write` and `unlink` in a mixin. Writes and creations the ORM does on its own (delegated parents, one2many children, recomputations) are not observed.
+
 ### Settings parameters
 
 `config_parameter = "key"`, `implied_group = "module.group"`, `group = "module.a,module.b"` and `default_model = "model"` (builder: `.config_parameter(..)`, `.implied_group(..)`, `.group(..)`, `.default_model(..)`; XML-only modules: attributes of the declared `<field>`) tell `res.config.settings` where a setting is saved (`docs/09-settings.md`). `group` and `implied_group` are only accepted on boolean and selection fields.

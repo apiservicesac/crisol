@@ -52,6 +52,9 @@ impl CreateExecutor {
             RecordGuard::ensure_after(environment, model, &ids, &rules).await?;
             environment.records_changed(model).await?;
             let registry = environment.registry().clone();
+            for observer in registry.record_observers(model) {
+                observer.created(environment, model, &ids).await?;
+            }
             let schema = registry.model(model)?;
             if schema.transient {
                 TransientVacuum::vacuum(environment, schema).await?;

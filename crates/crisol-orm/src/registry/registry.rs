@@ -4,7 +4,8 @@ use std::sync::Arc;
 use crisol_core::{CrisolError, ModuleManifest};
 
 use super::{
-    AggregateTrigger, ChangeObserver, DefaultsProvider, JobHandler, ModelSchema, RelatedTrigger,
+    AggregateTrigger, ChangeObserver, DefaultsProvider, JobHandler, ModelSchema, RecordObserver,
+    RelatedTrigger,
 };
 use crate::MethodChain;
 
@@ -20,6 +21,7 @@ pub struct Registry {
     pub(crate) check_messages: HashMap<String, String>,
     pub(crate) defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
     pub(crate) change_observers: Vec<Arc<dyn ChangeObserver>>,
+    pub(crate) record_observers: Vec<Arc<dyn RecordObserver>>,
     /// Job handlers by name (`base.autovacuum`).
     pub(crate) job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
     pub(crate) module_order: Vec<String>,
@@ -79,6 +81,18 @@ impl Registry {
         self.change_observers
             .iter()
             .filter(|observer| observer.models().contains(&model))
+            .cloned()
+            .collect()
+    }
+
+    /// The record observers of a model, in module order.
+    pub fn record_observers(&self, model: &str) -> Vec<Arc<dyn RecordObserver>> {
+        let Ok(schema) = self.model(model) else {
+            return Vec::new();
+        };
+        self.record_observers
+            .iter()
+            .filter(|observer| observer.observes(schema))
             .cloned()
             .collect()
     }

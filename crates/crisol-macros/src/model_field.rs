@@ -71,6 +71,9 @@ impl ModelField {
         if options.sensitive {
             calls.push(quote!(.sensitive()));
         }
+        if let Some(sequence) = &options.tracking {
+            calls.push(quote!(.tracking(#sequence)));
+        }
         if let Some(default) = &options.default {
             let takes_text = matches!(self.field_type, FieldType::Char | FieldType::Html);
             calls.push(default.builder_tokens(&self.field_type, takes_text)?);

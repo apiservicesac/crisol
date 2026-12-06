@@ -20,6 +20,10 @@ impl UnlinkExecutor {
         }
         let rules = RecordGuard::rules(environment, model, &[Operation::UNLINK]).await?;
         RecordGuard::ensure(environment, model, ids, &rules).await?;
+        let registry = environment.registry().clone();
+        for observer in registry.record_observers(model) {
+            observer.unlinking(environment, model, ids).await?;
+        }
         environment.enter_sudo();
         let deleted = Self::unlink_unguarded(environment, model, ids).await;
         environment.leave_sudo();

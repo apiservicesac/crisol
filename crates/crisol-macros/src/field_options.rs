@@ -18,6 +18,8 @@ pub struct FieldOptions {
     /// `readonly = false`: a stored computed field the user may write.
     pub writable: Option<Span>,
     pub sensitive: bool,
+    /// `tracking` or `tracking = 2`: changes logged in the chatter.
+    pub tracking: Option<LitInt>,
     pub index: Option<TokenStream>,
     pub text: Option<Span>,
     pub selection: Option<(Span, Vec<(LitStr, LitStr)>)>,
@@ -57,8 +59,10 @@ pub struct FieldOptions {
 impl FieldOptions {
     pub const ATTRIBUTE: &'static str = "field";
     pub const TERMS_TRANSLATION: &'static str = "terms";
+    /// The order of `tracking` without a number (Odoo's `tracking=True`).
+    pub const DEFAULT_TRACKING: &'static str = "100";
 
-    const KNOWN_OPTIONS: &'static str = "string, help, required, readonly, index, sensitive, \
+    const KNOWN_OPTIONS: &'static str = "string, help, required, readonly, index, sensitive, tracking, \
         text, selection, default, on_delete, inverse, search, relation, column, comodel_column, \
         compute, depends, aggregate, related, store, translate, max_bytes, max_width, max_height, \
         config_parameter, implied_group, group, default_model";
@@ -104,6 +108,13 @@ impl FieldOptions {
                         }
                     }
                     "sensitive" => options.sensitive = true,
+                    "tracking" => {
+                        options.tracking = Some(if meta.input.peek(syn::Token![=]) {
+                            meta.value()?.parse()?
+                        } else {
+                            LitInt::new(Self::DEFAULT_TRACKING, span)
+                        });
+                    }
                     "text" => options.text = Some(span),
                     "index" => options.index = Some(Self::parse_index(&meta)?),
                     "selection" => {

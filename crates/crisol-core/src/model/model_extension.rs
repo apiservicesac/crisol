@@ -12,6 +12,10 @@ pub struct ModelExtension {
     /// Abstract models the extended model takes from now on (Odoo
     /// `_inherit = ['res.partner', 'mail.thread']`).
     pub inherit: Vec<String>,
+    /// Fields of the extended model whose changes are logged from now on,
+    /// with their order (Odoo's `email = fields.Char(tracking=1)` in an
+    /// `_inherit` class).
+    pub tracking: Vec<(String, u32)>,
 }
 
 impl ModelExtension {
@@ -22,6 +26,7 @@ impl ModelExtension {
             constraints: Vec::new(),
             checks: Vec::new(),
             inherit: Vec::new(),
+            tracking: Vec::new(),
         }
     }
 
@@ -34,6 +39,13 @@ impl ModelExtension {
     /// model, see `ModelDefinition::inherit`.
     pub fn inherit(mut self, abstract_model: &str) -> Self {
         self.inherit.push(abstract_model.to_owned());
+        self
+    }
+
+    /// Tracks an existing field of the extended model, see
+    /// `FieldDefinition::tracking`.
+    pub fn tracking(mut self, field_name: &str, sequence: u32) -> Self {
+        self.tracking.push((field_name.to_owned(), sequence));
         self
     }
 
