@@ -98,7 +98,7 @@
                                                 <span class="o_form_label o_td_label o_address_type">
                                                     <div invisible="type != 'invoice'">Invoice Address</div>
                                                     <div invisible="type != 'delivery'">Delivery Address</div>
-                                                    <div invisible="type != 'other'">Other Address</div>
+                                                    <div invisible="type != 'other'">Address</div>
                                                 </span>
                                                 <div class="o_address_format" name="div_address">
                                                     <field name="street" placeholder="Street..." class="o_address_street"/>
