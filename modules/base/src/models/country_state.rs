@@ -27,10 +27,6 @@ pub struct CountryState {
         translate
     )]
     pub name: String,
-    #[field(
-        string = "State Code",
-        help = "The state code.",
-        required
-    )]
+    #[field(string = "State Code", help = "The state code.", required)]
     pub code: String,
 }
