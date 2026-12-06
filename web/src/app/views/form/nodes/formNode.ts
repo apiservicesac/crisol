@@ -81,11 +81,13 @@ export class FormNode {
   };
 
   /**
-   * Elements styled by an arch class: Odoo's `alert` (a note of the form, such as the warnings of wizards) and
+   * Elements styled by an arch class: Odoo's `alert` (a note of the form, such as the warnings of wizards; `alert-warning`
+   * a warning, such as the possible duplicates of a contact) and
    * `o_setting_row` (a setting: its title and help on the left, what changes it on the right, as the preferences'
    * Security tab).
    */
   private static readonly classStyles: Readonly<Record<string, string>> = {
+    'alert-warning': 'mb-3 block rounded-lg bg-warning-soft px-3 py-2 text-ink',
     alert: 'mb-3 block rounded-lg bg-accent-soft px-3 py-2 text-ink',
     o_setting_row:
       'mb-4 flex flex-col gap-2 border-b border-line pb-4 last:border-b-0 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-start md:gap-6',
