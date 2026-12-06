@@ -20,6 +20,8 @@ import { KanbanColumn } from './kanbanColumn';
             [group]="group"
             [fields]="fields()"
             [order]="order()"
+            [buttons]="buttons()"
+            [openable]="openable()"
             (opened)="opened.emit($event)"
           />
         }
@@ -32,6 +34,7 @@ import { KanbanColumn } from './kanbanColumn';
             [record]="record"
             [fields]="fields()"
             [buttons]="buttons()"
+            [openable]="openable()"
             (opened)="opened.emit({ recordId: record.id, recordIds: recordIds() })"
           />
         }
@@ -48,8 +51,10 @@ export class KanbanView {
   readonly records = input<ServerRecord[]>([]);
   readonly grouped = input<ReadGroupResult | null>(null);
   readonly order = input.required<string>();
-  /** The object buttons of the arch's `<footer>`, on every card. */
+  /** The buttons and links of the arch's `<footer>`, on every card. */
   readonly buttons = input<ArchElement[]>([]);
+  /** Whether clicking a card opens its record (Odoo's `can_open`). */
+  readonly openable = input(true);
   readonly stale = input(false);
   readonly opened = output<RecordOpening>();
 

@@ -16,6 +16,7 @@ import { Badge } from '../../design/badge/badge';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
 import { mimetypeIcon } from '../../design/icon/mimetypeIcon';
+import { textContent } from '../shared/archQueries';
 import { RelatedTags } from '../shared/relatedTags';
 
 export interface CardField {
@@ -39,7 +40,12 @@ export interface CardField {
   selector: 'crisol-kanban-card',
   imports: [Badge, Button, Icon, RelatedTags],
   template: `
-    <button type="button" class="flex min-h-28 w-full flex-1 items-stretch text-left" (click)="opened.emit()">
+    <button
+      type="button"
+      class="flex min-h-28 w-full flex-1 items-stretch text-left"
+      [class.cursor-default]="!openable()"
+      (click)="openable() && opened.emit()"
+    >
       @if (imageUrl(); as url) {
         <span class="w-19 shrink-0 bg-sunken" aria-hidden="true">
           <img class="size-full object-cover" alt="" loading="lazy" [src]="url" />
@@ -79,15 +85,21 @@ export interface CardField {
     @if (visibleButtons().length > 0) {
       <div class="flex flex-wrap gap-1.5 border-t border-line px-3 py-2">
         @for (button of visibleButtons(); track $index) {
-          <button
-            crisol-button
-            type="button"
-            [variant]="highlighted(button) ? 'primary' : 'secondary'"
-            [disabled]="busy()"
-            (click)="press(button)"
-          >
-            {{ button.attrs['string'] ?? button.attrs['name'] }}
-          </button>
+          @if (linkOf(button); as url) {
+            <a crisol-button variant="secondary" target="_blank" rel="noopener noreferrer" [href]="url">
+              {{ labelOf(button) }}
+            </a>
+          } @else {
+            <button
+              crisol-button
+              type="button"
+              [variant]="highlighted(button) ? 'primary' : 'secondary'"
+              [disabled]="busy()"
+              (click)="press(button)"
+            >
+              {{ labelOf(button) }}
+            </button>
+          }
         }
       </div>
     }
@@ -102,6 +114,7 @@ export class KanbanCard {
   private static readonly badgeWidget = 'badge';
   private static readonly mimetypeWidget = 'image_mimetype';
   private static readonly tagsWidget = 'many2many_tags';
+  private static readonly hrefField = /^record\.(\w+)\.raw_value$/;
   private static readonly lineIcons: Record<string, IconName | undefined> = {
     city: 'mapPin',
     email: 'mail',
@@ -126,8 +139,14 @@ export class KanbanCard {
   private readonly toastStore = inject(ToastStore);
   private readonly errorDescriber = inject(ErrorDescriber);
   protected readonly busy = signal(false);
+  /** Whether clicking the card opens its record (Odoo's `can_open`); `<a type="open">` always does. */
+  readonly openable = input(true);
   protected readonly visibleButtons = computed(() =>
-    this.buttons().filter((button) => !evaluateModifier(button.attrs['invisible'], this.record())),
+    this.buttons().filter(
+      (button) =>
+        !evaluateModifier(button.attrs['invisible'], this.record()) &&
+        (button.tag !== 'a' || button.attrs['type'] === 'open' || this.linkOf(button) !== null),
+    ),
   );
 
   private readonly texts = computed(() =>
@@ -191,7 +210,22 @@ export class KanbanCard {
     return classes.includes('btn-primary') || classes.includes('oe_highlight');
   }
 
+  protected labelOf(button: ArchElement): string {
+    return button.attrs['string'] ?? (textContent(button) || (button.attrs['name'] ?? ''));
+  }
+
+  /** The URL of a link to a field of the card (Odoo's `t-att-href="record.website.raw_value"`), null otherwise. */
+  protected linkOf(button: ArchElement): string | null {
+    const fieldName = KanbanCard.hrefField.exec(button.attrs['t-att-href'] ?? '')?.[1];
+    const url = fieldName ? this.record()[fieldName] : null;
+    return button.tag === 'a' && typeof url === 'string' && url !== '' ? url : null;
+  }
+
   protected async press(button: ArchElement): Promise<void> {
+    if (button.attrs['type'] === 'open') {
+      this.opened.emit();
+      return;
+    }
     const methodName = button.attrs['name'];
     if (button.attrs['type'] !== 'object' || !methodName) {
       return;

@@ -26,6 +26,7 @@ import { KanbanCard, type CardField } from './kanbanCard';
           [record]="record"
           [fields]="fields()"
           [buttons]="buttons()"
+          [openable]="openable()"
           (opened)="opened.emit({ recordId: record.id, recordIds: recordIds() })"
         />
       }
@@ -40,8 +41,10 @@ export class KanbanColumn {
   readonly group = input.required<RecordGroup>();
   readonly fields = input.required<CardField[]>();
   readonly order = input.required<string>();
-  /** The object buttons of the arch's `<footer>`, on every card. */
+  /** The buttons and links of the arch's `<footer>`, on every card. */
   readonly buttons = input<ArchElement[]>([]);
+  /** Whether clicking a card opens its record (Odoo's `can_open`). */
+  readonly openable = input(true);
   readonly opened = output<RecordOpening>();
 
   protected readonly groupRecords = injectGroupRecords({

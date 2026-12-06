@@ -14,7 +14,7 @@ import { IconButton } from '../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../design/skeleton/skeleton';
 import { ToastStore } from '../../../design/toast/toastStore';
 import { ActionRunner } from '../../dialogs/actionRunner';
-import { buildCardFields } from '../../kanban/cardFields';
+import { buildCardButtons, buildCardFields } from '../../kanban/cardFields';
 import { KanbanCard, type CardField } from '../../kanban/kanbanCard';
 import { buildListColumns } from '../../list/listColumn';
 import { ListEditing } from '../../list/listEditing';
@@ -157,11 +157,7 @@ export class One2manyWidget extends FieldWidget {
   });
   protected readonly cardButtons = computed(() => {
     const arch = this.subArch();
-    return arch
-      ? childElements(arch)
-          .filter((element) => element.tag === 'footer')
-          .flatMap((footer) => childElements(footer).filter((element) => element.tag === 'button'))
-      : [];
+    return arch ? buildCardButtons(arch) : [];
   });
   protected readonly buttons = computed(() => {
     const arch = this.subArch();
