@@ -3,14 +3,22 @@ import { ChangeDetectionStrategy, Component, computed, input, type TemplateRef }
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { childElements } from '../../shared/archQueries';
 import { AddressNode } from './addressNode';
+import { LabeledRowNode } from './labeledRowNode';
 
-/** One entry of a group: a node, or an address label with its address block (one row). */
-type GroupEntry = { element: ArchElement; address: null } | { element: ArchElement; address: ArchElement };
+/**
+ * One entry of a group: a node, an address label with its address block, or a label with the `o_row` of elements it
+ * names (each one row).
+ */
+interface GroupEntry {
+  element: ArchElement;
+  address: ArchElement | null;
+  row: ArchElement | null;
+}
 
 /** `<group>`: nested groups become columns; fields inside get a label column. */
 @Component({
   selector: 'crisol-group-node',
-  imports: [AddressNode, NgTemplateOutlet],
+  imports: [AddressNode, LabeledRowNode, NgTemplateOutlet],
   template: `
     <div [class]="hasColumns() ? 'grid gap-x-9 md:grid-cols-2' : 'flex flex-col'">
       @if (node().attrs['string']; as title) {
@@ -19,6 +27,8 @@ type GroupEntry = { element: ArchElement; address: null } | { element: ArchEleme
       @for (entry of entries(); track $index) {
         @if (entry.address; as address) {
           <crisol-address-node [labelNode]="entry.element" [node]="address" />
+        } @else if (entry.row; as row) {
+          <crisol-labeled-row-node [labelNode]="entry.element" [node]="row" [childTemplate]="childTemplate()" />
         } @else {
           <ng-container
             *ngTemplateOutlet="
@@ -39,7 +49,7 @@ export class GroupNode {
 
   protected readonly children = computed(() => childElements(this.node()));
   protected readonly hasColumns = computed(() => this.children().some((child) => child.tag === 'group'));
-  /** Odoo's address label (`o_td_label`) and the address block after it share one row. */
+  /** Odoo's address label (`o_td_label`) and the address block after it share one row, as a label and its `o_row`. */
   protected readonly entries = computed(() => {
     const entries: GroupEntry[] = [];
     const children = this.children();
@@ -47,10 +57,13 @@ export class GroupNode {
       const element = children[position];
       const next = children[position + 1];
       if (element && AddressNode.isLabel(element) && next && AddressNode.isAddress(next)) {
-        entries.push({ element, address: next });
+        entries.push({ element, address: next, row: null });
+        position++;
+      } else if (element && LabeledRowNode.isLabel(element) && next && LabeledRowNode.isRow(next)) {
+        entries.push({ element, address: null, row: next });
         position++;
       } else if (element) {
-        entries.push({ element, address: null });
+        entries.push({ element, address: null, row: null });
       }
     }
     return entries;
