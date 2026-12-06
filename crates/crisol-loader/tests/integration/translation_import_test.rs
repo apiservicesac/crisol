@@ -344,3 +344,21 @@ async fn peru_turns_on_spanish_with_its_own_department_names() {
         ))
     );
 }
+
+#[tokio::test]
+async fn environments_translate_module_messages_with_the_catalog() {
+    let database = crisol_testkit::TestDatabase::with_base("loader_message_translator").await;
+    let modules: Vec<&dyn Module> = vec![&BaseModule];
+    let catalog = std::sync::Arc::new(TranslationCatalog::from_modules(&modules).unwrap());
+    let term = crisol_module_base::models::WindowAction::RESERVED_NEW;
+    let environment = database.environment().await;
+    assert_eq!(
+        environment.translate(&term),
+        term.source,
+        "English without a catalog"
+    );
+    let environment = environment.with_translator(catalog).with_language("es_PE");
+    let spanish = environment.translate(&term);
+    assert_ne!(spanish, term.source);
+    assert!(spanish.contains("reservad"), "{spanish}");
+}

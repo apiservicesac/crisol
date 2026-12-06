@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crisol_orm::Module;
+use crisol_orm::{MessageTranslator, Module};
 
 use crate::{CodeTerm, LoaderError, ModuleTranslations};
 
@@ -44,5 +44,11 @@ impl TranslationCatalog {
             .find_map(|translations| translations.code_message(language, source))
             .unwrap_or(source)
             .to_owned()
+    }
+}
+
+impl MessageTranslator for TranslationCatalog {
+    fn translate(&self, term: &CodeTerm, language: &str) -> String {
+        self.code_message(term, language)
     }
 }

@@ -223,6 +223,7 @@ async fn run_manually_queues_the_job_a_worker_runs() {
         registry: RegistryHandle::new(database.registry.clone()),
         permissions: PermissionEngine::new(),
         attachment_store: None,
+        translator: None,
     };
     let mut claiming = database.environment().await;
     let job = JobClaimer::claim(&mut claiming, "test", Duration::from_secs(60))

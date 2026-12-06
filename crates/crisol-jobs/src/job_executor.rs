@@ -108,6 +108,9 @@ impl JobExecutor {
         if let Some(store) = &self.runtime.attachment_store {
             environment = environment.with_attachment_store(store.clone());
         }
+        if let Some(translator) = &self.runtime.translator {
+            environment = environment.with_translator(translator.clone());
+        }
         let Some(user_id) = job.user_id else {
             return Ok(environment);
         };

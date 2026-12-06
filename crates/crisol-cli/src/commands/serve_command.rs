@@ -37,6 +37,7 @@ impl ServeCommand {
         println!("filestore: {}", options.filestore.display());
         let permissions = PermissionEngine::new();
         let attachment_store = Arc::new(DiskAttachmentStore::new(&options.filestore));
+        let translations = Arc::new(TranslationCatalog::from_modules(&modules)?);
         let (stop, shutdown) = Shutdown::channel();
         tokio::spawn(async move {
             TerminationSignal::received().await;
@@ -48,6 +49,7 @@ impl ServeCommand {
                 registry: registry.clone(),
                 permissions: permissions.clone(),
                 attachment_store: Some(attachment_store.clone()),
+                translator: Some(translations.clone()),
             };
             let mut settings = WorkerSettings::new(&Self::worker_name());
             settings.concurrency = options.job_workers;
@@ -59,7 +61,7 @@ impl ServeCommand {
                 registry,
                 modules: Arc::new(catalog.shared_modules()),
                 pool,
-                translations: Arc::new(TranslationCatalog::from_modules(&modules)?),
+                translations,
                 permissions,
                 secure_cookie: options.secure_cookie,
                 attachment_store,

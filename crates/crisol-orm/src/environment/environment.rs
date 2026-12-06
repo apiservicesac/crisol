@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crisol_core::{CrisolError, Domain, FieldValues};
+use crisol_core::{CodeTerm, CrisolError, Domain, FieldValues};
 use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
-use super::SearchOptions;
+use super::{MessageTranslator, SearchOptions};
 use crate::access::{AccessPolicy, AccessRule, FieldAccess, Operation, RecordGuard};
 use crate::records::{
     CreateExecutor, DisplayNameResolver, GroupExecutor, HierarchyResolver, OnchangeExecutor,
@@ -27,6 +27,7 @@ pub struct Environment {
     session_id: Option<i64>,
     attachment_store: Option<Arc<dyn AttachmentStore>>,
     access_policy: Option<Arc<dyn AccessPolicy>>,
+    translator: Option<Arc<dyn MessageTranslator>>,
     sudo_depth: u32,
     active_test: bool,
     query_count: u64,
@@ -48,6 +49,7 @@ impl Environment {
             session_id: None,
             attachment_store: None,
             access_policy: None,
+            translator: None,
             sudo_depth: 0,
             active_test: true,
             query_count: 0,
@@ -113,6 +115,21 @@ impl Environment {
     }
 
     /// Where binary and image fields keep their content.
+    /// Translates the messages modules write, see `MessageTranslator`.
+    pub fn with_translator(mut self, translator: Arc<dyn MessageTranslator>) -> Self {
+        self.translator = Some(translator);
+        self
+    }
+
+    /// A message of a module in the environment's language (its English
+    /// source without a translator), Odoo's `_()`.
+    pub fn translate(&self, term: &CodeTerm) -> String {
+        match &self.translator {
+            Some(translator) => translator.translate(term, &self.language),
+            None => term.source.to_owned(),
+        }
+    }
+
     pub fn with_attachment_store(mut self, store: Arc<dyn AttachmentStore>) -> Self {
         self.attachment_store = Some(store);
         self

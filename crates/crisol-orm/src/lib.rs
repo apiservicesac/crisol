@@ -18,7 +18,7 @@ pub use attachment::{
     AttachmentFuture, AttachmentGarbageCollector, AttachmentStore, ContentHash,
     DiskAttachmentStore, FieldAttachments, ImageProcessor, MimeSniffer, StoredContent,
 };
-pub use environment::{Environment, SearchOptions};
+pub use environment::{Environment, MessageTranslator, SearchOptions};
 pub use error::OrmError;
 pub use method::{
     ComputeArguments, MethodChain, MethodDefinition, MethodExposure, MethodFuture, MethodHandler,
