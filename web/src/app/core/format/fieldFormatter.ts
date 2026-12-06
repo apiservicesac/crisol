@@ -19,8 +19,16 @@ export class FieldFormatter {
   static readonly binarySize = 'binary_size';
   private static readonly sizeUnits = ['bytes', 'KB', 'MB', 'GB', 'TB'];
 
-  /** `widget` is the arch's: `binary_size` writes a byte count as a size. */
-  format(value: FieldValue | undefined, field: FieldDescription, widget: string | null = null): string {
+  /**
+   * `widget` is the arch's: `binary_size` writes a byte count as a size. `digits` is the decimals of the arch's
+   * `digits="[12, 6]"` for floats and monetary values (2 without it).
+   */
+  format(
+    value: FieldValue | undefined,
+    field: FieldDescription,
+    widget: string | null = null,
+    digits: number | null = null,
+  ): string {
     if (widget === FieldFormatter.binarySize && typeof value === 'number') {
       return this.formatSize(value);
     }
@@ -46,7 +54,7 @@ export class FieldFormatter {
         return field.selection?.find(([key]) => key === value)?.[1] ?? String(value);
       case 'float':
       case 'monetary':
-        return this.formatNumber(Number(value), 2);
+        return this.formatNumber(Number(value), digits ?? 2);
       case 'integer':
         return this.formatNumber(Number(value), 0);
       case 'date': {

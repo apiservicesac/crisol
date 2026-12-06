@@ -35,3 +35,9 @@ export function archOption(element: ArchElement, key: string): string | undefine
   const match = pattern.exec(options);
   return match ? (match[1] ?? match[2] ?? match[3]) : undefined;
 }
+
+/** The decimals of Odoo's `digits="[12, 6]"` on a numeric field (6), null without it. */
+export function archDigits(element: ArchElement): number | null {
+  const match = /^\s*\[\s*\d+\s*,\s*(\d+)\s*\]\s*$/.exec(element.attrs['digits'] ?? '');
+  return match ? Number(match[1]) : null;
+}

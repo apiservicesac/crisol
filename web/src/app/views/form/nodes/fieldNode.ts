@@ -4,6 +4,7 @@ import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { DeveloperModeStore } from '../../../core/preferences/developerModeStore';
+import { archDigits } from '../../shared/archQueries';
 import { FormContext } from '../formContext';
 import type { WidgetDisplay } from '../widgets/fieldWidget';
 import { Many2manyTagsWidget } from '../widgets/many2manyTagsWidget';
@@ -102,7 +103,12 @@ export class FieldNode {
   protected readonly readonlyText = computed(() => {
     const field = this.field();
     return field
-      ? this.formatter.format(this.form.state.values()[this.fieldName()], field, this.node().attrs['widget'] ?? null)
+      ? this.formatter.format(
+          this.form.state.values()[this.fieldName()],
+          field,
+          this.node().attrs['widget'] ?? null,
+          archDigits(this.node()),
+        )
       : '';
   });
   /** The arch's widget, else the field type's; a many2many in a cell of an edited list shows its tags, as Odoo. */
