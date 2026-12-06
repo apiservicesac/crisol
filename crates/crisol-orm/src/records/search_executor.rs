@@ -129,6 +129,7 @@ impl SearchExecutor {
         let registry = environment.registry();
         let schema = registry.model(model)?;
         let hides_archived = !include_archived
+            && environment.active_test()
             && !domain.mentions(Self::ACTIVE_FIELD)
             && schema
                 .field(Self::ACTIVE_FIELD)

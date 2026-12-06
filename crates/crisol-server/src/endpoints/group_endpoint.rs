@@ -32,6 +32,7 @@ impl GroupEndpoint {
             .unwrap_or((request.groupby.as_str(), ""));
         let field = schema.field(field_name)?;
         let domain = DomainParser::parse(&request.domain)?;
+        request.context.apply(&mut scope.environment);
         let aggregates: Vec<&str> = request.aggregates.iter().map(String::as_str).collect();
         let groups = scope
             .environment

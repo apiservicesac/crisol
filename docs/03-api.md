@@ -123,6 +123,8 @@ All record endpoints are `POST` with a JSON body.
 ```
 → `{ "records": [ { "id": 7, "name": "Acme", "partner_id": [3, "Beta"] } ], "total": 1 }`
 
+Archived records (`active` false) are left out unless the domain mentions `active`. `"context": { "active_test": false }` (Odoo's context key, which the web client takes from the action's `context`, as the Currencies action's) finds them too; `read_group` and `name_search` take the same `context`.
+
 Value encoding in responses: empty values are `false` (Odoo style); many2one is `[id, "display name"]`; one2many and many2many are id lists; monetary is a decimal string (`"590.00"`); date `"2026-12-05"`; datetime RFC 3339 UTC.
 
 `/api/v1/models/{model}/read` `{ "ids": [7], "fields": [] }` → `{ "records": [...] }` (empty `fields` = every readable field).

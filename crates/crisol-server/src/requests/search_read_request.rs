@@ -1,5 +1,7 @@
 use serde::Deserialize;
 
+use super::RequestContext;
+
 #[derive(Debug, Deserialize)]
 pub struct SearchReadRequest {
     #[serde(default = "SearchReadRequest::empty_domain")]
@@ -9,6 +11,8 @@ pub struct SearchReadRequest {
     pub order: Option<String>,
     pub limit: Option<i64>,
     pub offset: Option<i64>,
+    #[serde(default)]
+    pub context: RequestContext,
 }
 
 impl SearchReadRequest {

@@ -28,6 +28,7 @@ pub struct Environment {
     attachment_store: Option<Arc<dyn AttachmentStore>>,
     access_policy: Option<Arc<dyn AccessPolicy>>,
     sudo_depth: u32,
+    active_test: bool,
     query_count: u64,
 }
 
@@ -48,6 +49,7 @@ impl Environment {
             attachment_store: None,
             access_policy: None,
             sudo_depth: 0,
+            active_test: true,
             query_count: 0,
         })
     }
@@ -67,6 +69,17 @@ impl Environment {
     pub fn with_timezone(mut self, timezone: &str) -> Self {
         self.timezone = Some(timezone.to_owned());
         self
+    }
+
+    /// Odoo's `active_test` context key: while true (the default), searches
+    /// whose domain does not mention `active` leave archived records out;
+    /// false (an action's `{'active_test': False}`) shows them as well.
+    pub fn set_active_test(&mut self, active_test: bool) {
+        self.active_test = active_test;
+    }
+
+    pub fn active_test(&self) -> bool {
+        self.active_test
     }
 
     pub fn timezone(&self) -> Option<&str> {

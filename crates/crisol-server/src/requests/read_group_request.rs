@@ -1,5 +1,7 @@
 use serde::Deserialize;
 
+use super::RequestContext;
+
 #[derive(Debug, Deserialize)]
 pub struct ReadGroupRequest {
     #[serde(default = "ReadGroupRequest::empty_domain")]
@@ -7,6 +9,8 @@ pub struct ReadGroupRequest {
     pub groupby: String,
     #[serde(default)]
     pub aggregates: Vec<String>,
+    #[serde(default)]
+    pub context: RequestContext,
 }
 
 impl ReadGroupRequest {

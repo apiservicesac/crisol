@@ -1522,3 +1522,54 @@ async fn explain_access_answers_an_administrator_about_another_user() {
         "the wizard is the administrator's while it explains another user: {result}"
     );
 }
+
+#[tokio::test]
+async fn an_active_test_false_context_finds_archived_records_too() {
+    let server = TestServer::start("api_active_test").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let models = "/api/v1/models/res.currency";
+    let euro = json!([["name", "=", "EUR"]]);
+    let (_, found, _) = server
+        .call(
+            "POST",
+            &format!("{models}/search_read"),
+            Some(&cookie),
+            json!({ "domain": euro, "fields": ["name"], "context": { "active_test": false } }),
+        )
+        .await;
+    server
+        .call(
+            "POST",
+            &format!("{models}/write"),
+            Some(&cookie),
+            json!({ "ids": [found["records"][0]["id"]], "values": { "active": false } }),
+        )
+        .await;
+    let (_, hidden, _) = server
+        .call(
+            "POST",
+            &format!("{models}/search_read"),
+            Some(&cookie),
+            json!({ "domain": euro, "fields": ["name"] }),
+        )
+        .await;
+    assert_eq!(hidden["total"], 0, "archived currencies are left out");
+    let (_, shown, _) = server
+        .call(
+            "POST",
+            &format!("{models}/search_read"),
+            Some(&cookie),
+            json!({ "domain": euro, "fields": ["name"], "context": { "active_test": false } }),
+        )
+        .await;
+    assert_eq!(shown["total"], 1);
+    let (_, groups, _) = server
+        .call(
+            "POST",
+            &format!("{models}/read_group"),
+            Some(&cookie),
+            json!({ "domain": euro, "groupby": "active", "context": { "active_test": false } }),
+        )
+        .await;
+    assert_eq!(groups["groups"][0]["count"], 1);
+}

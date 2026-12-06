@@ -30,6 +30,7 @@ impl RecordEndpoints {
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         let domain = DomainParser::parse(&request.domain)?;
+        request.context.apply(&mut scope.environment);
         let mut options = SearchOptions::new().limit(
             request
                 .limit
@@ -262,6 +263,7 @@ impl RecordEndpoints {
             .limit
             .unwrap_or(NameSearchRequest::DEFAULT_LIMIT)
             .min(NameSearchRequest::DEFAULT_LIMIT * 10);
+        request.context.apply(&mut scope.environment);
         let found = scope
             .environment
             .name_search(&model, &request.query, limit)
