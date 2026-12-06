@@ -102,7 +102,7 @@ Text nodes appear as `{ "text": "..." }`. `<button type="action" name="%(module.
 - `{"op":"and"|"or","left":E,"right":E}`
 - `{"op":"=="|"!="|"<"|"<="|">"|">="|"in"|"not in","left":E,"right":E}`
 
-A button's `context` is compiled when it is a dict, `{"dict": {"password": {"field": "password"}}}`, and dropped otherwise; the web client sends its evaluated value as the arguments of the method.
+The `context` of a button or a field is compiled when it is a dict, `{"dict": {"password": {"field": "password"}}}`, and dropped otherwise; the web client sends a button's evaluated value as the arguments of the method, and gives the `default_<field>` values of a one2many's to the lines it adds.
 
 Truthiness follows Python: `false`, `null`, `0`, `""` and `[]` are false. A many2one value counts by its id. When there is no view of a type, a default one is generated from the fields (`name` first).
 

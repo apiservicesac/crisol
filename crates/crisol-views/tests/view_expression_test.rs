@@ -191,12 +191,13 @@ fn dicts_map_text_keys_to_expressions() {
 }
 
 #[test]
-fn compile_arch_keeps_only_the_dict_contexts_of_buttons() {
+fn compile_arch_keeps_only_the_dict_contexts_of_buttons_and_fields() {
     let arch = XmlDocumentParser::parse(
         r#"<form>
             <button name="run_check" type="object" context="{'password': password}"/>
             <button name="other" type="object" context="dict(a=1)"/>
-            <field name="parent_id" context="{'default_is_company': True}"/>
+            <field name="child_ids" context="{'default_is_company': False, 'default_name': name}"/>
+            <field name="parent_id" context="dict(a=1)"/>
         </form>"#,
     )
     .expect("valid xml");
@@ -213,8 +214,9 @@ fn compile_arch_keeps_only_the_dict_contexts_of_buttons() {
     );
     assert_eq!(context(&[1]), None, "not a dict: dropped");
     assert_eq!(
-        context(&[2]).as_deref(),
-        Some("{'default_is_company': True}"),
-        "fields keep theirs"
+        serde_json::from_str::<Value>(&context(&[2]).expect("compiled context")).unwrap(),
+        json!({"dict": {"default_is_company": {"value": false}, "default_name": {"field": "name"}}}),
+        "a field's dict compiles too"
     );
+    assert_eq!(context(&[3]), None, "not a dict: dropped");
 }

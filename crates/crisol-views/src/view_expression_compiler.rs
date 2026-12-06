@@ -2,14 +2,15 @@ use crate::{ViewError, ViewExpression, ViewExpressionParser, XmlElement, XmlNode
 
 /// Rewrites the Python expressions of an arch into JSON ASTs, so the web
 /// client never parses Python: the modifiers of every element and the
-/// `context` dict of buttons (dropped when it is not a dict of expressions
-/// the client can evaluate).
+/// `context` dict of buttons and fields (dropped when it is not a dict of
+/// expressions the client can evaluate): a button's are the arguments of its
+/// method, a one2many's the defaults of its new lines.
 pub struct ViewExpressionCompiler;
 
 impl ViewExpressionCompiler {
     pub const EXPRESSION_ATTRIBUTES: [&'static str; 4] =
         ["invisible", "readonly", "required", "column_invisible"];
-    pub const BUTTON: &'static str = "button";
+    pub const CONTEXT_ELEMENTS: [&'static str; 2] = ["button", "field"];
     pub const CONTEXT: &'static str = "context";
 
     pub fn compile_arch(arch: &XmlElement) -> Result<XmlElement, ViewError> {
@@ -18,7 +19,7 @@ impl ViewExpressionCompiler {
         Ok(compiled)
     }
 
-    fn compile_button_context(element: &mut XmlElement) {
+    fn compile_context(element: &mut XmlElement) {
         element.attributes.retain_mut(|attribute| {
             if attribute.name != Self::CONTEXT {
                 return true;
@@ -43,8 +44,8 @@ impl ViewExpressionCompiler {
                 .to_json()
                 .to_string();
         }
-        if element.name == Self::BUTTON {
-            Self::compile_button_context(element);
+        if Self::CONTEXT_ELEMENTS.contains(&element.name.as_str()) {
+            Self::compile_context(element);
         }
         element
             .children
