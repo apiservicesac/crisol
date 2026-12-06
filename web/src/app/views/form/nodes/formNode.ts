@@ -88,7 +88,7 @@ export class FormNode {
   private static readonly classStyles: Readonly<Record<string, string>> = {
     alert: 'mb-3 block rounded-lg bg-accent-soft px-3 py-2 text-ink',
     o_setting_row:
-      'mb-4 flex flex-col gap-2 border-b border-line pb-4 last:border-b-0 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-center md:gap-6',
+      'mb-4 flex flex-col gap-2 border-b border-line pb-4 last:border-b-0 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-start md:gap-6',
   };
 
   private readonly form = inject(FormContext);
