@@ -255,5 +255,10 @@
     "9": "Frambuesa",
     "10": "Verde",
     "11": "Violeta"
+  },
+  "audit": {
+    "field": "Campo",
+    "before": "Antes",
+    "after": "Después"
   }
 }

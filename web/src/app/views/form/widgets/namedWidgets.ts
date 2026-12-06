@@ -1,5 +1,6 @@
 import type { Type } from '@angular/core';
 import { AttachmentPreviewWidget } from './attachmentPreviewWidget';
+import { AuditChangesWidget } from './auditChangesWidget';
 import { BinaryWidget } from './binaryWidget';
 import { BooleanToggleWidget } from './booleanToggleWidget';
 import { CodeWidget } from './codeWidget';
@@ -13,6 +14,7 @@ import { UserPrivilegesWidget } from './userPrivilegesWidget';
 /** Widgets a view names with `widget="..."`, used instead of the field type's. */
 export const namedWidgets: Readonly<Record<string, Type<FieldWidget>>> = {
   attachment_preview: AttachmentPreviewWidget,
+  audit_changes: AuditChangesWidget,
   binary: BinaryWidget,
   boolean_toggle: BooleanToggleWidget,
   code: CodeWidget,
