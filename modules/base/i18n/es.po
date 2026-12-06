@@ -585,13 +585,13 @@ msgid "Affero GPL-3"
 msgstr "Affero GPL-3"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_afn
-msgid "Afghan Afghani"
+#: model:res.currency,full_name:base.AFN
+msgid "Afghan afghani"
 msgstr "afgani afgano"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_afn
-msgid "Afghan Afghanis"
+#: model:res.currency,currency_unit_label:base.AFN
+msgid "Afghani"
 msgstr "Afganis afganos"
 
 #. module: base
@@ -643,6 +643,11 @@ msgstr "Reino de Agder"
 #: model:res.country.state,name:base.state_az_agc
 msgid "Aghjabadi"
 msgstr "Ağcabədi"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.ILS
+msgid "Agorot"
+msgstr ""
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_A
@@ -921,14 +926,9 @@ msgid "Albania"
 msgstr "Albania"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_all
-msgid "Albanian Lek"
+#: model:res.currency,full_name:base.ALL
+msgid "Albanian lek"
 msgstr "lek albanés"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_all
-msgid "Albanian lekë"
-msgstr "Leks albaneses"
 
 #. module: base
 #: model:res.country.state,name:base.state_ca_ab
@@ -951,14 +951,9 @@ msgid "Algeria"
 msgstr "Argelia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_dzd
-msgid "Algerian Dinar"
+#: model:res.currency,full_name:base.DZD
+msgid "Algerian dinar"
 msgstr "dinar argelino"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_dzd
-msgid "Algerian dinars"
-msgstr "Dinares argelinos"
 
 #. module: base
 #: model:res.country.state,name:base.state_dz_16
@@ -1240,14 +1235,9 @@ msgid "Angola"
 msgstr "Angola"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_aoa
-msgid "Angolan Kwanza"
+#: model:res.currency,full_name:base.AOA
+msgid "Angolan kwanza"
 msgstr "kuanza angoleño"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_aoa
-msgid "Angolan kwanzas"
-msgstr "Kuanzas angoleños"
 
 #. module: base
 #: model:res.country,name:base.country_ai
@@ -1621,14 +1611,9 @@ msgid "Argentina"
 msgstr "Argentina"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_ars
-msgid "Argentine Peso"
+#: model:res.currency,full_name:base.ARS
+msgid "Argentine peso"
 msgstr "peso argentino"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_ars
-msgid "Argentine pesos"
-msgstr "Pesos argentinos"
 
 #. module: base
 #: model:res.country.state,name:base.state_ro_ag
@@ -1644,6 +1629,11 @@ msgstr "Hash Argon2 de la contraseña"
 #: model:res.country.state,name:base.state_tn_12
 msgid "Ariana"
 msgstr "Gobernación de Ariana"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.MGA
+msgid "Ariary"
+msgstr "Ariaris malgaches"
 
 #. module: base
 #: model:res.country.state,name:base.state_cl_ap
@@ -1691,14 +1681,9 @@ msgid "Armenia"
 msgstr "Armenia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_amd
-msgid "Armenian Dram"
+#: model:res.currency,full_name:base.AMD
+msgid "Armenian dram"
 msgstr "dram armenio"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_amd
-msgid "Armenian drams"
-msgstr "Drams armenios"
 
 #. module: base
 #: model:res.country.state,name:base.state_dj_ar
@@ -1732,14 +1717,9 @@ msgid "Aruba"
 msgstr "Aruba"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_awg
-msgid "Aruban Florin"
-msgstr "florín arubeño"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_awg
+#: model:res.currency,full_name:base.AWG
 msgid "Aruban florin"
-msgstr "Florines arubeños"
+msgstr "florín arubeño"
 
 #. module: base
 #: model:res.country.state,name:base.state_in_ar
@@ -1864,6 +1844,11 @@ msgid "Atlántida"
 msgstr "Departamento de Atlántida"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.LAK
+msgid "Att"
+msgstr ""
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_form
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_search
 msgid "Attached To"
@@ -1956,6 +1941,11 @@ msgid "Augšdaugavas novads"
 msgstr "Municipio de Augšdaugava"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.ISK
+msgid "Aurar"
+msgstr ""
+
+#. module: base
 #: model:res.country,name:base.country_au
 msgid "Australia"
 msgstr "Australia"
@@ -1966,14 +1956,9 @@ msgid "Australian Capital Territory"
 msgstr "Territorio de la Capital Australiana"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_aud
-msgid "Australian Dollar"
+#: model:res.currency,full_name:base.AUD
+msgid "Australian dollar"
 msgstr "dólar australiano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_aud
-msgid "Australian dollars"
-msgstr "Dólares australianos"
 
 #. module: base
 #: model:res.country,name:base.country_at
@@ -2047,14 +2032,9 @@ msgid "Azerbaijan"
 msgstr "Azerbaiyán"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_azn
-msgid "Azerbaijani Manat"
+#: model:res.currency,full_name:base.AZN
+msgid "Azerbaijani manat"
 msgstr "manat azerbaiyano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_azn
-msgid "Azerbaijani manats"
-msgstr "Manats azerbaiyanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_pt_20
@@ -2172,14 +2152,9 @@ msgid "Bahamas"
 msgstr "Bahamas"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_bsd
-msgid "Bahamian Dollar"
+#: model:res.currency,full_name:base.BSD
+msgid "Bahamian dollar"
 msgstr "dólar bahameño"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_bsd
-msgid "Bahamian dollars"
-msgstr "Dólares bahameños"
 
 #. module: base
 #: model:res.country.state,name:base.state_br_ba
@@ -2197,14 +2172,14 @@ msgid "Bahrain"
 msgstr "Baréin"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_bhd
-msgid "Bahraini Dinar"
+#: model:res.currency,full_name:base.BHD
+msgid "Bahraini dinar"
 msgstr "dinar bareiní"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_bhd
-msgid "Bahraini dinars"
-msgstr "Dinares bareiníes"
+#: model:res.currency,currency_unit_label:base.THB
+msgid "Baht"
+msgstr "Bats tailandeses"
 
 #. module: base
 #: model:res.country.state,name:base.state_sc_06
@@ -2214,6 +2189,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_sc_07
 msgid "Baie Sainte Anne"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.OMR
+msgid "Baisa"
 msgstr ""
 
 #. module: base
@@ -2255,6 +2235,11 @@ msgstr "Bakú"
 #: model:res.country.state,name:base.state_az_bal
 msgid "Balakan"
 msgstr "Balakən"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.PAB
+msgid "Balboa"
+msgstr "Balboas panameños"
 
 #. module: base
 #: model:res.country.state,name:base.state_es_ib
@@ -2317,6 +2302,11 @@ msgid "Bamyan"
 msgstr "Provincia de Bamiyan"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.MDL
+msgid "Ban"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_so_bn
 msgid "Banaadir"
 msgstr "Benadir"
@@ -2332,18 +2322,18 @@ msgid "Bangladesh"
 msgstr "Bangladés"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_bdt
-msgid "Bangladeshi Taka"
+#: model:res.currency,full_name:base.BDT
+msgid "Bangladeshi taka"
 msgstr "taka bangladesí"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_bdt
-msgid "Bangladeshi takas"
-msgstr "Takas bangladesíes"
 
 #. module: base
 #: model:res.country.state,name:base.state_cf_bgf
 msgid "Bangui"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.RON
+msgid "Bani"
 msgstr ""
 
 #. module: base
@@ -2470,19 +2460,14 @@ msgid "Baranya"
 msgstr ""
 
 #. module: base
-#: model:res.currency,full_name:base.currency_bbd
-msgid "Barbadian Dollar"
-msgstr "dólar barbadense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_bbd
-msgid "Barbadian dollars"
-msgstr "Dólares barbadenses"
-
-#. module: base
 #: model:res.country,name:base.country_bb
 msgid "Barbados"
 msgstr "Barbados"
+
+#. module: base
+#: model:res.currency,full_name:base.BBD
+msgid "Barbados dollar"
+msgstr "dólar barbadense"
 
 #. module: base
 #: model:res.country.state,name:base.state_ag_10
@@ -2760,14 +2745,15 @@ msgid "Belarus"
 msgstr "Bielorrusia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_byn
-msgid "Belarusian Ruble"
-msgstr "rublo bielorruso"
+#: model:res.currency,full_name:base.BYR
+msgid "Belarusian ruble"
+msgstr "rublo bielorruso (2000–2016)"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_byn
-msgid "Belarusian rubles"
-msgstr "Rublos bielorrusos"
+#: model:res.currency,full_name:base.BYN
+msgctxt "base.BYN"
+msgid "Belarusian ruble"
+msgstr "rublo bielorruso"
 
 #. module: base
 #: model:res.country,name:base.country_be
@@ -2791,14 +2777,9 @@ msgid "Belize"
 msgstr "Belice"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_bzd
-msgid "Belize Dollar"
+#: model:res.currency,full_name:base.BZD
+msgid "Belize dollar"
 msgstr "dólar beliceño"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_bzd
-msgid "Belize dollars"
-msgstr "Dólares beliceños"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_002
@@ -2896,14 +2877,9 @@ msgid "Bermuda"
 msgstr "Bermudas"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_bmd
-msgid "Bermudan Dollar"
+#: model:res.currency,full_name:base.BMD
+msgid "Bermudian dollar"
 msgstr "dólar bermudeño"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_bmd
-msgid "Bermudan dollars"
-msgstr "Dólares bermudeños"
 
 #. module: base
 #: model:res.country.state,name:base.state_ch_be
@@ -2936,14 +2912,9 @@ msgid "Bhutan"
 msgstr "Bután"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_btn
-msgid "Bhutanese Ngultrum"
+#: model:res.currency,full_name:base.BTN
+msgid "Bhutanese ngultrum"
 msgstr "gultrum butanés"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_btn
-msgid "Bhutanese ngultrums"
-msgstr "Gultrums butaneses"
 
 #. module: base
 #: model:res.country.state,name:base.state_ph_05
@@ -2999,6 +2970,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_mt_04
 msgid "Birkirkara"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.ETB
+msgid "Birr"
+msgstr "Bires etíopes"
 
 #. module: base
 #: model:res.country.state,name:base.state_mt_05
@@ -3146,18 +3122,24 @@ msgid "Bolikhamsai"
 msgstr "Bolikhamxai"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.VEF
+msgid "Bolivar"
+msgstr "Bolívares venezolanos (2008–2018)"
+
+#. module: base
 #: model:res.country,name:base.country_bo
 msgid "Bolivia"
 msgstr "Bolivia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_bob
-msgid "Bolivian Boliviano"
+#: model:res.currency,full_name:base.BOB
+msgid "Boliviano"
 msgstr "boliviano"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_bob
-msgid "Bolivian bolivianos"
+#: model:res.currency,currency_unit_label:base.BOB
+msgctxt "base.BOB"
+msgid "Boliviano"
 msgstr "Bolivianos"
 
 #. module: base
@@ -3264,14 +3246,9 @@ msgid "Bosnia & Herzegovina"
 msgstr "Bosnia y Herzegovina"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_bam
-msgid "Bosnia-Herzegovina Convertible Mark"
+#: model:res.currency,full_name:base.BAM
+msgid "Bosnia and Herzegovina convertible mark"
 msgstr "marco convertible de Bosnia y Herzegovina"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_bam
-msgid "Bosnia-Herzegovina convertible marks"
-msgstr "Marcos convertibles de Bosnia y Herzegovina"
 
 #. module: base
 #: model:res.country.state,name:base.state_ro_bt
@@ -3284,14 +3261,9 @@ msgid "Botswana"
 msgstr "Botsuana"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_bwp
-msgid "Botswanan Pula"
+#: model:res.currency,full_name:base.BWP
+msgid "Botswana pula"
 msgstr "pula botsuano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_bwp
-msgid "Botswanan pulas"
-msgstr "Pulas botsuanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_bf_01
@@ -3385,14 +3357,9 @@ msgid "Brazil"
 msgstr "Brasil"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_brl
-msgid "Brazilian Real"
+#: model:res.currency,full_name:base.BRL
+msgid "Brazilian real"
 msgstr "real brasileño"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_brl
-msgid "Brazilian reals"
-msgstr "Reales brasileños"
 
 #. module: base
 #: model:res.country.state,name:base.state_cg_bzv
@@ -3445,19 +3412,9 @@ msgid "British Indian Ocean Territory"
 msgstr "Territorio Británico del Océano Índico"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_gbp
-msgid "British Pound"
-msgstr "libra esterlina"
-
-#. module: base
 #: model:res.country,name:base.country_vg
 msgid "British Virgin Islands"
 msgstr "Islas Vírgenes Británicas"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_gbp
-msgid "British pounds"
-msgstr "Libras esterlinas"
 
 #. module: base
 #: model:res.country.state,name:base.state_fr_bre
@@ -3497,14 +3454,9 @@ msgid "Brunei"
 msgstr "Brunéi"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_bnd
-msgid "Brunei Dollar"
+#: model:res.currency,full_name:base.BND
+msgid "Brunei dollar"
 msgstr "dólar bruneano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_bnd
-msgid "Brunei dollars"
-msgstr "Dólares bruneanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_bn_bm
@@ -3607,6 +3559,11 @@ msgid "Bulgaria"
 msgstr "Bulgaria"
 
 #. module: base
+#: model:res.currency,full_name:base.BGN
+msgid "Bulgarian lev"
+msgstr "leva búlgara"
+
+#. module: base
 #: model:res.country.state,name:base.state_bt_33
 msgid "Bumthang"
 msgstr "Distrito de Bumthang"
@@ -3657,14 +3614,9 @@ msgid "Burundi"
 msgstr "Burundi"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_bif
-msgid "Burundian Franc"
+#: model:res.currency,full_name:base.BIF
+msgid "Burundian franc"
 msgstr "franco burundés"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_bif
-msgid "Burundian francs"
-msgstr "Francos burundeses"
 
 #. module: base
 #: model:res.country.state,name:base.state_bi_br
@@ -3705,6 +3657,11 @@ msgstr "Distrito de Butha-Buthe"
 #: model:res.country.state,name:base.state_ly_bu
 msgid "Butnan"
 msgstr "Al Butnan"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.GMD
+msgid "Butut"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_ro_bz
@@ -3822,14 +3779,19 @@ msgid "C - MANUFACTURING"
 msgstr "C - INDUSTRIA MANUFACTURERA"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_xpf
-msgid "CFP Franc"
-msgstr "franco CFP"
+#: model:res.currency,full_name:base.XOF
+msgid "CFA franc BCEAO"
+msgstr "franco CFA de África Occidental"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_xpf
-msgid "CFP francs"
-msgstr "Francos CFP"
+#: model:res.currency,full_name:base.XAF
+msgid "CFA franc BEAC"
+msgstr "franco CFA de África Central"
+
+#. module: base
+#: model:res.currency,full_name:base.XPF
+msgid "CFP franc"
+msgstr "franco CFP"
 
 #. module: base
 #: model:res.country,vat_label:base.country_br
@@ -3923,14 +3885,9 @@ msgid "Cambodia"
 msgstr "Camboya"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_khr
-msgid "Cambodian Riel"
+#: model:res.currency,full_name:base.KHR
+msgid "Cambodian riel"
 msgstr "riel camboyano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_khr
-msgid "Cambodian riels"
-msgstr "Rieles camboyanos"
 
 #. module: base
 #: model:res.country,name:base.country_cm
@@ -3958,14 +3915,9 @@ msgid "Canada"
 msgstr "Canadá"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_cad
-msgid "Canadian Dollar"
+#: model:res.currency,full_name:base.CAD
+msgid "Canadian dollar"
 msgstr "dólar canadiense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_cad
-msgid "Canadian dollars"
-msgstr "Dólares canadienses"
 
 #. module: base
 #: model:res.country.state,name:base.state_lc_12
@@ -4039,14 +3991,9 @@ msgid "Cape Verde"
 msgstr "Cabo Verde"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_cve
-msgid "Cape Verdean Escudo"
+#: model:res.currency,full_name:base.CVE
+msgid "Cape Verdean escudo"
 msgstr "escudo de Cabo Verde"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_cve
-msgid "Cape Verdean escudos"
-msgstr "Escudos de Cabo Verde"
 
 #. module: base
 #: model:res.country.state,name:base.state_lu_ca
@@ -4111,19 +4058,14 @@ msgid "Cargados Carajos"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bq
-msgid "Caribbean Netherlands"
-msgstr "Caribe neerlandés"
-
-#. module: base
-#: model:res.currency,full_name:base.currency_xcg
-msgid "Caribbean guilder"
+#: model:res.currency,full_name:base.XCG
+msgid "Caribbean Guilder"
 msgstr "florín caribeño"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_xcg
-msgid "Caribbean guilders"
-msgstr "Florines caribeños"
+#: model:res.country,name:base.country_bq
+msgid "Caribbean Netherlands"
+msgstr "Caribe neerlandés"
 
 #. module: base
 #: model:res.country.state,name:base.state_at_2
@@ -4232,14 +4174,9 @@ msgid "Cayman Islands"
 msgstr "Islas Caimán"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_kyd
-msgid "Cayman Islands Dollar"
+#: model:res.currency,full_name:base.KYD
+msgid "Cayman Islands dollar"
 msgstr "dólar de las Islas Caimán"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_kyd
-msgid "Cayman Islands dollars"
-msgstr "Dólares de las Islas Caimán"
 
 #. module: base
 #: model:res.country.state,name:base.state_bz_cy
@@ -4257,9 +4194,19 @@ msgid "Ceará"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.GHS
+msgid "Cedi"
+msgstr "Cedis ghaneses"
+
+#. module: base
 #: model:res.country.state,name:base.state_si_011
 msgid "Celje"
 msgstr "Ciudad del Celje"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.JPY
+msgid "Cen"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_mk_313
@@ -4272,16 +4219,77 @@ msgid "Centar †"
 msgstr "Municipalidad de Centar (Skopje)"
 
 #. module: base
-#: model:res.currency,currency_subunit_label:base.currency_ars
-#: model:res.currency,currency_subunit_label:base.currency_brl
-#: model:res.currency,currency_subunit_label:base.currency_cop
-#: model:res.currency,currency_subunit_label:base.currency_dop
-#: model:res.currency,currency_subunit_label:base.currency_gtq
-#: model:res.currency,currency_subunit_label:base.currency_hnl
-#: model:res.currency,currency_subunit_label:base.currency_mxn
-#: model:res.currency,currency_subunit_label:base.currency_nio
+#: model:res.currency,currency_subunit_label:base.LTL
+msgid "Centas"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.CVE
+#: model:res.currency,currency_subunit_label:base.GTQ
+#: model:res.currency,currency_subunit_label:base.MZN
+#: model:res.currency,currency_subunit_label:base.SVC
+msgid "Centavo"
+msgstr "Centavos"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.ARS
+#: model:res.currency,currency_subunit_label:base.BOB
+#: model:res.currency,currency_subunit_label:base.BRL
+#: model:res.currency,currency_subunit_label:base.CLF
+#: model:res.currency,currency_subunit_label:base.CLP
+#: model:res.currency,currency_subunit_label:base.COP
+#: model:res.currency,currency_subunit_label:base.CUP
+#: model:res.currency,currency_subunit_label:base.DOP
+#: model:res.currency,currency_subunit_label:base.HNL
+#: model:res.currency,currency_subunit_label:base.MXN
+#: model:res.currency,currency_subunit_label:base.NIO
+#: model:res.currency,currency_subunit_label:base.PHP
 msgid "Centavos"
 msgstr "Centavos"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.PAB
+msgid "Centesimo"
+msgstr "Centésimos"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.UYU
+msgid "Centesimos"
+msgstr "Centésimos"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.BIF
+#: model:res.currency,currency_subunit_label:base.CDF
+#: model:res.currency,currency_subunit_label:base.DJF
+#: model:res.currency,currency_subunit_label:base.GNF
+#: model:res.currency,currency_subunit_label:base.HTG
+#: model:res.currency,currency_subunit_label:base.KMF
+msgid "Centime"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.CHF
+#: model:res.currency,currency_subunit_label:base.DZD
+#: model:res.currency,currency_subunit_label:base.MAD
+#: model:res.currency,currency_subunit_label:base.XAF
+#: model:res.currency,currency_subunit_label:base.XOF
+#: model:res.currency,currency_subunit_label:base.XPF
+msgid "Centimes"
+msgstr "Céntimos"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.STD
+msgid "Centimo"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.AOA
+#: model:res.currency,currency_subunit_label:base.CRC
+#: model:res.currency,currency_subunit_label:base.PEN
+#: model:res.currency,currency_subunit_label:base.PYG
+#: model:res.currency,currency_subunit_label:base.VEF
+msgid "Centimos"
+msgstr "Céntimos"
 
 #. module: base
 #: model:res.country.state,name:base.state_lk_2
@@ -4326,16 +4334,6 @@ msgstr "Región Central"
 #: model:res.country.state,name:base.state_bs_co
 msgid "Central Abaco"
 msgstr ""
-
-#. module: base
-#: model:res.currency,full_name:base.currency_xaf
-msgid "Central African CFA Franc"
-msgstr "franco CFA de África Central"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_xaf
-msgid "Central African CFA francs"
-msgstr "Francos CFA de África Central"
 
 #. module: base
 #: model:res.country,name:base.country_cf
@@ -4460,24 +4458,50 @@ msgid "Centre-Val de Loire"
 msgstr "Centro-Valle de Loira"
 
 #. module: base
-#: model:res.currency,currency_subunit_label:base.currency_aud
-#: model:res.currency,currency_subunit_label:base.currency_bob
-#: model:res.currency,currency_subunit_label:base.currency_cad
-#: model:res.currency,currency_subunit_label:base.currency_usd
+#: model:res.currency,currency_subunit_label:base.ANG
+#: model:res.currency,currency_subunit_label:base.AUD
+#: model:res.currency,currency_subunit_label:base.AWG
+#: model:res.currency,currency_subunit_label:base.BBD
+#: model:res.currency,currency_subunit_label:base.BMD
+#: model:res.currency,currency_subunit_label:base.BND
+#: model:res.currency,currency_subunit_label:base.BSD
+#: model:res.currency,currency_subunit_label:base.BZD
+#: model:res.currency,currency_subunit_label:base.CAD
+#: model:res.currency,currency_subunit_label:base.ERN
+#: model:res.currency,currency_subunit_label:base.ETB
+#: model:res.currency,currency_subunit_label:base.FJD
+#: model:res.currency,currency_subunit_label:base.GYD
+#: model:res.currency,currency_subunit_label:base.HKD
+#: model:res.currency,currency_subunit_label:base.JMD
+#: model:res.currency,currency_subunit_label:base.KES
+#: model:res.currency,currency_subunit_label:base.KYD
+#: model:res.currency,currency_subunit_label:base.LKR
+#: model:res.currency,currency_subunit_label:base.LRD
+#: model:res.currency,currency_subunit_label:base.MUR
+#: model:res.currency,currency_subunit_label:base.NAD
+#: model:res.currency,currency_subunit_label:base.NZD
+#: model:res.currency,currency_subunit_label:base.SBD
+#: model:res.currency,currency_subunit_label:base.SCR
+#: model:res.currency,currency_subunit_label:base.SGD
+#: model:res.currency,currency_subunit_label:base.SLE
+#: model:res.currency,currency_subunit_label:base.SLL
+#: model:res.currency,currency_subunit_label:base.SRD
+#: model:res.currency,currency_subunit_label:base.SZL
+#: model:res.currency,currency_subunit_label:base.TTD
+#: model:res.currency,currency_subunit_label:base.TWD
+#: model:res.currency,currency_subunit_label:base.UGX
+#: model:res.currency,currency_subunit_label:base.USD
+#: model:res.currency,currency_subunit_label:base.XCD
+#: model:res.currency,currency_subunit_label:base.XCG
+#: model:res.currency,currency_subunit_label:base.ZAR
 msgid "Cents"
 msgstr "Centavos"
 
 #. module: base
-#: model:res.currency,currency_subunit_label:base.currency_eur
-msgctxt "base.currency_eur"
+#: model:res.currency,currency_subunit_label:base.EUR
+msgctxt "base.EUR"
 msgid "Cents"
 msgstr "Céntimos"
-
-#. module: base
-#: model:res.currency,currency_subunit_label:base.currency_pab
-#: model:res.currency,currency_subunit_label:base.currency_uyu
-msgid "Centésimos"
-msgstr "Centésimos"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_012
@@ -4690,6 +4714,11 @@ msgid "Chhattīsgarh"
 msgstr "Chhattisgarh"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.BTN
+msgid "Chhertum"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_th_50
 msgid "Chiang Mai"
 msgstr "Provincia de Chiang Mai"
@@ -4750,14 +4779,9 @@ msgid "Chile"
 msgstr "Chile"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_clp
-msgid "Chilean Peso"
+#: model:res.currency,full_name:base.CLP
+msgid "Chilean peso"
 msgstr "peso chileno"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_clp
-msgid "Chilean pesos"
-msgstr "Pesos chilenos"
 
 #. module: base
 #: model:res.country.state,name:base.state_gt_04
@@ -4790,14 +4814,14 @@ msgid "Chinandega"
 msgstr "Departamento de Chinandega"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_cny
-msgid "Chinese Yuan"
+#: model:res.currency,full_name:base.CNY
+msgid "Chinese yuan"
 msgstr "yuan renminbi"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_cny
-msgid "Chinese yuan"
-msgstr "Yuanes renminbi"
+#: model:res.currency,full_name:base.CNH
+msgid "Chinese yuan - Offshore"
+msgstr "yuan chino (extracontinental)"
 
 #. module: base
 #: model:res.country.state,name:base.state_gt_20
@@ -4844,6 +4868,12 @@ msgstr ""
 #: model:res.country.state,name:base.state_hn_ch
 msgid "Choluteca"
 msgstr "Departamento de Choluteca"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.KPW
+#: model:res.currency,currency_subunit_label:base.KRW
+msgid "Chon"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_th_20
@@ -5079,14 +5109,19 @@ msgid "Colombia"
 msgstr "Colombia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_cop
-msgid "Colombian Peso"
+#: model:res.currency,full_name:base.COP
+msgid "Colombian peso"
 msgstr "peso colombiano"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_cop
-msgid "Colombian pesos"
-msgstr "Pesos colombianos"
+#: model:res.currency,currency_unit_label:base.CRC
+msgid "Colon"
+msgstr "Colones costarricenses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.SVC
+msgid "Colones"
+msgstr "Colones salvadoreños"
 
 #. module: base
 #: model:res.country.state,name:base.state_uy_co
@@ -5196,14 +5231,9 @@ msgid "Comodel of relational fields"
 msgstr "Comodelo de los campos relacionales"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_kmf
-msgid "Comorian Franc"
+#: model:res.currency,full_name:base.KMF
+msgid "Comorian franc"
 msgstr "franco comorense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_kmf
-msgid "Comorian francs"
-msgstr "Francos comorenses"
 
 #. module: base
 #: model:res.country,name:base.country_km
@@ -5427,14 +5457,9 @@ msgid "Congo - Kinshasa"
 msgstr "República Democrática del Congo"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_cdf
-msgid "Congolese Franc"
+#: model:res.currency,full_name:base.CDF
+msgid "Congolese franc"
 msgstr "franco congoleño"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_cdf
-msgid "Congolese francs"
-msgstr "Francos congoleños"
 
 #. module: base
 #: model:res.country.state,name:base.state_ie_c
@@ -5576,6 +5601,11 @@ msgid "Cordillera Administrative"
 msgstr "La Cordillera"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.NIO
+msgid "Cordoba"
+msgstr "Córdobas oro"
+
+#. module: base
 #: model:res.country.state,name:base.state_sr_cr
 msgid "Coronie"
 msgstr ""
@@ -5611,14 +5641,9 @@ msgid "Costa Rica"
 msgstr "Costa Rica"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_crc
-msgid "Costa Rican Colón"
+#: model:res.currency,full_name:base.CRC
+msgid "Costa Rican colón"
 msgstr "colón costarricense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_crc
-msgid "Costa Rican colóns"
-msgstr "Colones costarricenses"
 
 #. module: base
 #: model:res.country.state,name:base.state_ec_x
@@ -5944,6 +5969,11 @@ msgid "Croatia"
 msgstr "Croacia"
 
 #. module: base
+#: model:res.currency,full_name:base.HRK
+msgid "Croatian kuna"
+msgstr "kuna croata"
+
+#. module: base
 #: model:res.country.state,name:base.state_bs_ck
 msgid "Crooked Island"
 msgstr "Isla de Crooked"
@@ -5979,14 +6009,20 @@ msgid "Cuba"
 msgstr "Cuba"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_cup
-msgid "Cuban Peso"
-msgstr "peso cubano"
+#: model:res.currency,full_name:base.CUC
+msgid "Cuban convertible peso"
+msgstr "peso cubano convertible"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_cup
-msgid "Cuban pesos"
-msgstr "Pesos cubanos"
+#: model:res.currency,currency_unit_label:base.CUC
+msgctxt "base.CUC"
+msgid "Cuban convertible peso"
+msgstr "Pesos cubanos convertibles"
+
+#. module: base
+#: model:res.currency,full_name:base.CUP
+msgid "Cuban peso"
+msgstr "peso cubano"
 
 #. module: base
 #: model:res.country.state,name:base.state_co_cun
@@ -6175,14 +6211,9 @@ msgid "Cyprus"
 msgstr "Chipre"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_czk
-msgid "Czech Koruna"
+#: model:res.currency,full_name:base.CZK
+msgid "Czech koruna"
 msgstr "corona checa"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_czk
-msgid "Czech korunas"
-msgstr "Coronas checas"
 
 #. module: base
 #: model:res.country,name:base.country_cz
@@ -6198,13 +6229,6 @@ msgstr ""
 #: model:res.country,vat_label:base.country_cr
 msgid "Cédula Jurídica"
 msgstr ""
-
-#. module: base
-#: model:res.currency,currency_subunit_label:base.currency_crc
-#: model:res.currency,currency_subunit_label:base.currency_pen
-#: model:res.currency,currency_subunit_label:base.currency_ves
-msgid "Céntimos"
-msgstr "Céntimos"
 
 #. module: base
 #: model:res.country.state,name:base.state_ar_x
@@ -6284,6 +6308,11 @@ msgid "Dalarna"
 msgstr "provincia de Dalarna"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.GMD
+msgid "Dalasi"
+msgstr "Dalasis gambianos"
+
+#. module: base
 #: model:res.country.state,name:base.state_sy_di
 msgid "Damascus"
 msgstr "Gobernación de Damasco"
@@ -6299,14 +6328,9 @@ msgid "Danilovgrad"
 msgstr "Municipio de Danilovgrad"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_dkk
-msgid "Danish Krone"
+#: model:res.currency,full_name:base.DKK
+msgid "Danish krone"
 msgstr "corona danesa"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_dkk
-msgid "Danish kroner"
-msgstr "Coronas danesas"
 
 #. module: base
 #: model:res.country.state,name:base.state_tz_02
@@ -6580,9 +6604,19 @@ msgid "Demo logo"
 msgstr "Logo de demostración"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.MKD
+msgid "Denar"
+msgstr "Dinares macedonios"
+
+#. module: base
 #: model:res.country.state,name:base.state_ci_dn
 msgid "Denguélé²"
 msgstr "Denguélé"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.MKD
+msgid "Deni"
+msgstr ""
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__decision__denied
@@ -6773,6 +6807,59 @@ msgid "Dili"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.IRR
+msgid "Dinar"
+msgstr "Riales iraníes"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.DZD
+msgctxt "base.DZD"
+msgid "Dinar"
+msgstr "Dinares argelinos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BHD
+msgctxt "base.BHD"
+msgid "Dinar"
+msgstr "Dinares bareiníes"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.IQD
+msgctxt "base.IQD"
+msgid "Dinar"
+msgstr "Dinares iraquíes"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.JOD
+msgctxt "base.JOD"
+msgid "Dinar"
+msgstr "Dinares jordanos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.KWD
+msgctxt "base.KWD"
+msgid "Dinar"
+msgstr "Dinares kuwaitíes"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.LYD
+msgctxt "base.LYD"
+msgid "Dinar"
+msgstr "Dinares libios"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.RSD
+msgctxt "base.RSD"
+msgid "Dinar"
+msgstr "Dinares serbios"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.TND
+msgctxt "base.TND"
+msgid "Dinar"
+msgstr "Dinares tunecinos"
+
+#. module: base
 #: model:res.country.state,name:base.state_mt_07
 msgid "Dingli"
 msgstr ""
@@ -6780,6 +6867,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_sn_db
 msgid "Diourbel"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.TJS
+msgid "Diram"
 msgstr ""
 
 #. module: base
@@ -6796,6 +6888,19 @@ msgstr "Miembros directos"
 #: model:ir.model.fields,field_description:base.field_res_lang__direction
 msgid "Direction"
 msgstr "Dirección"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.LYD
+#: model:res.currency,currency_subunit_label:base.QAR
+#: model:res.currency,currency_unit_label:base.MAD
+msgid "Dirham"
+msgstr "Dírhams marroquíes"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.AED
+msgctxt "base.AED"
+msgid "Dirham"
+msgstr "Dírhams de los Emiratos Árabes Unidos"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
@@ -6847,14 +6952,9 @@ msgid "Djibouti"
 msgstr "Yibuti"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_djf
-msgid "Djiboutian Franc"
+#: model:res.currency,full_name:base.DJF
+msgid "Djiboutian franc"
 msgstr "franco yibutiano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_djf
-msgid "Djiboutian francs"
-msgstr "Francos yibutianos"
 
 #. module: base
 #: model:res.country.state,name:base.state_ua_12
@@ -6870,6 +6970,17 @@ msgstr "Municipalidad de Dobele"
 #: model:res.country.state,name:base.state_si_154
 msgid "Dobje"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.STN
+msgid "Dobra"
+msgstr "Dobras santotomenses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.STD
+msgctxt "base.STD"
+msgid "Dobra"
+msgstr "Dobras (1977–2017)"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_020
@@ -6937,6 +7048,137 @@ msgid "Dolj"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.TWD
+msgid "Dollars"
+msgstr "Nuevos dólares taiwaneses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.AUD
+msgctxt "base.AUD"
+msgid "Dollars"
+msgstr "Dólares australianos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BSD
+msgctxt "base.BSD"
+msgid "Dollars"
+msgstr "Dólares bahameños"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BBD
+msgctxt "base.BBD"
+msgid "Dollars"
+msgstr "Dólares barbadenses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BZD
+msgctxt "base.BZD"
+msgid "Dollars"
+msgstr "Dólares beliceños"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BMD
+msgctxt "base.BMD"
+msgid "Dollars"
+msgstr "Dólares bermudeños"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BND
+msgctxt "base.BND"
+msgid "Dollars"
+msgstr "Dólares bruneanos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.CAD
+msgctxt "base.CAD"
+msgid "Dollars"
+msgstr "Dólares canadienses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.TTD
+msgctxt "base.TTD"
+msgid "Dollars"
+msgstr "Dólares de Trinidad y Tobago"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.KYD
+msgctxt "base.KYD"
+msgid "Dollars"
+msgstr "Dólares de las Islas Caimán"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.XCD
+msgctxt "base.XCD"
+msgid "Dollars"
+msgstr "Dólares del Caribe Oriental"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.USD
+msgctxt "base.USD"
+msgid "Dollars"
+msgstr "Dólares estadounidenses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.FJD
+msgctxt "base.FJD"
+msgid "Dollars"
+msgstr "Dólares fiyianos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.GYD
+msgctxt "base.GYD"
+msgid "Dollars"
+msgstr "Dólares guyaneses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.HKD
+msgctxt "base.HKD"
+msgid "Dollars"
+msgstr "Dólares hongkoneses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.JMD
+msgctxt "base.JMD"
+msgid "Dollars"
+msgstr "Dólares jamaicanos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.LRD
+msgctxt "base.LRD"
+msgid "Dollars"
+msgstr "Dólares liberianos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.NAD
+msgctxt "base.NAD"
+msgid "Dollars"
+msgstr "Dólares namibios"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.NZD
+msgctxt "base.NZD"
+msgid "Dollars"
+msgstr "Dólares neozelandeses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.SBD
+msgctxt "base.SBD"
+msgid "Dollars"
+msgstr "Dólares salomonenses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.SGD
+msgctxt "base.SGD"
+msgid "Dollars"
+msgstr "Dólares singapurenses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.SRD
+msgctxt "base.SRD"
+msgid "Dollars"
+msgstr "Dólares surinameses"
+
+#. module: base
 #: model:res.country.state,name:base.state_mk_503
 msgid "Dolneni"
 msgstr "Municipalidad de Dolneni"
@@ -6959,19 +7201,14 @@ msgid "Dominica"
 msgstr "Dominica"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_dop
-msgid "Dominican Peso"
-msgstr "peso dominicano"
-
-#. module: base
 #: model:res.country,name:base.country_do
 msgid "Dominican Republic"
 msgstr "República Dominicana"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_dop
-msgid "Dominican pesos"
-msgstr "Pesos dominicanos"
+#: model:res.currency,full_name:base.DOP
+msgid "Dominican peso"
+msgstr "peso dominicano"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_023
@@ -6992,6 +7229,11 @@ msgstr "¡Hecho!"
 #: model:res.country.state,name:base.state_ua_14
 msgid "Donechchyna"
 msgstr "Óblast de Donetsk"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.VND
+msgid "Dong"
+msgstr "Dongs vietnamitas"
 
 #. module: base
 #: model:res.country.state,name:base.state_bj_do
@@ -7022,6 +7264,11 @@ msgstr "Región de Dosso"
 #: model:res.country.state,name:base.state_ma_10
 msgid "Doukkala-Abda"
 msgstr "Dukala-Abda"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.AMD
+msgid "Dram"
+msgstr "Drams armenios"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_025
@@ -7137,14 +7384,9 @@ msgid "East Berbice-Corentyne"
 msgstr "Berbice Oriental-Corentyne"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_xcd
-msgid "East Caribbean Dollar"
+#: model:res.currency,full_name:base.XCD
+msgid "East Caribbean dollar"
 msgstr "dólar del Caribe Oriental"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_xcd
-msgid "East Caribbean dollars"
-msgstr "Dólares del Caribe Oriental"
 
 #. module: base
 #: model:res.country.state,name:base.state_sd_de
@@ -7289,14 +7531,9 @@ msgid "Egypt"
 msgstr "Egipto"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_egp
-msgid "Egyptian Pound"
+#: model:res.currency,full_name:base.EGP
+msgid "Egyptian pound"
 msgstr "libra egipcia"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_egp
-msgid "Egyptian pounds"
-msgstr "Libras egipcias"
 
 #. module: base
 #: model:res.country.state,name:base.state_jp_38
@@ -7500,14 +7737,9 @@ msgid "Eritrea"
 msgstr "Eritrea"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_ern
-msgid "Eritrean Nakfa"
+#: model:res.currency,full_name:base.ERN
+msgid "Eritrean nakfa"
 msgstr "nakfa eritreo"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_ern
-msgid "Eritrean nakfas"
-msgstr "Nakfas eritreos"
 
 #. module: base
 #: model:res.country.state,name:base.state_tl_er
@@ -7543,6 +7775,11 @@ msgstr "Cantón de Esch-sur-Alzette"
 #: model:res.country.state,name:base.state_li_02
 msgid "Eschen"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.CVE
+msgid "Escudo"
+msgstr "Escudos de Cabo Verde"
 
 #. module: base
 #: model:res.country.state,name:base.state_gt_05
@@ -7600,17 +7837,12 @@ msgid "Ethiopia"
 msgstr "Etiopía"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_etb
-msgid "Ethiopian Birr"
+#: model:res.currency,full_name:base.ETB
+msgid "Ethiopian birr"
 msgstr "bir etíope"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_etb
-msgid "Ethiopian birrs"
-msgstr "Bires etíopes"
-
-#. module: base
-#: model:res.currency,full_name:base.currency_eur
+#: model:res.currency,full_name:base.EUR
 msgid "Euro"
 msgstr "euro"
 
@@ -7620,7 +7852,7 @@ msgid "European Union"
 msgstr "Unión Europea"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_eur
+#: model:res.currency,currency_unit_label:base.EUR
 msgid "Euros"
 msgstr "Euros"
 
@@ -7790,14 +8022,9 @@ msgid "Falkland Islands"
 msgstr "Islas Malvinas"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_fkp
-msgid "Falkland Islands Pound"
+#: model:res.currency,full_name:base.FKP
+msgid "Falkland Islands pound"
 msgstr "libra malvinense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_fkp
-msgid "Falkland Islands pounds"
-msgstr "Libras malvinenses"
 
 #. module: base
 #: model:res.country.state,name:base.state_cy_04
@@ -7886,9 +8113,15 @@ msgid "Fejér"
 msgstr ""
 
 #. module: base
-#: model:res.currency,currency_subunit_label:base.currency_cny
+#: model:res.currency,currency_subunit_label:base.CNH
+#: model:res.currency,currency_subunit_label:base.CNY
 msgid "Fen"
 msgstr "Fen"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.BAM
+msgid "Fening"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_uz_fa
@@ -8029,14 +8262,9 @@ msgid "Fiji"
 msgstr "Fiyi"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_fjd
-msgid "Fijian Dollar"
+#: model:res.currency,full_name:base.FJD
+msgid "Fiji dollar"
 msgstr "dólar fiyiano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_fjd
-msgid "Fijian dollars"
-msgstr "Dólares fiyianos"
 
 #. module: base
 #. odoo-python
@@ -8054,6 +8282,22 @@ msgstr "Tamaño del archivo"
 #: model:ir.model.fields,help:base.field_ir_attachment__name
 msgid "File name of the attachment"
 msgstr "Nombre del archivo adjunto"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.HUF
+msgid "Filler"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.AED
+#: model:res.currency,currency_subunit_label:base.BHD
+#: model:res.currency,currency_subunit_label:base.IQD
+#: model:res.currency,currency_subunit_label:base.IRR
+#: model:res.currency,currency_subunit_label:base.JOD
+#: model:res.currency,currency_subunit_label:base.KWD
+#: model:res.currency,currency_subunit_label:base.YER
+msgid "Fils"
+msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_filters__name
@@ -8217,6 +8461,11 @@ msgstr ""
 " many2one opuesta"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.HUF
+msgid "Forint"
+msgstr "Forintos húngaros"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__form
 #: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "Form"
@@ -8231,6 +8480,65 @@ msgstr "Formatos"
 #: model:res.country.state,name:base.state_ar_p
 msgid "Formosa"
 msgstr "Provincia de Formosa"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.DJF
+msgid "Franc"
+msgstr "Francos yibutianos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.XAF
+msgctxt "base.XAF"
+msgid "Franc"
+msgstr "Francos CFA de África Central"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.XOF
+msgctxt "base.XOF"
+msgid "Franc"
+msgstr "Francos CFA de África Occidental"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.XPF
+msgctxt "base.XPF"
+msgid "Franc"
+msgstr "Francos CFP"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BIF
+msgctxt "base.BIF"
+msgid "Franc"
+msgstr "Francos burundeses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.KMF
+msgctxt "base.KMF"
+msgid "Franc"
+msgstr "Francos comorenses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.CDF
+msgctxt "base.CDF"
+msgid "Franc"
+msgstr "Francos congoleños"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.GNF
+msgctxt "base.GNF"
+msgid "Franc"
+msgstr "Francos guineanos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.RWF
+msgctxt "base.RWF"
+msgid "Franc"
+msgstr "Francos ruandeses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.CHF
+msgctxt "base.CHF"
+msgid "Franc"
+msgstr "Francos suizos"
 
 #. module: base
 #: model:res.country,name:base.country_fr
@@ -8481,14 +8789,9 @@ msgid "Gambia"
 msgstr "Gambia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_gmd
-msgid "Gambian Dalasi"
+#: model:res.currency,full_name:base.GMD
+msgid "Gambian dalasi"
 msgstr "dalasi gambiano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_gmd
-msgid "Gambian dalasis"
-msgstr "Dalasis gambianos"
 
 #. module: base
 #: model:res.country.state,name:base.state_li_03
@@ -8625,14 +8928,9 @@ msgid "Georgia"
 msgstr "Georgia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_gel
-msgid "Georgian Lari"
+#: model:res.currency,full_name:base.GEL
+msgid "Georgian lari"
 msgstr "lari georgiano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_gel
-msgid "Georgian laris"
-msgstr "Laris georgianos"
 
 #. module: base
 #: model:res.country,name:base.country_de
@@ -8650,14 +8948,9 @@ msgid "Ghana"
 msgstr "Ghana"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_ghs
-msgid "Ghanaian Cedi"
+#: model:res.currency,full_name:base.GHS
+msgid "Ghanaian cedi"
 msgstr "cedi ghanés"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_ghs
-msgid "Ghanaian cedis"
-msgstr "Cedis ghaneses"
 
 #. module: base
 #: model:res.country.state,name:base.state_bw_gh
@@ -8705,14 +8998,9 @@ msgid "Gibraltar"
 msgstr "Gibraltar"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_gip
-msgid "Gibraltar Pound"
+#: model:res.currency,full_name:base.GIP
+msgid "Gibraltar pound"
 msgstr "libra gibraltareña"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_gip
-msgid "Gibraltar pounds"
-msgstr "Libras gibraltareñas"
 
 #. module: base
 #: model:res.country.state,name:base.state_jp_21
@@ -8890,6 +9178,11 @@ msgid "Gotland"
 msgstr "provincia de Gotland"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.HTG
+msgid "Gourde"
+msgstr "Gurdes haitianos"
+
+#. module: base
 #: model:res.country.state,name:base.state_mn_065
 msgid "Govi-Altai"
 msgstr "Govi-Altay"
@@ -9050,6 +9343,11 @@ msgid "Grosuplje"
 msgstr "Municipalidad del Grosuplje"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.PLN
+msgid "Groszy"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__group_id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__group_id
 #: model_terms:ir.ui.view,arch_db:base.view_field_access_search
@@ -9163,6 +9461,11 @@ msgid "Guantánamo"
 msgstr "Provincia de Guantánamo"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.PYG
+msgid "Guarani"
+msgstr "Guaraníes paraguayos"
+
+#. module: base
 #: model:res.country.state,name:base.state_pt_09
 msgid "Guarda"
 msgstr "Distrito de Guarda"
@@ -9174,14 +9477,9 @@ msgid "Guatemala"
 msgstr "Guatemala"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_gtq
+#: model:res.currency,full_name:base.GTQ
 msgid "Guatemalan Quetzal"
 msgstr "quetzal guatemalteco"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_gtq
-msgid "Guatemalan quetzals"
-msgstr "Quetzales guatemaltecos"
 
 #. module: base
 #: model:res.country.state,name:base.state_co_guv
@@ -9219,6 +9517,23 @@ msgid "Guidimaka"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.XCG
+msgid "Guilder"
+msgstr "Florines caribeños"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.ANG
+msgctxt "base.ANG"
+msgid "Guilder"
+msgstr "Florines antillanos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.AWG
+msgctxt "base.AWG"
+msgid "Guilder"
+msgstr "Florines arubeños"
+
+#. module: base
 #: model:res.country,name:base.country_gn
 msgid "Guinea"
 msgstr "Guinea"
@@ -9229,14 +9544,9 @@ msgid "Guinea-Bissau"
 msgstr "Guinea-Bisáu"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_gnf
-msgid "Guinean Franc"
+#: model:res.currency,full_name:base.GNF
+msgid "Guinean franc"
 msgstr "franco guineano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_gnf
-msgid "Guinean francs"
-msgstr "Francos guineanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_cn_gz
@@ -9284,19 +9594,14 @@ msgid "Guyana"
 msgstr "Guyana"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_gyd
-msgid "Guyanaese Dollar"
-msgstr "dólar guyanés"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_gyd
-msgid "Guyanaese dollars"
-msgstr "Dólares guyaneses"
-
-#. module: base
 #: model:res.country.state,name:base.state_fr_973
 msgid "Guyane (française)"
 msgstr "Guayana Francesa"
+
+#. module: base
+#: model:res.currency,full_name:base.GYD
+msgid "Guyanese dollar"
+msgstr "dólar guyanés"
 
 #. module: base
 #: model:res.country.state,name:base.state_ve_j
@@ -9424,14 +9729,9 @@ msgid "Haiti"
 msgstr "Haití"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_htg
-msgid "Haitian Gourde"
+#: model:res.currency,full_name:base.HTG
+msgid "Haitian gourde"
 msgstr "gurde haitiano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_htg
-msgid "Haitian gourdes"
-msgstr "Gurdes haitianos"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_159
@@ -9457,6 +9757,16 @@ msgstr "Gobernación de Hajjah"
 #: model:res.country.state,name:base.state_tr_30
 msgid "Hakkâri"
 msgstr "Provincia de Hakkâri"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.SAR
+msgid "Halala"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.CZK
+msgid "Halers"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_se_n
@@ -9816,14 +10126,9 @@ msgid "Homs"
 msgstr "Gobernación de Homs"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_hnl
-msgid "Honduran Lempira"
+#: model:res.currency,full_name:base.HNL
+msgid "Honduran lempira"
 msgstr "lempira hondureño"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_hnl
-msgid "Honduran lempiras"
-msgstr "Lempiras hondureños"
 
 #. module: base
 #: model:res.country,name:base.country_hn
@@ -9836,19 +10141,14 @@ msgid "Hong Kong"
 msgstr "Hong Kong"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_hkd
-msgid "Hong Kong Dollar"
-msgstr "dólar hongkonés"
-
-#. module: base
 #: model:res.country,name:base.country_hk
 msgid "Hong Kong SAR China"
 msgstr "RAE de Hong Kong (China)"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_hkd
-msgid "Hong Kong dollars"
-msgstr "Dólares hongkoneses"
+#: model:res.currency,full_name:base.HKD
+msgid "Hong Kong dollar"
+msgstr "dólar hongkonés"
 
 #. module: base
 #: model:res.country.state,name:base.state_sb_ct
@@ -9926,6 +10226,11 @@ msgid "Hrpelje–Kozina"
 msgstr "Municipalidad del Hrpelje-Kozina"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.UAH
+msgid "Hryvnia"
+msgstr "Grivnas ucranianas"
+
+#. module: base
 #: model:res.country.state,name:base.state_tw_hsz
 msgid "Hsinchu"
 msgstr ""
@@ -9976,14 +10281,9 @@ msgid "Hunedoara"
 msgstr ""
 
 #. module: base
-#: model:res.currency,full_name:base.currency_huf
-msgid "Hungarian Forint"
+#: model:res.currency,full_name:base.HUF
+msgid "Hungarian forint"
 msgstr "forinto húngaro"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_huf
-msgid "Hungarian forints"
-msgstr "Forintos húngaros"
 
 #. module: base
 #: model:res.country,name:base.country_hu
@@ -10195,14 +10495,9 @@ msgid "Iceland"
 msgstr "Islandia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_isk
-msgid "Icelandic Króna"
+#: model:res.currency,full_name:base.ISK
+msgid "Icelandic króna"
 msgstr "corona islandesa"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_isk
-msgid "Icelandic krónur"
-msgstr "Coronas islandesas"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_module__icon
@@ -10513,14 +10808,9 @@ msgid "Indian Grouping"
 msgstr "Agrupación india"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_inr
-msgid "Indian Rupee"
+#: model:res.currency,full_name:base.INR
+msgid "Indian rupee"
 msgstr "rupia india"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_inr
-msgid "Indian rupees"
-msgstr "Rupias indias"
 
 #. module: base
 #: model:res.country.state,name:base.state_us_in
@@ -10533,14 +10823,9 @@ msgid "Indonesia"
 msgstr "Indonesia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_idr
-msgid "Indonesian Rupiah"
+#: model:res.currency,full_name:base.IDR
+msgid "Indonesian rupiah"
 msgstr "rupia indonesia"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_idr
-msgid "Indonesian rupiahs"
-msgstr "Rupias indonesias"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.res_partner_industry_action
@@ -10718,19 +11003,19 @@ msgid "Iowa"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.MGA
+msgid "Iraimbilanja"
+msgstr ""
+
+#. module: base
 #: model:res.country,name:base.country_ir
 msgid "Iran"
 msgstr "Irán"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_irr
-msgid "Iranian Rial"
+#: model:res.currency,full_name:base.IRR
+msgid "Iranian rial"
 msgstr "rial iraní"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_irr
-msgid "Iranian rials"
-msgstr "Riales iraníes"
 
 #. module: base
 #: model:res.country,name:base.country_iq
@@ -10738,14 +11023,9 @@ msgid "Iraq"
 msgstr "Irak"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_iqd
-msgid "Iraqi Dinar"
+#: model:res.currency,full_name:base.IQD
+msgid "Iraqi dinar"
 msgstr "dinar iraquí"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_iqd
-msgid "Iraqi dinars"
-msgstr "Dinares iraquíes"
 
 #. module: base
 #: model:res.country.state,name:base.state_jo_ir
@@ -10840,14 +11120,9 @@ msgid "Israel"
 msgstr "Israel"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_ils
-msgid "Israeli New Shekel"
+#: model:res.currency,full_name:base.ILS
+msgid "Israeli new shekel"
 msgstr "nuevo séquel israelí"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_ils
-msgid "Israeli new shekels"
-msgstr "Nuevos séqueles israelíes"
 
 #. module: base
 #: model:res.country.state,name:base.state_kg_y
@@ -11013,14 +11288,9 @@ msgid "Jamaica"
 msgstr "Jamaica"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_jmd
-msgid "Jamaican Dollar"
+#: model:res.currency,full_name:base.JMD
+msgid "Jamaican dollar"
 msgstr "dólar jamaicano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_jmd
-msgid "Jamaican dollars"
-msgstr "Dólares jamaicanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_in_jk
@@ -11048,14 +11318,9 @@ msgid "Japan"
 msgstr "Japón"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_jpy
-msgid "Japanese Yen"
-msgstr "yen japonés"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_jpy
+#: model:res.currency,full_name:base.JPY
 msgid "Japanese yen"
-msgstr "Yenes japoneses"
+msgstr "yen japonés"
 
 #. module: base
 #: model:res.country.state,name:base.state_mc_je
@@ -11236,14 +11501,9 @@ msgid "Jordan"
 msgstr "Jordania"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_jod
-msgid "Jordanian Dinar"
+#: model:res.currency,full_name:base.JOD
+msgid "Jordanian dinar"
 msgstr "dinar jordano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_jod
-msgid "Jordanian dinars"
-msgstr "Dinares jordanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_af_jow
@@ -11557,6 +11817,11 @@ msgid "Kaolack"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.BYR
+msgid "Kapeyka"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_af_kap
 msgid "Kapisa"
 msgstr "Provincia de Kāpīsā"
@@ -11752,14 +12017,9 @@ msgid "Kazakhstan"
 msgstr "Kazajistán"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_kzt
-msgid "Kazakhstani Tenge"
+#: model:res.currency,full_name:base.KZT
+msgid "Kazakhstani tenge"
 msgstr "tengue kazajo"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_kzt
-msgid "Kazakhstani tenges"
-msgstr "Tengues kazajos"
 
 #. module: base
 #: model:res.country.state,name:base.state_ng_ke
@@ -11812,14 +12072,9 @@ msgid "Kenya"
 msgstr "Kenia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_kes
-msgid "Kenyan Shilling"
+#: model:res.currency,full_name:base.KES
+msgid "Kenyan shilling"
 msgstr "chelín keniano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_kes
-msgid "Kenyan shillings"
-msgstr "Chelines kenianos"
 
 #. module: base
 #: model:res.country.state,name:base.state_kh_23
@@ -11975,6 +12230,12 @@ msgid "Khost"
 msgstr "Provincia de Jost"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.MRO
+#: model:res.currency,currency_subunit_label:base.MRU
+msgid "Khoums"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_mn_043
 msgid "Khovd"
 msgstr "Hovd"
@@ -12045,6 +12306,11 @@ msgid "Kilis"
 msgstr "Provincia de Kilis"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.PGK
+msgid "Kina"
+msgstr "Kinas papúes"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_view__type
 msgid "Kind of view, taken from the root element of its architecture"
 msgstr "Tipo de vista, tomado del elemento raíz de su arquitectura"
@@ -12073,6 +12339,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_cd_kn
 msgid "Kinshasa"
 msgstr "Kinsasa"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.LAK
+msgid "Kip"
+msgstr "Kips laosianos"
 
 #. module: base
 #: model:res.country,name:base.country_ki
@@ -12155,6 +12426,11 @@ msgid "Kobilje"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.NGN
+msgid "Kobo"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_tr_41
 msgid "Kocaeli"
 msgstr "Provincia de Kocaeli"
@@ -12230,9 +12506,24 @@ msgid "Konče"
 msgstr "Municipalidad de Konče"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.RUB
+msgid "Kopek"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.BYN
+msgid "Kopeks"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_si_050
 msgid "Koper"
 msgstr "Municipio de Koper"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.UAH
+msgid "Kopiyka"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_hr_06
@@ -12243,6 +12534,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_pw_150
 msgid "Koror"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.CZK
+msgid "Koruna"
+msgstr "Coronas checas"
 
 #. module: base
 #: model:res.country.state,name:base.state_al_06
@@ -12380,6 +12676,28 @@ msgid "Križevci"
 msgstr "Municipalidad del Križevci"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.SEK
+msgid "Krona"
+msgstr "Coronas suecas"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.ISK
+msgctxt "base.ISK"
+msgid "Krona"
+msgstr "Coronas islandesas"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.NOK
+msgid "Krone"
+msgstr "Coronas noruegas"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.DKK
+msgctxt "base.DKK"
+msgid "Krone"
+msgstr "Coronas danesas"
+
+#. module: base
 #: model:res.country.state,name:base.state_se_g
 msgid "Kronoberg"
 msgstr "provincia de Kronoberg"
@@ -12440,6 +12758,11 @@ msgid "Kumanovo"
 msgstr "municipio de Kumanovo"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.HRK
+msgid "Kuna"
+msgstr "Kunas croatas"
+
+#. module: base
 #: model:res.country.state,name:base.state_af_knr
 msgid "Kunar"
 msgstr "Provincia de Kunar"
@@ -12481,19 +12804,19 @@ msgid "Kursk"
 msgstr "óblast de Kursk"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.TRY
+msgid "Kurus"
+msgstr ""
+
+#. module: base
 #: model:res.country,name:base.country_kw
 msgid "Kuwait"
 msgstr "Kuwait"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_kwd
-msgid "Kuwaiti Dinar"
+#: model:res.currency,full_name:base.KWD
+msgid "Kuwaiti dinar"
 msgstr "dinar kuwaití"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_kwd
-msgid "Kuwaiti dinars"
-msgstr "Dinares kuwaitíes"
 
 #. module: base
 #: model:res.country.state,name:base.state_pl_04
@@ -12516,6 +12839,17 @@ msgid "KwaZulu-Natal"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.ZMW
+msgid "Kwacha"
+msgstr "Kuachas zambianos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.MWK
+msgctxt "base.MWK"
+msgid "Kwacha"
+msgstr "Kuachas malauíes"
+
+#. module: base
 #: model:res.country.state,name:base.state_ke_19
 msgid "Kwale"
 msgstr "Condado de Kwale"
@@ -12524,6 +12858,11 @@ msgstr "Condado de Kwale"
 #: model:res.country.state,name:base.state_cd_kg
 msgid "Kwango"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.AOA
+msgid "Kwanza"
+msgstr "Kuanzas angoleños"
 
 #. module: base
 #: model:res.country.state,name:base.state_ng_kw
@@ -12539,6 +12878,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_cd_kl
 msgid "Kwilu"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.MMK
+msgid "Kyat"
+msgstr "Kiats de Myanmar"
 
 #. module: base
 #: model:res.country.state,name:base.state_ua_30
@@ -12561,19 +12905,14 @@ msgid "Kyrenia"
 msgstr "Girne"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_kgs
-msgid "Kyrgyz Som"
-msgstr "som kirguís"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_kgs
-msgid "Kyrgyz soms"
-msgstr "Soms kirguises"
-
-#. module: base
 #: model:res.country,name:base.country_kg
 msgid "Kyrgyzstan"
 msgstr "Kirguistán"
+
+#. module: base
+#: model:res.currency,full_name:base.KGS
+msgid "Kyrgyzstani som"
+msgstr "som kirguís"
 
 #. module: base
 #: model:res.country.state,name:base.state_bg_10
@@ -12713,6 +13052,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_mv_05
 msgid "Laamu"
 msgstr "Atolón Laamu"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.MVR
+msgid "Laari"
+msgstr ""
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__field_description
@@ -12872,19 +13216,14 @@ msgid "Lankaran District"
 msgstr "Lankaran"
 
 #. module: base
-#: model:res.country,name:base.country_la
-msgid "Laos"
-msgstr "Laos"
-
-#. module: base
-#: model:res.currency,full_name:base.currency_lak
-msgid "Laotian Kip"
+#: model:res.currency,full_name:base.LAK
+msgid "Lao kip"
 msgstr "kip laosiano"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_lak
-msgid "Laotian kips"
-msgstr "Kips laosianos"
+#: model:res.country,name:base.country_la
+msgid "Laos"
+msgstr "Laos"
 
 #. module: base
 #: model:res.country.state,name:base.state_fi_10
@@ -12895,6 +13234,11 @@ msgstr "Laponia finlandesa"
 #: model:res.country.state,name:base.state_ve_k
 msgid "Lara"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.GEL
+msgid "Lari"
+msgstr "Laris georgianos"
 
 #. module: base
 #: model:res.country.state,name:base.state_cy_03
@@ -13054,9 +13398,19 @@ msgid "Lato"
 msgstr "Lato"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.LVL
+msgid "Lats"
+msgstr "Lats letónes"
+
+#. module: base
 #: model:res.country,name:base.country_lv
 msgid "Latvia"
 msgstr "Letonia"
+
+#. module: base
+#: model:res.currency,full_name:base.LVL
+msgid "Latvian lats"
+msgstr "lats letón"
 
 #. module: base
 #: model:res.country.state,name:base.state_tl_la
@@ -13099,14 +13453,9 @@ msgid "Learn More"
 msgstr "Más información"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_lbp
-msgid "Lebanese Pound"
+#: model:res.currency,full_name:base.LBP
+msgid "Lebanese pound"
 msgstr "libra libanesa"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_lbp
-msgid "Lebanese pounds"
-msgstr "Libras libanesas"
 
 #. module: base
 #: model:res.country,name:base.country_lb
@@ -13139,6 +13488,11 @@ msgid "Leiria"
 msgstr "Distrito de Leiria"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.ALL
+msgid "Lek"
+msgstr "Leks albaneses"
+
+#. module: base
 #: model:res.country.state,name:base.state_st_04
 msgid "Lembá"
 msgstr "Distrito de Lembá"
@@ -13147,6 +13501,11 @@ msgstr "Distrito de Lembá"
 #: model:res.country.state,name:base.state_hn_le
 msgid "Lempira"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.HNL
+msgid "Lempiras"
+msgstr "Lempiras hondureños"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_058
@@ -13162,6 +13521,17 @@ msgstr ""
 #: model:res.country.state,name:base.state_ru_len
 msgid "Leningrad"
 msgstr "Óblast de Leningrado"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.SLL
+msgid "Leone"
+msgstr "Leonas sierraleonesas (1964–2022)"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.SLE
+msgctxt "base.SLE"
+msgid "Leone"
+msgstr "Leonas sierraleonesas"
 
 #. module: base
 #: model:res.country.state,name:base.state_md_le
@@ -13189,14 +13559,9 @@ msgid "Lesotho"
 msgstr "Lesoto"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_lsl
-msgid "Lesotho Loti"
+#: model:res.currency,full_name:base.LSL
+msgid "Lesotho loti"
 msgstr "loti lesotense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_lsl
-msgid "Lesotho lotis"
-msgstr "Lotis lesotenses"
 
 #. module: base
 #: model:res.country.state,name:base.state_pl_12
@@ -13212,6 +13577,22 @@ msgstr "Islas menores de la Sonda"
 #: model:res.country.state,name:base.state_gw_l
 msgid "Leste"
 msgstr "provincia Este"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.RON
+msgid "Leu"
+msgstr "Leus rumanos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.MDL
+msgctxt "base.MDL"
+msgid "Leu"
+msgstr "Leus moldavos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BGN
+msgid "Lev"
+msgstr "Levas búlgaras"
 
 #. module: base
 #: model:res.country.state,name:base.state_al_08
@@ -13249,14 +13630,9 @@ msgid "Liberia"
 msgstr "Liberia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_lrd
-msgid "Liberian Dollar"
+#: model:res.currency,full_name:base.LRD
+msgid "Liberian dollar"
 msgstr "dólar liberiano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_lrd
-msgid "Liberian dollars"
-msgstr "Dólares liberianos"
 
 #. module: base
 #: model:res.country.state,name:base.state_cl_li
@@ -13269,14 +13645,9 @@ msgid "Libya"
 msgstr "Libia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_lyd
-msgid "Libyan Dinar"
+#: model:res.currency,full_name:base.LYD
+msgid "Libyan dinar"
 msgstr "dinar libio"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_lyd
-msgid "Libyan dinars"
-msgstr "Dinares libios"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_module__license
@@ -13322,6 +13693,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_cg_7
 msgid "Likouala"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.SZL
+msgid "Lilangeni"
+msgstr "Lilangenis esuatiníes"
 
 #. module: base
 #: model:res.country.state,name:base.state_pe_lma
@@ -13379,6 +13755,11 @@ msgid "Lines of own access explanations"
 msgstr "Líneas de las explicaciones de acceso propias"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.HRK
+msgid "Lipa"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_ru_lip
 msgid "Lipetsk"
 msgstr "Óblast de Lípetsk"
@@ -13392,6 +13773,11 @@ msgstr "Municipalidad de Lipkovo"
 #: model:res.country.state,name:base.state_tl_li
 msgid "Liquiçá"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.TRY
+msgid "Lira"
+msgstr "Liras turcas"
 
 #. module: base
 #: model:res.country.state,name:base.state_pt_11
@@ -13421,9 +13807,19 @@ msgstr ""
 "Listar también los módulos técnicos que se van, no solo las aplicaciones"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.LTL
+msgid "Litas"
+msgstr "Litas lituanas"
+
+#. module: base
 #: model:res.country,name:base.country_lt
 msgid "Lithuania"
 msgstr "Lituania"
+
+#. module: base
+#: model:res.currency,full_name:base.LTL
+msgid "Lithuanian litas"
+msgstr "litas lituano"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_060
@@ -13604,6 +14000,11 @@ msgid "Los Santos"
 msgstr "Provincia de Los Santos"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.LSL
+msgid "Loti"
+msgstr "Lotis lesotenses"
+
+#. module: base
 #: model:res.country.state,name:base.state_sn_lg
 msgid "Louga"
 msgstr ""
@@ -13751,6 +14152,11 @@ msgid "Lukovica"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.AMD
+msgid "Luma"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_ao_lno
 msgid "Lunda Norte"
 msgstr ""
@@ -13837,14 +14243,9 @@ msgid "M - PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES"
 msgstr "M - ACTIVIDADES PROFESIONALES, CIENTÍFICAS Y TÉCNICAS"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mop
-msgid "Macanese Pataca"
+#: model:res.currency,full_name:base.MOP
+msgid "Macanese pataca"
 msgstr "pataca macaense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_mop
-msgid "Macanese patacas"
-msgstr "Patacas macaenses"
 
 #. module: base
 #: model:res.country,name:base.country_mo
@@ -13857,14 +14258,9 @@ msgid "Macau"
 msgstr "Macao"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mkd
-msgid "Macedonian Denar"
+#: model:res.currency,full_name:base.MKD
+msgid "Macedonian denar"
 msgstr "dinar macedonio"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_mkd
-msgid "Macedonian denari"
-msgstr "Dinares macedonios"
 
 #. module: base
 #: model:res.country.state,name:base.state_ke_22
@@ -14086,14 +14482,9 @@ msgid "Malacca"
 msgstr "Malaca"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mga
-msgid "Malagasy Ariary"
+#: model:res.currency,full_name:base.MGA
+msgid "Malagasy ariary"
 msgstr "ariari malgache"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_mga
-msgid "Malagasy ariaries"
-msgstr "Ariaris malgaches"
 
 #. module: base
 #: model:res.country.state,name:base.state_sb_ml
@@ -14121,14 +14512,9 @@ msgid "Malawi"
 msgstr "Malaui"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mwk
-msgid "Malawian Kwacha"
+#: model:res.currency,full_name:base.MWK
+msgid "Malawian kwacha"
 msgstr "kuacha malauí"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_mwk
-msgid "Malawian kwachas"
-msgstr "Kuachas malauíes"
 
 #. module: base
 #: model:res.country,name:base.country_my
@@ -14136,14 +14522,9 @@ msgid "Malaysia"
 msgstr "Malasia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_myr
-msgid "Malaysian Ringgit"
+#: model:res.currency,full_name:base.MYR
+msgid "Malaysian ringgit"
 msgstr "ringit malasio"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_myr
-msgid "Malaysian ringgits"
-msgstr "Ringits malasios"
 
 #. module: base
 #: model:res.country.state,name:base.state_mc_ma
@@ -14156,14 +14537,9 @@ msgid "Maldives"
 msgstr "Maldivas"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mvr
-msgid "Maldivian Rufiyaa"
+#: model:res.currency,full_name:base.MVR
+msgid "Maldivian rufiyaa"
 msgstr "rufiya maldiva"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_mvr
-msgid "Maldivian rufiyaas"
-msgstr "Rufiyas maldivas"
 
 #. module: base
 #: model:res.country.state,name:base.state_uy_ma
@@ -14249,6 +14625,17 @@ msgstr "Gestionar usuarios, grupos y permisos"
 #: model:res.country.state,name:base.state_ni_mn
 msgid "Managua"
 msgstr "Departamento de Managua"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.TMT
+msgid "Manat"
+msgstr "Manats turcomanos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.AZN
+msgctxt "base.AZN"
+msgid "Manat"
+msgstr "Manats azerbaiyanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_tl_mt
@@ -14424,6 +14811,11 @@ msgstr "Marítima"
 #: model:res.country.state,name:base.state_ly_mj
 msgid "Marj"
 msgstr "Al Marj"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BAM
+msgid "Mark"
+msgstr "Marcos convertibles de Bosnia y Herzegovina"
 
 #. module: base
 #: model:res.country.state,name:base.state_ir_22
@@ -14603,24 +14995,19 @@ msgid "Mauritania"
 msgstr "Mauritania"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mru
-msgid "Mauritanian Ouguiya"
+#: model:res.currency,full_name:base.MRU
+msgid "Mauritanian ouguiya"
 msgstr "uguiya mauritano"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_mru
-msgid "Mauritanian ouguiyas"
-msgstr "Uguiyas mauritanos"
+#: model:res.currency,full_name:base.MRO
+msgid "Mauritanian ouguiya (old)"
+msgstr "uguiya (1973–2017)"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mur
-msgid "Mauritian Rupee"
+#: model:res.currency,full_name:base.MUR
+msgid "Mauritian rupee"
 msgstr "rupia mauriciana"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_mur
-msgid "Mauritian rupees"
-msgstr "Rupias mauricianas"
 
 #. module: base
 #: model:res.country,name:base.country_mu
@@ -14854,6 +15241,11 @@ msgid "Method name, for method calls"
 msgstr "Nombre del método, para llamadas a métodos"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.MZN
+msgid "Metical"
+msgstr "Meticales mozambiqueños"
+
+#. module: base
 #: model:res.country.state,name:base.state_si_073
 msgid "Metlika"
 msgstr ""
@@ -14864,14 +15256,9 @@ msgid "Metro Manila"
 msgstr "Gran Manila"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mxn
-msgid "Mexican Peso"
+#: model:res.currency,full_name:base.MXN
+msgid "Mexican peso"
 msgstr "peso mexicano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_mxn
-msgid "Mexican pesos"
-msgstr "Pesos mexicanos"
 
 #. module: base
 #: model:res.country,name:base.country_mx
@@ -14957,6 +15344,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_dz_43
 msgid "Mila"
 msgstr "Provincia de Mila"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.TND
+msgid "Millimes"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_pg_mba
@@ -15285,14 +15677,9 @@ msgid "Moldova"
 msgstr "Moldavia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mdl
-msgid "Moldovan Leu"
+#: model:res.currency,full_name:base.MDL
+msgid "Moldovan leu"
 msgstr "leu moldavo"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_mdl
-msgid "Moldovan lei"
-msgstr "Leus moldavos"
 
 #. module: base
 #: model:res.country.state,name:base.state_it_67
@@ -15355,19 +15742,19 @@ msgid "Mongar"
 msgstr "Distrito de Mongar"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.MNT
+msgid "Mongo"
+msgstr ""
+
+#. module: base
 #: model:res.country,name:base.country_mn
 msgid "Mongolia"
 msgstr "Mongolia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mnt
-msgid "Mongolian Tugrik"
+#: model:res.currency,full_name:base.MNT
+msgid "Mongolian tögrög"
 msgstr "tugrik mongol"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_mnt
-msgid "Mongolian tugriks"
-msgstr "Tugriks mongoles"
 
 #. module: base
 #: model:res.country.state,name:base.state_bj_mo
@@ -15492,14 +15879,9 @@ msgid "Morobe"
 msgstr ""
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mad
-msgid "Moroccan Dirham"
+#: model:res.currency,full_name:base.MAD
+msgid "Moroccan dirham"
 msgstr "dírham marroquí"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_mad
-msgid "Moroccan dirhams"
-msgstr "Dírhams marroquíes"
 
 #. module: base
 #: model:res.country,name:base.country_ma
@@ -15567,14 +15949,9 @@ msgid "Moyen-Ogooué"
 msgstr "Provincia de Moyen-Ogooué"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mzn
-msgid "Mozambican Metical"
+#: model:res.currency,full_name:base.MZN
+msgid "Mozambican metical"
 msgstr "metical mozambiqueño"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_mzn
-msgid "Mozambican meticals"
-msgstr "Meticales mozambiqueños"
 
 #. module: base
 #: model:res.country,name:base.country_mz
@@ -15737,14 +16114,9 @@ msgid "Myanmar (Burma)"
 msgstr "Myanmar (Birmania)"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_mmk
-msgid "Myanmar Kyat"
+#: model:res.currency,full_name:base.MMK
+msgid "Myanmar kyat"
 msgstr "kiat de Myanmar"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_mmk
-msgid "Myanmar kyats"
-msgstr "Kiats de Myanmar"
 
 #. module: base
 #: model:res.country.state,name:base.state_ua_48
@@ -15866,6 +16238,11 @@ msgid "Nagykanizsa"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.NGN
+msgid "Naira"
+msgstr "Nairas nigerianos"
+
+#. module: base
 #: model:res.country.state,name:base.state_ke_30
 msgid "Nairobi County"
 msgstr "Nairobi"
@@ -15879,6 +16256,11 @@ msgstr "Gobernación de Nayaf"
 #: model:res.country.state,name:base.state_sa_10
 msgid "Najran"
 msgstr "Provincia de Najrán"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.ERN
+msgid "Nakfa"
+msgstr "Nakfas eritreos"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_nx
@@ -16074,14 +16456,9 @@ msgid "Namibia"
 msgstr "Namibia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_nad
-msgid "Namibian Dollar"
+#: model:res.currency,full_name:base.NAD
+msgid "Namibian dollar"
 msgstr "dólar namibio"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_nad
-msgid "Namibian dollars"
-msgstr "Dólares namibios"
 
 #. module: base
 #: model:res.country.state,name:base.state_kp_14
@@ -16254,19 +16631,19 @@ msgid "Nepal"
 msgstr "Nepal"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_npr
-msgid "Nepalese Rupee"
+#: model:res.currency,full_name:base.NPR
+msgid "Nepalese rupee"
 msgstr "rupia nepalí"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_npr
-msgid "Nepalese rupees"
-msgstr "Rupias nepalíes"
 
 #. module: base
 #: model:res.country,name:base.country_nl
 msgid "Netherlands"
 msgstr "Países Bajos"
+
+#. module: base
+#: model:res.currency,full_name:base.ANG
+msgid "Netherlands Antillean guilder"
+msgstr "florín antillano"
 
 #. module: base
 #: model:res.country.state,name:base.state_ch_ne
@@ -16355,14 +16732,9 @@ msgid "New Taipei"
 msgstr "Nuevo Taipéi"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_twd
-msgid "New Taiwan Dollar"
+#: model:res.currency,full_name:base.TWD
+msgid "New Taiwan dollar"
 msgstr "nuevo dólar taiwanés"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_twd
-msgid "New Taiwan dollars"
-msgstr "Nuevos dólares taiwaneses"
 
 #. module: base
 #: model:res.country.state,name:base.state_eg_wad
@@ -16390,14 +16762,9 @@ msgid "New Zealand"
 msgstr "Nueva Zelanda"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_nzd
-msgid "New Zealand Dollar"
+#: model:res.currency,full_name:base.NZD
+msgid "New Zealand dollar"
 msgstr "dólar neozelandés"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_nzd
-msgid "New Zealand dollars"
-msgstr "Dólares neozelandeses"
 
 #. module: base
 #: model:res.country.state,name:base.state_ca_nl
@@ -16469,6 +16836,16 @@ msgid "Ngozi"
 msgstr "Provincia de Ngozi"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.BTN
+msgid "Ngultrum"
+msgstr "Gultrums butaneses"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.ZMW
+msgid "Ngwee"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_pa_nb
 msgid "Ngöbe-Buglé"
 msgstr "Ngäbe-Buglé"
@@ -16499,14 +16876,9 @@ msgid "Nicaragua"
 msgstr "Nicaragua"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_nio
-msgid "Nicaraguan Córdoba"
+#: model:res.currency,full_name:base.NIO
+msgid "Nicaraguan córdoba"
 msgstr "córdoba oro"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_nio
-msgid "Nicaraguan córdobas"
-msgstr "Córdobas oro"
 
 #. module: base
 #: model:res.country.state,name:base.state_sr_ni
@@ -16535,14 +16907,9 @@ msgid "Nigeria"
 msgstr "Nigeria"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_ngn
-msgid "Nigerian Naira"
+#: model:res.currency,full_name:base.NGN
+msgid "Nigerian naira"
 msgstr "naira nigeriano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_ngn
-msgid "Nigerian nairas"
-msgstr "Nairas nigerianos"
 
 #. module: base
 #: model:res.country.state,name:base.state_jp_15
@@ -16877,14 +17244,9 @@ msgid "North Korea"
 msgstr "Corea del Norte"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_kpw
-msgid "North Korean Won"
-msgstr "won norcoreano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_kpw
+#: model:res.currency,full_name:base.KPW
 msgid "North Korean won"
-msgstr "Wons norcoreanos"
+msgstr "won norcoreano"
 
 #. module: base
 #: model:res.country.state,name:base.state_sd_kn
@@ -17085,14 +17447,9 @@ msgid "Norway"
 msgstr "Noruega"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_nok
-msgid "Norwegian Krone"
+#: model:res.currency,full_name:base.NOK
+msgid "Norwegian krone"
 msgstr "corona noruega"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_nok
-msgid "Norwegian kroner"
-msgstr "Coronas noruegas"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__uninstalled
@@ -17459,14 +17816,9 @@ msgid "Oman"
 msgstr "Omán"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_omr
-msgid "Omani Rial"
+#: model:res.currency,full_name:base.OMR
+msgid "Omani rial"
 msgstr "rial omaní"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_omr
-msgid "Omani rials"
-msgstr "Riales omaníes"
 
 #. module: base
 #: model:res.country.state,name:base.state_cf_mp
@@ -17667,6 +18019,13 @@ msgid "Ordu"
 msgstr "Provincia de Ordu"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.DKK
+#: model:res.currency,currency_subunit_label:base.NOK
+#: model:res.currency,currency_subunit_label:base.SEK
+msgid "Ore"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_us_or
 msgid "Oregon"
 msgstr "Oregón"
@@ -17845,6 +18204,17 @@ msgid "Ouest"
 msgstr "Departamento Oeste"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.MRU
+msgid "Ouguiya"
+msgstr "Uguiyas mauritanos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.MRO
+msgctxt "base.MRO"
+msgid "Ouguiya"
+msgstr "Uguiyas (1973–2017)"
+
+#. module: base
 #: model:res.country.state,name:base.state_cf_ac
 msgid "Ouham"
 msgstr ""
@@ -17950,6 +18320,11 @@ msgid "P.IVA"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.TOP
+msgid "Paanga"
+msgstr "Paangas tonganos"
+
+#. module: base
 #: model:res.country.group,name:base.country_group_pacific_alliance
 msgid "Pacific Alliance"
 msgstr "Alianza del Pacífico"
@@ -17965,19 +18340,26 @@ msgid "Pailin"
 msgstr "Provincia de Pailín"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.BDT
+#: model:res.currency,currency_subunit_label:base.NPR
+#: model:res.currency,currency_subunit_label:base.PKR
+msgid "Paisa"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.INR
+msgid "Paise"
+msgstr ""
+
+#. module: base
 #: model:res.country,name:base.country_pk
 msgid "Pakistan"
 msgstr "Pakistán"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_pkr
-msgid "Pakistani Rupee"
+#: model:res.currency,full_name:base.PKR
+msgid "Pakistani rupee"
 msgstr "rupia pakistaní"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_pkr
-msgid "Pakistani rupees"
-msgstr "Rupias pakistaníes"
 
 #. module: base
 #: model:res.country.state,name:base.state_af_pia
@@ -18020,14 +18402,9 @@ msgid "Panama"
 msgstr "Panamá"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_pab
-msgid "Panamanian Balboa"
+#: model:res.currency,full_name:base.PAB
+msgid "Panamanian balboa"
 msgstr "balboa panameño"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_pab
-msgid "Panamanian balboas"
-msgstr "Balboas panameños"
 
 #. module: base
 #: model:res.country.state,name:base.state_pa_8
@@ -18070,17 +18447,13 @@ msgid "Papua New Guinea"
 msgstr "Papúa Nueva Guinea"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_pgk
-msgid "Papua New Guinean Kina"
+#: model:res.currency,full_name:base.PGK
+msgid "Papua New Guinean kina"
 msgstr "kina papú"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_pgk
-msgid "Papua New Guinean kina"
-msgstr "Kinas papúes"
-
-#. module: base
 #: model:res.country.state,name:base.state_sr_pr
+#: model:res.currency,currency_subunit_label:base.RSD
 msgid "Para"
 msgstr "Para"
 
@@ -18095,14 +18468,9 @@ msgid "Paraguay"
 msgstr "Paraguay"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_pyg
-msgid "Paraguayan Guarani"
+#: model:res.currency,full_name:base.PYG
+msgid "Paraguayan guaraní"
 msgstr "guaraní paraguayo"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_pyg
-msgid "Paraguayan guaranis"
-msgstr "Guaraníes paraguayos"
 
 #. module: base
 #: model:res.country.state,name:base.state_sr_pm
@@ -18258,6 +18626,11 @@ msgid "Pastaza"
 msgstr "Provincia de Pastaza"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.MOP
+msgid "Pataca"
+msgstr "Patacas macaenses"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_window_action_form
 msgid "Path"
 msgstr "Ruta"
@@ -18343,11 +18716,6 @@ msgid "Penang"
 msgstr ""
 
 #. module: base
-#: model:res.currency,currency_subunit_label:base.currency_gbp
-msgid "Pence"
-msgstr "Peniques"
-
-#. module: base
 #: model:res.country.state,name:base.state_tw_pen
 msgid "Penghu"
 msgstr "Islas Pescadores"
@@ -18356,6 +18724,14 @@ msgstr "Islas Pescadores"
 #: model:res.country.state,name:base.state_us_pa
 msgid "Pennsylvania"
 msgstr "Pensilvania"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.FKP
+#: model:res.currency,currency_subunit_label:base.GBP
+#: model:res.currency,currency_subunit_label:base.GIP
+#: model:res.currency,currency_subunit_label:base.SHP
+msgid "Penny"
+msgstr "Peniques"
 
 #. module: base
 #: model:res.country.state,name:base.state_ru_pnz
@@ -18457,19 +18833,83 @@ msgid "Peru"
 msgstr "Perú"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_pen
-msgid "Peruvian Sol"
+#: model:res.currency,full_name:base.PEN
+msgid "Peruvian sol"
 msgstr "sol peruano"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_pen
-msgid "Peruvian soles"
-msgstr "Soles peruanos"
+#: model:res.currency,currency_subunit_label:base.GHS
+msgid "Pesewas"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_si_089
 msgid "Pesnica"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.COU
+msgid "Peso"
+msgstr "Unidades de valor reales"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.ARS
+msgctxt "base.ARS"
+msgid "Peso"
+msgstr "Pesos argentinos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.CLP
+msgctxt "base.CLP"
+msgid "Peso"
+msgstr "Pesos chilenos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.COP
+msgctxt "base.COP"
+msgid "Peso"
+msgstr "Pesos colombianos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.CUP
+msgctxt "base.CUP"
+msgid "Peso"
+msgstr "Pesos cubanos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.PHP
+msgctxt "base.PHP"
+msgid "Peso"
+msgstr "Pesos filipinos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.UYU
+msgctxt "base.UYU"
+msgid "Peso"
+msgstr "Pesos uruguayos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.UYI
+msgctxt "base.UYI"
+msgid "Peso"
+msgstr "Pesos uruguayos en unidades indexadas"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.CLF
+msgctxt "base.CLF"
+msgid "Peso"
+msgstr "Unidades de fomento chilenas"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.MXN
+msgid "Pesos"
+msgstr "Pesos mexicanos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.DOP
+msgctxt "base.DOP"
+msgid "Pesos"
+msgstr "Pesos dominicanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_hu_pe
@@ -18522,14 +18962,9 @@ msgid "Phichit"
 msgstr "Provincia de Phichit"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_php
-msgid "Philippine Peso"
+#: model:res.currency,full_name:base.PHP
+msgid "Philippine peso"
 msgstr "peso filipino"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_php
-msgid "Philippine pesos"
-msgstr "Pesos filipinos"
 
 #. module: base
 #: model:res.country,name:base.country_ph
@@ -18602,6 +19037,22 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_vn_32
 msgid "Phú Yên"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.SSP
+msgid "Piasters"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.EGP
+#: model:res.currency,currency_subunit_label:base.LBP
+msgid "Piastres"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.SYP
+msgid "Piastrp"
 msgstr ""
 
 #. module: base
@@ -18798,14 +19249,9 @@ msgid "Poland"
 msgstr "Polonia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_pln
-msgid "Polish Zloty"
+#: model:res.currency,full_name:base.PLN
+msgid "Polish złoty"
 msgstr "esloti polaco"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_pln
-msgid "Polish zlotys"
-msgstr "Eslotis polacos"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_200
@@ -18954,6 +19400,51 @@ msgstr "Posibles duplicados:"
 #: model:res.country.state,name:base.state_bo_p
 msgid "Potosí"
 msgstr "Departamento de Potosí"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.SYP
+msgid "Pound"
+msgstr "Libras sirias"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.SHP
+msgctxt "base.SHP"
+msgid "Pound"
+msgstr "Libras de Santa Elena"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.EGP
+msgctxt "base.EGP"
+msgid "Pound"
+msgstr "Libras egipcias"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.GIP
+msgctxt "base.GIP"
+msgid "Pound"
+msgstr "Libras gibraltareñas"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.LBP
+msgctxt "base.LBP"
+msgid "Pound"
+msgstr "Libras libanesas"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.FKP
+msgctxt "base.FKP"
+msgid "Pound"
+msgstr "Libras malvinenses"
+
+#. module: base
+#: model:res.currency,full_name:base.GBP
+msgid "Pound sterling"
+msgstr "libra esterlina"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.SSP
+msgid "Pounds"
+msgstr "Libras sursudanesas"
 
 #. module: base
 #: model:res.country.state,name:base.state_hr_11
@@ -19219,6 +19710,16 @@ msgid "Puerto Rico"
 msgstr "Puerto Rico"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.BWP
+msgid "Pula"
+msgstr "Pulas botsuanos"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.AFN
+msgid "Puls"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_bt_23
 msgid "Punakha"
 msgstr "Distrito de Punakha"
@@ -19258,6 +19759,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_tz_19
 msgid "Pwani"
 msgstr "Región de Pwani"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.MMK
+msgid "Pya"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_kp_01
@@ -19325,6 +19831,11 @@ msgid "Qalyubia"
 msgstr "Caliubia"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.AZN
+msgid "Qapik"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_kz_35
 msgid "Qaraghandy oblysy"
 msgstr "provincia de Karagandá"
@@ -19340,14 +19851,9 @@ msgid "Qatar"
 msgstr "Catar"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_qar
-msgid "Qatari Riyal"
+#: model:res.currency,full_name:base.QAR
+msgid "Qatari riyal"
 msgstr "rial catarí"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_qar
-msgid "Qatari riyals"
-msgstr "Riales cataríes"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_qaz
@@ -19367,6 +19873,11 @@ msgstr "Quena"
 #. module: base
 #: model:res.country.state,name:base.state_gl_qe
 msgid "Qeqqata"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.ALL
+msgid "Qindarke"
 msgstr ""
 
 #. module: base
@@ -19418,6 +19929,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_mx_que
 msgid "Querétaro"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.GTQ
+msgid "Quetzales"
+msgstr "Quetzales guatemaltecos"
 
 #. module: base
 #: model:res.country.state,name:base.state_gt_09
@@ -19610,6 +20126,11 @@ msgid "Ramallah and al-Bireh"
 msgstr "Gobernación de Ramala y Al Bireh"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.ZAR
+msgid "Rand"
+msgstr "Rands sudafricanos"
+
+#. module: base
 #: model:res.country.state,name:base.state_bd_f
 msgid "Rangpur Division"
 msgstr "Rangpur²"
@@ -19628,11 +20149,6 @@ msgstr "Provincia de Ranong"
 #: model:res.country.state,name:base.state_ee_71
 msgid "Raplamaa"
 msgstr "Condado de Rapla"
-
-#. module: base
-#: model:res.currency,currency_subunit_label:base.currency_chf
-msgid "Rappen"
-msgstr "Céntimos"
 
 #. module: base
 #: model:res.country.state,name:base.state_ae_rk
@@ -19738,6 +20254,11 @@ msgstr "Segmento legible de la URL del cliente web: /crisol/<ruta>"
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
 msgid "Readonly"
 msgstr "Solo lectura"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BRL
+msgid "Real"
+msgstr "Reales brasileños"
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_L
@@ -19955,6 +20476,17 @@ msgid "Rhode Island"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.YER
+msgid "Rial"
+msgstr "Riales yemeníes"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.OMR
+msgctxt "base.OMR"
+msgid "Rial"
+msgstr "Riales omaníes"
+
+#. module: base
 #: model:res.country.state,name:base.state_si_104
 msgid "Ribnica"
 msgstr ""
@@ -19963,6 +20495,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_si_177
 msgid "Ribnica na Pohorju"
 msgstr "Municipalidad Ribnica na Pohorju"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.KHR
+msgid "Riel"
+msgstr "Rieles camboyanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_sy_rd
@@ -19978,6 +20515,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:base.selection__res_lang__direction__rtl
 msgid "Right-to-Left"
 msgstr "De derecha a izquierda"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.MYR
+msgid "Ringgit"
+msgstr "Ringits malasios"
 
 #. module: base
 #: model:res.country.state,name:base.state_br_rn
@@ -20050,6 +20592,17 @@ msgid "Riyadh"
 msgstr "Provincia de Riad"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.SAR
+msgid "Riyal"
+msgstr "Riales saudíes"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.QAR
+msgctxt "base.QAR"
+msgid "Riyal"
+msgstr "Riales cataríes"
+
+#. module: base
 #: model:res.country.state,name:base.state_tr_53
 msgid "Rize"
 msgstr "Provincia de Rize"
@@ -20105,14 +20658,9 @@ msgid "Romania"
 msgstr "Rumanía"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_ron
-msgid "Romanian Leu"
+#: model:res.currency,full_name:base.RON
+msgid "Romanian leu"
 msgstr "leu rumano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_ron
-msgid "Romanian lei"
-msgstr "Leus rumanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_br_ro
@@ -20155,6 +20703,26 @@ msgid "Rožaje"
 msgstr "Municipio de Rožaje"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.RUB
+msgid "Ruble"
+msgstr "Rublos rusos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BYR
+msgid "Ruble BYR"
+msgstr "Rublos bielorrusos (2000–2016)"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BYN
+msgid "Rubles"
+msgstr "Rublos bielorrusos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.MVR
+msgid "Rufiyaa"
+msgstr "Rufiyas maldivas"
+
+#. module: base
 #: model:res.country.state,name:base.state_li_06
 msgid "Ruggell"
 msgstr ""
@@ -20180,6 +20748,45 @@ msgid "Rumonge"
 msgstr "Provincia de Rumonge"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.SCR
+msgid "Rupee"
+msgstr "Rupias seychellenses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.LKR
+msgctxt "base.LKR"
+msgid "Rupee"
+msgstr "Rupias esrilanquesas"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.MUR
+msgctxt "base.MUR"
+msgid "Rupee"
+msgstr "Rupias mauricianas"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.NPR
+msgctxt "base.NPR"
+msgid "Rupee"
+msgstr "Rupias nepalíes"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.PKR
+msgctxt "base.PKR"
+msgid "Rupee"
+msgstr "Rupias pakistaníes"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.INR
+msgid "Rupees"
+msgstr "Rupias indias"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.IDR
+msgid "Rupiah"
+msgstr "Rupias indonesias"
+
+#. module: base
 #: model:res.country.state,name:base.state_bg_18
 msgid "Ruse"
 msgstr ""
@@ -20190,14 +20797,9 @@ msgid "Russia"
 msgstr "Rusia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_rub
-msgid "Russian Ruble"
+#: model:res.currency,full_name:base.RUB
+msgid "Russian ruble"
 msgstr "rublo ruso"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_rub
-msgid "Russian rubles"
-msgstr "Rublos rusos"
 
 #. module: base
 #: model:res.country.state,name:base.state_bi_rt
@@ -20225,14 +20827,9 @@ msgid "Rwanda"
 msgstr "Ruanda"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_rwf
-msgid "Rwandan Franc"
+#: model:res.currency,full_name:base.RWF
+msgid "Rwandan franc"
 msgstr "franco ruandés"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_rwf
-msgid "Rwandan francs"
-msgstr "Francos ruandeses"
 
 #. module: base
 #: model:res.country.state,name:base.state_kp_10
@@ -20443,6 +21040,11 @@ msgid "Saint Helena"
 msgstr "Isla Santa Elena"
 
 #. module: base
+#: model:res.currency,full_name:base.SHP
+msgid "Saint Helena pound"
+msgstr "libra de Santa Elena"
+
+#. module: base
 #: model:res.country.state,name:base.state_bb_04
 #: model:res.country.state,name:base.state_jm_08
 msgid "Saint James"
@@ -20642,6 +21244,11 @@ msgid "Salto"
 msgstr "Departamento de Salto"
 
 #. module: base
+#: model:res.currency,full_name:base.SVC
+msgid "Salvadoran Colon"
+msgstr "colón salvadoreño"
+
+#. module: base
 #: model:res.country.state,name:base.state_az_sal
 msgid "Salyan"
 msgstr ""
@@ -20687,14 +21294,9 @@ msgid "Samoa"
 msgstr "Samoa"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_wst
-msgid "Samoan Tala"
+#: model:res.currency,full_name:base.WST
+msgid "Samoan tālā"
 msgstr "tala samoano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_wst
-msgid "Samoan tala"
-msgstr "Talas samoanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_55
@@ -20951,6 +21553,16 @@ msgid "Santiago del Estero"
 msgstr "Provincia de Santiago del Estero"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.RWF
+msgid "Santime"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.LVL
+msgid "Santims"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_ec_sd
 msgid "Santo Domingo de los Tsáchilas"
 msgstr "Provincia de Santo Domingo de los Tsáchilas"
@@ -21011,6 +21623,11 @@ msgid "Satakunta"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.THB
+msgid "Satang"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_ro_sm
 msgid "Satu Mare"
 msgstr ""
@@ -21036,14 +21653,9 @@ msgid "Saudi Arabia"
 msgstr "Arabia Saudí"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_sar
-msgid "Saudi Riyal"
+#: model:res.currency,full_name:base.SAR
+msgid "Saudi riyal"
 msgstr "rial saudí"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_sar
-msgid "Saudi riyals"
-msgstr "Riales saudíes"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_089
@@ -21272,9 +21884,21 @@ msgid "Semnan"
 msgstr "Semnán"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.IDR
+#: model:res.currency,currency_subunit_label:base.KHR
+#: model:res.currency,currency_subunit_label:base.MYR
+msgid "Sen"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__allow_out_payment
 msgid "Send Money"
 msgstr "Enviar dinero"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.WST
+msgid "Sene"
+msgstr ""
 
 #. module: base
 #: model:res.country,name:base.country_sn
@@ -21287,8 +21911,24 @@ msgid "Senglea"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.TOP
+msgid "Seniti"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_sd_si
 msgid "Sennar"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.LSL
+msgid "Sente"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.SOS
+#: model:res.currency,currency_subunit_label:base.TZS
+msgid "Senti"
 msgstr ""
 
 #. module: base
@@ -21380,14 +22020,9 @@ msgid "Serbia"
 msgstr "Serbia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_rsd
-msgid "Serbian Dinar"
+#: model:res.currency,full_name:base.RSD
+msgid "Serbian dinar"
 msgstr "dinar serbio"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_rsd
-msgid "Serbian dinars"
-msgstr "Dinares serbios"
 
 #. module: base
 #: model:res.country.state,name:base.state_br_se
@@ -21475,14 +22110,9 @@ msgid "Seychelles"
 msgstr "Seychelles"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_scr
-msgid "Seychellois Rupee"
+#: model:res.currency,full_name:base.SCR
+msgid "Seychellois rupee"
 msgstr "rupia seychellense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_scr
-msgid "Seychellois rupees"
-msgstr "Rupias seychellenses"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_111
@@ -21585,6 +22215,11 @@ msgid "Shefa"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.ILS
+msgid "Shekel"
+msgstr "Nuevos séqueles israelíes"
+
+#. module: base
 #: model:res.country.state,name:base.state_ge_sk
 msgid "Shida Kartli"
 msgstr ""
@@ -21593,6 +22228,28 @@ msgstr ""
 #: model:res.country.state,name:base.state_jp_25
 msgid "Shiga"
 msgstr "Prefectura de Shiga"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.UGX
+msgid "Shilling"
+msgstr "Chelines ugandeses"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.KES
+msgctxt "base.KES"
+msgid "Shilling"
+msgstr "Chelines kenianos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.TZS
+msgctxt "base.TZS"
+msgid "Shilling"
+msgstr "Chelines tanzanos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.SOS
+msgid "Shillings"
+msgstr "Chelines somalíes"
 
 #. module: base
 #: model:res.country.state,name:base.state_jp_32
@@ -21741,14 +22398,15 @@ msgid "Sierra Leone"
 msgstr "Sierra Leona"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_sle
-msgid "Sierra Leonean Leone"
-msgstr "leona sierraleonesa"
+#: model:res.currency,full_name:base.SLL
+msgid "Sierra Leonean leone"
+msgstr "leona sierraleonesa (1964–2022)"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_sle
-msgid "Sierra Leonean leones"
-msgstr "Leonas sierraleonesas"
+#: model:res.currency,full_name:base.SLE
+msgctxt "base.SLE"
+msgid "Sierra Leonean leone"
+msgstr "leona sierraleonesa"
 
 #. module: base
 #: model:res.country.state,name:base.state_wf_sg
@@ -21811,6 +22469,11 @@ msgid "Simiyu"
 msgstr "Región del Simiyu"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.MOP
+msgid "Sin"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_mx_sin
 msgid "Sinaloa"
 msgstr ""
@@ -21831,14 +22494,9 @@ msgid "Singapore"
 msgstr "Singapur"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_sgd
-msgid "Singapore Dollar"
+#: model:res.currency,full_name:base.SGD
+msgid "Singapore dollar"
 msgstr "dólar singapurense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_sgd
-msgid "Singapore dollars"
-msgstr "Dólares singapurenses"
 
 #. module: base
 #: model:res.country.state,name:base.state_tz_23
@@ -22013,6 +22671,11 @@ msgid "Sokoto"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.PEN
+msgid "Soles"
+msgstr "Soles peruanos"
+
+#. module: base
 #: model:res.country.state,name:base.state_gt_07
 msgid "Sololá"
 msgstr ""
@@ -22023,14 +22686,9 @@ msgid "Solomon Islands"
 msgstr "Islas Salomón"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_sbd
-msgid "Solomon Islands Dollar"
+#: model:res.currency,full_name:base.SBD
+msgid "Solomon Islands dollar"
 msgstr "dólar salomonense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_sbd
-msgid "Solomon Islands dollars"
-msgstr "Dólares salomonenses"
 
 #. module: base
 #: model:res.country.state,name:base.state_ch_so
@@ -22048,19 +22706,25 @@ msgid "Solčava"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.UZS
+msgid "Som"
+msgstr "Sums uzbekos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.KGS
+msgctxt "base.KGS"
+msgid "Som"
+msgstr "Soms kirguises"
+
+#. module: base
 #: model:res.country.state,name:base.state_et_so
 msgid "Somali"
 msgstr "Región Somali"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_sos
-msgid "Somali Shilling"
+#: model:res.currency,full_name:base.SOS
+msgid "Somali shilling"
 msgstr "chelín somalí"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_sos
-msgid "Somali shillings"
-msgstr "Chelines somalíes"
 
 #. module: base
 #: model:res.country,name:base.country_so
@@ -22076,6 +22740,11 @@ msgstr "A veces llamado BIC o Swift."
 #: model:res.country.state,name:base.state_hu_so
 msgid "Somogy"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.TJS
+msgid "Somoni"
+msgstr "Somonis tayikos"
 
 #. module: base
 #: model:res.country.state,name:base.state_th_90
@@ -22179,14 +22848,9 @@ msgid "South Africa"
 msgstr "Sudáfrica"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_zar
-msgid "South African Rand"
-msgstr "rand sudafricano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_zar
+#: model:res.currency,full_name:base.ZAR
 msgid "South African rand"
-msgstr "Rands sudafricanos"
+msgstr "rand sudafricano"
 
 #. module: base
 #: model:res.country.group,name:base.country_group_south_america
@@ -22290,14 +22954,9 @@ msgid "South Korea"
 msgstr "Corea del Sur"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_krw
-msgid "South Korean Won"
-msgstr "won surcoreano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_krw
+#: model:res.currency,full_name:base.KRW
 msgid "South Korean won"
-msgstr "Wons surcoreanos"
+msgstr "won surcoreano"
 
 #. module: base
 #: model:res.country.state,name:base.state_sd_ks
@@ -22325,14 +22984,9 @@ msgid "South Sudan"
 msgstr "Sudán del Sur"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_ssp
-msgid "South Sudanese Pound"
+#: model:res.currency,full_name:base.SSP
+msgid "South Sudanese pound"
 msgstr "libra sursudanesa"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_ssp
-msgid "South Sudanese pounds"
-msgstr "Libras sursudanesas"
 
 #. module: base
 #: model:res.country.state,name:base.state_sg_05
@@ -22478,14 +23132,9 @@ msgid "Sri Lanka"
 msgstr "Sri Lanka"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_lkr
-msgid "Sri Lankan Rupee"
+#: model:res.currency,full_name:base.LKR
+msgid "Sri Lankan rupee"
 msgstr "rupia esrilanquesa"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_lkr
-msgid "Sri Lankan rupees"
-msgstr "Rupias esrilanquesas"
 
 #. module: base
 #: model:res.country,name:base.country_bl
@@ -22497,16 +23146,6 @@ msgstr "San Bartolomé"
 #: model:res.country.state,name:base.state_ch_sg
 msgid "St. Gallen"
 msgstr "Cantón de San Galo"
-
-#. module: base
-#: model:res.currency,full_name:base.currency_shp
-msgid "St. Helena Pound"
-msgstr "libra de Santa Elena"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_shp
-msgid "St. Helena pounds"
-msgstr "Libras de Santa Elena"
 
 #. module: base
 #: model:res.country,name:base.country_sh
@@ -22652,6 +23291,11 @@ msgid "Stepanakert"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.GBP
+msgid "Sterling"
+msgstr "Libras esterlinas"
+
+#. module: base
 #: model:res.country.state,name:base.state_se_ab
 msgid "Stockholm"
 msgstr "provincia de Estocolmo"
@@ -22666,6 +23310,11 @@ msgstr "Almacenado"
 #: model:ir.model.fields,help:base.field_ir_model_fields_selection__value
 msgid "Stored value"
 msgstr "Valor almacenado"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.BGN
+msgid "Stotinki"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_si_203
@@ -22825,14 +23474,9 @@ msgid "Sudan"
 msgstr "Sudán"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_sdg
-msgid "Sudanese Pound"
+#: model:res.currency,full_name:base.SDG
+msgid "Sudanese pound"
 msgstr "libra sudanesa"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_sdg
-msgid "Sudanese pounds"
-msgstr "Libras sudanesas"
 
 #. module: base
 #: model:res.country.state,name:base.state_eg_suz
@@ -22915,14 +23559,9 @@ msgid "Suriname"
 msgstr "Surinam"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_srd
-msgid "Surinamese Dollar"
+#: model:res.currency,full_name:base.SRD
+msgid "Surinamese dollar"
 msgstr "dólar surinamés"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_srd
-msgid "Surinamese dollars"
-msgstr "Dólares surinameses"
 
 #. module: base
 #: model:res.country.state,name:base.state_uz_su
@@ -22985,14 +23624,9 @@ msgid "Sveti Tomaž"
 msgstr ""
 
 #. module: base
-#: model:res.currency,full_name:base.currency_szl
-msgid "Swazi Lilangeni"
+#: model:res.currency,full_name:base.SZL
+msgid "Swazi lilangeni"
 msgstr "lilangeni esuatiní"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_szl
-msgid "Swazi emalangeni"
-msgstr "Lilangenis esuatiníes"
 
 #. module: base
 #: model:res.country,name:base.country_se
@@ -23000,14 +23634,9 @@ msgid "Sweden"
 msgstr "Suecia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_sek
-msgid "Swedish Krona"
+#: model:res.currency,full_name:base.SEK
+msgid "Swedish krona"
 msgstr "corona sueca"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_sek
-msgid "Swedish kronor"
-msgstr "Coronas suecas"
 
 #. module: base
 #: model:res.country.state,name:base.state_mt_57
@@ -23015,14 +23644,9 @@ msgid "Swieqi"
 msgstr ""
 
 #. module: base
-#: model:res.currency,full_name:base.currency_chf
-msgid "Swiss Franc"
+#: model:res.currency,full_name:base.CHF
+msgid "Swiss franc"
 msgstr "franco suizo"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_chf
-msgid "Swiss francs"
-msgstr "Francos suizos"
 
 #. module: base
 #: model:res.country,name:base.country_ch
@@ -23055,14 +23679,9 @@ msgid "Syria"
 msgstr "Siria"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_syp
-msgid "Syrian Pound"
+#: model:res.currency,full_name:base.SYP
+msgid "Syrian pound"
 msgstr "libra siria"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_syp
-msgid "Syrian pounds"
-msgstr "Libras sirias"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_config_parameter
@@ -23133,14 +23752,15 @@ msgid "São Tomé & Príncipe"
 msgstr "Santo Tomé y Príncipe"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_stn
-msgid "São Tomé & Príncipe Dobra"
+#: model:res.currency,full_name:base.STN
+msgid "São Tomé and Príncipe dobra"
 msgstr "dobra santotomense"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_stn
-msgid "São Tomé & Príncipe dobras"
-msgstr "Dobras santotomenses"
+#: model:res.currency,full_name:base.STD
+msgctxt "base.STD"
+msgid "São Tomé and Príncipe dobra"
+msgstr "dobra (1977–2017)"
 
 #. module: base
 #: model:res.country.state,name:base.state_sn_se
@@ -23338,19 +23958,19 @@ msgid "Tajikistan"
 msgstr "Tayikistán"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_tjs
-msgid "Tajikistani Somoni"
+#: model:res.currency,full_name:base.TJS
+msgid "Tajikistani somoni"
 msgstr "somoni tayiko"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_tjs
-msgid "Tajikistani somonis"
-msgstr "Somonis tayikos"
 
 #. module: base
 #: model:res.country.state,name:base.state_th_63
 msgid "Tak"
 msgstr "Provincia de Tak"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.BDT
+msgid "Taka"
+msgstr "Takas bangladesíes"
 
 #. module: base
 #: model:res.country.state,name:base.state_sc_23
@@ -23366,6 +23986,11 @@ msgstr "Provincia de Tahār"
 #: model:res.country.state,name:base.state_kh_21
 msgid "Takéo"
 msgstr ""
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.WST
+msgid "Tala"
+msgstr "Talas samoanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_kg_t
@@ -23391,6 +24016,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_sn_tc
 msgid "Tambacounda"
 msgstr "Región de Tambacounda"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.MWK
+msgid "Tambala"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_ru_tam
@@ -23438,14 +24068,9 @@ msgid "Tanzania"
 msgstr "Tanzania"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_tzs
-msgid "Tanzanian Shilling"
+#: model:res.currency,full_name:base.TZS
+msgid "Tanzanian shilling"
 msgstr "chelín tanzano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_tzs
-msgid "Tanzanian shillings"
-msgstr "Chelines tanzanos"
 
 #. module: base
 #: model:res.country.state,name:base.state_ml_10
@@ -23701,6 +24326,12 @@ msgid "Temotu"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.TMT
+#: model:res.currency,currency_unit_label:base.KZT
+msgid "Tenge"
+msgstr "Tengues kazajos"
+
+#. module: base
 #: model:res.country.state,name:base.state_us_tn
 msgid "Tennessee"
 msgstr ""
@@ -23726,6 +24357,11 @@ msgid "Tetovo"
 msgstr "Municipalidad de Tetovo"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.GEL
+msgid "Tetri"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_us_tx
 msgid "Texas"
 msgstr ""
@@ -23746,14 +24382,9 @@ msgid "Thaba-Tseka"
 msgstr "Distrito de Thaba-Tseka"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_thb
-msgid "Thai Baht"
-msgstr "bat tailandés"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_thb
+#: model:res.currency,full_name:base.THB
 msgid "Thai baht"
-msgstr "Bats tailandeses"
+msgstr "bat tailandés"
 
 #. module: base
 #: model:res.country,name:base.country_th
@@ -24044,6 +24675,11 @@ msgstr ""
 "con todos los usuarios."
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.BWP
+msgid "Thebe"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_gr_e
 msgid "Thessaly"
 msgstr "Tesalia"
@@ -24180,6 +24816,11 @@ msgid "Tigray"
 msgstr ""
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.KZT
+msgid "Tiin"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_ne_6
 msgid "Tillabéri"
 msgstr "Región de Tillabéri"
@@ -24254,6 +24895,11 @@ msgid "Tivat"
 msgstr "Municipio de Tivat"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.UZS
+msgid "Tiyin"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_dz_15
 msgid "Tizi Ouzou"
 msgstr "Provincia de Tizi Ouzou"
@@ -24317,6 +24963,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_jp_09
 msgid "Tochigi"
 msgstr "Prefectura de Tochigi"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.PGK
+msgid "Toea"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_so_to
@@ -24400,14 +25051,9 @@ msgid "Tonga"
 msgstr "Tonga"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_top
-msgid "Tongan Paʻanga"
-msgstr "paanga tongano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_top
+#: model:res.currency,full_name:base.TOP
 msgid "Tongan paʻanga"
-msgstr "Paangas tonganos"
+msgstr "paanga tongano"
 
 #. module: base
 #: model:res.country.state,name:base.state_to_04
@@ -24572,14 +25218,9 @@ msgid "Trinidad & Tobago"
 msgstr "Trinidad y Tobago"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_ttd
-msgid "Trinidad & Tobago Dollar"
+#: model:res.currency,full_name:base.TTD
+msgid "Trinidad and Tobago dollar"
 msgstr "dólar de Trinidad y Tobago"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_ttd
-msgid "Trinidad & Tobago dollars"
-msgstr "Dólares de Trinidad y Tobago"
 
 #. module: base
 #: model:res.country.state,name:base.state_ly_tb
@@ -24677,6 +25318,11 @@ msgid "Tuesday"
 msgstr "Martes"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.MNT
+msgid "Tugrik"
+msgstr "Tugriks mongoles"
+
+#. module: base
 #: model:res.country.state,name:base.state_lv_099
 msgid "Tukums"
 msgstr "Municipalidad de Tukums"
@@ -24727,14 +25373,9 @@ msgid "Tunisia"
 msgstr "Túnez"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_tnd
-msgid "Tunisian Dinar"
+#: model:res.currency,full_name:base.TND
+msgid "Tunisian dinar"
 msgstr "dinar tunecino"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_tnd
-msgid "Tunisian dinars"
-msgstr "Dinares tunecinos"
 
 #. module: base
 #: model:res.country.state,name:base.state_ke_43
@@ -24742,15 +25383,9 @@ msgid "Turkana"
 msgstr "Condado de Turkana"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_try
-msgid "Turkish Lira"
+#: model:res.currency,full_name:base.TRY
+msgid "Turkish lira"
 msgstr "lira turca"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_try
-msgctxt "base.currency_try"
-msgid "Turkish Lira"
-msgstr "Liras turcas"
 
 #. module: base
 #: model:res.country,name:base.country_tm
@@ -24758,14 +25393,9 @@ msgid "Turkmenistan"
 msgstr "Turkmenistán"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_tmt
-msgid "Turkmenistani Manat"
+#: model:res.currency,full_name:base.TMT
+msgid "Turkmenistan manat"
 msgstr "manat turcomano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_tmt
-msgid "Turkmenistani manat"
-msgstr "Manats turcomanos"
 
 #. module: base
 #: model:res.country,name:base.country_tc
@@ -24811,6 +25441,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_ru_tve
 msgid "Tver"
 msgstr "Óblast de Tver"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.KGS
+msgid "Tyiyn"
+msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_attachment__type
@@ -24884,11 +25519,6 @@ msgid "U.S. Virgin Islands"
 msgstr "Islas Vírgenes de EE. UU."
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_aed
-msgid "UAE dirhams"
-msgstr "Dírhams de los Emiratos Árabes Unidos"
-
-#. module: base
 #: model:res.country,vat_label:base.country_at
 #: model:res.country,vat_label:base.country_ch
 msgid "UID"
@@ -24899,16 +25529,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_search
 msgid "URL"
 msgstr "URL"
-
-#. module: base
-#: model:res.currency,full_name:base.currency_usd
-msgid "US Dollar"
-msgstr "dólar estadounidense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_usd
-msgid "US dollars"
-msgstr "Dólares estadounidenses"
 
 #. module: base
 #: model:res.country,vat_label:base.country_de
@@ -24951,14 +25571,9 @@ msgid "Uganda"
 msgstr "Uganda"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_ugx
-msgid "Ugandan Shilling"
+#: model:res.currency,full_name:base.UGX
+msgid "Ugandan shilling"
 msgstr "chelín ugandés"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_ugx
-msgid "Ugandan shillings"
-msgstr "Chelines ugandeses"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_uca
@@ -24971,14 +25586,9 @@ msgid "Ukraine"
 msgstr "Ucrania"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_uah
-msgid "Ukrainian Hryvnia"
+#: model:res.currency,full_name:base.UAH
+msgid "Ukraine Hryvnia"
 msgstr "grivna ucraniana"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_uah
-msgid "Ukrainian hryvnias"
-msgstr "Grivnas ucranianas"
 
 #. module: base
 #: model:res.country.state,name:base.state_mn_1
@@ -25031,6 +25641,21 @@ msgid "Ungheni"
 msgstr "Distrito de Ungheni"
 
 #. module: base
+#: model:res.currency,full_name:base.CLF
+msgid "Unidad de Fomento"
+msgstr "unidad de fomento chilena"
+
+#. module: base
+#: model:res.currency,full_name:base.COU
+msgid "Unidad de Valor Real"
+msgstr "unidad de valor real colombiana"
+
+#. module: base
+#: model:res.currency,full_name:base.UYW
+msgid "Unidad previsional"
+msgstr "unidad previsional uruguayo"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.module_form
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
 msgid "Uninstall"
@@ -25071,8 +25696,8 @@ msgid "United Arab Emirates"
 msgstr "Emiratos Árabes Unidos"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_aed
-msgid "United Arab Emirates Dirham"
+#: model:res.currency,full_name:base.AED
+msgid "United Arab Emirates dirham"
 msgstr "dírham de los Emiratos Árabes Unidos"
 
 #. module: base
@@ -25084,6 +25709,11 @@ msgstr "Reino Unido"
 #: model:res.country,name:base.country_us
 msgid "United States"
 msgstr "Estados Unidos"
+
+#. module: base
+#: model:res.currency,full_name:base.USD
+msgid "United States dollar"
+msgstr "dólar estadounidense"
 
 #. module: base
 #: model:res.country.state,name:base.state_ss_uy
@@ -25183,14 +25813,14 @@ msgid "Uruguay"
 msgstr "Uruguay"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_uyu
-msgid "Uruguayan Peso"
-msgstr "peso uruguayo"
+#: model:res.currency,full_name:base.UYI
+msgid "Uruguay Peso en Unidades Indexadas"
+msgstr "peso uruguayo en unidades indexadas"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_uyu
-msgid "Uruguayan pesos"
-msgstr "Pesos uruguayos"
+#: model:res.currency,full_name:base.UYU
+msgid "Uruguayan peso"
+msgstr "peso uruguayo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_company__type
@@ -25431,14 +26061,9 @@ msgid "Uzbekistan"
 msgstr "Uzbekistán"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_uzs
-msgid "Uzbekistani Som"
+#: model:res.currency,full_name:base.UZS
+msgid "Uzbekistan som"
 msgstr "sum uzbeko"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_uzs
-msgid "Uzbekistani som"
-msgstr "Sums uzbekos"
 
 #. module: base
 #: model:res.country.state,name:base.state_ao_uig
@@ -25568,14 +26193,9 @@ msgid "Vanuatu"
 msgstr "Vanuatu"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_vuv
-msgid "Vanuatu Vatu"
+#: model:res.currency,full_name:base.VUV
+msgid "Vanuatu vatu"
 msgstr "vatu vanuatense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_vuv
-msgid "Vanuatu vatus"
-msgstr "Vatus vanuatenses"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_102
@@ -25621,6 +26241,11 @@ msgstr "Etiqueta del NIF"
 #: model:res.country,name:base.country_va
 msgid "Vatican City"
 msgstr "Ciudad del Vaticano"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.VUV
+msgid "Vatu"
+msgstr "Vatus vanuatenses"
 
 #. module: base
 #: model:res.country.state,name:base.state_ch_vd
@@ -25683,14 +26308,14 @@ msgid "Venezuela"
 msgstr "Venezuela"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_ves
-msgid "Venezuelan Bolívar"
-msgstr "bolívar venezolano"
+#: model:res.currency,full_name:base.VEF
+msgid "Venezuelan bolívar fuerte"
+msgstr "bolívar venezolano (2008–2018)"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_ves
-msgid "Venezuelan bolívars"
-msgstr "Bolívares venezolanos"
+#: model:res.currency,full_name:base.VES
+msgid "Venezuelan bolívar soberano"
+msgstr "bolívar venezolano"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_ven
@@ -25804,14 +26429,9 @@ msgid "Vietnam"
 msgstr "Vietnam"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_vnd
-msgid "Vietnamese Dong"
+#: model:res.currency,full_name:base.VND
+msgid "Vietnamese đồng"
 msgstr "dong vietnamita"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_vnd
-msgid "Vietnamese dong"
-msgstr "Dongs vietnamitas"
 
 #. module: base
 #: model:res.country.state,name:base.state_lc_11
@@ -26257,16 +26877,6 @@ msgid "West"
 msgstr "Región del Oeste"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_xof
-msgid "West African CFA Franc"
-msgstr "franco CFA de África Occidental"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_xof
-msgid "West African CFA francs"
-msgstr "Francos CFA de África Occidental"
-
-#. module: base
 #: model:res.country.state,name:base.state_ir_02
 msgid "West Azarbaijan"
 msgstr "Azerbaiyán Occidental"
@@ -26655,6 +27265,17 @@ msgid "Woleu-Ntem"
 msgstr "Provincia de Woleu-Ntem"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.KRW
+msgid "Won"
+msgstr "Wons surcoreanos"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.KPW
+msgctxt "base.KPW"
+msgid "Won"
+msgstr "Wons norcoreanos"
+
+#. module: base
 #: model:res.country.state,name:base.state_so_wo
 msgid "Woqooyi Galbeed"
 msgstr ""
@@ -26728,6 +27349,11 @@ msgstr "Sinkiang"
 #: model:res.country.state,name:base.state_uz_xo
 msgid "Xorazm"
 msgstr "Provincia de Corasmia"
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.VND
+msgid "Xu"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_th_95
@@ -26815,14 +27441,14 @@ msgid "Yemen"
 msgstr "Yemen"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_yer
-msgid "Yemeni Rial"
+#: model:res.currency,full_name:base.YER
+msgid "Yemeni rial"
 msgstr "rial yemení"
 
 #. module: base
-#: model:res.currency,currency_unit_label:base.currency_yer
-msgid "Yemeni rials"
-msgstr "Riales yemeníes"
+#: model:res.currency,currency_unit_label:base.JPY
+msgid "Yen"
+msgstr "Yenes japoneses"
 
 #. module: base
 #: model:res.country.state,name:base.state_am_er
@@ -26882,6 +27508,17 @@ msgstr ""
 #: model:res.country.state,name:base.state_tr_66
 msgid "Yozgat"
 msgstr "Provincia de Yozgat"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.CNY
+msgid "Yuan"
+msgstr "Yuanes renminbi"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.CNH
+msgctxt "base.CNH"
+msgid "Yuan"
+msgstr "Yuanes chinos (extracontinentales)"
 
 #. module: base
 #: model:res.country.state,name:base.state_mx_yuc
@@ -27006,14 +27643,9 @@ msgid "Zambia"
 msgstr "Zambia"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_zmw
-msgid "Zambian Kwacha"
+#: model:res.currency,full_name:base.ZMW
+msgid "Zambian kwacha"
 msgstr "kuacha zambiano"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_zmw
-msgid "Zambian kwachas"
-msgstr "Kuachas zambianos"
 
 #. module: base
 #: model:res.country.state,name:base.state_ph_09
@@ -27141,6 +27773,11 @@ msgid "Zhytomyrshchyna"
 msgstr "Óblast de Zhytomyr"
 
 #. module: base
+#: model:res.currency,currency_unit_label:base.ZIG
+msgid "ZiGs"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_sn_zg
 msgid "Ziguinchor"
 msgstr ""
@@ -27151,14 +27788,9 @@ msgid "Zimbabwe"
 msgstr "Zimbabue"
 
 #. module: base
-#: model:res.currency,full_name:base.currency_zwg
-msgid "Zimbabwean Gold"
-msgstr "oro zimbabuense"
-
-#. module: base
-#: model:res.currency,currency_unit_label:base.currency_zwg
-msgid "Zimbabwean gold"
-msgstr "Oro zimbabuense"
+#: model:res.currency,full_name:base.ZIG
+msgid "Zimbabwe Gold"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_ne_7
@@ -27183,6 +27815,11 @@ msgstr "Código postal requerido"
 #: model:res.country.state,name:base.state_rs_16
 msgid "Zlatibor"
 msgstr "Distrito de Zlatibor"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.PLN
+msgid "Zloty"
+msgstr "Eslotis polacos"
 
 #. module: base
 #: model:res.country.state,name:base.state_cz_72
@@ -27235,9 +27872,25 @@ msgid "and"
 msgstr "y"
 
 #. module: base
+#: model:res.currency,currency_subunit_label:base.COU
+msgid "centavo"
+msgstr ""
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.UYI
+#: model:res.currency,currency_subunit_label:base.UYW
+msgid "centésimo"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__ttype
 msgid "char, many2one, selection, ..."
 msgstr "char, many2one, selection, ..."
+
+#. module: base
+#: model:res.currency,currency_subunit_label:base.STN
+msgid "cêntimo"
+msgstr ""
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -27294,6 +27947,11 @@ msgstr "p. ej., Director de ventas"
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "e.g. https://www.example.com"
 msgstr "p. ej., https://www.example.com"
+
+#. module: base
+#: model:res.currency,currency_unit_label:base.UYW
+msgid "peso"
+msgstr "Unidades previsionales uruguayos"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_lang__date_format

@@ -9,7 +9,7 @@ choice. Set them from Settings > Companies.
     <record id="base.lang_es_PE" model="res.lang">
         <field name="active">True</field>
     </record>
-    <record id="base.currency_pen" model="res.currency">
+    <record id="base.PEN" model="res.currency">
         <field name="active">True</field>
     </record>
 </crisol>

@@ -196,6 +196,13 @@ impl Module for BaseModule {
         ]
     }
 
+    fn renamed_identifiers(&self) -> Vec<ModuleDataFile> {
+        vec![ModuleDataFile::new(
+            "migrations/renamed_identifiers.csv",
+            include_str!("../migrations/renamed_identifiers.csv"),
+        )]
+    }
+
     fn translation_files(&self) -> Vec<ModuleTranslationFile> {
         vec![
             ModuleTranslationFile::new("i18n/es.po", include_str!("../i18n/es.po")),

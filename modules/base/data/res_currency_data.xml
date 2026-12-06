@@ -1,456 +1,569 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Data derived from Unicode CLDR 49 (Unicode License v3), Google libphonenumber via libphonenumber-js 1.13.18 and Google libaddressinput (Apache-2.0). -->
+<!-- Codes, names, symbols, formats and external identifiers as in Odoo 19.0 base data, for compatibility. -->
 <crisol>
-    <record id="currency_aed" model="res.currency">
+    <record id="AED" model="res.currency">
         <field name="name">AED</field>
-        <field name="full_name">United Arab Emirates Dirham</field>
-        <field name="symbol">د.إ.‏</field>
+        <field name="full_name">United Arab Emirates dirham</field>
+        <field name="symbol">AED</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">784</field>
-        <field name="currency_unit_label">UAE dirhams</field>
+        <field name="currency_unit_label">Dirham</field>
+        <field name="currency_subunit_label">Fils</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_afn" model="res.currency">
+    <record id="AFN" model="res.currency">
         <field name="name">AFN</field>
-        <field name="full_name">Afghan Afghani</field>
-        <field name="symbol">؋</field>
-        <field name="position">before</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
-        <field name="iso_numeric">971</field>
-        <field name="currency_unit_label">Afghan Afghanis</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_all" model="res.currency">
-        <field name="name">ALL</field>
-        <field name="full_name">Albanian Lek</field>
-        <field name="symbol">Lekë</field>
+        <field name="full_name">Afghan afghani</field>
+        <field name="symbol">Afs</field>
         <field name="position">after</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
-        <field name="iso_numeric">8</field>
-        <field name="currency_unit_label">Albanian lekë</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">971</field>
+        <field name="currency_unit_label">Afghani</field>
+        <field name="currency_subunit_label">Puls</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_amd" model="res.currency">
+    <record id="ALL" model="res.currency">
+        <field name="name">ALL</field>
+        <field name="full_name">Albanian lek</field>
+        <field name="symbol">L</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">8</field>
+        <field name="currency_unit_label">Lek</field>
+        <field name="currency_subunit_label">Qindarke</field>
+        <field name="active">False</field>
+    </record>
+    <record id="AMD" model="res.currency">
         <field name="name">AMD</field>
-        <field name="full_name">Armenian Dram</field>
-        <field name="symbol">֏</field>
+        <field name="full_name">Armenian dram</field>
+        <field name="symbol">դր.</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">51</field>
-        <field name="currency_unit_label">Armenian drams</field>
+        <field name="currency_unit_label">Dram</field>
+        <field name="currency_subunit_label">Luma</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_aoa" model="res.currency">
+    <record id="ANG" model="res.currency">
+        <field name="name">ANG</field>
+        <field name="full_name">Netherlands Antillean guilder</field>
+        <field name="symbol">ƒ</field>
+        <field name="position">before</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">532</field>
+        <field name="currency_unit_label">Guilder</field>
+        <field name="currency_subunit_label">Cents</field>
+        <field name="active">False</field>
+    </record>
+    <record id="AOA" model="res.currency">
         <field name="name">AOA</field>
-        <field name="full_name">Angolan Kwanza</field>
+        <field name="full_name">Angolan kwanza</field>
         <field name="symbol">Kz</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">973</field>
-        <field name="currency_unit_label">Angolan kwanzas</field>
+        <field name="currency_unit_label">Kwanza</field>
+        <field name="currency_subunit_label">Centimos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_ars" model="res.currency">
+    <record id="ARS" model="res.currency">
         <field name="name">ARS</field>
-        <field name="full_name">Argentine Peso</field>
+        <field name="full_name">Argentine peso</field>
         <field name="symbol">$</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">32</field>
-        <field name="currency_unit_label">Argentine pesos</field>
+        <field name="currency_unit_label">Peso</field>
         <field name="currency_subunit_label">Centavos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_aud" model="res.currency">
+    <record id="AUD" model="res.currency">
         <field name="name">AUD</field>
-        <field name="full_name">Australian Dollar</field>
-        <field name="symbol">A$</field>
+        <field name="full_name">Australian dollar</field>
+        <field name="symbol">$</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">36</field>
-        <field name="currency_unit_label">Australian dollars</field>
+        <field name="currency_unit_label">Dollars</field>
         <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_awg" model="res.currency">
+    <record id="AWG" model="res.currency">
         <field name="name">AWG</field>
-        <field name="full_name">Aruban Florin</field>
+        <field name="full_name">Aruban florin</field>
         <field name="symbol">Afl.</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">533</field>
-        <field name="currency_unit_label">Aruban florin</field>
+        <field name="currency_unit_label">Guilder</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_azn" model="res.currency">
+    <record id="AZN" model="res.currency">
         <field name="name">AZN</field>
-        <field name="full_name">Azerbaijani Manat</field>
+        <field name="full_name">Azerbaijani manat</field>
         <field name="symbol">₼</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">944</field>
-        <field name="currency_unit_label">Azerbaijani manats</field>
+        <field name="currency_unit_label">Manat</field>
+        <field name="currency_subunit_label">Qapik</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_bam" model="res.currency">
+    <record id="BAM" model="res.currency">
         <field name="name">BAM</field>
-        <field name="full_name">Bosnia-Herzegovina Convertible Mark</field>
+        <field name="full_name">Bosnia and Herzegovina convertible mark</field>
         <field name="symbol">KM</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">977</field>
-        <field name="currency_unit_label">Bosnia-Herzegovina convertible marks</field>
+        <field name="currency_unit_label">Mark</field>
+        <field name="currency_subunit_label">Fening</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_bbd" model="res.currency">
+    <record id="BBD" model="res.currency">
         <field name="name">BBD</field>
-        <field name="full_name">Barbadian Dollar</field>
-        <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="full_name">Barbados dollar</field>
+        <field name="symbol">Bds$</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">52</field>
-        <field name="currency_unit_label">Barbadian dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_bdt" model="res.currency">
+    <record id="BDT" model="res.currency">
         <field name="name">BDT</field>
-        <field name="full_name">Bangladeshi Taka</field>
+        <field name="full_name">Bangladeshi taka</field>
         <field name="symbol">৳</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">50</field>
-        <field name="currency_unit_label">Bangladeshi takas</field>
+        <field name="currency_unit_label">Taka</field>
+        <field name="currency_subunit_label">Paisa</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_bhd" model="res.currency">
+    <record id="BGN" model="res.currency">
+        <field name="name">BGN</field>
+        <field name="full_name">Bulgarian lev</field>
+        <field name="symbol">лв</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">975</field>
+        <field name="currency_unit_label">Lev</field>
+        <field name="currency_subunit_label">Stotinki</field>
+        <field name="active">False</field>
+    </record>
+    <record id="BHD" model="res.currency">
         <field name="name">BHD</field>
-        <field name="full_name">Bahraini Dinar</field>
-        <field name="symbol">د.ب.‏</field>
+        <field name="full_name">Bahraini dinar</field>
+        <field name="symbol">BD</field>
         <field name="position">after</field>
         <field name="rounding">0.001</field>
         <field name="decimal_places">3</field>
         <field name="iso_numeric">48</field>
-        <field name="currency_unit_label">Bahraini dinars</field>
+        <field name="currency_unit_label">Dinar</field>
+        <field name="currency_subunit_label">Fils</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_bif" model="res.currency">
+    <record id="BIF" model="res.currency">
         <field name="name">BIF</field>
-        <field name="full_name">Burundian Franc</field>
+        <field name="full_name">Burundian franc</field>
         <field name="symbol">FBu</field>
         <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">108</field>
-        <field name="currency_unit_label">Burundian francs</field>
+        <field name="currency_unit_label">Franc</field>
+        <field name="currency_subunit_label">Centime</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_bmd" model="res.currency">
+    <record id="BMD" model="res.currency">
         <field name="name">BMD</field>
-        <field name="full_name">Bermudan Dollar</field>
-        <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="full_name">Bermudian dollar</field>
+        <field name="symbol">BD$</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">60</field>
-        <field name="currency_unit_label">Bermudan dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_bnd" model="res.currency">
+    <record id="BND" model="res.currency">
         <field name="name">BND</field>
-        <field name="full_name">Brunei Dollar</field>
-        <field name="symbol">$</field>
+        <field name="full_name">Brunei dollar</field>
+        <field name="symbol">B$</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">96</field>
-        <field name="currency_unit_label">Brunei dollars</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_bob" model="res.currency">
-        <field name="name">BOB</field>
-        <field name="full_name">Bolivian Boliviano</field>
-        <field name="symbol">Bs</field>
-        <field name="position">before</field>
-        <field name="rounding">0.01</field>
-        <field name="decimal_places">2</field>
-        <field name="iso_numeric">68</field>
-        <field name="currency_unit_label">Bolivian bolivianos</field>
+        <field name="currency_unit_label">Dollars</field>
         <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_brl" model="res.currency">
+    <record id="BOB" model="res.currency">
+        <field name="name">BOB</field>
+        <field name="full_name">Boliviano</field>
+        <field name="symbol">Bs.</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">68</field>
+        <field name="currency_unit_label">Boliviano</field>
+        <field name="currency_subunit_label">Centavos</field>
+        <field name="active">False</field>
+    </record>
+    <record id="BRL" model="res.currency">
         <field name="name">BRL</field>
-        <field name="full_name">Brazilian Real</field>
+        <field name="full_name">Brazilian real</field>
         <field name="symbol">R$</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">986</field>
-        <field name="currency_unit_label">Brazilian reals</field>
+        <field name="currency_unit_label">Real</field>
         <field name="currency_subunit_label">Centavos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_bsd" model="res.currency">
+    <record id="BSD" model="res.currency">
         <field name="name">BSD</field>
-        <field name="full_name">Bahamian Dollar</field>
-        <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="full_name">Bahamian dollar</field>
+        <field name="symbol">B$</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">44</field>
-        <field name="currency_unit_label">Bahamian dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_btn" model="res.currency">
+    <record id="BTN" model="res.currency">
         <field name="name">BTN</field>
-        <field name="full_name">Bhutanese Ngultrum</field>
+        <field name="full_name">Bhutanese ngultrum</field>
         <field name="symbol">Nu.</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">64</field>
-        <field name="currency_unit_label">Bhutanese ngultrums</field>
+        <field name="currency_unit_label">Ngultrum</field>
+        <field name="currency_subunit_label">Chhertum</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_bwp" model="res.currency">
+    <record id="BWP" model="res.currency">
         <field name="name">BWP</field>
-        <field name="full_name">Botswanan Pula</field>
+        <field name="full_name">Botswana pula</field>
         <field name="symbol">P</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">72</field>
-        <field name="currency_unit_label">Botswanan pulas</field>
+        <field name="currency_unit_label">Pula</field>
+        <field name="currency_subunit_label">Thebe</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_byn" model="res.currency">
+    <record id="BYN" model="res.currency">
         <field name="name">BYN</field>
-        <field name="full_name">Belarusian Ruble</field>
+        <field name="full_name">Belarusian ruble</field>
         <field name="symbol">Br</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
-        <field name="currency_unit_label">Belarusian rubles</field>
+        <field name="iso_numeric">974</field>
+        <field name="currency_unit_label">Rubles</field>
+        <field name="currency_subunit_label">Kopeks</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_bzd" model="res.currency">
+    <record id="BYR" model="res.currency">
+        <field name="name">BYR</field>
+        <field name="full_name">Belarusian ruble</field>
+        <field name="symbol">BR</field>
+        <field name="position">after</field>
+        <field name="rounding">1</field>
+        <field name="decimal_places">0</field>
+        <field name="iso_numeric">974</field>
+        <field name="currency_unit_label">Ruble BYR</field>
+        <field name="currency_subunit_label">Kapeyka</field>
+        <field name="active">False</field>
+    </record>
+    <record id="BZD" model="res.currency">
         <field name="name">BZD</field>
-        <field name="full_name">Belize Dollar</field>
-        <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="full_name">Belize dollar</field>
+        <field name="symbol">BZ$</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">84</field>
-        <field name="currency_unit_label">Belize dollars</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_cad" model="res.currency">
-        <field name="name">CAD</field>
-        <field name="full_name">Canadian Dollar</field>
-        <field name="symbol">CA$</field>
-        <field name="position">before</field>
-        <field name="rounding">0.01</field>
-        <field name="decimal_places">2</field>
-        <field name="iso_numeric">124</field>
-        <field name="currency_unit_label">Canadian dollars</field>
+        <field name="currency_unit_label">Dollars</field>
         <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_cdf" model="res.currency">
+    <record id="CAD" model="res.currency">
+        <field name="name">CAD</field>
+        <field name="full_name">Canadian dollar</field>
+        <field name="symbol">$</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">124</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
+        <field name="active">False</field>
+    </record>
+    <record id="CDF" model="res.currency">
         <field name="name">CDF</field>
-        <field name="full_name">Congolese Franc</field>
-        <field name="symbol">FC</field>
+        <field name="full_name">Congolese franc</field>
+        <field name="symbol">Fr</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">976</field>
-        <field name="currency_unit_label">Congolese francs</field>
+        <field name="currency_unit_label">Franc</field>
+        <field name="currency_subunit_label">Centime</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_chf" model="res.currency">
+    <record id="CHF" model="res.currency">
         <field name="name">CHF</field>
-        <field name="full_name">Swiss Franc</field>
-        <field name="symbol">Fr.</field>
+        <field name="full_name">Swiss franc</field>
+        <field name="symbol">CHF</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">756</field>
-        <field name="currency_unit_label">Swiss francs</field>
-        <field name="currency_subunit_label">Rappen</field>
+        <field name="currency_unit_label">Franc</field>
+        <field name="currency_subunit_label">Centimes</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_clp" model="res.currency">
+    <record id="CLF" model="res.currency">
+        <field name="name">CLF</field>
+        <field name="full_name">Unidad de Fomento</field>
+        <field name="symbol">$</field>
+        <field name="position">before</field>
+        <field name="rounding">0.0001</field>
+        <field name="decimal_places">4</field>
+        <field name="iso_numeric">990</field>
+        <field name="currency_unit_label">Peso</field>
+        <field name="currency_subunit_label">Centavos</field>
+        <field name="active">False</field>
+    </record>
+    <record id="CLP" model="res.currency">
         <field name="name">CLP</field>
-        <field name="full_name">Chilean Peso</field>
+        <field name="full_name">Chilean peso</field>
         <field name="symbol">$</field>
         <field name="position">before</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">152</field>
-        <field name="currency_unit_label">Chilean pesos</field>
+        <field name="currency_unit_label">Peso</field>
+        <field name="currency_subunit_label">Centavos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_cny" model="res.currency">
+    <record id="CNH" model="res.currency">
+        <field name="name">CNH</field>
+        <field name="full_name">Chinese yuan - Offshore</field>
+        <field name="symbol">¥</field>
+        <field name="position">before</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="currency_unit_label">Yuan</field>
+        <field name="currency_subunit_label">Fen</field>
+        <field name="active">False</field>
+    </record>
+    <record id="CNY" model="res.currency">
         <field name="name">CNY</field>
-        <field name="full_name">Chinese Yuan</field>
+        <field name="full_name">Chinese yuan</field>
         <field name="symbol">¥</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">156</field>
-        <field name="currency_unit_label">Chinese yuan</field>
+        <field name="currency_unit_label">Yuan</field>
         <field name="currency_subunit_label">Fen</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_cop" model="res.currency">
+    <record id="COP" model="res.currency">
         <field name="name">COP</field>
-        <field name="full_name">Colombian Peso</field>
+        <field name="full_name">Colombian peso</field>
         <field name="symbol">$</field>
         <field name="position">before</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
         <field name="iso_numeric">170</field>
-        <field name="currency_unit_label">Colombian pesos</field>
+        <field name="currency_unit_label">Peso</field>
         <field name="currency_subunit_label">Centavos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_crc" model="res.currency">
+    <record id="COU" model="res.currency">
+        <field name="name">COU</field>
+        <field name="full_name">Unidad de Valor Real</field>
+        <field name="symbol">$</field>
+        <field name="position">before</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">970</field>
+        <field name="currency_unit_label">Peso</field>
+        <field name="currency_subunit_label">centavo</field>
+        <field name="active">False</field>
+    </record>
+    <record id="CRC" model="res.currency">
         <field name="name">CRC</field>
-        <field name="full_name">Costa Rican Colón</field>
+        <field name="full_name">Costa Rican colón</field>
         <field name="symbol">₡</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">188</field>
-        <field name="currency_unit_label">Costa Rican colóns</field>
-        <field name="currency_subunit_label">Céntimos</field>
+        <field name="currency_unit_label">Colon</field>
+        <field name="currency_subunit_label">Centimos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_cup" model="res.currency">
-        <field name="name">CUP</field>
-        <field name="full_name">Cuban Peso</field>
+    <record id="CUC" model="res.currency">
+        <field name="name">CUC</field>
+        <field name="full_name">Cuban convertible peso</field>
         <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">931</field>
+        <field name="currency_unit_label">Cuban convertible peso</field>
+        <field name="active">False</field>
+    </record>
+    <record id="CUP" model="res.currency">
+        <field name="name">CUP</field>
+        <field name="full_name">Cuban peso</field>
+        <field name="symbol">$</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">192</field>
-        <field name="currency_unit_label">Cuban pesos</field>
+        <field name="currency_unit_label">Peso</field>
+        <field name="currency_subunit_label">Centavos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_cve" model="res.currency">
+    <record id="CVE" model="res.currency">
         <field name="name">CVE</field>
-        <field name="full_name">Cape Verdean Escudo</field>
-        <field name="symbol">​</field>
+        <field name="full_name">Cape Verdean escudo</field>
+        <field name="symbol">$</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">132</field>
-        <field name="currency_unit_label">Cape Verdean escudos</field>
+        <field name="currency_unit_label">Escudo</field>
+        <field name="currency_subunit_label">Centavo</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_czk" model="res.currency">
+    <record id="CZK" model="res.currency">
         <field name="name">CZK</field>
-        <field name="full_name">Czech Koruna</field>
+        <field name="full_name">Czech koruna</field>
         <field name="symbol">Kč</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">203</field>
-        <field name="currency_unit_label">Czech korunas</field>
+        <field name="currency_unit_label">Koruna</field>
+        <field name="currency_subunit_label">Halers</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_djf" model="res.currency">
+    <record id="DJF" model="res.currency">
         <field name="name">DJF</field>
-        <field name="full_name">Djiboutian Franc</field>
+        <field name="full_name">Djiboutian franc</field>
         <field name="symbol">Fdj</field>
         <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">262</field>
-        <field name="currency_unit_label">Djiboutian francs</field>
+        <field name="currency_unit_label">Franc</field>
+        <field name="currency_subunit_label">Centime</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_dkk" model="res.currency">
+    <record id="DKK" model="res.currency">
         <field name="name">DKK</field>
-        <field name="full_name">Danish Krone</field>
-        <field name="symbol">kr.</field>
-        <field name="position">after</field>
+        <field name="full_name">Danish krone</field>
+        <field name="symbol">kr</field>
+        <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">208</field>
-        <field name="currency_unit_label">Danish kroner</field>
+        <field name="currency_unit_label">Krone</field>
+        <field name="currency_subunit_label">Ore</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_dop" model="res.currency">
+    <record id="DOP" model="res.currency">
         <field name="name">DOP</field>
-        <field name="full_name">Dominican Peso</field>
+        <field name="full_name">Dominican peso</field>
         <field name="symbol">RD$</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">214</field>
-        <field name="currency_unit_label">Dominican pesos</field>
+        <field name="currency_unit_label">Pesos</field>
         <field name="currency_subunit_label">Centavos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_dzd" model="res.currency">
+    <record id="DZD" model="res.currency">
         <field name="name">DZD</field>
-        <field name="full_name">Algerian Dinar</field>
-        <field name="symbol">د.ج.‏</field>
+        <field name="full_name">Algerian dinar</field>
+        <field name="symbol">DA</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">12</field>
-        <field name="currency_unit_label">Algerian dinars</field>
+        <field name="currency_unit_label">Dinar</field>
+        <field name="currency_subunit_label">Centimes</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_egp" model="res.currency">
+    <record id="EGP" model="res.currency">
         <field name="name">EGP</field>
-        <field name="full_name">Egyptian Pound</field>
-        <field name="symbol">ج.م.‏</field>
+        <field name="full_name">Egyptian pound</field>
+        <field name="symbol">LE</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">818</field>
-        <field name="currency_unit_label">Egyptian pounds</field>
+        <field name="currency_unit_label">Pound</field>
+        <field name="currency_subunit_label">Piastres</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_ern" model="res.currency">
+    <record id="ERN" model="res.currency">
         <field name="name">ERN</field>
-        <field name="full_name">Eritrean Nakfa</field>
+        <field name="full_name">Eritrean nakfa</field>
         <field name="symbol">Nfk</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">232</field>
-        <field name="currency_unit_label">Eritrean nakfas</field>
+        <field name="currency_unit_label">Nakfa</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_etb" model="res.currency">
+    <record id="ETB" model="res.currency">
         <field name="name">ETB</field>
-        <field name="full_name">Ethiopian Birr</field>
-        <field name="symbol">ብር</field>
-        <field name="position">before</field>
+        <field name="full_name">Ethiopian birr</field>
+        <field name="symbol">Br</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">230</field>
-        <field name="currency_unit_label">Ethiopian birrs</field>
+        <field name="currency_unit_label">Birr</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_eur" model="res.currency">
+    <record id="EUR" model="res.currency">
         <field name="name">EUR</field>
         <field name="full_name">Euro</field>
         <field name="symbol">€</field>
@@ -460,1245 +573,1462 @@
         <field name="iso_numeric">978</field>
         <field name="currency_unit_label">Euros</field>
         <field name="currency_subunit_label">Cents</field>
-        <field name="active">True</field>
+        <field name="active">False</field>
     </record>
-    <record id="currency_fjd" model="res.currency">
+    <record id="FJD" model="res.currency">
         <field name="name">FJD</field>
-        <field name="full_name">Fijian Dollar</field>
-        <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="full_name">Fiji dollar</field>
+        <field name="symbol">FJ$</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">242</field>
-        <field name="currency_unit_label">Fijian dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_fkp" model="res.currency">
+    <record id="FKP" model="res.currency">
         <field name="name">FKP</field>
-        <field name="full_name">Falkland Islands Pound</field>
+        <field name="full_name">Falkland Islands pound</field>
         <field name="symbol">£</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">238</field>
-        <field name="currency_unit_label">Falkland Islands pounds</field>
+        <field name="currency_unit_label">Pound</field>
+        <field name="currency_subunit_label">Penny</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_gbp" model="res.currency">
+    <record id="GBP" model="res.currency">
         <field name="name">GBP</field>
-        <field name="full_name">British Pound</field>
+        <field name="full_name">Pound sterling</field>
         <field name="symbol">£</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">826</field>
-        <field name="currency_unit_label">British pounds</field>
-        <field name="currency_subunit_label">Pence</field>
+        <field name="currency_unit_label">Sterling</field>
+        <field name="currency_subunit_label">Penny</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_gel" model="res.currency">
+    <record id="GEL" model="res.currency">
         <field name="name">GEL</field>
-        <field name="full_name">Georgian Lari</field>
-        <field name="symbol">₾</field>
+        <field name="full_name">Georgian lari</field>
+        <field name="symbol">ლ</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">981</field>
-        <field name="currency_unit_label">Georgian laris</field>
+        <field name="currency_unit_label">Lari</field>
+        <field name="currency_subunit_label">Tetri</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_ghs" model="res.currency">
+    <record id="GHS" model="res.currency">
         <field name="name">GHS</field>
-        <field name="full_name">Ghanaian Cedi</field>
-        <field name="symbol">GH₵</field>
-        <field name="position">before</field>
+        <field name="full_name">Ghanaian cedi</field>
+        <field name="symbol">GH¢</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">936</field>
-        <field name="currency_unit_label">Ghanaian cedis</field>
+        <field name="currency_unit_label">Cedi</field>
+        <field name="currency_subunit_label">Pesewas</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_gip" model="res.currency">
+    <record id="GIP" model="res.currency">
         <field name="name">GIP</field>
-        <field name="full_name">Gibraltar Pound</field>
+        <field name="full_name">Gibraltar pound</field>
         <field name="symbol">£</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">292</field>
-        <field name="currency_unit_label">Gibraltar pounds</field>
+        <field name="currency_unit_label">Pound</field>
+        <field name="currency_subunit_label">Penny</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_gmd" model="res.currency">
+    <record id="GMD" model="res.currency">
         <field name="name">GMD</field>
-        <field name="full_name">Gambian Dalasi</field>
-        <field name="symbol">GMD</field>
-        <field name="position">before</field>
+        <field name="full_name">Gambian dalasi</field>
+        <field name="symbol">D</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">270</field>
-        <field name="currency_unit_label">Gambian dalasis</field>
+        <field name="currency_unit_label">Dalasi</field>
+        <field name="currency_subunit_label">Butut</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_gnf" model="res.currency">
+    <record id="GNF" model="res.currency">
         <field name="name">GNF</field>
-        <field name="full_name">Guinean Franc</field>
+        <field name="full_name">Guinean franc</field>
         <field name="symbol">FG</field>
         <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">324</field>
-        <field name="currency_unit_label">Guinean francs</field>
+        <field name="currency_unit_label">Franc</field>
+        <field name="currency_subunit_label">Centime</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_gtq" model="res.currency">
+    <record id="GTQ" model="res.currency">
         <field name="name">GTQ</field>
         <field name="full_name">Guatemalan Quetzal</field>
         <field name="symbol">Q</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">320</field>
-        <field name="currency_unit_label">Guatemalan quetzals</field>
-        <field name="currency_subunit_label">Centavos</field>
+        <field name="currency_unit_label">Quetzales</field>
+        <field name="currency_subunit_label">Centavo</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_gyd" model="res.currency">
+    <record id="GYD" model="res.currency">
         <field name="name">GYD</field>
-        <field name="full_name">Guyanaese Dollar</field>
+        <field name="full_name">Guyanese dollar</field>
+        <field name="symbol">$</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">328</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
+        <field name="active">False</field>
+    </record>
+    <record id="HKD" model="res.currency">
+        <field name="name">HKD</field>
+        <field name="full_name">Hong Kong dollar</field>
         <field name="symbol">$</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
-        <field name="iso_numeric">328</field>
-        <field name="currency_unit_label">Guyanaese dollars</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_hkd" model="res.currency">
-        <field name="name">HKD</field>
-        <field name="full_name">Hong Kong Dollar</field>
-        <field name="symbol">HK$</field>
-        <field name="position">before</field>
-        <field name="rounding">0.01</field>
-        <field name="decimal_places">2</field>
         <field name="iso_numeric">344</field>
-        <field name="currency_unit_label">Hong Kong dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_hnl" model="res.currency">
+    <record id="HNL" model="res.currency">
         <field name="name">HNL</field>
-        <field name="full_name">Honduran Lempira</field>
+        <field name="full_name">Honduran lempira</field>
         <field name="symbol">L</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">340</field>
-        <field name="currency_unit_label">Honduran lempiras</field>
+        <field name="currency_unit_label">Lempiras</field>
         <field name="currency_subunit_label">Centavos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_htg" model="res.currency">
+    <record id="HRK" model="res.currency">
+        <field name="name">HRK</field>
+        <field name="full_name">Croatian kuna</field>
+        <field name="symbol">kn</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">191</field>
+        <field name="currency_unit_label">Kuna</field>
+        <field name="currency_subunit_label">Lipa</field>
+        <field name="active">False</field>
+    </record>
+    <record id="HTG" model="res.currency">
         <field name="name">HTG</field>
-        <field name="full_name">Haitian Gourde</field>
-        <field name="symbol">HTG</field>
-        <field name="position">before</field>
+        <field name="full_name">Haitian gourde</field>
+        <field name="symbol">G</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">332</field>
-        <field name="currency_unit_label">Haitian gourdes</field>
+        <field name="currency_unit_label">Gourde</field>
+        <field name="currency_subunit_label">Centime</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_huf" model="res.currency">
+    <record id="HUF" model="res.currency">
         <field name="name">HUF</field>
-        <field name="full_name">Hungarian Forint</field>
+        <field name="full_name">Hungarian forint</field>
         <field name="symbol">Ft</field>
-        <field name="position">after</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
-        <field name="iso_numeric">348</field>
-        <field name="currency_unit_label">Hungarian forints</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_idr" model="res.currency">
-        <field name="name">IDR</field>
-        <field name="full_name">Indonesian Rupiah</field>
-        <field name="symbol">Rp</field>
-        <field name="position">before</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
-        <field name="iso_numeric">360</field>
-        <field name="currency_unit_label">Indonesian rupiahs</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_ils" model="res.currency">
-        <field name="name">ILS</field>
-        <field name="full_name">Israeli New Shekel</field>
-        <field name="symbol">₪</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
-        <field name="iso_numeric">376</field>
-        <field name="currency_unit_label">Israeli new shekels</field>
+        <field name="iso_numeric">348</field>
+        <field name="currency_unit_label">Forint</field>
+        <field name="currency_subunit_label">Filler</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_inr" model="res.currency">
+    <record id="IDR" model="res.currency">
+        <field name="name">IDR</field>
+        <field name="full_name">Indonesian rupiah</field>
+        <field name="symbol">Rp</field>
+        <field name="position">before</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">360</field>
+        <field name="currency_unit_label">Rupiah</field>
+        <field name="currency_subunit_label">Sen</field>
+        <field name="active">False</field>
+    </record>
+    <record id="ILS" model="res.currency">
+        <field name="name">ILS</field>
+        <field name="full_name">Israeli new shekel</field>
+        <field name="symbol">₪</field>
+        <field name="position">before</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">376</field>
+        <field name="currency_unit_label">Shekel</field>
+        <field name="currency_subunit_label">Agorot</field>
+        <field name="active">False</field>
+    </record>
+    <record id="INR" model="res.currency">
         <field name="name">INR</field>
-        <field name="full_name">Indian Rupee</field>
+        <field name="full_name">Indian rupee</field>
         <field name="symbol">₹</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">356</field>
-        <field name="currency_unit_label">Indian rupees</field>
+        <field name="currency_unit_label">Rupees</field>
+        <field name="currency_subunit_label">Paise</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_iqd" model="res.currency">
+    <record id="IQD" model="res.currency">
         <field name="name">IQD</field>
-        <field name="full_name">Iraqi Dinar</field>
-        <field name="symbol">د.ع.‏</field>
+        <field name="full_name">Iraqi dinar</field>
+        <field name="symbol"> ع.د</field>
         <field name="position">after</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
+        <field name="rounding">0.001</field>
+        <field name="decimal_places">3</field>
         <field name="iso_numeric">368</field>
-        <field name="currency_unit_label">Iraqi dinars</field>
+        <field name="currency_unit_label">Dinar</field>
+        <field name="currency_subunit_label">Fils</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_irr" model="res.currency">
+    <record id="IRR" model="res.currency">
         <field name="name">IRR</field>
-        <field name="full_name">Iranian Rial</field>
-        <field name="symbol">ریال</field>
-        <field name="position">before</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
+        <field name="full_name">Iranian rial</field>
+        <field name="symbol">﷼</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
         <field name="iso_numeric">364</field>
-        <field name="currency_unit_label">Iranian rials</field>
+        <field name="currency_unit_label">Dinar</field>
+        <field name="currency_subunit_label">Fils</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_isk" model="res.currency">
+    <record id="ISK" model="res.currency">
         <field name="name">ISK</field>
-        <field name="full_name">Icelandic Króna</field>
-        <field name="symbol">kr.</field>
+        <field name="full_name">Icelandic króna</field>
+        <field name="symbol">kr</field>
         <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">352</field>
-        <field name="currency_unit_label">Icelandic krónur</field>
+        <field name="currency_unit_label">Krona</field>
+        <field name="currency_subunit_label">Aurar</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_jmd" model="res.currency">
+    <record id="JMD" model="res.currency">
         <field name="name">JMD</field>
-        <field name="full_name">Jamaican Dollar</field>
+        <field name="full_name">Jamaican dollar</field>
         <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">388</field>
-        <field name="currency_unit_label">Jamaican dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_jod" model="res.currency">
+    <record id="JOD" model="res.currency">
         <field name="name">JOD</field>
-        <field name="full_name">Jordanian Dinar</field>
-        <field name="symbol">د.أ.‏</field>
+        <field name="full_name">Jordanian dinar</field>
+        <field name="symbol"> د.ا </field>
         <field name="position">after</field>
         <field name="rounding">0.001</field>
         <field name="decimal_places">3</field>
         <field name="iso_numeric">400</field>
-        <field name="currency_unit_label">Jordanian dinars</field>
+        <field name="currency_unit_label">Dinar</field>
+        <field name="currency_subunit_label">Fils</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_jpy" model="res.currency">
+    <record id="JPY" model="res.currency">
         <field name="name">JPY</field>
-        <field name="full_name">Japanese Yen</field>
-        <field name="symbol">￥</field>
+        <field name="full_name">Japanese yen</field>
+        <field name="symbol">¥</field>
         <field name="position">before</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">392</field>
-        <field name="currency_unit_label">Japanese yen</field>
+        <field name="currency_unit_label">Yen</field>
+        <field name="currency_subunit_label">Cen</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_kes" model="res.currency">
+    <record id="KES" model="res.currency">
         <field name="name">KES</field>
-        <field name="full_name">Kenyan Shilling</field>
-        <field name="symbol">Ksh</field>
-        <field name="position">before</field>
+        <field name="full_name">Kenyan shilling</field>
+        <field name="symbol">KSh</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">404</field>
-        <field name="currency_unit_label">Kenyan shillings</field>
+        <field name="currency_unit_label">Shilling</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_kgs" model="res.currency">
+    <record id="KGS" model="res.currency">
         <field name="name">KGS</field>
-        <field name="full_name">Kyrgyz Som</field>
-        <field name="symbol">сом</field>
+        <field name="full_name">Kyrgyzstani som</field>
+        <field name="symbol">KGS</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">417</field>
-        <field name="currency_unit_label">Kyrgyz soms</field>
+        <field name="currency_unit_label">Som</field>
+        <field name="currency_subunit_label">Tyiyn</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_khr" model="res.currency">
+    <record id="KHR" model="res.currency">
         <field name="name">KHR</field>
-        <field name="full_name">Cambodian Riel</field>
+        <field name="full_name">Cambodian riel</field>
         <field name="symbol">៛</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">116</field>
-        <field name="currency_unit_label">Cambodian riels</field>
+        <field name="currency_unit_label">Riel</field>
+        <field name="currency_subunit_label">Sen</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_kmf" model="res.currency">
+    <record id="KMF" model="res.currency">
         <field name="name">KMF</field>
-        <field name="full_name">Comorian Franc</field>
+        <field name="full_name">Comorian franc</field>
         <field name="symbol">CF</field>
         <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">174</field>
-        <field name="currency_unit_label">Comorian francs</field>
+        <field name="currency_unit_label">Franc</field>
+        <field name="currency_subunit_label">Centime</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_kpw" model="res.currency">
+    <record id="KPW" model="res.currency">
         <field name="name">KPW</field>
-        <field name="full_name">North Korean Won</field>
+        <field name="full_name">North Korean won</field>
         <field name="symbol">₩</field>
-        <field name="position">before</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
         <field name="iso_numeric">408</field>
-        <field name="currency_unit_label">North Korean won</field>
+        <field name="currency_unit_label">Won</field>
+        <field name="currency_subunit_label">Chon</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_krw" model="res.currency">
+    <record id="KRW" model="res.currency">
         <field name="name">KRW</field>
-        <field name="full_name">South Korean Won</field>
+        <field name="full_name">South Korean won</field>
         <field name="symbol">₩</field>
         <field name="position">before</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">410</field>
-        <field name="currency_unit_label">South Korean won</field>
+        <field name="currency_unit_label">Won</field>
+        <field name="currency_subunit_label">Chon</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_kwd" model="res.currency">
+    <record id="KWD" model="res.currency">
         <field name="name">KWD</field>
-        <field name="full_name">Kuwaiti Dinar</field>
-        <field name="symbol">د.ك.‏</field>
+        <field name="full_name">Kuwaiti dinar</field>
+        <field name="symbol"> د.ك </field>
         <field name="position">after</field>
         <field name="rounding">0.001</field>
         <field name="decimal_places">3</field>
         <field name="iso_numeric">414</field>
-        <field name="currency_unit_label">Kuwaiti dinars</field>
+        <field name="currency_unit_label">Dinar</field>
+        <field name="currency_subunit_label">Fils</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_kyd" model="res.currency">
+    <record id="KYD" model="res.currency">
         <field name="name">KYD</field>
-        <field name="full_name">Cayman Islands Dollar</field>
+        <field name="full_name">Cayman Islands dollar</field>
         <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">136</field>
-        <field name="currency_unit_label">Cayman Islands dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_kzt" model="res.currency">
+    <record id="KZT" model="res.currency">
         <field name="name">KZT</field>
-        <field name="full_name">Kazakhstani Tenge</field>
+        <field name="full_name">Kazakhstani tenge</field>
         <field name="symbol">₸</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">398</field>
-        <field name="currency_unit_label">Kazakhstani tenges</field>
+        <field name="currency_unit_label">Tenge</field>
+        <field name="currency_subunit_label">Tiin</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_lak" model="res.currency">
+    <record id="LAK" model="res.currency">
         <field name="name">LAK</field>
-        <field name="full_name">Laotian Kip</field>
+        <field name="full_name">Lao kip</field>
         <field name="symbol">₭</field>
-        <field name="position">before</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
-        <field name="iso_numeric">418</field>
-        <field name="currency_unit_label">Laotian kips</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_lbp" model="res.currency">
-        <field name="name">LBP</field>
-        <field name="full_name">Lebanese Pound</field>
-        <field name="symbol">ل.ل.‏</field>
         <field name="position">after</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
-        <field name="iso_numeric">422</field>
-        <field name="currency_unit_label">Lebanese pounds</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">418</field>
+        <field name="currency_unit_label">Kip</field>
+        <field name="currency_subunit_label">Att</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_lkr" model="res.currency">
+    <record id="LBP" model="res.currency">
+        <field name="name">LBP</field>
+        <field name="full_name">Lebanese pound</field>
+        <field name="symbol">ل.ل</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">422</field>
+        <field name="currency_unit_label">Pound</field>
+        <field name="currency_subunit_label">Piastres</field>
+        <field name="active">False</field>
+    </record>
+    <record id="LKR" model="res.currency">
         <field name="name">LKR</field>
-        <field name="full_name">Sri Lankan Rupee</field>
-        <field name="symbol">රු.</field>
-        <field name="position">before</field>
+        <field name="full_name">Sri Lankan rupee</field>
+        <field name="symbol">Rs</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">144</field>
-        <field name="currency_unit_label">Sri Lankan rupees</field>
+        <field name="currency_unit_label">Rupee</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_lrd" model="res.currency">
+    <record id="LRD" model="res.currency">
         <field name="name">LRD</field>
-        <field name="full_name">Liberian Dollar</field>
-        <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="full_name">Liberian dollar</field>
+        <field name="symbol">L$</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">430</field>
-        <field name="currency_unit_label">Liberian dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_lsl" model="res.currency">
+    <record id="LSL" model="res.currency">
         <field name="name">LSL</field>
-        <field name="full_name">Lesotho Loti</field>
+        <field name="full_name">Lesotho loti</field>
         <field name="symbol">M</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">426</field>
-        <field name="currency_unit_label">Lesotho lotis</field>
+        <field name="currency_unit_label">Loti</field>
+        <field name="currency_subunit_label">Sente</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_lyd" model="res.currency">
+    <record id="LTL" model="res.currency">
+        <field name="name">LTL</field>
+        <field name="full_name">Lithuanian litas</field>
+        <field name="symbol">Lt</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">840</field>
+        <field name="currency_unit_label">Litas</field>
+        <field name="currency_subunit_label">Centas</field>
+        <field name="active">False</field>
+    </record>
+    <record id="LVL" model="res.currency">
+        <field name="name">LVL</field>
+        <field name="full_name">Latvian lats</field>
+        <field name="symbol">Ls</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">840</field>
+        <field name="currency_unit_label">Lats</field>
+        <field name="currency_subunit_label">Santims</field>
+        <field name="active">False</field>
+    </record>
+    <record id="LYD" model="res.currency">
         <field name="name">LYD</field>
-        <field name="full_name">Libyan Dinar</field>
-        <field name="symbol">د.ل.‏</field>
+        <field name="full_name">Libyan dinar</field>
+        <field name="symbol"> ل.د </field>
         <field name="position">after</field>
         <field name="rounding">0.001</field>
         <field name="decimal_places">3</field>
         <field name="iso_numeric">434</field>
-        <field name="currency_unit_label">Libyan dinars</field>
+        <field name="currency_unit_label">Dinar</field>
+        <field name="currency_subunit_label">Dirham</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_mad" model="res.currency">
+    <record id="MAD" model="res.currency">
         <field name="name">MAD</field>
-        <field name="full_name">Moroccan Dirham</field>
-        <field name="symbol">د.م.‏</field>
+        <field name="full_name">Moroccan dirham</field>
+        <field name="symbol">DH</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">504</field>
-        <field name="currency_unit_label">Moroccan dirhams</field>
+        <field name="currency_unit_label">Dirham</field>
+        <field name="currency_subunit_label">Centimes</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_mdl" model="res.currency">
+    <record id="MDL" model="res.currency">
         <field name="name">MDL</field>
-        <field name="full_name">Moldovan Leu</field>
+        <field name="full_name">Moldovan leu</field>
         <field name="symbol">L</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">498</field>
-        <field name="currency_unit_label">Moldovan lei</field>
+        <field name="currency_unit_label">Leu</field>
+        <field name="currency_subunit_label">Ban</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_mga" model="res.currency">
+    <record id="MGA" model="res.currency">
         <field name="name">MGA</field>
-        <field name="full_name">Malagasy Ariary</field>
+        <field name="full_name">Malagasy ariary</field>
         <field name="symbol">Ar</field>
-        <field name="position">before</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
         <field name="iso_numeric">969</field>
-        <field name="currency_unit_label">Malagasy ariaries</field>
+        <field name="currency_unit_label">Ariary</field>
+        <field name="currency_subunit_label">Iraimbilanja</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_mkd" model="res.currency">
+    <record id="MKD" model="res.currency">
         <field name="name">MKD</field>
-        <field name="full_name">Macedonian Denar</field>
-        <field name="symbol">ден.</field>
+        <field name="full_name">Macedonian denar</field>
+        <field name="symbol">ден</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">807</field>
-        <field name="currency_unit_label">Macedonian denari</field>
+        <field name="currency_unit_label">Denar</field>
+        <field name="currency_subunit_label">Deni</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_mmk" model="res.currency">
+    <record id="MMK" model="res.currency">
         <field name="name">MMK</field>
-        <field name="full_name">Myanmar Kyat</field>
+        <field name="full_name">Myanmar kyat</field>
         <field name="symbol">K</field>
         <field name="position">after</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
         <field name="iso_numeric">104</field>
-        <field name="currency_unit_label">Myanmar kyats</field>
+        <field name="currency_unit_label">Kyat</field>
+        <field name="currency_subunit_label">Pya</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_mnt" model="res.currency">
+    <record id="MNT" model="res.currency">
         <field name="name">MNT</field>
-        <field name="full_name">Mongolian Tugrik</field>
+        <field name="full_name">Mongolian tögrög</field>
         <field name="symbol">₮</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">496</field>
-        <field name="currency_unit_label">Mongolian tugriks</field>
+        <field name="currency_unit_label">Tugrik</field>
+        <field name="currency_subunit_label">Mongo</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_mop" model="res.currency">
+    <record id="MOP" model="res.currency">
         <field name="name">MOP</field>
-        <field name="full_name">Macanese Pataca</field>
-        <field name="symbol">MOP</field>
-        <field name="position">before</field>
-        <field name="rounding">0.01</field>
-        <field name="decimal_places">2</field>
-        <field name="iso_numeric">446</field>
-        <field name="currency_unit_label">Macanese patacas</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_mru" model="res.currency">
-        <field name="name">MRU</field>
-        <field name="full_name">Mauritanian Ouguiya</field>
-        <field name="symbol">أ.م.</field>
+        <field name="full_name">Macanese pataca</field>
+        <field name="symbol">MOP$</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
-        <field name="iso_numeric">929</field>
-        <field name="currency_unit_label">Mauritanian ouguiyas</field>
+        <field name="iso_numeric">446</field>
+        <field name="currency_unit_label">Pataca</field>
+        <field name="currency_subunit_label">Sin</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_mur" model="res.currency">
+    <record id="MRO" model="res.currency">
+        <field name="name">MRO</field>
+        <field name="full_name">Mauritanian ouguiya (old)</field>
+        <field name="symbol">UM</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">478</field>
+        <field name="currency_unit_label">Ouguiya</field>
+        <field name="currency_subunit_label">Khoums</field>
+        <field name="active">False</field>
+    </record>
+    <record id="MRU" model="res.currency">
+        <field name="name">MRU</field>
+        <field name="full_name">Mauritanian ouguiya</field>
+        <field name="symbol">UM</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">478</field>
+        <field name="currency_unit_label">Ouguiya</field>
+        <field name="currency_subunit_label">Khoums</field>
+        <field name="active">False</field>
+    </record>
+    <record id="MUR" model="res.currency">
         <field name="name">MUR</field>
-        <field name="full_name">Mauritian Rupee</field>
+        <field name="full_name">Mauritian rupee</field>
         <field name="symbol">Rs</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">480</field>
-        <field name="currency_unit_label">Mauritian rupees</field>
+        <field name="currency_unit_label">Rupee</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_mvr" model="res.currency">
+    <record id="MVR" model="res.currency">
         <field name="name">MVR</field>
-        <field name="full_name">Maldivian Rufiyaa</field>
-        <field name="symbol">MVR</field>
+        <field name="full_name">Maldivian rufiyaa</field>
+        <field name="symbol">Rf</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">462</field>
-        <field name="currency_unit_label">Maldivian rufiyaas</field>
+        <field name="currency_unit_label">Rufiyaa</field>
+        <field name="currency_subunit_label">Laari</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_mwk" model="res.currency">
+    <record id="MWK" model="res.currency">
         <field name="name">MWK</field>
-        <field name="full_name">Malawian Kwacha</field>
-        <field name="symbol">MWK</field>
-        <field name="position">before</field>
+        <field name="full_name">Malawian kwacha</field>
+        <field name="symbol">MK</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">454</field>
-        <field name="currency_unit_label">Malawian kwachas</field>
+        <field name="currency_unit_label">Kwacha</field>
+        <field name="currency_subunit_label">Tambala</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_mxn" model="res.currency">
+    <record id="MXN" model="res.currency">
         <field name="name">MXN</field>
-        <field name="full_name">Mexican Peso</field>
+        <field name="full_name">Mexican peso</field>
         <field name="symbol">$</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">484</field>
-        <field name="currency_unit_label">Mexican pesos</field>
+        <field name="currency_unit_label">Pesos</field>
         <field name="currency_subunit_label">Centavos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_myr" model="res.currency">
+    <record id="MYR" model="res.currency">
         <field name="name">MYR</field>
-        <field name="full_name">Malaysian Ringgit</field>
+        <field name="full_name">Malaysian ringgit</field>
         <field name="symbol">RM</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">458</field>
-        <field name="currency_unit_label">Malaysian ringgits</field>
+        <field name="currency_unit_label">Ringgit</field>
+        <field name="currency_subunit_label">Sen</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_mzn" model="res.currency">
+    <record id="MZN" model="res.currency">
         <field name="name">MZN</field>
-        <field name="full_name">Mozambican Metical</field>
-        <field name="symbol">MTn</field>
+        <field name="full_name">Mozambican metical</field>
+        <field name="symbol">MT</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">943</field>
-        <field name="currency_unit_label">Mozambican meticals</field>
+        <field name="currency_unit_label">Metical</field>
+        <field name="currency_subunit_label">Centavo</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_nad" model="res.currency">
+    <record id="NAD" model="res.currency">
         <field name="name">NAD</field>
-        <field name="full_name">Namibian Dollar</field>
+        <field name="full_name">Namibian dollar</field>
+        <field name="symbol">$</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">516</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
+        <field name="active">False</field>
+    </record>
+    <record id="NGN" model="res.currency">
+        <field name="name">NGN</field>
+        <field name="full_name">Nigerian naira</field>
+        <field name="symbol">₦</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">566</field>
+        <field name="currency_unit_label">Naira</field>
+        <field name="currency_subunit_label">Kobo</field>
+        <field name="active">False</field>
+    </record>
+    <record id="NIO" model="res.currency">
+        <field name="name">NIO</field>
+        <field name="full_name">Nicaraguan córdoba</field>
+        <field name="symbol">C$</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">558</field>
+        <field name="currency_unit_label">Cordoba</field>
+        <field name="currency_subunit_label">Centavos</field>
+        <field name="active">False</field>
+    </record>
+    <record id="NOK" model="res.currency">
+        <field name="name">NOK</field>
+        <field name="full_name">Norwegian krone</field>
+        <field name="symbol">kr</field>
+        <field name="position">before</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">578</field>
+        <field name="currency_unit_label">Krone</field>
+        <field name="currency_subunit_label">Ore</field>
+        <field name="active">False</field>
+    </record>
+    <record id="NPR" model="res.currency">
+        <field name="name">NPR</field>
+        <field name="full_name">Nepalese rupee</field>
+        <field name="symbol">₨</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">524</field>
+        <field name="currency_unit_label">Rupee</field>
+        <field name="currency_subunit_label">Paisa</field>
+        <field name="active">False</field>
+    </record>
+    <record id="NZD" model="res.currency">
+        <field name="name">NZD</field>
+        <field name="full_name">New Zealand dollar</field>
         <field name="symbol">$</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
-        <field name="iso_numeric">516</field>
-        <field name="currency_unit_label">Namibian dollars</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_ngn" model="res.currency">
-        <field name="name">NGN</field>
-        <field name="full_name">Nigerian Naira</field>
-        <field name="symbol">₦</field>
-        <field name="position">before</field>
-        <field name="rounding">0.01</field>
-        <field name="decimal_places">2</field>
-        <field name="iso_numeric">566</field>
-        <field name="currency_unit_label">Nigerian nairas</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_nio" model="res.currency">
-        <field name="name">NIO</field>
-        <field name="full_name">Nicaraguan Córdoba</field>
-        <field name="symbol">C$</field>
-        <field name="position">before</field>
-        <field name="rounding">0.01</field>
-        <field name="decimal_places">2</field>
-        <field name="iso_numeric">558</field>
-        <field name="currency_unit_label">Nicaraguan córdobas</field>
-        <field name="currency_subunit_label">Centavos</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_nok" model="res.currency">
-        <field name="name">NOK</field>
-        <field name="full_name">Norwegian Krone</field>
-        <field name="symbol">kr</field>
-        <field name="position">after</field>
-        <field name="rounding">0.01</field>
-        <field name="decimal_places">2</field>
-        <field name="iso_numeric">578</field>
-        <field name="currency_unit_label">Norwegian kroner</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_npr" model="res.currency">
-        <field name="name">NPR</field>
-        <field name="full_name">Nepalese Rupee</field>
-        <field name="symbol">नेरू</field>
-        <field name="position">before</field>
-        <field name="rounding">0.01</field>
-        <field name="decimal_places">2</field>
-        <field name="iso_numeric">524</field>
-        <field name="currency_unit_label">Nepalese rupees</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_nzd" model="res.currency">
-        <field name="name">NZD</field>
-        <field name="full_name">New Zealand Dollar</field>
-        <field name="symbol">NZ$</field>
-        <field name="position">before</field>
-        <field name="rounding">0.01</field>
-        <field name="decimal_places">2</field>
         <field name="iso_numeric">554</field>
-        <field name="currency_unit_label">New Zealand dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_omr" model="res.currency">
+    <record id="OMR" model="res.currency">
         <field name="name">OMR</field>
-        <field name="full_name">Omani Rial</field>
-        <field name="symbol">ر.ع.‏</field>
+        <field name="full_name">Omani rial</field>
+        <field name="symbol">ر.ع.</field>
         <field name="position">after</field>
         <field name="rounding">0.001</field>
         <field name="decimal_places">3</field>
         <field name="iso_numeric">512</field>
-        <field name="currency_unit_label">Omani rials</field>
+        <field name="currency_unit_label">Rial</field>
+        <field name="currency_subunit_label">Baisa</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_pab" model="res.currency">
+    <record id="PAB" model="res.currency">
         <field name="name">PAB</field>
-        <field name="full_name">Panamanian Balboa</field>
+        <field name="full_name">Panamanian balboa</field>
         <field name="symbol">B/.</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">590</field>
-        <field name="currency_unit_label">Panamanian balboas</field>
-        <field name="currency_subunit_label">Centésimos</field>
+        <field name="currency_unit_label">Balboa</field>
+        <field name="currency_subunit_label">Centesimo</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_pen" model="res.currency">
+    <record id="PEN" model="res.currency">
         <field name="name">PEN</field>
-        <field name="full_name">Peruvian Sol</field>
+        <field name="full_name">Peruvian sol</field>
         <field name="symbol">S/</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">604</field>
-        <field name="currency_unit_label">Peruvian soles</field>
-        <field name="currency_subunit_label">Céntimos</field>
+        <field name="currency_unit_label">Soles</field>
+        <field name="currency_subunit_label">Centimos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_pgk" model="res.currency">
+    <record id="PGK" model="res.currency">
         <field name="name">PGK</field>
-        <field name="full_name">Papua New Guinean Kina</field>
-        <field name="symbol">PGK</field>
-        <field name="position">before</field>
+        <field name="full_name">Papua New Guinean kina</field>
+        <field name="symbol">K</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">598</field>
-        <field name="currency_unit_label">Papua New Guinean kina</field>
+        <field name="currency_unit_label">Kina</field>
+        <field name="currency_subunit_label">Toea</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_php" model="res.currency">
+    <record id="PHP" model="res.currency">
         <field name="name">PHP</field>
-        <field name="full_name">Philippine Peso</field>
+        <field name="full_name">Philippine peso</field>
         <field name="symbol">₱</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">608</field>
-        <field name="currency_unit_label">Philippine pesos</field>
+        <field name="currency_unit_label">Peso</field>
+        <field name="currency_subunit_label">Centavos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_pkr" model="res.currency">
+    <record id="PKR" model="res.currency">
         <field name="name">PKR</field>
-        <field name="full_name">Pakistani Rupee</field>
-        <field name="symbol">Rs</field>
+        <field name="full_name">Pakistani rupee</field>
+        <field name="symbol">Rs.</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">586</field>
-        <field name="currency_unit_label">Pakistani rupees</field>
+        <field name="currency_unit_label">Rupee</field>
+        <field name="currency_subunit_label">Paisa</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_pln" model="res.currency">
+    <record id="PLN" model="res.currency">
         <field name="name">PLN</field>
-        <field name="full_name">Polish Zloty</field>
+        <field name="full_name">Polish złoty</field>
         <field name="symbol">zł</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">985</field>
-        <field name="currency_unit_label">Polish zlotys</field>
+        <field name="currency_unit_label">Zloty</field>
+        <field name="currency_subunit_label">Groszy</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_pyg" model="res.currency">
+    <record id="PYG" model="res.currency">
         <field name="name">PYG</field>
-        <field name="full_name">Paraguayan Guarani</field>
+        <field name="full_name">Paraguayan guaraní</field>
         <field name="symbol">₲</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">600</field>
-        <field name="currency_unit_label">Paraguayan guaranis</field>
+        <field name="currency_unit_label">Guarani</field>
+        <field name="currency_subunit_label">Centimos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_qar" model="res.currency">
+    <record id="QAR" model="res.currency">
         <field name="name">QAR</field>
-        <field name="full_name">Qatari Riyal</field>
-        <field name="symbol">ر.ق.‏</field>
+        <field name="full_name">Qatari riyal</field>
+        <field name="symbol">QR</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">634</field>
-        <field name="currency_unit_label">Qatari riyals</field>
+        <field name="currency_unit_label">Riyal</field>
+        <field name="currency_subunit_label">Dirham</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_ron" model="res.currency">
+    <record id="RON" model="res.currency">
         <field name="name">RON</field>
-        <field name="full_name">Romanian Leu</field>
+        <field name="full_name">Romanian leu</field>
         <field name="symbol">lei</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">946</field>
-        <field name="currency_unit_label">Romanian lei</field>
+        <field name="currency_unit_label">Leu</field>
+        <field name="currency_subunit_label">Bani</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_rsd" model="res.currency">
+    <record id="RSD" model="res.currency">
         <field name="name">RSD</field>
-        <field name="full_name">Serbian Dinar</field>
-        <field name="symbol">RSD</field>
+        <field name="full_name">Serbian dinar</field>
+        <field name="symbol">din.</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">941</field>
-        <field name="currency_unit_label">Serbian dinars</field>
+        <field name="currency_unit_label">Dinar</field>
+        <field name="currency_subunit_label">Para</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_rub" model="res.currency">
+    <record id="RUB" model="res.currency">
         <field name="name">RUB</field>
-        <field name="full_name">Russian Ruble</field>
-        <field name="symbol">₽</field>
+        <field name="full_name">Russian ruble</field>
+        <field name="symbol">руб</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">643</field>
-        <field name="currency_unit_label">Russian rubles</field>
+        <field name="currency_unit_label">Ruble</field>
+        <field name="currency_subunit_label">Kopek</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_rwf" model="res.currency">
+    <record id="RWF" model="res.currency">
         <field name="name">RWF</field>
-        <field name="full_name">Rwandan Franc</field>
+        <field name="full_name">Rwandan franc</field>
         <field name="symbol">RF</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">646</field>
-        <field name="currency_unit_label">Rwandan francs</field>
+        <field name="currency_unit_label">Franc</field>
+        <field name="currency_subunit_label">Santime</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_sar" model="res.currency">
+    <record id="SAR" model="res.currency">
         <field name="name">SAR</field>
-        <field name="full_name">Saudi Riyal</field>
-        <field name="symbol">ر.س.‏</field>
+        <field name="full_name">Saudi riyal</field>
+        <field name="symbol">SR</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">682</field>
-        <field name="currency_unit_label">Saudi riyals</field>
+        <field name="currency_unit_label">Riyal</field>
+        <field name="currency_subunit_label">Halala</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_sbd" model="res.currency">
+    <record id="SBD" model="res.currency">
         <field name="name">SBD</field>
-        <field name="full_name">Solomon Islands Dollar</field>
-        <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="full_name">Solomon Islands dollar</field>
+        <field name="symbol">SI$</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">90</field>
-        <field name="currency_unit_label">Solomon Islands dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_scr" model="res.currency">
+    <record id="SCR" model="res.currency">
         <field name="name">SCR</field>
-        <field name="full_name">Seychellois Rupee</field>
+        <field name="full_name">Seychellois rupee</field>
         <field name="symbol">SR</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">690</field>
-        <field name="currency_unit_label">Seychellois rupees</field>
+        <field name="currency_unit_label">Rupee</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_sdg" model="res.currency">
+    <record id="SDG" model="res.currency">
         <field name="name">SDG</field>
-        <field name="full_name">Sudanese Pound</field>
+        <field name="full_name">Sudanese pound</field>
         <field name="symbol">ج.س.</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">938</field>
-        <field name="currency_unit_label">Sudanese pounds</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_sek" model="res.currency">
+    <record id="SEK" model="res.currency">
         <field name="name">SEK</field>
-        <field name="full_name">Swedish Krona</field>
+        <field name="full_name">Swedish krona</field>
         <field name="symbol">kr</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">752</field>
-        <field name="currency_unit_label">Swedish kronor</field>
+        <field name="currency_unit_label">Krona</field>
+        <field name="currency_subunit_label">Ore</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_sgd" model="res.currency">
+    <record id="SGD" model="res.currency">
         <field name="name">SGD</field>
-        <field name="full_name">Singapore Dollar</field>
-        <field name="symbol">$</field>
+        <field name="full_name">Singapore dollar</field>
+        <field name="symbol">S$</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">702</field>
-        <field name="currency_unit_label">Singapore dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_shp" model="res.currency">
+    <record id="SHP" model="res.currency">
         <field name="name">SHP</field>
-        <field name="full_name">St. Helena Pound</field>
+        <field name="full_name">Saint Helena pound</field>
         <field name="symbol">£</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">654</field>
-        <field name="currency_unit_label">St. Helena pounds</field>
+        <field name="currency_unit_label">Pound</field>
+        <field name="currency_subunit_label">Penny</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_sle" model="res.currency">
+    <record id="SLE" model="res.currency">
         <field name="name">SLE</field>
-        <field name="full_name">Sierra Leonean Leone</field>
-        <field name="symbol">SLE</field>
-        <field name="position">before</field>
+        <field name="full_name">Sierra Leonean leone</field>
+        <field name="symbol">Le</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
-        <field name="currency_unit_label">Sierra Leonean leones</field>
+        <field name="iso_numeric">694</field>
+        <field name="currency_unit_label">Leone</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_sos" model="res.currency">
+    <record id="SLL" model="res.currency">
+        <field name="name">SLL</field>
+        <field name="full_name">Sierra Leonean leone</field>
+        <field name="symbol">Le</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">694</field>
+        <field name="currency_unit_label">Leone</field>
+        <field name="currency_subunit_label">Cents</field>
+        <field name="active">False</field>
+    </record>
+    <record id="SOS" model="res.currency">
         <field name="name">SOS</field>
-        <field name="full_name">Somali Shilling</field>
-        <field name="symbol">S</field>
-        <field name="position">before</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
+        <field name="full_name">Somali shilling</field>
+        <field name="symbol">Sh.</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
         <field name="iso_numeric">706</field>
-        <field name="currency_unit_label">Somali shillings</field>
+        <field name="currency_unit_label">Shillings</field>
+        <field name="currency_subunit_label">Senti</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_srd" model="res.currency">
+    <record id="SRD" model="res.currency">
         <field name="name">SRD</field>
-        <field name="full_name">Surinamese Dollar</field>
+        <field name="full_name">Surinamese dollar</field>
         <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">968</field>
-        <field name="currency_unit_label">Surinamese dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_ssp" model="res.currency">
+    <record id="SSP" model="res.currency">
         <field name="name">SSP</field>
-        <field name="full_name">South Sudanese Pound</field>
+        <field name="full_name">South Sudanese pound</field>
         <field name="symbol">£</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">728</field>
-        <field name="currency_unit_label">South Sudanese pounds</field>
+        <field name="currency_unit_label">Pounds</field>
+        <field name="currency_subunit_label">Piasters</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_stn" model="res.currency">
-        <field name="name">STN</field>
-        <field name="full_name">São Tomé &amp; Príncipe Dobra</field>
+    <record id="STD" model="res.currency">
+        <field name="name">STD</field>
+        <field name="full_name">São Tomé and Príncipe dobra</field>
         <field name="symbol">Db</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
-        <field name="iso_numeric">930</field>
-        <field name="currency_unit_label">São Tomé &amp; Príncipe dobras</field>
+        <field name="iso_numeric">678</field>
+        <field name="currency_unit_label">Dobra</field>
+        <field name="currency_subunit_label">Centimo</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_syp" model="res.currency">
-        <field name="name">SYP</field>
-        <field name="full_name">Syrian Pound</field>
-        <field name="symbol">ل.س.‏</field>
+    <record id="STN" model="res.currency">
+        <field name="name">STN</field>
+        <field name="full_name">São Tomé and Príncipe dobra</field>
+        <field name="symbol">Db</field>
         <field name="position">after</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
-        <field name="iso_numeric">760</field>
-        <field name="currency_unit_label">Syrian pounds</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">678</field>
+        <field name="currency_unit_label">Dobra</field>
+        <field name="currency_subunit_label">cêntimo</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_szl" model="res.currency">
+    <record id="SVC" model="res.currency">
+        <field name="name">SVC</field>
+        <field name="full_name">Salvadoran Colon</field>
+        <field name="symbol">¢</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">222</field>
+        <field name="currency_unit_label">Colones</field>
+        <field name="currency_subunit_label">Centavo</field>
+        <field name="active">False</field>
+    </record>
+    <record id="SYP" model="res.currency">
+        <field name="name">SYP</field>
+        <field name="full_name">Syrian pound</field>
+        <field name="symbol">£</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">760</field>
+        <field name="currency_unit_label">Pound</field>
+        <field name="currency_subunit_label">Piastrp</field>
+        <field name="active">False</field>
+    </record>
+    <record id="SZL" model="res.currency">
         <field name="name">SZL</field>
-        <field name="full_name">Swazi Lilangeni</field>
-        <field name="symbol">SZL</field>
-        <field name="position">before</field>
+        <field name="full_name">Swazi lilangeni</field>
+        <field name="symbol">E</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">748</field>
-        <field name="currency_unit_label">Swazi emalangeni</field>
+        <field name="currency_unit_label">Lilangeni</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_thb" model="res.currency">
+    <record id="THB" model="res.currency">
         <field name="name">THB</field>
-        <field name="full_name">Thai Baht</field>
+        <field name="full_name">Thai baht</field>
         <field name="symbol">฿</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">764</field>
-        <field name="currency_unit_label">Thai baht</field>
+        <field name="currency_unit_label">Baht</field>
+        <field name="currency_subunit_label">Satang</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_tjs" model="res.currency">
+    <record id="TJS" model="res.currency">
         <field name="name">TJS</field>
-        <field name="full_name">Tajikistani Somoni</field>
-        <field name="symbol">сом.</field>
+        <field name="full_name">Tajikistani somoni</field>
+        <field name="symbol">TJS</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">972</field>
-        <field name="currency_unit_label">Tajikistani somonis</field>
+        <field name="currency_unit_label">Somoni</field>
+        <field name="currency_subunit_label">Diram</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_tmt" model="res.currency">
+    <record id="TMT" model="res.currency">
         <field name="name">TMT</field>
-        <field name="full_name">Turkmenistani Manat</field>
-        <field name="symbol">TMT</field>
+        <field name="full_name">Turkmenistan manat</field>
+        <field name="symbol">T</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">934</field>
-        <field name="currency_unit_label">Turkmenistani manat</field>
+        <field name="currency_unit_label">Manat</field>
+        <field name="currency_subunit_label">Tenge</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_tnd" model="res.currency">
+    <record id="TND" model="res.currency">
         <field name="name">TND</field>
-        <field name="full_name">Tunisian Dinar</field>
-        <field name="symbol">د.ت.‏</field>
+        <field name="full_name">Tunisian dinar</field>
+        <field name="symbol">DT</field>
         <field name="position">after</field>
         <field name="rounding">0.001</field>
         <field name="decimal_places">3</field>
         <field name="iso_numeric">788</field>
-        <field name="currency_unit_label">Tunisian dinars</field>
+        <field name="currency_unit_label">Dinar</field>
+        <field name="currency_subunit_label">Millimes</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_top" model="res.currency">
+    <record id="TOP" model="res.currency">
         <field name="name">TOP</field>
-        <field name="full_name">Tongan Paʻanga</field>
+        <field name="full_name">Tongan paʻanga</field>
         <field name="symbol">T$</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">776</field>
-        <field name="currency_unit_label">Tongan paʻanga</field>
+        <field name="currency_unit_label">Paanga</field>
+        <field name="currency_subunit_label">Seniti</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_try" model="res.currency">
+    <record id="TRY" model="res.currency">
         <field name="name">TRY</field>
-        <field name="full_name">Turkish Lira</field>
+        <field name="full_name">Turkish lira</field>
         <field name="symbol">₺</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">949</field>
-        <field name="currency_unit_label">Turkish Lira</field>
+        <field name="currency_unit_label">Lira</field>
+        <field name="currency_subunit_label">Kurus</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_ttd" model="res.currency">
+    <record id="TTD" model="res.currency">
         <field name="name">TTD</field>
-        <field name="full_name">Trinidad &amp; Tobago Dollar</field>
+        <field name="full_name">Trinidad and Tobago dollar</field>
         <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">780</field>
-        <field name="currency_unit_label">Trinidad &amp; Tobago dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_twd" model="res.currency">
+    <record id="TWD" model="res.currency">
         <field name="name">TWD</field>
-        <field name="full_name">New Taiwan Dollar</field>
+        <field name="full_name">New Taiwan dollar</field>
         <field name="symbol">NT$</field>
-        <field name="position">before</field>
-        <field name="rounding">0.01</field>
-        <field name="decimal_places">2</field>
+        <field name="position">after</field>
+        <field name="rounding">1</field>
+        <field name="decimal_places">0</field>
         <field name="iso_numeric">901</field>
-        <field name="currency_unit_label">New Taiwan dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_tzs" model="res.currency">
+    <record id="TZS" model="res.currency">
         <field name="name">TZS</field>
-        <field name="full_name">Tanzanian Shilling</field>
+        <field name="full_name">Tanzanian shilling</field>
         <field name="symbol">TSh</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">834</field>
-        <field name="currency_unit_label">Tanzanian shillings</field>
+        <field name="currency_unit_label">Shilling</field>
+        <field name="currency_subunit_label">Senti</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_uah" model="res.currency">
+    <record id="UAH" model="res.currency">
         <field name="name">UAH</field>
-        <field name="full_name">Ukrainian Hryvnia</field>
+        <field name="full_name">Ukraine Hryvnia</field>
         <field name="symbol">₴</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">980</field>
-        <field name="currency_unit_label">Ukrainian hryvnias</field>
+        <field name="currency_unit_label">Hryvnia</field>
+        <field name="currency_subunit_label">Kopiyka</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_ugx" model="res.currency">
+    <record id="UGX" model="res.currency">
         <field name="name">UGX</field>
-        <field name="full_name">Ugandan Shilling</field>
+        <field name="full_name">Ugandan shilling</field>
         <field name="symbol">USh</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">800</field>
-        <field name="currency_unit_label">Ugandan shillings</field>
+        <field name="currency_unit_label">Shilling</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_usd" model="res.currency">
+    <record id="USD" model="res.currency">
         <field name="name">USD</field>
-        <field name="full_name">US Dollar</field>
+        <field name="full_name">United States dollar</field>
         <field name="symbol">$</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">840</field>
-        <field name="currency_unit_label">US dollars</field>
+        <field name="currency_unit_label">Dollars</field>
         <field name="currency_subunit_label">Cents</field>
         <field name="active">True</field>
     </record>
-    <record id="currency_uyu" model="res.currency">
-        <field name="name">UYU</field>
-        <field name="full_name">Uruguayan Peso</field>
+    <record id="UYI" model="res.currency">
+        <field name="name">UYI</field>
+        <field name="full_name">Uruguay Peso en Unidades Indexadas</field>
         <field name="symbol">$</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
+        <field name="rounding">0.0001</field>
+        <field name="decimal_places">4</field>
+        <field name="iso_numeric">940</field>
+        <field name="currency_unit_label">Peso</field>
+        <field name="currency_subunit_label">centésimo</field>
+        <field name="active">False</field>
+    </record>
+    <record id="UYU" model="res.currency">
+        <field name="name">UYU</field>
+        <field name="full_name">Uruguayan peso</field>
+        <field name="symbol">$</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">858</field>
-        <field name="currency_unit_label">Uruguayan pesos</field>
-        <field name="currency_subunit_label">Centésimos</field>
+        <field name="currency_unit_label">Peso</field>
+        <field name="currency_subunit_label">Centesimos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_uzs" model="res.currency">
+    <record id="UYW" model="res.currency">
+        <field name="name">UYW</field>
+        <field name="full_name">Unidad previsional</field>
+        <field name="symbol">$</field>
+        <field name="position">after</field>
+        <field name="rounding">0.0001</field>
+        <field name="decimal_places">4</field>
+        <field name="iso_numeric">858</field>
+        <field name="currency_unit_label">peso</field>
+        <field name="currency_subunit_label">centésimo</field>
+        <field name="active">False</field>
+    </record>
+    <record id="UZS" model="res.currency">
         <field name="name">UZS</field>
-        <field name="full_name">Uzbekistani Som</field>
-        <field name="symbol">soʻm</field>
+        <field name="full_name">Uzbekistan som</field>
+        <field name="symbol">лв</field>
         <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">860</field>
-        <field name="currency_unit_label">Uzbekistani som</field>
+        <field name="currency_unit_label">Som</field>
+        <field name="currency_subunit_label">Tiyin</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_ves" model="res.currency">
-        <field name="name">VES</field>
-        <field name="full_name">Venezuelan Bolívar</field>
-        <field name="symbol">Bs.S</field>
-        <field name="position">before</field>
+    <record id="VEF" model="res.currency">
+        <field name="name">VEF</field>
+        <field name="full_name">Venezuelan bolívar fuerte</field>
+        <field name="symbol">Bs.F</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
-        <field name="iso_numeric">928</field>
-        <field name="currency_unit_label">Venezuelan bolívars</field>
-        <field name="currency_subunit_label">Céntimos</field>
+        <field name="iso_numeric">937</field>
+        <field name="currency_unit_label">Bolivar</field>
+        <field name="currency_subunit_label">Centimos</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_vnd" model="res.currency">
+    <record id="VES" model="res.currency">
+        <field name="name">VES</field>
+        <field name="full_name">Venezuelan bolívar soberano</field>
+        <field name="symbol">Bs</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="iso_numeric">937</field>
+        <field name="active">False</field>
+    </record>
+    <record id="VND" model="res.currency">
         <field name="name">VND</field>
-        <field name="full_name">Vietnamese Dong</field>
+        <field name="full_name">Vietnamese đồng</field>
         <field name="symbol">₫</field>
         <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">704</field>
-        <field name="currency_unit_label">Vietnamese dong</field>
+        <field name="currency_unit_label">Dong</field>
+        <field name="currency_subunit_label">Xu</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_vuv" model="res.currency">
+    <record id="VUV" model="res.currency">
         <field name="name">VUV</field>
-        <field name="full_name">Vanuatu Vatu</field>
-        <field name="symbol">VUV</field>
-        <field name="position">before</field>
+        <field name="full_name">Vanuatu vatu</field>
+        <field name="symbol">VT</field>
+        <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">548</field>
-        <field name="currency_unit_label">Vanuatu vatus</field>
+        <field name="currency_unit_label">Vatu</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_wst" model="res.currency">
+    <record id="WST" model="res.currency">
         <field name="name">WST</field>
-        <field name="full_name">Samoan Tala</field>
-        <field name="symbol">WST</field>
-        <field name="position">before</field>
+        <field name="full_name">Samoan tālā</field>
+        <field name="symbol">WS$</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">882</field>
-        <field name="currency_unit_label">Samoan tala</field>
+        <field name="currency_unit_label">Tala</field>
+        <field name="currency_subunit_label">Sene</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_xaf" model="res.currency">
+    <record id="XAF" model="res.currency">
         <field name="name">XAF</field>
-        <field name="full_name">Central African CFA Franc</field>
+        <field name="full_name">CFA franc BEAC</field>
         <field name="symbol">FCFA</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">950</field>
-        <field name="currency_unit_label">Central African CFA francs</field>
+        <field name="currency_unit_label">Franc</field>
+        <field name="currency_subunit_label">Centimes</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_xcd" model="res.currency">
+    <record id="XCD" model="res.currency">
         <field name="name">XCD</field>
-        <field name="full_name">East Caribbean Dollar</field>
-        <field name="symbol">EC$</field>
-        <field name="position">before</field>
+        <field name="full_name">East Caribbean dollar</field>
+        <field name="symbol">$</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">951</field>
-        <field name="currency_unit_label">East Caribbean dollars</field>
+        <field name="currency_unit_label">Dollars</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_xcg" model="res.currency">
+    <record id="XCG" model="res.currency">
         <field name="name">XCG</field>
-        <field name="full_name">Caribbean guilder</field>
-        <field name="symbol">Cg.</field>
-        <field name="position">before</field>
+        <field name="full_name">Caribbean Guilder</field>
+        <field name="symbol">Cg</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
-        <field name="currency_unit_label">Caribbean guilders</field>
+        <field name="currency_unit_label">Guilder</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_xof" model="res.currency">
+    <record id="XOF" model="res.currency">
         <field name="name">XOF</field>
-        <field name="full_name">West African CFA Franc</field>
-        <field name="symbol">F CFA</field>
+        <field name="full_name">CFA franc BCEAO</field>
+        <field name="symbol">CFA</field>
         <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">952</field>
-        <field name="currency_unit_label">West African CFA francs</field>
+        <field name="currency_unit_label">Franc</field>
+        <field name="currency_subunit_label">Centimes</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_xpf" model="res.currency">
+    <record id="XPF" model="res.currency">
         <field name="name">XPF</field>
-        <field name="full_name">CFP Franc</field>
-        <field name="symbol">FCFP</field>
+        <field name="full_name">CFP franc</field>
+        <field name="symbol">XPF</field>
         <field name="position">after</field>
         <field name="rounding">1</field>
         <field name="decimal_places">0</field>
         <field name="iso_numeric">953</field>
-        <field name="currency_unit_label">CFP francs</field>
+        <field name="currency_unit_label">Franc</field>
+        <field name="currency_subunit_label">Centimes</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_yer" model="res.currency">
+    <record id="YER" model="res.currency">
         <field name="name">YER</field>
-        <field name="full_name">Yemeni Rial</field>
-        <field name="symbol">ر.ي.‏</field>
+        <field name="full_name">Yemeni rial</field>
+        <field name="symbol">﷼</field>
         <field name="position">after</field>
-        <field name="rounding">1</field>
-        <field name="decimal_places">0</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
         <field name="iso_numeric">886</field>
-        <field name="currency_unit_label">Yemeni rials</field>
+        <field name="currency_unit_label">Rial</field>
+        <field name="currency_subunit_label">Fils</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_zar" model="res.currency">
+    <record id="ZAR" model="res.currency">
         <field name="name">ZAR</field>
-        <field name="full_name">South African Rand</field>
+        <field name="full_name">South African rand</field>
         <field name="symbol">R</field>
         <field name="position">before</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">710</field>
-        <field name="currency_unit_label">South African rand</field>
+        <field name="currency_unit_label">Rand</field>
+        <field name="currency_subunit_label">Cents</field>
         <field name="active">False</field>
     </record>
-    <record id="currency_zmw" model="res.currency">
+    <record id="ZIG" model="res.currency">
+        <field name="name">ZIG</field>
+        <field name="full_name">Zimbabwe Gold</field>
+        <field name="symbol">ZiG</field>
+        <field name="position">after</field>
+        <field name="rounding">0.01</field>
+        <field name="decimal_places">2</field>
+        <field name="currency_unit_label">ZiGs</field>
+        <field name="active">False</field>
+    </record>
+    <record id="ZMW" model="res.currency">
         <field name="name">ZMW</field>
-        <field name="full_name">Zambian Kwacha</field>
+        <field name="full_name">Zambian kwacha</field>
         <field name="symbol">ZK</field>
-        <field name="position">before</field>
+        <field name="position">after</field>
         <field name="rounding">0.01</field>
         <field name="decimal_places">2</field>
         <field name="iso_numeric">967</field>
-        <field name="currency_unit_label">Zambian kwachas</field>
-        <field name="active">False</field>
-    </record>
-    <record id="currency_zwg" model="res.currency">
-        <field name="name">ZWG</field>
-        <field name="full_name">Zimbabwean Gold</field>
-        <field name="symbol">ZWG</field>
-        <field name="position">before</field>
-        <field name="rounding">0.01</field>
-        <field name="decimal_places">2</field>
-        <field name="currency_unit_label">Zimbabwean gold</field>
+        <field name="currency_unit_label">Kwacha</field>
+        <field name="currency_subunit_label">Ngwee</field>
         <field name="active">False</field>
     </record>
 </crisol>

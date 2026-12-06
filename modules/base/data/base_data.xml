@@ -3,7 +3,7 @@
     <record id="main_company" model="res.company">
         <field name="name">My Company</field>
         <field name="is_company">True</field>
-        <field name="currency_id" ref="currency_usd"/>
+        <field name="currency_id" ref="USD"/>
     </record>
 
     <record id="partner_admin" model="res.partner">

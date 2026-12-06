@@ -44,6 +44,11 @@ msgid "Cajamarca"
 msgstr ""
 
 #. module: l10n_pe
+#: model:res.currency,currency_subunit_label:base.PEN
+msgid "Centimos"
+msgstr ""
+
+#. module: l10n_pe
 #: model:ir.model,name:l10n_pe.model_res_country_state
 msgid "Country state"
 msgstr ""
@@ -51,11 +56,6 @@ msgstr ""
 #. module: l10n_pe
 #: model:res.country.state,name:base.state_pe_cus
 msgid "Cusco"
-msgstr ""
-
-#. module: l10n_pe
-#: model:res.currency,currency_subunit_label:base.currency_pen
-msgid "Céntimos"
 msgstr ""
 
 #. module: l10n_pe
@@ -124,13 +124,8 @@ msgid "Pasco"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.currency,full_name:base.currency_pen
-msgid "Peruvian Sol"
-msgstr ""
-
-#. module: l10n_pe
-#: model:res.currency,currency_unit_label:base.currency_pen
-msgid "Peruvian soles"
+#: model:res.currency,full_name:base.PEN
+msgid "Peruvian sol"
 msgstr ""
 
 #. module: l10n_pe
@@ -146,6 +141,11 @@ msgstr ""
 #. module: l10n_pe
 #: model:res.country.state,name:base.state_pe_sam
 msgid "San Martín"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.currency,currency_unit_label:base.PEN
+msgid "Soles"
 msgstr ""
 
 #. module: l10n_pe
