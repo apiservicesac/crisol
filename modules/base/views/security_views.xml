@@ -23,6 +23,29 @@
                         <page name="inherited" string="Inherited">
                             <field name="implied_ids"/>
                         </page>
+                        <page name="permissions" string="Permissions">
+                            <field name="grant_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="model"/>
+                                    <field name="effect"/>
+                                    <field name="scope"/>
+                                    <field name="perm_read"/>
+                                    <field name="perm_create"/>
+                                    <field name="perm_write"/>
+                                    <field name="perm_unlink"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="field_access" string="Field Access">
+                            <field name="field_access_ids">
+                                <list editable="bottom">
+                                    <field name="model"/>
+                                    <field name="field"/>
+                                    <field name="level"/>
+                                </list>
+                            </field>
+                        </page>
                         <page name="notes" string="Notes">
                             <field name="comment"/>
                         </page>

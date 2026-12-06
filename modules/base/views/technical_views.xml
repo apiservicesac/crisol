@@ -286,6 +286,16 @@
                             </group>
                             <field name="selection_ids" invisible="ttype != 'selection'" readonly="1"/>
                         </page>
+                        <page name="access" string="Access">
+                            <field name="access_ids" context="{'default_model': model, 'default_field': name}">
+                                <list editable="bottom">
+                                    <field name="group_id"/>
+                                    <field name="user_id"/>
+                                    <field name="level"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
             </form>
