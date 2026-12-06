@@ -178,6 +178,13 @@ msgid "A record of the model; empty explains the operation on the model"
 msgstr "Un registro del modelo; vacío explica la operación en el modelo"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__lease_expiration_date
+msgid "A running job whose worker stopped is queued again after this moment."
+msgstr ""
+"Un trabajo en ejecución cuyo proceso se detuvo vuelve a la cola después de "
+"este momento."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__required
 msgid "A value is mandatory"
 msgstr "Un valor es obligatorio"
@@ -389,6 +396,11 @@ msgid "Action Description"
 msgstr "Descripción de la acción"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_cron__name
+msgid "Action Name"
+msgstr "Nombre de la acción"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__name
 msgid "Action name"
 msgstr "Nombre de la acción"
@@ -422,6 +434,7 @@ msgstr "Activar"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__active
 #: model:ir.model.fields,field_description:base.field_crisol_grant__active
+#: model:ir.model.fields,field_description:base.field_ir_cron__active
 #: model:ir.model.fields,field_description:base.field_ir_filters__active
 #: model:ir.model.fields,field_description:base.field_ir_sequence__active
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__active
@@ -869,6 +882,11 @@ msgid "Algerian dinar"
 msgstr "dinar argelino"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_view_search
+msgid "All"
+msgstr "Todos"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__crisol_grant__scope__all
 msgid "All records"
 msgstr "Todos los registros"
@@ -1299,6 +1317,7 @@ msgstr "Archivar y restaurar los registros"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.edit_menu_access_search
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_view_search
 #: model_terms:ir.ui.view,arch_db:base.ir_filters_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_bank_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
@@ -1401,6 +1420,12 @@ msgstr ""
 #: model:res.country.state,name:base.state_ch_ag_fr
 msgid "Argovie"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__arguments
+#: model:ir.model.fields,field_description:base.field_ir_cron__arguments
+msgid "Arguments"
+msgstr "Argumentos"
 
 #. module: base
 #: model:res.country.state,name:base.state_uk3
@@ -1593,6 +1618,11 @@ msgid "Attachments for users"
 msgstr "Archivos adjuntos para usuarios"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__attempts
+msgid "Attempts"
+msgstr "Intentos"
+
+#. module: base
 #: model:res.country.state,name:base.state_lv_010
 msgid "Auces novads"
 msgstr ""
@@ -1666,6 +1696,11 @@ msgstr "Autor"
 #: model:ir.model.fields,field_description:base.field_ir_module_module__auto_install
 msgid "Automatic Installation"
 msgstr "Instalación automática"
+
+#. module: base
+#: model:ir.ui.menu,name:base.menu_automation
+msgid "Automation"
+msgstr "Automatización"
 
 #. module: base
 #: model:res.country.state,name:base.state_pt_pt-01
@@ -2149,6 +2184,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:base.selection__ir_ui_view__mode__primary
 msgid "Base view"
 msgstr "Vista base"
+
+#. module: base
+#: model:ir.cron,name:base.autovacuum_job
+msgid "Base: Auto-vacuum internal data"
+msgstr "Base: limpieza automática de datos internos"
 
 #. module: base
 #: model:res.country.state,name:base.state_ch_bl
@@ -2904,6 +2944,11 @@ msgid "California"
 msgstr "California"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_cron_trigger__call_at
+msgid "Call At"
+msgstr "Llamar a"
+
+#. module: base
 #: model:res.country.state,name:base.state_pe_07
 msgid "Callao"
 msgstr "Gobierno Regional del Callao"
@@ -2975,9 +3020,16 @@ msgstr "Provincia de Cañar"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.change_password_own_form
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_form
 #: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
 msgid "Cancel"
 msgstr "Cancelar"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_job__state__cancelled
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_search
+msgid "Cancelled"
+msgstr "Cancelado"
 
 #. module: base
 #: model:res.country.state,name:base.state_uy_02
@@ -4326,10 +4378,13 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_job__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_cron__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_cron_trigger__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_default__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_filters__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__create_uid
@@ -4379,10 +4434,13 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_job__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_date
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__create_date
+#: model:ir.model.fields,field_description:base.field_ir_cron__create_date
+#: model:ir.model.fields,field_description:base.field_ir_cron_trigger__create_date
 #: model:ir.model.fields,field_description:base.field_ir_default__create_date
 #: model:ir.model.fields,field_description:base.field_ir_filters__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model__create_date
@@ -4455,6 +4513,22 @@ msgstr "Croacia"
 #: model:res.currency,full_name:base.HRK
 msgid "Croatian kuna"
 msgstr "kuna croata"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_cron_trigger__cron_id
+msgid "Cron"
+msgstr "Cron"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_trigger_view_form
+msgid "Cron Trigger"
+msgstr "Activador de cron"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_trigger_view_search
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_trigger_view_tree
+msgid "Cron Triggers"
+msgstr "Activadores de cron"
 
 #. module: base
 #: model:res.country.state,name:base.state_ng_cr
@@ -4797,6 +4871,11 @@ msgid "Date"
 msgstr "Fecha"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__date_done
+msgid "Date Done"
+msgstr "Fecha de finalización"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_lang__date_format
 msgid "Date Format"
 msgstr "Formato de fecha"
@@ -4870,6 +4949,11 @@ msgstr "Día en que empiezan las semanas en los calendarios"
 #: model_terms:ir.ui.view,arch_db:base.sequence_view
 msgid "Day: %(day)s"
 msgstr "Día: %(day)s"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_cron__interval_type__days
+msgid "Days"
+msgstr "Días"
 
 #. module: base
 #: model:res.country.state,name:base.state_az_das
@@ -5472,6 +5556,12 @@ msgid "Dominican peso"
 msgstr "peso dominicano"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_job__state__done
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_search
+msgid "Done"
+msgstr "Hecho"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.form_res_users_key_show
 msgid "Done!"
 msgstr "¡Hecho!"
@@ -5800,6 +5890,12 @@ msgid "Eritrean nakfa"
 msgstr "nakfa eritreo"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__error
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_form
+msgid "Error"
+msgstr "Error"
+
+#. module: base
 #: model:res.country.state,name:base.state_tr_24
 msgid "Erzincan"
 msgstr "Provincia de Erzincan"
@@ -5924,6 +6020,16 @@ msgid "Exchange rates by date and company"
 msgstr "Tipos de cambio por fecha y compañía"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_view_form
+msgid "Execute Every"
+msgstr "Ejecutar cada"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_view_search
+msgid "Execution"
+msgstr "Ejecución"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__expiration_date
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys_description__expiration_date
 msgid "Expiration Date"
@@ -6033,6 +6139,17 @@ msgstr "F - CONSTRUCCIÓN"
 #: model:res.country.state,name:base.state_ng_fc
 msgid "FCT"
 msgstr "Territorio de la Capital Federal"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_job__state__failed
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_search
+msgid "Failed"
+msgstr "Fallido"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_cron__failure_count
+msgid "Failure Count"
+msgstr "Número de fallos"
 
 #. module: base
 #: model:res.country.state,name:base.state_eg_fym
@@ -6323,6 +6440,11 @@ msgstr "Primera actividad"
 #: model:ir.model.fields,field_description:base.field_res_lang__week_start
 msgid "First Day of Week"
 msgstr "Primer día de la semana"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_cron__first_failure_date
+msgid "First Failure Date"
+msgstr "Fecha del primer fallo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users_apikeys__index
@@ -7279,6 +7401,13 @@ msgid "Hampshire"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__handler
+#: model:ir.model.fields,field_description:base.field_ir_cron__handler
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_search
+msgid "Handler"
+msgstr "Controlador"
+
+#. module: base
 #: model:res.country.state,name:base.state_sa_36
 msgid "Harad"
 msgstr ""
@@ -7491,6 +7620,11 @@ msgid "Hour 00->24: %(h24)s"
 msgstr "Hora 00->24: %(h24)s"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_cron__interval_type__hours
+msgid "Hours"
+msgstr "Horas"
+
+#. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_T
 msgid "Households"
 msgstr "Hogares"
@@ -7585,10 +7719,13 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__id
+#: model:ir.model.fields,field_description:base.field_crisol_job__id
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__id
 #: model:ir.model.fields,field_description:base.field_ir_attachment__id
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__id
+#: model:ir.model.fields,field_description:base.field_ir_cron__id
+#: model:ir.model.fields,field_description:base.field_ir_cron_trigger__id
 #: model:ir.model.fields,field_description:base.field_ir_default__id
 #: model:ir.model.fields,field_description:base.field_ir_filters__id
 #: model:ir.model.fields,field_description:base.field_ir_model__id
@@ -8095,6 +8232,16 @@ msgid "International dialing prefix, e.g. 1 for the United States"
 msgstr "Prefijo internacional de marcado, por ejemplo 1 para Estados Unidos"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_cron__interval_number
+msgid "Interval Number"
+msgstr "Número de intervalos"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_cron__interval_type
+msgid "Interval Unit"
+msgstr "Unidad de intervalo"
+
+#. module: base
 #. odoo-python
 #: code:modules/base/src/models/sequence.rs:0
 msgid "Invalid prefix or suffix for the sequence"
@@ -8395,6 +8542,12 @@ msgid "J - INFORMATION AND COMMUNICATION"
 msgstr "J - INFORMACIÓN Y COMUNICACIONES"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__arguments
+#: model:ir.model.fields,help:base.field_ir_cron__arguments
+msgid "JSON arguments given to the handler."
+msgstr "Argumentos JSON que recibe el controlador."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_filters__context
 msgid "JSON context of the search, with its grouping"
 msgstr "Contexto JSON de la búsqueda, con su agrupación"
@@ -8579,6 +8732,12 @@ msgid "Jizzax"
 msgstr "Provincia de Djizaks"
 
 #. module: base
+#: model:ir.model,name:base.model_crisol_job
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_form
+msgid "Job"
+msgstr "Trabajo"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__function
 #: model:ir.model.fields,field_description:base.field_res_partner__function
 #: model:ir.model.fields,field_description:base.field_res_users__function
@@ -8589,6 +8748,19 @@ msgstr "Puesto de trabajo"
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "Job title"
 msgstr "Nombre del puesto"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.crisol_job_action
+#: model:ir.ui.menu,name:base.menu_crisol_job
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_search
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_tree
+msgid "Jobs"
+msgstr "Trabajos"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_job_system
+msgid "Jobs for administrators"
+msgstr "Trabajos para administradores"
 
 #. module: base
 #: model:res.country.state,name:base.state_my_jhr
@@ -9598,6 +9770,11 @@ msgid "Last Activity"
 msgstr "Última actividad"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_cron__lastcall
+msgid "Last Execution Date"
+msgstr "Última fecha de ejecución"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_device_view_form
 msgid "Last IP Address"
 msgstr "Última dirección IP"
@@ -9622,10 +9799,13 @@ msgstr "Último día del rango"
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_job__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_cron__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_cron_trigger__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_default__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_filters__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__write_uid
@@ -9675,10 +9855,13 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_job__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_date
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__write_date
+#: model:ir.model.fields,field_description:base.field_ir_cron__write_date
+#: model:ir.model.fields,field_description:base.field_ir_cron_trigger__write_date
 #: model:ir.model.fields,field_description:base.field_ir_default__write_date
 #: model:ir.model.fields,field_description:base.field_ir_filters__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model__write_date
@@ -9777,6 +9960,11 @@ msgstr "Laçın"
 #: model_terms:ir.ui.view,arch_db:base.module_view_kanban
 msgid "Learn More"
 msgstr "Más información"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__lease_expiration_date
+msgid "Lease Expiration"
+msgstr "Vencimiento de la reserva"
 
 #. module: base
 #: model:res.currency,full_name:base.LBP
@@ -10769,6 +10957,11 @@ msgid "Mauritius"
 msgstr "Mauricio"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__max_attempts
+msgid "Max. Attempts"
+msgstr "Máx. de intentos"
+
+#. module: base
 #: model:res.country.state,name:base.state_ie_17
 msgid "Mayo"
 msgstr "Condado de Mayo"
@@ -11019,6 +11212,11 @@ msgid "Minute: %(min)s"
 msgstr "Minuto: %(min)s"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_cron__interval_type__minutes
+msgid "Minutes"
+msgstr "Minutos"
+
+#. module: base
 #: model:res.country.state,name:base.state_eg_mn
 msgid "Minya"
 msgstr "Menia"
@@ -11070,11 +11268,13 @@ msgstr "Móvil"
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__model
 #: model:ir.model.fields,field_description:base.field_crisol_grant__model
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__res_model
+#: model:ir.model.fields,field_description:base.field_ir_cron__model_id
 #: model:ir.model.fields,field_description:base.field_ir_filters__model_id
 #: model:ir.model.fields,field_description:base.field_ir_model__model
 #: model:ir.model.fields,field_description:base.field_ir_model_data__model
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__model_id
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__model
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_view_search
 #: model_terms:ir.ui.view,arch_db:base.ir_filters_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_audit_search
 #: model_terms:ir.ui.view,arch_db:base.view_field_access_search
@@ -11117,6 +11317,11 @@ msgstr "Modelo que abre la acción"
 #: model:ir.model.fields,help:base.field_ir_model_fields__model_id
 msgid "Model the field belongs to"
 msgstr "Modelo al que pertenece el campo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_cron__model_id
+msgid "Model the handler works on."
+msgstr "Modelo sobre el que trabaja el controlador."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_view__model
@@ -11302,6 +11507,11 @@ msgstr "Departamento de Montevideo"
 #: model_terms:ir.ui.view,arch_db:base.sequence_view
 msgid "Month: %(month)s"
 msgstr "Mes: %(month)s"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_cron__interval_type__months
+msgid "Months"
+msgstr "Meses"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__font__montserrat
@@ -11542,6 +11752,7 @@ msgstr "Provincia de Namangán"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_grant__name
+#: model:ir.model.fields,field_description:base.field_crisol_job__name
 #: model:ir.model.fields,field_description:base.field_ir_attachment__name
 #: model:ir.model.fields,field_description:base.field_ir_model_data__name
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__name
@@ -11924,6 +12135,11 @@ msgid "Newfoundland and Labrador"
 msgstr "Terranova y Labrador"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_cron__nextcall
+msgid "Next Execution Date"
+msgstr "Siguiente fecha de ejecución"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_sequence__number_next
 #: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__number_next
 #: model_terms:ir.ui.view,arch_db:base.view_sequence_date_range_list
@@ -11936,6 +12152,11 @@ msgstr "Número siguiente"
 #: model:ir.model.fields,help:base.field_ir_sequence_date_range__number_next
 msgid "Next number of this sequence"
 msgstr "Número siguiente de esta secuencia"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_cron__nextcall
+msgid "Next planned execution date for this job."
+msgstr "Siguiente fecha de ejecución programada para esta acción."
 
 #. module: base
 #: model:res.country.state,name:base.state_vn_VN-22
@@ -13122,6 +13343,12 @@ msgid "Peeblesshire"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_job__state__pending
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_search
+msgid "Pending"
+msgstr "Pendiente"
+
+#. module: base
 #: model:res.country.state,name:base.state_us_39
 msgid "Pennsylvania"
 msgstr "Pensilvania"
@@ -13632,6 +13859,15 @@ msgid "Preiļu novads"
 msgstr "Municipalidad de Preiļi"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_cron__lastcall
+msgid ""
+"Previous time the cron ran successfully, provided to the job through the "
+"context on the `lastcall` key"
+msgstr ""
+"El cron funcionó con éxito la última vez que se usó, se le brindó al trabajo"
+" a través del contexto en la clave 'lastcall'"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_currency_form
 msgid "Price Accuracy"
 msgstr "Precisión del precio"
@@ -13676,6 +13912,12 @@ msgstr "Imprimir para usuarios"
 #: model:ir.model.fields,help:base.field_crisol_grant__perm_print
 msgid "Print the records"
 msgstr "Imprimir los registros"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__priority
+#: model:ir.model.fields,field_description:base.field_ir_cron__priority
+msgid "Priority"
+msgstr "Prioridad"
 
 #. module: base
 #: model:ir.model,name:base.model_res_groups_privilege
@@ -14258,6 +14500,11 @@ msgid "Renfrewshire"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_cron__interval_number
+msgid "Repeat every x."
+msgstr "Repetir cada x."
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__report_footer
 msgid "Report Footer"
 msgstr "Pie de página del informe"
@@ -14321,6 +14568,11 @@ msgstr "Tartaristán"
 #: model:ir.model.fields,field_description:base.field_res_users_identitycheck__request
 msgid "Request"
 msgstr "Solicitud"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_form
+msgid "Requeue"
+msgstr "Volver a poner en cola"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__required
@@ -14624,9 +14876,34 @@ msgid "Rule Definition (Domain Filter)"
 msgstr "Definición de regla (filtro de dominio)"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_view_form
+msgid "Run Manually"
+msgstr "Ejecutar manualmente"
+
+#. module: base
 #: model:res.country.state,name:base.state_lv_083
 msgid "Rundāles novads"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_job__state__running
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_search
+msgid "Running"
+msgstr "En ejecución"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__max_attempts
+msgid ""
+"Runs before the job fails for good; a failed run is retried later, waiting "
+"longer each time."
+msgstr ""
+"Ejecuciones antes de que el trabajo falle definitivamente; una ejecución "
+"fallida se reintenta más tarde, esperando más cada vez."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__attempts
+msgid "Runs started so far."
+msgstr "Ejecuciones iniciadas hasta ahora."
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.SCR
@@ -15227,6 +15504,49 @@ msgid "Schaffhouse"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__cron_id
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_search
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_view_search
+msgid "Scheduled Action"
+msgstr "Acción planificada"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.ir_cron_act
+#: model:ir.model,name:base.model_ir_cron
+#: model:ir.ui.menu,name:base.menu_ir_cron_act
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_view_form
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_view_search
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_view_tree
+msgid "Scheduled Actions"
+msgstr "Acciones planificadas"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.ir_cron_trigger_action
+#: model:ir.ui.menu,name:base.ir_cron_trigger_menu
+msgid "Scheduled Actions Triggers"
+msgstr "Activadores de tareas programadas"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__date_scheduled
+msgid "Scheduled Date"
+msgstr "Fecha programada"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_cron_trigger_system
+msgid "Scheduled action triggers for administrators"
+msgstr "Activadores de acciones planificadas para administradores"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_cron_system
+msgid "Scheduled actions for administrators"
+msgstr "Acciones planificadas para administradores"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_cron__user_id
+msgid "Scheduler User"
+msgstr "Usuario del planificador"
+
+#. module: base
 #: model:res.country.state,name:base.state_de_sh
 msgid "Schleswig-Holstein"
 msgstr "Schleswig-Holstein"
@@ -15512,6 +15832,11 @@ msgstr "Identificador de sesión"
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__on_delete__set_null
 msgid "Set NULL"
 msgstr "Establecer NULL"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_view_form
+msgid "Set an explicit name"
+msgstr "Establecer un nombre explícito"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
@@ -16094,6 +16419,11 @@ msgid "Standard"
 msgstr "Estándar"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__date_started
+msgid "Start Date"
+msgstr "Fecha de inicio"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__state_id
 #: model:ir.model.fields,field_description:base.field_res_partner__state_id
 #: model:ir.model.fields,field_description:base.field_res_users__state_id
@@ -16154,7 +16484,9 @@ msgid "States for users"
 msgstr "Estados para usuarios"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__state
 #: model:ir.model.fields,field_description:base.field_ir_module_module__state
+#: model_terms:ir.ui.view,arch_db:base.crisol_job_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_module_filter
 msgid "Status"
 msgstr "Estado"
@@ -17115,6 +17447,43 @@ msgid "The field, found from the model and field names"
 msgstr "El campo, encontrado a partir de los nombres del modelo y del campo"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_cron__first_failure_date
+msgid "The first time the cron failed. It is automatically reset on success."
+msgstr ""
+"La primera vez que el cron falló. Se restablece automáticamente en caso de "
+"éxito."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__handler
+msgid ""
+"The job handler that runs the job, registered by a module (base.autovacuum)."
+msgstr ""
+"El controlador que ejecuta el trabajo, registrado por un módulo "
+"(base.autovacuum)."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_cron__handler
+msgid ""
+"The job handler the action runs, registered by a module (base.autovacuum)."
+msgstr ""
+"El controlador que ejecuta la acción, registrado por un módulo "
+"(base.autovacuum)."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__user_id
+msgid ""
+"The job runs as this user, with their access rights; without one, as the "
+"superuser."
+msgstr ""
+"El trabajo se ejecuta como este usuario, con sus permisos de acceso; sin "
+"usuario, como superusuario."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__date_scheduled
+msgid "The job runs from this moment on."
+msgstr "El trabajo se ejecuta a partir de este momento."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_users_apikeys_description__expiration_date
 msgid "The key stops working after this moment"
 msgstr "La clave deja de funcionar después de este momento"
@@ -17178,6 +17547,15 @@ msgid "The next number of the sequence will be incremented by this number"
 msgstr "El número siguiente de la secuencia se incrementará en este número"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_cron__failure_count
+msgid ""
+"The number of consecutive failures of this job. It is automatically reset on"
+" success."
+msgstr ""
+"El número de fallos consecutivos de este trabajo. Se restablece "
+"automáticamente en caso de éxito."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_change_password_own__new_password
 msgid "The password the user logs in with from now on"
 msgstr "La contraseña con la que el usuario inicia sesión desde ahora"
@@ -17211,6 +17589,21 @@ msgstr "El permiso evaluado"
 #: model:ir.model.fields,help:base.field_crisol_access_explain__line_ids
 msgid "The permissions of the model, the deciding ones first"
 msgstr "Los permisos del modelo, primero los que deciden"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__priority
+#: model:ir.model.fields,help:base.field_ir_cron__priority
+msgid ""
+"The priority of the job, as an integer: 0 means higher priority, 10 means "
+"lower priority."
+msgstr ""
+"Prioridad del trabajo, expresada con un entero: 0 significa la máxima "
+"prioridad, 10 significa la prioridad más baja."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__worker
+msgid "The process that runs or ran the job."
+msgstr "El proceso que ejecuta o ejecutó el trabajo."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__rate
@@ -17264,6 +17657,11 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_crisol_access_explain_field__field_id
 msgid "The restricted field"
 msgstr "El campo restringido"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__cron_id
+msgid "The scheduled action that queued the job."
+msgstr "La acción planificada que puso el trabajo en cola."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_auth_session__expires_at
@@ -17352,6 +17750,12 @@ msgstr "Solo se puede acceder a este método mediante HTTP"
 #: model:ir.model.fields,help:base.field_crisol_access_explain_line__decides
 msgid "This permission makes the decision"
 msgstr "Este permiso toma la decisión"
+
+#. module: base
+#. odoo-python
+#: code:crates/crisol-jobs/src/cron_scheduler.rs:0
+msgid "This scheduled action is already running."
+msgstr "Esta acción planificada ya se está ejecutando."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_lang__thousands_sep
@@ -17633,6 +18037,11 @@ msgstr "Treviso"
 #: model:res.country.state,name:base.state_it_ts
 msgid "Trieste"
 msgstr "Trieste"
+
+#. module: base
+#: model:ir.model,name:base.model_ir_cron_trigger
+msgid "Triggered actions"
+msgstr "Acciones activadas"
 
 #. module: base
 #: model:res.country,name:base.tt
@@ -18098,10 +18507,12 @@ msgstr "Se usa para ordenar las compañías en el selector de compañías"
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__user_id
+#: model:ir.model.fields,field_description:base.field_crisol_job__user_id
 #: model:ir.model.fields,field_description:base.field_ir_default__user_id
 #: model:ir.model.fields,field_description:base.field_res_device__user_id
 #: model:ir.model.fields,field_description:base.field_res_device_log__user_id
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__user_id
+#: model_terms:ir.ui.view,arch_db:base.ir_cron_view_search
 #: model_terms:ir.ui.view,arch_db:base.ir_default_search_view
 #: model_terms:ir.ui.view,arch_db:base.res_device_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_audit_search
@@ -18890,6 +19301,11 @@ msgid "Week of the Year: %(woy)s"
 msgstr "Semana del año: %(woy)s"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_cron__interval_type__weeks
+msgid "Weeks"
+msgstr "Semanas"
+
+#. module: base
 #: model:res.country.state,name:base.state_nz_wgn
 msgid "Wellington"
 msgstr "Región de Wellington"
@@ -19050,6 +19466,16 @@ msgstr ""
 " ej., %(range_year)s en lugar de %(year)s."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__date_done
+msgid "When the job finished."
+msgstr "Cuándo terminó el trabajo."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__date_started
+msgid "When the last run started."
+msgstr "Cuándo empezó la última ejecución."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_device__first_activity
 #: model:ir.model.fields,help:base.field_res_device_log__first_activity
 msgid "When the session was first seen"
@@ -19138,6 +19564,11 @@ msgid "Wholesale/Retail"
 msgstr "Comercio mayorista/minorista"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_job__error
+msgid "Why the last run failed."
+msgstr "Por qué falló la última ejecución."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__note
 msgid "Why the permission exists"
 msgstr "Por qué existe el permiso"
@@ -19209,6 +19640,20 @@ msgstr "Wons norcoreanos"
 #: model:res.country.state,name:base.state_uk113
 msgid "Worcestershire"
 msgstr ""
+
+#. module: base
+#: model:ir.actions.act_window,help:base.crisol_job_action
+msgid ""
+"Work queued for the background workers, by scheduled actions or by modules, "
+"is listed here."
+msgstr ""
+"Aquí aparece el trabajo que las acciones planificadas o los módulos ponen en"
+" cola para los procesos en segundo plano."
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_job__worker
+msgid "Worker"
+msgstr "Proceso"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_grant__perm_write

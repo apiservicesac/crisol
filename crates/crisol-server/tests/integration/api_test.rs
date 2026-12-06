@@ -1188,6 +1188,10 @@ async fn settings_menus_of_technical_features_need_developer_mode() {
         "Grupos",
         "Privilegios",
         "Secuencias",
+        "Automatización",
+        "Acciones planificadas",
+        "Activadores de tareas programadas",
+        "Trabajos",
     ];
     let names = server.menu_names(&admin, false).await;
     for expected in [
