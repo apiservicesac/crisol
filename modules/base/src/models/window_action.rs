@@ -1,6 +1,8 @@
-use crisol_core::typed::Html;
+use crisol_core::typed::{Html, Many2one};
 use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
 use crisol_macros::{methods, model};
+
+use super::ReflectedModel;
 
 /// `ir.actions.act_window`: opens a model in the web client.
 #[model(
@@ -53,6 +55,20 @@ pub struct WindowAction {
         default = "{}"
     )]
     pub context: String,
+    #[field(
+        string = "Target Window",
+        help = "New Window opens the action in a dialog, as wizards",
+        selection = [("current", "Current Window"), ("new", "New Window")],
+        default = "current"
+    )]
+    pub target: String,
+    #[field(
+        string = "Binding Model",
+        help = "Setting a value makes this action available in the sidebar for the given model.",
+        index,
+        on_delete = "cascade"
+    )]
+    pub binding_model_id: Many2one<ReflectedModel>,
 }
 
 #[methods]

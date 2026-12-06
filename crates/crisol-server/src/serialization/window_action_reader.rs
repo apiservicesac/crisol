@@ -15,13 +15,15 @@ pub struct WindowActionReader;
 impl WindowActionReader {
     pub const ACTION_MODEL: &'static str = "ir.actions.act_window";
     pub const IDENTIFIER_MODEL: &'static str = "ir.model.data";
+    pub const MODEL_MODEL: &'static str = "ir.model";
+    pub const CURRENT_TARGET: &'static str = "current";
 
     /// Readable actions by id.
     pub async fn readable(scope: &mut RequestScope) -> Result<BTreeMap<i64, JsonValue>, ApiError> {
         scope.environment.enter_sudo();
         let loaded = Self::load(scope).await;
         scope.environment.leave_sudo();
-        let (rows, xml_ids) = loaded?;
+        let (rows, xml_ids, binding_models) = loaded?;
         let mut actions = BTreeMap::new();
         for row in rows {
             let model = Self::text(&row, "res_model", "");
@@ -47,17 +49,24 @@ impl WindowActionReader {
                     "view_modes": view_modes,
                     "domain": serde_json::from_str::<JsonValue>(&Self::text(&row, "domain", "[]")).unwrap_or(json!([])),
                     "context": serde_json::from_str::<JsonValue>(&Self::text(&row, "context", "{}")).unwrap_or(json!({})),
+                    "target": Self::text(&row, "target", Self::CURRENT_TARGET),
+                    "binding_model": row
+                        .get("binding_model_id")
+                        .and_then(Value::as_integer)
+                        .and_then(|model_id| binding_models.get(&model_id).cloned())
+                        .map_or(JsonValue::Bool(false), JsonValue::String),
                 }),
             );
         }
         Ok(actions)
     }
 
-    /// Every action and the external identifiers, read as the superuser.
+    /// Every action, the external identifiers and the technical names of the
+    /// models actions are bound to, read as the superuser.
     #[allow(clippy::type_complexity)]
     async fn load(
         scope: &mut RequestScope,
-    ) -> Result<(Vec<FieldValues>, HashMap<i64, String>), ApiError> {
+    ) -> Result<(Vec<FieldValues>, HashMap<i64, String>, HashMap<i64, String>), ApiError> {
         let rows = scope
             .environment
             .search_read(
@@ -70,12 +79,46 @@ impl WindowActionReader {
                     "view_mode",
                     "domain",
                     "context",
+                    "target",
+                    "binding_model_id",
                 ],
                 &SearchOptions::new(),
             )
             .await?;
         let xml_ids = Self::xml_ids(scope).await?;
-        Ok((rows, xml_ids))
+        let binding_models = Self::binding_models(scope, &rows).await?;
+        Ok((rows, xml_ids, binding_models))
+    }
+
+    /// `model` of each `ir.model` an action is bound to (Odoo's `binding_model_id`), by id.
+    async fn binding_models(
+        scope: &mut RequestScope,
+        rows: &[FieldValues],
+    ) -> Result<HashMap<i64, String>, ApiError> {
+        let model_ids: Vec<i64> = rows
+            .iter()
+            .filter_map(|row| row.get("binding_model_id").and_then(Value::as_integer))
+            .collect();
+        if model_ids.is_empty() {
+            return Ok(HashMap::new());
+        }
+        let models = scope
+            .environment
+            .search_read(
+                Self::MODEL_MODEL,
+                &Domain::condition("id", DomainOperator::In, json!(model_ids)),
+                &["model"],
+                &SearchOptions::new(),
+            )
+            .await?;
+        Ok(models
+            .iter()
+            .filter_map(|row| {
+                let id = row.get("id").and_then(Value::as_integer)?;
+                let model = row.get("model").and_then(Value::as_text)?;
+                Some((id, model.to_owned()))
+            })
+            .collect())
     }
 
     /// `module.name` of every action loaded from a data file, by action id.

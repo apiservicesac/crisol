@@ -54,7 +54,8 @@ Users create their keys as in Odoo 19, from My Preferences (`res.users.action_ge
   { "id": 1, "name": "Contacts", "sequence": 10, "icon": "users", "color": "#0d7680", "action": null, "children": [
       { "id": 2, "name": "Contacts", "sequence": 10, "children": [],
         "action": { "id": 5, "xml_id": "base.action_partners", "path": "contacts", "name": "Contacts", "model": "res.partner",
-                    "view_modes": ["kanban", "list", "form"], "domain": [], "context": {} } }
+                    "view_modes": ["kanban", "list", "form"], "domain": [], "context": {},
+                    "target": "current", "binding_model": false } }
   ]}
 ]
 ```
@@ -66,6 +67,7 @@ A menu shows when it has no `group_ids` or the user has one of them, and its act
 - `path` is the readable segment of the web client URL (`/crisol/contacts`), Odoo's `ir.actions.act_window.path`. Every window action has one: it is required and unique, matches `[a-z][a-z0-9_-]*`, may not be `new` and may not start with `m-` or `action-` (Odoo's reserved prefixes). The shipped ones follow Odoo 19's names: `contacts`, `companies`, `users`, `groups`, `privileges`, `access-rights`, `restrictions`, `field-access`, `access-explain`, `permission-history`, `currencies`, `currency-rates`, `countries`, `country-states`, `country-groups`, `languages`, `add-languages`, `sequences`, `audit-log`, `apps`, `user-device`, `settings`, `api-keys`; where Odoo 19 has none they are readable names: `contact-tags`, `industries`, `banks`, `bank-accounts`, `menu-items`, `window-actions`, `views`, `user-filters`, `models`, `fields`, `fields-selection`, `external-identifiers`, `system-parameters`, `user-defined-defaults`.
 - An action whose `view_modes` is only `form` is a settings action (Odoo's `res.config.settings` actions, `settings` among them): the web client draws the settings form of its model (`docs/09-settings.md`).
 - `xml_id` is the action's external identifier (`module.name`), `false` for actions created through the API.
+- `target` is `new` for actions that open in a dialog (wizards), `current` otherwise. `binding_model` is the technical name of the model whose form gear lists the action (Odoo's `binding_model_id`), `false` for none.
 
 ## Model metadata
 

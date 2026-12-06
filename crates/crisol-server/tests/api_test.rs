@@ -829,6 +829,11 @@ async fn actions_expose_their_path_and_external_identifier() {
         (&sequences["path"], &sequences["model"]),
         (&json!("sequences"), &json!("ir.sequence"))
     );
+    assert_eq!(
+        (&sequences["target"], &sequences["binding_model"]),
+        (&json!("current"), &json!(false)),
+        "actions open in the main area unless their target is new, bound to no model"
+    );
 
     let (status, body, _) = server
         .call(
