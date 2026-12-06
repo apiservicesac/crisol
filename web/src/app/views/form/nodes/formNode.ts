@@ -79,6 +79,9 @@ export class FormNode {
     button: 'mr-1.5 mb-1.5 inline-block',
   };
 
+  /** Odoo's `<div class="alert">`: a note of the form, such as the warnings of wizards. */
+  private static readonly alertClasses = 'mb-3 block rounded-lg bg-accent-soft px-3 py-2 text-ink';
+
   private readonly form = inject(FormContext);
   readonly node = input.required<ArchElement>();
   readonly display = input<WidgetDisplay>('block');
@@ -105,5 +108,11 @@ export class FormNode {
     const forField = node.attrs['for'];
     return node.attrs['string'] ?? (this.text() || (forField ? (this.form.fields()[forField]?.string ?? '') : ''));
   });
-  protected readonly hostClasses = computed(() => FormNode.textClasses[this.node().tag] ?? 'block');
+  protected readonly hostClasses = computed(() => {
+    const node = this.node();
+    if ((node.attrs['class'] ?? '').split(/\s+/).includes('alert')) {
+      return FormNode.alertClasses;
+    }
+    return FormNode.textClasses[node.tag] ?? 'block';
+  });
 }

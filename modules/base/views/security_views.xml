@@ -87,22 +87,44 @@
         <field name="arch" type="xml">
             <form string="Permission">
                 <sheet>
-                    <h1><field name="name"/></h1>
                     <group>
-                        <group name="who">
-                            <field name="effect"/>
+                        <group string="General" name="general">
+                            <field name="name"/>
                             <field name="model"/>
-                            <field name="operations"/>
+                            <field name="effect" widget="radio"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group string="Applies To" name="subject">
                             <field name="group_id"/>
                             <field name="user_id"/>
-                            <field name="active"/>
-                        </group>
-                        <group name="records">
-                            <field name="scope"/>
-                            <field name="related_field" invisible="scope != 'related'" required="scope == 'related'"/>
-                            <field name="domain"/>
                         </group>
                     </group>
+                    <group string="Operations" name="operations">
+                        <group>
+                            <field name="perm_read"/>
+                            <field name="perm_create"/>
+                            <field name="perm_archive"/>
+                            <field name="perm_import"/>
+                        </group>
+                        <group>
+                            <field name="perm_write"/>
+                            <field name="perm_unlink"/>
+                            <field name="perm_export"/>
+                            <field name="perm_print"/>
+                        </group>
+                    </group>
+                    <group name="named_operations" groups="base.group_no_one">
+                        <field name="operations"/>
+                    </group>
+                    <group string="Records" name="records">
+                        <field name="scope"/>
+                        <field name="related_field" invisible="scope != 'related'" required="scope == 'related'"/>
+                    </group>
+                    <separator string="Rule Definition (Domain Filter)"/>
+                    <field name="domain" placeholder='[["user_id", "=", "${user_id}"]]'/>
+                    <div class="alert alert-info" role="alert">
+                        <p>Without group nor user, the permission applies to everyone. The permissions that allow are combined with OR; restrictions and prohibitions are combined with AND and always win.</p>
+                    </div>
                     <notebook>
                         <page name="note" string="Note">
                             <field name="note"/>
