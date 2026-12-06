@@ -10,9 +10,16 @@ export interface SessionCompany {
   name: string;
 }
 
+/** The strftime formats of the user's language (`res.lang`). */
+export interface LanguageParameters {
+  date_format: string;
+  time_format: string;
+}
+
 export interface SessionInfo {
   user: SessionUser;
   company: SessionCompany;
   companies: SessionCompany[];
   groups: string[];
+  lang_parameters: LanguageParameters;
 }

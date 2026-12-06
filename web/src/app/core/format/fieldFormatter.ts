@@ -4,8 +4,12 @@ import type { FieldDescription } from '../api/types/fieldDescription';
 import type { FieldValue } from '../api/types/recordValues';
 import { LocaleStore } from '../i18n/localeStore';
 import { pluralKey } from '../i18n/pluralKey';
+import { StrftimeFormatter } from './strftimeFormatter';
 
-/** Text of a stored value as lists, cards and read-only fields show it. Empty values give "". */
+/**
+ * Text of a stored value as lists, cards and read-only fields show it, dates and times in the formats of the user's
+ * language. Empty values give "".
+ */
 @Injectable({ providedIn: 'root' })
 export class FieldFormatter {
   private readonly localeStore = inject(LocaleStore);
@@ -37,10 +41,18 @@ export class FieldFormatter {
         return this.formatNumber(Number(value), 2);
       case 'integer':
         return this.formatNumber(Number(value), 0);
-      case 'date':
-        return new Date(`${String(value)}T00:00:00Z`).toLocaleDateString(locale, { timeZone: 'UTC' });
+      case 'date': {
+        const [year, month, day] = String(value).split('-').map(Number);
+        return new StrftimeFormatter(locale).format(
+          new Date(year ?? 1970, (month ?? 1) - 1, day ?? 1),
+          this.localeStore.dateFormat(),
+        );
+      }
       case 'datetime':
-        return new Date(String(value)).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' });
+        return new StrftimeFormatter(locale).format(
+          new Date(String(value)),
+          `${this.localeStore.dateFormat()} ${this.localeStore.timeFormat()}`,
+        );
       default:
         return String(value);
     }
