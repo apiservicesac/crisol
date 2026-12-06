@@ -129,7 +129,11 @@
     },
     "clearSelection": "Quitar selección",
     "optionalColumns": "Columnas opcionales",
-    "total": "Total"
+    "total": "Total",
+    "saveLine": "Guardar la línea",
+    "discardLine": "Descartar los cambios",
+    "addLine": "Agregar una línea",
+    "saveRecordFirst": "Guarde el registro primero"
   },
   "values": {
     "recordCount": {

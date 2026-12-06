@@ -478,7 +478,7 @@ async fn views_are_resolved_or_generated() {
     let (_, generated, _) = server
         .call(
             "GET",
-            "/api/v1/models/res.country/views/form",
+            "/api/v1/models/ir.sequence.date_range/views/form",
             Some(&cookie),
             json!(null),
         )

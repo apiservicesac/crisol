@@ -68,7 +68,7 @@ export class FieldNode {
 
   protected readonly fieldName = computed(() => this.node().attrs['name'] ?? '');
   protected readonly field = computed(() => this.form.fields()[this.fieldName()]);
-  protected readonly inputId = computed(() => `field-${this.fieldName()}`);
+  protected readonly inputId = computed(() => `${this.form.idPrefix()}${this.fieldName()}`);
   protected readonly label = computed(() => this.node().attrs['string'] ?? this.field()?.string ?? this.fieldName());
   protected readonly readonly = computed(
     () =>
@@ -116,6 +116,7 @@ export class FieldNode {
       case 'row':
         return 'flex flex-col border-b border-line py-2 md:grid md:min-h-9 md:grid-cols-[150px_minmax(0,1fr)] md:items-center md:border-b-0 md:py-0';
       case 'title':
+      case 'cell':
         return 'block';
       default:
         return this.isAvatar() ? 'float-right mb-2 ml-4 block' : 'block py-1';

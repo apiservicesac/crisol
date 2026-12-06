@@ -38,7 +38,7 @@ import { TitleNode } from './titleNode';
           </h3>
         }
         @case ('label') {
-          <span class="text-muted">{{ node().attrs['string'] ?? text() }}</span>
+          <span class="text-muted">{{ labelText() }}</span>
         }
         @case ('button') {
           <crisol-button-node [node]="node()" />
@@ -98,5 +98,11 @@ export class FormNode {
     }),
   );
   protected readonly text = computed(() => textContent(this.node()));
+  /** A `<label>`: its `string`, its text, else the label of the field it is `for`. */
+  protected readonly labelText = computed(() => {
+    const node = this.node();
+    const forField = node.attrs['for'];
+    return node.attrs['string'] ?? (this.text() || (forField ? (this.form.fields()[forField]?.string ?? '') : ''));
+  });
   protected readonly hostClasses = computed(() => FormNode.textClasses[this.node().tag] ?? 'block');
 }

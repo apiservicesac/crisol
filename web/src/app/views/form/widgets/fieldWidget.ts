@@ -4,7 +4,8 @@ import type { FieldValue } from '../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { FormContext } from '../formContext';
 
-export type WidgetDisplay = 'row' | 'title' | 'block';
+/** Where a widget sits: a labeled row of a group, the title, a block of the sheet, or a cell of an edited list row. */
+export type WidgetDisplay = 'row' | 'title' | 'block' | 'cell';
 
 /** Inputs and value access shared by every field widget; widgets read and write the form through `FormContext`. */
 @Directive()

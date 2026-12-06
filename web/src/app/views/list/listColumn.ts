@@ -2,10 +2,13 @@ import type { FieldDescription, FieldDescriptions } from '../../core/api/types/f
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/expressions/expressionEvaluator';
 import { isNumericFieldType } from '../../core/format/fieldTypes';
+import { archCapabilities } from '../shared/archCapabilities';
 import { childElements } from '../shared/archQueries';
 
 export interface ListColumn {
   name: string;
+  /** The `<field>` of the arch, rendered by the field's widget when the row is edited in place. */
+  node: ArchElement;
   label: string;
   field: FieldDescription;
   numeric: boolean;
@@ -19,9 +22,13 @@ export interface ListColumn {
   widget: string | null;
   /** Odoo's `sum="..."` or `avg="..."` on a numeric column: the footer and group rows show it; null shows nothing. */
   aggregate: 'sum' | 'avg' | null;
+  /** The list is editable (`editable="top"` or `"bottom"`) and so is the field: its value changes in place. */
+  editable: boolean;
 }
 
 export function buildListColumns(arch: ArchElement, fields: FieldDescriptions, model: string): ListColumn[] {
+  const capabilities = archCapabilities(arch);
+  const editableList = capabilities.editable !== null && capabilities.edit;
   const shown = childElements(arch).flatMap((element) => {
     const name = element.attrs['name'];
     const field = name ? fields[name] : undefined;
@@ -37,6 +44,7 @@ export function buildListColumns(arch: ArchElement, fields: FieldDescriptions, m
       const optional = element.attrs['optional'];
       return {
         name,
+        node: element,
         label: element.attrs['string'] ?? field.string,
         field,
         numeric: isNumericFieldType(field.type),
@@ -45,6 +53,7 @@ export function buildListColumns(arch: ArchElement, fields: FieldDescriptions, m
         imageField: index === 0 ? imageField : null,
         widget: element.attrs['widget'] ?? null,
         aggregate: listAggregate(element, field),
+        editable: editableList && !field.readonly && !evaluateModifier(element.attrs['readonly'], {}),
       };
     });
 }

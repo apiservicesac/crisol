@@ -2,15 +2,19 @@
   <table class="w-full border-collapse">
     <thead>
       <tr>
-        <th class="h-9.5 w-11 border-b border-line pl-3.5 text-left">
-          <crisol-checkbox
-            [checked]="selection().allSelected(visibleIds())"
-            [indeterminate]="!selection().allSelected(visibleIds()) && selection().someSelected(visibleIds())"
-            [disabled]="visibleIds().length === 0"
-            [label]="'list.selectAll' | transloco"
-            (checkedChange)="selection().setMany(visibleIds(), $event)"
-          />
-        </th>
+        @if (selection(); as currentSelection) {
+          <th class="h-9.5 w-11 border-b border-line pl-3.5 text-left">
+            <crisol-checkbox
+              [checked]="currentSelection.allSelected(visibleIds())"
+              [indeterminate]="
+                !currentSelection.allSelected(visibleIds()) && currentSelection.someSelected(visibleIds())
+              "
+              [disabled]="visibleIds().length === 0"
+              [label]="'list.selectAll' | transloco"
+              (checkedChange)="currentSelection.setMany(visibleIds(), $event)"
+            />
+          </th>
+        }
         @for (column of columns(); track column.name) {
           <th
             crisol-sort-header
@@ -41,27 +45,68 @@
           [columns]="columns()"
           [order]="order()"
           [selection]="selection()"
+          [editing]="editing()"
+          [arch]="arch()"
+          [fields]="fields()"
           (opened)="opened.emit($event)"
         ></tbody>
       }
     } @else {
       <tbody>
+        @if (newLineAt() === 'top') {
+          <ng-container *ngTemplateOutlet="newLine" />
+        }
         @for (record of records(); track record.id) {
-          <tr
-            crisol-list-row
-            [record]="record"
-            [columns]="columns()"
-            [selected]="selection().has(record.id)"
-            (toggled)="selection().toggle(record.id, $event)"
-            (opened)="opened.emit({ recordId: record.id, recordIds: visibleIds() })"
-          ></tr>
+          @if (isEdited(record.id) && arch(); as listArch) {
+            <tr
+              crisol-editable-row
+              [model]="model()"
+              [arch]="listArch"
+              [fields]="fields()"
+              [columns]="columns()"
+              [record]="record"
+              [editing]="editingState()"
+              [leadingCell]="selection() !== null"
+            ></tr>
+          } @else {
+            <tr
+              crisol-list-row
+              [record]="record"
+              [columns]="columns()"
+              [selectable]="selection() !== null"
+              [selected]="selection()?.has(record.id) ?? false"
+              [actions]="rowActions()"
+              (toggled)="selection()?.toggle(record.id, $event)"
+              (opened)="open(record.id)"
+            ></tr>
+          }
+        }
+        @if (newLineAt() === 'bottom') {
+          <ng-container *ngTemplateOutlet="newLine" />
+        }
+        @if (addLineLabel(); as label) {
+          <tr>
+            <td class="h-10 border-b border-line px-3" [attr.colspan]="columnSpan()">
+              <button
+                type="button"
+                class="text-accent hover:underline disabled:cursor-not-allowed disabled:text-subtle disabled:no-underline"
+                [disabled]="addLineDisabled()"
+                [attr.title]="addLineDisabled() ? ('list.saveRecordFirst' | transloco) : null"
+                (click)="addLine()"
+              >
+                {{ label }}
+              </button>
+            </td>
+          </tr>
         }
       </tbody>
     }
     @if (hasTotals()) {
       <tfoot>
         <tr class="font-semibold">
-          <td class="h-10"></td>
+          @if (selection() !== null) {
+            <td class="h-10"></td>
+          }
           @for (column of columns(); track column.name; let first = $first) {
             <td class="h-10 px-3" [class.text-right]="column.numeric">
               {{ column.aggregate ? totalOf(column) : first ? ('list.total' | transloco) : '' }}
@@ -73,3 +118,18 @@
     }
   </table>
 </div>
+
+<ng-template #newLine>
+  @if (arch(); as listArch) {
+    <tr
+      crisol-editable-row
+      [model]="model()"
+      [arch]="listArch"
+      [fields]="fields()"
+      [columns]="columns()"
+      [record]="null"
+      [editing]="editingState()"
+      [leadingCell]="selection() !== null"
+    ></tr>
+  }
+</ng-template>

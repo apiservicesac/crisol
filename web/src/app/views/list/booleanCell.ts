@@ -3,28 +3,41 @@ import { QueryClient } from '@tanstack/angular-query';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
 import { RecordApi } from '../../core/api/recordApi';
 import type { ServerRecord } from '../../core/api/types/recordValues';
+import { Checkbox } from '../../design/checkbox/checkbox';
 import { Toggle } from '../../design/toggle/toggle';
 import { ToastStore } from '../../design/toast/toastStore';
 import type { ListColumn } from './listColumn';
 
-/** Odoo's `boolean_toggle` in a list: a switch that saves the record at once, without opening it. */
+/**
+ * A boolean a list changes in place: Odoo's `boolean_toggle` switch, or the checkbox of an editable list's column.
+ * Either saves the record at once, without opening or editing the row.
+ */
 @Component({
-  selector: 'crisol-boolean-toggle-cell',
-  imports: [Toggle],
+  selector: 'crisol-boolean-cell',
+  imports: [Checkbox, Toggle],
   template: `
-    <button
-      crisol-toggle
-      [checked]="checked()"
-      [disabled]="readonly() || saving()"
-      [attr.aria-label]="column().label"
-      (click)="$event.stopPropagation()"
-      (checkedChange)="save($event)"
-    ></button>
+    @if (appearance() === 'toggle') {
+      <button
+        crisol-toggle
+        [checked]="checked()"
+        [disabled]="readonly() || saving()"
+        [attr.aria-label]="column().label"
+        (click)="$event.stopPropagation()"
+        (checkedChange)="save($event)"
+      ></button>
+    } @else {
+      <crisol-checkbox
+        [checked]="checked()"
+        [disabled]="readonly() || saving()"
+        [label]="column().label"
+        (checkedChange)="save($event)"
+      />
+    }
   `,
   host: { class: 'inline-flex align-middle' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BooleanToggleCell {
+export class BooleanCell {
   private readonly recordApi = inject(RecordApi);
   private readonly queryClient = inject(QueryClient);
   private readonly toastStore = inject(ToastStore);
@@ -33,6 +46,7 @@ export class BooleanToggleCell {
   readonly column = input.required<ListColumn>();
   readonly record = input.required<ServerRecord>();
   readonly readonly = input(false);
+  readonly appearance = input<'toggle' | 'checkbox'>('toggle');
 
   protected readonly saving = signal(false);
   protected readonly checked = computed(() => this.record()[this.column().name] === true);

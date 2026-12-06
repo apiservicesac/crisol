@@ -41,11 +41,13 @@ import { KanbanSkeleton } from '../../views/kanban/kanbanSkeleton';
 import { KanbanView } from '../../views/kanban/kanbanView';
 import { injectBulkActions } from '../../views/list/bulkActions';
 import { buildListColumns } from '../../views/list/listColumn';
+import { ListEditing } from '../../views/list/listEditing';
 import { ListSelection } from '../../views/list/listSelection';
 import { ListSkeleton } from '../../views/list/listSkeleton';
 import { ListView, type RecordOpening } from '../../views/list/listView';
 import { MobileListGroup } from '../../views/list/mobileListGroup';
 import { MobileRecordRow } from '../../views/list/mobileRecordRow';
+import { FormContext } from '../../views/form/formContext';
 import { archCapabilities } from '../../views/shared/archCapabilities';
 import { childElements, fieldElements } from '../../views/shared/archQueries';
 import { domainAnd } from '../../views/shared/domainAlgebra';
@@ -137,7 +139,7 @@ export class ActionPage {
     enabled: this.model() !== '',
   }));
 
-  private readonly fields = computed(() => this.fieldsQuery.data() ?? {});
+  protected readonly fields = computed(() => this.fieldsQuery.data() ?? {});
   protected readonly searchArch = computed(() => parseSearchArch(this.searchViewQuery.data()?.arch, this.fields()));
   private readonly favoritesQuery = injectQuery(() => ({
     ...this.favoriteApi.favoritesQuery(
@@ -186,6 +188,16 @@ export class ActionPage {
   /** Odoo's `create`, `edit` and `delete` of the list or kanban arch: New, archiving and deleting. */
   protected readonly capabilities = computed(() => archCapabilities(this.viewQuery.data()?.arch));
   protected readonly canCreate = computed(() => this.capabilities().create);
+  protected readonly listArch = computed(() =>
+    this.viewType() === 'list' ? (this.viewQuery.data()?.arch ?? null) : null,
+  );
+  /** Odoo's `editable="top"` or `"bottom"` on the list arch: rows and new records are edited in place. */
+  protected readonly editing = computed(() => {
+    const position = this.capabilities().editable;
+    return position && this.viewType() === 'list' && this.capabilities().edit
+      ? new ListEditing(position, () => FormContext.contextDefaults(this.action().context))
+      : null;
+  });
   /** The object buttons of the kanban arch's `<footer>`. */
   protected readonly cardButtons = computed<ArchElement[]>(() => {
     const arch = this.viewQuery.data()?.arch;
@@ -196,11 +208,23 @@ export class ActionPage {
       .filter((element) => element.tag === 'footer')
       .flatMap((footer) => childElements(footer).filter((element) => element.tag === 'button'));
   });
-  private readonly fieldNames = computed(() =>
-    this.viewType() === 'list'
-      ? this.columns().flatMap((column) => (column.imageField ? [column.name, column.imageField] : [column.name]))
-      : this.cardFields().map((entry) => entry.name),
-  );
+  /** The columns (with their image and what computed columns depend on, for in-place edits), or the card fields. */
+  private readonly fieldNames = computed(() => {
+    if (this.viewType() !== 'list') {
+      return this.cardFields().map((entry) => entry.name);
+    }
+    const names = new Set<string>();
+    for (const column of this.columns()) {
+      names.add(column.name);
+      if (column.imageField) {
+        names.add(column.imageField);
+      }
+      for (const dependency of column.field.depends ?? []) {
+        names.add(dependency.split('.')[0] ?? dependency);
+      }
+    }
+    return [...names].filter((name) => this.fields()[name] !== undefined);
+  });
   private readonly ready = computed(() => this.fieldNames().length > 0 && !this.searchViewQuery.isPending());
 
   /** The record this action was opened from (`/crisol/contacts/5/attachments`): the model of the breadcrumb before. */
@@ -425,6 +449,11 @@ export class ActionPage {
   }
 
   protected createRecord(): void {
+    const editing = this.editing();
+    if (editing && !this.grouping() && !this.viewport.isPhone()) {
+      void editing.edit('new');
+      return;
+    }
     void this.router.navigateByUrl(
       this.crisolUrl.serialize(this.actionStack.withRecord(this.trail(), CrisolUrl.newRecord)),
     );

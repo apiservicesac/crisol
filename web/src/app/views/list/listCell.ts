@@ -6,21 +6,21 @@ import { Avatar } from '../../design/avatar/avatar';
 import { Badge } from '../../design/badge/badge';
 import { Checkbox } from '../../design/checkbox/checkbox';
 import { ColorDot } from '../../design/colorDot/colorDot';
-import { BooleanToggleCell } from './booleanToggleCell';
+import { BooleanCell } from './booleanCell';
 import type { ListColumn } from './listColumn';
 
 /** How a cell shows its value, from the column's field type and the arch's `widget`. */
-type CellPresentation = 'avatar' | 'checkbox' | 'toggle' | 'color' | 'badge' | 'text';
+type CellPresentation = 'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 'color' | 'badge' | 'text';
 
 /**
  * One cell, as Odoo's list renders it: the column carrying the arch's image and a `many2one_avatar` get an avatar
- * (initials while the image is empty), booleans a read-only checkbox (`boolean_toggle` a switch that saves at once),
- * `color_picker` the color's dot, `widget="badge"` a badge, the rest formatted text. A model without image has no
- * avatar.
+ * (initials while the image is empty); booleans a checkbox, read-only or, in an editable list, saving at once
+ * (`boolean_toggle` a switch that saves at once); `color_picker` the color's dot; `widget="badge"` a badge; the rest
+ * formatted text. A model without image has no avatar.
  */
 @Component({
   selector: 'td[crisol-list-cell]',
-  imports: [Avatar, Badge, BooleanToggleCell, Checkbox, ColorDot],
+  imports: [Avatar, Badge, BooleanCell, Checkbox, ColorDot],
   template: `
     @switch (presentation()) {
       @case ('avatar') {
@@ -33,11 +33,10 @@ type CellPresentation = 'avatar' | 'checkbox' | 'toggle' | 'color' | 'badge' | '
         <crisol-checkbox [checked]="value() === true" [disabled]="true" [label]="column().label" />
       }
       @case ('toggle') {
-        <crisol-boolean-toggle-cell
-          [column]="column()"
-          [record]="record()"
-          [readonly]="column().field.readonly ?? false"
-        />
+        <crisol-boolean-cell [column]="column()" [record]="record()" [readonly]="column().field.readonly ?? false" />
+      }
+      @case ('editableCheckbox') {
+        <crisol-boolean-cell [column]="column()" [record]="record()" appearance="checkbox" />
       }
       @case ('color') {
         <crisol-color-dot [color]="colorIndex()" />
@@ -77,7 +76,10 @@ export class ListCell {
       return 'avatar';
     }
     if (column.field.type === 'boolean') {
-      return column.widget === ListCell.booleanToggle ? 'toggle' : 'checkbox';
+      if (column.widget === ListCell.booleanToggle) {
+        return 'toggle';
+      }
+      return column.editable ? 'editableCheckbox' : 'checkbox';
     }
     if (column.widget === ListCell.colorPicker) {
       return 'color';

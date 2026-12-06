@@ -39,15 +39,19 @@ export function formFieldNames(arch: ArchElement | null, fields: FieldDescriptio
   return [...names].filter((name) => fields[name] !== undefined);
 }
 
+/** The fields of the form's own model: a one2many's sub-view (its `<list>` or `<kanban>`) belongs to the lines. */
 function collectFieldNames(element: ArchElement, names: Set<string>): void {
   const fieldName = element.attrs['name'];
   if (element.tag === 'field' && fieldName) {
     names.add(fieldName);
   }
-  for (const attribute of ['invisible', 'readonly', 'required']) {
+  for (const attribute of ['invisible', 'readonly', 'required', 'context']) {
     for (const name of modifierFieldNames(element.attrs[attribute])) {
       names.add(name);
     }
+  }
+  if (element.tag === 'field') {
+    return;
   }
   for (const child of childElements(element)) {
     collectFieldNames(child, names);
