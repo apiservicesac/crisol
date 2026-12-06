@@ -7,6 +7,7 @@ pub mod apps_test;
 pub mod companies_test;
 pub mod config_parameter_test;
 pub mod contacts_test;
+pub mod currency_rates_test;
 pub mod default_value_test;
 pub mod field_access_link_test;
 pub mod grant_operations_test;

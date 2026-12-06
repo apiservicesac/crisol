@@ -93,6 +93,7 @@ impl Module for BaseModule {
         registry.model(AccessExplanationLine::definition());
         registry.model(AccessExplanationField::definition());
         Partner::register_methods(registry);
+        CurrencyRate::register_methods(registry);
         WindowAction::register_methods(registry);
         ConfigSettings::register_methods(registry);
         Sequence::register_methods(registry);

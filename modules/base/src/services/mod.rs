@@ -1,5 +1,6 @@
 mod address_layout;
 mod api_key_duration;
+mod company_rates;
 mod config_parameters;
 mod default_values;
 mod device_revocation;
@@ -23,6 +24,7 @@ mod xml_references;
 
 pub use address_layout::AddressLayout;
 pub use api_key_duration::ApiKeyDuration;
+pub use company_rates::CompanyRates;
 pub use config_parameters::ConfigParameters;
 pub use default_values::DefaultValues;
 pub use device_revocation::DeviceRevocation;

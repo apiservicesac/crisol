@@ -187,7 +187,15 @@
                     </group>
                     <notebook>
                         <page name="rates" string="Rates">
-                            <field name="rate_ids"/>
+                            <field name="rate_ids">
+                                <list string="Rates" editable="top">
+                                    <field name="name"/>
+                                    <field name="company_id" placeholder="Visible to all"/>
+                                    <field name="company_rate"/>
+                                    <field name="inverse_company_rate"/>
+                                    <field name="rate" optional="hide"/>
+                                </list>
+                            </field>
                         </page>
                     </notebook>
                 </sheet>
@@ -210,12 +218,13 @@
         <field name="name">res.currency.rate.list</field>
         <field name="model">res.currency.rate</field>
         <field name="arch" type="xml">
-            <list string="Currency Rates">
+            <list string="Currency Rates" editable="bottom">
                 <field name="name"/>
                 <field name="currency_id"/>
                 <field name="company_id"/>
-                <field name="rate"/>
+                <field name="company_rate"/>
                 <field name="inverse_company_rate"/>
+                <field name="rate" optional="hide"/>
             </list>
         </field>
     </record>
@@ -225,15 +234,16 @@
         <field name="arch" type="xml">
             <form string="Currency Rate">
                 <sheet>
-                    <group name="main">
-                        <group name="rate">
+                    <group>
+                        <group>
                             <field name="name"/>
+                            <field name="rate" groups="base.group_no_one"/>
+                            <field name="company_rate"/>
+                            <field name="inverse_company_rate"/>
+                        </group>
+                        <group>
                             <field name="currency_id"/>
                             <field name="company_id"/>
-                        </group>
-                        <group name="values">
-                            <field name="rate"/>
-                            <field name="inverse_company_rate"/>
                         </group>
                     </group>
                 </sheet>
