@@ -9,6 +9,7 @@ members = [
     "crates/crisol-security",
     "crates/crisol-server",
     "crates/crisol-cli",
+    "crates/crisol-testkit",
     "modules/base",
     "modules/l10n_pe",
 ]

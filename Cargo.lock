@@ -589,6 +589,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "crisol-testkit"
+version = "0.1.0"
+dependencies = [
+ "crisol-loader",
+ "crisol-module-base",
+ "crisol-orm",
+ "sqlx",
+ "tokio",
+]
+
+[[package]]
 name = "crisol-views"
 version = "0.1.0"
 dependencies = [
