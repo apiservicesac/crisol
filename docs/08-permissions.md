@@ -91,7 +91,7 @@ Python domains are translated (`user.id`, `uid`, `company_ids`, `user.partner_id
 | Privileges | `/crisol/privileges` | Settings ▸ Users & Companies ▸ Privileges (developer mode) |
 | Access rights: an editable list of the permissions, one checkbox per operation, searched and grouped by model, group or user (Odoo's `ir.model.access`) | `/crisol/access-rights` | Settings ▸ Technical ▸ Security ▸ Access Rights (developer mode, like every Technical menu) |
 | Restrictions and prohibitions, the same list | `/crisol/restrictions` | Settings ▸ Technical ▸ Security ▸ Restrictions |
-| Field matrix (fields × groups) | `/crisol/field-access` | Settings ▸ Technical ▸ Security ▸ Field Access |
+| Field access: the list of field restrictions, grouped by model (also the Access tab of a field's form) | `/crisol/field-access` | Settings ▸ Technical ▸ Security ▸ Field Access |
 | Explain and simulate | `/crisol/access-explain` | Settings ▸ Technical ▸ Security ▸ Explain Access |
 | Permission history | `/crisol/permission-history` | Settings ▸ Technical ▸ Security ▸ Permission History |
 

@@ -86,7 +86,6 @@
   "views": {
     "list": "List",
     "kanban": "Kanban",
-    "field_matrix": "Field matrix",
     "access_explain": "Why?"
   },
   "search": {
@@ -230,11 +229,6 @@
     "subject": "Group or user",
     "scopeLabel": "Scope",
     "everyone": "Everyone",
-    "saved": "Permissions saved",
-    "fieldMatrixHint": "A user's own entry wins over their groups', and a group's over everyone's. “Default” changes nothing.",
-    "addGroup": "Add a group column",
-    "chooseGroup": "Choose a group",
-    "field": "Field",
     "user": "User",
     "chooseUser": "Choose a user",
     "operationLabel": "Operation",

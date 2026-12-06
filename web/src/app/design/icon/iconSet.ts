@@ -47,7 +47,6 @@ import {
   LucideEyeOff,
   LucidePencilOff,
   LucideShieldCheck,
-  LucideTableProperties,
   LucideUserRound,
   type LucideIcon,
 } from '@lucide/angular';
@@ -58,7 +57,6 @@ export const uiIcons = {
   user: LucideUserRound,
   shield: LucideShieldCheck,
   pencilOff: LucidePencilOff,
-  field_matrix: LucideTableProperties,
   eyeOff: LucideEyeOff,
   eye: LucideEye,
   ban: LucideBan,

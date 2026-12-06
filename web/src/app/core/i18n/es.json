@@ -86,7 +86,6 @@
   "views": {
     "list": "Lista",
     "kanban": "Kanban",
-    "field_matrix": "Matriz de campos",
     "access_explain": "¿Por qué?"
   },
   "search": {
@@ -230,11 +229,6 @@
     "subject": "Grupo o usuario",
     "scopeLabel": "Alcance",
     "everyone": "Todos",
-    "saved": "Permisos guardados",
-    "fieldMatrixHint": "El permiso del usuario gana sobre el de sus grupos, y el de un grupo sobre el de todos. «Por defecto» no cambia nada.",
-    "addGroup": "Agregar columna de grupo",
-    "chooseGroup": "Elige un grupo",
-    "field": "Campo",
     "user": "Usuario",
     "chooseUser": "Elige un usuario",
     "operationLabel": "Operación",

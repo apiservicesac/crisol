@@ -32,7 +32,7 @@ impl OpenApiEndpoint {
         paths.insert("/api/v1/menus".into(), json!({ "get": { "summary": "Menu tree", "parameters": [developer_mode_parameter.clone()], "responses": { "200": { "description": "Menus" } } } }));
         paths.insert("/api/v1/actions".into(), json!({ "get": { "summary": "Window actions the user may open", "responses": { "200": { "description": "Actions" } } } }));
         paths.insert("/api/v1/models/{model}/fields".into(), json!({ "get": { "summary": "Field metadata", "parameters": [model_parameter.clone()], "responses": { "200": { "description": "Fields" } } } }));
-        paths.insert("/api/v1/models/{model}/views/{type}".into(), json!({ "get": { "summary": "Resolved view", "parameters": [model_parameter.clone(), { "name": "type", "in": "path", "required": true, "schema": { "type": "string", "enum": ["list", "form", "kanban", "search", "field_matrix", "access_explain"] } }], "responses": { "200": { "description": "View" } } } }));
+        paths.insert("/api/v1/models/{model}/views/{type}".into(), json!({ "get": { "summary": "Resolved view", "parameters": [model_parameter.clone(), { "name": "type", "in": "path", "required": true, "schema": { "type": "string", "enum": ["list", "form", "kanban", "search", "access_explain"] } }], "responses": { "200": { "description": "View" } } } }));
         for (path, summary) in [
             ("search_read", "Search and read records"),
             ("read", "Read records by id"),
