@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="autovacuum_job" model="ir.cron">
+        <field name="name">Base: Auto-vacuum internal data</field>
+        <field name="handler">base.autovacuum</field>
+        <field name="user_id" ref="user_admin"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="priority">3</field>
+    </record>
+</crisol>

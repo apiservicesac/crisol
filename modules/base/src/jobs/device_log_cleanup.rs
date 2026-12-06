@@ -1,0 +1,43 @@
+use crisol_core::{FieldKind, Value};
+use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, OrmError};
+
+/// `base.device_log_gc`: keeps the last device log entry of each session,
+/// platform, browser and address (Odoo's `_gc_device_log`); after a first
+/// run, only entries superseded since the last one are looked at.
+pub struct DeviceLogCleanup;
+
+impl DeviceLogCleanup {
+    pub const NAME: &'static str = "base.device_log_gc";
+
+    async fn clean(environment: &mut Environment, job: &JobRun) -> Result<(), OrmError> {
+        let mut parameters = SqlParameters::new();
+        let since = parameters.push_value(
+            &FieldKind::DateTime,
+            &job.last_call.map_or(Value::Null, Value::DateTime),
+        )?;
+        let sql = format!(
+            "DELETE FROM \"res_device_log\" AS \"older\" USING \"res_device_log\" AS \"newer\" \
+             WHERE \"older\".\"session_identifier\" = \"newer\".\"session_identifier\" \
+               AND \"older\".\"platform\" IS NOT DISTINCT FROM \"newer\".\"platform\" \
+               AND \"older\".\"browser\" IS NOT DISTINCT FROM \"newer\".\"browser\" \
+               AND \"older\".\"ip_address\" IS NOT DISTINCT FROM \"newer\".\"ip_address\" \
+               AND \"older\".\"last_activity\" < \"newer\".\"last_activity\" \
+               AND ({since}::timestamptz IS NULL OR \"newer\".\"last_activity\" >= {since}::timestamptz)"
+        );
+        environment
+            .execute(SqlStatement::new(sql, parameters))
+            .await?;
+        Ok(())
+    }
+}
+
+impl JobHandler for DeviceLogCleanup {
+    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+        Box::pin(Self::clean(environment, job))
+    }
+
+    fn autovacuum(&self) -> bool {
+        true
+    }
+}

@@ -13,7 +13,8 @@ use sqlx::Row;
 
 use super::JobsTestModule;
 
-/// A database with base and the test handlers, and the runtime of its workers.
+/// A database with base and the test handlers, the scheduled actions base
+/// ships switched off, and the runtime of its workers.
 pub struct JobsFixture {
     pub database: TestDatabase,
     pub runtime: JobRuntime,
@@ -39,7 +40,9 @@ impl JobsFixture {
             permissions: PermissionEngine::new(),
             attachment_store: None,
         };
-        Self { database, runtime }
+        let fixture = Self { database, runtime };
+        fixture.execute("UPDATE ir_cron SET active = false").await;
+        fixture
     }
 
     pub async fn environment(&self) -> Environment {

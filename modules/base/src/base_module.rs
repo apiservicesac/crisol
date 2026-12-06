@@ -3,6 +3,11 @@ use std::sync::Arc;
 use crisol_core::{CodeTerm, ModuleManifest};
 use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
+use crate::jobs::{
+    AttachmentFilesCleanup, Autovacuum, CronTriggerCleanup, DeviceLogCleanup,
+    ExpiredApiKeysCleanup, ExpiredSessionsCleanup, FinishedJobsCleanup, TransientRecordsCleanup,
+    UserLogCleanup,
+};
 use crate::models::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
     ApiKeyDescription, ApiKeyShow, Attachment, AuditEntry, Bank, Company, ConfigParameter,
@@ -115,6 +120,24 @@ impl Module for BaseModule {
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
         registry.defaults_provider(Arc::new(DefaultValues));
+        registry.job_handler(Autovacuum::NAME, Arc::new(Autovacuum));
+        registry.job_handler(
+            TransientRecordsCleanup::NAME,
+            Arc::new(TransientRecordsCleanup),
+        );
+        registry.job_handler(
+            AttachmentFilesCleanup::NAME,
+            Arc::new(AttachmentFilesCleanup),
+        );
+        registry.job_handler(
+            ExpiredSessionsCleanup::NAME,
+            Arc::new(ExpiredSessionsCleanup),
+        );
+        registry.job_handler(DeviceLogCleanup::NAME, Arc::new(DeviceLogCleanup));
+        registry.job_handler(UserLogCleanup::NAME, Arc::new(UserLogCleanup));
+        registry.job_handler(ExpiredApiKeysCleanup::NAME, Arc::new(ExpiredApiKeysCleanup));
+        registry.job_handler(CronTriggerCleanup::NAME, Arc::new(CronTriggerCleanup));
+        registry.job_handler(FinishedJobsCleanup::NAME, Arc::new(FinishedJobsCleanup));
     }
 
     fn data_files(&self) -> Vec<ModuleDataFile> {
@@ -144,6 +167,10 @@ impl Module for BaseModule {
                 include_str!("../security/base_groups.xml"),
             ),
             ModuleDataFile::new("data/base_data.xml", include_str!("../data/base_data.xml")),
+            ModuleDataFile::new(
+                "data/ir_cron_data.xml",
+                include_str!("../data/ir_cron_data.xml"),
+            ),
             ModuleDataFile::new(
                 "data/res_partner_data.xml",
                 include_str!("../data/res_partner_data.xml"),

@@ -526,6 +526,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "crisol-core",
+ "crisol-jobs",
  "crisol-loader",
  "crisol-macros",
  "crisol-orm",
@@ -536,6 +537,7 @@ dependencies = [
  "serde_json",
  "sqlx",
  "tokio",
+ "tracing",
 ]
 
 [[package]]
