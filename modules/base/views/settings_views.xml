@@ -11,8 +11,8 @@
                     <div class="oe_title">
                         <h1><field name="name" placeholder="e.g. John Doe" required="1"/></h1>
                         <field name="login" placeholder="Login"/>
-                        <field name="email" placeholder="Email"/>
-                        <field name="phone" placeholder="Phone"/>
+                        <field name="email" widget="email" placeholder="Email" invisible="login == email"/>
+                        <field name="phone" widget="phone" placeholder="Phone"/>
                     </div>
                     <group>
                         <field name="partner_id" readonly="1" required="0" invisible="not id"/>
@@ -67,8 +67,8 @@
                     <field name="image_1920" widget="image" class="oe_avatar"/>
                     <div class="oe_title">
                         <h1><field name="name"/></h1>
-                        <field name="email" placeholder="Email"/>
-                        <field name="phone" placeholder="Phone"/>
+                        <field name="email" widget="email" placeholder="Email"/>
+                        <field name="phone" widget="phone" placeholder="Phone"/>
                     </div>
                     <notebook>
                         <page string="Preferences" name="preferences_page">

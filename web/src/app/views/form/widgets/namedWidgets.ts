@@ -7,6 +7,7 @@ import { ColorPickerWidget } from './colorPickerWidget';
 import { CopyClipboardWidget } from './copyClipboardWidget';
 import type { FieldWidget } from './fieldWidget';
 import { ImageWidget } from './imageWidget';
+import { LinkWidget } from './linkWidget';
 import { UserPrivilegesWidget } from './userPrivilegesWidget';
 
 /** Widgets a view names with `widget="..."`, used instead of the field type's. */
@@ -17,6 +18,9 @@ export const namedWidgets: Readonly<Record<string, Type<FieldWidget>>> = {
   code: CodeWidget,
   color_picker: ColorPickerWidget,
   CopyClipboardChar: CopyClipboardWidget,
+  email: LinkWidget,
   image: ImageWidget,
+  phone: LinkWidget,
+  url: LinkWidget,
   user_privileges: UserPrivilegesWidget,
 };
