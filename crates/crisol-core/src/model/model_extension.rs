@@ -9,6 +9,9 @@ pub struct ModelExtension {
     pub fields: Vec<FieldDefinition>,
     pub constraints: Vec<ConstraintDefinition>,
     pub checks: Vec<CheckConstraint>,
+    /// Abstract models the extended model takes from now on (Odoo
+    /// `_inherit = ['res.partner', 'mail.thread']`).
+    pub inherit: Vec<String>,
 }
 
 impl ModelExtension {
@@ -18,11 +21,19 @@ impl ModelExtension {
             fields: Vec::new(),
             constraints: Vec::new(),
             checks: Vec::new(),
+            inherit: Vec::new(),
         }
     }
 
     pub fn field(mut self, field: FieldDefinition) -> Self {
         self.fields.push(field);
+        self
+    }
+
+    /// Makes the extended model take the fields and methods of an abstract
+    /// model, see `ModelDefinition::inherit`.
+    pub fn inherit(mut self, abstract_model: &str) -> Self {
+        self.inherit.push(abstract_model.to_owned());
         self
     }
 

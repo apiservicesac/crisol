@@ -103,6 +103,11 @@ impl ModelExpansion {
             .map(|rec_name| quote!(.rec_name(#rec_name)));
         let owner = arguments.owner.as_ref().map(|owner| quote!(.owner(#owner)));
         let transient = arguments.transient.map(|_| quote!(.transient()));
+        let abstract_model = arguments.abstract_model.map(|_| quote!(.abstract_model()));
+        let inherit = arguments
+            .inherit
+            .iter()
+            .map(|abstract_model| quote!(.inherit(#abstract_model)));
         let checks = arguments.checks.iter().map(|check| {
             let (check_name, sql, message) = (&check.name, &check.sql, &check.message);
             quote!(.check(#check_name, #sql, #message))
@@ -125,6 +130,8 @@ impl ModelExpansion {
                         #rec_name
                         #owner
                         #transient
+                        #abstract_model
+                        #(#inherit)*
                         #(#checks)*
                         #(.field(#fields))*
                 }

@@ -7,8 +7,9 @@ use crate::model_delegation::ModelDelegation;
 
 /// The arguments of `#[model(name = "..", description = "..", order = "..",
 /// unique = "a, b", inherits = "res.partner:partner_id", parent_store,
-/// parent_name = "parent_id", rec_name = "code", owner = "user_id", transient, check(..))]`.
-/// `unique`, `inherits` and `check` may repeat.
+/// parent_name = "parent_id", rec_name = "code", owner = "user_id", transient,
+/// abstract_model, inherit = "mail.thread", check(..))]`.
+/// `unique`, `inherits`, `inherit` and `check` may repeat.
 pub struct ModelArguments {
     pub name: LitStr,
     pub description: LitStr,
@@ -22,12 +23,17 @@ pub struct ModelArguments {
     pub owner: Option<LitStr>,
     /// Temporary records, like Odoo's `TransientModel`.
     pub transient: Option<Span>,
+    /// A mixin without table, like Odoo's `AbstractModel`.
+    pub abstract_model: Option<Span>,
+    /// Abstract models whose fields and methods the model takes.
+    pub inherit: Vec<LitStr>,
     pub checks: Vec<ModelCheck>,
 }
 
 impl ModelArguments {
     const KNOWN_OPTIONS: &'static str = "`name`, `description`, `order`, `unique`, `inherits`, \
-        `parent_store`, `parent_name`, `rec_name`, `owner`, `transient` or `check`";
+        `parent_store`, `parent_name`, `rec_name`, `owner`, `transient`, `abstract_model`, `inherit` \
+        or `check`";
 
     pub fn parse(arguments: TokenStream) -> syn::Result<Self> {
         let mut name: Option<LitStr> = None;
@@ -40,6 +46,8 @@ impl ModelArguments {
         let mut rec_name: Option<LitStr> = None;
         let mut owner: Option<LitStr> = None;
         let mut transient: Option<Span> = None;
+        let mut abstract_model: Option<Span> = None;
+        let mut inherit: Vec<LitStr> = Vec::new();
         let mut checks: Vec<ModelCheck> = Vec::new();
         let parser = syn::meta::parser(|meta| {
             if meta.path.is_ident("name") {
@@ -62,6 +70,10 @@ impl ModelArguments {
                 owner = Some(meta.value()?.parse()?);
             } else if meta.path.is_ident("transient") {
                 transient = meta.path.get_ident().map(syn::Ident::span);
+            } else if meta.path.is_ident("abstract_model") {
+                abstract_model = meta.path.get_ident().map(syn::Ident::span);
+            } else if meta.path.is_ident("inherit") {
+                inherit.push(meta.value()?.parse()?);
             } else if meta.path.is_ident("check") {
                 checks.push(ModelCheck::parse(&meta)?);
             } else {
@@ -97,6 +109,8 @@ impl ModelArguments {
             rec_name,
             owner,
             transient,
+            abstract_model,
+            inherit,
             checks,
         })
     }

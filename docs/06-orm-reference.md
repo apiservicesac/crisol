@@ -233,6 +233,22 @@ ModelDefinition::new("res.users", "User").inherits("res.partner", "partner_id")
 - Creating children creates their parents in the same batch: one create call (one INSERT per 10,000 rows) for all parents, then one for the children. A row that already gives `partner_id` reuses that parent and writes the delegated values on it.
 - Deleting a child leaves its parent in place; deleting the parent deletes the child (`ON DELETE CASCADE`).
 
+### Abstract models and mixins (`AbstractModel`, `_inherit`)
+
+```rust
+ModelDefinition::new("mail.thread", "Email Thread").abstract_model()
+ModelDefinition::new("project.task", "Task").inherit("mail.thread")      // a new model taking a mixin
+ModelExtension::new("res.partner").inherit("mail.thread")                // an existing model taking it
+
+#[model(name = "mail.thread", description = "Email Thread", abstract_model)]
+#[model(name = "project.task", inherit = "mail.thread")]
+#[extend(model = "res.partner", inherit = "mail.thread", inherit = "mail.activity.mixin")]
+```
+
+- An abstract model has no table, no records and no reflection; it is not in `Registry::models`. Other modules may extend it like any model (its new fields reach every model inheriting it).
+- A model inheriting it gets the fields it lacks (its own definitions win), those of the abstract models the mixin inherits too, owned by the modules that declared them on the mixin (so their labels are exported by those modules). `ModelSchema::inherit` lists every mixin taken, `inherits_from("mail.thread")` asks.
+- Methods declared on the abstract model, with the overrides registered on it, become methods of each inheriting model, which may override them in turn (`#[override_of]` on the model): the call order is the model's overrides, then the mixin's, then the original. A model declaring a method of the same name keeps its own. A named permission declared on the mixin (`mail.thread.post`) becomes the inheriting model's (`res.partner.post`).
+
 ### Hierarchies (`_parent_store`)
 
 ```rust

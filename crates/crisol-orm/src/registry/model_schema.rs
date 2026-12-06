@@ -31,6 +31,11 @@ pub struct ModelSchema {
     pub checks: Vec<CheckConstraint>,
     /// Temporary records, vacuumed by `TransientVacuum`.
     pub transient: bool,
+    /// A mixin without table (Odoo `AbstractModel`), see `inherit`.
+    pub abstract_model: bool,
+    /// The abstract models whose fields and methods the model took, those
+    /// they inherit included, resolved by the registry.
+    pub inherit: Vec<String>,
     fields: Vec<FieldDefinition>,
     positions: HashMap<String, usize>,
     /// Modules that declared or redefined each field (for delegated
@@ -69,6 +74,8 @@ impl ModelSchema {
             constraints: definition.constraints,
             checks: definition.checks,
             transient: definition.transient,
+            abstract_model: definition.abstract_model,
+            inherit: definition.inherit,
             fields: Vec::new(),
             positions: HashMap::new(),
             field_modules: HashMap::new(),
@@ -121,6 +128,12 @@ impl ModelSchema {
         self.field_modules
             .get(field_name)
             .map_or(&[], Vec::as_slice)
+    }
+
+    /// Whether the model took the fields and methods of an abstract model
+    /// (`mail.thread`), directly or through another one.
+    pub fn inherits_from(&self, abstract_model: &str) -> bool {
+        self.inherit.iter().any(|name| name == abstract_model)
     }
 
     /// Fields shown from a delegation parent, read and written through its link.

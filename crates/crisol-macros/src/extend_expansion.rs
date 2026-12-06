@@ -24,6 +24,10 @@ impl ExtendExpansion {
         let item = &extension.item;
         let ident = &item.ident;
         let model = &arguments.model;
+        let inherit = arguments
+            .inherit
+            .iter()
+            .map(|abstract_model| quote!(.inherit(#abstract_model)));
         Ok(quote! {
             #item
 
@@ -34,6 +38,7 @@ impl ExtendExpansion {
                 /// The fields this struct adds to the extended model.
                 pub fn extension() -> ::crisol_core::ModelExtension {
                     ::crisol_core::ModelExtension::new(#model)
+                        #(#inherit)*
                         #(.field(#fields))*
                 }
             }

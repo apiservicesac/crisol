@@ -20,6 +20,7 @@ pub mod inheritance_test;
 pub mod job_handler_test;
 pub mod method_computation_test;
 pub mod mime_sniffer_test;
+pub mod mixin_test;
 pub mod properties_field_test;
 pub mod record_name_test;
 pub mod related_field_test;

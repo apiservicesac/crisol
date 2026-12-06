@@ -30,6 +30,12 @@ pub struct ModelDefinition {
     /// Temporary records (Odoo `TransientModel`): wizards and settings,
     /// deleted once they are older than `TransientVacuum::MAX_AGE_HOURS`.
     pub transient: bool,
+    /// No table nor records (Odoo `AbstractModel`): a mixin whose fields and
+    /// methods models take with `inherit`.
+    pub abstract_model: bool,
+    /// Abstract models whose fields and methods this model takes (Odoo
+    /// `_inherit = ['mail.thread']`), in order.
+    pub inherit: Vec<String>,
 }
 
 impl ModelDefinition {
@@ -51,12 +57,29 @@ impl ModelDefinition {
             constraints: Vec::new(),
             checks: Vec::new(),
             transient: false,
+            abstract_model: false,
+            inherit: Vec::new(),
         }
     }
 
     /// Makes the records temporary, like Odoo's `TransientModel`.
     pub fn transient(mut self) -> Self {
         self.transient = true;
+        self
+    }
+
+    /// Makes the model a mixin without table, like Odoo's `AbstractModel`:
+    /// models that `inherit` it get its fields and methods.
+    pub fn abstract_model(mut self) -> Self {
+        self.abstract_model = true;
+        self
+    }
+
+    /// Takes the fields and methods of an abstract model (Odoo `_inherit`
+    /// listing a mixin): fields the model lacks are added, and the mixin's
+    /// methods become the model's, which it may override.
+    pub fn inherit(mut self, abstract_model: &str) -> Self {
+        self.inherit.push(abstract_model.to_owned());
         self
     }
 

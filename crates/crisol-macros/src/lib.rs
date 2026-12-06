@@ -39,8 +39,9 @@ use model_expansion::ModelExpansion;
 /// Declares a new model: `#[model(name = "sale.order", description = "Sales order", order = "id desc")]`.
 ///
 /// Model options (see `docs/06-orm-reference.md`): `inherits = "res.partner:partner_id"`,
-/// `parent_store`, `parent_name = ".."`, `rec_name = ".."`, `owner = ".."`, `unique = "a, b"` and
-/// `check(name = "..", sql = "..", message = "..")`. Mistakes are compile errors:
+/// `parent_store`, `parent_name = ".."`, `rec_name = ".."`, `owner = ".."`, `unique = "a, b"`,
+/// `abstract_model` (a mixin without table), `inherit = "mail.thread"` (take a mixin's fields and
+/// methods) and `check(name = "..", sql = "..", message = "..")`. Mistakes are compile errors:
 ///
 /// ```
 /// use crisol_core::typed::{Html, Many2one};
@@ -113,7 +114,8 @@ pub fn model(arguments: TokenStream, item: TokenStream) -> TokenStream {
     ModelExpansion::expand(arguments.into(), item.into()).into()
 }
 
-/// Adds fields to an existing model: `#[extend(model = "sale.order")]`.
+/// Adds fields to an existing model: `#[extend(model = "sale.order")]`; `inherit = "mail.thread"`
+/// (repeatable) also gives it the fields and methods of an abstract model.
 #[proc_macro_attribute]
 pub fn extend(arguments: TokenStream, item: TokenStream) -> TokenStream {
     ExtendExpansion::expand(arguments.into(), item.into()).into()
