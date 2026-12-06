@@ -141,7 +141,7 @@
                     </group>
                     <notebook>
                         <page string="Architecture" name="architecture">
-                            <field name="arch_db" string="View Architecture" widget="code" nolabel="1"/>
+                            <field name="arch_db" string="View Architecture" widget="code" options="{'mode': 'xml'}" nolabel="1"/>
                         </page>
                         <page name="inherit_children" string="Inherited Views">
                             <field name="inherit_children_ids"/>

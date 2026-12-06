@@ -1,8 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { indentXml } from '../../../core/format/xmlIndenter';
 import { Input } from '../../../design/input/input';
 import { FieldWidget } from './fieldWidget';
 
-/** `widget="code"`: source code such as a view architecture, monospaced and kept as typed. */
+/**
+ * `widget="code"`: source code such as a view architecture, monospaced and kept as typed; with
+ * `options="{'mode': 'xml'}"` the XML shows one element per line, indented, until it is edited.
+ */
 @Component({
   selector: 'crisol-code-widget',
   imports: [Input],
@@ -29,6 +33,8 @@ import { FieldWidget } from './fieldWidget';
 export class CodeWidget extends FieldWidget {
   protected readonly code = computed(() => {
     const value = this.value();
-    return typeof value === 'string' ? value : '';
+    const text = typeof value === 'string' ? value : '';
+    return this.isXml() && !this.changed() ? indentXml(text) : text;
   });
+  private readonly isXml = computed(() => /['"]mode['"]\s*:\s*['"]xml['"]/.test(this.node().attrs['options'] ?? ''));
 }
