@@ -277,7 +277,8 @@
                         <field name="model_id"/>
                     </group>
                     <group>
-                        <field name="operation"/>
+                        <field name="operation" invisible="permission"/>
+                        <field name="permission"/>
                         <field name="record_id"/>
                     </group>
                 </group>

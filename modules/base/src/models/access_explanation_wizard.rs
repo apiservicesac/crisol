@@ -10,7 +10,8 @@ use super::{
 };
 
 /// `crisol.access.explain`: Explain Access, the wizard that answers why a
-/// user may or may not do an operation on a model or one of its records:
+/// user may or may not do an operation on a model or one of its records,
+/// standard or named by a method (`#[api(permission = ..)]`):
 /// the decision, its reason and how each permission of the model weighs,
 /// the deciding ones first, with the fields restricted to the user. The
 /// wizard belongs to who opened it (`create_uid`), not to the user explained.
@@ -43,6 +44,12 @@ pub struct AccessExplanationWizard {
         default = "read"
     )]
     pub operation: String,
+    #[field(
+        string = "Named Operation",
+        help = "A permission a method of the model declares (`#[api(permission = ..)]`); it replaces the operation",
+        selection = "permission_get"
+    )]
+    pub permission: Option<String>,
     #[field(
         string = "Record ID",
         help = "A record of the model; empty explains the operation on the model"
@@ -82,6 +89,22 @@ pub struct AccessExplanationWizard {
 
 #[methods]
 impl AccessExplanationWizard {
+    /// The named operations of every model as selection options
+    #[api(private)]
+    async fn permission_get(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        let _ = (records, arguments);
+        Ok(JsonValue::Array(
+            Self::named_permissions(environment)
+                .into_iter()
+                .map(|name| json!([name, name]))
+                .collect(),
+        ))
+    }
+
     /// Explain: fills the decision, its reason and the lines, and shows the
     /// wizard again
     #[api(write)]
@@ -97,7 +120,13 @@ impl AccessExplanationWizard {
         let wizard = records
             .read(
                 environment,
-                &["user_id", "model_id", "operation", "record_id"],
+                &[
+                    "user_id",
+                    "model_id",
+                    "operation",
+                    "permission",
+                    "record_id",
+                ],
             )
             .await?
             .into_iter()
@@ -106,11 +135,20 @@ impl AccessExplanationWizard {
         let wizard_id = records.ids()[0];
         let user_id = Self::integer(&wizard, "user_id");
         let model = Self::model_name(environment, Self::integer(&wizard, "model_id")).await?;
-        let operation = wizard
-            .get("operation")
-            .and_then(Value::as_text)
-            .unwrap_or(Operation::READ)
-            .to_owned();
+        let operation = match wizard.get("permission").and_then(Value::as_text) {
+            Some(permission) => Operation::from_permission(&model, permission)
+                .ok_or_else(|| {
+                    OrmError::Core(CrisolError::Validation(format!(
+                        "`{permission}` is not an operation of {model}"
+                    )))
+                })?
+                .to_owned(),
+            None => wizard
+                .get("operation")
+                .and_then(Value::as_text)
+                .unwrap_or(Operation::READ)
+                .to_owned(),
+        };
         let record_id = Some(Self::integer(&wizard, "record_id")).filter(|id| *id > 0);
         let explanation = PermissionExplainer::explain(
             environment,
@@ -133,6 +171,20 @@ impl AccessExplanationWizard {
 }
 
 impl AccessExplanationWizard {
+    /// The named operations methods declare (`res.users.apikeys.generate`),
+    /// by name.
+    fn named_permissions(environment: &Environment) -> Vec<String> {
+        let registry = environment.registry();
+        let mut names: Vec<String> = registry
+            .models()
+            .flat_map(|schema| registry.methods_of(&schema.name))
+            .filter_map(|chain| chain.permission.clone())
+            .collect();
+        names.sort();
+        names.dedup();
+        names
+    }
+
     /// Replaces the result of the wizard with an explanation.
     async fn store(
         environment: &mut Environment,

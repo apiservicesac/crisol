@@ -114,3 +114,79 @@ async fn see_as_this_user_answers_the_client_action_with_the_user() {
     assert_eq!(action["tag"], "see_as_user");
     assert_eq!(action["params"]["user_id"], json!(admin));
 }
+
+#[tokio::test]
+async fn explain_access_covers_the_named_operations_of_methods() {
+    let database = TestDatabase::with_base("base_access_explain_named").await;
+    let mut environment = database.environment().await;
+    let admin = first_id(
+        &mut environment,
+        "res.users",
+        Domain::condition("login", DomainOperator::Equal, json!("admin")),
+    )
+    .await;
+    let options = environment
+        .browse("crisol.access.explain", Vec::new())
+        .call(&mut environment, "permission_get", json!({}))
+        .await
+        .unwrap();
+    assert!(
+        options.as_array().unwrap().contains(&json!([
+            "res.users.apikeys.generate",
+            "res.users.apikeys.generate"
+        ])),
+        "{options}"
+    );
+    let key_model = first_id(
+        &mut environment,
+        "ir.model",
+        Domain::condition("model", DomainOperator::Equal, json!("res.users.apikeys")),
+    )
+    .await;
+    let wizard = environment
+        .create(
+            "crisol.access.explain",
+            vec![
+                FieldValues::new()
+                    .with("user_id", admin)
+                    .with("model_id", key_model)
+                    .with("permission", "res.users.apikeys.generate"),
+            ],
+        )
+        .await
+        .unwrap();
+    wizard
+        .call(&mut environment, "action_explain", json!({}))
+        .await
+        .unwrap();
+    let result = wizard
+        .read(&mut environment, &["decision", "reason"])
+        .await
+        .unwrap()
+        .remove(0);
+    assert_eq!(result.get("decision"), Some(&Value::from("allowed")));
+
+    let partner_model = first_id(
+        &mut environment,
+        "ir.model",
+        Domain::condition("model", DomainOperator::Equal, json!("res.partner")),
+    )
+    .await;
+    wizard
+        .write(
+            &mut environment,
+            FieldValues::new().with("model_id", partner_model),
+        )
+        .await
+        .unwrap();
+    let error = wizard
+        .call(&mut environment, "action_explain", json!({}))
+        .await
+        .unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("not an operation of res.partner"),
+        "{error}"
+    );
+}
