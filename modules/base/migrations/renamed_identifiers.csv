@@ -793,3 +793,8 @@ base.country_group_south_america,base.south_america
 base.country_group_andean_community,base.andean_community
 base.country_group_pacific_alliance,base.pacific_alliance
 base.country_group_mercosur,base.mercosur
+base.lang_en_US,base.lang_en
+base.lang_fr_FR,base.lang_fr
+base.lang_de_DE,base.lang_de
+base.lang_it_IT,base.lang_it
+base.lang_es_ES,base.lang_es
