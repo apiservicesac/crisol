@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 import { initials, stableColor } from '../../core/format/stableColor';
 
-export type AvatarSize = 'initial' | 'user' | 'entry' | 'portraitSmall' | 'portraitMedium' | 'portraitLarge';
+export type AvatarSize = 'initial' | 'user' | 'entry' | 'portraitSmall';
 
 /**
  * A record's image (`src`, from the image endpoint) or, without one or when it fails to load, its initials on a
@@ -29,8 +29,6 @@ export class Avatar {
     user: 'size-7.5 rounded-lg text-xs',
     entry: 'size-8 rounded-lg text-xs',
     portraitSmall: 'size-13 rounded-2xl text-2xl',
-    portraitMedium: 'size-14 rounded-3xl text-2xl',
-    portraitLarge: 'size-22 rounded-3xl text-4xl',
   };
 
   readonly name = input.required<string>();
