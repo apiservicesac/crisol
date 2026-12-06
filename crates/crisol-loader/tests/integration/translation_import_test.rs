@@ -304,13 +304,13 @@ async fn peru_turns_on_spanish_with_its_own_department_names() {
             .contains(&"es_PE".to_owned())
     );
     assert_eq!(
-        state_name(&mut environment, "base.state_pe_anc", "es_PE").await,
-        Value::from("Áncash"),
+        state_name(&mut environment, "base.state_pe_12", "es_PE").await,
+        Value::from("Junín"),
         "l10n_pe's es_PE.po overrides base's es.po"
     );
     assert_eq!(
-        state_name(&mut environment, "base.state_pe_anc", "en_US").await,
-        Value::from("Ancash")
+        state_name(&mut environment, "base.state_pe_12", "en_US").await,
+        Value::from("Junin")
     );
     let catalog = TranslationCatalog::from_modules(&modules).unwrap();
     LanguageInstaller::install(
@@ -322,8 +322,8 @@ async fn peru_turns_on_spanish_with_its_own_department_names() {
     .await
     .unwrap();
     assert_eq!(
-        state_name(&mut environment, "base.state_pe_anc", "es_MX").await,
-        Value::from("Departamento de Áncash"),
+        state_name(&mut environment, "base.state_pe_12", "es_MX").await,
+        Value::from("Departamento de Junín"),
         "other Spanish languages keep base's names"
     );
     let ubigeo = record_id(

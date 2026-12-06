@@ -15,126 +15,126 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_ama
+#: model:res.country.state,name:base.state_pe_01
 msgid "Amazonas"
 msgstr "Amazonas"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_anc
-msgid "Ancash"
-msgstr "Áncash"
-
-#. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_apu
+#: model:res.country.state,name:base.state_pe_03
 msgid "Apurímac"
 msgstr "Apurímac"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_are
+#: model:res.country.state,name:base.state_pe_04
 msgid "Arequipa"
 msgstr "Arequipa"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_aya
+#: model:res.country.state,name:base.state_pe_05
 msgid "Ayacucho"
 msgstr "Ayacucho"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_caj
+#: model:res.country.state,name:base.state_pe_06
 msgid "Cajamarca"
 msgstr "Cajamarca"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_cus
+#: model:res.country.state,name:base.state_pe_07
+msgid "Callao"
+msgstr "Callao"
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_08
 msgid "Cusco"
 msgstr "Cusco"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_cal
-msgid "El Callao"
-msgstr "Callao"
-
-#. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_huv
+#: model:res.country.state,name:base.state_pe_09
 msgid "Huancavelica"
 msgstr "Huancavelica"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_huc
+#: model:res.country.state,name:base.state_pe_10
 msgid "Huánuco"
 msgstr "Huánuco"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_ica
+#: model:res.country.state,name:base.state_pe_11
 msgid "Ica"
 msgstr "Ica"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_jun
-msgid "Junín"
+#: model:res.country.state,name:base.state_pe_12
+msgid "Junin"
 msgstr "Junín"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_lal
+#: model:res.country.state,name:base.state_pe_13
 msgid "La Libertad"
 msgstr "La Libertad"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_lam
+#: model:res.country.state,name:base.state_pe_14
 msgid "Lambayeque"
 msgstr "Lambayeque"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_lim
-msgid "Lima Region"
+#: model:res.country.state,name:base.state_pe_15
+msgid "Lima"
 msgstr "Lima"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_lor
+#: model:res.country.state,name:base.state_pe_16
 msgid "Loreto"
 msgstr "Loreto"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_mdd
+#: model:res.country.state,name:base.state_pe_17
 msgid "Madre de Dios"
 msgstr "Madre de Dios"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_moq
+#: model:res.country.state,name:base.state_pe_18
 msgid "Moquegua"
 msgstr "Moquegua"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_pas
+#: model:res.country.state,name:base.state_pe_19
 msgid "Pasco"
 msgstr "Pasco"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_piu
+#: model:res.country.state,name:base.state_pe_20
 msgid "Piura"
 msgstr "Piura"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_pun
+#: model:res.country.state,name:base.state_pe_21
 msgid "Puno"
 msgstr "Puno"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_sam
+#: model:res.country.state,name:base.state_pe_22
 msgid "San Martín"
 msgstr "San Martín"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_tac
+#: model:res.country.state,name:base.state_pe_23
 msgid "Tacna"
 msgstr "Tacna"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_tum
+#: model:res.country.state,name:base.state_pe_24
 msgid "Tumbes"
 msgstr "Tumbes"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_uca
+#: model:res.country.state,name:base.state_pe_25
 msgid "Ucayali"
 msgstr "Ucayali"
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_02
+msgid "Áncash"
+msgstr "Áncash"

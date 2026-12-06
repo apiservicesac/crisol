@@ -3,8 +3,8 @@ use crisol_macros::model;
 
 use super::Country;
 
-/// `res.country.state`: first-level subdivisions of a country (ISO 3166-2),
-/// such as states, departments, regions or provinces.
+/// `res.country.state`: subdivisions of a country, such as states,
+/// departments, regions or provinces, with the codes Odoo gives them.
 #[model(
     name = "res.country.state",
     description = "Country state",
@@ -29,7 +29,7 @@ pub struct CountryState {
     pub name: String,
     #[field(
         string = "State Code",
-        help = "ISO 3166-2 code without the country prefix, e.g. CA",
+        help = "The state code.",
         required
     )]
     pub code: String,

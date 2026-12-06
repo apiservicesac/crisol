@@ -15,33 +15,33 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_ama
+#: model:res.country.state,name:base.state_pe_01
 msgid "Amazonas"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_anc
-msgid "Ancash"
-msgstr ""
-
-#. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_apu
+#: model:res.country.state,name:base.state_pe_03
 msgid "Apurímac"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_are
+#: model:res.country.state,name:base.state_pe_04
 msgid "Arequipa"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_aya
+#: model:res.country.state,name:base.state_pe_05
 msgid "Ayacucho"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_caj
+#: model:res.country.state,name:base.state_pe_06
 msgid "Cajamarca"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_07
+msgid "Callao"
 msgstr ""
 
 #. module: l10n_pe
@@ -55,22 +55,17 @@ msgid "Country state"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_cus
+#: model:res.country.state,name:base.state_pe_08
 msgid "Cusco"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_cal
-msgid "El Callao"
-msgstr ""
-
-#. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_huv
+#: model:res.country.state,name:base.state_pe_09
 msgid "Huancavelica"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_huc
+#: model:res.country.state,name:base.state_pe_10
 msgid "Huánuco"
 msgstr ""
 
@@ -80,47 +75,47 @@ msgid "INEI ubigeo code of the department, e.g. 15 for Lima"
 msgstr "Código ubigeo INEI del departamento, por ejemplo 15 para Lima"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_ica
+#: model:res.country.state,name:base.state_pe_11
 msgid "Ica"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_jun
-msgid "Junín"
+#: model:res.country.state,name:base.state_pe_12
+msgid "Junin"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_lal
+#: model:res.country.state,name:base.state_pe_13
 msgid "La Libertad"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_lam
+#: model:res.country.state,name:base.state_pe_14
 msgid "Lambayeque"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_lim
-msgid "Lima Region"
+#: model:res.country.state,name:base.state_pe_15
+msgid "Lima"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_lor
+#: model:res.country.state,name:base.state_pe_16
 msgid "Loreto"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_mdd
+#: model:res.country.state,name:base.state_pe_17
 msgid "Madre de Dios"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_moq
+#: model:res.country.state,name:base.state_pe_18
 msgid "Moquegua"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_pas
+#: model:res.country.state,name:base.state_pe_19
 msgid "Pasco"
 msgstr ""
 
@@ -130,17 +125,17 @@ msgid "Peruvian sol"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_piu
+#: model:res.country.state,name:base.state_pe_20
 msgid "Piura"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_pun
+#: model:res.country.state,name:base.state_pe_21
 msgid "Puno"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_sam
+#: model:res.country.state,name:base.state_pe_22
 msgid "San Martín"
 msgstr ""
 
@@ -150,12 +145,12 @@ msgid "Soles"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_tac
+#: model:res.country.state,name:base.state_pe_23
 msgid "Tacna"
 msgstr ""
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_tum
+#: model:res.country.state,name:base.state_pe_24
 msgid "Tumbes"
 msgstr ""
 
@@ -165,6 +160,11 @@ msgid "Ubigeo"
 msgstr "Ubigeo"
 
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_uca
+#: model:res.country.state,name:base.state_pe_25
 msgid "Ucayali"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_02
+msgid "Áncash"
 msgstr ""

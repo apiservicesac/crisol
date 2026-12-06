@@ -137,12 +137,12 @@ modules/l10n_pe/i18n/
 
 ```po
 #. module: l10n_pe
-#: model:res.country.state,name:base.state_pe_anc
-msgid "Ancash"
-msgstr "Áncash"
+#: model:res.country.state,name:base.state_pe_12
+msgid "Junin"
+msgstr "Junín"
 ```
 
-Modules load in dependency order and later modules win, so for `es_PE` the department reads `Áncash` (from `l10n_pe/i18n/es_PE.po`) instead of base's `Departamento de Áncash` (from `base/i18n/es.po`), while `es_MX` keeps base's name. Base's own regional choices live in `base/i18n/es_419.po` (exchange "tasa" instead of "tipo", "reportes"), read by every Latin American Spanish.
+Modules load in dependency order and later modules win, so for `es_PE` the department reads `Junín` (from `l10n_pe/i18n/es_PE.po`) instead of base's `Departamento de Junín` (from `base/i18n/es.po`), while `es_MX` keeps base's name. Base's own regional choices live in `base/i18n/es_419.po` (exchange "tasa" instead of "tipo", "reportes"), read by every Latin American Spanish.
 
 ## Writing a new module's translations
 

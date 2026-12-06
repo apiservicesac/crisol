@@ -1,79 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Data derived from Unicode CLDR 49 (Unicode License v3), Google libphonenumber via libphonenumber-js 1.13.18 and Google libaddressinput (Apache-2.0). -->
+<!-- INEI ubigeo codes of the departments of Peru. -->
 <crisol>
-    <record id="base.state_pe_ama" model="res.country.state">
+    <record id="base.state_pe_01" model="res.country.state">
         <field name="l10n_pe_ubigeo">01</field>
     </record>
-    <record id="base.state_pe_anc" model="res.country.state">
+    <record id="base.state_pe_02" model="res.country.state">
         <field name="l10n_pe_ubigeo">02</field>
     </record>
-    <record id="base.state_pe_apu" model="res.country.state">
+    <record id="base.state_pe_03" model="res.country.state">
         <field name="l10n_pe_ubigeo">03</field>
     </record>
-    <record id="base.state_pe_are" model="res.country.state">
+    <record id="base.state_pe_04" model="res.country.state">
         <field name="l10n_pe_ubigeo">04</field>
     </record>
-    <record id="base.state_pe_aya" model="res.country.state">
+    <record id="base.state_pe_05" model="res.country.state">
         <field name="l10n_pe_ubigeo">05</field>
     </record>
-    <record id="base.state_pe_caj" model="res.country.state">
+    <record id="base.state_pe_06" model="res.country.state">
         <field name="l10n_pe_ubigeo">06</field>
     </record>
-    <record id="base.state_pe_cal" model="res.country.state">
+    <record id="base.state_pe_07" model="res.country.state">
         <field name="l10n_pe_ubigeo">07</field>
     </record>
-    <record id="base.state_pe_cus" model="res.country.state">
+    <record id="base.state_pe_08" model="res.country.state">
         <field name="l10n_pe_ubigeo">08</field>
     </record>
-    <record id="base.state_pe_huv" model="res.country.state">
+    <record id="base.state_pe_09" model="res.country.state">
         <field name="l10n_pe_ubigeo">09</field>
     </record>
-    <record id="base.state_pe_huc" model="res.country.state">
+    <record id="base.state_pe_10" model="res.country.state">
         <field name="l10n_pe_ubigeo">10</field>
     </record>
-    <record id="base.state_pe_ica" model="res.country.state">
+    <record id="base.state_pe_11" model="res.country.state">
         <field name="l10n_pe_ubigeo">11</field>
     </record>
-    <record id="base.state_pe_jun" model="res.country.state">
+    <record id="base.state_pe_12" model="res.country.state">
         <field name="l10n_pe_ubigeo">12</field>
     </record>
-    <record id="base.state_pe_lal" model="res.country.state">
+    <record id="base.state_pe_13" model="res.country.state">
         <field name="l10n_pe_ubigeo">13</field>
     </record>
-    <record id="base.state_pe_lam" model="res.country.state">
+    <record id="base.state_pe_14" model="res.country.state">
         <field name="l10n_pe_ubigeo">14</field>
     </record>
-    <record id="base.state_pe_lim" model="res.country.state">
+    <record id="base.state_pe_15" model="res.country.state">
         <field name="l10n_pe_ubigeo">15</field>
     </record>
-    <record id="base.state_pe_lor" model="res.country.state">
+    <record id="base.state_pe_16" model="res.country.state">
         <field name="l10n_pe_ubigeo">16</field>
     </record>
-    <record id="base.state_pe_mdd" model="res.country.state">
+    <record id="base.state_pe_17" model="res.country.state">
         <field name="l10n_pe_ubigeo">17</field>
     </record>
-    <record id="base.state_pe_moq" model="res.country.state">
+    <record id="base.state_pe_18" model="res.country.state">
         <field name="l10n_pe_ubigeo">18</field>
     </record>
-    <record id="base.state_pe_pas" model="res.country.state">
+    <record id="base.state_pe_19" model="res.country.state">
         <field name="l10n_pe_ubigeo">19</field>
     </record>
-    <record id="base.state_pe_piu" model="res.country.state">
+    <record id="base.state_pe_20" model="res.country.state">
         <field name="l10n_pe_ubigeo">20</field>
     </record>
-    <record id="base.state_pe_pun" model="res.country.state">
+    <record id="base.state_pe_21" model="res.country.state">
         <field name="l10n_pe_ubigeo">21</field>
     </record>
-    <record id="base.state_pe_sam" model="res.country.state">
+    <record id="base.state_pe_22" model="res.country.state">
         <field name="l10n_pe_ubigeo">22</field>
     </record>
-    <record id="base.state_pe_tac" model="res.country.state">
+    <record id="base.state_pe_23" model="res.country.state">
         <field name="l10n_pe_ubigeo">23</field>
     </record>
-    <record id="base.state_pe_tum" model="res.country.state">
+    <record id="base.state_pe_24" model="res.country.state">
         <field name="l10n_pe_ubigeo">24</field>
     </record>
-    <record id="base.state_pe_uca" model="res.country.state">
+    <record id="base.state_pe_25" model="res.country.state">
         <field name="l10n_pe_ubigeo">25</field>
     </record>
 </crisol>
