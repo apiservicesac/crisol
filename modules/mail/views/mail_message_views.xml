@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="view_message_tree" model="ir.ui.view">
+        <field name="name">mail.message.list</field>
+        <field name="model">mail.message</field>
+        <field name="arch" type="xml">
+            <list string="Messages">
+                <field name="date"/>
+                <field name="subject"/>
+                <field name="author_id"/>
+                <field name="model"/>
+                <field name="res_id"/>
+                <field name="message_type"/>
+                <field name="subtype_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="mail_message_view_form" model="ir.ui.view">
+        <field name="name">mail.message.form</field>
+        <field name="model">mail.message</field>
+        <field name="arch" type="xml">
+            <form string="Message">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="subject"/>
+                            <field name="author_id"/>
+                            <field name="email_from"/>
+                            <field name="date"/>
+                            <field name="message_type"/>
+                            <field name="subtype_id"/>
+                            <field name="is_internal"/>
+                        </group>
+                        <group>
+                            <field name="model"/>
+                            <field name="res_id"/>
+                            <field name="record_name"/>
+                            <field name="parent_id"/>
+                            <field name="mail_activity_type_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Body" name="body">
+                            <field name="body"/>
+                        </page>
+                        <page string="Gateway" name="gateway">
+                            <group>
+                                <group>
+                                    <field name="reply_to"/>
+                                    <field name="message_id"/>
+                                    <field name="mail_server_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Recipients" name="recipients">
+                            <field name="partner_ids" widget="many2many_tags"/>
+                            <field name="notification_ids">
+                                <list>
+                                    <field name="res_partner_id"/>
+                                    <field name="notification_type"/>
+                                    <field name="notification_status"/>
+                                    <field name="is_read"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Tracking" name="page_tracking">
+                            <field name="tracking_value_ids">
+                                <list>
+                                    <field name="field_id"/>
+                                    <field name="old_value_char"/>
+                                    <field name="new_value_char"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Attachments" name="attachments">
+                            <field name="attachment_ids" widget="many2many_tags"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_message_search" model="ir.ui.view">
+        <field name="name">mail.message.search</field>
+        <field name="model">mail.message</field>
+        <field name="arch" type="xml">
+            <search string="Messages Search">
+                <field name="body" string="Content"/>
+                <field name="subject"/>
+                <field name="author_id"/>
+                <field name="model"/>
+                <field name="res_id"/>
+                <filter string="Comments" name="comments" domain='[["message_type", "=", "comment"]]'/>
+                <filter string="Notifications" name="notifications" domain='[["message_type", "=", "notification"]]'/>
+                <group>
+                    <filter string="Type" name="group_message_type" group_by="message_type"/>
+                    <filter string="Model" name="group_model" group_by="model"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_message_subtype_tree" model="ir.ui.view">
+        <field name="name">mail.message.subtype.list</field>
+        <field name="model">mail.message.subtype</field>
+        <field name="arch" type="xml">
+            <list string="Subtypes">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="res_model"/>
+                <field name="default"/>
+                <field name="internal"/>
+                <field name="hidden"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_mail_message_subtype_form" model="ir.ui.view">
+        <field name="name">mail.message.subtype.form</field>
+        <field name="model">mail.message.subtype</field>
+        <field name="arch" type="xml">
+            <form string="Subtype">
+                <sheet>
+                    <group>
+                        <group string="Description">
+                            <field name="name"/>
+                            <field name="sequence"/>
+                            <field name="res_model"/>
+                            <field name="default"/>
+                            <field name="description"/>
+                            <field name="internal"/>
+                            <field name="hidden"/>
+                        </group>
+                        <group string="Auto subscription">
+                            <field name="parent_id"/>
+                            <field name="relation_field"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mail_tracking_value_tree" model="ir.ui.view">
+        <field name="name">mail.tracking.value.list</field>
+        <field name="model">mail.tracking.value</field>
+        <field name="arch" type="xml">
+            <list string="Tracking Value" create="false">
+                <field name="field_id"/>
+                <field name="mail_message_id"/>
+                <field name="old_value_char"/>
+                <field name="new_value_char"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_mail_tracking_value_form" model="ir.ui.view">
+        <field name="name">mail.tracking.value.form</field>
+        <field name="model">mail.tracking.value</field>
+        <field name="arch" type="xml">
+            <form string="Tracking Value" create="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="field_id"/>
+                            <field name="mail_message_id"/>
+                            <field name="currency_id"/>
+                        </group>
+                        <group string="Old values">
+                            <field name="old_value_integer"/>
+                            <field name="old_value_float"/>
+                            <field name="old_value_char"/>
+                            <field name="old_value_text"/>
+                            <field name="old_value_datetime"/>
+                        </group>
+                        <group string="New values">
+                            <field name="new_value_integer"/>
+                            <field name="new_value_float"/>
+                            <field name="new_value_char"/>
+                            <field name="new_value_text"/>
+                            <field name="new_value_datetime"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mail_notification_view_tree" model="ir.ui.view">
+        <field name="name">mail.notification.view.list</field>
+        <field name="model">mail.notification</field>
+        <field name="arch" type="xml">
+            <list string="Notifications" create="false">
+                <field name="mail_message_id"/>
+                <field name="res_partner_id"/>
+                <field name="notification_type"/>
+                <field name="notification_status"/>
+                <field name="is_read"/>
+                <field name="failure_type" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="mail_notification_view_form" model="ir.ui.view">
+        <field name="name">mail.notification.view.form</field>
+        <field name="model">mail.notification</field>
+        <field name="arch" type="xml">
+            <form string="Notification" create="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="mail_message_id"/>
+                            <field name="res_partner_id"/>
+                            <field name="author_id"/>
+                            <field name="mail_mail_id"/>
+                        </group>
+                        <group>
+                            <field name="notification_type"/>
+                            <field name="notification_status"/>
+                            <field name="is_read"/>
+                            <field name="read_date"/>
+                            <field name="failure_type"/>
+                            <field name="failure_reason"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_followers_tree" model="ir.ui.view">
+        <field name="name">mail.followers.list</field>
+        <field name="model">mail.followers</field>
+        <field name="arch" type="xml">
+            <list string="Followers">
+                <field name="res_model"/>
+                <field name="res_id"/>
+                <field name="partner_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_mail_subscription_form" model="ir.ui.view">
+        <field name="name">mail.followers.form</field>
+        <field name="model">mail.followers</field>
+        <field name="arch" type="xml">
+            <form string="Followers Form">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="res_model"/>
+                            <field name="res_id"/>
+                        </group>
+                        <group>
+                            <field name="partner_id"/>
+                        </group>
+                    </group>
+                    <field name="subtype_ids" widget="many2many_tags"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_followers_search" model="ir.ui.view">
+        <field name="name">mail.followers.search</field>
+        <field name="model">mail.followers</field>
+        <field name="arch" type="xml">
+            <search string="Followers">
+                <field name="partner_id"/>
+                <field name="res_model"/>
+                <group>
+                    <filter string="Model" name="group_model" group_by="res_model"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</crisol>

@@ -93,6 +93,30 @@ impl Module for MailModule {
                 "security/mail_security.xml",
                 include_str!("../security/mail_security.xml"),
             ),
+            ModuleDataFile::new(
+                "views/mail_message_views.xml",
+                include_str!("../views/mail_message_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/mail_activity_views.xml",
+                include_str!("../views/mail_activity_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/mail_mail_views.xml",
+                include_str!("../views/mail_mail_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/mail_template_views.xml",
+                include_str!("../views/mail_template_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/res_users_views.xml",
+                include_str!("../views/res_users_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/mail_menus.xml",
+                include_str!("../views/mail_menus.xml"),
+            ),
         ]
     }
 

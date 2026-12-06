@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="email_template_form" model="ir.ui.view">
+        <field name="name">email.template.form</field>
+        <field name="model">mail.template</field>
+        <field name="arch" type="xml">
+            <form string="Templates">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" required="1" placeholder="e.g. &quot;Welcome email&quot;"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="model_id" required="1"/>
+                            <field name="description" placeholder="e.g. &quot;Welcome to MyCompany&quot; or &quot;Nice to meet you, {{ object.name }}&quot;"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Content" name="content">
+                            <group>
+                                <field name="subject" placeholder="e.g. &quot;Welcome to MyCompany&quot; or &quot;Nice to meet you, {{ object.name }}&quot;"/>
+                            </group>
+                            <field name="body_html"/>
+                        </page>
+                        <page string="Email Configuration" name="email_configuration">
+                            <group>
+                                <field name="email_from" placeholder="Override author's email"/>
+                                <field name="use_default_to"/>
+                                <field name="email_to" invisible="use_default_to" placeholder="Comma-separated recipient addresses"/>
+                                <field name="partner_to" invisible="use_default_to" placeholder="Comma-separated ids of recipient partners"/>
+                                <field name="email_cc" invisible="use_default_to" placeholder="Comma-separated carbon copy recipients addresses"/>
+                                <field name="reply_to" placeholder="Email address to which replies will be redirected when sending emails in mass"/>
+                            </group>
+                        </page>
+                        <page string="Settings" name="email_settings">
+                            <group>
+                                <field name="lang" placeholder="{{ object.partner_id.lang }}"/>
+                                <field name="mail_server_id"/>
+                                <field name="auto_delete"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="email_template_tree" model="ir.ui.view">
+        <field name="name">email.template.list</field>
+        <field name="model">mail.template</field>
+        <field name="arch" type="xml">
+            <list string="Templates">
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="subject"/>
+                <field name="description" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_email_template_search" model="ir.ui.view">
+        <field name="name">email.template.search</field>
+        <field name="model">mail.template</field>
+        <field name="arch" type="xml">
+            <search string="Templates">
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="subject"/>
+                <filter string="Archived" name="inactive" domain='[["active", "=", false]]'/>
+                <group>
+                    <filter string="Model" name="model" group_by="model_id"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</crisol>
