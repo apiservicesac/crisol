@@ -24,7 +24,7 @@
                     <notebook>
                         <page name="access_rights" string="Access Rights">
                             <group string="Companies">
-                                <field string="Companies" name="company_ids" widget="many2many_tags"/>
+                                <field string="Companies" name="company_ids" widget="many2many_tags" options="{'no_create': True, 'color_field': 'color'}"/>
                                 <field string="Default Company" name="company_id"/>
                             </group>
                             <field name="group_ids" widget="user_privileges" nolabel="1"/>
