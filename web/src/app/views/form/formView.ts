@@ -66,6 +66,9 @@ import type { LeaveConfirmation } from './unsavedChangesGuard';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormView implements LeaveConfirmation {
+  /** Gear entries of the actions bound to the model: `action:<id>`. */
+  private static readonly boundActionPrefix = 'action:';
+
   protected readonly form = inject(FormContext);
   private readonly editor = inject(RecordEditor);
   protected readonly viewport = inject(Viewport);
@@ -173,6 +176,14 @@ export class FormView implements LeaveConfirmation {
             }
           : { value: 'archive', label: this.transloco.translate('actions.archive'), icon: 'archive', disabled: false },
       );
+    }
+    for (const bound of this.actionResolver.boundTo(this.model())) {
+      actions.push({
+        value: `${FormView.boundActionPrefix}${bound.id}`,
+        label: bound.name,
+        icon: 'arrowRight',
+        disabled: this.isNew(),
+      });
     }
     if (this.capabilities().delete) {
       actions.push({
@@ -290,6 +301,13 @@ export class FormView implements LeaveConfirmation {
   protected async runGearAction(value: string): Promise<void> {
     const recordId = this.recordId();
     if (recordId === null) {
+      return;
+    }
+    if (value.startsWith(FormView.boundActionPrefix)) {
+      const bound = this.actionResolver.byId(Number(value.slice(FormView.boundActionPrefix.length)));
+      if (bound) {
+        await this.actionRunner.openAction(bound, recordId);
+      }
       return;
     }
     if (value === 'archive' || value === 'unarchive') {

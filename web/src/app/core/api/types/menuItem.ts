@@ -11,6 +11,10 @@ export interface WindowAction {
   view_modes: string[];
   domain: Domain;
   context: Record<string, unknown>;
+  /** `new` opens the action in a dialog (a wizard); `current` in the main area. */
+  target: string;
+  /** The model whose form gear lists the action (Odoo's `binding_model_id`), false for none. */
+  binding_model: string | false;
 }
 
 export interface MenuItem {

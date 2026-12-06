@@ -29,6 +29,11 @@ export class ActionResolver {
     return (this.actions.data() ?? []).find((action) => action.model === model) ?? null;
   }
 
+  /** The actions a model's form gear lists (Odoo's `binding_model_id`). */
+  boundTo(model: string): WindowAction[] {
+    return (this.actions.data() ?? []).filter((action) => action.binding_model === model);
+  }
+
   /** The stack with its actions; null when a path names no action the user may open. */
   resolve(stack: readonly ActionStackEntry[]): ResolvedStackEntry[] | null {
     const resolved: ResolvedStackEntry[] = [];

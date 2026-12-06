@@ -5,13 +5,11 @@ import type { Favorite } from './favorite';
 import type { GroupBySpec, SearchArch } from './searchArch';
 import type { FieldSearch, SearchFacet } from './searchFacet';
 
-import { isClientViewType, type ClientViewType } from '../../core/api/types/clientViewType';
-
-/** How an action shows its records: from a list or kanban arch, or a screen the client draws. */
-export type CollectionViewType = 'list' | 'kanban' | ClientViewType;
+/** How an action shows its records: from a list or a kanban arch. */
+export type CollectionViewType = 'list' | 'kanban';
 
 export function isCollectionViewType(mode: string): mode is CollectionViewType {
-  return mode === 'list' || mode === 'kanban' || isClientViewType(mode);
+  return mode === 'list' || mode === 'kanban';
 }
 
 /**

@@ -1,8 +1,0 @@
-/** View types the web client draws itself instead of from an arch (`docs/08-permissions.md`). */
-export type ClientViewType = 'access_explain';
-
-export const clientViewTypes: readonly ClientViewType[] = ['access_explain'];
-
-export function isClientViewType(mode: string): mode is ClientViewType {
-  return clientViewTypes.some((viewType) => viewType === mode);
-}

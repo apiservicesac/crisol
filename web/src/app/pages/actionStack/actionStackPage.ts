@@ -5,9 +5,8 @@ import { ListSkeleton } from '../../views/list/listSkeleton';
 import { FormView } from '../../views/form/formView';
 import type { LeaveConfirmation } from '../../views/form/unsavedChangesGuard';
 import { SettingsFormView } from '../../views/settings/settingsFormView';
-import { CollectionStateStore } from '../../views/controlPanel/collectionStateStore';
-import { PermissionScreen } from '../../views/permissions/permissionScreen';
-import { isClientViewType } from '../../core/api/types/clientViewType';
+import { ActionRunner } from '../../views/dialogs/actionRunner';
+import { DialogActionPage } from '../dialogAction/dialogActionPage';
 import { AppShell } from '../../shell/appShell';
 import { MenuStore } from '../../shell/menuStore';
 import { ActionResolver } from '../../shell/router/actionResolver';
@@ -19,16 +18,16 @@ import { CrisolUrl } from '../../shell/router/crisolUrl';
  */
 @Component({
   selector: 'crisol-action-stack-page',
-  imports: [ActionPage, AppShell, FormView, ListSkeleton, NotFoundPage, PermissionScreen, SettingsFormView],
+  imports: [ActionPage, AppShell, DialogActionPage, FormView, ListSkeleton, NotFoundPage, SettingsFormView],
   template: `
     @if (trail(); as trail) {
       <crisol-app-shell [app]="app()">
         @for (screen of [screenKey()]; track screen) {
           @if (trail.at(-1)?.resId === null) {
-            @if (isSettings()) {
+            @if (isDialog()) {
+              <crisol-dialog-action-page [trail]="trail" />
+            } @else if (isSettings()) {
               <crisol-settings-form-view [trail]="trail" />
-            } @else if (clientView(); as view) {
-              <crisol-permission-screen [trail]="trail" [viewType]="view" />
             } @else {
               <crisol-action-page [trail]="trail" />
             }
@@ -49,7 +48,6 @@ import { CrisolUrl } from '../../shell/router/crisolUrl';
 export class ActionStackPage implements LeaveConfirmation {
   private readonly menuStore = inject(MenuStore);
   protected readonly resolver = inject(ActionResolver);
-  private readonly stateStore = inject(CollectionStateStore);
   private readonly crisolUrl = inject(CrisolUrl);
 
   /** The URL after `/crisol/`, set by `actionStackMatcher`. */
@@ -73,19 +71,12 @@ export class ActionStackPage implements LeaveConfirmation {
     }
     return null;
   });
+  /** An action that opens in a dialog (`target: new`), over the screen the user came from. */
+  protected readonly isDialog = computed(() => this.trail()?.at(-1)?.action.target === ActionRunner.dialogTarget);
   /** An action that only has a form (Odoo's settings): the settings screen of its model. */
   protected readonly isSettings = computed(() => {
     const modes = this.trail()?.at(-1)?.action.view_modes ?? [];
     return modes.length === 1 && modes[0] === 'form';
-  });
-  /** The screen the client draws for the top action, when its active view type is one. */
-  protected readonly clientView = computed(() => {
-    const action = this.trail()?.at(-1)?.action;
-    if (!action) {
-      return null;
-    }
-    const viewType = this.stateStore.for(action.id).activeViewType(action.view_modes);
-    return isClientViewType(viewType) ? viewType : null;
   });
   /** A new screen per breadcrumb level and action; the pager keeps the same form. */
   protected readonly screenKey = computed(() => {

@@ -5,6 +5,9 @@
         <field name="model">res.users</field>
         <field name="arch" type="xml">
             <form string="Users">
+                <header>
+                    <button name="action_see_as" type="object" string="See as this user" groups="base.group_erp_manager" invisible="not id"/>
+                </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box"/>
                     <field name="image_1920" widget="image" class="oe_avatar"/>

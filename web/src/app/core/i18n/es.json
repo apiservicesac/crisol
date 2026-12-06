@@ -85,8 +85,7 @@
   },
   "views": {
     "list": "Lista",
-    "kanban": "Kanban",
-    "access_explain": "¿Por qué?"
+    "kanban": "Kanban"
   },
   "search": {
     "label": "Buscar",
@@ -223,63 +222,6 @@
   "privileges": {
     "none": "Sin acceso",
     "otherGroups": "Otros grupos"
-  },
-  "permissions": {
-    "model": "Modelo",
-    "subject": "Grupo o usuario",
-    "scopeLabel": "Alcance",
-    "everyone": "Todos",
-    "user": "Usuario",
-    "chooseUser": "Elige un usuario",
-    "operationLabel": "Operación",
-    "recordId": "ID del registro (opcional)",
-    "why": "¿Por qué?",
-    "summary": "Qué puede hacer",
-    "seeAs": "Ver como este usuario",
-    "summaryTitle": "Lo que puede hacer en cada modelo",
-    "grant": "Permiso",
-    "applies": "Le aplica",
-    "covers": "Da la operación",
-    "matches": "Incluye el registro",
-    "decidedBy": "Decidió: {{names}}",
-    "scope": {
-      "all": "Todos",
-      "company": "Compañía",
-      "own": "Propios",
-      "related": "Según documento"
-    },
-    "level": {
-      "hidden": "Oculto",
-      "readonly": "Solo lectura",
-      "editable": "Editable",
-      "default": "Por defecto"
-    },
-    "effect": {
-      "allow": "Permite",
-      "restrict": "Restringe",
-      "deny": "Prohíbe"
-    },
-    "decision": {
-      "allowed": "Permitido",
-      "denied": "Negado"
-    },
-    "reason": {
-      "granted": "Un permiso le da la operación sobre lo pedido.",
-      "no_grant": "Ningún permiso suyo da esta operación en el modelo.",
-      "prohibited": "Una prohibición o restricción se lo impide.",
-      "outside_scope": "El registro está fuera del alcance de sus permisos.",
-      "company": "El registro es de una compañía a la que no tiene acceso."
-    },
-    "operation": {
-      "read": "Leer",
-      "create": "Crear",
-      "write": "Modificar",
-      "unlink": "Eliminar",
-      "archive": "Archivar",
-      "export": "Exportar",
-      "import": "Importar",
-      "print": "Imprimir"
-    }
   },
   "files": {
     "upload": "Subir",

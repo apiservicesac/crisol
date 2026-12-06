@@ -7,15 +7,10 @@ pub struct DefaultViewBuilder;
 
 impl DefaultViewBuilder {
     pub const LIST_COLUMNS: usize = 6;
-    /// View types the web client draws itself; their arch is an empty root.
-    pub const CLIENT_VIEW_TYPES: [&'static str; 1] = ["access_explain"];
 
     pub fn build(schema: &ModelSchema, view_type: &str) -> XmlElement {
         let fields = Self::visible_fields(schema);
         match view_type {
-            client if Self::CLIENT_VIEW_TYPES.contains(&client) => {
-                Self::element(client, Vec::new())
-            }
             "form" => {
                 let group = Self::element(
                     "group",

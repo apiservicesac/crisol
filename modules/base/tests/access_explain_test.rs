@@ -96,3 +96,23 @@ async fn explain_access_answers_with_the_deciding_permissions_first() {
         "explaining again replaces the lines"
     );
 }
+
+#[tokio::test]
+async fn see_as_this_user_answers_the_client_action_with_the_user() {
+    let database = BaseDatabase::create("base_see_as_user").await;
+    let mut environment = database.environment().await;
+    let admin = first_id(
+        &mut environment,
+        "res.users",
+        Domain::condition("login", DomainOperator::Equal, json!("admin")),
+    )
+    .await;
+    let action = environment
+        .browse("res.users", vec![admin])
+        .call(&mut environment, "action_see_as", json!({}))
+        .await
+        .unwrap();
+    assert_eq!(action["type"], "ir.actions.client");
+    assert_eq!(action["tag"], "see_as_user");
+    assert_eq!(action["params"]["user_id"], json!(admin));
+}

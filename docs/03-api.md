@@ -83,7 +83,7 @@ A menu shows when it has no `group_ids` or the user has one of them, and its act
 }
 ```
 
-`GET /api/v1/models/{model}/views/{type}` with `type` in `list`, `form`, `kanban`, `search` (and the client-drawn `access_explain`, whose arch is an empty root) → the primary view of that type (lowest priority, no `inherit_id`) with every extension applied, each view translated term by term into the user's language, as a JSON tree:
+`GET /api/v1/models/{model}/views/{type}` with `type` in `list`, `form`, `kanban`, `search` → the primary view of that type (lowest priority, no `inherit_id`) with every extension applied, each view translated term by term into the user's language, as a JSON tree:
 
 ```json
 { "xml_id": "base.view_partner_form", "arch": { "tag": "form", "attrs": { "string": "Contact" }, "children": [ { "tag": "field", "attrs": { "name": "name" }, "children": [] } ] } }

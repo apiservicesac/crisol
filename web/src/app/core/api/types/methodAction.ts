@@ -16,6 +16,7 @@ export interface WindowActionResult {
 export interface ClientActionResult {
   type: 'ir.actions.client';
   tag: string;
+  params?: Record<string, unknown>;
 }
 
 export interface CloseActionResult {

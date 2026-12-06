@@ -1,7 +1,8 @@
 use chrono::{DateTime, Utc};
+use crisol_core::Value;
 use crisol_core::typed::{Html, Many2many, Many2one, One2many};
 use crisol_macros::{methods, model};
-use crisol_orm::{Environment, OrmError, RecordSet};
+use crisol_orm::{Environment, Operation, OrmError, RecordSet};
 use serde_json::{Value as JsonValue, json};
 
 use super::{ApiKey, ApiKeyDescription, Company, Device, Group, Partner};
@@ -89,6 +90,10 @@ pub struct User {
 impl User {
     /// The form of the user's own preferences (Odoo's `view_users_form_simple_modif`).
     pub const PREFERENCES_VIEW: &'static str = "base.view_users_form_simple_modif";
+    /// The client action showing the application as another user.
+    pub const SEE_AS_TAG: &'static str = "see_as_user";
+    /// Who may see as another user: readers of permissions.
+    pub const GRANT_MODEL: &'static str = "crisol.grant";
 
     /// My Preferences: the current user's preferences in a dialog (Odoo's
     /// `action_get`, which reads `base.action_res_users_my`)
@@ -105,6 +110,34 @@ impl User {
             "res_id": environment.user_id(),
             "target": "new",
             "views": [[Self::PREFERENCES_VIEW, "form"]],
+        }))
+    }
+
+    /// See as this user: the web client shows the whole application as the
+    /// user (`X-Crisol-Simulate-User`), for readers of `crisol.grant`
+    #[api(read)]
+    async fn action_see_as(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        let _ = arguments;
+        environment
+            .ensure_operation(Self::GRANT_MODEL, Operation::READ, &[])
+            .await?;
+        let user = records
+            .read(environment, &["name"])
+            .await?
+            .into_iter()
+            .next()
+            .unwrap_or_default();
+        Ok(json!({
+            "type": "ir.actions.client",
+            "tag": Self::SEE_AS_TAG,
+            "params": {
+                "user_id": records.ids().first().copied().unwrap_or_default(),
+                "name": user.get("name").and_then(Value::as_text).unwrap_or_default(),
+            },
         }))
     }
 

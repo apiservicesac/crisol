@@ -6,7 +6,18 @@ import type { MenuItem, WindowAction } from '../core/api/types/menuItem';
 import { MenuStore } from './menuStore';
 
 function action(id: number, path: string, model: string): WindowAction {
-  return { id, xml_id: false, path, name: path, model, view_modes: ['list', 'form'], domain: [], context: {} };
+  return {
+    id,
+    xml_id: false,
+    path,
+    name: path,
+    model,
+    view_modes: ['list', 'form'],
+    domain: [],
+    context: {},
+    target: 'current',
+    binding_model: false,
+  };
 }
 
 function menu(id: number, name: string, children: MenuItem[], opens: WindowAction | null = null): MenuItem {

@@ -76,8 +76,11 @@
     <record id="action_access_explain" model="ir.actions.act_window">
         <field name="name">Explain Access</field>
         <field name="path">access-explain</field>
-        <field name="res_model">crisol.grant</field>
-        <field name="view_mode">access_explain</field>
+        <field name="res_model">crisol.access.explain</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_res_users"/>
+        <field name="context">{"active_id_field": "user_id"}</field>
     </record>
     <record id="action_permission_history" model="ir.actions.act_window">
         <field name="name">Permission History</field>

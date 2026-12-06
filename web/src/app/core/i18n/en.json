@@ -85,8 +85,7 @@
   },
   "views": {
     "list": "List",
-    "kanban": "Kanban",
-    "access_explain": "Why?"
+    "kanban": "Kanban"
   },
   "search": {
     "label": "Search",
@@ -223,63 +222,6 @@
   "privileges": {
     "none": "No access",
     "otherGroups": "Other groups"
-  },
-  "permissions": {
-    "model": "Model",
-    "subject": "Group or user",
-    "scopeLabel": "Scope",
-    "everyone": "Everyone",
-    "user": "User",
-    "chooseUser": "Choose a user",
-    "operationLabel": "Operation",
-    "recordId": "Record ID (optional)",
-    "why": "Why?",
-    "summary": "What they can do",
-    "seeAs": "See as this user",
-    "summaryTitle": "What they can do on each model",
-    "grant": "Permission",
-    "applies": "Applies",
-    "covers": "Gives the operation",
-    "matches": "Covers the record",
-    "decidedBy": "Decided by: {{names}}",
-    "scope": {
-      "all": "All",
-      "company": "Company",
-      "own": "Own",
-      "related": "Related document"
-    },
-    "level": {
-      "hidden": "Hidden",
-      "readonly": "Read-only",
-      "editable": "Editable",
-      "default": "Default"
-    },
-    "effect": {
-      "allow": "Allows",
-      "restrict": "Restricts",
-      "deny": "Denies"
-    },
-    "decision": {
-      "allowed": "Allowed",
-      "denied": "Denied"
-    },
-    "reason": {
-      "granted": "A permission gives the operation on what was asked.",
-      "no_grant": "None of their permissions gives this operation on the model.",
-      "prohibited": "A prohibition or restriction prevents it.",
-      "outside_scope": "The record is outside the scope of their permissions.",
-      "company": "The record belongs to a company they cannot access."
-    },
-    "operation": {
-      "read": "Read",
-      "create": "Create",
-      "write": "Modify",
-      "unlink": "Delete",
-      "archive": "Archive",
-      "export": "Export",
-      "import": "Import",
-      "print": "Print"
-    }
   },
   "files": {
     "upload": "Upload",
