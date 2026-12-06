@@ -30,6 +30,6 @@ pub use records::{
 };
 pub use registry::{
     AggregateTrigger, ChangeFuture, ChangeObserver, DefaultsFuture, DefaultsProvider,
-    DependencyPath, ModelSchema, Registry, RegistryBuilder, RelatedTrigger,
+    DependencyPath, ModelSchema, Registry, RegistryBuilder, RegistryHandle, RelatedTrigger,
 };
 pub use schema::{SchemaReport, SchemaSynchronizer};

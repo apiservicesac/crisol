@@ -1,9 +1,10 @@
 use std::sync::{Arc, RwLock};
 
-use crisol_orm::Registry;
+use super::Registry;
 
-/// The registry every new request uses. Installing or uninstalling modules
-/// replaces it; requests already running keep the one they started with.
+/// The registry every new request and job uses. Installing or uninstalling
+/// modules replaces it; requests and jobs already running keep the one they
+/// started with.
 #[derive(Clone)]
 pub struct RegistryHandle {
     current: Arc<RwLock<Arc<Registry>>>,

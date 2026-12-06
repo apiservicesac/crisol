@@ -7,6 +7,7 @@ mod model_schema;
 #[allow(clippy::module_inception)]
 mod registry;
 mod registry_builder;
+mod registry_handle;
 mod related_resolver;
 mod related_trigger;
 
@@ -18,5 +19,6 @@ pub use dependency_path::DependencyPath;
 pub use model_schema::ModelSchema;
 pub use registry::Registry;
 pub use registry_builder::RegistryBuilder;
+pub use registry_handle::RegistryHandle;
 pub(crate) use related_resolver::RelatedResolver;
 pub use related_trigger::RelatedTrigger;

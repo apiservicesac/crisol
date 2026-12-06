@@ -3,9 +3,9 @@ use std::path::Path;
 use std::sync::Arc;
 
 use crisol_loader::TranslationCatalog;
-use crisol_orm::{DiskAttachmentStore, RegistryBuilder};
+use crisol_orm::{DiskAttachmentStore, RegistryBuilder, RegistryHandle};
 use crisol_security::PermissionEngine;
-use crisol_server::{CrisolServer, RegistryHandle, ServerState};
+use crisol_server::{CrisolServer, ServerState};
 use sqlx::postgres::PgPoolOptions;
 
 use crate::installed_modules::InstalledModules;
