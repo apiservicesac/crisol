@@ -3,6 +3,7 @@ import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../core/api/recordApi';
 import type { Domain } from '../../core/api/types/domain';
 import type { RecordGroup } from '../../core/api/types/readGroup';
+import { ActionSearchContext } from '../shared/actionSearchContext';
 import { domainAnd } from '../shared/domainAlgebra';
 import { CollectionState } from '../controlPanel/collectionState';
 
@@ -18,6 +19,7 @@ export interface GroupRecordsSource {
 /** The records of one expanded group (the search domain AND the group's own domain), loaded on demand. */
 export function injectGroupRecords(source: GroupRecordsSource) {
   const recordApi = inject(RecordApi);
+  const searchContext = inject(ActionSearchContext, { optional: true });
   const query = injectQuery(() => ({
     ...recordApi.searchReadQuery(source.model(), {
       domain: domainAnd([source.baseDomain(), source.group().domain]),
@@ -25,6 +27,7 @@ export function injectGroupRecords(source: GroupRecordsSource) {
       ...(source.order() ? { order: source.order() } : {}),
       limit: CollectionState.pageSize,
       offset: 0,
+      context: searchContext?.context() ?? {},
     }),
     enabled: source.expanded(),
   }));

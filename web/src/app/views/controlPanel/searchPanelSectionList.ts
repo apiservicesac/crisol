@@ -5,6 +5,7 @@ import { RecordApi } from '../../core/api/recordApi';
 import type { Domain } from '../../core/api/types/domain';
 import { Icon } from '../../design/icon/icon';
 import { Skeleton } from '../../design/skeleton/skeleton';
+import { ActionSearchContext } from '../shared/actionSearchContext';
 import type { CollectionState } from './collectionState';
 import type { SearchPanelSection } from './searchArch';
 
@@ -50,6 +51,7 @@ interface PanelValue {
 })
 export class SearchPanelSectionList {
   private readonly recordApi = inject(RecordApi);
+  private readonly searchContext = inject(ActionSearchContext, { optional: true });
 
   readonly model = input.required<string>();
   readonly section = input.required<SearchPanelSection>();
@@ -62,6 +64,7 @@ export class SearchPanelSectionList {
       domain: this.domain(),
       groupby: this.section().name,
       aggregates: [],
+      context: this.searchContext?.context() ?? {},
     }),
   );
   protected readonly values = computed<PanelValue[]>(() =>

@@ -1,3 +1,4 @@
+import type { SearchContext } from './searchContext';
 import type { Domain } from './domain';
 
 export type Many2oneValue = [number, string];
@@ -16,6 +17,7 @@ export interface SearchReadRequest {
   order?: string;
   limit: number;
   offset: number;
+  context?: SearchContext;
 }
 
 export interface SearchReadResult {

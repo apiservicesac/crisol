@@ -52,6 +52,7 @@ import { MobileRecordRow } from '../../views/list/mobileRecordRow';
 import { FormContext } from '../../views/form/formContext';
 import { archCapabilities } from '../../views/shared/archCapabilities';
 import { childElements, fieldElements } from '../../views/shared/archQueries';
+import { ActionSearchContext } from '../../views/shared/actionSearchContext';
 import { domainAnd } from '../../views/shared/domainAlgebra';
 
 /** The window action on top of the stack shown as a list or kanban, with its control panel. */
@@ -77,6 +78,7 @@ import { domainAnd } from '../../views/shared/domainAlgebra';
     ViewSwitcher,
   ],
   templateUrl: './actionPage.html',
+  providers: [ActionSearchContext],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -115,6 +117,7 @@ export class ActionPage {
     computed(() => this.action().name),
   );
   private readonly model = computed(() => this.action().model);
+  private readonly searchContext = inject(ActionSearchContext);
   protected readonly viewTypes = computed<CollectionViewType[]>(() => {
     const modes = this.action().view_modes;
     const collectionModes = modes.filter(isCollectionViewType);
@@ -275,6 +278,7 @@ export class ActionPage {
         aggregates: this.columns()
           .filter((column) => column.aggregate !== null)
           .map((column) => column.name),
+        context: this.searchContext.context(),
       }),
       enabled: groupBy !== null && this.ready(),
     };
@@ -293,6 +297,7 @@ export class ActionPage {
         ...(order ? { order } : {}),
         limit: CollectionState.pageSize,
         offset: this.state().offset(),
+        context: this.searchContext.context(),
       }),
       enabled: this.ready() && this.ungrouped(),
     };
@@ -339,6 +344,7 @@ export class ActionPage {
   });
 
   constructor() {
+    this.searchContext.follow(computed(() => this.action().context));
     effect(() => {
       this.domain();
       this.selection.clear();
