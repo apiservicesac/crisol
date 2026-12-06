@@ -57,13 +57,18 @@ export class FieldFormatter {
         );
       }
       case 'datetime':
-        return new StrftimeFormatter(locale).format(
-          new Date(String(value)),
-          `${this.localeStore.dateFormat()} ${this.localeStore.timeFormat()}`,
-        );
+        return this.formatDateTime(new Date(String(value)));
       default:
         return String(value);
     }
+  }
+
+  /** A moment in the date and time formats of the user's language. */
+  formatDateTime(moment: Date): string {
+    return new StrftimeFormatter(this.localeStore.localeTag()).format(
+      moment,
+      `${this.localeStore.dateFormat()} ${this.localeStore.timeFormat()}`,
+    );
   }
 
   /** `32 bytes`, `1.21 KB`, `3.40 MB`, as Odoo's `human_size`. */

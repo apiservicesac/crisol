@@ -9,6 +9,7 @@ import { CopyClipboardWidget } from './copyClipboardWidget';
 import type { FieldWidget } from './fieldWidget';
 import { ImageWidget } from './imageWidget';
 import { LinkWidget } from './linkWidget';
+import { TimezoneMismatchWidget } from './timezoneMismatchWidget';
 import { UserPrivilegesWidget } from './userPrivilegesWidget';
 
 /** Widgets a view names with `widget="..."`, used instead of the field type's. */
@@ -23,6 +24,7 @@ export const namedWidgets: Readonly<Record<string, Type<FieldWidget>>> = {
   email: LinkWidget,
   image: ImageWidget,
   phone: LinkWidget,
+  timezone_mismatch: TimezoneMismatchWidget,
   url: LinkWidget,
   user_privileges: UserPrivilegesWidget,
 };

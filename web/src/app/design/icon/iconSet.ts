@@ -42,6 +42,7 @@ import {
   LucideSquareKanban,
   LucideStar,
   LucideTrash,
+  LucideTriangleExclamationPoint,
   LucideUndo2,
   LucideUpload,
   LucideUserPlus,
@@ -104,6 +105,7 @@ export const uiIcons = {
   unarchive: LucideArchiveArrowUp,
   undo: LucideUndo2,
   upload: LucideUpload,
+  warning: LucideTriangleExclamationPoint,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof uiIcons;
