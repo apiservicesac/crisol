@@ -30,6 +30,12 @@ msgid ") and"
 msgstr ") y"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_users_form
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
+msgid "Add a language"
+msgstr "Agregar un idioma"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_partner_industry__active
 msgid "Archived industries are hidden"
 msgstr "Las industrias archivadas se ocultan"
@@ -43,6 +49,11 @@ msgstr "Tasa de la empresa"
 #: model:ir.model.fields,help:base.field_res_currency_rate__company_id
 msgid "Company using the rate; empty means every company"
 msgstr "Compañía que usa la tasa; vacío significa todas las compañías"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "Contact / Address"
+msgstr "Contacto / dirección"
 
 #. module: base
 #: model:ir.model,name:base.model_res_currency_rate

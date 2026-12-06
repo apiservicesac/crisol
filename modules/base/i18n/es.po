@@ -421,6 +421,7 @@ msgstr "Activar"
 #: model:ir.model.fields,field_description:base.field_res_partner_category__active
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__active
 #: model:ir.model.fields,field_description:base.field_res_users__active
+#: model_terms:ir.ui.view,arch_db:base.view_currency_search
 #: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "Active"
 msgstr "Activo"
@@ -463,6 +464,12 @@ msgstr "Agregar clave API"
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Add Languages"
 msgstr "Añadir idiomas"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_users_form
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
+msgid "Add a language"
+msgstr "Añadir un idioma"
 
 #. module: base
 #: model:res.country.state,name:base.state_et_aa
@@ -1530,7 +1537,6 @@ msgstr "Archivar y restaurar los registros"
 #: model_terms:ir.ui.view,arch_db:base.res_bank_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
-#: model_terms:ir.ui.view,arch_db:base.view_currency_search
 #: model_terms:ir.ui.view,arch_db:base.view_field_access_search
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_bank_search
@@ -5462,6 +5468,11 @@ msgstr "Construcción"
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
 msgid "Contact"
 msgstr "Contacto"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "Contact / Address"
+msgstr "Contacto/dirección"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_category_form
@@ -10425,6 +10436,7 @@ msgid "In Salah"
 msgstr "Provincia de In Salah"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_currency_search
 #: model_terms:ir.ui.view,arch_db:base.view_lang_search
 #: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "Inactive"
@@ -11172,6 +11184,11 @@ msgstr "Provincia de Djizaks"
 #: model:ir.model.fields,field_description:base.field_res_users__function
 msgid "Job Position"
 msgstr "Puesto de trabajo"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "Job title"
+msgstr "Nombre del puesto"
 
 #. module: base
 #: model:res.country.state,name:base.state_um_67
@@ -13432,6 +13449,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:base.res_device_view_kanban
 msgid "Log out"
 msgstr "Cerrar sesión"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
+msgid "Log out from all devices"
+msgstr "Cerrar sesión en todos los dispositivos"
 
 #. module: base
 #: model:res.country.state,name:base.state_af_log
@@ -21569,6 +21591,16 @@ msgstr "Nombre corto del sector"
 #: model:ir.model,name:base.model_res_users_apikeys_show
 msgid "Show API Key"
 msgstr "Mostrar clave API"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_currency_search
+msgid "Show active currencies"
+msgstr "Mostrar monedas activas"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_currency_search
+msgid "Show inactive currencies"
+msgstr "Mostrar monedas inactivas"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups_privilege__name
