@@ -17,6 +17,8 @@ export class FormContext {
   readonly arch = signal<ArchElement | null>(null);
   readonly fields = signal<FieldDescriptions>({});
   readonly busy = signal(false);
+  /** Odoo's `edit="0"` on the form arch: every field shows read-only. */
+  readonly editable = signal(true);
   readonly invalidFieldNames = signal<ReadonlySet<string>>(new Set());
   /** Set by the form view: saves if needed, then runs `<button type="object">` with its evaluated `context`. */
   runObjectButton: (methodName: string, methodArguments?: object) => Promise<void> = () => Promise.resolve();

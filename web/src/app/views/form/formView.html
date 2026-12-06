@@ -9,7 +9,7 @@
         </button>
       }
       <crisol-breadcrumbs [crumbs]="breadcrumbs()">
-        @if (!viewport.isPhone()) {
+        @if (!viewport.isPhone() && gearActions().length > 0) {
           <crisol-gear-menu [actions]="gearActions()" (selected)="runGearAction($event)" />
         }
         @if (form.state.dirty() || isNew()) {
@@ -41,7 +41,9 @@
     </div>
     <div panelEnd class="flex items-center gap-2">
       @if (viewport.isPhone()) {
-        <crisol-gear-menu [actions]="gearActions()" [boxed]="true" (selected)="runGearAction($event)" />
+        @if (gearActions().length > 0) {
+          <crisol-gear-menu [actions]="gearActions()" [boxed]="true" (selected)="runGearAction($event)" />
+        }
       } @else if (position() >= 0) {
         <crisol-pager
           [label]="position() + 1 + ' / ' + recordIds().length"

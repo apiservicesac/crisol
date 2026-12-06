@@ -71,7 +71,10 @@ export class FieldNode {
   protected readonly inputId = computed(() => `field-${this.fieldName()}`);
   protected readonly label = computed(() => this.node().attrs['string'] ?? this.field()?.string ?? this.fieldName());
   protected readonly readonly = computed(
-    () => Boolean(this.field()?.readonly) || evaluateModifier(this.node().attrs['readonly'], this.form.state.values()),
+    () =>
+      !this.form.editable() ||
+      Boolean(this.field()?.readonly) ||
+      evaluateModifier(this.node().attrs['readonly'], this.form.state.values()),
   );
   protected readonly required = computed(
     () => Boolean(this.field()?.required) || evaluateModifier(this.node().attrs['required'], this.form.state.values()),

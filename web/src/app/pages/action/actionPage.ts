@@ -46,7 +46,8 @@ import { ListSkeleton } from '../../views/list/listSkeleton';
 import { ListView, type RecordOpening } from '../../views/list/listView';
 import { MobileListGroup } from '../../views/list/mobileListGroup';
 import { MobileRecordRow } from '../../views/list/mobileRecordRow';
-import { archDisables, childElements, fieldElements } from '../../views/shared/archQueries';
+import { archCapabilities } from '../../views/shared/archCapabilities';
+import { childElements, fieldElements } from '../../views/shared/archQueries';
 import { domainAnd } from '../../views/shared/domainAlgebra';
 
 /** The window action on top of the stack shown as a list or kanban, with its control panel. */
@@ -182,8 +183,9 @@ export class ActionPage {
       return field ? [{ name, field }] : [];
     });
   });
-  /** Odoo's `create="0"` (or `false`) on the list or kanban arch hides New. */
-  protected readonly canCreate = computed(() => !archDisables(this.viewQuery.data()?.arch.attrs['create']));
+  /** Odoo's `create`, `edit` and `delete` of the list or kanban arch: New, archiving and deleting. */
+  protected readonly capabilities = computed(() => archCapabilities(this.viewQuery.data()?.arch));
+  protected readonly canCreate = computed(() => this.capabilities().create);
   /** The object buttons of the kanban arch's `<footer>`. */
   protected readonly cardButtons = computed<ArchElement[]>(() => {
     const arch = this.viewQuery.data()?.arch;
@@ -296,7 +298,8 @@ export class ActionPage {
 
   protected readonly bulkActions = injectBulkActions({
     model: this.model,
-    archivable: computed(() => this.fields()['active'] !== undefined),
+    archivable: computed(() => this.fields()['active'] !== undefined && this.capabilities().edit),
+    deletable: computed(() => this.capabilities().delete),
     selection: this.selection,
   });
 

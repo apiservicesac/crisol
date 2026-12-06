@@ -28,7 +28,7 @@ import { GearMenu, type GearAction } from '../controlPanel/gearMenu';
 import { Pager } from '../controlPanel/pager';
 import { StatButtons } from '../controlPanel/statButtons';
 import { FormContext } from './formContext';
-import { archDisables } from '../shared/archQueries';
+import { archCapabilities } from '../shared/archCapabilities';
 import { describeFormLayout, formFieldNames } from './formLayout';
 import { FormSkeleton } from './formSkeleton';
 import { FormNode } from './nodes/formNode';
@@ -121,8 +121,9 @@ export class FormView implements LeaveConfirmation {
   }));
 
   protected readonly layout = computed(() => describeFormLayout(this.arch()));
-  /** Odoo's `create="0"` on the form arch hides New. */
-  protected readonly canCreate = computed(() => !archDisables(this.arch()?.attrs['create']));
+  /** Odoo's `create`, `edit` and `delete` of the form arch: New, editing, archiving and deleting. */
+  private readonly capabilities = computed(() => archCapabilities(this.arch()));
+  protected readonly canCreate = computed(() => this.capabilities().create);
 
   protected readonly busy = computed(() => this.form.busy());
   protected readonly setupError = computed(() => {
@@ -161,7 +162,7 @@ export class FormView implements LeaveConfirmation {
   protected readonly gearActions = computed<GearAction[]>(() => {
     const actions: GearAction[] = [];
     const active = this.form.state.values()['active'];
-    if (this.fields()['active'] && !this.isNew()) {
+    if (this.fields()['active'] && !this.isNew() && this.capabilities().edit) {
       actions.push(
         active === false
           ? {
@@ -173,12 +174,14 @@ export class FormView implements LeaveConfirmation {
           : { value: 'archive', label: this.transloco.translate('actions.archive'), icon: 'archive', disabled: false },
       );
     }
-    actions.push({
-      value: 'delete',
-      label: this.transloco.translate('actions.delete'),
-      icon: 'trash',
-      disabled: this.isNew(),
-    });
+    if (this.capabilities().delete) {
+      actions.push({
+        value: 'delete',
+        label: this.transloco.translate('actions.delete'),
+        icon: 'trash',
+        disabled: this.isNew(),
+      });
+    }
     return actions;
   });
 
@@ -188,6 +191,7 @@ export class FormView implements LeaveConfirmation {
       this.form.fields.set(this.fields());
       this.form.arch.set(this.arch());
       this.form.recordId.set(this.recordId());
+      this.form.editable.set(this.capabilities().edit || this.isNew());
     });
     effect(() => {
       const record = this.recordQuery.data()?.[0] ?? null;

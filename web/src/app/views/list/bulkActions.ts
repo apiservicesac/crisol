@@ -19,6 +19,8 @@ interface BulkRequest {
 export interface BulkActionsSource {
   model: Signal<string>;
   archivable: Signal<boolean>;
+  /** The arch allows deleting (`delete="0"` turns it off). */
+  deletable: Signal<boolean>;
   selection: ListSelection;
 }
 
@@ -61,7 +63,7 @@ export function injectBulkActions(source: BulkActionsSource) {
     });
     return [
       ...(source.archivable() ? [action('archive', 'archive'), action('unarchive', 'unarchive')] : []),
-      action('delete', 'trash'),
+      ...(source.deletable() ? [action('delete', 'trash')] : []),
       {
         value: 'export',
         label: transloco.translate('actions.export'),
