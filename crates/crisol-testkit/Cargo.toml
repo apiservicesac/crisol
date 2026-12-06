@@ -14,4 +14,4 @@ crisol-loader = { version = "0.1.0", path = "../crisol-loader" }
 crisol-module-base = { version = "0.1.0", path = "../../modules/base" }
 crisol-orm = { version = "0.1.0", path = "../crisol-orm" }
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
-tokio = { version = "1.54.1", features = ["rt"] }
+tokio = { version = "1.54.1", features = ["rt", "net", "io-util"] }

@@ -14,15 +14,15 @@ use crate::models::{
     ApiKeyDescription, ApiKeyShow, Attachment, AuditEntry, Bank, Company, ConfigParameter,
     ConfigSettings, Country, CountryGroup, CountryState, Cron, CronTrigger, Currency, CurrencyRate,
     DefaultValue, Device, DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group,
-    GroupPrivilege, IdentityCheckWizard, InstalledModule, Job, Language, Menu, ModuleCategory,
-    ModuleDependency, ModuleUninstall, OwnPasswordChange, Partner, PartnerBank, PartnerCategory,
-    PartnerIndustry, PermissionState, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
-    SequenceDateRange, Session, User, UserLog, View, WindowAction,
+    GroupPrivilege, IdentityCheckWizard, InstalledModule, Job, Language, MailServer, Menu,
+    ModuleCategory, ModuleDependency, ModuleUninstall, OwnPasswordChange, Partner, PartnerBank,
+    PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
+    ReflectedSelection, Sequence, SequenceDateRange, Session, User, UserLog, View, WindowAction,
 };
 
 use crate::services::{
     ApiKeyDuration, DefaultValues, FieldAccessLink, IdentityCheck, NewUserGroups,
-    PermissionGeneration,
+    PermissionGeneration, SmtpDelivery,
 };
 
 /// Registers the base models, methods, data, views, menus and translations.
@@ -101,6 +101,7 @@ impl Module for BaseModule {
         registry.model(Cron::definition());
         registry.model(CronTrigger::definition());
         registry.model(Job::definition());
+        registry.model(MailServer::definition());
         Partner::register_methods(registry);
         CurrencyRate::register_methods(registry);
         Currency::register_methods(registry);
@@ -118,6 +119,7 @@ impl Module for BaseModule {
         OwnPasswordChange::register_methods(registry);
         Cron::register_methods(registry);
         Job::register_methods(registry);
+        MailServer::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
@@ -218,6 +220,10 @@ impl Module for BaseModule {
                 include_str!("../views/ir_cron_views.xml"),
             ),
             ModuleDataFile::new(
+                "views/ir_mail_server_views.xml",
+                include_str!("../views/ir_mail_server_views.xml"),
+            ),
+            ModuleDataFile::new(
                 "views/config_parameter_views.xml",
                 include_str!("../views/config_parameter_views.xml"),
             ),
@@ -259,6 +265,7 @@ impl Module for BaseModule {
         terms.extend(ApiKeyDescription::MESSAGES);
         terms.extend(OwnPasswordChange::MESSAGES);
         terms.extend(CronScheduler::MESSAGES);
+        terms.push(SmtpDelivery::SUCCESSFUL_TEST);
         terms
     }
 }

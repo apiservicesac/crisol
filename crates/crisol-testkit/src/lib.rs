@@ -10,6 +10,7 @@ mod blocking_runtime;
 mod database_template;
 mod disposable_database;
 mod run_lease;
+mod smtp_catcher;
 mod source_fingerprint;
 mod stale_database_sweeper;
 mod test_cluster;
@@ -17,4 +18,5 @@ mod test_database;
 
 pub use database_template::DatabaseTemplate;
 pub use disposable_database::DisposableDatabase;
+pub use smtp_catcher::SmtpCatcher;
 pub use test_database::TestDatabase;
