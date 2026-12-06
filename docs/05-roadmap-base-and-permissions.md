@@ -8,7 +8,7 @@ Crisol follows Odoo's layering: a global core and inheritable modules. Nothing i
 
 | Layer | Modules | Holds |
 |---|---|---|
-| Core | `base` | Global models and data: partners, users, companies, all ISO countries, subdivisions, currencies and languages, security, technical models |
+| Core | `base` | Global models and data: partners, users, companies, Odoo 19's countries, states, currencies and languages, security, technical models |
 | Applications | `contacts`, `product`, `sale`, `purchase`, `stock`, `account` | Global business flows, extensible by inheritance |
 | Localization | `l10n_<cc>` (e.g. `l10n_pe`) | Country data and fields (prefixed `l10n_<cc>_`), identification types, taxes, chart of accounts |
 | Country services | `l10n_<cc>_edi` (e.g. `l10n_pe_edi`) | Electronic invoicing and authority integrations (SUNAT), on top of `account` and `l10n_<cc>` |
@@ -38,10 +38,10 @@ What the rest needs from the ORM.
 
 Global data lives in `base`; what only one country needs (codes, fields, its language and currency turned on) lives in its `l10n_<cc>` module, which writes on the `base` records by external id. Data sources and licenses are listed in `THIRD_PARTY_NOTICES.md`.
 
-- [x] All countries (ISO 3166-1) with phone codes, address formats and tax ID labels; country groups.
-- [x] States: first-level ISO 3166-2 subdivisions; Peru departments with their INEI ubigeo code (`l10n_pe`).
+- [x] Countries, states, country groups, currencies and languages with Odoo 19's codes, names, symbols, formats and external identifiers (`base.pe`, `base.PEN`, `base.state_pe_15`, `base.lang_es_PE`); earlier identifiers are renamed on update, keeping their records (`docs/09-settings.md`). A test refuses invisible characters in data and `.po` files.
+- [x] States: Odoo's subdivisions; Peru departments with their INEI ubigeo code (`l10n_pe`).
 - [ ] Peru provinces and districts (INEI ubigeo) in `l10n_pe`.
-- [x] All active currencies (ISO 4217) with symbols, decimals and unit names; rates by date and company.
+- [x] Currencies with symbols, decimals and unit names; rates by date and company.
 - [x] Languages with date, time and number formats.
 - [x] Translated names of countries, states, country groups and currencies as `model:` entries of the modules' `.po` files (`docs/07-translations.md`); Peru's department names are `l10n_pe`'s `es_PE.po` overrides.
 
