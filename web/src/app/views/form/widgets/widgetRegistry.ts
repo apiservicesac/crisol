@@ -8,7 +8,7 @@ import { DatetimeWidget } from './datetimeWidget';
 import type { FieldWidget } from './fieldWidget';
 import { ImageWidget } from './imageWidget';
 import { JsonWidget } from './jsonWidget';
-import { Many2manyWidget } from './many2manyWidget';
+import { Many2manyListWidget } from './many2manyListWidget';
 import { Many2oneWidget } from './many2oneWidget';
 import { NumberWidget } from './numberWidget';
 import { One2manyWidget } from './one2manyWidget';
@@ -28,7 +28,7 @@ export const widgetRegistry = {
   datetime: DatetimeWidget,
   selection: SelectionWidget,
   many2one: Many2oneWidget,
-  many2many: Many2manyWidget,
+  many2many: Many2manyListWidget,
   one2many: One2manyWidget,
   json: JsonWidget,
   binary: BinaryWidget,

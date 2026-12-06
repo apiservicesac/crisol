@@ -16,7 +16,7 @@ import { FieldWidget } from './fieldWidget';
  * an autocomplete to add one.
  */
 @Component({
-  selector: 'crisol-many2many-widget',
+  selector: 'crisol-many2many-tags-widget',
   imports: [Icon, RecordAutocomplete, Tag, TranslocoPipe],
   template: `
     <div
@@ -53,7 +53,7 @@ import { FieldWidget } from './fieldWidget';
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Many2manyWidget extends FieldWidget {
+export class Many2manyTagsWidget extends FieldWidget {
   private readonly recordApi = inject(RecordApi);
   protected readonly ids = computed(() => relationIds(this.value()));
   private readonly names = injectQuery(() => ({

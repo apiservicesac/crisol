@@ -6,6 +6,7 @@ import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { DeveloperModeStore } from '../../../core/preferences/developerModeStore';
 import { FormContext } from '../formContext';
 import type { WidgetDisplay } from '../widgets/fieldWidget';
+import { Many2manyTagsWidget } from '../widgets/many2manyTagsWidget';
 import { namedWidgets } from '../widgets/namedWidgets';
 import { widgetRegistry } from '../widgets/widgetRegistry';
 
@@ -102,9 +103,15 @@ export class FieldNode {
       ? this.formatter.format(this.form.state.values()[this.fieldName()], field, this.node().attrs['widget'] ?? null)
       : '';
   });
-  protected readonly widget = computed(
-    () => namedWidgets[this.node().attrs['widget'] ?? ''] ?? widgetRegistry[this.field()?.type ?? 'char'],
-  );
+  /** The arch's widget, else the field type's; a many2many in a cell of an edited list shows its tags, as Odoo. */
+  protected readonly widget = computed(() => {
+    const named = namedWidgets[this.node().attrs['widget'] ?? ''];
+    const type = this.field()?.type ?? 'char';
+    if (named) {
+      return named;
+    }
+    return type === 'many2many' && this.display() === 'cell' ? Many2manyTagsWidget : widgetRegistry[type];
+  });
   /** Odoo's `oe_avatar`: the record's picture floats to the top right of the sheet. */
   private readonly isAvatar = computed(() => (this.node().attrs['class'] ?? '').split(/\s+/).includes('oe_avatar'));
   protected readonly widgetInputs = computed(() => ({

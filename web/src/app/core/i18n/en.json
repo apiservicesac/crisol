@@ -148,7 +148,8 @@
   },
   "many2many": {
     "add": "Add…",
-    "remove": "Remove {{name}}"
+    "remove": "Remove {{name}}",
+    "removeLine": "Remove"
   },
   "form": {
     "save": "Save",
