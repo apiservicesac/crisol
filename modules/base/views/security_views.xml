@@ -132,18 +132,24 @@
         <field name="name">crisol.grant.search</field>
         <field name="model">crisol.grant</field>
         <field name="arch" type="xml">
-            <search>
-                <field name="model"/>
+            <search string="Permissions">
                 <field name="name"/>
+                <field name="model"/>
                 <field name="group_id"/>
                 <field name="user_id"/>
-                <filter name="grants" string="Grants" domain='[["effect", "=", "allow"]]'/>
-                <filter name="restrictions" string="Restrictions" domain='[["effect", "in", ["restrict", "deny"]]]'/>
+                <filter name="allow" string="Allow" domain='[["effect", "=", "allow"]]'/>
+                <filter name="restrict" string="Restrict" domain='[["effect", "=", "restrict"]]'/>
+                <filter name="deny" string="Deny" domain='[["effect", "=", "deny"]]'/>
+                <separator/>
+                <filter name="everyone" string="Everyone" domain='[["group_id", "=", false], ["user_id", "=", false]]'/>
+                <filter name="for_users" string="For Users" domain='[["user_id", "!=", false]]'/>
                 <separator/>
                 <filter name="archived" string="Archived" domain='[["active", "=", false]]'/>
                 <group>
                     <filter name="group_model" string="Model" group_by="model"/>
                     <filter name="group_group" string="Group" group_by="group_id"/>
+                    <filter name="group_user" string="User" group_by="user_id"/>
+                    <filter name="group_effect" string="Effect" group_by="effect"/>
                 </group>
             </search>
         </field>
