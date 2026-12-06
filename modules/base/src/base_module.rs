@@ -39,6 +39,7 @@ impl Module for BaseModule {
         .category("Hidden/Core")
         .license("Other OSI approved licence")
         .icon("box")
+        .application()
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {

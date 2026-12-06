@@ -116,3 +116,23 @@ async fn apps_install_upgrade_and_uninstall_through_odoo_buttons() {
         "base stays"
     );
 }
+
+#[tokio::test]
+async fn base_is_an_application_so_the_apps_filter_lists_it() {
+    let database = BaseDatabase::create("base_apps_application").await;
+    let mut environment = database.environment().await;
+    let applications = environment
+        .search_read(
+            "ir.module.module",
+            &Domain::condition("application", DomainOperator::Equal, json!(true)),
+            &["name"],
+            &SearchOptions::new(),
+        )
+        .await
+        .unwrap();
+    assert!(
+        applications
+            .iter()
+            .any(|row| row.get("name") == Some(&Value::from("base")))
+    );
+}

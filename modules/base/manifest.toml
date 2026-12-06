@@ -6,4 +6,5 @@ author = "Crisol"
 category = "Hidden/Core"
 license = "Other OSI approved licence"
 icon = "box"
+application = true
 depends = []

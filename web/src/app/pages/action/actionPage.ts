@@ -184,7 +184,9 @@ export class ActionPage {
     return fieldElements(arch).flatMap((element) => {
       const name = element.attrs['name'] ?? '';
       const field = this.fields()[name];
-      return field ? [{ name, field, widget: element.attrs['widget'] ?? null }] : [];
+      return field
+        ? [{ name, field, widget: element.attrs['widget'] ?? null, invisible: element.attrs['invisible'] }]
+        : [];
     });
   });
   /** Odoo's `create`, `edit` and `delete` of the list or kanban arch: New, archiving and deleting. */

@@ -20,6 +20,8 @@ export interface CardField {
   field: FieldDescription;
   /** The arch's `widget`; `badge` shows the value as a badge. */
   widget: string | null;
+  /** The arch's `invisible`: the field is read (for the buttons' modifiers) but not shown. */
+  invisible?: string | undefined;
 }
 
 /**
@@ -97,6 +99,9 @@ export class KanbanCard {
   readonly opened = output();
 
   private readonly recordApi = inject(RecordApi);
+  private readonly shownFields = computed(() =>
+    this.fields().filter((cardField) => !evaluateModifier(cardField.invisible, this.record())),
+  );
   private readonly actionRunner = inject(ActionRunner);
   private readonly queryClient = inject(QueryClient);
   private readonly toastStore = inject(ToastStore);
@@ -107,7 +112,7 @@ export class KanbanCard {
   );
 
   private readonly texts = computed(() =>
-    this.fields().map((cardField) => ({
+    this.shownFields().map((cardField) => ({
       ...cardField,
       text: this.formatter.format(this.record()[cardField.name], cardField.field),
     })),

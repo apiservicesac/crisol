@@ -502,9 +502,9 @@
         <field name="arch" type="xml">
             <kanban create="false" class="o_modules_kanban">
                 <field name="shortdesc"/>
+                <field name="name"/>
                 <field name="summary"/>
-                <field name="author"/>
-                <field name="state"/>
+                <field name="state" invisible="1"/>
                 <footer>
                     <button type="object" class="btn btn-primary btn-sm" name="button_immediate_install" string="Activate" invisible="state != 'uninstalled'" groups="base.group_system"/>
                     <button type="object" class="btn btn-secondary btn-sm" name="button_immediate_upgrade" string="Upgrade" invisible="state != 'installed'" groups="base.group_system"/>
@@ -533,31 +533,33 @@
         <field name="model">ir.module.module</field>
         <field name="arch" type="xml">
             <form create="0" edit="0" string="Module">
+                <header>
+                    <button name="button_immediate_install" string="Activate" invisible="state != 'uninstalled'" type="object" class="btn btn-primary" groups="base.group_system"/>
+                    <button name="button_immediate_upgrade" string="Upgrade" invisible="state != 'installed'" type="object" class="btn btn-primary" groups="base.group_system"/>
+                    <button name="button_uninstall_wizard" string="Uninstall" invisible="state != 'installed'" type="object" class="btn btn-secondary" groups="base.group_system"/>
+                </header>
                 <sheet>
-                    <h1><field name="shortdesc" placeholder="Module Name"/></h1>
-                    <field name="summary" invisible="not summary"/>
-                    <div>
-                        <button name="button_immediate_install" string="Activate" invisible="state != 'uninstalled'" type="object" class="btn btn-primary me-1" groups="base.group_system"/>
-                        <button name="button_immediate_upgrade" invisible="state != 'installed'" string="Upgrade" type="object" class="btn btn-primary me-1" groups="base.group_system"/>
-                        <button name="button_uninstall_wizard" invisible="state != 'installed'" string="Uninstall" type="object" class="btn btn-secondary me-1" groups="base.group_system"/>
+                    <div class="oe_title">
+                        <h1><field name="shortdesc" placeholder="Module Name"/></h1>
+                        <h3><field name="summary" invisible="not summary"/></h3>
+                        <h6><field name="author" invisible="not author"/></h6>
                     </div>
-                    <group>
-                        <group name="identity">
-                            <field name="name"/>
-                            <field name="category_id"/>
-                            <field name="author"/>
-                            <field name="website" widget="url"/>
-                        </group>
-                        <group name="installation">
-                            <field name="latest_version"/>
-                            <field name="state"/>
-                            <field name="license"/>
-                            <field name="application"/>
-                            <field name="auto_install"/>
-                        </group>
-                    </group>
                     <notebook>
                         <page string="Information" name="information">
+                            <group>
+                                <group>
+                                    <field name="category_id"/>
+                                    <field name="name"/>
+                                    <field name="license"/>
+                                    <field name="latest_version"/>
+                                </group>
+                                <group>
+                                    <field name="website" widget="url" invisible="not website"/>
+                                    <field name="state"/>
+                                    <field name="application"/>
+                                    <field name="auto_install"/>
+                                </group>
+                            </group>
                             <field name="description"/>
                         </page>
                         <page string="Technical Data" name="technical_data">

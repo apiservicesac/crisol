@@ -71,6 +71,7 @@ export class FormNode {
     group: 'contents',
     h3: 'mt-3 mb-1.5 block text-base font-semibold text-ink first:mt-0',
     h4: 'mt-2 mb-1 block font-semibold text-ink',
+    h6: 'mb-2 block text-muted',
     p: 'mb-2 block',
     strong: 'inline font-semibold',
     b: 'inline font-semibold',
