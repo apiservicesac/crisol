@@ -24,3 +24,14 @@ export function fieldElements(element: ArchElement): ArchElement[] {
 export function archDisables(value: string | undefined): boolean {
   return value === '0' || value === 'false' || value === 'False';
 }
+
+/**
+ * One entry of an arch's `options="{'key': 'value'}"` (a Python dict as Odoo writes it): its text, quotes removed, or
+ * `undefined` when absent.
+ */
+export function archOption(element: ArchElement, key: string): string | undefined {
+  const options = element.attrs['options'] ?? '';
+  const pattern = new RegExp(`['"]${key}['"]\\s*:\\s*(?:'([^']*)'|"([^"]*)"|([\\w.+-]+))`);
+  const match = pattern.exec(options);
+  return match ? (match[1] ?? match[2] ?? match[3]) : undefined;
+}

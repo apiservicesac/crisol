@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { indentXml } from '../../../core/format/xmlIndenter';
 import { Input } from '../../../design/input/input';
+import { archOption } from '../../shared/archQueries';
 import { FieldWidget } from './fieldWidget';
 
 /**
@@ -36,5 +37,5 @@ export class CodeWidget extends FieldWidget {
     const text = typeof value === 'string' ? value : '';
     return this.isXml() && !this.changed() ? indentXml(text) : text;
   });
-  private readonly isXml = computed(() => /['"]mode['"]\s*:\s*['"]xml['"]/.test(this.node().attrs['options'] ?? ''));
+  private readonly isXml = computed(() => archOption(this.node(), 'mode') === 'xml');
 }
