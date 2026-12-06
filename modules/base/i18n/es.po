@@ -6087,6 +6087,11 @@ msgid "Currency the rate is for"
 msgstr "Moneda del tipo de cambio"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_currency__rate
+msgid "Current Rate"
+msgstr "Tipo actual"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_act_window__target__current
 msgid "Current Window"
 msgstr "Ventana actual"
@@ -6334,6 +6339,7 @@ msgid "Database Structure"
 msgstr "Estructura de la base de datos"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_currency__date
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__name
 #: model_terms:ir.ui.view,arch_db:base.view_currency_rate_search
 msgid "Date"
@@ -10685,6 +10691,11 @@ msgid "Inverse Company Rate"
 msgstr "Tipo de cambio inverso de la compañía"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_currency__inverse_rate
+msgid "Inverse Rate"
+msgstr "Tipo de cambio inverso"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__type__invoice
 #: model:ir.model.fields.selection,name:base.selection__res_partner__type__invoice
 #: model:ir.model.fields.selection,name:base.selection__res_users__type__invoice
@@ -10755,6 +10766,11 @@ msgstr "Región de Iringa"
 #: model:res.country.state,name:base.state_ru_irk
 msgid "Irkutsk"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_currency__is_current_company_currency
+msgid "Is Current Company Currency"
+msgstr "Es la moneda actual de la compañía"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__is_company
@@ -12905,6 +12921,11 @@ msgstr "Última actividad"
 #: model_terms:ir.ui.view,arch_db:base.res_device_view_form
 msgid "Last IP Address"
 msgstr "Última dirección IP"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_currency_list
+msgid "Last Update"
+msgstr "Última actualización"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence_date_range__date_to
@@ -15940,6 +15961,7 @@ msgstr "Provincia de Namangán"
 #: model:ir.model.fields,field_description:base.field_res_users__name
 #: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_form
+#: model_terms:ir.ui.view,arch_db:base.view_currency_form
 #: model_terms:ir.ui.view,arch_db:base.view_currency_list
 #: model_terms:ir.ui.view,arch_db:base.view_partner_list
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
@@ -23811,6 +23833,7 @@ msgstr ""
 "nombres de campos separados por puntos."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_currency__inverse_rate
 #: model:ir.model.fields,help:base.field_res_currency_rate__company_rate
 msgid "The currency of rate 1 to the rate of the currency."
 msgstr "La moneda del tipo 1 al tipo de la moneda."
@@ -23951,6 +23974,11 @@ msgid "The rate of the currency to the currency of rate 1 "
 msgstr "El tipo de la moneda respecto a la moneda del tipo 1 "
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_currency__rate
+msgid "The rate of the currency to the currency of rate 1."
+msgstr "El tipo de la moneda respecto a la moneda del tipo 1"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__reason__company
 msgid "The record belongs to a company of which the user is not a member"
 msgstr ""
@@ -24059,6 +24087,11 @@ msgstr ""
 msgid "This image is too large (above 50 megapixels): reduce its size."
 msgstr ""
 "Esta imagen es demasiado grande (más de 50 megapíxeles): reduzca su tamaño."
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_currency_form
+msgid "This is your company's currency."
+msgstr "Esta es la moneda de su empresa."
 
 #. module: base
 #. odoo-python
@@ -25051,11 +25084,6 @@ msgstr "Reino Unido"
 #: model:res.country,name:base.country_us
 msgid "United States"
 msgstr "Estados Unidos"
-
-#. module: base
-#: model_terms:ir.ui.view,arch_db:base.view_currency_form
-msgid "Units"
-msgstr "Unidades"
 
 #. module: base
 #: model:res.country.state,name:base.state_ss_uy

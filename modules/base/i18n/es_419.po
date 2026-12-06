@@ -74,6 +74,11 @@ msgid "Currency the rate is for"
 msgstr "Moneda de la tasa"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_currency__rate
+msgid "Current Rate"
+msgstr "Tasa actual"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__name
 msgid "Day the rate applies from"
 msgstr "Día desde el que aplica la tasa"
@@ -123,6 +128,16 @@ msgstr "Industria"
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__inverse_company_rate
 msgid "Inverse Company Rate"
 msgstr "Tasa inversa de la compañía"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_currency__inverse_rate
+msgid "Inverse Rate"
+msgstr "Tasa inversa"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_currency__is_current_company_currency
+msgid "Is Current Company Currency"
+msgstr "¿Es la moneda actual de la empresa?"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_country__address_format
@@ -195,6 +210,7 @@ msgid "Technical Rate"
 msgstr "Tasa técnica"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_currency__inverse_rate
 #: model:ir.model.fields,help:base.field_res_currency_rate__company_rate
 msgid "The currency of rate 1 to the rate of the currency."
 msgstr "La divisa de la tasa 1 a la tasa de la divisa."
@@ -208,3 +224,8 @@ msgstr "La tasa de la moneda respecto a la moneda de tasa 1"
 #: model:ir.model.fields,help:base.field_res_currency_rate__inverse_company_rate
 msgid "The rate of the currency to the currency of rate 1 "
 msgstr "La tasa de la divisa a la divisa de la tasa 1 "
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_currency__rate
+msgid "The rate of the currency to the currency of rate 1."
+msgstr "La tasa de la divisa a la divisa de la tasa 1."
