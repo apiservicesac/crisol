@@ -382,3 +382,127 @@ async fn languages_and_timezones_are_selections_and_contacts_take_their_company_
         "an inactive language is refused"
     );
 }
+
+async fn read_one(environment: &mut Environment, id: i64, field_name: &str) -> Value {
+    environment
+        .browse("res.partner", vec![id])
+        .read(environment, &[field_name])
+        .await
+        .unwrap()[0]
+        .get(field_name)
+        .cloned()
+        .unwrap()
+}
+
+#[tokio::test]
+async fn contacts_count_the_active_languages_and_know_their_timezone_offset() {
+    let database = TestDatabase::with_base("base_contacts_languages").await;
+    let mut environment = database.environment().await;
+    let ann = create(
+        &mut environment,
+        FieldValues::new()
+            .with("name", "Ann")
+            .with("tz", "Asia/Kolkata"),
+    )
+    .await;
+    let bob = create(&mut environment, FieldValues::new().with("name", "Bob")).await;
+    assert_eq!(
+        read_one(&mut environment, ann, "active_lang_count").await,
+        Value::Integer(1)
+    );
+    let spanish = Domain::condition("code", DomainOperator::Equal, json!("es_PE"));
+    let peru = environment
+        .search(
+            "res.lang",
+            &spanish,
+            &SearchOptions::new().include_archived(),
+        )
+        .await
+        .unwrap();
+    peru.write(&mut environment, FieldValues::new().with("active", true))
+        .await
+        .unwrap();
+    assert_eq!(
+        read_one(&mut environment, ann, "active_lang_count").await,
+        Value::Integer(2)
+    );
+    assert_eq!(
+        read_one(&mut environment, ann, "tz_offset").await,
+        Value::from("+0530")
+    );
+    assert_eq!(
+        read_one(&mut environment, bob, "tz_offset").await,
+        Value::from("+0000"),
+        "without a timezone, UTC"
+    );
+}
+
+#[tokio::test]
+async fn contacts_with_the_same_tax_id_are_flagged_as_duplicates() {
+    let database = TestDatabase::with_base("base_contacts_same_vat").await;
+    let mut environment = database.environment().await;
+    let peru = country(&mut environment, "PE").await;
+    let acme = create(
+        &mut environment,
+        FieldValues::new()
+            .with("name", "Acme")
+            .with("is_company", true)
+            .with("vat", "20100047218")
+            .with("country_id", peru)
+            .with("company_registry", "R-1"),
+    )
+    .await;
+    let john = create(
+        &mut environment,
+        FieldValues::new()
+            .with("name", "John")
+            .with("parent_id", acme)
+            .with("vat", "20100047218"),
+    )
+    .await;
+    let archived_copy = create(
+        &mut environment,
+        FieldValues::new()
+            .with("name", "Acme old")
+            .with("is_company", true)
+            .with("vat", "20100047218")
+            .with("active", false),
+    )
+    .await;
+    assert_eq!(
+        read_one(&mut environment, acme, "same_vat_partner_id").await,
+        Value::Integer(archived_copy),
+        "archived contacts count, the contact's own people do not"
+    );
+    assert_eq!(
+        read_one(&mut environment, john, "same_vat_partner_id").await,
+        Value::Null,
+        "people of a company are not checked"
+    );
+    assert_eq!(
+        read_one(&mut environment, acme, "same_company_registry_partner_id").await,
+        Value::Null
+    );
+
+    let changes = environment
+        .onchange(
+            "res.partner",
+            FieldValues::new()
+                .with("name", "New")
+                .with("country_id", peru)
+                .with("company_registry", "R-1")
+                .with("vat", "/"),
+            Some("company_registry"),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        changes.get("same_company_registry_partner_id"),
+        Some(&Value::Integer(acme))
+    );
+    assert_eq!(
+        changes.get("same_vat_partner_id"),
+        None,
+        "`/` marks a contact without tax ID"
+    );
+}

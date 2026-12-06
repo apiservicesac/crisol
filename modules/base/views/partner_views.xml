@@ -6,6 +6,27 @@
         <field name="priority">1</field>
         <field name="arch" type="xml">
             <form string="Partners">
+                <div class="alert alert-warning oe_edit_only" role="alert" name="warning_tax" invisible="not same_vat_partner_id and not same_company_registry_partner_id">
+                    Potential duplicates:
+                    <span invisible="not same_vat_partner_id or same_company_registry_partner_id">
+                        <field name="same_vat_partner_id" context="{'show_address': False, 'show_vat': False}"/>
+                        (Same <label for="vat"/>)
+                    </span>
+                    <span invisible="same_vat_partner_id or not same_company_registry_partner_id">
+                        <field name="same_company_registry_partner_id" context="{'show_address': False, 'show_vat': False}"/>
+                        (Same <label for="company_registry"/>)
+                    </span>
+                    <span invisible="not (same_vat_partner_id and same_company_registry_partner_id and same_vat_partner_id == same_company_registry_partner_id)">
+                        <field name="same_vat_partner_id" context="{'show_address': False, 'show_vat': False}"/>
+                        (Same <label for="vat"/> and <label for="company_registry"/>)
+                    </span>
+                    <span invisible="not (same_vat_partner_id and same_company_registry_partner_id and same_vat_partner_id != same_company_registry_partner_id)">
+                        <field name="same_vat_partner_id" context="{'show_address': False, 'show_vat': False}"/>
+                        (Same <label for="vat"/>) and
+                        <field name="same_company_registry_partner_id" context="{'show_address': False, 'show_vat': False}"/>
+                        (Same <label for="company_registry"/>)
+                    </span>
+                </div>
                 <sheet>
                     <div class="oe_button_box" name="button_box"/>
                     <field name="image_1920" widget="image" class="oe_avatar"/>
@@ -42,7 +63,7 @@
                             <field name="function" placeholder="e.g. Sales Director" invisible="is_company"/>
                             <field name="vat" placeholder="e.g. BE0477472701"/>
                             <field name="website" string="Website" widget="url" placeholder="e.g. https://www.example.com"/>
-                            <field name="lang"/>
+                            <field name="lang" invisible="active_lang_count &lt;= 1"/>
                             <field name="category_id" widget="many2many_tags" placeholder='e.g. "B2B", "VIP", "Consulting", ...'/>
                         </group>
                     </group>

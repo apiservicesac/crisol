@@ -1,14 +1,14 @@
 use crisol_core::typed::{Html, Image, Many2many, Many2one, One2many};
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_macros::{methods, model};
-use crisol_orm::{Environment, OrmError, RecordSet, SearchOptions};
+use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 
 use super::{
     CommercialCompanyName, CommercialPartner, Company, CompanyType, Country, CountryState,
     Language, PartnerBank, PartnerCategory, PartnerCompleteName, PartnerIndustry, PartnerLanguage,
     User,
 };
-use crate::services::{PartnerAddress, Timezones};
+use crate::services::{PartnerAddress, PartnerDuplicates, TimezoneOffset, Timezones};
 
 /// `res.partner`: any person or organization we deal with, and their
 /// addresses. A person of a company shows as `Company, Person`.
@@ -101,6 +101,14 @@ pub struct Partner {
     )]
     pub tz: Option<String>,
     #[field(
+        string = "Timezone offset",
+        compute = "compute_tz_offset",
+        depends = ["tz"]
+    )]
+    pub tz_offset: Option<String>,
+    #[field(compute = "compute_active_lang_count", depends = ["lang"])]
+    pub active_lang_count: i64,
+    #[field(
         string = "Tax ID",
         help = "You can use '/' to indicate that the customer has no Tax ID.",
         index
@@ -113,6 +121,18 @@ pub struct Partner {
         index
     )]
     pub company_registry: Option<String>,
+    #[field(
+        string = "Partner with same Tax ID",
+        compute = "compute_same_vat_partner_id",
+        depends = ["vat", "company_id", "country_id", "parent_id"]
+    )]
+    pub same_vat_partner_id: Many2one<Partner>,
+    #[field(
+        string = "Partner with same Company Registry",
+        compute = "compute_same_company_registry_partner_id",
+        depends = ["company_registry", "company_id", "parent_id"]
+    )]
+    pub same_company_registry_partner_id: Many2one<Partner>,
     #[field(
         string = "Banks",
         help = "Bank accounts of the contact",
@@ -316,6 +336,55 @@ impl Partner {
                 })
                 .collect(),
         ))
+    }
+
+    /// How many languages are active, which hides the language of contacts
+    /// while there is only one, whoever reads it (Odoo's `_compute_active_lang_count`)
+    #[api(private)]
+    async fn compute_active_lang_count(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: serde_json::Value,
+    ) -> Result<serde_json::Value, OrmError> {
+        let _ = records;
+        let domain = Domain::condition("active", DomainOperator::Equal, true.into());
+        environment.enter_sudo();
+        let count = environment.search_count(Language::NAME, &domain).await;
+        environment.leave_sudo();
+        Ok(ComputeArguments::same_for_all(&arguments, count?.into()))
+    }
+
+    /// The current UTC offset of each contact's timezone (Odoo's `_compute_tz_offset`)
+    #[api(private)]
+    async fn compute_tz_offset(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: serde_json::Value,
+    ) -> Result<serde_json::Value, OrmError> {
+        let _ = records;
+        TimezoneOffset::of(environment, &arguments).await
+    }
+
+    /// Another contact with the same tax ID (Odoo's `_compute_same_vat_partner_id`)
+    #[api(private)]
+    async fn compute_same_vat_partner_id(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: serde_json::Value,
+    ) -> Result<serde_json::Value, OrmError> {
+        let _ = records;
+        PartnerDuplicates::same_vat(environment, &arguments).await
+    }
+
+    /// Another contact with the same company registry number
+    #[api(private)]
+    async fn compute_same_company_registry_partner_id(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: serde_json::Value,
+    ) -> Result<serde_json::Value, OrmError> {
+        let _ = records;
+        PartnerDuplicates::same_company_registry(environment, &arguments).await
     }
 
     /// The timezones as selection options (Odoo's `_tz_get`)

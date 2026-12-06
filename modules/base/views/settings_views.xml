@@ -41,7 +41,8 @@
                         <page name="calendar" string="Calendar">
                             <group>
                                 <group name="calendar_preferences">
-                                    <field name="tz"/>
+                                    <field name="tz" widget="timezone_mismatch" options="{'tz_offset_field': 'tz_offset'}" readonly="0"/>
+                                    <field name="tz_offset" invisible="1"/>
                                 </group>
                                 <group name="other_calendar_preferences"/>
                             </group>
@@ -86,7 +87,8 @@
                         <page name="calendar" string="Calendar">
                             <group>
                                 <group name="calendar_preferences">
-                                    <field name="tz" readonly="0"/>
+                                    <field name="tz" widget="timezone_mismatch" options="{'tz_offset_field': 'tz_offset'}" readonly="0"/>
+                                    <field name="tz_offset" invisible="1"/>
                                 </group>
                                 <group name="other_calendar_preferences"/>
                             </group>
