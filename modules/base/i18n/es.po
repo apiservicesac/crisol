@@ -129,6 +129,21 @@ msgid "A full application rather than a technical module"
 msgstr "Una aplicación completa y no un módulo técnico"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__reason__granted
+msgid "A permission of the user gives the operation"
+msgstr "Un permiso del usuario da la operación"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__reason__prohibited
+msgid "A prohibition refuses the operation"
+msgstr "Una prohibición rechaza la operación"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain__record_id
+msgid "A record of the model; empty explains the operation on the model"
+msgstr "Un registro del modelo; vacío explica la operación en el modelo"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__required
 msgid "A value is mandatory"
 msgstr "Un valor es obligatorio"
@@ -239,9 +254,23 @@ msgid "Accepted Users"
 msgstr "Usuarios aceptados"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__level
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__level
+#: model:ir.model.fields,field_description:base.field_ir_model_fields__access_ids
+#: model_terms:ir.ui.view,arch_db:base.view_field_access_search
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_form
 msgid "Access"
 msgstr "Acceso"
+
+#. module: base
+#: model:ir.model,name:base.model_crisol_access_explain_field
+msgid "Access Explanation Field"
+msgstr "Campo de la explicación de acceso"
+
+#. module: base
+#: model:ir.model,name:base.model_crisol_access_explain_line
+msgid "Access Explanation Line"
+msgstr "Línea de la explicación de acceso"
 
 #. module: base
 #: model:ir.model,name:base.model_res_groups
@@ -432,6 +461,11 @@ msgid "Address Type"
 msgstr "Tipo de dirección"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_country_form
+msgid "Address format..."
+msgstr "Formato de dirección..."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_device__ip_address
 #: model:ir.model.fields,help:base.field_res_device_log__ip_address
 msgid "Address the device connected from"
@@ -481,6 +515,11 @@ msgstr "Administración/Servicios auxiliares"
 #: model:res.country.state,name:base.state_mr_07
 msgid "Adrar"
 msgstr "Provincia de Adrar"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_country_form
+msgid "Advanced Address Formatting"
+msgstr "Formato avanzado de direcciones"
 
 #. module: base
 #: model:res.country.state,name:base.state_ru_ad
@@ -930,11 +969,14 @@ msgid "All users"
 msgstr "Todos los usuarios"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_line__effect__allow
 #: model:ir.model.fields.selection,name:base.selection__crisol_grant__effect__allow
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
 msgid "Allow"
 msgstr "Permitir"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain_line__effect
 #: model:ir.model.fields,help:base.field_crisol_grant__effect
 msgid ""
 "Allow grants access; Restrict keeps only the records in scope; Deny forbids "
@@ -944,6 +986,7 @@ msgstr ""
 " niega los registros del alcance"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__decision__allowed
 #: model:res.groups,name:base.group_allow_export
 msgid "Allowed"
 msgstr "Permitido"
@@ -1340,6 +1383,16 @@ msgid "Applied when the action opens"
 msgstr "Se aplica al abrir la acción"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_grant_form
+msgid "Applies To"
+msgstr "Se aplica a"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__applies
+msgid "Applies to the User"
+msgstr "Se aplica al usuario"
+
+#. module: base
 #: model:ir.actions.act_window,name:base.action_modules
 #: model:ir.ui.menu,name:base.menu_apps
 #: model:ir.ui.menu,name:base.menu_management
@@ -1439,12 +1492,24 @@ msgid "Architecture"
 msgstr "Arquitectura"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__perm_archive
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__operation__archive
+msgid "Archive"
+msgstr "Archivar"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__perm_archive
+msgid "Archive and restore the records"
+msgstr "Archivar y restaurar los registros"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.edit_menu_access_search
 #: model_terms:ir.ui.view,arch_db:base.ir_filters_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_bank_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_currency_search
+#: model_terms:ir.ui.view,arch_db:base.view_field_access_search
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_bank_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
@@ -1839,6 +1904,7 @@ msgstr "Registro de auditoría"
 #: model:ir.actions.act_window,name:base.action_audit
 #: model:ir.ui.menu,name:base.menu_audit
 #: model_terms:ir.ui.view,arch_db:base.view_audit_list
+#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 msgid "Audit log"
 msgstr "Auditoría"
 
@@ -2878,6 +2944,11 @@ msgid "Bimini"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_act_window__binding_model_id
+msgid "Binding Model"
+msgstr "Modelo vinculante"
+
+#. module: base
 #: model:res.country.state,name:base.state_tr_12
 msgid "Bingöl"
 msgstr "Provincia de Bingöl"
@@ -3870,6 +3941,7 @@ msgid "Canary Islands"
 msgstr "Canarias"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.change_password_own_form
 #: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
 msgid "Cancel"
 msgstr "Cancelar"
@@ -4081,6 +4153,11 @@ msgstr "Cataluña"
 #: model:res.country.state,name:base.state_ar_k
 msgid "Catamarca"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_module_filter
+msgid "Categories"
+msgstr "Categorías"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_module_category__child_ids
@@ -4466,7 +4543,24 @@ msgid "Change My Preferences"
 msgstr "Cambiar mis preferencias"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.change_password_own_form
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
+msgid "Change Password"
+msgstr "Cambiar contraseña"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
+msgid "Change password"
+msgstr "Cambiar contraseña"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__perm_write
+msgid "Change the records"
+msgstr "Modificar los registros"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__changes
+#: model_terms:ir.ui.view,arch_db:base.view_audit_form
 msgid "Changes"
 msgstr "Cambios"
 
@@ -4880,6 +4974,11 @@ msgstr "Cantón de Clervaux"
 #: model:res.country.state,name:base.state_fr_cp
 msgid "Clipperton Island"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_access_explain_form
+msgid "Close"
+msgstr "Cerrar"
 
 #. module: base
 #: model:res.country.state,name:base.state_ro_cj
@@ -5604,9 +5703,38 @@ msgid "Covasna"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__matches
+msgid "Covers the Record"
+msgstr "Cubre el registro"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__perm_create
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__operation__create
+msgid "Create"
+msgstr "Crear"
+
+#. module: base
 #: model:ir.actions.act_window,help:base.action_partners
 msgid "Create a Contact in your address book."
 msgstr "Cree un contacto en su libreta de direcciones."
+
+#. module: base
+#: model:ir.actions.act_window,help:base.action_access
+msgid ""
+"Create a permission: what a group, a user or everyone may do on a model."
+msgstr "Cree un permiso: lo que un grupo, un usuario o todos pueden hacer en un modelo."
+
+#. module: base
+#: model:ir.actions.act_window,help:base.action_restrictions
+msgid ""
+"Create a restriction: the records a group, a user or everyone is limited to,"
+" or never sees."
+msgstr "Cree una restricción: los registros a los que se limita un grupo, un usuario o todos, o que nunca ven."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__perm_create
+msgid "Create records"
+msgstr "Crear registros"
 
 #. module: base
 #: model:res.groups,comment:base.group_partner_manager
@@ -5615,6 +5743,7 @@ msgstr "Crear, modificar y eliminar contactos"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__create
+#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 msgid "Created"
 msgstr "Creado"
 
@@ -5622,6 +5751,10 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_audit_log__create_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__create_uid
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__create_uid
+#: model:ir.model.fields,field_description:base.field_change_password_own__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
@@ -5671,6 +5804,10 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_audit_log__create_date
 #: model:ir.model.fields,field_description:base.field_auth_session__create_date
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__create_date
+#: model:ir.model.fields,field_description:base.field_change_password_own__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
@@ -5897,6 +6034,11 @@ msgstr "Tasas de cambio para usuarios"
 #: model:ir.model.fields,help:base.field_res_currency_rate__currency_id
 msgid "Currency the rate is for"
 msgstr "Moneda del tipo de cambio"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_act_window__target__current
+msgid "Current Window"
+msgstr "Ventana actual"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.sequence_view
@@ -6167,6 +6309,11 @@ msgid "Davao"
 msgstr "Región de Davao"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_audit_search
+msgid "Day"
+msgstr "Día"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.sequence_view
 msgid "Day of the Week (0:Monday): %(weekday)s"
 msgstr "Día de la semana (0: lunes): %(weekday)s"
@@ -6222,6 +6369,16 @@ msgid "Debub"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__decides
+msgid "Decides"
+msgstr "Decide"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain_line__sequence
+msgid "Deciding lines first"
+msgstr "Primero las líneas que deciden"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_lang__decimal_point
 msgid "Decimal Separator"
 msgstr "Separador decimal"
@@ -6230,6 +6387,11 @@ msgstr "Separador decimal"
 #: model:ir.model.fields,field_description:base.field_res_currency__decimal_places
 msgid "Decimal places"
 msgstr "Decimales"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__decision
+msgid "Decision"
+msgstr "Decisión"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
@@ -6287,12 +6449,24 @@ msgid "Delaware"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__perm_unlink
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__operation__unlink
+msgid "Delete"
+msgstr "Eliminar"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_apikeys
 msgid "Delete API key."
 msgstr "Eliminar clave API"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__perm_unlink
+msgid "Delete the records"
+msgstr "Eliminar los registros"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__unlink
+#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 msgid "Deleted"
 msgstr "Eliminado"
 
@@ -6354,6 +6528,11 @@ msgid "Denguélé²"
 msgstr "Denguélé"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__decision__denied
+msgid "Denied"
+msgstr "Denegado"
+
+#. module: base
 #: model:res.country.state,name:base.state_nr_08
 msgid "Denigomodu"
 msgstr ""
@@ -6374,7 +6553,9 @@ msgid "Dennery"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_line__effect__deny
 #: model:ir.model.fields.selection,name:base.selection__crisol_grant__effect__deny
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
 msgid "Deny"
 msgstr "Prohibir"
 
@@ -7017,7 +7198,9 @@ msgid "Edirne"
 msgstr "Provincia de Edirne"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_field__level__editable
 #: model:ir.model.fields.selection,name:base.selection__crisol_field_access__level__editable
+#: model_terms:ir.ui.view,arch_db:base.view_field_access_search
 msgid "Editable"
 msgstr "Editable"
 
@@ -7032,7 +7215,9 @@ msgid "Education"
 msgstr "Educación"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__effect
 #: model:ir.model.fields,field_description:base.field_crisol_grant__effect
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
 msgid "Effect"
 msgstr "Efecto"
 
@@ -7383,6 +7568,18 @@ msgid "Euros"
 msgstr "Euros"
 
 #. module: base
+#: model:ir.actions.act_window,help:base.action_permission_history
+msgid ""
+"Every change to groups, privileges, users, permissions and field access is "
+"listed here."
+msgstr "Aquí se lista cada cambio en grupos, privilegios, usuarios, permisos y acceso a campos."
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
+msgid "Everyone"
+msgstr "Todos"
+
+#. module: base
 #: model:res.country.state,name:base.state_nr_09
 msgid "Ewa"
 msgstr ""
@@ -7404,12 +7601,27 @@ msgid "Expires"
 msgstr "Vence"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_access_explain_form
+msgid "Explain"
+msgstr "Explicar"
+
+#. module: base
 #: model:ir.actions.act_window,name:base.action_access_explain
+#: model:ir.model,name:base.model_crisol_access_explain
 #: model:ir.ui.menu,name:base.menu_access_explain
+#: model_terms:ir.ui.view,arch_db:base.view_access_explain_form
 msgid "Explain Access"
 msgstr "Explicar acceso"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__explain_id
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__explain_id
+msgid "Explanation"
+msgstr "Explicación"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__perm_export
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__operation__export
 #: model:res.groups.privilege,name:base.res_groups_privilege_export
 msgid "Export"
 msgstr "Exportar"
@@ -7423,6 +7635,11 @@ msgstr "Exportar para usuarios autorizados"
 #: model:res.groups,comment:base.group_allow_export
 msgid "Export records to a file"
 msgstr "Exportar registros a un archivo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__perm_export
+msgid "Export the records"
+msgstr "Exportar los registros"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_ui_view__mode__extension
@@ -7630,7 +7847,8 @@ msgid "Fianarantsoa"
 msgstr "Provincia de Fianarantsoa"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_field_access__field
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__field_id
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__field_id
 #: model:ir.model.fields,field_description:base.field_ir_default__field_id
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__field_id
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
@@ -7640,8 +7858,12 @@ msgstr "Campo"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_field_access
+#: model:ir.model.fields,field_description:base.field_res_groups__field_access_ids
 #: model:ir.ui.menu,name:base.menu_field_access
+#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 #: model_terms:ir.ui.view,arch_db:base.view_field_access_list
+#: model_terms:ir.ui.view,arch_db:base.view_field_access_search
+#: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "Field Access"
 msgstr "Acceso a campos"
 
@@ -7656,6 +7878,7 @@ msgid "Field Label"
 msgstr "Etiqueta del campo"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__field
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__name
 msgid "Field Name"
 msgstr "Nombre del campo"
@@ -7717,9 +7940,24 @@ msgid "Fields for users"
 msgstr "Campos para usuarios"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_groups__field_access_ids
+msgid "Fields hidden from or read-only for the members of the group"
+msgstr "Campos ocultos o de solo lectura para los miembros del grupo"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_access_explain_field_access_rights
+msgid "Fields of own access explanations"
+msgstr "Campos de las explicaciones de acceso propias"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model__field_id
 msgid "Fields of the model"
 msgstr "Campos del modelo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain__field_ids
+msgid "Fields of the model hidden from or read-only for the user"
+msgstr "Campos del modelo ocultos o de solo lectura para el usuario"
 
 #. module: base
 #: model:res.country.state,name:base.state_al_04
@@ -7904,6 +8142,11 @@ msgstr "Alimentación/Hostelería"
 #: model:ir.model.fields,help:base.field_res_company__report_footer
 msgid "Footer text displayed at the bottom of all reports."
 msgstr "Texto del pie de página que aparece al final de todos los informes."
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
+msgid "For Users"
+msgstr "Para usuarios"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__relation_field
@@ -8285,6 +8528,11 @@ msgid "Gelderland"
 msgstr "Güeldres"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_grant_form
+msgid "General"
+msgstr "General"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
 msgid "General Information"
 msgstr "Información general"
@@ -8451,6 +8699,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
 msgid "Give a duration for the key's validity"
 msgstr "Proporcione la duración para la validez de la clave"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__covers
+msgid "Gives the Operation"
+msgstr "Da la operación"
 
 #. module: base
 #: model:res.country.state,name:base.state_eg_gz
@@ -8683,11 +8936,6 @@ msgid "Granma"
 msgstr "Provincia de Granma"
 
 #. module: base
-#: model_terms:ir.ui.view,arch_db:base.view_grant_search
-msgid "Grants"
-msgstr "Concesiones"
-
-#. module: base
 #: model:res.country.state,name:base.state_ch_gr
 msgid "Graubünden"
 msgstr "Grisones"
@@ -8745,6 +8993,7 @@ msgstr "Municipalidad del Grosuplje"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__group_id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__group_id
+#: model_terms:ir.ui.view,arch_db:base.view_field_access_search
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "Group"
@@ -8771,6 +9020,7 @@ msgstr "Grupo al que se aplica el permiso"
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__group_ids
 #: model:ir.model.fields,field_description:base.field_res_users__group_ids
 #: model:ir.ui.menu,name:base.menu_action_res_groups
+#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 #: model_terms:ir.ui.view,arch_db:base.view_groups_list
 #: model_terms:ir.ui.view,arch_db:base.view_privilege_form
 msgid "Groups"
@@ -9404,7 +9654,9 @@ msgid "Hidalgo"
 msgstr "Estado de Hidalgo"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_field__level__hidden
 #: model:ir.model.fields.selection,name:base.selection__crisol_field_access__level__hidden
+#: model_terms:ir.ui.view,arch_db:base.view_field_access_search
 msgid "Hidden"
 msgstr "Oculto"
 
@@ -9414,6 +9666,7 @@ msgid "Hidden categories are not shown in the Apps screen"
 msgstr "Las categorías ocultas no se muestran en la pantalla de aplicaciones"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain_field__level
 #: model:ir.model.fields,help:base.field_crisol_field_access__level
 msgid ""
 "Hidden fields are left out of reads, views and exports; read-only fields "
@@ -9421,6 +9674,11 @@ msgid ""
 msgstr ""
 "Los campos ocultos se quitan de lecturas, vistas y exportaciones; los de "
 "solo lectura rechazan escrituras"
+
+#. module: base
+#: model:ir.actions.act_window,help:base.action_field_access
+msgid "Hide a field or make it read-only for a group, a user or everyone."
+msgstr "Oculte un campo o hágalo de solo lectura para un grupo, un usuario o todos."
 
 #. module: base
 #: model:res.country.state,name:base.state_do_39
@@ -9741,6 +9999,10 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_audit_log__id
 #: model:ir.model.fields,field_description:base.field_auth_session__id
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__id
+#: model:ir.model.fields,field_description:base.field_change_password_own__id
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__id
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__id
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__id
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
@@ -10095,6 +10357,17 @@ msgstr "Implementación"
 #: model:ir.model.fields,field_description:base.field_res_groups__implied_ids
 msgid "Implied groups"
 msgstr "Grupos incluidos"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__perm_import
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__operation__import
+msgid "Import"
+msgstr "Importar"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__perm_import
+msgid "Import records"
+msgstr "Importar registros"
 
 #. module: base
 #: model:res.country.state,name:base.state_mt_35
@@ -12582,6 +12855,10 @@ msgstr "Último día del rango"
 #: model:ir.model.fields,field_description:base.field_audit_log__write_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__write_uid
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__write_uid
+#: model:ir.model.fields,field_description:base.field_change_password_own__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
@@ -12631,6 +12908,10 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_audit_log__write_date
 #: model:ir.model.fields,field_description:base.field_auth_session__write_date
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__write_date
+#: model:ir.model.fields,field_description:base.field_change_password_own__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
@@ -13007,6 +13288,11 @@ msgid "Line of the user form this group is an option of"
 msgstr "Línea de la ficha del usuario de la que este grupo es una opción"
 
 #. module: base
+#: model:crisol.grant,name:base.grant_access_explain_line_access_rights
+msgid "Lines of own access explanations"
+msgstr "Líneas de las explicaciones de acceso propias"
+
+#. module: base
 #: model:res.country.state,name:base.state_ru_lip
 msgid "Lipetsk"
 msgstr "Óblast de Lípetsk"
@@ -13107,6 +13393,11 @@ msgstr "Provincia de Loei"
 #: model:res.country.state,name:base.state_lr_lo
 msgid "Lofa"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_device_view_kanban
+msgid "Log out"
+msgstr "Cerrar sesión"
 
 #. module: base
 #: model:res.country.state,name:base.state_af_log
@@ -14704,6 +14995,7 @@ msgstr "Móvil"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__model
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__model_id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__model
 #: model:ir.model.fields,field_description:base.field_crisol_grant__model
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__res_model
@@ -14713,6 +15005,8 @@ msgstr "Móvil"
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__model_id
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__model
 #: model_terms:ir.ui.view,arch_db:base.ir_filters_view_search
+#: model_terms:ir.ui.view,arch_db:base.view_audit_search
+#: model_terms:ir.ui.view,arch_db:base.view_field_access_search
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_data_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
@@ -15565,6 +15859,7 @@ msgstr "Provincia de Namangán"
 #: model:ir.model.fields,field_description:base.field_res_users__name
 #: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_form
+#: model_terms:ir.ui.view,arch_db:base.view_currency_list
 #: model_terms:ir.ui.view,arch_db:base.view_partner_list
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
 msgid "Name"
@@ -15927,6 +16222,16 @@ msgid "New Mexico"
 msgstr "Nuevo México"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_change_password_own__new_password
+msgid "New Password"
+msgstr "Nueva contraseña"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_change_password_own__confirm_password
+msgid "New Password (Confirmation)"
+msgstr "Nueva contraseña (confirmación)"
+
+#. module: base
 #: model:res.country.state,name:base.state_bs_np
 msgid "New Providence"
 msgstr "Nueva Providencia"
@@ -15955,6 +16260,16 @@ msgstr "Nuevos dólares taiwaneses"
 #: model:res.country.state,name:base.state_eg_wad
 msgid "New Valley"
 msgstr "Nuevo Valle"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_act_window__target__new
+msgid "New Window"
+msgstr "Nueva ventana"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_act_window__target
+msgid "New Window opens the action in a dialog, as wizards"
+msgstr "Nueva ventana abre la acción en un diálogo, como los asistentes"
 
 #. module: base
 #: model:res.country.state,name:base.state_us_ny
@@ -16214,6 +16529,7 @@ msgstr "Región del Njombe"
 #. module: base
 #. odoo-python
 #: code:crates/crisol-server/src/serialization/value_labeler.rs:0
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_line__matches__no
 msgid "No"
 msgstr "No"
 
@@ -16226,6 +16542,11 @@ msgstr "Sin huecos"
 #: model:ir.actions.act_window,help:base.action_modules
 msgid "No module found! You should try other search criteria."
 msgstr "No se encontró ningún módulo. Pruebe con otros criterios de búsqueda."
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__reason__no_grant
+msgid "No permission of the user gives the operation"
+msgstr "Ningún permiso del usuario da la operación"
 
 #. module: base
 #: model:res.country.state,name:base.state_tj_ra
@@ -17148,11 +17469,13 @@ msgstr "Sistema operativo del dispositivo"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__operation
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__operation
 msgid "Operation"
 msgstr "Operación"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_grant__operations
+#: model_terms:ir.ui.view,arch_db:base.view_grant_form
 msgid "Operations"
 msgstr "Operaciones"
 
@@ -17449,6 +17772,11 @@ msgid "Own API keys"
 msgstr "Claves API propias"
 
 #. module: base
+#: model:crisol.grant,name:base.grant_access_explain_access_rights
+msgid "Own access explanations"
+msgstr "Explicaciones de acceso propias"
+
+#. module: base
 #: model:crisol.grant,name:base.grant_filters_user
 msgid "Own and shared filters"
 msgstr "Filtros propios y compartidos"
@@ -17472,6 +17800,11 @@ msgstr "Verificaciones de identidad propias"
 #: model:crisol.grant,name:base.grant_api_key_description_user
 msgid "Own new API keys"
 msgstr "Claves API nuevas propias"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_change_password_own_user
+msgid "Own password changes"
+msgstr "Cambios de la propia contraseña"
 
 #. module: base
 #: model:crisol.grant,name:base.grant_users_own
@@ -17930,6 +18263,7 @@ msgstr "Perm"
 
 #. module: base
 #: model:ir.model,name:base.model_crisol_grant
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__grant_id
 #: model_terms:ir.ui.view,arch_db:base.view_grant_form
 msgid "Permission"
 msgstr "Permiso"
@@ -17951,8 +18285,14 @@ msgid "Permission state"
 msgstr "Estado de permisos"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__line_ids
+#: model:ir.model.fields,field_description:base.field_res_groups__grant_ids
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+#: model_terms:ir.ui.view,arch_db:base.view_access_explain_line_list
+#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 #: model_terms:ir.ui.view,arch_db:base.view_grant_list
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
+#: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "Permissions"
 msgstr "Permisos"
 
@@ -18605,9 +18945,20 @@ msgid "Princes Town"
 msgstr "Princes Town (Trinidad y Tobago)"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__perm_print
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__operation__print
+msgid "Print"
+msgstr "Imprimir"
+
+#. module: base
 #: model:crisol.grant,name:base.grant_print
 msgid "Print for users"
 msgstr "Imprimir para usuarios"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__perm_print
+msgid "Print the records"
+msgstr "Imprimir los registros"
 
 #. module: base
 #: model:ir.model,name:base.model_res_groups_privilege
@@ -19233,7 +19584,20 @@ msgid "Raška"
 msgstr "Distrito de Raška"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__perm_read
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__operation__read
+msgid "Read"
+msgstr "Leer"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__perm_read
+msgid "Read the records"
+msgstr "Leer los registros"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_field__level__readonly
 #: model:ir.model.fields.selection,name:base.selection__crisol_field_access__level__readonly
+#: model_terms:ir.ui.view,arch_db:base.view_field_access_search
 msgid "Read-only"
 msgstr "Solo lectura"
 
@@ -19254,6 +19618,12 @@ msgid "Real Estate"
 msgstr "Inmobiliaria"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__reason
+msgid "Reason"
+msgstr "Motivo"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__record_id
 #: model:ir.model.fields,field_description:base.field_ir_model_data__res_id
 msgid "Record ID"
 msgstr "ID del registro"
@@ -19262,6 +19632,11 @@ msgstr "ID del registro"
 #: model:ir.model.fields,field_description:base.field_audit_log__record_ids
 msgid "Record IDs"
 msgstr "IDs de registros"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_grant_form
+msgid "Records"
+msgstr "Registros"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__scope
@@ -19390,17 +19765,30 @@ msgid "Resource Model"
 msgstr "Modelo del recurso"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_line__effect__restrict
 #: model:ir.model.fields.selection,name:base.selection__crisol_grant__effect__restrict
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__on_delete__restrict
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
 msgid "Restrict"
 msgstr "Restringir"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__field_ids
+#: model_terms:ir.ui.view,arch_db:base.view_access_explain_field_list
+#: model_terms:ir.ui.view,arch_db:base.view_access_explain_form
+msgid "Restricted Fields"
+msgstr "Campos restringidos"
+
+#. module: base
 #: model:ir.actions.act_window,name:base.action_restrictions
 #: model:ir.ui.menu,name:base.menu_restrictions
-#: model_terms:ir.ui.view,arch_db:base.view_grant_search
 msgid "Restrictions"
 msgstr "Restricciones"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_access_explain_form
+msgid "Result"
+msgstr "Resultado"
 
 #. module: base
 #: model:res.country.state,name:base.state_gt_11
@@ -19648,6 +20036,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_tz_20
 msgid "Rukwa"
 msgstr "Región de Rukwa"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_grant_form
+msgid "Rule Definition (Domain Filter)"
+msgstr "Definición de regla (filtro de dominio)"
 
 #. module: base
 #: model:res.country.state,name:base.state_bs_rc
@@ -20690,6 +21083,11 @@ msgid "Security"
 msgstr "Seguridad"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_users_form
+msgid "See as this user"
+msgstr "Ver como este usuario"
+
+#. module: base
 #: model:res.country.state,name:base.state_kr_50
 msgid "Sejong"
 msgstr ""
@@ -20778,6 +21176,7 @@ msgstr "Formato de separador"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_sequence
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__sequence
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__sequence
 #: model:ir.model.fields,field_description:base.field_ir_module_category__sequence
 #: model:ir.model.fields,field_description:base.field_ir_module_module__sequence
@@ -20898,6 +21297,19 @@ msgstr "Establecer NULL"
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Set custom access rights for new users"
 msgstr "Configure reglas de acceso personalizadas para usuarios nuevos"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_act_window__binding_model_id
+msgid ""
+"Setting a value makes this action available in the sidebar for the given "
+"model."
+msgstr "Establezca un valor hace que esta acción esté disponible desde el menú lateral del modelo."
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/models/own_password_change.rs:0
+msgid "Setting empty passwords is not allowed for security reasons!"
+msgstr "¡No se permite establecer contraseñas vacías por motivos de seguridad!"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_general_configuration
@@ -22920,6 +23332,11 @@ msgid "Tarapacá"
 msgstr "Región de Tarapacá"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_act_window__target
+msgid "Target Window"
+msgstr "Ventana destino"
+
+#. module: base
 #: model:res.country.state,name:base.state_bg_25
 msgid "Targovishte"
 msgstr "Tărgovište"
@@ -23286,6 +23703,17 @@ msgid "The expiration date must be a future date and time."
 msgstr "La fecha de vencimiento debe ser una fecha y hora futuras."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain_field__explain_id
+#: model:ir.model.fields,help:base.field_crisol_access_explain_line__explain_id
+msgid "The explanation the line belongs to"
+msgstr "La explicación a la que pertenece la línea"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_field_access__field_id
+msgid "The field, found from the model and field names"
+msgstr "El campo, encontrado a partir de los nombres del modelo y del campo"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_users_apikeys_description__expiration_date
 msgid "The key stops working after this moment"
 msgstr "La clave deja de funcionar después de este momento"
@@ -23312,6 +23740,11 @@ msgstr ""
 "filtro se aplica a todos los menús de este modelo."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain__model_id
+msgid "The model of the operation"
+msgstr "El modelo de la operación"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_module_dependency__depend_id
 msgid "The module depended on, once known"
 msgstr "El módulo del que se depende, una vez conocido"
@@ -23328,9 +23761,25 @@ msgid "The new API key"
 msgstr "La nueva clave API"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_change_password_own__confirm_password
+msgid "The new password again"
+msgstr "La nueva contraseña otra vez"
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/models/own_password_change.rs:0
+msgid "The new password and its confirmation must be identical."
+msgstr "La nueva contraseña y su confirmación deben ser idénticas."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__number_increment
 msgid "The next number of the sequence will be incremented by this number"
 msgstr "El número siguiente de la secuencia se incrementará en este número"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_change_password_own__new_password
+msgid "The password the user logs in with from now on"
+msgstr "La contraseña con la que el usuario inicia sesión desde ahora"
 
 #. module: base
 #. odoo-python
@@ -23343,14 +23792,49 @@ msgstr ""
 "bajos y guiones. Debe iniciar con una letra."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain_line__applies
+msgid "The permission is the user's, one of their groups' or everyone's"
+msgstr "El permiso es del usuario, de uno de sus grupos o de todos"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain_line__covers
+msgid "The permission names the operation"
+msgstr "El permiso nombra la operación"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain_line__grant_id
+msgid "The permission weighed"
+msgstr "El permiso evaluado"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain__line_ids
+msgid "The permissions of the model, the deciding ones first"
+msgstr "Los permisos del modelo, primero los que deciden"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__rate
 msgid "The rate of the currency to the currency of rate 1"
 msgstr "El tipo de cambio de la moneda respecto a la moneda de tipo 1"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__reason__company
+msgid "The record belongs to a company of which the user is not a member"
+msgstr "El registro pertenece a una empresa de la que el usuario no es miembro"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_attachment__res_id
 msgid "The record id this is attached to."
 msgstr "El ID del registro al que está adjunto."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain_line__matches
+msgid "The record is in the permission's scope and domain"
+msgstr "El registro está en el alcance y el dominio del permiso"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__reason__outside_scope
+msgid "The record is outside the records the permissions cover"
+msgstr "El registro está fuera de los registros que cubren los permisos"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_company__company_registry
@@ -23365,9 +23849,19 @@ msgstr ""
 "país"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain_field__field_id
+msgid "The restricted field"
+msgstr "El campo restringido"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_auth_session__expires_at
 msgid "The session stops working after this moment"
 msgstr "La sesión deja de funcionar después de este momento"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain__user_id
+msgid "The user whose access is explained"
+msgstr "El usuario cuyo acceso se explica"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users_identitycheck__password
@@ -23436,6 +23930,11 @@ msgstr ""
 #: code:modules/base/src/services/identity_check.rs:0
 msgid "This method can only be accessed over HTTP"
 msgstr "Solo se puede acceder a este método mediante HTTP"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain_line__decides
+msgid "This permission makes the decision"
+msgstr "Este permiso toma la decisión"
 
 #. module: base
 #: model:res.country.state,name:base.state_sn_th
@@ -24442,7 +24941,13 @@ msgid "Update Preferences"
 msgstr "Actualizar preferencias"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
+msgid "Update if compromised."
+msgstr "Actualícela si está comprometida."
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__write
+#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 msgid "Updated"
 msgstr "Actualizado"
 
@@ -24556,6 +25061,7 @@ msgstr "Se usa para ordenar las compañías en el selector de compañías"
 #: model:ir.model,name:base.model_res_users
 #: model:ir.model.fields,field_description:base.field_audit_log__user_id
 #: model:ir.model.fields,field_description:base.field_auth_session__user_id
+#: model:ir.model.fields,field_description:base.field_crisol_access_explain__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__user_id
 #: model:ir.model.fields,field_description:base.field_ir_default__user_id
@@ -24564,6 +25070,9 @@ msgstr "Se usa para ordenar las compañías en el selector de compañías"
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__user_id
 #: model_terms:ir.ui.view,arch_db:base.ir_default_search_view
 #: model_terms:ir.ui.view,arch_db:base.res_device_view_search
+#: model_terms:ir.ui.view,arch_db:base.view_audit_search
+#: model_terms:ir.ui.view,arch_db:base.view_field_access_search
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_users_search
 msgid "User"
 msgstr "Usuario"
@@ -24620,6 +25129,11 @@ msgid "User types"
 msgstr "Tipos de usuario"
 
 #. module: base
+#: model:ir.model,name:base.model_change_password_own
+msgid "User, change own password wizard"
+msgstr "Usuario, asistente para cambiar la propia contraseña"
+
+#. module: base
 #: model:ir.actions.act_window,name:base.ir_default_menu_action
 #: model:ir.ui.menu,name:base.ir_default_menu
 #: model_terms:ir.ui.view,arch_db:base.ir_default_form_view
@@ -24642,6 +25156,7 @@ msgstr "Filtros definidos por el usuario"
 #: model:ir.model.fields,field_description:base.field_res_users__user_ids
 #: model:ir.ui.menu,name:base.menu_action_res_users
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_list
@@ -25780,6 +26295,11 @@ msgid "What the key may be used for; empty means the whole API"
 msgstr "Para qué se puede usar la clave; vacío significa toda la API"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_groups__grant_ids
+msgid "What the members of the group may do on each model"
+msgstr "Lo que los miembros del grupo pueden hacer en cada modelo"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_module__description
 msgid "What the module does"
 msgstr "Qué hace el módulo"
@@ -25793,6 +26313,11 @@ msgstr "Qué hace el módulo, en una línea"
 #: model:ir.model.fields,help:base.field_res_groups_privilege__description
 msgid "What the privilege gives"
 msgstr "Qué da el privilegio"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain__operation
+msgid "What the user would do"
+msgstr "Lo que haría el usuario"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
@@ -25862,6 +26387,11 @@ msgid "Whether the symbol goes before or after the amount"
 msgstr "Si el símbolo va antes o después del importe"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain__decision
+msgid "Whether the user may do it"
+msgstr "Si el usuario puede hacerlo"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__store
 msgid "Whether the value is stored in the database."
 msgstr "Si el valor se almacena en la base de datos."
@@ -25897,6 +26427,11 @@ msgid "Who did it"
 msgstr "Quién lo hizo"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_model_fields__access_ids
+msgid "Who the field is hidden from or read-only for"
+msgstr "Para quién el campo está oculto o es de solo lectura"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_module__author
 msgid "Who wrote the module"
 msgstr "Quién escribió el módulo"
@@ -25910,6 +26445,11 @@ msgstr "Comercio mayorista/minorista"
 #: model:ir.model.fields,help:base.field_crisol_grant__note
 msgid "Why the permission exists"
 msgstr "Por qué existe el permiso"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_access_explain__reason
+msgid "Why the user may or may not do it"
+msgstr "Por qué el usuario puede o no hacerlo"
 
 #. module: base
 #: model:res.country.state,name:base.state_lu_wi
@@ -25933,6 +26473,14 @@ msgid "Wisconsin"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_grant_form
+msgid ""
+"Without group nor user, the permission applies to everyone. The permissions "
+"that allow are combined with OR; restrictions and prohibitions are combined "
+"with AND and always win."
+msgstr "Sin grupo ni usuario, el permiso se aplica a todos. Los permisos que permiten se combinan con O; las restricciones y prohibiciones se combinan con Y y siempre prevalecen."
+
+#. module: base
 #: model:res.country.state,name:base.state_ga_9
 msgid "Woleu-Ntem"
 msgstr "Provincia de Woleu-Ntem"
@@ -25946,6 +26494,12 @@ msgstr ""
 #: model:res.country.state,name:base.state_ci_wr
 msgid "Woroba"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__perm_write
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__operation__write
+msgid "Write"
+msgstr "Escribir"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.form_res_users_key_show
@@ -26109,6 +26663,7 @@ msgstr "Ereván"
 #. module: base
 #. odoo-python
 #: code:crates/crisol-server/src/serialization/value_labeler.rs:0
+#: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_line__matches__yes
 msgid "Yes"
 msgstr "Sí"
 
@@ -26499,6 +27054,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_ch_zh
 msgid "Zürich"
 msgstr "Zúrich"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_grant_form
+msgid "[[\"user_id\", \"=\", \"${user_id}\"]]"
+msgstr "[[\"user_id\", \"=\", \"${user_id}\"]]"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__ttype
