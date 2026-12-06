@@ -76,6 +76,8 @@ Approvals, conditions, delegations, validity windows, teams and shared records w
 - [x] Contacts as Odoo 19: Person / Company (`company_type`), languages (active ones, taken from the company) and timezones as selections, addresses laid out by the company's country and the tax ID named after it.
 - [x] Apps with Odoo 19's Activate, Upgrade and Uninstall (with the confirmation of the modules that go too); My Preferences with Odoo 19's API key flow (identity check, description and duration, the key shown once).
 
+- [x] Computes and inverses that read other records (model methods, `docs/06-orm-reference.md`), and with them Odoo 19's `active_lang_count`, `tz_offset` (timezone mismatch widget), duplicate tax ID and company registry warnings on contacts, company rates editable both ways and the current rate of currencies; `active_test` in action contexts (Currencies shows inactive ones); Log out from all devices and Add a language in My Preferences; one2many kanbans with Add and line dialogs, colored tags and many2many lists; Learn More, Module Info and Show All in Apps; named operations in Explain Access.
+
 Left for later: translation import, export and Application Terms in the interface (the `crisol i18n-export` command covers export), inviting users by email (2.6), document layout (reports), import settings (once an import module exists).
 
 ## Phase 2.5 · Jobs and scheduled actions
