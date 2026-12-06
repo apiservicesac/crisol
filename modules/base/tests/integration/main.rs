@@ -1,0 +1,18 @@
+//! Every integration test of the crate in one binary, so they all run in
+//! parallel. Modules are public, as each test file was a crate root before.
+
+pub mod access_explain_test;
+pub mod api_keys_test;
+pub mod apps_test;
+pub mod companies_test;
+pub mod config_parameter_test;
+pub mod contacts_test;
+pub mod default_value_test;
+pub mod field_access_link_test;
+pub mod grant_operations_test;
+pub mod new_user_groups_test;
+pub mod own_password_change_test;
+pub mod sequence_test;
+pub mod settings_test;
+pub mod technical_test;
+pub mod users_test;
