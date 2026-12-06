@@ -7,7 +7,8 @@ use crate::ApiError;
 use crate::interface_groups::InterfaceGroups;
 use crate::request_scope::RequestScope;
 
-/// Adapts a view to the user before it is sent: hidden fields disappear,
+/// Adapts a view to the user before it is sent: hidden fields and their
+/// labels disappear,
 /// read-only fields become read-only, buttons whose method the user may not
 /// run disappear, and so do elements reserved to groups they lack
 /// (`groups="base.group_system"`; `InterfaceGroups`: Technical Features only
@@ -98,10 +99,12 @@ impl ArchAccess<'_> {
             return false;
         }
         match element.name.as_str() {
-            "field" => element.attribute("name").is_none_or(|name| {
-                self.field_access
-                    .is_none_or(|access| !access.is_hidden(name))
-            }),
+            "field" => element
+                .attribute("name")
+                .is_none_or(|name| !self.hides(name)),
+            "label" => element
+                .attribute("for")
+                .is_none_or(|name| !self.hides(name)),
             "button" => {
                 element.attribute("type") != Some(ArchAccessFilter::OBJECT_BUTTON)
                     || element
@@ -110,6 +113,11 @@ impl ArchAccess<'_> {
             }
             _ => true,
         }
+    }
+
+    fn hides(&self, field_name: &str) -> bool {
+        self.field_access
+            .is_some_and(|access| access.is_hidden(field_name))
     }
 
     fn restrict_field(&self, field: &mut XmlElement) {
