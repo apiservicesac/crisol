@@ -491,4 +491,25 @@
         <field name="group_id" ref="group_user"/>
         <field name="operations">print</field>
     </record>
+    <record id="grant_access_explain_access_rights" model="crisol.grant">
+        <field name="name">Own access explanations</field>
+        <field name="model">crisol.access.explain</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,create,unlink</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_access_explain_line_access_rights" model="crisol.grant">
+        <field name="name">Lines of own access explanations</field>
+        <field name="model">crisol.access.explain.line</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,create,unlink</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_access_explain_field_access_rights" model="crisol.grant">
+        <field name="name">Fields of own access explanations</field>
+        <field name="model">crisol.access.explain.field</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,create,unlink</field>
+        <field name="scope">own</field>
+    </record>
 </crisol>

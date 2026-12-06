@@ -65,6 +65,7 @@ With a warm cache a permission check costs no query: a search is one query, a re
 ## Explain, simulate and history
 
 - `POST /api/v1/permissions/explain` `{ "user_id", "model", "operation", "record_id"? }` → the decision (`allowed`, `denied`), its reason (`granted`, `no_grant`, `prohibited`, `outside_scope`, `company`), the deciding grants and every grant of the model with whether it applies to the user, gives the operation and covers the record, plus the restricted fields.
+- Explain Access (`crisol.access.explain`) is the same answer as a wizard: user, model, operation and an optional record; Explain (`action_explain`, for readers of `crisol.grant`) fills the decision and its reason (translated selections), one line per permission of the model (`crisol.access.explain.line`: decides, applies to the user, gives the operation, covers the record), the deciding ones first, and the restricted fields (`crisol.access.explain.field`).
 - `POST /api/v1/permissions/simulate` `{ "user_id", "models"? }` → per model, the operations the user may do (and which are limited to some records) and the restricted fields.
 - `X-Crisol-Simulate-User: <id>` makes any request run as another user, for users who may read permissions; the transaction is always rolled back. The web client's "See as this user" uses it.
 - Every API change to groups, privileges, users, grants and field access is in `audit.log`; the "Permission History" action lists them.

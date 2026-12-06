@@ -266,4 +266,60 @@
             </form>
         </field>
     </record>
+    <record id="view_access_explain_form" model="ir.ui.view">
+        <field name="name">crisol.access.explain.form</field>
+        <field name="model">crisol.access.explain</field>
+        <field name="arch" type="xml">
+            <form string="Explain Access">
+                <group>
+                    <group>
+                        <field name="user_id"/>
+                        <field name="model_id"/>
+                    </group>
+                    <group>
+                        <field name="operation"/>
+                        <field name="record_id"/>
+                    </group>
+                </group>
+                <div invisible="not decision">
+                    <group string="Result">
+                        <field name="decision" readonly="1"/>
+                        <field name="reason" readonly="1"/>
+                    </group>
+                    <field name="line_ids" readonly="1"/>
+                    <group string="Restricted Fields" invisible="not field_ids">
+                        <field name="field_ids" readonly="1" nolabel="1"/>
+                    </group>
+                </div>
+                <footer>
+                    <button name="action_explain" string="Explain" type="object" class="btn-primary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_access_explain_line_list" model="ir.ui.view">
+        <field name="name">crisol.access.explain.line.list</field>
+        <field name="model">crisol.access.explain.line</field>
+        <field name="arch" type="xml">
+            <list string="Permissions">
+                <field name="decides"/>
+                <field name="grant_id"/>
+                <field name="effect"/>
+                <field name="applies"/>
+                <field name="covers"/>
+                <field name="matches"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_access_explain_field_list" model="ir.ui.view">
+        <field name="name">crisol.access.explain.field.list</field>
+        <field name="model">crisol.access.explain.field</field>
+        <field name="arch" type="xml">
+            <list string="Restricted Fields">
+                <field name="field_id"/>
+                <field name="level" widget="badge"/>
+            </list>
+        </field>
+    </record>
 </crisol>

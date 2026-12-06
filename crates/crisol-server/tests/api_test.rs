@@ -1494,3 +1494,56 @@ async fn requests_run_in_the_user_timezone() {
     assert_eq!(read["records"][0]["tz"], "America/Lima");
     assert_eq!(read["records"][0]["lang"], "es_PE");
 }
+
+#[tokio::test]
+async fn explain_access_answers_an_administrator_about_another_user() {
+    let server = TestServer::start("api_access_explain").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let models = "/api/v1/models";
+    let (_, user, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Eva", "login": "eva" } }),
+        )
+        .await;
+    let (_, partner_model, _) = server
+        .call(
+            "POST",
+            &format!("{models}/ir.model/search_read"),
+            Some(&cookie),
+            json!({ "domain": [["model", "=", "res.partner"]], "fields": ["id"], "limit": 1 }),
+        )
+        .await;
+    let (status, wizard, _) = server
+        .call(
+            "POST",
+            &format!("{models}/crisol.access.explain/create"),
+            Some(&cookie),
+            json!({ "values": { "user_id": user["id"], "model_id": partner_model["records"][0]["id"], "operation": "write" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{wizard}");
+    let (status, explained, _) = server
+        .call(
+            "POST",
+            &format!("{models}/crisol.access.explain/call/action_explain"),
+            Some(&cookie),
+            json!({ "ids": [wizard["id"]], "arguments": {} }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{explained}");
+    let (_, result, _) = server
+        .call(
+            "POST",
+            &format!("{models}/crisol.access.explain/read"),
+            Some(&cookie),
+            json!({ "ids": [wizard["id"]], "fields": ["decision", "reason"] }),
+        )
+        .await;
+    assert_eq!(
+        result["records"][0]["decision"], "denied",
+        "the wizard is the administrator's while it explains another user: {result}"
+    );
+}

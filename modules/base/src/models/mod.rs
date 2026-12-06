@@ -1,3 +1,6 @@
+mod access_explanation_field;
+mod access_explanation_line;
+mod access_explanation_wizard;
 mod api_key;
 mod api_key_description;
 mod api_key_expiration;
@@ -56,6 +59,9 @@ mod view_mode;
 mod view_type;
 mod window_action;
 
+pub use access_explanation_field::AccessExplanationField;
+pub use access_explanation_line::AccessExplanationLine;
+pub use access_explanation_wizard::AccessExplanationWizard;
 pub use api_key::ApiKey;
 pub use api_key_description::ApiKeyDescription;
 pub use api_key_expiration::ApiKeyExpiration;

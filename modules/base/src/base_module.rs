@@ -4,7 +4,8 @@ use crisol_core::{CodeTerm, ModuleManifest};
 use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{
-    ApiKey, ApiKeyDescription, ApiKeyShow, Attachment, AuditEntry, Bank, Company, ConfigParameter,
+    AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
+    ApiKeyDescription, ApiKeyShow, Attachment, AuditEntry, Bank, Company, ConfigParameter,
     ConfigSettings, Country, CountryGroup, CountryState, Currency, CurrencyRate, DefaultValue,
     Device, DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group, GroupPrivilege,
     IdentityCheckWizard, InstalledModule, Language, Menu, ModuleCategory, ModuleDependency,
@@ -86,6 +87,9 @@ impl Module for BaseModule {
         registry.model(IdentityCheckWizard::definition());
         registry.model(ApiKeyDescription::definition());
         registry.model(ApiKeyShow::definition());
+        registry.model(AccessExplanationWizard::definition());
+        registry.model(AccessExplanationLine::definition());
+        registry.model(AccessExplanationField::definition());
         Partner::register_methods(registry);
         WindowAction::register_methods(registry);
         ConfigSettings::register_methods(registry);
@@ -97,6 +101,7 @@ impl Module for BaseModule {
         User::register_methods(registry);
         IdentityCheckWizard::register_methods(registry);
         ApiKeyDescription::register_methods(registry);
+        AccessExplanationWizard::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
