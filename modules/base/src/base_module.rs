@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use crisol_core::{CodeTerm, ModuleManifest};
+use crisol_jobs::CronScheduler;
 use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::jobs::{
@@ -252,6 +253,7 @@ impl Module for BaseModule {
         terms.extend(ApiKeyDuration::MESSAGES);
         terms.extend(ApiKeyDescription::MESSAGES);
         terms.extend(OwnPasswordChange::MESSAGES);
+        terms.extend(CronScheduler::MESSAGES);
         terms
     }
 }

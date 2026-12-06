@@ -1,5 +1,6 @@
 use chrono::{DateTime, Utc};
 use crisol_core::typed::Many2one;
+use crisol_jobs::CronScheduler;
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
@@ -102,6 +103,22 @@ pub struct Cron {
 
 #[methods]
 impl Cron {
+    /// Run Manually: queues the action's job now, even when it is inactive,
+    /// unless it already has one pending or running (Odoo's
+    /// `method_direct_trigger`, which runs it in the request instead).
+    #[api(write)]
+    async fn method_direct_trigger(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
+        let _ = arguments;
+        for cron_id in records.ids() {
+            CronScheduler::enqueue_now(environment, *cron_id).await?;
+        }
+        Ok(Json::Bool(true))
+    }
+
     /// The job handlers of the installed modules, as selection options.
     #[api(private)]
     async fn handler_get(

@@ -1,7 +1,11 @@
-use crisol_core::Value;
+use std::time::Duration;
+
+use crisol_core::{CrisolError, Value};
+use crisol_jobs::{CronScheduler, JobClaimer, JobExecutor, JobRuntime, JobState};
 use crisol_module_base::jobs::Autovacuum;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
-use crisol_orm::{Environment, JobHandler, JobRun};
+use crisol_orm::{Environment, JobHandler, JobRun, OrmError, RegistryHandle};
+use crisol_security::PermissionEngine;
 use crisol_testkit::TestDatabase;
 use sqlx::Row;
 
@@ -169,5 +173,78 @@ async fn autovacuum_deletes_what_is_no_longer_needed() {
     assert_eq!(
         count(&mut environment, "SELECT count(*) FROM res_config_settings").await,
         0
+    );
+}
+
+#[tokio::test]
+async fn run_manually_queues_the_job_a_worker_runs() {
+    let database = TestDatabase::with_base("base_cron_run_manually").await;
+    let mut environment = database.environment().await;
+    let cron_id = count(
+        &mut environment,
+        "SELECT res_id FROM ir_model_data WHERE module = 'base' AND name = 'autovacuum_job'",
+    )
+    .await;
+    let cron = environment.browse("ir.cron", vec![cron_id]);
+    cron.call(
+        &mut environment,
+        "method_direct_trigger",
+        serde_json::json!({}),
+    )
+    .await
+    .unwrap();
+    let error = cron
+        .call(
+            &mut environment,
+            "method_direct_trigger",
+            serde_json::json!({}),
+        )
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(&error, OrmError::Core(CrisolError::Validation(message)) if message == CronScheduler::ALREADY_RUNNING.source),
+        "{error}"
+    );
+    environment.rollback().await.unwrap();
+
+    let mut environment = database.environment().await;
+    let cron = environment.browse("ir.cron", vec![cron_id]);
+    cron.call(
+        &mut environment,
+        "method_direct_trigger",
+        serde_json::json!({}),
+    )
+    .await
+    .unwrap();
+    environment.commit().await.unwrap();
+
+    let runtime = JobRuntime {
+        pool: database.pool.clone(),
+        registry: RegistryHandle::new(database.registry.clone()),
+        permissions: PermissionEngine::new(),
+        attachment_store: None,
+    };
+    let mut claiming = database.environment().await;
+    let job = JobClaimer::claim(&mut claiming, "test", Duration::from_secs(60))
+        .await
+        .unwrap()
+        .unwrap();
+    claiming.commit().await.unwrap();
+    assert_eq!(job.cron_id, Some(cron_id));
+    assert_eq!(job.handler, Autovacuum::NAME);
+    let state = JobExecutor::new(runtime, Duration::from_secs(60))
+        .execute(&job)
+        .await
+        .unwrap();
+    assert_eq!(state, JobState::Done);
+
+    let mut environment = database.environment().await;
+    assert_eq!(
+        count(
+            &mut environment,
+            &format!("SELECT count(*) FROM ir_cron WHERE id = {cron_id} AND lastcall IS NOT NULL")
+        )
+        .await,
+        1
     );
 }
