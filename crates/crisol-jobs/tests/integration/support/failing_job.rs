@@ -1,0 +1,22 @@
+use crisol_core::CrisolError;
+use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, OrmError};
+
+use super::RecordingJob;
+
+/// Records its run, then fails: the run is rolled back.
+pub struct FailingJob;
+
+impl FailingJob {
+    pub const MESSAGE: &'static str = "the job failed on purpose";
+}
+
+impl JobHandler for FailingJob {
+    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+        Box::pin(async move {
+            RecordingJob::record(environment, job).await?;
+            Err(OrmError::Core(CrisolError::Validation(
+                Self::MESSAGE.to_owned(),
+            )))
+        })
+    }
+}

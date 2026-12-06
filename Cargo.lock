@@ -468,6 +468,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "crisol-jobs"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "crisol-core",
+ "crisol-module-base",
+ "crisol-orm",
+ "crisol-security",
+ "crisol-testkit",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "crisol-loader"
 version = "0.1.0"
 dependencies = [
