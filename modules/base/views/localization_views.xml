@@ -155,8 +155,9 @@
                 <field name="name"/>
                 <field name="symbol"/>
                 <field name="full_name" string="Name" optional="show"/>
-                <field name="position" optional="hide"/>
-                <field name="rounding" optional="hide"/>
+                <field name="date" string="Last Update"/>
+                <field name="rate" digits="[12,6]"/>
+                <field name="inverse_rate" digits="[12,6]" optional="hide"/>
                 <field name="active" widget="boolean_toggle"/>
             </list>
         </field>
@@ -166,34 +167,38 @@
         <field name="model">res.currency</field>
         <field name="arch" type="xml">
             <form string="Currency">
+                <div class="alert alert-info text-center" role="alert" invisible="not is_current_company_currency">
+                    This is your company's currency.
+                </div>
                 <sheet>
-                    <h1><field name="name"/></h1>
-                    <group name="main">
-                        <group name="currency_details">
-                            <field name="full_name"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="full_name" string="Name"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group>
                             <field name="symbol"/>
-                            <field name="position"/>
-                            <field name="active"/>
-                        </group>
-                        <group name="price_accuracy" string="Price Accuracy">
-                            <field name="rounding"/>
-                            <field name="decimal_places"/>
-                            <field name="iso_numeric"/>
-                        </group>
-                        <group name="units" string="Units">
                             <field name="currency_unit_label"/>
                             <field name="currency_subunit_label"/>
+                            <field name="position"/>
                         </group>
                     </group>
-                    <notebook>
-                        <page name="rates" string="Rates">
+                    <group groups="base.group_no_one">
+                        <group string="Price Accuracy">
+                            <field name="rounding"/>
+                            <field name="decimal_places"/>
+                        </group>
+                    </group>
+                    <notebook invisible="is_current_company_currency">
+                        <page string="Rates" name="rates">
                             <field name="rate_ids">
                                 <list string="Rates" editable="top">
                                     <field name="name"/>
                                     <field name="company_id" placeholder="Visible to all"/>
-                                    <field name="company_rate"/>
-                                    <field name="inverse_company_rate"/>
-                                    <field name="rate" optional="hide"/>
+                                    <field name="company_rate" digits="[12,12]"/>
+                                    <field name="inverse_company_rate" digits="[12,12]"/>
+                                    <field name="rate" digits="[12,12]" optional="hide"/>
                                 </list>
                             </field>
                         </page>
@@ -223,9 +228,9 @@
                 <field name="name"/>
                 <field name="currency_id"/>
                 <field name="company_id"/>
-                <field name="company_rate"/>
-                <field name="inverse_company_rate"/>
-                <field name="rate" optional="hide"/>
+                <field name="company_rate" digits="[12,12]"/>
+                <field name="inverse_company_rate" digits="[12,12]"/>
+                <field name="rate" digits="[12,12]" optional="hide"/>
             </list>
         </field>
     </record>
@@ -238,9 +243,9 @@
                     <group>
                         <group>
                             <field name="name"/>
-                            <field name="rate" groups="base.group_no_one"/>
-                            <field name="company_rate"/>
-                            <field name="inverse_company_rate"/>
+                            <field name="rate" digits="[12,12]" groups="base.group_no_one"/>
+                            <field name="company_rate" digits="[12,12]"/>
+                            <field name="inverse_company_rate" digits="[12,12]"/>
                         </group>
                         <group>
                             <field name="currency_id"/>
