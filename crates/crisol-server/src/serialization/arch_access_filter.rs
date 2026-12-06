@@ -11,7 +11,8 @@ use crate::request_scope::RequestScope;
 /// labels disappear,
 /// read-only fields become read-only, buttons whose method the user may not
 /// run disappear, and so do elements reserved to groups they lack
-/// (`groups="base.group_system"`; `InterfaceGroups`: Technical Features only
+/// (`groups="base.group_system"`, or those reserved to users without a
+/// group, `groups="!base.group_no_one"`; `InterfaceGroups`: Technical Features only
 /// in developer mode).
 pub struct ArchAccessFilter;
 
@@ -83,6 +84,7 @@ impl ArchAccess<'_> {
             };
             if child.name == "field" {
                 self.restrict_field(child);
+                self.sub_views().filter(child);
             } else {
                 self.filter(child);
             }
@@ -91,10 +93,7 @@ impl ArchAccess<'_> {
 
     fn keeps(&self, element: &XmlElement) -> bool {
         if let Some(groups) = element.attribute(ArchAccessFilter::GROUPS)
-            && !groups
-                .split(',')
-                .map(str::trim)
-                .any(|group| self.group_xml_ids.contains(&group))
+            && !self.has_groups(groups)
         {
             return false;
         }
@@ -113,6 +112,29 @@ impl ArchAccess<'_> {
             }
             _ => true,
         }
+    }
+
+    /// The sub-views of a relational field (its `<list>`, `<kanban>` or
+    /// `<form>`) show records of another model: only their `groups` apply.
+    fn sub_views(&self) -> ArchAccess<'_> {
+        ArchAccess {
+            field_access: None,
+            denied_methods: self.denied_methods,
+            group_xml_ids: self.group_xml_ids,
+        }
+    }
+
+    /// Odoo's `groups="a,b,!c"`: one of the groups without `!` (when there
+    /// are some) and none of those with it.
+    fn has_groups(&self, groups: &str) -> bool {
+        let (excluded, required): (Vec<&str>, Vec<&str>) = groups
+            .split(',')
+            .map(str::trim)
+            .filter(|group| !group.is_empty())
+            .partition(|group| group.starts_with('!'));
+        let has = |group: &str| self.group_xml_ids.contains(&group);
+        (required.is_empty() || required.iter().any(|group| has(group)))
+            && !excluded.iter().any(|group| has(&group[1..]))
     }
 
     fn hides(&self, field_name: &str) -> bool {

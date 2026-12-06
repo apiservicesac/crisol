@@ -193,6 +193,48 @@ impl TestServer {
         names
     }
 
+    /// The names of the fields a view shows a user, in developer mode or not.
+    async fn view_field_names(
+        &self,
+        cookie: &str,
+        model: &str,
+        view_type: &str,
+        developer_mode: bool,
+    ) -> Vec<String> {
+        let mut request = Request::builder()
+            .method("GET")
+            .uri(format!("/api/v1/models/{model}/views/{view_type}"))
+            .header(header::COOKIE, cookie);
+        if developer_mode {
+            request = request.header("x-crisol-debug", "1");
+        }
+        let response = self
+            .router
+            .clone()
+            .oneshot(request.body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        let view: Value = serde_json::from_slice(&bytes).unwrap();
+        let mut names = Vec::new();
+        Self::collect_field_names(&view["arch"], &mut names);
+        names
+    }
+
+    fn collect_field_names(node: &Value, names: &mut Vec<String>) {
+        if node["tag"] == "field" {
+            names.push(
+                node["attrs"]["name"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_owned(),
+            );
+        }
+        for child in node["children"].as_array().into_iter().flatten() {
+            Self::collect_field_names(child, names);
+        }
+    }
+
     fn collect_names(menus: &Value, names: &mut Vec<String>) {
         for menu in menus.as_array().unwrap() {
             names.push(menu["name"].as_str().unwrap().to_owned());
@@ -1675,4 +1717,28 @@ async fn my_preferences_change_the_password_and_log_out_the_other_devices() {
             .await;
         assert_eq!(status, expected, "only this device stays logged in");
     }
+}
+
+#[tokio::test]
+async fn groups_with_an_exclamation_mark_are_for_users_without_the_group() {
+    let server = TestServer::start("api_excluded_groups").await;
+    let admin = server.login("admin", "admin-password").await;
+    let plain = server
+        .view_field_names(&admin, "ir.module.module", "kanban", false)
+        .await;
+    assert!(plain.contains(&"summary".to_owned()) && !plain.contains(&"name".to_owned()));
+    let technical = server
+        .view_field_names(&admin, "ir.module.module", "kanban", true)
+        .await;
+    assert!(
+        technical.contains(&"name".to_owned()) && !technical.contains(&"summary".to_owned()),
+        "developer mode shows the technical name instead of the summary, as Odoo's Apps"
+    );
+    let wizard = server
+        .view_field_names(&admin, "base.module.uninstall", "form", false)
+        .await;
+    assert!(
+        wizard.contains(&"summary".to_owned()) && !wizard.contains(&"name".to_owned()),
+        "the groups of a field's sub-view apply too: {wizard:?}"
+    );
 }
