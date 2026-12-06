@@ -1,7 +1,7 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
 
-use super::{Group, User};
+use super::{GrantOperationFlag, Group, User};
 
 /// `crisol.grant`: what a group, a user or everyone may do on a model.
 /// Grants of a user are combined with OR; restrictions and prohibitions
@@ -61,6 +61,70 @@ pub struct Grant {
         required
     )]
     pub operations: String,
+    #[field(
+        string = "Read",
+        help = "Read the records",
+        compute = GrantOperationFlag::READ,
+        inverse = GrantOperationFlag::READ,
+        depends = ["operations"]
+    )]
+    pub perm_read: bool,
+    #[field(
+        string = "Create",
+        help = "Create records",
+        compute = GrantOperationFlag::CREATE,
+        inverse = GrantOperationFlag::CREATE,
+        depends = ["operations"]
+    )]
+    pub perm_create: bool,
+    #[field(
+        string = "Write",
+        help = "Change the records",
+        compute = GrantOperationFlag::WRITE,
+        inverse = GrantOperationFlag::WRITE,
+        depends = ["operations"]
+    )]
+    pub perm_write: bool,
+    #[field(
+        string = "Delete",
+        help = "Delete the records",
+        compute = GrantOperationFlag::UNLINK,
+        inverse = GrantOperationFlag::UNLINK,
+        depends = ["operations"]
+    )]
+    pub perm_unlink: bool,
+    #[field(
+        string = "Archive",
+        help = "Archive and restore the records",
+        compute = GrantOperationFlag::ARCHIVE,
+        inverse = GrantOperationFlag::ARCHIVE,
+        depends = ["operations"]
+    )]
+    pub perm_archive: bool,
+    #[field(
+        string = "Export",
+        help = "Export the records",
+        compute = GrantOperationFlag::EXPORT,
+        inverse = GrantOperationFlag::EXPORT,
+        depends = ["operations"]
+    )]
+    pub perm_export: bool,
+    #[field(
+        string = "Import",
+        help = "Import records",
+        compute = GrantOperationFlag::IMPORT,
+        inverse = GrantOperationFlag::IMPORT,
+        depends = ["operations"]
+    )]
+    pub perm_import: bool,
+    #[field(
+        string = "Print",
+        help = "Print the records",
+        compute = GrantOperationFlag::PRINT,
+        inverse = GrantOperationFlag::PRINT,
+        depends = ["operations"]
+    )]
+    pub perm_print: bool,
     #[field(
         string = "Scope",
         help = "Records the permission covers",
