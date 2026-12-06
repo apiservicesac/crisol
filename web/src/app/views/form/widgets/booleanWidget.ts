@@ -13,7 +13,10 @@ import { FieldWidget } from './fieldWidget';
       (checkedChange)="setValue($event)"
     />
   `,
-  host: { class: 'flex h-7.5 items-center' },
+  host: {
+    '[class]':
+      "display() === 'inline' ? 'mr-1.5 inline-flex h-7.5 items-center align-middle' : 'flex h-7.5 items-center'",
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BooleanWidget extends FieldWidget {}

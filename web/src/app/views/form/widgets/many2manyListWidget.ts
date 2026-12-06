@@ -9,6 +9,8 @@ import { Button } from '../../../design/button/button';
 import { IconButton } from '../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../design/skeleton/skeleton';
 import { ActionRunner } from '../../dialogs/actionRunner';
+import { buildCardFields } from '../../kanban/cardFields';
+import { KanbanCard } from '../../kanban/kanbanCard';
 import { buildListColumns } from '../../list/listColumn';
 import { ListView, type RecordOpening } from '../../list/listView';
 import { childElements } from '../../shared/archQueries';
@@ -18,14 +20,21 @@ import { RecordAutocomplete } from './recordAutocomplete';
 /**
  * Odoo's default many2many: the related records as a list (the field's own `<list>`, else the related model's
  * primary one), as the users of a group. A row opens its record in a dialog; while the form is editable, each row
- * has a remove button and "Add a line" picks another record. The ids are saved with the form.
+ * has a remove button and "Add a line" picks another record. The ids are saved with the form. `mode="kanban"` shows
+ * the records as read-only cards.
  */
 @Component({
   selector: 'crisol-many2many-list-widget',
-  imports: [Button, IconButton, ListView, RecordAutocomplete, Skeleton, TranslocoPipe],
+  imports: [Button, IconButton, KanbanCard, ListView, RecordAutocomplete, Skeleton, TranslocoPipe],
   template: `
     @if (lines.isPending() && ids().length > 0) {
       <crisol-skeleton class="my-3 h-4 w-1/2" />
+    } @else if (kanban()) {
+      <div class="grid gap-2.5 sm:grid-cols-2">
+        @for (record of lines.data() ?? []; track record.id) {
+          <crisol-kanban-card [model]="relation()" [record]="record" [fields]="cardFields()" [openable]="false" />
+        }
+      </div>
     } @else if (ids().length > 0) {
       <crisol-list-view
         [model]="relation()"
@@ -54,7 +63,7 @@ import { RecordAutocomplete } from './recordAutocomplete';
     } @else {
       <p class="px-3 py-4 text-muted">{{ 'values.none' | transloco }}</p>
     }
-    @if (!readonly()) {
+    @if (!readonly() && !kanban()) {
       @if (adding()) {
         <crisol-record-autocomplete
           class="mt-2 block max-w-96"
@@ -82,6 +91,9 @@ export class Many2manyListWidget extends FieldWidget {
 
   protected readonly relation = computed(() => this.field().relation ?? '');
   protected readonly ids = computed(() => relationIds(this.value()));
+  /** `mode="kanban"`: the records as cards, read-only (the modules an uninstall takes along). */
+  protected readonly kanban = computed(() => this.node().attrs['mode'] === 'kanban');
+  private readonly subViewType = computed(() => (this.kanban() ? 'kanban' : 'list'));
   protected readonly adding = signal(false);
 
   protected readonly relationFields = injectQuery(() => ({
@@ -89,24 +101,30 @@ export class Many2manyListWidget extends FieldWidget {
     enabled: this.relation() !== '',
   }));
   private readonly inlineArch = computed(
-    () => childElements(this.node()).find((element) => element.tag === 'list') ?? null,
+    () => childElements(this.node()).find((element) => element.tag === this.subViewType()) ?? null,
   );
   private readonly relationView = injectQuery(() => ({
-    ...this.modelApi.viewQuery(this.relation(), 'list'),
+    ...this.modelApi.viewQuery(this.relation(), this.subViewType()),
     enabled: this.relation() !== '' && this.inlineArch() === null,
   }));
   protected readonly subArch = computed(() => this.inlineArch() ?? this.relationView.data()?.arch ?? null);
   protected readonly columns = computed(() => {
     const arch = this.subArch();
     const fields = this.relationFields.data();
-    return arch && fields
+    return arch && fields && !this.kanban()
       ? buildListColumns(arch, fields, this.relation())
           .filter((column) => column.optional !== 'hide')
           .map((column) => ({ ...column, editable: false }))
       : [];
   });
+  protected readonly cardFields = computed(() => {
+    const arch = this.subArch();
+    return arch && this.kanban() ? buildCardFields(arch, this.relationFields.data() ?? {}) : [];
+  });
   protected readonly lines = injectQuery(() => {
-    const names = this.columns().map((column) => column.name);
+    const names = this.kanban()
+      ? this.cardFields().map((cardField) => cardField.name)
+      : this.columns().map((column) => column.name);
     return {
       ...this.recordApi.readQuery(this.relation(), this.ids(), names),
       enabled: this.ids().length > 0 && names.length > 0,
