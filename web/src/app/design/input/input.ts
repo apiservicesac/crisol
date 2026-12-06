@@ -3,8 +3,8 @@ import { Directive, computed, input } from '@angular/core';
 export type InputAppearance = 'boxed' | 'inline' | 'title';
 
 /**
- * Text control look. `boxed` is the toolbar/dialog input; `inline` is the form field: always boxed, plain text
- * when read-only.
+ * Text control look. `boxed` is the toolbar/dialog input; `inline` is the form field as Odoo draws it: no box, a line
+ * under it on hover and focus, plain text when read-only; `title` is the same in the title's large type.
  */
 @Directive({
   selector: 'input[crisolInput], textarea[crisolInput]',
@@ -15,10 +15,11 @@ export type InputAppearance = 'boxed' | 'inline' | 'title';
 })
 export class Input {
   private static readonly appearanceClasses: Record<InputAppearance, string> = {
-    boxed: 'h-8 rounded-md border-line-strong px-2.5 placeholder:text-subtle',
-    inline: 'h-8 rounded-md border-line px-2.5 placeholder:text-subtle hover:border-line-strong',
+    boxed:
+      'h-8 rounded-md border border-line-strong px-2.5 text-base focus:border-accent focus:ring-3 focus:ring-accent-soft',
+    inline: 'h-8 border-0 border-b border-transparent px-0.5 text-base hover:border-line-strong focus:border-accent',
     title:
-      'rounded-sm border-transparent px-2 py-0.5 placeholder:text-subtle text-4xl font-semibold tracking-tight hover:border-line-strong',
+      'border-0 border-b border-transparent px-0 py-0.5 text-4xl font-semibold tracking-tight hover:border-line-strong focus:border-accent',
   };
 
   readonly appearance = input<InputAppearance>('boxed');
@@ -27,12 +28,11 @@ export class Input {
 
   protected readonly classes = computed(() =>
     [
-      'w-full min-w-0 border text-ink outline-none transition-[border-color,box-shadow]',
-      'focus:border-accent focus:ring-3 focus:ring-accent-soft disabled:cursor-not-allowed disabled:text-muted',
+      'w-full min-w-0 text-ink outline-none transition-[border-color,box-shadow] placeholder:text-subtle',
+      'disabled:cursor-not-allowed disabled:text-muted',
       'read-only:border-transparent read-only:bg-transparent read-only:focus:ring-0',
       Input.appearanceClasses[this.appearance()],
-      this.appearance() === 'title' ? '' : 'text-base',
-      this.dirty() ? 'bg-dirty' : this.appearance() === 'title' ? 'bg-transparent' : 'bg-surface',
+      this.dirty() ? 'bg-dirty' : this.appearance() === 'boxed' ? 'bg-surface' : 'bg-transparent',
       this.invalid() ? 'border-danger hover:border-danger' : '',
     ].join(' '),
   );

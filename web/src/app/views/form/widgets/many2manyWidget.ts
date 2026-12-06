@@ -13,7 +13,7 @@ import { FieldWidget } from './fieldWidget';
   imports: [Icon, RecordAutocomplete, TranslocoPipe],
   template: `
     <div
-      class="flex min-h-8 flex-wrap items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1 hover:border-line-strong"
+      class="flex min-h-8 flex-wrap items-center gap-1.5 border-b border-transparent py-1 hover:border-line-strong focus-within:border-accent"
       [class.bg-dirty]="changed()"
     >
       @for (tag of tags(); track tag[0]) {
@@ -45,7 +45,7 @@ import { FieldWidget } from './fieldWidget';
       }
     </div>
   `,
-  host: { class: 'block -ml-2' },
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Many2manyWidget extends FieldWidget {

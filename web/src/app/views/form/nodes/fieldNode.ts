@@ -31,7 +31,10 @@ import { widgetRegistry } from '../widgets/widgetRegistry';
         }
         @if (showsText()) {
           <div
-            class="flex min-h-7.5 items-center rounded-sm px-2 md:-ml-2"
+            class="flex min-h-8 items-center px-0.5"
+            [class.text-4xl]="display() === 'title'"
+            [class.font-semibold]="display() === 'title'"
+            [class.tracking-tight]="display() === 'title'"
             [class.text-subtle]="readonlyText() === ''"
             [id]="inputId()"
           >

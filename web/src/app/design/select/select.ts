@@ -6,7 +6,7 @@ export interface SelectOption {
   label: string;
 }
 
-/** Native select (best on phones and for screen readers) with the shared field look. */
+/** Native select (best on phones and for screen readers) with the shared field look (`inline`: Odoo's line). */
 @Component({
   selector: 'crisol-select',
   imports: [Icon],
@@ -51,12 +51,12 @@ export class Select {
 
   protected readonly selectClasses = computed(() =>
     [
-      'w-full appearance-none border pr-7 text-base text-ink outline-none',
-      'focus:border-accent focus:ring-3 focus:ring-accent-soft disabled:cursor-not-allowed disabled:text-muted',
+      'w-full appearance-none pr-7 text-base text-ink outline-none focus:border-accent',
+      'disabled:cursor-not-allowed disabled:text-muted',
       this.inline()
-        ? 'h-8 rounded-md border-line pl-2.5 hover:border-line-strong'
-        : 'h-8 rounded-md border-line-strong pl-2.5',
-      this.dirty() ? 'bg-dirty' : 'bg-surface',
+        ? 'h-8 border-0 border-b border-transparent pl-0.5 hover:border-line-strong'
+        : 'h-8 rounded-md border border-line-strong pl-2.5 focus:ring-3 focus:ring-accent-soft',
+      this.dirty() ? 'bg-dirty' : this.inline() ? 'bg-transparent' : 'bg-surface',
       this.invalid() ? 'border-danger' : '',
     ].join(' '),
   );
