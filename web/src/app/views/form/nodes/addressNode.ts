@@ -9,7 +9,7 @@ import { FieldNode } from './fieldNode';
 /**
  * Odoo's address block in a group: the label of `<span class="o_td_label">` (or `<label string>`) beside the fields of
  * `<div class="o_address_format">`, one per line except city, state and zip, which share a line in the order the
- * server arranged them after the company's country (`docs/03-api.md`).
+ * server arranged them after the company's country (`docs/03-api.md`), and stack on narrow phones.
  */
 @Component({
   selector: 'crisol-address-node',
@@ -21,7 +21,10 @@ import { FieldNode } from './fieldNode';
       <span class="text-ui text-muted max-md:text-xs md:pt-1.5">{{ label() }}</span>
       <div class="flex min-w-0 flex-col gap-0.5">
         @for (line of lines(); track $index) {
-          <div class="grid gap-2" [style.grid-template-columns]="'repeat(' + line.length + ', minmax(0, 1fr))'">
+          <div
+            class="grid grid-cols-1 gap-x-2 min-[480px]:grid-cols-[repeat(var(--address-columns),minmax(0,1fr))]"
+            [style.--address-columns]="line.length"
+          >
             @for (element of line; track $index) {
               <crisol-field-node [node]="element" />
             }
