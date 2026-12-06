@@ -35,7 +35,7 @@ import { Pager } from '../../views/controlPanel/pager';
 import { SearchBar } from '../../views/controlPanel/searchBar';
 import { parseSearchArch } from '../../views/controlPanel/searchArch';
 import { ViewSwitcher } from '../../views/controlPanel/viewSwitcher';
-import { AttachmentsButton } from '../../views/form/attachmentsButton';
+import { AttachmentsButton } from '../../views/chatter/attachmentsButton';
 import type { CardField } from '../../views/kanban/kanbanCard';
 import { KanbanSkeleton } from '../../views/kanban/kanbanSkeleton';
 import { KanbanView } from '../../views/kanban/kanbanView';

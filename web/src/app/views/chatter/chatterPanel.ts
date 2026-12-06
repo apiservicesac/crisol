@@ -6,13 +6,18 @@ import { LocaleStore } from '../../core/i18n/localeStore';
 import { Button } from '../../design/button/button';
 import { Skeleton } from '../../design/skeleton/skeleton';
 import { Tooltip } from '../../design/tooltip/tooltip';
+import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
+import { AttachmentsButton } from './attachmentsButton';
 import { groupHistoryByDay } from './historyDay';
 import { HistoryEntryItem } from './historyEntryItem';
 
-/** The record's history from the audit trail. Messages, notes and activities come later. */
+/**
+ * The record's history from the audit trail, under Odoo's chatter header with the attachments' paperclip. Messages,
+ * notes and activities come later.
+ */
 @Component({
   selector: 'crisol-chatter-panel',
-  imports: [Button, HistoryEntryItem, Skeleton, Tooltip, TranslocoPipe],
+  imports: [AttachmentsButton, Button, HistoryEntryItem, Skeleton, Tooltip, TranslocoPipe],
   template: `
     <div class="mb-3 flex flex-wrap items-center gap-1.5">
       <button crisol-button type="button" variant="primary" disabled [crisolTooltip]="'common.comingSoon' | transloco">
@@ -24,6 +29,11 @@ import { HistoryEntryItem } from './historyEntryItem';
       <button crisol-button type="button" variant="soft" disabled [crisolTooltip]="'common.comingSoon' | transloco">
         {{ 'chatter.activity' | transloco }}
       </button>
+      @if (recordId(); as id) {
+        <span class="ml-auto">
+          <crisol-attachments-button [trail]="trail()" [model]="model()" [recordId]="id" />
+        </span>
+      }
     </div>
     @if (recordId() === null) {
       <p class="py-6 text-center text-muted">{{ 'chatter.newRecord' | transloco }}</p>
@@ -64,6 +74,8 @@ export class ChatterPanel {
   private readonly recordApi = inject(RecordApi);
   private readonly localeStore = inject(LocaleStore);
   private readonly transloco = inject(TranslocoService);
+  /** The breadcrumb stack of the form, under which the attachments open. */
+  readonly trail = input.required<ResolvedStackEntry[]>();
   readonly model = input.required<string>();
   readonly recordId = input.required<number | null>();
 

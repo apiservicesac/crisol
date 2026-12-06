@@ -11,8 +11,8 @@ import { CrisolUrl } from '../../shell/router/crisolUrl';
 import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
 
 /**
- * The "Attachments" smart button of a saved record: how many files and links it has, opening their list nested
- * under the record (`/crisol/contacts/5/attachments`). Hidden when the user may not open attachments.
+ * The paperclip of the chatter header, as Odoo's: how many files and links a saved record has, opening their list
+ * nested under the record (`/crisol/contacts/5/attachments`). Hidden when the user may not open attachments.
  */
 @Component({
   selector: 'crisol-attachments-button',
@@ -21,18 +21,17 @@ import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
     @if (available()) {
       <button
         type="button"
-        class="flex items-center gap-2 px-3 py-1 text-left text-sm leading-tight hover:bg-sunken"
+        class="inline-flex h-8 items-center gap-1 rounded-md px-2 text-md text-muted hover:bg-sunken hover:text-ink"
+        [attr.aria-label]="'files.attachments' | transloco"
+        [attr.title]="'files.attachments' | transloco"
         (click)="open()"
       >
-        <crisol-icon name="paperclip" [size]="16" class="text-muted" />
-        <span>
-          <b class="block text-md text-ink">{{ countQuery.data() ?? '·' }}</b>
-          {{ 'files.attachments' | transloco }}
-        </span>
+        <crisol-icon name="paperclip" [size]="16" />
+        <span>{{ countQuery.data() ?? '' }}</span>
       </button>
     }
   `,
-  host: { class: 'flex overflow-hidden rounded-lg border border-line bg-surface empty:hidden' },
+  host: { class: 'contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AttachmentsButton {

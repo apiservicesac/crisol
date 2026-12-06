@@ -38,9 +38,6 @@
       @if (layout().buttonBox; as box) {
         <crisol-stat-buttons [box]="box" />
       }
-      @if (recordId(); as id) {
-        <crisol-attachments-button [trail]="trail()" [model]="current.model" [recordId]="id" />
-      }
     </div>
     <div panelEnd class="flex items-center gap-2">
       @if (viewport.isPhone()) {
@@ -116,6 +113,7 @@
       @if (layout().chatter) {
         <crisol-chatter-panel
           class="border-t border-line bg-surface p-3 md:rounded-xl md:border md:p-4 xl:overflow-auto xl:border-0 xl:bg-transparent xl:p-0"
+          [trail]="trail()"
           [model]="current.model"
           [recordId]="recordId()"
         />
