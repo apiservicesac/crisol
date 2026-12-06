@@ -94,6 +94,7 @@
         <field name="name">Currencies</field>
         <field name="path">currencies</field>
         <field name="res_model">res.currency</field>
+        <field name="context">{"active_test": false}</field>
     </record>
     <record id="action_currency_rates" model="ir.actions.act_window">
         <field name="name">Currency Rates</field>

@@ -209,7 +209,8 @@
             <search>
                 <field name="name"/>
                 <field name="full_name"/>
-                <filter name="archived" string="Archived" domain='[["active", "=", false]]'/>
+                <filter name="active" string="Active" domain='[["active", "=", true]]' help="Show active currencies"/>
+                <filter name="inactive" string="Inactive" domain='[["active", "=", false]]' help="Show inactive currencies"/>
             </search>
         </field>
     </record>
