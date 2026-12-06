@@ -260,5 +260,8 @@
     "field": "Field",
     "before": "Before",
     "after": "After"
+  },
+  "searchPanel": {
+    "all": "All"
   }
 }

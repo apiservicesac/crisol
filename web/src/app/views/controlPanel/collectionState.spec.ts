@@ -7,6 +7,7 @@ describe('collection state favorites', () => {
     fields: [],
     filterGroups: [[{ name: 'companies', label: 'Companies', domain: [['is_company', '=', true]] }]],
     groupBys: [],
+    panelSections: [],
   };
   const favorite: Favorite = {
     id: 7,
@@ -55,6 +56,7 @@ describe('collection state search defaults', () => {
         ],
       ],
       groupBys: [{ name: 'category', groupBy: 'category_id', label: 'Category' }],
+      panelSections: [],
     };
     const state = new CollectionState();
     state.applySearchDefaults(
@@ -63,5 +65,14 @@ describe('collection state search defaults', () => {
     );
     expect(state.activeFilters()).toEqual(['app']);
     expect(state.groupBy()?.groupBy).toBe('category_id');
+  });
+
+  it('adds the values picked in the search panel to the domain', () => {
+    const arch: SearchArch = { fields: [], filterGroups: [], groupBys: [], panelSections: [] };
+    const state = new CollectionState();
+    state.selectPanelValue('category_id', 4);
+    expect(state.domain(arch, [])).toEqual([['category_id', '=', 4]]);
+    state.selectPanelValue('category_id', null);
+    expect(state.domain(arch, [])).toEqual([]);
   });
 });

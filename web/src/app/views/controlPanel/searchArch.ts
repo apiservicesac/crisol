@@ -24,15 +24,25 @@ export interface GroupBySpec {
   name?: string;
 }
 
-/** The search view, read once: text fields, filters split by separators, and predefined groupings. */
+/** A section of the search panel (Odoo's `<searchpanel>`): the values of a field, each with its count. */
+export interface SearchPanelSection {
+  name: string;
+  label: string;
+}
+
+/**
+ * The search view, read once: text fields, filters split by separators, predefined groupings and the sections of its
+ * search panel.
+ */
 export interface SearchArch {
   fields: SearchField[];
   filterGroups: SearchFilter[][];
   groupBys: GroupBySpec[];
+  panelSections: SearchPanelSection[];
 }
 
 export function parseSearchArch(arch: ArchElement | undefined, fields: FieldDescriptions): SearchArch {
-  const result: SearchArch = { fields: [], filterGroups: [[]], groupBys: [] };
+  const result: SearchArch = { fields: [], filterGroups: [[]], groupBys: [], panelSections: [] };
   for (const element of arch ? childElements(arch) : []) {
     readElement(element, fields, result);
   }
@@ -52,6 +62,15 @@ function readElement(element: ArchElement, fields: FieldDescriptions, result: Se
     }
     case 'separator':
       result.filterGroups.push([]);
+      break;
+    case 'searchpanel':
+      for (const child of childElements(element)) {
+        const fieldName = child.attrs['name'] ?? '';
+        const field = fields[fieldName];
+        if (child.tag === 'field' && field) {
+          result.panelSections.push({ name: fieldName, label: child.attrs['string'] ?? field.string });
+        }
+      }
       break;
     case 'group':
       for (const child of childElements(element)) {

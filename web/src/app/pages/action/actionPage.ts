@@ -33,6 +33,7 @@ import { ControlPanel } from '../../views/controlPanel/controlPanel';
 import { GearMenu } from '../../views/controlPanel/gearMenu';
 import { Pager } from '../../views/controlPanel/pager';
 import { SearchBar } from '../../views/controlPanel/searchBar';
+import { SearchPanel } from '../../views/controlPanel/searchPanel';
 import { parseSearchArch } from '../../views/controlPanel/searchArch';
 import { ViewSwitcher } from '../../views/controlPanel/viewSwitcher';
 import { AttachmentsButton } from '../../views/chatter/attachmentsButton';
@@ -70,6 +71,7 @@ import { domainAnd } from '../../views/shared/domainAlgebra';
     MobileRecordRow,
     Pager,
     SearchBar,
+    SearchPanel,
     TranslocoPipe,
     ViewSwitcher,
   ],
@@ -252,6 +254,10 @@ export class ActionPage {
   });
   protected readonly domain = computed(() =>
     this.state().domain(this.searchArch(), domainAnd([this.action().domain, this.activeDomain()])),
+  );
+  /** What the search finds before the search panel, whose counts follow it. */
+  protected readonly panelBaseDomain = computed(() =>
+    domainAnd([this.action().domain, this.activeDomain(), this.state().searchDomain(this.searchArch())]),
   );
   /** Attachments are added by uploading files, of the active record when there is one. */
   protected readonly acceptsUploads = computed(() => this.model() === AttachmentsButton.model);

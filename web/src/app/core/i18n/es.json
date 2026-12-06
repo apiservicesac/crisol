@@ -260,5 +260,8 @@
     "field": "Campo",
     "before": "Antes",
     "after": "Después"
+  },
+  "searchPanel": {
+    "all": "Todos"
   }
 }

@@ -37,6 +37,8 @@ export class CollectionState {
   /** Whether the action's default favorite was applied (or the user searched first). */
   readonly defaultFavoriteHandled = signal(false);
   readonly order = signal('');
+  /** The value picked in each section of the search panel, by field; a section without one shows all. */
+  readonly panelValues = signal<Readonly<Record<string, number | string>>>({});
   readonly offset = signal(0);
   readonly shownOptionalColumns = signal<string[]>([]);
   readonly recordIds = signal<number[]>([]);
@@ -50,6 +52,15 @@ export class CollectionState {
     this.activeFilters.update((names) =>
       names.includes(filterName) ? names.filter((name) => name !== filterName) : [...names, filterName],
     );
+    this.offset.set(0);
+  }
+
+  /** Picks a value of a search panel section, or none (All). */
+  selectPanelValue(fieldName: string, value: number | string | null): void {
+    this.panelValues.update((values) => {
+      const others = Object.entries(values).filter(([name]) => name !== fieldName);
+      return Object.fromEntries(value === null ? others : [...others, [fieldName, value]]);
+    });
     this.offset.set(0);
   }
 
@@ -149,10 +160,15 @@ export class CollectionState {
 
   /**
    * Action domain AND the favorite AND each field facet (its values OR-ed) AND each filter group (its filters
-   * OR-ed).
+   * OR-ed) AND the values picked in the search panel.
    */
   domain(arch: SearchArch, actionDomain: Domain): Domain {
-    return domainAnd([actionDomain, this.searchDomain(arch)]);
+    return domainAnd([actionDomain, this.searchDomain(arch), this.panelDomain()]);
+  }
+
+  /** The values picked in the search panel. */
+  panelDomain(): Domain {
+    return domainAnd(Object.entries(this.panelValues()).map(([fieldName, value]): Domain => [[fieldName, '=', value]]));
   }
 
   /** The domain of the facets alone, which a favorite saves. */

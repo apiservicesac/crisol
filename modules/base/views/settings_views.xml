@@ -490,6 +490,9 @@
                     <filter string="Category" name="category" group_by="category_id"/>
                     <filter string="Status" name="state" group_by="state"/>
                 </group>
+                <searchpanel>
+                    <field name="category_id" string="Categories" icon="fa-folder" enable_counters="1"/>
+                </searchpanel>
             </search>
         </field>
     </record>
