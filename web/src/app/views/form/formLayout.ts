@@ -3,24 +3,29 @@ import type { ArchElement } from '../../core/api/types/viewArch';
 import { modifierFieldNames } from '../../core/expressions/expressionEvaluator';
 import { childElements, fieldElements } from '../shared/archQueries';
 
-/** Where each part of a form arch renders: header buttons and statusbar, the sheet, the stat button box. */
+/**
+ * Where each part of a form arch renders: header buttons and statusbar, the sheet, the stat button box, and whether
+ * the arch asks for the chatter (Odoo 19's `<chatter/>`).
+ */
 export interface FormLayout {
   headerButtons: ArchElement[];
   statusbarFields: ArchElement[];
   sheetNodes: ArchElement[];
   buttonBox: ArchElement | null;
+  chatter: boolean;
 }
 
 export function describeFormLayout(arch: ArchElement | null): FormLayout {
   if (!arch) {
-    return { headerButtons: [], statusbarFields: [], sheetNodes: [], buttonBox: null };
+    return { headerButtons: [], statusbarFields: [], sheetNodes: [], buttonBox: null, chatter: false };
   }
   const header = childElements(arch).find((element) => element.tag === 'header');
   return {
     headerButtons: header ? childElements(header).filter((element) => element.attrs['widget'] !== 'statusbar') : [],
     statusbarFields: header ? fieldElements(header).filter((element) => element.attrs['widget'] === 'statusbar') : [],
-    sheetNodes: childElements(arch).filter((element) => element.tag !== 'header'),
+    sheetNodes: childElements(arch).filter((element) => element.tag !== 'header' && element.tag !== 'chatter'),
     buttonBox: findButtonBox(arch),
+    chatter: childElements(arch).some((element) => element.tag === 'chatter'),
   };
 }
 

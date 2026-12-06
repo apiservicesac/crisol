@@ -58,7 +58,7 @@
   </crisol-control-panel>
 
   <div class="min-h-0 flex-1 overflow-auto bg-surface md:bg-canvas md:p-4 xl:overflow-hidden">
-    <div class="grid gap-4 xl:h-full xl:grid-cols-[minmax(0,1fr)_440px]">
+    <div class="grid gap-4 xl:h-full" [class]="layout().chatter ? 'xl:grid-cols-[minmax(0,1fr)_440px]' : ''">
       <div class="flex min-h-0 flex-col">
         @if (layout().headerButtons.length > 0 || layout().statusbarFields.length > 0) {
           <div class="flex flex-wrap items-center gap-1.5 px-3 pt-3 md:mb-2.5 md:px-0 md:pt-0">
@@ -113,11 +113,13 @@
           }
         </div>
       </div>
-      <crisol-chatter-panel
-        class="border-t border-line bg-surface p-3 md:rounded-xl md:border md:p-4 xl:overflow-auto xl:border-0 xl:bg-transparent xl:p-0"
-        [model]="current.model"
-        [recordId]="recordId()"
-      />
+      @if (layout().chatter) {
+        <crisol-chatter-panel
+          class="border-t border-line bg-surface p-3 md:rounded-xl md:border md:p-4 xl:overflow-auto xl:border-0 xl:bg-transparent xl:p-0"
+          [model]="current.model"
+          [recordId]="recordId()"
+        />
+      }
     </div>
   </div>
 
