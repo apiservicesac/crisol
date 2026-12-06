@@ -129,7 +129,7 @@ FieldDefinition::char("complete_name").computed(&["name", "parent_name"], Arc::n
 #[field(compute = CompleteName, store, depends = ["name", "parent_name"])] pub complete_name: Option<String>,
 ```
 
-A `FieldComputer` gets the record's values for every declared dependency and returns the field's value. As in Odoo, a computed field is **not stored** unless declared `store`:
+A `FieldComputer` gets the record's values for every declared dependency and returns the field's value; a method of the model may compute it instead when it needs other records (below). As in Odoo, a computed field is **not stored** unless declared `store`:
 
 - **Not stored**: no column; it is computed each time it is read. The dependencies not asked for are read in the same pass (computed ones included, in dependency order) and dropped from the result. It cannot be ordered or grouped by, nor copied by a stored related field, and it can be searched only through a search method (below).
 - **Stored**: a column recomputed in the same create or write when a dependency changes (one read of the dependencies, one `UPDATE ... FROM unnest(...)`). After a create, those depending on `id` or on a stored related field are computed once the rows exist.
@@ -164,6 +164,29 @@ The inverse receives the values being written (a create's whole row) and runs be
 `search = Type` (`FieldSearch`, builder `.search(..)`) makes a non-stored computed field searchable: each condition on it becomes the domain the search method gives, compiled in its place (Odoo's `search=`).
 
 `Environment::onchange(model, values, Some(changed_field))` (API: `POST /models/{model}/onchange`) gives what changing a field of a form changes, without writing (Odoo's `onchange`): the inverse of the changed field, then every computed field whose dependencies changed, in dependency order, paths read on the linked records. With `None`, the values are a new record's: the defaults of the fields they lack (as a create would apply them), then every computed field they lack.
+
+### Compute and inverse methods
+
+A `FieldComputer` only sees its record's values. When a computation needs other records (counting the active languages, looking for another contact with the same tax ID, converting a rate with the company currency's rate), it is a method of the model, as Odoo's `compute='_compute_x'`:
+
+```rust
+FieldDefinition::integer("active_lang_count").computed_by_method(&["lang"], "compute_active_lang_count")
+FieldDefinition::monetary("company_rate")
+    .computed_by_method(&["rate", "currency_id", "company_id"], "compute_company_rate")
+    .inverse_method("inverse_company_rate")
+
+#[field(compute = "compute_active_lang_count", depends = ["lang"])] pub active_lang_count: i64,
+#[field(compute = "compute_company_rate", inverse = "inverse_company_rate", depends = [..])] pub company_rate: Decimal,
+
+#[api(private)]
+async fn compute_active_lang_count(environment: &mut Environment, records: RecordSet, arguments: Value) -> Result<Value, OrmError> { .. }
+```
+
+- The compute method is called once per batch (a read, a recomputation, a create, an onchange) with `{"records": [{..}, ..]}`: each record's dependency values in the API's JSON form, with `id` (`false` for a record not created yet, such as a form being edited); the record set holds the ids that exist. It answers one value per record, in order.
+- The inverse method is called with `{"values": {..}}`, the values being written (the field's new value among them, and the current values of the stored fields it depends on), on the written records (none at create), and answers an object with the values of other fields to write.
+- Both run in the caller's environment (user, company, language, transaction), so they read and search other records with the user's rights, or call `enter_sudo` for what the user may not see, as Odoo's `sudo()`. They are ordinary methods: another module can override them (`#[override_of]`), and the registry refuses a field naming a method its model lacks.
+- Dependencies keep their meaning: `depends` gives the values the method receives, which changes recompute a stored field, and which changes of a form ask the onchange again. Records found through the environment are not dependencies: a field **without store** is computed at each read and always sees them as they are (what Odoo's `depends_context` and cache invalidation achieve); a **stored** field is only recomputed when its declared dependencies change, as in Odoo. Use stored method computes for values that only need to be right when the record changes.
+- A non-stored computed many2one has no column and no foreign key; it is read as the id the method answers.
 
 ### Selections from a method
 

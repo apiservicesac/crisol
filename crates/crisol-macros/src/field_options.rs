@@ -35,6 +35,9 @@ pub struct FieldOptions {
     pub column: Option<LitStr>,
     pub comodel_column: Option<LitStr>,
     pub compute: Option<Path>,
+    /// `compute = "method"`: computed by a model method, which may read
+    /// other records through the environment.
+    pub compute_method: Option<LitStr>,
     pub depends: Option<(Span, Vec<LitStr>)>,
     pub aggregate: Option<(Span, AggregateExpression)>,
     pub related: Option<LitStr>,
@@ -59,6 +62,11 @@ impl FieldOptions {
         text, selection, default, on_delete, inverse, search, relation, column, comodel_column, \
         compute, depends, aggregate, related, store, translate, max_bytes, max_width, max_height, \
         config_parameter, implied_group, group, default_model";
+
+    /// Whether `compute` names a type or a method.
+    pub fn is_computed(&self) -> bool {
+        self.compute.is_some() || self.compute_method.is_some()
+    }
 
     pub fn parse(attributes: &[Attribute]) -> syn::Result<Self> {
         let mut options = Self::default();
@@ -126,7 +134,14 @@ impl FieldOptions {
                     "relation" => options.relation = Some(meta.value()?.parse()?),
                     "column" => options.column = Some(meta.value()?.parse()?),
                     "comodel_column" => options.comodel_column = Some(meta.value()?.parse()?),
-                    "compute" => options.compute = Some(meta.value()?.parse()?),
+                    "compute" => {
+                        let value = meta.value()?;
+                        if value.peek(LitStr) {
+                            options.compute_method = Some(value.parse()?);
+                        } else {
+                            options.compute = Some(value.parse()?);
+                        }
+                    }
                     "depends" => {
                         options.depends = Some((span, StringList::parse_strings(meta.value()?)?));
                     }

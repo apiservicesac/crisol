@@ -104,8 +104,13 @@ impl ModelField {
         if let Some((_, policy)) = &options.on_delete {
             calls.push(quote!(.on_delete(#policy)));
         }
-        if let (Some(computer), Some((_, depends))) = (&options.compute, &options.depends) {
-            calls.push(quote!(.computed(&[#(#depends),*], ::std::sync::Arc::new(#computer))));
+        if let Some((_, depends)) = &options.depends {
+            if let Some(computer) = &options.compute {
+                calls.push(quote!(.computed(&[#(#depends),*], ::std::sync::Arc::new(#computer))));
+            }
+            if let Some(method) = &options.compute_method {
+                calls.push(quote!(.computed_by_method(&[#(#depends),*], #method)));
+            }
             if options.store.is_some() {
                 calls.push(quote!(.store()));
             }
@@ -114,6 +119,9 @@ impl ModelField {
             }
             if let Some(inverter) = &options.inverter {
                 calls.push(quote!(.inverse(::std::sync::Arc::new(#inverter))));
+            }
+            if let Some(method) = &options.inverse {
+                calls.push(quote!(.inverse_method(#method)));
             }
             if options.writable.is_some() {
                 calls.push(quote!(.writable()));
@@ -274,10 +282,12 @@ impl ModelField {
                     ),
                 );
             }
-            (Some(inverse), false) => {
+            (Some(inverse), false) if !options.is_computed() => {
                 return error(
                     inverse.span(),
-                    format!("`inverse` is only for one2many fields, not {kind}"),
+                    format!(
+                        "`inverse = \"..\"` names the many2one of a one2many field or the inverse method of a computed field, not of a {kind}"
+                    ),
                 );
             }
             _ => {}
@@ -292,7 +302,8 @@ impl ModelField {
         let options = &self.options;
         let kind = self.field_type.type_name();
         let error = |span: Span, message: String| Err(syn::Error::new(span, message));
-        if let (Some(span), None, None) = (options.store, &options.related, &options.compute) {
+        if let (Some(span), None, false) = (options.store, &options.related, options.is_computed())
+        {
             return error(
                 span,
                 "`store` is for related and computed fields: add `related = \"..\"` or `compute = ..`"
@@ -311,7 +322,7 @@ impl ModelField {
                 );
             }
             let conflicting = [
-                options.compute.as_ref().map(|_| "compute"),
+                options.is_computed().then_some("compute"),
                 options.aggregate.as_ref().map(|_| "aggregate"),
                 options.default.as_ref().map(|_| "default"),
                 options.translate.map(|_| "translate"),
@@ -334,7 +345,7 @@ impl ModelField {
             }
             if options.selection.is_some()
                 || options.selection_method.is_some()
-                || options.compute.is_some()
+                || options.is_computed()
             {
                 return error(
                     span,
@@ -397,10 +408,21 @@ impl ModelField {
 
     fn validate_computation(&self) -> syn::Result<()> {
         let options = &self.options;
-        match (&options.compute, &options.depends) {
-            (Some(computer), None) => {
-                return Err(syn::Error::new_spanned(
-                    computer,
+        if let (Some(_), Some(method)) = (&options.compute, &options.compute_method) {
+            return Err(syn::Error::new_spanned(
+                method,
+                "`compute` takes either a type or a method name, not both",
+            ));
+        }
+        let compute_span = options
+            .compute
+            .as_ref()
+            .map(syn::spanned::Spanned::span)
+            .or_else(|| options.compute_method.as_ref().map(LitStr::span));
+        match (compute_span, &options.depends) {
+            (Some(span), None) => {
+                return Err(syn::Error::new(
+                    span,
                     "`compute` needs `depends = [\"field\", ..]`",
                 ));
             }
@@ -415,14 +437,14 @@ impl ModelField {
             }
             _ => {}
         }
-        if let (Some(inverter), None) = (&options.inverter, &options.compute) {
+        if let (Some(inverter), false) = (&options.inverter, options.is_computed()) {
             return Err(syn::Error::new_spanned(
                 inverter,
                 "`inverse = Type` is for computed fields: add `compute = ..`",
             ));
         }
         if let Some(searcher) = &options.searcher
-            && (options.compute.is_none() || options.store.is_some())
+            && (!options.is_computed() || options.store.is_some())
         {
             return Err(syn::Error::new_spanned(
                 searcher,
@@ -430,14 +452,14 @@ impl ModelField {
             ));
         }
         if let Some(span) = options.writable
-            && (options.compute.is_none() || options.store.is_none())
+            && (!options.is_computed() || options.store.is_none())
         {
             return Err(syn::Error::new(
                 span,
                 "`readonly = false` is for stored computed fields: add `compute = ..` and `store`",
             ));
         }
-        if let (Some((span, _)), Some(_)) = (&options.aggregate, &options.compute) {
+        if let (Some((span, _)), true) = (&options.aggregate, options.is_computed()) {
             return Err(syn::Error::new(
                 *span,
                 "a field is either `compute` or `aggregate`, not both",

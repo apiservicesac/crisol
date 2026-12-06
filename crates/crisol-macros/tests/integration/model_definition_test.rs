@@ -1,9 +1,9 @@
 use chrono::{DateTime, NaiveDate, Utc};
 use crisol_core::typed::{Many2many, Many2one, ModelName, One2many, TypedModel};
 use crisol_core::{
-    AggregateDefinition, AggregateFunction, CrisolError, FieldComputation, FieldComputer,
-    FieldDefinition, FieldIndex, FieldInverse, FieldKind, FieldValues, ModelDefinition, OnDelete,
-    SelectionOption, Value,
+    AggregateDefinition, AggregateFunction, ComputeSource, CrisolError, FieldComputation,
+    FieldComputer, FieldDefinition, FieldIndex, FieldInverse, FieldKind, FieldValues,
+    InverseSource, ModelDefinition, OnDelete, SelectionOption, Value,
 };
 use crisol_macros::model;
 use rust_decimal::Decimal;
@@ -78,6 +78,8 @@ pub struct CatalogItem {
     pub doubled: Decimal,
     #[field(compute = ItemTotal, store, readonly = false, depends = ["quantity", "price_unit"])]
     pub suggested_total: Decimal,
+    #[field(compute = "compute_list_price", inverse = "inverse_list_price", depends = ["price_unit"])]
+    pub list_price: Decimal,
     pub available_on: Option<NaiveDate>,
     pub checked_at: Option<DateTime<Utc>>,
     pub metadata: serde_json::Value,
@@ -126,8 +128,8 @@ fn model_names_and_header_come_from_the_attribute() {
 fn id_is_read_but_not_declared() {
     let definition = CatalogItem::definition();
     assert!(definition.fields.iter().all(|field| field.name != "id"));
-    assert_eq!(definition.fields.len(), 22);
-    assert_eq!(CatalogItem::FIELD_NAMES.len(), 23);
+    assert_eq!(definition.fields.len(), 23);
+    assert_eq!(CatalogItem::FIELD_NAMES.len(), 24);
     assert_eq!(CatalogItem::FIELD_NAMES[0], "id");
     assert_eq!(<CatalogItem as TypedModel>::MODEL, "catalog.item");
 }
@@ -250,6 +252,20 @@ fn computed_and_aggregate_fields_are_readonly() {
     let suggested = field(&definition, "suggested_total");
     assert!(!suggested.readonly && suggested.has_column() && suggested.accepts_writes());
     assert!(!total.accepts_writes());
+    match &field(&definition, "list_price").computation {
+        Some(FieldComputation::SameRecord {
+            computer: ComputeSource::Method(compute),
+            inverse: Some(InverseSource::Method(inverse)),
+            stored: false,
+            ..
+        }) => {
+            assert_eq!(
+                (compute.as_str(), inverse.as_str()),
+                ("compute_list_price", "inverse_list_price")
+            );
+        }
+        other => panic!("list_price should be computed by methods, got {other:?}"),
+    }
     let aggregates = [
         (
             "children_total",
