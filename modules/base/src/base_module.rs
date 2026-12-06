@@ -14,7 +14,8 @@ use crate::models::{
 };
 
 use crate::services::{
-    ApiKeyDuration, DefaultValues, IdentityCheck, NewUserGroups, PermissionGeneration,
+    ApiKeyDuration, DefaultValues, FieldAccessLink, IdentityCheck, NewUserGroups,
+    PermissionGeneration,
 };
 
 /// Registers the base models, methods, data, views, menus and translations.
@@ -97,6 +98,7 @@ impl Module for BaseModule {
         IdentityCheckWizard::register_methods(registry);
         ApiKeyDescription::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
+        registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
         registry.defaults_provider(Arc::new(DefaultValues));
     }

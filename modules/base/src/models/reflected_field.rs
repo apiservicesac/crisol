@@ -1,7 +1,7 @@
 use crisol_core::typed::{Many2one, One2many};
 use crisol_macros::model;
 
-use super::{ReflectedModel, ReflectedSelection};
+use super::{FieldPermission, ReflectedModel, ReflectedSelection};
 
 /// `ir.model.fields`: one record per field of every model, written at
 /// every install and update; `field_description` and `help` are the
@@ -123,4 +123,10 @@ pub struct ReflectedField {
         inverse = "field_id"
     )]
     pub selection_ids: One2many<ReflectedSelection>,
+    #[field(
+        string = "Access",
+        help = "Who the field is hidden from or read-only for",
+        inverse = "field_id"
+    )]
+    pub access_ids: One2many<FieldPermission>,
 }

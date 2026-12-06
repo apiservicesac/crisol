@@ -1,7 +1,7 @@
-use crisol_core::typed::{Many2many, Many2one};
+use crisol_core::typed::{Many2many, Many2one, One2many};
 use crisol_macros::model;
 
-use super::{GroupPrivilege, User};
+use super::{FieldPermission, Grant, GroupPrivilege, User};
 
 /// `res.groups`: access groups. A group implies others (Odoo's `implied_ids`)
 /// and may be one option of a privilege of the user form.
@@ -56,4 +56,16 @@ pub struct Group {
         default = 0.0
     )]
     pub api_key_duration: f64,
+    #[field(
+        string = "Permissions",
+        help = "What the members of the group may do on each model",
+        inverse = "group_id"
+    )]
+    pub grant_ids: One2many<Grant>,
+    #[field(
+        string = "Field Access",
+        help = "Fields hidden from or read-only for the members of the group",
+        inverse = "group_id"
+    )]
+    pub field_access_ids: One2many<FieldPermission>,
 }

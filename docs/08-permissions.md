@@ -10,7 +10,7 @@ Crisol's permission engine follows Odoo 19/20's groups, `ir.model.access`, `ir.r
 | `res.groups.privilege` | One line of the user form, whose options are its groups, lowest first (Odoo 19). `category_id` is its application. |
 | `ir.module.category` | Applications privileges are grouped by (User types, Master Data, Administration...). |
 | `crisol.grant` | A permission: `model` (or `*`), `effect` (`allow`, `restrict`, `deny`), subject (`group_id`, `user_id`, or neither for everyone), `operations`, `scope`, `related_field`, `domain`, `active`, `note`. `perm_read`, `perm_create`, `perm_write`, `perm_unlink`, `perm_archive`, `perm_export`, `perm_import` and `perm_print` are one checkbox per standard operation, as Odoo's `ir.model.access`: computed from `operations` and written back to it (`GrantOperationFlag`), keeping its named operations. |
-| `crisol.field.access` | `hidden`, `readonly` or `editable` for a field of a model, for a group, a user or everyone. |
+| `crisol.field.access` | `hidden`, `readonly` or `editable` for a field (`model` and `field` names) of a model, for a group, a user or everyone. `field_id` points at the field's `ir.model.fields` record, kept from the names by `FieldAccessLink` in the same transaction, so the field's form lists its entries (`access_ids`). Groups list their permissions and field access (`grant_ids`, `field_access_ids`). |
 | `crisol.permission.state` | The permission generation, see "Cache". |
 
 ## Operations
