@@ -30,7 +30,9 @@ import { widgetRegistry } from '../widgets/widgetRegistry';
             }
           </label>
         }
-        @if (showsText()) {
+        @if (showsText() && display() === 'inline') {
+          <span class="font-semibold" [id]="inputId()">{{ readonlyText() }}</span>
+        } @else if (showsText()) {
           <div
             class="flex min-h-8 items-center px-0.5"
             [class.text-4xl]="display() === 'title'"
@@ -134,6 +136,8 @@ export class FieldNode {
       case 'title':
       case 'cell':
         return 'block';
+      case 'inline':
+        return 'inline';
       default:
         return this.isAvatar() ? 'float-right mb-2 ml-4 block' : 'block py-1';
     }

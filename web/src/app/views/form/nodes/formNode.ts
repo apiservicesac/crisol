@@ -38,7 +38,7 @@ import { TitleNode } from './titleNode';
           </h3>
         }
         @case ('label') {
-          <span class="text-muted">{{ labelText() }}</span>
+          <span [class.text-muted]="display() !== 'inline'">{{ labelText() }}</span>
         }
         @case ('button') {
           <crisol-button-node [node]="node()" />
@@ -48,7 +48,7 @@ import { TitleNode } from './titleNode';
         @default {
           @for (child of children(); track $index) {
             @if (child.element; as element) {
-              <crisol-form-node [node]="element" [display]="display()" />
+              <crisol-form-node [node]="element" [display]="childDisplay()" />
             } @else {
               {{ child.text }}
             }
@@ -76,6 +76,7 @@ export class FormNode {
     strong: 'inline font-semibold',
     b: 'inline font-semibold',
     span: 'inline',
+    label: 'inline',
     code: 'inline rounded-sm bg-sunken px-1 font-mono text-sm break-all',
     button: 'mr-1.5 mb-1.5 inline-block',
   };
@@ -92,6 +93,8 @@ export class FormNode {
     o_setting_row:
       'mb-4 flex flex-col gap-2 border-b border-line pb-4 last:border-b-0 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-start md:gap-6',
   };
+
+  private static readonly inlineTags: ReadonlySet<string> = new Set(['span', 'strong', 'b']);
 
   private readonly form = inject(FormContext);
   readonly node = input.required<ArchElement>();
@@ -113,6 +116,10 @@ export class FormNode {
     }),
   );
   protected readonly text = computed(() => textContent(this.node()));
+  /** Fields inside a sentence (`<span>`, `<strong>`) read inline, as the possible duplicates of a contact. */
+  protected readonly childDisplay = computed<WidgetDisplay>(() =>
+    FormNode.inlineTags.has(this.node().tag) ? 'inline' : this.display(),
+  );
   /** A `<label>`: its `string`, its text, else the label of the field it is `for`. */
   protected readonly labelText = computed(() => {
     const node = this.node();
