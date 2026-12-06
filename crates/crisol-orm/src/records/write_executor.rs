@@ -6,7 +6,8 @@ use crisol_core::{CrisolError, FieldKind, FieldValues, Value};
 
 use super::{
     ChangeOrigin, ChangePropagator, ConstraintChecker, CreateExecutor, InverseApplier,
-    ParentPathMaintainer, RelatedValues, SelectionResolver, ValuesNormalizer, ValuesValidator,
+    ParentPathMaintainer, ReadExecutor, RelatedValues, SelectionResolver, ValuesNormalizer,
+    ValuesValidator,
 };
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
@@ -45,7 +46,7 @@ impl WriteExecutor {
         }
         RecordGuard::ensure(environment, model, ids, &rules).await?;
         environment.enter_sudo();
-        let written = Self::write_unguarded(environment, model, ids, values).await;
+        let written = Self::write_with_inverse_inputs(environment, model, ids, values).await;
         environment.leave_sudo();
         written?;
         RecordGuard::ensure_after(environment, model, ids, &rules).await?;
@@ -66,6 +67,39 @@ impl WriteExecutor {
             operations.push(Operation::ARCHIVE);
         }
         operations
+    }
+
+    /// Writes the records; when the inverses of the written fields read
+    /// stored fields the values lack, each record is written with its own
+    /// current values of them, so each inverse sees its record.
+    async fn write_with_inverse_inputs(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        values: FieldValues,
+    ) -> Result<(), OrmError> {
+        let registry = environment.registry().clone();
+        let inputs = InverseApplier::missing_inputs(registry.model(model)?, &values);
+        if inputs.is_empty() {
+            return Self::write_unguarded(environment, model, ids, values).await;
+        }
+        let names: Vec<&str> = inputs.iter().map(String::as_str).collect();
+        for id in ids {
+            let current =
+                ReadExecutor::read_dependencies(environment, model, &[*id], &names).await?;
+            let mut record_values = values.clone();
+            for name in &names {
+                let value = current
+                    .first()
+                    .and_then(|row| row.get(name))
+                    .cloned()
+                    .unwrap_or(Value::Null);
+                record_values.insert(name, value);
+            }
+            Self::write_unguarded(environment, model, std::slice::from_ref(id), record_values)
+                .await?;
+        }
+        Ok(())
     }
 
     async fn write_unguarded(

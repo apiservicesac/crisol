@@ -159,7 +159,7 @@ impl FieldInverse for CompanyType {     // is_company from company_type
 pub company_type: Option<String>,
 ```
 
-The inverse receives the values being written (a create's whole row) and runs before the write, so delegated copies of the field (`res.users.company_type`) are written through their parent. A field written in the same write as its dependencies keeps the written value, as Odoo protects it.
+The inverse receives the values being written (a create's whole row) and runs before the write; when a write lacks a stored field the inverse depends on, each record is written with its own current value of it, so the inverse sees its record (writing `perm_read` on several grants keeps each grant's other operations), so delegated copies of the field (`res.users.company_type`) are written through their parent. A field written in the same write as its dependencies keeps the written value, as Odoo protects it.
 
 `search = Type` (`FieldSearch`, builder `.search(..)`) makes a non-stored computed field searchable: each condition on it becomes the domain the search method gives, compiled in its place (Odoo's `search=`).
 

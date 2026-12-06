@@ -99,6 +99,40 @@ impl FieldComputer for ContactLabel {
     }
 }
 
+/// `vip`: whether the comma separated `tags` hold `vip`; writing it adds
+/// or removes that tag and keeps the record's others.
+struct VipTag;
+
+impl VipTag {
+    fn tags(values: &FieldValues) -> Vec<String> {
+        values
+            .get("tags")
+            .and_then(Value::as_text)
+            .unwrap_or("")
+            .split(',')
+            .filter(|tag| !tag.is_empty() && *tag != "vip")
+            .map(str::to_owned)
+            .collect()
+    }
+}
+
+impl FieldComputer for VipTag {
+    fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {
+        let tags = record.get("tags").and_then(Value::as_text).unwrap_or("");
+        Ok(Value::Boolean(tags.split(',').any(|tag| tag == "vip")))
+    }
+}
+
+impl FieldInverse for VipTag {
+    fn inverse(&self, values: &FieldValues) -> Result<FieldValues, CrisolError> {
+        let mut tags = Self::tags(values);
+        if matches!(values.get("vip"), Some(Value::Boolean(true))) {
+            tags.push("vip".to_owned());
+        }
+        Ok(FieldValues::new().with("tags", tags.join(",")))
+    }
+}
+
 struct ContactModule;
 
 impl Module for ContactModule {
@@ -143,6 +177,12 @@ impl Module for ContactModule {
                 .field(
                     FieldDefinition::char("label")
                         .computed(&["name", "kind"], Arc::new(ContactLabel)),
+                )
+                .field(FieldDefinition::char("tags"))
+                .field(
+                    FieldDefinition::boolean("vip")
+                        .computed(&["tags"], Arc::new(VipTag))
+                        .inverse(Arc::new(VipTag)),
                 ),
         );
         registry.model(
@@ -317,6 +357,52 @@ async fn computed_fields_with_an_inverse_write_the_fields_they_come_from() {
         .unwrap();
     assert_eq!(rows[0].get("is_company"), Some(&Value::Boolean(true)));
     assert_eq!(rows[0].get("kind"), Some(&Value::from("company")));
+}
+
+#[tokio::test]
+async fn inverses_read_the_fields_a_write_lacks_from_each_record() {
+    let database = database("orm2_computed_inverse_inputs").await;
+    let mut environment = database.environment().await;
+    let contacts = environment
+        .create(
+            "x.contact",
+            vec![
+                FieldValues::new().with("name", "Ann").with("tags", "new"),
+                FieldValues::new()
+                    .with("name", "Bob")
+                    .with("tags", "old,vip"),
+            ],
+        )
+        .await
+        .unwrap();
+    let tags = |rows: Vec<FieldValues>| -> Vec<String> {
+        rows.iter()
+            .map(|row| {
+                row.get("tags")
+                    .and_then(Value::as_text)
+                    .unwrap_or("")
+                    .to_owned()
+            })
+            .collect()
+    };
+
+    contacts
+        .write(&mut environment, FieldValues::new().with("vip", true))
+        .await
+        .unwrap();
+    let rows = contacts.read(&mut environment, &["tags"]).await.unwrap();
+    assert_eq!(
+        tags(rows),
+        ["new,vip", "old,vip"],
+        "each record's inverse keeps its own tags"
+    );
+
+    contacts
+        .write(&mut environment, FieldValues::new().with("vip", false))
+        .await
+        .unwrap();
+    let rows = contacts.read(&mut environment, &["tags"]).await.unwrap();
+    assert_eq!(tags(rows), ["new", "old"]);
 }
 
 #[tokio::test]
