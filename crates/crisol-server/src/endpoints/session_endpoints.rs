@@ -2,7 +2,8 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use crisol_orm::Environment;
+use crisol_core::{Domain, DomainOperator, Value};
+use crisol_orm::{Environment, SearchOptions};
 use crisol_security::{Authenticator, DeviceTracker, UserContext};
 use serde_json::{Value as JsonValue, json};
 
@@ -18,6 +19,10 @@ pub struct SessionEndpoints;
 
 impl SessionEndpoints {
     pub const COMPANY_MODEL: &'static str = "res.company";
+    pub const LANGUAGE_MODEL: &'static str = "res.lang";
+    /// Odoo's formats of `en_US`, for a language without its own.
+    pub const DEFAULT_DATE_FORMAT: &'static str = "%m/%d/%Y";
+    pub const DEFAULT_TIME_FORMAT: &'static str = "%H:%M:%S";
 
     pub async fn login(
         State(state): State<ServerState>,
@@ -76,6 +81,7 @@ impl SessionEndpoints {
     ) -> Result<JsonValue, ApiError> {
         let names =
             DisplayNames::resolve(environment, Self::COMPANY_MODEL, &user.company_ids).await?;
+        let formats = Self::language_formats(environment, &user.lang).await?;
         let company =
             |id: i64| json!({ "id": id, "name": names.get(&id).cloned().unwrap_or_default() });
         Ok(json!({
@@ -83,6 +89,35 @@ impl SessionEndpoints {
             "company": company(user.company_id),
             "companies": user.company_ids.iter().map(|id| company(*id)).collect::<Vec<_>>(),
             "groups": user.group_xml_ids,
+            "lang_parameters": formats,
+        }))
+    }
+
+    /// The date and time formats of the user's language (Odoo's `lang_parameters`), strftime patterns.
+    async fn language_formats(
+        environment: &mut Environment,
+        lang: &str,
+    ) -> Result<JsonValue, ApiError> {
+        environment.enter_sudo();
+        let rows = environment
+            .search_read(
+                Self::LANGUAGE_MODEL,
+                &Domain::condition("code", DomainOperator::Equal, json!(lang)),
+                &["date_format", "time_format"],
+                &SearchOptions::new().limit(1),
+            )
+            .await;
+        environment.leave_sudo();
+        let row = rows?.into_iter().next().unwrap_or_default();
+        let format = |field_name: &str, fallback: &str| {
+            row.get(field_name)
+                .and_then(Value::as_text)
+                .unwrap_or(fallback)
+                .to_owned()
+        };
+        Ok(json!({
+            "date_format": format("date_format", Self::DEFAULT_DATE_FORMAT),
+            "time_format": format("time_format", Self::DEFAULT_TIME_FORMAT),
         }))
     }
 }

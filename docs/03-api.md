@@ -41,9 +41,12 @@ Users create their keys as in Odoo 19, from My Preferences (`res.users.action_ge
   "user": { "id": 2, "name": "Administrator", "login": "admin", "lang": "es_PE" },
   "company": { "id": 1, "name": "My Company" },
   "companies": [{ "id": 1, "name": "My Company" }],
-  "groups": ["base.group_user", "base.group_system"]
+  "groups": ["base.group_user", "base.group_system"],
+  "lang_parameters": { "date_format": "%d/%m/%Y", "time_format": "%H:%M:%S" }
 }
 ```
+
+`lang_parameters` are the strftime formats of the user's language (`res.lang`), which the web client formats dates and times with, as Odoo.
 
 ## Menus and actions
 

@@ -278,6 +278,10 @@ async fn login_session_and_logout() {
         .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["user"]["login"], "admin");
+    assert_eq!(
+        body["lang_parameters"]["date_format"], "%d/%m/%Y",
+        "dates follow the user's language"
+    );
     assert!(
         body["groups"]
             .as_array()
