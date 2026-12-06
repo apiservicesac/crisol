@@ -76,6 +76,7 @@ export class FormNode {
     b: 'inline font-semibold',
     span: 'inline',
     code: 'inline rounded-sm bg-sunken px-1 font-mono text-sm break-all',
+    button: 'mr-1.5 mb-1.5 inline-block',
   };
 
   private readonly form = inject(FormContext);
