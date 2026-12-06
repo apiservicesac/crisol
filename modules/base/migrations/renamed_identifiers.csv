@@ -788,3 +788,8 @@ base.state_vn_66,base.state_vn_VN-66
 base.state_vn_68,base.state_vn_VN-68
 base.state_vn_69,base.state_vn_VN-69
 base.state_vn_71,base.state_vn_VN-71
+base.country_group_european_union,base.europe
+base.country_group_south_america,base.south_america
+base.country_group_andean_community,base.andean_community
+base.country_group_pacific_alliance,base.pacific_alliance
+base.country_group_mercosur,base.mercosur

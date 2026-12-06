@@ -1037,7 +1037,7 @@ msgid "Andaman and Nicobar"
 msgstr "Islas Andamán y Nicobar"
 
 #. module: base
-#: model:res.country.group,name:base.country_group_andean_community
+#: model:res.country.group,name:base.andean_community
 msgid "Andean Community"
 msgstr "Comunidad Andina"
 
@@ -4735,6 +4735,11 @@ msgid "D - ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY"
 msgstr "D - SUMINISTRO DE ENERGÍA ELÉCTRICA, GAS, VAPOR Y AIRE ACONDICIONADO"
 
 #. module: base
+#: model:res.country.group,name:base.dom-tom
+msgid "DOM-TOM"
+msgstr "DOM-TOM"
+
+#. module: base
 #: model:res.country.state,name:base.state_in_dn
 msgid "Dadra and Nagar Haveli"
 msgstr "Dadra y Nagar Haveli"
@@ -5875,14 +5880,24 @@ msgid "Ethiopian birr"
 msgstr "bir etíope"
 
 #. module: base
+#: model:res.country.group,name:base.eurasian_economic_union
+msgid "Eurasian Economic Union"
+msgstr "Unión Económica Euroasiática"
+
+#. module: base
 #: model:res.currency,full_name:base.EUR
 msgid "Euro"
 msgstr "euro"
 
 #. module: base
-#: model:res.country.group,name:base.country_group_european_union
+#: model:res.country.group,name:base.europe
 msgid "European Union"
 msgstr "Unión Europea"
+
+#. module: base
+#: model:res.country.group,name:base.europe_prefix
+msgid "European Union Prefixed Countries"
+msgstr "Países de la Unión Europea con prefijo"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.EUR
@@ -7132,6 +7147,11 @@ msgstr "Guyarat"
 #: model:res.country.state,name:base.state_lv_033
 msgid "Gulbenes novads"
 msgstr ""
+
+#. module: base
+#: model:res.country.group,name:base.gulf_cooperation_council
+msgid "Gulf Cooperation Council (GCC)"
+msgstr "Consejo de Cooperación del Golfo (CCG)"
 
 #. module: base
 #: model:res.country.state,name:base.state_sa_33
@@ -10849,7 +10869,7 @@ msgid "Menus inside this one"
 msgstr "Menús dentro de este"
 
 #. module: base
-#: model:res.country.group,name:base.country_group_mercosur
+#: model:res.country.group,name:base.mercosur
 msgid "Mercosur"
 msgstr "Mercosur"
 
@@ -12791,7 +12811,7 @@ msgid "Paanga"
 msgstr "Paangas tonganos"
 
 #. module: base
-#: model:res.country.group,name:base.country_group_pacific_alliance
+#: model:res.country.group,name:base.pacific_alliance
 msgid "Pacific Alliance"
 msgstr "Alianza del Pacífico"
 
@@ -14714,6 +14734,11 @@ msgid "S - OTHER SERVICE ACTIVITIES"
 msgstr "S - OTROS SERVICIOS"
 
 #. module: base
+#: model:res.country.group,name:base.sepa_zone
+msgid "SEPA Countries"
+msgstr "Países SEPA"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_attachment__checksum
 msgid "SHA-256 of the content: its address in the attachment store"
 msgstr ""
@@ -15948,7 +15973,7 @@ msgid "South African rand"
 msgstr "rand sudafricano"
 
 #. module: base
-#: model:res.country.group,name:base.country_group_south_america
+#: model:res.country.group,name:base.south_america
 msgid "South America"
 msgstr "Sudamérica"
 
@@ -16465,6 +16490,11 @@ msgstr "franco suizo"
 #: model:res.country,name:base.ch
 msgid "Switzerland"
 msgstr "Suiza"
+
+#. module: base
+#: model:res.country.group,name:base.ch_and_li
+msgid "Switzerland and Liechtenstein"
+msgstr "Suiza y Liechtenstein"
 
 #. module: base
 #: model:res.country.state,name:base.state_bd_g

@@ -1,27 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Data derived from Unicode CLDR 49 (Unicode License v3), Google libphonenumber via libphonenumber-js 1.13.18 and Google libaddressinput (Apache-2.0). -->
+<!-- Codes, names, symbols, formats and external identifiers as in Odoo 19.0 base data, for compatibility. -->
 <crisol>
-    <record id="country_group_european_union" model="res.country.group">
+    <record id="europe" model="res.country.group">
         <field name="name">European Union</field>
         <field name="code">EU</field>
         <field name="country_ids" refs="at,be,bg,cy,cz,de,dk,ee,es,fi,fr,gr,hr,hu,ie,it,lt,lu,lv,mt,nl,pl,pt,ro,se,si,sk"/>
     </record>
-    <record id="country_group_south_america" model="res.country.group">
-        <field name="name">South America</field>
-        <field name="code">005</field>
-        <field name="country_ids" refs="ar,bo,br,bv,cl,co,ec,fk,gf,gs,gy,pe,py,sr,uy,ve"/>
+    <record id="europe_prefix" model="res.country.group">
+        <field name="name">European Union Prefixed Countries</field>
+        <field name="code">EU_PREFIX</field>
+        <field name="country_ids" refs="at,be,bg,ch,cy,cz,de,dk,ee,es,fi,fr,gr,hr,hu,ie,it,lt,lu,lv,mt,nl,no,pl,pt,ro,se,si,sk,sm,uk"/>
     </record>
-    <record id="country_group_andean_community" model="res.country.group">
+    <record id="south_america" model="res.country.group">
+        <field name="name">South America</field>
+        <field name="code">SA</field>
+        <field name="country_ids" refs="ar,bo,br,cl,co,ec,fk,gf,gs,gy,pe,py,sr,uy,ve"/>
+    </record>
+    <record id="sepa_zone" model="res.country.group">
+        <field name="name">SEPA Countries</field>
+        <field name="code">SEPA</field>
+        <field name="country_ids" refs="ad,at,ax,be,bg,bl,ch,cy,cz,de,dk,ee,es,fi,fr,gf,gg,gi,gp,gr,hr,hu,ie,im,is,it,je,li,lt,lu,lv,mc,mf,mq,mt,nl,no,pl,pm,pt,re,ro,se,si,sk,sm,uk,va,yt"/>
+    </record>
+    <record id="gulf_cooperation_council" model="res.country.group">
+        <field name="name">Gulf Cooperation Council (GCC)</field>
+        <field name="code">GCC</field>
+        <field name="country_ids" refs="ae,bh,kw,om,qa,sa"/>
+    </record>
+    <record id="eurasian_economic_union" model="res.country.group">
+        <field name="name">Eurasian Economic Union</field>
+        <field name="code">EEU</field>
+        <field name="country_ids" refs="am,by,kg,kz,ru"/>
+    </record>
+    <record id="ch_and_li" model="res.country.group">
+        <field name="name">Switzerland and Liechtenstein</field>
+        <field name="code">CH-LI</field>
+        <field name="country_ids" refs="ch,li"/>
+    </record>
+    <record id="dom-tom" model="res.country.group">
+        <field name="name">DOM-TOM</field>
+        <field name="code">DOM-TOM</field>
+        <field name="country_ids" refs="bl,gf,gp,mf,mq,nc,pf,pm,re,yt"/>
+    </record>
+    <record id="andean_community" model="res.country.group">
         <field name="name">Andean Community</field>
         <field name="code">CAN</field>
         <field name="country_ids" refs="bo,co,ec,pe"/>
     </record>
-    <record id="country_group_pacific_alliance" model="res.country.group">
+    <record id="pacific_alliance" model="res.country.group">
         <field name="name">Pacific Alliance</field>
         <field name="code">AP</field>
         <field name="country_ids" refs="cl,co,mx,pe"/>
     </record>
-    <record id="country_group_mercosur" model="res.country.group">
+    <record id="mercosur" model="res.country.group">
         <field name="name">Mercosur</field>
         <field name="code">MERCOSUR</field>
         <field name="country_ids" refs="ar,bo,br,py,uy"/>
