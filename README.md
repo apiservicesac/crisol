@@ -30,7 +30,7 @@ make lint                       # rustfmt + clippy without warnings
 make bench RECORDS=1000000      # ORM benchmark on a disposable database
 make cargo ARGS="run -p crisol-cli -- inspect res.partner"
 make web-install && make web-build   # web client in web/dist
-make serve                           # API + client at http://127.0.0.1:8090
+make serve                           # API + client at http://127.0.0.1:8090, with the job workers (--role all)
 ```
 
 Code, identifiers and commit messages are in English.

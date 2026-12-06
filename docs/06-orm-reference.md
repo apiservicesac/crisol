@@ -66,7 +66,7 @@ pub image_128: Option<Image>,
 FieldDefinition::image("image_128").max_size(128, 128).resized_from("image_1920")
 ```
 
-`AttachmentGarbageCollector::collect(environment, store, grace)` (command `crisol attachment-gc [--grace-minutes 60]`) deletes the stored contents no `ir.attachment` row references, keeping the ones written during the grace period, which a transaction in flight may be about to reference.
+`AttachmentGarbageCollector::collect(environment, store, grace)` (command `crisol attachment-gc [--grace-minutes 60]`) deletes the stored contents no `ir.attachment` row references, keeping the ones written during the grace period, which a transaction in flight may be about to reference. Base's daily auto-vacuum runs it too (`docs/10-jobs.md`).
 
 ### properties
 

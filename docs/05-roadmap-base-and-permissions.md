@@ -30,7 +30,7 @@ What the rest needs from the ORM.
 
 ## Phase 2.1 · Attachments and images
 
-- [x] `ir.attachment` with a content-addressed file store (disk; S3 later behind the same trait); binary and image fields stored as attachments with `res_field`; MIME types detected from the content; garbage collection of unreferenced contents (`crisol attachment-gc`, a cron in 2.5).
+- [x] `ir.attachment` with a content-addressed file store (disk; S3 later behind the same trait); binary and image fields stored as attachments with `res_field`; MIME types detected from the content; garbage collection of unreferenced contents (`crisol attachment-gc`, and daily in base's auto-vacuum since 2.5).
 - [x] Image fields with server-side thumbnails (1920, 1024, 512, 256, 128) on contacts, users (through their contact) and companies (logo); generated initial avatars.
 - [x] Upload and download endpoints with caching and attachment access rules; image, binary and attachment widgets, avatars in lists, kanban and the user menu, and the attachments of a record in the web client.
 
@@ -82,7 +82,12 @@ Left for later: translation import, export and Application Terms in the interfac
 
 ## Phase 2.5 · Jobs and scheduled actions
 
-- [ ] `crisol-jobs`: queue with `SKIP LOCKED`, retries, outbox; `ir.cron`; `crisol serve --role worker`.
+Described in `docs/10-jobs.md`.
+
+- [x] `crisol-jobs`: `crisol.job` queue with `SKIP LOCKED` claims, retries with a growing wait, outbox (jobs exist once their transaction commits), timeout, stuck-job recovery, graceful shutdown; handlers registered by modules by name.
+- [x] `ir.cron` and `ir.cron.trigger` like Odoo 19 (next call per interval unit, failure count and auto-deactivation, Run Manually), crons generating jobs; `crisol serve --role web|worker|all`.
+- [x] Base's auto-vacuum (`base.autovacuum_job`): transient records, attachment contents, expired sessions and devices, device and login logs, expired API keys, old triggers, finished jobs.
+- [x] Settings ▸ Technical ▸ Automation: Scheduled Actions, Scheduled Actions Triggers and Jobs, in Spanish from Odoo 19's wording.
 
 ## Phase 2.6 · Messaging
 

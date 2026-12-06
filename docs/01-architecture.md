@@ -24,8 +24,8 @@ Every dependency is reviewed before it is added (age, usage, maintainers, securi
 There is a single `crisol` binary with subcommands:
 
 ```
-crisol serve        # HTTP + job workers + cron in the same process
-crisol serve --role http      # HTTP only (to scale horizontally)
+crisol serve                  # --role all: HTTP + job workers + cron in the same process
+crisol serve --role web       # HTTP only (to scale horizontally)
 crisol serve --role worker    # background jobs and cron only
 crisol db create <name>       # creates the database and installs base
 crisol module install sale    # installs modules (syncs schema, loads data)
@@ -34,7 +34,7 @@ crisol shell                  # query REPL on the registry (diagnostics)
 crisol attachment-gc          # deletes stored files no attachment references
 ```
 
-A small installation runs a single process. To scale, start several stateless `--role http` processes behind a load balancer and one or more `--role worker` processes. There are no in-memory sessions: sessions live in PostgreSQL (`session` table) with a short-lived local cache.
+A small installation runs a single process. To scale, start several stateless `--role web` processes behind a load balancer and one or more `--role worker` processes. There are no in-memory sessions: sessions live in PostgreSQL (`session` table) with a short-lived local cache.
 
 ## One database per customer
 
@@ -61,9 +61,9 @@ HTTP (axum)
 
 ## Background jobs and cron
 
-- `job` table in PostgreSQL. Workers take jobs with `SELECT … FOR UPDATE SKIP LOCKED`, with retries using increasing wait times and a maximum number of attempts.
-- Cron entries are rows in `cron` that generate jobs; the same locking mechanism prevents double runs with several workers.
-- Each module registers its handlers by name (`stock.recompute_forecast`, `sale.send_quotation`).
+- `crisol.job` table in PostgreSQL. Workers take jobs with `SELECT … FOR UPDATE SKIP LOCKED`, with retries using increasing wait times and a maximum number of attempts; the jobs of dead workers are recovered after their lease.
+- Scheduled actions are `ir.cron` rows (Odoo 19's) that generate jobs; the same locking mechanism prevents double runs with several workers.
+- Each module registers its handlers by name (`stock.recompute_forecast`, `sale.send_quotation`). See `docs/10-jobs.md`.
 
 ## Real time
 
@@ -90,6 +90,7 @@ crisol/
 │   ├── crisol-views/           # XML: tree, XPath, view inheritance, data files, expressions
 │   ├── crisol-macros/          # #[model], #[extend], #[methods], #[api], #[override_of]
 │   ├── crisol-loader/          # XML-only modules, ir.model.data, installation, resolved views
+│   ├── crisol-jobs/            # job queue, workers, cron scheduler (docs/10-jobs.md)
 │   ├── crisol-testkit/         # tests only: a database per test, cloned from template databases
 │   └── crisol-cli/             # `crisol` binary: module-install, view, db-sync, inspect, bench
 ├── modules/
@@ -98,7 +99,7 @@ crisol/
 └── docs/
 ```
 
-Crates planned for the next phases: `crisol-security` (users, groups, permissions), `crisol-jobs` (queue, cron, outbox), `crisol-report` (Typst) and `crisol-server` (axum, API, SSE, MCP).
+`crisol-security` holds users, groups and permissions, `crisol-jobs` the job queue, the workers and the cron scheduler (`docs/10-jobs.md`), `crisol-server` the HTTP API. Planned for the next phases: `crisol-report` (Typst), SSE and MCP in the server.
 
 ### Structure of a module
 

@@ -4,7 +4,7 @@ Crisol's settings work like Odoo 19's (with Odoo 20's typed parameters): one tra
 
 ## The model
 
-`res.config.settings` is transient (`#[model(transient)]`, Odoo's `TransientModel`): its rows are temporary, and creating rows of a transient model deletes the ones written more than an hour ago (`TransientVacuum`; `TransientVacuum::vacuum_all` is the cleanup the scheduled jobs of phase 2.5 will run). Administrators (`base.group_system`) may read, create and write their own rows.
+`res.config.settings` is transient (`#[model(transient)]`, Odoo's `TransientModel`): its rows are temporary, and creating rows of a transient model deletes the ones written more than an hour ago (`TransientVacuum`; `TransientVacuum::vacuum_all` also runs daily in base's auto-vacuum, `docs/10-jobs.md`). Administrators (`base.group_system`) may read, create and write their own rows.
 
 Modules add fields with `#[extend(model = "res.config.settings")]` (or `<model inherit="res.config.settings">` in XML-only modules). The name and the parameters of a field decide what saving does, exactly as Odoo's `_get_classified_fields`:
 
