@@ -4,7 +4,7 @@ use crisol_core::{
 };
 
 use crate::sql::JsonValueReader;
-use crate::{Environment, ModelSchema, OrmError, RecordSet};
+use crate::{ComputeArguments, Environment, ModelSchema, OrmError, RecordSet};
 
 /// Runs the computer and the inverse of a computed field, whatever their
 /// source. A Rust type sees one record's values at a time; a method of the
@@ -20,9 +20,6 @@ use crate::{Environment, ModelSchema, OrmError, RecordSet};
 pub struct ComputeRunner;
 
 impl ComputeRunner {
-    pub const RECORDS_ARGUMENT: &'static str = "records";
-    pub const VALUES_ARGUMENT: &'static str = "values";
-
     /// The values of a computed field for records given by their dependency
     /// values (and `id` when they exist).
     pub async fn compute(
@@ -44,7 +41,7 @@ impl ComputeRunner {
                     return Ok(Vec::new());
                 }
                 let arguments = serde_json::json!({
-                    Self::RECORDS_ARGUMENT: records.iter().map(FieldValues::to_json).collect::<Vec<_>>()
+                    ComputeArguments::RECORDS: records.iter().map(FieldValues::to_json).collect::<Vec<_>>()
                 });
                 let answer = RecordSet::new(model, Self::existing_ids(records))
                     .call(environment, method, arguments)
@@ -76,7 +73,7 @@ impl ComputeRunner {
         match inverse {
             InverseSource::Function(inverse) => Ok(inverse.inverse(values)?),
             InverseSource::Method(method) => {
-                let arguments = serde_json::json!({ Self::VALUES_ARGUMENT: values.to_json() });
+                let arguments = serde_json::json!({ ComputeArguments::VALUES: values.to_json() });
                 let answer = RecordSet::new(&schema.name, ids.to_vec())
                     .call(environment, method, arguments)
                     .await?;

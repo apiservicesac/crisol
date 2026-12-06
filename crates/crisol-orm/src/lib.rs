@@ -21,8 +21,8 @@ pub use attachment::{
 pub use environment::{Environment, SearchOptions};
 pub use error::OrmError;
 pub use method::{
-    MethodChain, MethodDefinition, MethodExposure, MethodFuture, MethodHandler, MethodLink,
-    NextMethod,
+    ComputeArguments, MethodChain, MethodDefinition, MethodExposure, MethodFuture, MethodHandler,
+    MethodLink, NextMethod,
 };
 pub use module::{Module, ModuleDataFile, ModuleTranslationFile};
 pub use records::{

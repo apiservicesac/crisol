@@ -5,8 +5,8 @@ use crisol_core::{
     Domain, DomainOperator, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value,
 };
 use crisol_orm::{
-    Environment, MethodDefinition, MethodExposure, MethodFuture, MethodHandler, Module, NextMethod,
-    RecordSet, RegistryBuilder, SearchOptions,
+    ComputeArguments, Environment, MethodDefinition, MethodExposure, MethodFuture, MethodHandler,
+    Module, NextMethod, RecordSet, RegistryBuilder, SearchOptions,
 };
 use rust_decimal::Decimal;
 
@@ -29,7 +29,7 @@ impl MethodHandler for ActiveLanguageCount {
                     &Domain::condition("active", DomainOperator::Equal, true.into()),
                 )
                 .await?;
-            let records = arguments["records"].as_array().cloned().unwrap_or_default();
+            let records = ComputeArguments::records(&arguments).to_vec();
             Ok(serde_json::Value::Array(
                 records.iter().map(|_| serde_json::json!(count)).collect(),
             ))
@@ -50,7 +50,7 @@ impl MethodHandler for SameNameContact {
         _next: NextMethod,
     ) -> MethodFuture<'a> {
         Box::pin(async move {
-            let records = arguments["records"].as_array().cloned().unwrap_or_default();
+            let records = ComputeArguments::records(&arguments).to_vec();
             let mut answer = Vec::with_capacity(records.len());
             for record in records {
                 let Some(name) = record["name"].as_str() else {
@@ -111,7 +111,7 @@ impl MethodHandler for CompanyRate {
     ) -> MethodFuture<'a> {
         Box::pin(async move {
             let base = BaseRate::read(environment).await?;
-            let records = arguments["records"].as_array().cloned().unwrap_or_default();
+            let records = ComputeArguments::records(&arguments).to_vec();
             Ok(serde_json::Value::Array(
                 records
                     .iter()
@@ -141,7 +141,7 @@ impl MethodHandler for CompanyRateInverse {
     ) -> MethodFuture<'a> {
         Box::pin(async move {
             let base = BaseRate::read(environment).await?;
-            let company_rate = arguments["values"]["company_rate"]
+            let company_rate = ComputeArguments::values(&arguments)["company_rate"]
                 .as_str()
                 .and_then(|text| text.parse::<Decimal>().ok())
                 .unwrap_or(Decimal::ONE);
