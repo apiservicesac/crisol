@@ -1,13 +1,11 @@
 use std::sync::Arc;
 
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
-use crisol_loader::ModuleInstaller;
 use crisol_module_base::BaseModule;
-use crisol_orm::{Environment, Module, Registry, RegistryBuilder, SearchOptions};
+use crisol_orm::{Environment, SearchOptions};
 use crisol_security::{PermissionEngine, PermissionPolicy, UserContextLoader};
+use crisol_testkit::TestDatabase;
 use serde_json::json;
-use sqlx::postgres::{PgPool, PgPoolOptions};
-use sqlx::{AssertSqlSafe, Executor};
 
 use super::PartnerReviewModule;
 
@@ -15,65 +13,32 @@ use super::PartnerReviewModule;
 /// contacts) installed, users and groups made on demand, and
 /// one permission engine shared by every environment, as in the server.
 pub struct PermissionFixture {
-    pub pool: PgPool,
-    pub registry: Arc<Registry>,
+    pub database: TestDatabase,
     pub engine: Arc<PermissionEngine>,
 }
 
 impl PermissionFixture {
+    const TEMPLATE: &'static str = "base_partner_review";
+
     pub async fn create(name: &str) -> Self {
-        let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
-        let database = format!(
-            "{}_{name}",
-            std::env::var("CRISOL_TEST_DATABASE_PREFIX")
-                .unwrap_or_else(|_| "crisol_test".to_owned())
-        );
-        let admin = PgPoolOptions::new()
-            .max_connections(1)
-            .connect(&url)
-            .await
-            .unwrap();
-        admin
-            .execute(AssertSqlSafe(format!(
-                "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
-            )))
-            .await
-            .unwrap();
-        admin
-            .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
-            .await
-            .unwrap();
-        let (server, _) = url.rsplit_once('/').unwrap();
-        let pool = PgPoolOptions::new()
-            .max_connections(4)
-            .connect(&format!("{server}/{database}"))
-            .await
-            .unwrap();
-        let modules: Vec<&dyn Module> = vec![&BaseModule, &PartnerReviewModule];
-        let registry = Arc::new(
-            RegistryBuilder::build(
-                &modules,
-                &["base".to_owned(), PartnerReviewModule::NAME.to_owned()],
-            )
-            .unwrap(),
-        );
-        let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
-        ModuleInstaller::install(&mut environment, &modules)
-            .await
-            .unwrap();
-        environment.commit().await.unwrap();
+        let database = TestDatabase::installed_from_template(
+            Self::TEMPLATE,
+            name,
+            &[&BaseModule, &PartnerReviewModule],
+            &[BaseModule::NAME, PartnerReviewModule::NAME],
+        )
+        .await;
         Self {
-            pool,
-            registry,
+            database,
             engine: PermissionEngine::new(),
         }
     }
 
     /// An environment without policy: the superuser.
     pub async fn superuser(&self) -> Environment {
-        Environment::begin(self.registry.clone(), &self.pool)
+        self.database
+            .environment()
             .await
-            .unwrap()
             .with_companies(vec![1])
             .with_company(1)
     }
@@ -85,9 +50,7 @@ impl PermissionFixture {
     }
 
     pub async fn with_policy(&self, user_id: i64) -> (Environment, Arc<PermissionPolicy>) {
-        let mut environment = Environment::begin(self.registry.clone(), &self.pool)
-            .await
-            .unwrap();
+        let mut environment = self.database.environment().await;
         let user = UserContextLoader::load(&mut environment, user_id)
             .await
             .unwrap();

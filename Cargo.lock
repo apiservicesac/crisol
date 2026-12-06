@@ -558,6 +558,7 @@ dependencies = [
  "crisol-loader",
  "crisol-module-base",
  "crisol-orm",
+ "crisol-testkit",
  "getrandom 0.4.3",
  "serde",
  "serde_json",
