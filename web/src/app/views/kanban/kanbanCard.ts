@@ -123,12 +123,10 @@ export class KanbanCard {
       text: this.formatter.format(this.record()[cardField.name], cardField.field, cardField.widget),
     })),
   );
-  /** The card's title: `name`, else the first field of the arch that is not an image. */
+  /** The card's title: the first field of the arch that is not an image (nor a file type icon). */
   private readonly titleField = computed(
     () =>
-      this.texts().find((entry) => entry.name === 'name') ??
-      this.texts().find((entry) => entry.field.type !== 'image') ??
-      null,
+      this.texts().find((entry) => entry.field.type !== 'image' && entry.widget !== KanbanCard.mimetypeWidget) ?? null,
   );
   protected readonly title = computed(() => {
     const displayName = this.record()['display_name'];
