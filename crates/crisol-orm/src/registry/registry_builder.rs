@@ -2,8 +2,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use crisol_core::{
-    ConstraintDefinition, CrisolError, FieldComputation, FieldKind, ModelDefinition,
-    ModelExtension, ModuleGraph,
+    ComputeSource, ConstraintDefinition, CrisolError, FieldComputation, FieldKind, InverseSource,
+    ModelDefinition, ModelExtension, ModuleGraph,
 };
 
 use super::{
@@ -123,6 +123,7 @@ impl RegistryBuilder {
         let aggregate_triggers = Self::aggregate_triggers(&self.models)?;
         let related_triggers = Self::related_triggers(&self.models)?;
         let methods = self.method_chains()?;
+        Self::validate_compute_methods(&self.models, &methods)?;
         Ok(Registry {
             models: self.models,
             methods,
@@ -182,6 +183,41 @@ impl RegistryBuilder {
                     schema.rec_name = Some(ModelSchema::NAME.to_owned());
                 }
                 None => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// Computers and inverses given as method names must name methods of
+    /// their model.
+    fn validate_compute_methods(
+        models: &BTreeMap<String, ModelSchema>,
+        methods: &HashMap<(String, String), MethodChain>,
+    ) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            for field in schema.fields() {
+                let Some(FieldComputation::SameRecord {
+                    computer, inverse, ..
+                }) = &field.computation
+                else {
+                    continue;
+                };
+                let compute_method = match computer {
+                    ComputeSource::Method(method) => Some(method),
+                    ComputeSource::Function(_) => None,
+                };
+                let inverse_method = match inverse {
+                    Some(InverseSource::Method(method)) => Some(method),
+                    _ => None,
+                };
+                for method in compute_method.into_iter().chain(inverse_method) {
+                    if !methods.contains_key(&(schema.name.clone(), method.clone())) {
+                        return Err(CrisolError::InvalidDefinition(format!(
+                            "{}.{}: the method `{method}` it is computed or inverted by does not exist",
+                            schema.name, field.name
+                        )));
+                    }
+                }
             }
         }
         Ok(())

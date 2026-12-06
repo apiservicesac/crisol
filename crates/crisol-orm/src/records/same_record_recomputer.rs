@@ -2,12 +2,13 @@ use std::collections::BTreeSet;
 
 use crisol_core::{FieldComputation, FieldDefinition};
 
-use super::ReadExecutor;
+use super::{ComputeRunner, ReadExecutor};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 
 /// Recomputes stored same-record fields whose dependencies changed: one read
-/// of the dependencies, compute in Rust, one UPDATE ... FROM unnest(...).
+/// of the dependencies, one compute batch per field, one UPDATE ... FROM
+/// unnest(...).
 pub struct SameRecordRecomputer;
 
 impl SameRecordRecomputer {
@@ -33,25 +34,24 @@ impl SameRecordRecomputer {
         let dependencies: Vec<&str> = dependencies.into_iter().collect();
         let mut records =
             ReadExecutor::read_dependencies(environment, model, ids, &dependencies).await?;
-        let mut columns = targets
+        let record_ids: Vec<i64> = records
             .iter()
-            .map(|field| ColumnValues::for_kind(&field.kind))
-            .collect::<Result<Vec<_>, _>>()?;
-        let mut record_ids = Vec::with_capacity(records.len());
-        for record in &mut records {
-            record_ids.push(
+            .map(|record| {
                 record
-                    .get("id")
+                    .get(ModelSchema::ID)
                     .and_then(crisol_core::Value::as_integer)
-                    .unwrap_or_default(),
-            );
-            for (position, field) in targets.iter().enumerate() {
-                if let Some(FieldComputation::SameRecord { computer, .. }) = &field.computation {
-                    let value = computer.compute(record)?;
-                    columns[position].push(&value)?;
-                    record.insert(&field.name, value);
-                }
+                    .unwrap_or_default()
+            })
+            .collect();
+        let mut columns = Vec::with_capacity(targets.len());
+        for field in &targets {
+            let values = ComputeRunner::compute(environment, model, field, &records).await?;
+            let mut column = ColumnValues::for_kind(&field.kind)?;
+            for (record, value) in records.iter_mut().zip(values) {
+                column.push(&value)?;
+                record.insert(&field.name, value);
             }
+            columns.push(column);
         }
         let mut parameters = SqlParameters::new();
         let mut aliases = vec!["\"id\"".to_owned()];

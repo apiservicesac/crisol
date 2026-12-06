@@ -6,9 +6,9 @@ use crisol_core::{CrisolError, FieldComputation, FieldDefinition, FieldKind, Fie
 use sqlx::Row;
 
 use super::{
-    ChangeOrigin, ChangePropagator, ConstraintChecker, DefaultResolver, InverseApplier,
-    ParentPathMaintainer, ReadExecutor, RelatedValues, SelectionResolver, TransientVacuum,
-    ValuesNormalizer, ValuesValidator, WriteExecutor,
+    ChangeOrigin, ChangePropagator, ComputeRunner, ConstraintChecker, DefaultResolver,
+    InverseApplier, ParentPathMaintainer, ReadExecutor, RelatedValues, SelectionResolver,
+    TransientVacuum, ValuesNormalizer, ValuesValidator, WriteExecutor,
 };
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
@@ -77,7 +77,7 @@ impl CreateExecutor {
                 normalizer.normalize(environment, schema, &mut row).await?;
                 ValuesValidator::check_writable(schema, &row)?;
                 selections.check(environment, schema, &row).await?;
-                InverseApplier::apply(schema, &mut row)?;
+                InverseApplier::apply(environment, schema, &[], &mut row).await?;
                 forwarded.push(RelatedValues::split(schema, &mut row)?);
                 normalized.push(row);
             }
@@ -85,10 +85,16 @@ impl CreateExecutor {
             let path_inputs = Self::path_inputs(environment, schema, &normalized).await?;
             let mut prepared = Vec::with_capacity(normalized.len());
             let mut relational = Vec::with_capacity(normalized.len());
-            for (row, inputs) in normalized.into_iter().zip(&path_inputs) {
-                let (row, relations) = Self::prepare(schema, &defaults, row, inputs)?;
+            let mut given = Vec::with_capacity(normalized.len());
+            for row in normalized {
+                let (row, relations, names) = Self::prepare(schema, &defaults, row)?;
                 prepared.push(row);
                 relational.push(relations);
+                given.push(names);
+            }
+            Self::compute_missing(environment, schema, &mut prepared, &given, path_inputs).await?;
+            for row in &prepared {
+                ValuesValidator::check_required(schema, row)?;
             }
             let mut ids = Vec::with_capacity(prepared.len());
             for batch in prepared.chunks(Self::BATCH_SIZE) {
@@ -172,12 +178,13 @@ impl CreateExecutor {
         Ok(inputs)
     }
 
+    /// Checks a row, splits out its relations and contents and applies the
+    /// defaults; answers the names of the fields the caller gave.
     fn prepare(
         schema: &ModelSchema,
         defaults: &DefaultResolver,
         mut row: FieldValues,
-        path_inputs: &FieldValues,
-    ) -> Result<(FieldValues, RelationalValues), OrmError> {
+    ) -> Result<(FieldValues, RelationalValues, Vec<String>), OrmError> {
         ValuesValidator::check_writable(schema, &row)?;
         defaults.apply_links(schema, &mut row);
         let mut relations = RelationalValues {
@@ -211,22 +218,56 @@ impl CreateExecutor {
         }
         let given: Vec<String> = row.field_names().map(str::to_owned).collect();
         defaults.apply(schema, &mut row);
-        let mut input = row.clone();
-        for (path, value) in path_inputs.iter() {
-            input.insert(path, value.clone());
+        Ok((row, relations, given))
+    }
+
+    /// Computes the stored computed fields the rows were not given, field
+    /// by field in dependency order, one batch per field, from the rows'
+    /// values and the linked values their paths read.
+    async fn compute_missing(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        rows: &mut [FieldValues],
+        given: &[Vec<String>],
+        path_inputs: Vec<FieldValues>,
+    ) -> Result<(), OrmError> {
+        let fields: Vec<&FieldDefinition> = schema.same_record_computed_fields().collect();
+        if fields.is_empty() {
+            return Ok(());
         }
-        for field in schema.same_record_computed_fields() {
-            if given.contains(&field.name) {
+        let mut inputs: Vec<FieldValues> = rows
+            .iter()
+            .zip(path_inputs)
+            .map(|(row, paths)| {
+                let mut input = row.clone();
+                for (path, value) in paths.iter() {
+                    input.insert(path, value.clone());
+                }
+                input
+            })
+            .collect();
+        for field in fields {
+            let missing: Vec<usize> = (0..rows.len())
+                .filter(|position| !given[*position].contains(&field.name))
+                .collect();
+            if missing.is_empty() {
                 continue;
             }
-            if let Some(FieldComputation::SameRecord { computer, .. }) = &field.computation {
-                let value = computer.compute(&input)?;
-                input.insert(&field.name, value.clone());
-                row.insert(&field.name, value);
+            let values = if missing.len() == rows.len() {
+                ComputeRunner::compute(environment, &schema.name, field, &inputs).await?
+            } else {
+                let subset: Vec<FieldValues> = missing
+                    .iter()
+                    .map(|position| inputs[*position].clone())
+                    .collect();
+                ComputeRunner::compute(environment, &schema.name, field, &subset).await?
+            };
+            for (position, value) in missing.into_iter().zip(values) {
+                inputs[position].insert(&field.name, value.clone());
+                rows[position].insert(&field.name, value);
             }
         }
-        ValuesValidator::check_required(schema, &row)?;
-        Ok((row, relations))
+        Ok(())
     }
 
     async fn insert(

@@ -118,7 +118,7 @@ impl WriteExecutor {
         normalizer
             .normalize(environment, schema, &mut values)
             .await?;
-        InverseApplier::apply(schema, &mut values)?;
+        InverseApplier::apply(environment, schema, ids, &mut values).await?;
         let changed: BTreeSet<String> = values.field_names().map(str::to_owned).collect();
         let forwarded = RelatedValues::split(schema, &mut values)?;
         let mut previous_parents = HashMap::new();

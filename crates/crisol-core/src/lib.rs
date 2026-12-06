@@ -12,9 +12,9 @@ pub mod value;
 pub use domain::{Domain, DomainCondition, DomainOperator, DomainParser};
 pub use error::CrisolError;
 pub use field::{
-    AggregateDefinition, AggregateFunction, DynamicDefault, FieldComputation, FieldComputer,
-    FieldDefinition, FieldIndex, FieldInverse, FieldKind, FieldSearch, OnDelete, RelatedField,
-    SelectionOption, SettingsParameters,
+    AggregateDefinition, AggregateFunction, ComputeSource, DynamicDefault, FieldComputation,
+    FieldComputer, FieldDefinition, FieldIndex, FieldInverse, FieldKind, FieldSearch,
+    InverseSource, OnDelete, RelatedField, SelectionOption, SettingsParameters,
 };
 pub use model::{
     CheckConstraint, ConstraintDefinition, Delegation, ModelConstraint, ModelDefinition,

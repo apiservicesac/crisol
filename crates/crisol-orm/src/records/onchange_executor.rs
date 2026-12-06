@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use crisol_core::{FieldComputation, FieldDefinition, FieldValues, Value};
 
-use super::{DefaultResolver, ReadExecutor};
+use super::{ComputeRunner, DefaultResolver, ReadExecutor};
 use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 
 /// What changing one field of a form changes in the others, before saving
@@ -27,6 +27,11 @@ impl OnchangeExecutor {
         let mut record = values;
         let mut result = FieldValues::new();
         let mut dirty: BTreeSet<String> = BTreeSet::new();
+        let ids: Vec<i64> = record
+            .get(ModelSchema::ID)
+            .and_then(Value::as_integer)
+            .into_iter()
+            .collect();
         match changed_field {
             Some(changed_field) => {
                 dirty.insert(changed_field.to_owned());
@@ -35,7 +40,9 @@ impl OnchangeExecutor {
                     ..
                 }) = &schema.field(changed_field)?.computation
                 {
-                    for (field_name, value) in inverse.inverse(&record)?.iter() {
+                    let produced =
+                        ComputeRunner::inverse(environment, schema, inverse, &ids, &record).await?;
+                    for (field_name, value) in produced.iter() {
                         record.insert(field_name, value.clone());
                         result.insert(field_name, value.clone());
                         dirty.insert(field_name.to_owned());
@@ -54,10 +61,7 @@ impl OnchangeExecutor {
             }
         }
         for field in Self::computed_in_order(schema) {
-            let Some(FieldComputation::SameRecord {
-                depends, computer, ..
-            }) = &field.computation
-            else {
+            let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation else {
                 continue;
             };
             let triggered = match changed_field {
@@ -80,7 +84,10 @@ impl OnchangeExecutor {
                 let value = Self::through_link(environment, schema, &record, depend).await?;
                 input.insert(depend, value);
             }
-            let value = computer.compute(&input)?;
+            let value = ComputeRunner::compute(environment, model, field, &[input])
+                .await?
+                .pop()
+                .unwrap_or(Value::Null);
             if record.get(&field.name) != Some(&value) {
                 result.insert(&field.name, value.clone());
                 dirty.insert(field.name.clone());

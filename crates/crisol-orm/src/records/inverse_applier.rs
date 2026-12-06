@@ -1,7 +1,7 @@
-use crisol_core::{CrisolError, FieldComputation, FieldValues};
+use crisol_core::{FieldComputation, FieldValues};
 
-use super::ValuesValidator;
-use crate::{DependencyPath, ModelSchema};
+use super::{ComputeRunner, ValuesValidator};
+use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 
 /// Runs the inverses of the computed fields being written (Odoo's
 /// `inverse=`): their values are checked, the values each inverse gives
@@ -41,7 +41,13 @@ impl InverseApplier {
         missing
     }
 
-    pub fn apply(schema: &ModelSchema, values: &mut FieldValues) -> Result<(), CrisolError> {
+    /// `ids`: the records written (none at create).
+    pub async fn apply(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        ids: &[i64],
+        values: &mut FieldValues,
+    ) -> Result<(), OrmError> {
         for field in schema.fields() {
             let Some(FieldComputation::SameRecord {
                 inverse: Some(inverse),
@@ -54,7 +60,8 @@ impl InverseApplier {
             if !values.contains(&field.name) {
                 continue;
             }
-            let produced = inverse.inverse(values)?;
+            let produced =
+                ComputeRunner::inverse(environment, schema, inverse, ids, values).await?;
             ValuesValidator::check_writable(schema, &produced)?;
             if !stored {
                 values.remove(&field.name);

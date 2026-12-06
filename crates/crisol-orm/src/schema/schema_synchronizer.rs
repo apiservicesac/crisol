@@ -79,7 +79,7 @@ impl SchemaSynchronizer {
         let mut trigram_ready = false;
         for schema in registry.models() {
             for field in schema.fields() {
-                if field.is_related_through_path() {
+                if field.is_related_through_path() || field.is_computed_on_read() {
                     continue;
                 }
                 match &field.kind {

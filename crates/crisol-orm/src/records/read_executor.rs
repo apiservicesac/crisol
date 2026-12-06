@@ -3,6 +3,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use crisol_core::{FieldComputation, FieldDefinition, FieldKind, FieldValues, RelatedField, Value};
 use sqlx::Row;
 
+use super::ComputeRunner;
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError, Registry};
@@ -145,7 +146,7 @@ impl ReadExecutor {
         }
         Self::read_contents(environment, model, ids, &contents, &mut records).await?;
         Self::read_related(environment, schema, &related, &mut records).await?;
-        Self::compute_on_read(fields, &mut records)?;
+        Self::compute_on_read(environment, model, fields, &mut records).await?;
         for record in records.values_mut() {
             for link in hidden_links.iter().chain(&dependencies) {
                 record.remove(link);
@@ -202,14 +203,26 @@ impl ReadExecutor {
     }
 
     /// Computes the fields computed on read, each after the computed fields
-    /// it depends on, from the values already read.
-    fn compute_on_read(
+    /// it depends on, from the values already read: one batch per field.
+    async fn compute_on_read(
+        environment: &mut Environment,
+        model: &str,
         fields: &[FieldDefinition],
         records: &mut HashMap<i64, FieldValues>,
     ) -> Result<(), OrmError> {
         let mut pending: Vec<&FieldDefinition> = fields
             .iter()
             .filter(|field| field.is_computed_on_read())
+            .collect();
+        if pending.is_empty() {
+            return Ok(());
+        }
+        let mut batch: Vec<FieldValues> = records
+            .drain()
+            .map(|(id, mut record)| {
+                record.insert(ModelSchema::ID, Value::Integer(id));
+                record
+            })
             .collect();
         while !pending.is_empty() {
             let position = pending
@@ -227,11 +240,14 @@ impl ReadExecutor {
                 })
                 .unwrap_or(0);
             let field = pending.remove(position);
-            if let Some(FieldComputation::SameRecord { computer, .. }) = &field.computation {
-                for record in records.values_mut() {
-                    let value = computer.compute(record)?;
-                    record.insert(&field.name, value);
-                }
+            let values = ComputeRunner::compute(environment, model, field, &batch).await?;
+            for (record, value) in batch.iter_mut().zip(values) {
+                record.insert(&field.name, value);
+            }
+        }
+        for record in batch {
+            if let Some(id) = record.get(ModelSchema::ID).and_then(Value::as_integer) {
+                records.insert(id, record);
             }
         }
         Ok(())

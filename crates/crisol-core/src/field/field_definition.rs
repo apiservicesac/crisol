@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
 use super::{
-    AggregateDefinition, DynamicDefault, FieldComputation, FieldComputer, FieldIndex, FieldInverse,
-    FieldKind, FieldSearch, OnDelete, RelatedField, SelectionOption, SettingsParameters,
+    AggregateDefinition, ComputeSource, DynamicDefault, FieldComputation, FieldComputer,
+    FieldIndex, FieldInverse, FieldKind, FieldSearch, InverseSource, OnDelete, RelatedField,
+    SelectionOption, SettingsParameters,
 };
 use crate::Value;
 
@@ -357,7 +358,18 @@ impl FieldDefinition {
     /// Computed from fields of the same record each time it is read, without
     /// a column (Odoo's `compute=` with the default `store=False`); `store()`
     /// keeps it in a column recomputed when a dependency changes.
-    pub fn computed(mut self, depends: &[&str], computer: Arc<dyn FieldComputer>) -> Self {
+    pub fn computed(self, depends: &[&str], computer: Arc<dyn FieldComputer>) -> Self {
+        self.computed_by(depends, ComputeSource::Function(computer))
+    }
+
+    /// Computed by a method of the model (Odoo's `compute='_compute_x'`),
+    /// which may read other records through the environment; see
+    /// `docs/06-orm-reference.md` for what it receives and answers.
+    pub fn computed_by_method(self, depends: &[&str], method: &str) -> Self {
+        self.computed_by(depends, ComputeSource::Method(method.to_owned()))
+    }
+
+    fn computed_by(mut self, depends: &[&str], computer: ComputeSource) -> Self {
         self.computation = Some(FieldComputation::SameRecord {
             depends: depends.iter().map(|name| (*name).to_owned()).collect(),
             computer,
@@ -372,7 +384,17 @@ impl FieldDefinition {
     /// Lets a computed field be written: written values go through `inverse`,
     /// which gives the values of the fields it is computed from (Odoo's
     /// `inverse=`). A stored one keeps the written value too.
-    pub fn inverse(mut self, inverter: Arc<dyn FieldInverse>) -> Self {
+    pub fn inverse(self, inverter: Arc<dyn FieldInverse>) -> Self {
+        self.inverse_by(InverseSource::Function(inverter))
+    }
+
+    /// Lets a computed field be written through a method of the model
+    /// (Odoo's `inverse='_inverse_x'`), which may read other records.
+    pub fn inverse_method(self, method: &str) -> Self {
+        self.inverse_by(InverseSource::Method(method.to_owned()))
+    }
+
+    fn inverse_by(mut self, inverter: InverseSource) -> Self {
         if let Some(FieldComputation::SameRecord { inverse, .. }) = &mut self.computation {
             *inverse = Some(inverter);
             self.readonly = false;

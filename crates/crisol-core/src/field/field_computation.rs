@@ -1,21 +1,23 @@
 use std::fmt;
 use std::sync::Arc;
 
-use super::{AggregateDefinition, FieldComputer, FieldInverse, FieldSearch};
+use super::{AggregateDefinition, ComputeSource, FieldSearch, InverseSource};
 
 /// How a computed field gets its value. There are no implicit cascades:
 /// a field depends either on its own record or on one one2many.
 #[derive(Clone)]
 pub enum FieldComputation {
-    /// Computed from fields of the same record. Stored fields are recomputed
-    /// in the same write when a dependency changes; the others (Odoo's
-    /// default `store=False`) are computed each time they are read.
+    /// Computed per record from its declared dependencies (fields of the
+    /// record and paths through many2one fields); a method computer may
+    /// also read other records through the environment. Stored fields are
+    /// recomputed in the same write when a dependency changes; the others
+    /// (Odoo's default `store=False`) are computed each time they are read.
     SameRecord {
         depends: Vec<String>,
-        computer: Arc<dyn FieldComputer>,
+        computer: ComputeSource,
         stored: bool,
         /// Makes the field writable: written values go through it.
-        inverse: Option<Arc<dyn FieldInverse>>,
+        inverse: Option<InverseSource>,
         /// Makes a field without a column searchable.
         search: Option<Arc<dyn FieldSearch>>,
     },
@@ -60,12 +62,8 @@ impl PartialEq for FieldComputation {
             ) => {
                 left == right
                     && left_stored == right_stored
-                    && Arc::ptr_eq(left_computer, right_computer)
-                    && match (left_inverse, right_inverse) {
-                        (Some(left), Some(right)) => Arc::ptr_eq(left, right),
-                        (None, None) => true,
-                        _ => false,
-                    }
+                    && left_computer == right_computer
+                    && left_inverse == right_inverse
                     && match (left_search, right_search) {
                         (Some(left), Some(right)) => Arc::ptr_eq(left, right),
                         (None, None) => true,
