@@ -1339,8 +1339,12 @@ async fn onchange_recomputes_the_computed_fields_of_a_form() {
 async fn address_fields_follow_the_format_of_the_company_country() {
     let server = TestServer::start("api_address_format").await;
     let cookie = server.login("admin", "admin-password").await;
+    // The contact's own address block, the first of the form (its lines' form has another).
     let address_fields = |arch: &Value| -> Vec<String> {
         fn find(node: &Value, found: &mut Vec<String>) {
+            if !found.is_empty() {
+                return;
+            }
             let is_address = node["attrs"]["class"]
                 .as_str()
                 .is_some_and(|classes| classes.contains("o_address_format"));

@@ -47,7 +47,7 @@
         <field name="name">res.device.kanban</field>
         <field name="model">res.device</field>
         <field name="arch" type="xml">
-            <kanban create="0">
+            <kanban create="0" can_open="0">
                 <field name="platform"/>
                 <field name="browser"/>
                 <field name="ip_address"/>
