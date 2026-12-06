@@ -452,6 +452,26 @@ async fn images_are_uploaded_resized_and_served_by_size() {
     assert_eq!(placeholder.header(header::CONTENT_TYPE), "image/svg+xml");
     let svg = String::from_utf8(placeholder.body.clone()).unwrap();
     assert!(svg.contains(">Z</text>") && svg.contains("hsl("), "{svg}");
+    let person = server
+        .create(
+            &admin,
+            "res.partner",
+            json!({ "name": "Luis", "parent_id": partner }),
+        )
+        .await;
+    let person_svg = server
+        .get(
+            &format!("/api/v1/image/res.partner/{person}/image_1920/128"),
+            Some(&admin),
+            None,
+        )
+        .await;
+    assert!(
+        String::from_utf8(person_svg.body.clone())
+            .unwrap()
+            .contains(">L</text>"),
+        "a person of a company shows the initial of their own name, not of `Zoe, Luis`"
+    );
 
     let stored = server
         .upload(

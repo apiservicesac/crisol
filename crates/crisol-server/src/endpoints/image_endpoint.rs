@@ -1,7 +1,7 @@
 use axum::extract::{Path, Query, State};
 use axum::http::HeaderMap;
 use axum::response::Response;
-use crisol_core::{FieldDefinition, FieldKind};
+use crisol_core::{FieldDefinition, FieldKind, Value};
 use crisol_orm::{ContentHash, ImageProcessor, ModelSchema};
 
 use crate::content::{AvatarPlaceholder, ContentResponse, RecordFieldContent};
@@ -64,13 +64,33 @@ impl ImageEndpoint {
         }
         let stored = size.and_then(|size| Self::stored_copy(schema, requested, size));
         let field = stored.unwrap_or(requested);
+        let placeholder_fields: Vec<&str> = Self::PLACEHOLDER_FIELDS
+            .into_iter()
+            .chain(
+                schema
+                    .has_field(ModelSchema::NAME)
+                    .then_some(ModelSchema::NAME),
+            )
+            .collect();
         let record =
-            RecordFieldContent::read(&mut scope, schema, id, field, &Self::PLACEHOLDER_FIELDS)
-                .await?;
+            RecordFieldContent::read(&mut scope, schema, id, field, &placeholder_fields).await?;
         let Some(reference) = record.reference else {
-            let names = scope.environment.display_names(&model, &[id]).await?;
+            let own_name = record
+                .values
+                .get(ModelSchema::NAME)
+                .and_then(Value::as_text)
+                .filter(|name| !name.is_empty())
+                .map(str::to_owned);
+            let name = match own_name {
+                Some(name) => name,
+                None => scope
+                    .environment
+                    .display_names(&model, &[id])
+                    .await?
+                    .remove(&id)
+                    .unwrap_or_default(),
+            };
             scope.commit().await?;
-            let name = names.get(&id).cloned().unwrap_or_default();
             let seed = record
                 .values
                 .get(ModelSchema::CREATE_DATE)
