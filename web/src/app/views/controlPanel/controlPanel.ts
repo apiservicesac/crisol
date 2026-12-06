@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 /**
- * The bar under the navbar, in three zones like the mockups: actions and breadcrumbs, search (or stat buttons),
- * pager and view switcher. On phones the zones wrap into rows.
+ * The bar under the navbar of every view, in Odoo's three fixed zones: actions and breadcrumbs, search (or stat
+ * buttons), pager and view switcher. An empty zone keeps its column, so the end zone always sits on the right. On
+ * phones the zones wrap into rows.
  */
 @Component({
   selector: 'crisol-control-panel',
   template: `
     <div class="flex min-w-0 items-center gap-2"><ng-content select="[panelStart]" /></div>
-    <div class="hidden min-w-0 md:block md:empty:hidden"><ng-content select="[panelCenter]" /></div>
+    <div class="hidden min-w-0 md:block"><ng-content select="[panelCenter]" /></div>
     <div class="ml-auto flex items-center justify-end gap-2"><ng-content select="[panelEnd]" /></div>
   `,
   host: { '[class]': 'classes()' },
