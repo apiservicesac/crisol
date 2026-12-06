@@ -11,7 +11,6 @@ import { ContentUrls } from '../../core/api/contentUrls';
 import type { FieldDescription } from '../../core/api/types/fieldDescription';
 import type { ServerRecord } from '../../core/api/types/recordValues';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
-import { initials, stableColor } from '../../core/format/stableColor';
 import { Badge } from '../../design/badge/badge';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
@@ -22,9 +21,10 @@ export interface CardField {
 }
 
 /**
- * Kanban card as in the mockups: portrait column, name, contact lines with icons and badges, and the object buttons
- * of the arch's `<footer>` (Odoo's card buttons, such as the Apps' Activate), which run on the card's record and
- * follow the action they answer.
+ * Kanban card as in the mockups: the arch's image as portrait (none without one), the title, contact lines with
+ * icons and badges, and the object buttons of the arch's `<footer>` (Odoo's card buttons, such as the Apps'
+ * Activate), which run on the card's record and follow the action they answer. Lines of related records without a
+ * label of their own (one2many and many2many counts) are left out.
  */
 @Component({
   selector: 'crisol-kanban-card',
@@ -34,14 +34,6 @@ export interface CardField {
       @if (imageUrl(); as url) {
         <span class="w-19 shrink-0 bg-sunken" aria-hidden="true">
           <img class="size-full object-cover" alt="" loading="lazy" [src]="url" />
-        </span>
-      } @else {
-        <span
-          class="flex w-19 shrink-0 items-center justify-center text-3xl font-semibold text-on-accent"
-          [style.background-color]="portraitColor()"
-          aria-hidden="true"
-        >
-          {{ portraitLetter() }}
         </span>
       }
       <span class="flex min-w-0 flex-1 flex-col gap-0.75 px-3 py-2.5">
@@ -117,11 +109,17 @@ export class KanbanCard {
       text: this.formatter.format(this.record()[cardField.name], cardField.field),
     })),
   );
-  /** The card's title: `name`, else the first field of the arch. */
+  /** The card's title: `name`, else the first field of the arch that is not an image. */
   private readonly titleField = computed(
-    () => this.texts().find((entry) => entry.name === 'name') ?? this.texts()[0] ?? null,
+    () =>
+      this.texts().find((entry) => entry.name === 'name') ??
+      this.texts().find((entry) => entry.field.type !== 'image') ??
+      null,
   );
-  protected readonly title = computed(() => this.titleField()?.text || `#${this.record().id}`);
+  protected readonly title = computed(() => {
+    const displayName = this.record()['display_name'];
+    return this.titleField()?.text || (typeof displayName === 'string' ? displayName : `#${this.record().id}`);
+  });
   /** The card's portrait: the first image field of the arch (its 128 px copy, cached by checksum). */
   protected readonly imageUrl = computed(() =>
     this.contentUrls.recordImage(
@@ -130,12 +128,14 @@ export class KanbanCard {
       this.fields().find((cardField) => cardField.field.type === 'image')?.name ?? null,
     ),
   );
-  protected readonly portraitColor = computed(() => stableColor(this.title()));
-  protected readonly portraitLetter = computed(() => initials(this.title(), 1));
   protected readonly lines = computed(() =>
     this.texts()
       .filter(
-        (entry) => entry.name !== this.titleField()?.name && entry.text !== '' && !KanbanCard.isBadgeType(entry.field),
+        (entry) =>
+          entry.name !== this.titleField()?.name &&
+          entry.text !== '' &&
+          !KanbanCard.isBadgeType(entry.field) &&
+          !KanbanCard.isRelationList(entry.field),
       )
       .map((entry) => ({ name: entry.name, text: entry.text, icon: KanbanCard.lineIcons[entry.name] ?? null })),
   );
@@ -169,5 +169,9 @@ export class KanbanCard {
 
   private static isBadgeType(field: FieldDescription): boolean {
     return field.type === 'selection';
+  }
+
+  private static isRelationList(field: FieldDescription): boolean {
+    return field.type === 'one2many' || field.type === 'many2many';
   }
 }
