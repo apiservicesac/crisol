@@ -785,6 +785,14 @@ async fn activating_a_language_loads_the_terms_of_every_module() {
         )
         .await;
     assert_eq!(
+        (
+            &country_fields["state_ids"]["relation"],
+            &country_fields["state_ids"]["relation_field"]
+        ),
+        (&json!("res.country.state"), &json!("country_id")),
+        "one2many fields name the many2one pointing back"
+    );
+    assert_eq!(
         country_fields["name_position"]["selection"][0],
         json!(["before", "Antes de la dirección"]),
         "selection labels are ir.model.fields.selection records"

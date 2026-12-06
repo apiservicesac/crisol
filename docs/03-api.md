@@ -77,7 +77,7 @@ A menu shows when it has no `group_ids` or the user has one of them, and its act
   "state":      { "type": "selection", "string": "Status", "selection": [["draft", "Quotation"], ["sale", "Sales order"]], ... },
   "complete_name": { "type": "char", "string": "Complete Name", "depends": ["name", "parent_id"], "store": true, ... },
   "partner_id": { "type": "many2one", "string": "Customer", "relation": "res.partner", ... },
-  "order_line": { "type": "one2many", "string": "Lines", "relation": "sale.order.line", ... }
+  "order_line": { "type": "one2many", "string": "Lines", "relation": "sale.order.line", "relation_field": "order_id", ... }
 }
 ```
 

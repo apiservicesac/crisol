@@ -8,8 +8,9 @@ use super::FieldLabels;
 
 /// `GET /fields`: what the client needs to render and validate each field,
 /// with labels in the user's language; computed fields list what they
-/// depend on (`depends`), for the form's onchange, and whether they are stored. Fields hidden to the user are left
-/// out and read-only ones are marked so.
+/// depend on (`depends`), for the form's onchange, and whether they are stored; one2many fields name the many2one
+/// pointing back (`relation_field`), which new lines get. Fields hidden to the user are left out and read-only ones
+/// are marked so.
 pub struct FieldMetadata;
 
 impl FieldMetadata {
@@ -81,6 +82,9 @@ impl FieldMetadata {
             (kind, Some(object)) => {
                 if let Some(comodel) = kind.comodel() {
                     object.insert("relation".into(), Json::String(comodel.to_owned()));
+                }
+                if let FieldKind::One2many { inverse, .. } = kind {
+                    object.insert("relation_field".into(), Json::String(inverse.clone()));
                 }
             }
             _ => {}
