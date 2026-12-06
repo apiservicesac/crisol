@@ -158,3 +158,66 @@ async fn company_rates_are_relative_to_the_company_currency_and_writable_both_wa
         "a form shows the company rate and the technical rate at once"
     );
 }
+
+#[tokio::test]
+async fn currencies_show_their_rate_against_the_company_currency_and_its_date() {
+    let database = TestDatabase::with_base("base_currency_current_rate").await;
+    let (mut environment, _) = company_in_soles(&database).await;
+    let euro = find(&mut environment, "res.currency", "name", "EUR").await;
+    let soles = find(&mut environment, "res.currency", "name", "PEN").await;
+    environment
+        .create(
+            "res.currency.rate",
+            vec![
+                FieldValues::new()
+                    .with("name", "2026-01-01")
+                    .with("currency_id", euro)
+                    .with("rate", Decimal::new(9, 1)),
+                FieldValues::new()
+                    .with("name", "2099-01-01")
+                    .with("currency_id", euro)
+                    .with("rate", Decimal::new(5, 1)),
+            ],
+        )
+        .await
+        .unwrap();
+    let rows = environment
+        .browse("res.currency", vec![euro, soles])
+        .read(
+            &mut environment,
+            &[
+                "rate",
+                "inverse_rate",
+                "date",
+                "is_current_company_currency",
+            ],
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        rows[0].get("rate").and_then(Value::as_decimal),
+        Some(Decimal::new(24, 2)),
+        "today's rate, not a future one"
+    );
+    assert_eq!(
+        rows[0].get("inverse_rate").and_then(Value::as_decimal),
+        Some(Decimal::new(4166666666667, 12))
+    );
+    assert_eq!(
+        rows[0].get("date").map(Value::to_json),
+        Some(json!("2099-01-01")),
+        "the day of the latest rate"
+    );
+    assert_eq!(
+        (
+            rows[0].get("is_current_company_currency"),
+            rows[1].get("is_current_company_currency"),
+            rows[1].get("rate").and_then(Value::as_decimal)
+        ),
+        (
+            Some(&Value::Boolean(false)),
+            Some(&Value::Boolean(true)),
+            Some(Decimal::ONE)
+        )
+    );
+}

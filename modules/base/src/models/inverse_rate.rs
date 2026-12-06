@@ -9,7 +9,8 @@ pub struct InverseRate;
 impl InverseRate {
     pub const DECIMALS: u32 = 12;
 
-    fn reciprocal(value: Option<&Value>) -> Value {
+    /// `1 / value`, 1 for an empty or zero value.
+    pub fn reciprocal(value: Option<&Value>) -> Value {
         let value = value
             .and_then(Value::as_decimal)
             .filter(|value| !value.is_zero())
