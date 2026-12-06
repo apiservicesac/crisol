@@ -103,15 +103,20 @@ impl CrisolServer {
         }
     }
 
-    pub async fn serve(router: Router, address: SocketAddr) -> std::io::Result<()> {
+    /// Serves until `shutdown` completes, then finishes the requests in
+    /// flight.
+    pub async fn serve<Shutdown>(
+        router: Router,
+        address: SocketAddr,
+        shutdown: Shutdown,
+    ) -> std::io::Result<()>
+    where
+        Shutdown: Future<Output = ()> + Send + 'static,
+    {
         let listener = tokio::net::TcpListener::bind(address).await?;
         tracing::info!(%address, "crisol is listening");
         axum::serve(listener, router)
-            .with_graceful_shutdown(Self::shutdown_signal())
+            .with_graceful_shutdown(shutdown)
             .await
-    }
-
-    async fn shutdown_signal() {
-        let _ = tokio::signal::ctrl_c().await;
     }
 }

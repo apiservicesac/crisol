@@ -10,6 +10,7 @@ workspace = true
 [dependencies]
 clap = { version = "4.6.10", features = ["derive", "env"] }
 crisol-core = { version = "0.1.0", path = "../crisol-core" }
+crisol-jobs = { version = "0.1.0", path = "../crisol-jobs" }
 crisol-loader = { version = "0.1.0", path = "../crisol-loader" }
 crisol-module-base = { version = "0.1.0", path = "../../modules/base" }
 crisol-module-l10n-pe = { version = "0.1.0", path = "../../modules/l10n_pe" }
@@ -20,7 +21,7 @@ crisol-views = { version = "0.1.0", path = "../crisol-views" }
 rust_decimal = "1.43.0"
 serde_json = "1.0.154"
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "signal"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 

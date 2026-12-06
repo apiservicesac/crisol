@@ -2,6 +2,9 @@ use std::net::SocketAddr;
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
+use crisol_jobs::WorkerSettings;
+
+use crate::server_role::ServerRole;
 
 /// Command line of the `crisol` binary.
 #[derive(Parser)]
@@ -36,8 +39,13 @@ pub enum CliCommand {
         #[arg(value_delimiter = ',', default_value = "base")]
         modules: Vec<String>,
     },
-    /// Serve the API and the web client.
+    /// Serve the API and the web client, run background jobs and scheduled
+    /// actions, or both.
     Serve {
+        /// `web`: API and web client; `worker`: jobs and scheduled actions;
+        /// `all`: both in one process.
+        #[arg(long, value_enum, env = "CRISOL_ROLE", default_value_t = ServerRole::All)]
+        role: ServerRole,
         #[arg(long, default_value = "127.0.0.1:8090")]
         listen: SocketAddr,
         /// Folder with the built web client (web/dist).
@@ -49,6 +57,12 @@ pub enum CliCommand {
         /// Largest uploaded file, in bytes (Odoo's web.max_file_upload_size: 128 MiB).
         #[arg(long, env = "CRISOL_MAX_UPLOAD_SIZE", default_value_t = 128 * 1024 * 1024)]
         max_upload_size: usize,
+        /// Jobs a worker process runs at the same time.
+        #[arg(long, env = "CRISOL_JOB_WORKERS", default_value_t = WorkerSettings::DEFAULT_CONCURRENCY)]
+        job_workers: usize,
+        /// Longest run of a job, in seconds; a longer one fails and is retried.
+        #[arg(long, env = "CRISOL_JOB_TIMEOUT", default_value_t = WorkerSettings::DEFAULT_JOB_TIMEOUT.as_secs())]
+        job_timeout: u64,
     },
     /// Print the translation template (.pot) of a module, or with `--lang` its .po file.
     I18nExport {

@@ -4,12 +4,18 @@ mod commands;
 mod filestore_location;
 mod installed_modules;
 mod module_catalog;
+mod serve_options;
+mod server_role;
+mod termination_signal;
+
+use std::time::Duration;
 
 use clap::Parser;
 
 use cli_arguments::{CliArguments, CliCommand};
 use filestore_location::FilestoreLocation;
 use module_catalog::ModuleCatalog;
+use serve_options::ServeOptions;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -27,23 +33,28 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             commands::ModuleInstallCommand::run(database_url, &catalog, &modules).await?
         }
         CliCommand::Serve {
+            role,
             listen,
             web_dir,
             secure_cookie,
             max_upload_size,
+            job_workers,
+            job_timeout,
         } => {
-            let filestore =
-                FilestoreLocation::resolve(arguments.filestore.as_deref(), database_url)?;
-            commands::ServeCommand::run(
-                database_url,
-                &catalog,
+            let options = ServeOptions {
+                role,
                 listen,
-                web_dir.as_deref(),
+                web_directory: web_dir,
                 secure_cookie,
-                &filestore,
-                max_upload_size,
-            )
-            .await?
+                filestore: FilestoreLocation::resolve(
+                    arguments.filestore.as_deref(),
+                    database_url,
+                )?,
+                max_upload_bytes: max_upload_size,
+                job_workers,
+                job_timeout: Duration::from_secs(job_timeout),
+            };
+            commands::ServeCommand::run(database_url, &catalog, options).await?
         }
         CliCommand::I18nExport { module, lang } => {
             commands::TranslationExportCommand::run(&catalog, &module, lang.as_deref())?

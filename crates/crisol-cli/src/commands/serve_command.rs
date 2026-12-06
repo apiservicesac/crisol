@@ -1,7 +1,6 @@
-use std::net::SocketAddr;
-use std::path::Path;
 use std::sync::Arc;
 
+use crisol_jobs::{JobRuntime, JobWorkerPool, Shutdown, WorkerSettings};
 use crisol_loader::TranslationCatalog;
 use crisol_orm::{DiskAttachmentStore, RegistryBuilder, RegistryHandle};
 use crisol_security::PermissionEngine;
@@ -10,8 +9,13 @@ use sqlx::postgres::PgPoolOptions;
 
 use crate::installed_modules::InstalledModules;
 use crate::module_catalog::ModuleCatalog;
+use crate::serve_options::ServeOptions;
+use crate::termination_signal::TerminationSignal;
 
-/// `crisol serve`: the API and the web client for the modules installed in the database.
+/// `crisol serve`: the API and the web client (`--role web`), the job
+/// workers and the scheduler (`--role worker`), or both (`--role all`), for
+/// the modules installed in the database. Ctrl+C or `SIGTERM` stops it
+/// after the requests and jobs in flight.
 pub struct ServeCommand;
 
 impl ServeCommand {
@@ -20,11 +24,7 @@ impl ServeCommand {
     pub async fn run(
         database_url: &str,
         catalog: &ModuleCatalog,
-        listen: SocketAddr,
-        web_directory: Option<&Path>,
-        secure_cookie: bool,
-        filestore: &Path,
-        max_upload_bytes: usize,
+        options: ServeOptions,
     ) -> Result<(), Box<dyn std::error::Error>> {
         let pool = PgPoolOptions::new()
             .max_connections(Self::POOL_SIZE)
@@ -32,22 +32,55 @@ impl ServeCommand {
             .await?;
         let installed = InstalledModules::read(&pool).await?;
         let modules = catalog.modules();
-        let registry = Arc::new(RegistryBuilder::build(&modules, &installed)?);
-        let translations = Arc::new(TranslationCatalog::from_modules(&modules)?);
-        println!("modules: {}", registry.module_order().join(", "));
-        println!("filestore: {}", filestore.display());
-        let state = ServerState {
-            registry: RegistryHandle::new(registry),
-            modules: Arc::new(catalog.shared_modules()),
-            pool,
-            translations,
-            permissions: PermissionEngine::new(),
-            secure_cookie,
-            attachment_store: Arc::new(DiskAttachmentStore::new(filestore)),
-            max_upload_bytes,
-        };
-        let router = CrisolServer::router(state, web_directory);
-        CrisolServer::serve(router, listen).await?;
+        let registry = RegistryHandle::new(Arc::new(RegistryBuilder::build(&modules, &installed)?));
+        println!("modules: {}", registry.current().module_order().join(", "));
+        println!("filestore: {}", options.filestore.display());
+        let permissions = PermissionEngine::new();
+        let attachment_store = Arc::new(DiskAttachmentStore::new(&options.filestore));
+        let (stop, shutdown) = Shutdown::channel();
+        tokio::spawn(async move {
+            TerminationSignal::received().await;
+            let _ = stop.send(true);
+        });
+        let workers = options.role.runs_jobs().then(|| {
+            let runtime = JobRuntime {
+                pool: pool.clone(),
+                registry: registry.clone(),
+                permissions: permissions.clone(),
+                attachment_store: Some(attachment_store.clone()),
+            };
+            let mut settings = WorkerSettings::new(&Self::worker_name());
+            settings.concurrency = options.job_workers;
+            settings.job_timeout = options.job_timeout;
+            tokio::spawn(JobWorkerPool::new(runtime, settings).run(shutdown.clone()))
+        });
+        if options.role.serves_web() {
+            let state = ServerState {
+                registry,
+                modules: Arc::new(catalog.shared_modules()),
+                pool,
+                translations: Arc::new(TranslationCatalog::from_modules(&modules)?),
+                permissions,
+                secure_cookie: options.secure_cookie,
+                attachment_store,
+                max_upload_bytes: options.max_upload_bytes,
+            };
+            let router = CrisolServer::router(state, options.web_directory.as_deref());
+            let mut stopping = shutdown;
+            CrisolServer::serve(router, options.listen, async move {
+                stopping.requested().await;
+            })
+            .await?;
+        }
+        if let Some(workers) = workers {
+            workers.await?;
+        }
         Ok(())
+    }
+
+    /// `host:pid`, naming this process in the jobs it runs.
+    fn worker_name() -> String {
+        let host = std::env::var("HOSTNAME").unwrap_or_else(|_| "crisol".to_owned());
+        format!("{host}:{}", std::process::id())
     }
 }
