@@ -542,15 +542,18 @@
         <field name="name">Apps Kanban</field>
         <field name="model">ir.module.module</field>
         <field name="arch" type="xml">
-            <kanban create="false" class="o_modules_kanban">
+            <kanban create="false" can_open="0" class="o_modules_kanban">
                 <field name="shortdesc"/>
-                <field name="name"/>
-                <field name="summary"/>
+                <field name="summary" groups="!base.group_no_one"/>
+                <field name="name" groups="base.group_no_one"/>
                 <field name="state" invisible="1"/>
+                <field name="website" invisible="1"/>
                 <footer>
                     <button type="object" class="btn btn-primary btn-sm" name="button_immediate_install" string="Activate" invisible="state != 'uninstalled'" groups="base.group_system"/>
                     <button type="object" class="btn btn-secondary btn-sm" name="button_immediate_upgrade" string="Upgrade" invisible="state != 'installed'" groups="base.group_system"/>
                     <button type="object" class="btn btn-secondary btn-sm" name="button_uninstall_wizard" string="Uninstall…" invisible="state != 'installed'" groups="base.group_system"/>
+                    <a t-att-href="record.website.raw_value" target="_blank" invisible="not website" class="btn btn-sm btn-secondary" role="button">Learn More</a>
+                    <a type="open" class="btn btn-secondary btn-sm" role="button" invisible="website">Module Info</a>
                 </footer>
             </kanban>
         </field>
@@ -621,7 +624,14 @@
                     <p>Uninstalling modules can be risky, we recommend you to try it on a duplicate or test database first.</p>
                 </div>
                 <h3>Apps to Uninstall</h3>
-                <field name="impacted_module_ids" readonly="1"/>
+                <span><field name="show_all"/> Show All</span>
+                <field name="impacted_module_ids" mode="kanban" readonly="1">
+                    <kanban create="false" class="o_modules_kanban">
+                        <field name="shortdesc"/>
+                        <field name="summary" groups="!base.group_no_one"/>
+                        <field name="name" groups="base.group_no_one"/>
+                    </kanban>
+                </field>
                 <footer>
                     <button string="Uninstall" class="btn-secondary" type="object" name="action_uninstall"/>
                     <button string="Discard" class="btn-primary" special="cancel"/>

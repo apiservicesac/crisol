@@ -140,3 +140,93 @@ async fn base_is_an_application_so_the_apps_filter_lists_it() {
             .any(|row| row.get("name") == Some(&Value::from("base")))
     );
 }
+
+struct InvoicingModule;
+
+impl Module for InvoicingModule {
+    fn manifest(&self) -> ModuleManifest {
+        ModuleManifest::new("invoicing", "1.0.0", "Invoicing")
+            .depends(&["base"])
+            .application()
+    }
+
+    fn register(&self, _registry: &mut RegistryBuilder) {}
+}
+
+struct InvoicingExtrasModule;
+
+impl Module for InvoicingExtrasModule {
+    fn manifest(&self) -> ModuleManifest {
+        ModuleManifest::new("invoicing_extras", "1.0.0", "Invoicing extras").depends(&["invoicing"])
+    }
+
+    fn register(&self, _registry: &mut RegistryBuilder) {}
+}
+
+#[tokio::test]
+async fn the_uninstall_wizard_lists_applications_unless_show_all() {
+    let database = TestDatabase::installed(
+        "base_uninstall_show_all",
+        &[&BaseModule, &InvoicingModule, &InvoicingExtrasModule],
+        &["invoicing_extras"],
+    )
+    .await;
+    let mut environment = database.environment().await;
+    let (invoicing, _) = module_id(&mut environment, "invoicing").await;
+    let (extras, _) = module_id(&mut environment, "invoicing_extras").await;
+    let wizard = environment
+        .browse("ir.module.module", vec![invoicing])
+        .call(&mut environment, "button_uninstall_wizard", json!({}))
+        .await
+        .unwrap();
+    let wizard = environment.browse(
+        "base.module.uninstall",
+        vec![wizard["res_id"].as_i64().unwrap()],
+    );
+    let impacted =
+        |rows: Vec<crisol_core::FieldValues>| rows[0].get("impacted_module_ids").cloned();
+    assert_eq!(
+        impacted(
+            wizard
+                .read(&mut environment, &["impacted_module_ids", "show_all"])
+                .await
+                .unwrap()
+        ),
+        Some(Value::Ids(vec![invoicing])),
+        "an application to uninstall shows the applications that go"
+    );
+    let changes = environment
+        .onchange(
+            "base.module.uninstall",
+            crisol_core::FieldValues::new()
+                .with("module_ids", Value::Ids(vec![invoicing]))
+                .with("show_all", true),
+            Some("show_all"),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        changes.get("impacted_module_ids"),
+        Some(&Value::Ids(vec![invoicing, extras])),
+        "Show All adds the technical modules"
+    );
+
+    let technical = environment
+        .browse("ir.module.module", vec![extras])
+        .call(&mut environment, "button_uninstall_wizard", json!({}))
+        .await
+        .unwrap();
+    let rows = environment
+        .browse(
+            "base.module.uninstall",
+            vec![technical["res_id"].as_i64().unwrap()],
+        )
+        .read(&mut environment, &["show_all", "impacted_module_ids"])
+        .await
+        .unwrap();
+    assert_eq!(
+        (rows[0].get("show_all"), rows[0].get("impacted_module_ids")),
+        (Some(&Value::Boolean(true)), Some(&Value::Ids(vec![extras]))),
+        "a technical module to uninstall shows everything"
+    );
+}
