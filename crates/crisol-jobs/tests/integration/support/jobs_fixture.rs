@@ -93,4 +93,11 @@ impl JobsFixture {
         environment.rollback().await.unwrap();
         rows[0].get(0)
     }
+
+    pub async fn admin_id(&self) -> i64 {
+        self.scalar(
+            "SELECT res_id FROM ir_model_data WHERE module = 'base' AND name = 'user_admin'",
+        )
+        .await
+    }
 }

@@ -4,7 +4,10 @@
 //! jobs of dead workers, and the `ir.cron` scheduler.
 
 mod claimed_job;
+mod cron_interval;
 mod cron_outcome;
+mod cron_scheduler;
+mod interval_unit;
 mod job_claimer;
 mod job_outcome;
 mod job_queue;
@@ -15,7 +18,10 @@ mod new_job;
 mod retry_backoff;
 
 pub use claimed_job::ClaimedJob;
+pub use cron_interval::CronInterval;
 pub use cron_outcome::CronOutcome;
+pub use cron_scheduler::CronScheduler;
+pub use interval_unit::IntervalUnit;
 pub use job_claimer::JobClaimer;
 pub use job_outcome::JobOutcome;
 pub use job_queue::JobQueue;
