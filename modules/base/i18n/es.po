@@ -13064,6 +13064,11 @@ msgid "Laško"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.module_view_kanban
+msgid "Learn More"
+msgstr "Más información"
+
+#. module: base
 #: model:res.currency,full_name:base.currency_lbp
 msgid "Lebanese Pound"
 msgstr "libra libanesa"
@@ -13378,6 +13383,11 @@ msgstr "Lista de módulos en los que está definido el campo"
 #: model:ir.model.fields,help:base.field_ir_model__modules
 msgid "List of modules in which the object is defined or inherited"
 msgstr "Lista de módulos en los que está definido o heredado el objeto"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_base_module_uninstall__show_all
+msgid "List the technical modules that go too, not only the applications"
+msgstr "Listar también los módulos técnicos que se van, no solo las aplicaciones"
 
 #. module: base
 #: model:res.country,name:base.country_lt
@@ -15134,6 +15144,11 @@ msgstr "Modelos para usuarios"
 #: model_terms:ir.ui.view,arch_db:base.view_module_filter
 msgid "Module"
 msgstr "Módulo"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.module_view_kanban
+msgid "Module Info"
+msgstr "Información del módulo"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_module__shortdesc
@@ -21591,6 +21606,12 @@ msgstr "Nombre corto del sector"
 #: model:ir.model,name:base.model_res_users_apikeys_show
 msgid "Show API Key"
 msgstr "Mostrar clave API"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_base_module_uninstall__show_all
+#: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
+msgid "Show All"
+msgstr "Mostrar todo"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_currency_search
