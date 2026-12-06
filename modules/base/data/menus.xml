@@ -69,7 +69,9 @@
         <field name="name">Field Access</field>
         <field name="path">field-access</field>
         <field name="res_model">crisol.field.access</field>
-        <field name="view_mode">field_matrix,list,form</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{"search_default_group_model": 1}</field>
+        <field name="help">Hide a field or make it read-only for a group, a user or everyone.</field>
     </record>
     <record id="action_access_explain" model="ir.actions.act_window">
         <field name="name">Explain Access</field>

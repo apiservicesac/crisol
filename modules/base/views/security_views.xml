@@ -193,9 +193,32 @@
                 <field name="field"/>
                 <field name="group_id"/>
                 <field name="user_id"/>
-                <field name="level"/>
-                <field name="active"/>
+                <field name="level" widget="badge"/>
+                <field name="active" widget="boolean_toggle" optional="hide"/>
             </list>
+        </field>
+    </record>
+    <record id="view_field_access_search" model="ir.ui.view">
+        <field name="name">crisol.field.access.search</field>
+        <field name="model">crisol.field.access</field>
+        <field name="arch" type="xml">
+            <search string="Field Access">
+                <field name="model"/>
+                <field name="field"/>
+                <field name="group_id"/>
+                <field name="user_id"/>
+                <filter name="hidden" string="Hidden" domain='[["level", "=", "hidden"]]'/>
+                <filter name="readonly" string="Read-only" domain='[["level", "=", "readonly"]]'/>
+                <filter name="editable" string="Editable" domain='[["level", "=", "editable"]]'/>
+                <separator/>
+                <filter name="archived" string="Archived" domain='[["active", "=", false]]'/>
+                <group>
+                    <filter name="group_model" string="Model" group_by="model"/>
+                    <filter name="group_group" string="Group" group_by="group_id"/>
+                    <filter name="group_user" string="User" group_by="user_id"/>
+                    <filter name="group_level" string="Access" group_by="level"/>
+                </group>
+            </search>
         </field>
     </record>
     <record id="view_field_access_form" model="ir.ui.view">
