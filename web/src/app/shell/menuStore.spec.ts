@@ -17,6 +17,7 @@ function action(id: number, path: string, model: string): WindowAction {
     context: {},
     target: 'current',
     binding_model: false,
+    help: false,
   };
 }
 

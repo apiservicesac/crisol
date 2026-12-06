@@ -8,8 +8,8 @@ use crate::ApiError;
 use crate::request_scope::RequestScope;
 
 /// The window actions a user may open (those whose model they may read), as
-/// the web client receives them: names in the user's language, the `path`
-/// of their URL and their external identifier.
+/// the web client receives them: names and help in the user's language, the
+/// `path` of their URL and their external identifier.
 pub struct WindowActionReader;
 
 impl WindowActionReader {
@@ -50,6 +50,7 @@ impl WindowActionReader {
                     "domain": serde_json::from_str::<JsonValue>(&Self::text(&row, "domain", "[]")).unwrap_or(json!([])),
                     "context": serde_json::from_str::<JsonValue>(&Self::text(&row, "context", "{}")).unwrap_or(json!({})),
                     "target": Self::text(&row, "target", Self::CURRENT_TARGET),
+                    "help": row.get("help").and_then(Value::as_text).map_or(JsonValue::Bool(false), |help| JsonValue::String(help.to_owned())),
                     "binding_model": row
                         .get("binding_model_id")
                         .and_then(Value::as_integer)
@@ -79,6 +80,7 @@ impl WindowActionReader {
                     "view_mode",
                     "domain",
                     "context",
+                    "help",
                     "target",
                     "binding_model_id",
                 ],

@@ -814,6 +814,10 @@ async fn actions_expose_their_path_and_external_identifier() {
     let contacts = &menus[0]["children"][0]["action"];
     assert_eq!(contacts["path"], "contacts");
     assert_eq!(contacts["xml_id"], "base.action_partners");
+    assert_eq!(
+        contacts["help"], "Cree un contacto en su libreta de direcciones.",
+        "the help of the empty view is translated"
+    );
 
     let (status, actions, _) = server
         .call("GET", "/api/v1/actions", Some(&cookie), json!(null))

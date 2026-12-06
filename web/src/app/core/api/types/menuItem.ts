@@ -15,6 +15,8 @@ export interface WindowAction {
   target: string;
   /** The model whose form gear lists the action (Odoo's `binding_model_id`), false for none. */
   binding_model: string | false;
+  /** What the view shows while it has no records (Odoo's `o_view_nocontent`), false without one. */
+  help: string | false;
 }
 
 export interface MenuItem {

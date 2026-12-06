@@ -11,6 +11,7 @@ import { pluralKey } from '../../core/i18n/pluralKey';
 import { ModelApi } from '../../core/api/modelApi';
 import { RecordApi } from '../../core/api/recordApi';
 import { isGroupableFieldType } from '../../core/format/fieldTypes';
+import { parseActionHelp } from '../../core/format/actionHelp';
 import { Viewport } from '../../core/layout/viewport';
 import { SessionStore } from '../../core/session/sessionStore';
 import { Button } from '../../design/button/button';
@@ -307,6 +308,8 @@ export class ActionPage {
       this.viewQuery.isPending() ||
       (this.ungrouped() ? this.recordsQuery.isPending() : this.groupsQuery.isPending()),
   );
+  /** The action's help, the empty view's title and text. */
+  protected readonly help = computed(() => parseActionHelp(this.action().help));
   protected readonly hasFacets = computed(() => this.state().facets(this.searchArch()).length > 0);
   protected readonly isEmpty = computed(() => {
     const grouping = this.grouping();

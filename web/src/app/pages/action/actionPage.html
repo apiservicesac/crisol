@@ -148,7 +148,10 @@
           </button>
         </crisol-empty-state>
       } @else {
-        <crisol-empty-state [title]="'collection.empty' | transloco" [description]="'collection.emptyHint' | transloco">
+        <crisol-empty-state
+          [title]="help()?.title ?? ('collection.empty' | transloco)"
+          [description]="help() ? (help()?.description ?? null) : ('collection.emptyHint' | transloco)"
+        >
           @if (canCreate()) {
             <button crisol-button type="button" variant="primary" icon="plus" (click)="createRecord()">
               {{ 'common.new' | transloco }}
