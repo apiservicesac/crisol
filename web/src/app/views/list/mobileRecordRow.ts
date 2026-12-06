@@ -6,17 +6,23 @@ import { Avatar } from '../../design/avatar/avatar';
 import { Badge } from '../../design/badge/badge';
 import type { ListColumn } from './listColumn';
 
-/** Phone row of a list: portrait, name, the first selection as a badge and up to two lines of the other columns. */
+/**
+ * Phone row of a list: the portrait when the arch has an image, name, the first selection as a badge and up to two
+ * lines of the other columns.
+ */
 @Component({
   selector: 'crisol-mobile-record-row',
   imports: [Avatar, Badge],
   template: `
     <button
       type="button"
-      class="grid w-full grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 p-3 text-left"
+      class="grid w-full items-center gap-x-3 gap-y-0.5 p-3 text-left"
+      [class]="imageUrl() ? 'grid-cols-[52px_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]'"
       (click)="opened.emit()"
     >
-      <crisol-avatar class="row-span-3" size="portraitSmall" [name]="title()" [src]="imageUrl()" />
+      @if (imageUrl(); as url) {
+        <crisol-avatar class="row-span-3" size="portraitSmall" [name]="title()" [src]="url" />
+      }
       <b class="truncate font-semibold">{{ title() }}</b>
       <span>
         @if (badge(); as badgeText) {

@@ -7,14 +7,14 @@ import { Badge } from '../../design/badge/badge';
 import type { ListColumn } from './listColumn';
 
 /**
- * One cell: the record name (or the column carrying the arch's image) gets its avatar, selections show as badges,
- * the rest as formatted text.
+ * One cell: the column carrying the arch's image and a `many2one_avatar` get an avatar (initials while the image is
+ * empty), selections show as badges, the rest as formatted text. A model without image has no avatar, as in Odoo.
  */
 @Component({
   selector: 'td[crisol-list-cell]',
   imports: [Avatar, Badge],
   template: `
-    @if ((column().name === 'name' || column().imageField) && text()) {
+    @if (imageUrl() && text()) {
       <span class="flex items-center gap-2.5 font-medium">
         <crisol-avatar size="initial" [name]="text()" [src]="imageUrl()" />
         <span class="truncate">{{ text() }}</span>
@@ -32,6 +32,10 @@ import type { ListColumn } from './listColumn';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListCell {
+  static readonly many2oneAvatar = 'many2one_avatar';
+  /** The image a `many2one_avatar` shows of the linked record. */
+  private static readonly avatarField = 'image_128';
+
   private readonly formatter = inject(FieldFormatter);
   private readonly contentUrls = inject(ContentUrls);
   readonly column = input.required<ListColumn>();
@@ -39,7 +43,12 @@ export class ListCell {
   protected readonly text = computed(() =>
     this.formatter.format(this.record()[this.column().name], this.column().field),
   );
-  protected readonly imageUrl = computed(() =>
-    this.contentUrls.recordImage(this.column().model, this.record(), this.column().imageField),
-  );
+  protected readonly imageUrl = computed(() => {
+    const column = this.column();
+    const value = this.record()[column.name];
+    if (column.widget === ListCell.many2oneAvatar && column.field.relation && Array.isArray(value)) {
+      return this.contentUrls.image(column.field.relation, value[0], ListCell.avatarField, 128);
+    }
+    return this.contentUrls.recordImage(column.model, this.record(), column.imageField);
+  });
 }

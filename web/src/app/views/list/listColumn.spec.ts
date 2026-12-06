@@ -26,4 +26,13 @@ describe('buildListColumns', () => {
     const arch: ArchElement = { tag: 'list', attrs: {}, children: [field('name'), field('email')] };
     expect(buildListColumns(arch, fields, 'res.partner').map((column) => column.imageField)).toEqual([null, null]);
   });
+
+  it('keeps the widget the arch names', () => {
+    const arch: ArchElement = {
+      tag: 'list',
+      attrs: {},
+      children: [field('name'), { tag: 'field', attrs: { name: 'email', widget: 'email' }, children: [] }],
+    };
+    expect(buildListColumns(arch, fields, 'res.partner').map((column) => column.widget)).toEqual([null, 'email']);
+  });
 });

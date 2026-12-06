@@ -15,6 +15,8 @@ export interface ListColumn {
   model: string;
   /** An image field of the arch shown as the avatar of this (first) column instead of a column of its own. */
   imageField: string | null;
+  /** The arch's `widget` (`many2one_avatar`, `boolean_toggle`, `badge`...), null without one. */
+  widget: string | null;
 }
 
 export function buildListColumns(arch: ArchElement, fields: FieldDescriptions, model: string): ListColumn[] {
@@ -39,6 +41,7 @@ export function buildListColumns(arch: ArchElement, fields: FieldDescriptions, m
         optional: optional === 'hide' || optional === 'show' ? optional : null,
         model,
         imageField: index === 0 ? imageField : null,
+        widget: element.attrs['widget'] ?? null,
       };
     });
 }
