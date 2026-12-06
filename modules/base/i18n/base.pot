@@ -158,7 +158,7 @@ msgid "A value is mandatory"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_au
+#: model:res.country,vat_label:base.au
 msgid "ABN"
 msgstr ""
 
@@ -572,7 +572,7 @@ msgid "Afghani"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_af
+#: model:res.country,name:base.af
 msgid "Afghanistan"
 msgstr ""
 
@@ -893,7 +893,7 @@ msgid "Alba"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_al
+#: model:res.country,name:base.al
 msgid "Albania"
 msgstr ""
 
@@ -918,7 +918,7 @@ msgid "Alexandria"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_dz
+#: model:res.country,name:base.dz
 msgid "Algeria"
 msgstr ""
 
@@ -1071,7 +1071,7 @@ msgid "Amazonas"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_as
+#: model:res.country,name:base.as
 #: model:res.country.state,name:base.state_us_as
 msgid "American Samoa"
 msgstr ""
@@ -1155,7 +1155,7 @@ msgid "Andijan"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ad
+#: model:res.country,name:base.ad
 msgid "Andorra"
 msgstr ""
 
@@ -1190,7 +1190,7 @@ msgid "Angaur"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ao
+#: model:res.country,name:base.ao
 msgid "Angola"
 msgstr ""
 
@@ -1200,7 +1200,7 @@ msgid "Angolan kwanza"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ai
+#: model:res.country,name:base.ai
 msgid "Anguilla"
 msgstr ""
 
@@ -1275,13 +1275,13 @@ msgid "Antananarivo"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_aq
+#: model:res.country,name:base.aq
 msgid "Antarctica"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ag
-msgid "Antigua & Barbuda"
+#: model:res.country,name:base.ag
+msgid "Antigua and Barbuda"
 msgstr ""
 
 #. module: base
@@ -1566,7 +1566,7 @@ msgid "Arequipa"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ar
+#: model:res.country,name:base.ar
 msgid "Argentina"
 msgstr ""
 
@@ -1636,7 +1636,7 @@ msgid "Armavir"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_am
+#: model:res.country,name:base.am
 msgid "Armenia"
 msgstr ""
 
@@ -1671,7 +1671,7 @@ msgid "Artvin"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_aw
+#: model:res.country,name:base.aw
 #: model:res.country.state,name:base.state_nl_aw
 msgid "Aruba"
 msgstr ""
@@ -1902,7 +1902,7 @@ msgid "Aurar"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_au
+#: model:res.country,name:base.au
 msgid "Australia"
 msgstr ""
 
@@ -1917,7 +1917,7 @@ msgid "Australian dollar"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_at
+#: model:res.country,name:base.at
 msgid "Austria"
 msgstr ""
 
@@ -1983,7 +1983,7 @@ msgid "Azad Kashmir"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_az
+#: model:res.country,name:base.az
 msgid "Azerbaijan"
 msgstr ""
 
@@ -2030,16 +2030,6 @@ msgstr ""
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_B
 msgid "B - MINING AND QUARRYING"
-msgstr ""
-
-#. module: base
-#: model:res.country,vat_label:base.country_ca
-msgid "BN"
-msgstr ""
-
-#. module: base
-#: model:res.country,vat_label:base.country_nl
-msgid "BTW"
 msgstr ""
 
 #. module: base
@@ -2103,7 +2093,7 @@ msgid "Bago"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bs
+#: model:res.country,name:base.bs
 msgid "Bahamas"
 msgstr ""
 
@@ -2123,7 +2113,7 @@ msgid "Bahr el Gazel"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bh
+#: model:res.country,name:base.bh
 msgid "Bahrain"
 msgstr ""
 
@@ -2273,7 +2263,7 @@ msgid "Bangkok"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bd
+#: model:res.country,name:base.bd
 msgid "Bangladesh"
 msgstr ""
 
@@ -2414,7 +2404,7 @@ msgid "Baranya"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bb
+#: model:res.country,name:base.bb
 msgid "Barbados"
 msgstr ""
 
@@ -2690,7 +2680,7 @@ msgid "Belait"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_by
+#: model:res.country,name:base.by
 msgid "Belarus"
 msgstr ""
 
@@ -2701,7 +2691,7 @@ msgid "Belarusian ruble"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_be
+#: model:res.country,name:base.be
 msgid "Belgium"
 msgstr ""
 
@@ -2711,7 +2701,7 @@ msgid "Belgorod"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bz
+#: model:res.country,name:base.bz
 #: model:res.country.state,name:base.state_bz_bz
 msgid "Belize"
 msgstr ""
@@ -2767,7 +2757,7 @@ msgid "Beni Suef"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bj
+#: model:res.country,name:base.bj
 msgid "Benin"
 msgstr ""
 
@@ -2812,7 +2802,7 @@ msgid "Berlin"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bm
+#: model:res.country,name:base.bm
 msgid "Bermuda"
 msgstr ""
 
@@ -2847,7 +2837,7 @@ msgid "Beylagan"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bt
+#: model:res.country,name:base.bt
 msgid "Bhutan"
 msgstr ""
 
@@ -3067,7 +3057,7 @@ msgid "Bolivar"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bo
+#: model:res.country,name:base.bo
 msgid "Bolivia"
 msgstr ""
 
@@ -3103,6 +3093,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_bq_bo
 #: model:res.country.state,name:base.state_nl_bq1
 msgid "Bonaire"
+msgstr ""
+
+#. module: base
+#: model:res.country,name:base.bq
+msgid "Bonaire, Sint Eustatius and Saba"
 msgstr ""
 
 #. module: base
@@ -3176,8 +3171,8 @@ msgid "Bosilovo"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ba
-msgid "Bosnia & Herzegovina"
+#: model:res.country,name:base.ba
+msgid "Bosnia and Herzegovina"
 msgstr ""
 
 #. module: base
@@ -3191,7 +3186,7 @@ msgid "Botoşani"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bw
+#: model:res.country,name:base.bw
 msgid "Botswana"
 msgstr ""
 
@@ -3226,7 +3221,7 @@ msgid "Boumerdès"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bv
+#: model:res.country,name:base.bv
 msgid "Bouvet Island"
 msgstr ""
 
@@ -3287,7 +3282,7 @@ msgid "Bratislava"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_br
+#: model:res.country,name:base.br
 msgid "Brazil"
 msgstr ""
 
@@ -3342,13 +3337,8 @@ msgid "British Columbia"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_io
+#: model:res.country,name:base.io
 msgid "British Indian Ocean Territory"
-msgstr ""
-
-#. module: base
-#: model:res.country,name:base.country_vg
-msgid "British Virgin Islands"
 msgstr ""
 
 #. module: base
@@ -3384,8 +3374,8 @@ msgid "Browsers and apps the user is logged in with"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bn
-msgid "Brunei"
+#: model:res.country,name:base.bn
+msgid "Brunei Darussalam"
 msgstr ""
 
 #. module: base
@@ -3489,7 +3479,7 @@ msgid "Bulgan"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bg
+#: model:res.country,name:base.bg
 msgid "Bulgaria"
 msgstr ""
 
@@ -3534,7 +3524,7 @@ msgid "Buri Ram"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bf
+#: model:res.country,name:base.bf
 msgid "Burkina Faso"
 msgstr ""
 
@@ -3544,7 +3534,7 @@ msgid "Bursa"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bi
+#: model:res.country,name:base.bi
 msgid "Burundi"
 msgstr ""
 
@@ -3726,12 +3716,7 @@ msgid "CFP franc"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_br
-msgid "CNPJ"
-msgstr ""
-
-#. module: base
-#: model:res.country,vat_label:base.country_ar
+#: model:res.country,vat_label:base.ar
 msgid "CUIT"
 msgstr ""
 
@@ -3812,7 +3797,7 @@ msgid "Camagüey"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_kh
+#: model:res.country,name:base.kh
 msgid "Cambodia"
 msgstr ""
 
@@ -3822,7 +3807,7 @@ msgid "Cambodian riel"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cm
+#: model:res.country,name:base.cm
 msgid "Cameroon"
 msgstr ""
 
@@ -3842,7 +3827,7 @@ msgid "Can Tho"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ca
+#: model:res.country,name:base.ca
 msgid "Canada"
 msgstr ""
 
@@ -3918,7 +3903,7 @@ msgid "Cao Bằng"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cv
+#: model:res.country,name:base.cv
 msgid "Cape Verde"
 msgstr ""
 
@@ -3987,11 +3972,6 @@ msgstr ""
 #. module: base
 #: model:res.currency,full_name:base.XCG
 msgid "Caribbean Guilder"
-msgstr ""
-
-#. module: base
-#: model:res.country,name:base.country_bq
-msgid "Caribbean Netherlands"
 msgstr ""
 
 #. module: base
@@ -4096,7 +4076,7 @@ msgid "Caué"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ky
+#: model:res.country,name:base.ky
 msgid "Cayman Islands"
 msgstr ""
 
@@ -4238,7 +4218,7 @@ msgid "Central Abaco"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cf
+#: model:res.country,name:base.cf
 msgid "Central African Republic"
 msgstr ""
 
@@ -4441,7 +4421,7 @@ msgid "Chaco"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_td
+#: model:res.country,name:base.td
 msgid "Chad"
 msgstr ""
 
@@ -4660,7 +4640,7 @@ msgid "Child Tags"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cl
+#: model:res.country,name:base.cl
 msgid "Chile"
 msgstr ""
 
@@ -4690,7 +4670,7 @@ msgid "Chin"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cn
+#: model:res.country,name:base.cn
 msgid "China"
 msgstr ""
 
@@ -4782,7 +4762,7 @@ msgid "Christ Church"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cx
+#: model:res.country,name:base.cx
 msgid "Christmas Island"
 msgstr ""
 
@@ -4954,7 +4934,7 @@ msgid "Coclé"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cc
+#: model:res.country,name:base.cc
 msgid "Cocos (Keeling) Islands"
 msgstr ""
 
@@ -4990,7 +4970,7 @@ msgid "Collines"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_co
+#: model:res.country,name:base.co
 msgid "Colombia"
 msgstr ""
 
@@ -5115,7 +5095,7 @@ msgid "Comorian franc"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_km
+#: model:res.country,name:base.km
 msgid "Comoros"
 msgstr ""
 
@@ -5323,13 +5303,13 @@ msgid "Confirm Password"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cg
-msgid "Congo - Brazzaville"
+#: model:res.country,name:base.cd
+msgid "Congo (DRC)"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cd
-msgid "Congo - Kinshasa"
+#: model:res.country,name:base.cg
+msgid "Congo (Republic)"
 msgstr ""
 
 #. module: base
@@ -5447,7 +5427,7 @@ msgid "Context"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ck
+#: model:res.country,name:base.ck
 msgid "Cook Islands"
 msgstr ""
 
@@ -5512,7 +5492,7 @@ msgid "Cospicua"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cr
+#: model:res.country,name:base.cr
 msgid "Costa Rica"
 msgstr ""
 
@@ -5834,7 +5814,7 @@ msgid "Criuleni"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_hr
+#: model:res.country,name:base.hr
 msgid "Croatia"
 msgstr ""
 
@@ -5874,7 +5854,7 @@ msgid "Cuanza Sul"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cu
+#: model:res.country,name:base.cu
 msgid "Cuba"
 msgstr ""
 
@@ -5900,7 +5880,7 @@ msgid "Cunene"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cw
+#: model:res.country,name:base.cw
 #: model:res.country.state,name:base.state_nl_cw
 msgid "Curaçao"
 msgstr ""
@@ -6071,8 +6051,13 @@ msgid "Cuyuni-Mazaruni"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cy
+#: model:res.country,name:base.cy
 msgid "Cyprus"
+msgstr ""
+
+#. module: base
+#: model:res.country,name:base.cz
+msgid "Czech Republic"
 msgstr ""
 
 #. module: base
@@ -6081,18 +6066,8 @@ msgid "Czech koruna"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_cz
-msgid "Czechia"
-msgstr ""
-
-#. module: base
 #: model:res.country.state,name:base.state_vn_59
 msgid "Cà Mau"
-msgstr ""
-
-#. module: base
-#: model:res.country,vat_label:base.country_cr
-msgid "Cédula Jurídica"
 msgstr ""
 
 #. module: base
@@ -6102,8 +6077,8 @@ msgid "Córdoba"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ci
-msgid "Côte d’Ivoire"
+#: model:res.country,name:base.ci
+msgid "Côte d'Ivoire"
 msgstr ""
 
 #. module: base
@@ -6499,7 +6474,7 @@ msgid "Denizli"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_dk
+#: model:res.country,name:base.dk
 msgid "Denmark"
 msgstr ""
 
@@ -6761,7 +6736,7 @@ msgid "Djelfa"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_dj
+#: model:res.country,name:base.dj
 #: model:res.country.state,name:base.state_dj_dj
 msgid "Djibouti"
 msgstr ""
@@ -6901,12 +6876,12 @@ msgid "Domain"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_dm
+#: model:res.country,name:base.dm
 msgid "Dominica"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_do
+#: model:res.country,name:base.do
 msgid "Dominican Republic"
 msgstr ""
 
@@ -7067,11 +7042,6 @@ msgid ""
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_us
-msgid "EIN"
-msgstr ""
-
-#. module: base
 #: model:res.country.state,name:base.state_cm_es
 msgid "East"
 msgstr ""
@@ -7160,7 +7130,7 @@ msgid "Echternach"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ec
+#: model:res.country,name:base.ec
 msgid "Ecuador"
 msgstr ""
 
@@ -7204,7 +7174,7 @@ msgid "Eger"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_eg
+#: model:res.country,name:base.eg
 msgid "Egypt"
 msgstr ""
 
@@ -7264,7 +7234,7 @@ msgid "El Progreso"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sv
+#: model:res.country,name:base.sv
 msgid "El Salvador"
 msgstr ""
 
@@ -7405,12 +7375,12 @@ msgid "Epirus"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gq
+#: model:res.country,name:base.gq
 msgid "Equatorial Guinea"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_er
+#: model:res.country,name:base.er
 msgid "Eritrea"
 msgstr ""
 
@@ -7495,7 +7465,7 @@ msgid "Estelí"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ee
+#: model:res.country,name:base.ee
 msgid "Estonia"
 msgstr ""
 
@@ -7505,12 +7475,12 @@ msgid "Estuaire"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sz
+#: model:res.country,name:base.sz
 msgid "Eswatini"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_et
+#: model:res.country,name:base.et
 msgid "Ethiopia"
 msgstr ""
 
@@ -7693,7 +7663,7 @@ msgid "Falcón"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_fk
+#: model:res.country,name:base.fk
 msgid "Falkland Islands"
 msgstr ""
 
@@ -7728,7 +7698,7 @@ msgid "Faro"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_fo
+#: model:res.country,name:base.fo
 msgid "Faroe Islands"
 msgstr ""
 
@@ -7933,7 +7903,7 @@ msgid "Fier County"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_fj
+#: model:res.country,name:base.fj
 msgid "Fiji"
 msgstr ""
 
@@ -8006,7 +7976,7 @@ msgid "Finance/Insurance"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_fi
+#: model:res.country,name:base.fi
 msgid "Finland"
 msgstr ""
 
@@ -8170,7 +8140,7 @@ msgid "Franc"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_fr
+#: model:res.country,name:base.fr
 msgid "France"
 msgstr ""
 
@@ -8195,18 +8165,22 @@ msgid "Freeport"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gf
+#: model:res.country,name:base.gf
 msgid "French Guiana"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_pf
+#: model:res.country,name:base.pf
 #: model:res.country.state,name:base.state_fr_pf
 msgid "French Polynesia"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tf
+#: model:res.country,name:base.tf
+msgid "French Southern Territories"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_fr_tf
 msgid "French Southern and Antarctic Lands"
 msgstr ""
@@ -8319,12 +8293,22 @@ msgid "GPL-3 or later version"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_nz
+#: model:res.country,vat_label:base.nz
+msgid "GST"
+msgstr ""
+
+#. module: base
+#: model:res.country,vat_label:base.sg
 msgid "GST No."
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_in
+#: model:res.country,vat_label:base.ca
+msgid "GST/HST number"
+msgstr ""
+
+#. module: base
+#: model:res.country,vat_label:base.in
 msgid "GSTIN"
 msgstr ""
 
@@ -8339,7 +8323,7 @@ msgid "Gaafu Dhaalu"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ga
+#: model:res.country,name:base.ga
 msgid "Gabon"
 msgstr ""
 
@@ -8409,7 +8393,7 @@ msgid "Gambela"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gm
+#: model:res.country,name:base.gm
 msgid "Gambia"
 msgstr ""
 
@@ -8542,7 +8526,7 @@ msgid "Geneva"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ge
+#: model:res.country,name:base.ge
 #: model:res.country.state,name:base.state_us_ga
 msgid "Georgia"
 msgstr ""
@@ -8553,7 +8537,7 @@ msgid "Georgian lari"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_de
+#: model:res.country,name:base.de
 msgid "Germany"
 msgstr ""
 
@@ -8563,7 +8547,7 @@ msgid "Gevgelija"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gh
+#: model:res.country,name:base.gh
 msgid "Ghana"
 msgstr ""
 
@@ -8613,7 +8597,7 @@ msgid "Gia Lai"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gi
+#: model:res.country,name:base.gi
 msgid "Gibraltar"
 msgstr ""
 
@@ -8923,17 +8907,17 @@ msgid "Greater Poland"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gr
+#: model:res.country,name:base.gr
 msgid "Greece"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gl
+#: model:res.country,name:base.gl
 msgid "Greenland"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gd
+#: model:res.country,name:base.gd
 msgid "Grenada"
 msgstr ""
 
@@ -9034,7 +9018,7 @@ msgid "Guadalcanal"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gp
+#: model:res.country,name:base.gp
 #: model:res.country.state,name:base.state_fr_971
 msgid "Guadeloupe"
 msgstr ""
@@ -9050,7 +9034,7 @@ msgid "Guairá"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gu
+#: model:res.country,name:base.gu
 #: model:res.country.state,name:base.state_us_gu
 msgid "Guam"
 msgstr ""
@@ -9091,7 +9075,7 @@ msgid "Guarda"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gt
+#: model:res.country,name:base.gt
 #: model:res.country.state,name:base.state_gt_01
 msgid "Guatemala"
 msgstr ""
@@ -9122,7 +9106,7 @@ msgid "Guelma"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gg
+#: model:res.country,name:base.gg
 msgid "Guernsey"
 msgstr ""
 
@@ -9144,12 +9128,12 @@ msgid "Guilder"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gn
+#: model:res.country,name:base.gn
 msgid "Guinea"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gw
+#: model:res.country,name:base.gw
 msgid "Guinea-Bissau"
 msgstr ""
 
@@ -9199,7 +9183,7 @@ msgid "Gusinje"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gy
+#: model:res.country,name:base.gy
 msgid "Guyana"
 msgstr ""
 
@@ -9334,7 +9318,7 @@ msgid "Haiphong"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ht
+#: model:res.country,name:base.ht
 msgid "Haiti"
 msgstr ""
 
@@ -9539,8 +9523,8 @@ msgid "Health/Social"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_hm
-msgid "Heard Island & McDonald Islands"
+#: model:res.country,name:base.hm
+msgid "Heard Island and McDonald Islands"
 msgstr ""
 
 #. module: base
@@ -9716,6 +9700,11 @@ msgid "Holy Cross"
 msgstr ""
 
 #. module: base
+#: model:res.country,name:base.va
+msgid "Holy See (Vatican City State)"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_ke_08
 msgid "Homa Bay"
 msgstr ""
@@ -9736,18 +9725,14 @@ msgid "Honduran lempira"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_hn
+#: model:res.country,name:base.hn
 msgid "Honduras"
 msgstr ""
 
 #. module: base
+#: model:res.country,name:base.hk
 #: model:res.country.state,name:base.state_cn_hk
 msgid "Hong Kong"
-msgstr ""
-
-#. module: base
-#: model:res.country,name:base.country_hk
-msgid "Hong Kong SAR China"
 msgstr ""
 
 #. module: base
@@ -9891,7 +9876,7 @@ msgid "Hungarian forint"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_hu
+#: model:res.country,name:base.hu
 msgid "Hungary"
 msgstr ""
 
@@ -10095,7 +10080,7 @@ msgid "Ica"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_is
+#: model:res.country,name:base.is
 msgid "Iceland"
 msgstr ""
 
@@ -10398,7 +10383,7 @@ msgid "Indexed"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_in
+#: model:res.country,name:base.in
 msgid "India"
 msgstr ""
 
@@ -10418,7 +10403,7 @@ msgid "Indiana"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_id
+#: model:res.country,name:base.id
 msgid "Indonesia"
 msgstr ""
 
@@ -10608,7 +10593,7 @@ msgid "Iraimbilanja"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ir
+#: model:res.country,name:base.ir
 msgid "Iran"
 msgstr ""
 
@@ -10618,7 +10603,7 @@ msgid "Iranian rial"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_iq
+#: model:res.country,name:base.iq
 msgid "Iraq"
 msgstr ""
 
@@ -10633,7 +10618,7 @@ msgid "Irbid"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ie
+#: model:res.country,name:base.ie
 msgid "Ireland"
 msgstr ""
 
@@ -10695,7 +10680,7 @@ msgid "Islamabad"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_im
+#: model:res.country,name:base.im
 msgid "Isle of Man"
 msgstr ""
 
@@ -10715,7 +10700,7 @@ msgid "Isparta"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_il
+#: model:res.country,name:base.il
 msgid "Israel"
 msgstr ""
 
@@ -10747,7 +10732,7 @@ msgid ""
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_it
+#: model:res.country,name:base.it
 msgid "Italy"
 msgstr ""
 
@@ -10879,7 +10864,7 @@ msgid "Jalisco"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_jm
+#: model:res.country,name:base.jm
 msgid "Jamaica"
 msgstr ""
 
@@ -10909,7 +10894,7 @@ msgid "Janub ash Sharqiyah"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_jp
+#: model:res.country,name:base.jp
 msgid "Japan"
 msgstr ""
 
@@ -10974,7 +10959,7 @@ msgid "Jericho"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_je
+#: model:res.country,name:base.je
 msgid "Jersey"
 msgstr ""
 
@@ -11087,7 +11072,7 @@ msgid "Jonglei"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_jo
+#: model:res.country,name:base.jo
 msgid "Jordan"
 msgstr ""
 
@@ -11603,7 +11588,7 @@ msgid "Kayseri"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_kz
+#: model:res.country,name:base.kz
 msgid "Kazakhstan"
 msgstr ""
 
@@ -11658,7 +11643,7 @@ msgid "Kentucky"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ke
+#: model:res.country,name:base.ke
 msgid "Kenya"
 msgstr ""
 
@@ -11937,7 +11922,7 @@ msgid "Kip"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ki
+#: model:res.country,name:base.ki
 msgid "Kiribati"
 msgstr ""
 
@@ -12137,7 +12122,7 @@ msgid "Korçë County"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_xk
+#: model:res.country,name:base.xk
 msgid "Kosovo"
 msgstr ""
 
@@ -12390,7 +12375,7 @@ msgid "Kurus"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_kw
+#: model:res.country,name:base.kw
 msgid "Kuwait"
 msgstr ""
 
@@ -12481,7 +12466,7 @@ msgid "Kyrenia"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_kg
+#: model:res.country,name:base.kg
 msgid "Kyrgyzstan"
 msgstr ""
 
@@ -12792,7 +12777,7 @@ msgid "Lao kip"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_la
+#: model:res.country,name:base.la
 msgid "Laos"
 msgstr ""
 
@@ -12974,7 +12959,7 @@ msgid "Lats"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_lv
+#: model:res.country,name:base.lv
 msgid "Latvia"
 msgstr ""
 
@@ -13029,7 +13014,7 @@ msgid "Lebanese pound"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_lb
+#: model:res.country,name:base.lb
 msgid "Lebanon"
 msgstr ""
 
@@ -13120,7 +13105,7 @@ msgid "Les Mamelles"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ls
+#: model:res.country,name:base.ls
 msgid "Lesotho"
 msgstr ""
 
@@ -13186,7 +13171,7 @@ msgid "Liberecký"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_lr
+#: model:res.country,name:base.lr
 msgid "Liberia"
 msgstr ""
 
@@ -13201,7 +13186,7 @@ msgid "Libertador General Bernardo O’Higgins"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ly
+#: model:res.country,name:base.ly
 msgid "Libya"
 msgstr ""
 
@@ -13221,7 +13206,7 @@ msgid "License the module is published under"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_li
+#: model:res.country,name:base.li
 msgid "Liechtenstein"
 msgstr ""
 
@@ -13372,7 +13357,7 @@ msgid "Litas"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_lt
+#: model:res.country,name:base.lt
 msgid "Lithuania"
 msgstr ""
 
@@ -13735,7 +13720,7 @@ msgid "Lusaka"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_lu
+#: model:res.country,name:base.lu
 #: model:res.country.state,name:base.state_lu_lu
 msgid "Luxembourg"
 msgstr ""
@@ -13801,11 +13786,7 @@ msgid "Macanese pataca"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mo
-msgid "Macao SAR China"
-msgstr ""
-
-#. module: base
+#: model:res.country,name:base.mo
 #: model:res.country.state,name:base.state_cn_mo
 msgid "Macau"
 msgstr ""
@@ -13826,7 +13807,7 @@ msgid "Madaba"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mg
+#: model:res.country,name:base.mg
 msgid "Madagascar"
 msgstr ""
 
@@ -14060,7 +14041,7 @@ msgid "Malatya"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mw
+#: model:res.country,name:base.mw
 msgid "Malawi"
 msgstr ""
 
@@ -14070,7 +14051,7 @@ msgid "Malawian kwacha"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_my
+#: model:res.country,name:base.my
 msgid "Malaysia"
 msgstr ""
 
@@ -14085,7 +14066,7 @@ msgid "Malbousquet"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mv
+#: model:res.country,name:base.mv
 msgid "Maldives"
 msgstr ""
 
@@ -14100,12 +14081,12 @@ msgid "Maldonado"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ml
+#: model:res.country,name:base.ml
 msgid "Mali"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mt
+#: model:res.country,name:base.mt
 msgid "Malta"
 msgstr ""
 
@@ -14411,12 +14392,12 @@ msgid "Marsaxlokk"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mh
+#: model:res.country,name:base.mh
 msgid "Marshall Islands"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mq
+#: model:res.country,name:base.mq
 #: model:res.country.state,name:base.state_fr_972
 msgid "Martinique"
 msgstr ""
@@ -14533,7 +14514,7 @@ msgid "Mauren"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mr
+#: model:res.country,name:base.mr
 msgid "Mauritania"
 msgstr ""
 
@@ -14553,7 +14534,7 @@ msgid "Mauritian rupee"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mu
+#: model:res.country,name:base.mu
 msgid "Mauritius"
 msgstr ""
 
@@ -14588,7 +14569,7 @@ msgid "Mayo-Kebbi Ouest"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_yt
+#: model:res.country,name:base.yt
 #: model:res.country.state,name:base.state_fr_976
 msgid "Mayotte"
 msgstr ""
@@ -14804,7 +14785,7 @@ msgid "Mexican peso"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mx
+#: model:res.country,name:base.mx
 msgid "Mexico"
 msgstr ""
 
@@ -14844,7 +14825,7 @@ msgid "Micoud"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_fm
+#: model:res.country,name:base.fm
 msgid "Micronesia"
 msgstr ""
 
@@ -15213,7 +15194,7 @@ msgid "Mokronog–Trebelno"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_md
+#: model:res.country,name:base.md
 msgid "Moldova"
 msgstr ""
 
@@ -15238,7 +15219,7 @@ msgid "Mon"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mc
+#: model:res.country,name:base.mc
 msgid "Monaco"
 msgstr ""
 
@@ -15288,7 +15269,7 @@ msgid "Mongo"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mn
+#: model:res.country,name:base.mn
 msgid "Mongolia"
 msgstr ""
 
@@ -15334,7 +15315,7 @@ msgid "Montegiardino"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_me
+#: model:res.country,name:base.me
 msgid "Montenegro"
 msgstr ""
 
@@ -15355,7 +15336,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__font__montserrat
-#: model:res.country,name:base.country_ms
+#: model:res.country,name:base.ms
 msgid "Montserrat"
 msgstr ""
 
@@ -15425,7 +15406,7 @@ msgid "Moroccan dirham"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ma
+#: model:res.country,name:base.ma
 msgid "Morocco"
 msgstr ""
 
@@ -15495,7 +15476,7 @@ msgid "Mozambican metical"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mz
+#: model:res.country,name:base.mz
 msgid "Mozambique"
 msgstr ""
 
@@ -15650,8 +15631,8 @@ msgid "Mwaro"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mm
-msgid "Myanmar (Burma)"
+#: model:res.country,name:base.mm
+msgid "Myanmar"
 msgstr ""
 
 #. module: base
@@ -15715,17 +15696,24 @@ msgid "N - ADMINISTRATIVE AND SUPPORT SERVICE ACTIVITIES"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_es
-#: model:res.country,vat_label:base.country_pt
-msgid "NIF"
+#: model:res.country,vat_label:base.co
+#: model:res.country,vat_label:base.gt
+msgid "NIT"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_bo
-#: model:res.country,vat_label:base.country_co
-#: model:res.country,vat_label:base.country_gt
-#: model:res.country,vat_label:base.country_sv
-msgid "NIT"
+#: model:res.country,vat_label:base.id
+msgid "NPWP"
+msgstr ""
+
+#. module: base
+#: model:res.country,vat_label:base.pk
+msgid "NTN"
+msgstr ""
+
+#. module: base
+#: model:res.country,vat_label:base.mz
+msgid "NUIT"
 msgstr ""
 
 #. module: base
@@ -15991,7 +15979,7 @@ msgid "Namibe"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_na
+#: model:res.country,name:base.na
 msgid "Namibia"
 msgstr ""
 
@@ -16091,7 +16079,7 @@ msgid "Naso Tjër Di"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_nr
+#: model:res.country,name:base.nr
 msgid "Nauru"
 msgstr ""
 
@@ -16166,7 +16154,7 @@ msgid "Nenets"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_np
+#: model:res.country,name:base.np
 msgid "Nepal"
 msgstr ""
 
@@ -16176,7 +16164,7 @@ msgid "Nepalese rupee"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_nl
+#: model:res.country,name:base.nl
 msgid "Netherlands"
 msgstr ""
 
@@ -16221,7 +16209,7 @@ msgid "New Brunswick"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_nc
+#: model:res.country,name:base.nc
 #: model:res.country.state,name:base.state_fr_nc
 msgid "New Caledonia"
 msgstr ""
@@ -16297,7 +16285,7 @@ msgid "New York"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_nz
+#: model:res.country,name:base.nz
 msgid "New Zealand"
 msgstr ""
 
@@ -16411,7 +16399,7 @@ msgid "Nibok"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ni
+#: model:res.country,name:base.ni
 msgid "Nicaragua"
 msgstr ""
 
@@ -16436,13 +16424,13 @@ msgid "Nidwalden"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ne
+#: model:res.country,name:base.ne
 #: model:res.country.state,name:base.state_ng_ni
 msgid "Niger"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ng
+#: model:res.country,name:base.ng
 msgid "Nigeria"
 msgstr ""
 
@@ -16512,7 +16500,7 @@ msgid "Niuas"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_nu
+#: model:res.country,name:base.nu
 msgid "Niue"
 msgstr ""
 
@@ -16626,7 +16614,7 @@ msgid "Nordland"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_nf
+#: model:res.country,name:base.nf
 msgid "Norfolk Island"
 msgstr ""
 
@@ -16759,7 +16747,7 @@ msgid "North Kivu"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_kp
+#: model:res.country,name:base.kp
 msgid "North Korea"
 msgstr ""
 
@@ -16774,7 +16762,7 @@ msgid "North Kurdufan"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mk
+#: model:res.country,name:base.mk
 msgid "North Macedonia"
 msgstr ""
 
@@ -16866,12 +16854,13 @@ msgid "Northern District"
 msgstr ""
 
 #. module: base
+#: model:res.country,name:base.xi
 #: model:res.country.state,name:base.state_gb_nir
 msgid "Northern Ireland"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_mp
+#: model:res.country,name:base.mp
 #: model:res.country.state,name:base.state_us_mp
 msgid "Northern Mariana Islands"
 msgstr ""
@@ -16922,7 +16911,7 @@ msgid "Northwestern"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_no
+#: model:res.country,name:base.no
 msgid "Norway"
 msgstr ""
 
@@ -17115,11 +17104,6 @@ msgid "Nzérékoré Region"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_fr
-msgid "N° TVA"
-msgstr ""
-
-#. module: base
 #: model:res.country.state,name:base.state_hu_no
 msgid "Nógrád"
 msgstr ""
@@ -17291,7 +17275,7 @@ msgid "Omaheke"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_om
+#: model:res.country,name:base.om
 msgid "Oman"
 msgstr ""
 
@@ -17781,11 +17765,6 @@ msgid "P - EDUCATION"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_it
-msgid "P.IVA"
-msgstr ""
-
-#. module: base
 #: model:res.currency,currency_unit_label:base.TOP
 msgid "Paanga"
 msgstr ""
@@ -17818,7 +17797,7 @@ msgid "Paise"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_pk
+#: model:res.country,name:base.pk
 msgid "Pakistan"
 msgstr ""
 
@@ -17838,18 +17817,13 @@ msgid "Paktika"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_pw
+#: model:res.country,name:base.pw
 msgid "Palau"
 msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_ws_pa
 msgid "Palauli"
-msgstr ""
-
-#. module: base
-#: model:res.country,name:base.country_ps
-msgid "Palestinian Territories"
 msgstr ""
 
 #. module: base
@@ -17863,7 +17837,7 @@ msgid "Pamplemousses"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_pa
+#: model:res.country,name:base.pa
 msgid "Panama"
 msgstr ""
 
@@ -17908,7 +17882,7 @@ msgid "Papua Islands"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_pg
+#: model:res.country,name:base.pg
 msgid "Papua New Guinea"
 msgstr ""
 
@@ -17929,7 +17903,7 @@ msgid "Paraguarí"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_py
+#: model:res.country,name:base.py
 msgid "Paraguay"
 msgstr ""
 
@@ -18294,7 +18268,7 @@ msgid "Persons"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_pe
+#: model:res.country,name:base.pe
 msgid "Peru"
 msgstr ""
 
@@ -18388,7 +18362,7 @@ msgid "Philippine peso"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ph
+#: model:res.country,name:base.ph
 msgid "Philippines"
 msgstr ""
 
@@ -18522,7 +18496,7 @@ msgid "Pirot"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_pn
+#: model:res.country,name:base.pn
 msgid "Pitcairn Islands"
 msgstr ""
 
@@ -18665,7 +18639,7 @@ msgid "Pointe-Noire"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_pl
+#: model:res.country,name:base.pl
 msgid "Poland"
 msgstr ""
 
@@ -18767,7 +18741,7 @@ msgid "Porto"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_pt
+#: model:res.country,name:base.pt
 msgid "Portugal"
 msgstr ""
 
@@ -19095,7 +19069,7 @@ msgid "Puebla"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_pr
+#: model:res.country,name:base.pr
 #: model:res.country.state,name:base.state_us_pr
 msgid "Puerto Rico"
 msgstr ""
@@ -19237,7 +19211,7 @@ msgid "Qashqadaryo"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_qa
+#: model:res.country,name:base.qa
 msgid "Qatar"
 msgstr ""
 
@@ -19397,37 +19371,30 @@ msgid "R - ARTS, ENTERTAINMENT AND RECREATION"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_mx
+#: model:res.country,vat_label:base.mx
 msgid "RFC"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_ve
-msgid "RIF"
-msgstr ""
-
-#. module: base
-#: model:res.country,vat_label:base.country_do
+#: model:res.country,vat_label:base.do
 msgid "RNC"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_hn
+#: model:res.country,vat_label:base.hn
 msgid "RTN"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_ec
-#: model:res.country,vat_label:base.country_ni
-#: model:res.country,vat_label:base.country_pa
-#: model:res.country,vat_label:base.country_pe
-#: model:res.country,vat_label:base.country_py
+#: model:res.country,vat_label:base.ec
+#: model:res.country,vat_label:base.pa
+#: model:res.country,vat_label:base.pe
 msgid "RUC"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_cl
-#: model:res.country,vat_label:base.country_uy
+#: model:res.country,vat_label:base.cl
+#: model:res.country,vat_label:base.uy
 msgid "RUT"
 msgstr ""
 
@@ -20034,7 +20001,7 @@ msgid "Roi Et"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ro
+#: model:res.country,name:base.ro
 msgid "Romania"
 msgstr ""
 
@@ -20153,8 +20120,8 @@ msgid "Ruse"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ru
-msgid "Russia"
+#: model:res.country,name:base.ru
+msgid "Russian Federation"
 msgstr ""
 
 #. module: base
@@ -20183,7 +20150,7 @@ msgid "Ruše"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_rw
+#: model:res.country,name:base.rw
 msgid "Rwanda"
 msgstr ""
 
@@ -20203,7 +20170,7 @@ msgid "Ryazan"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_re
+#: model:res.country,name:base.re
 msgid "Réunion"
 msgstr ""
 
@@ -20344,6 +20311,11 @@ msgid "Saint Ann"
 msgstr ""
 
 #. module: base
+#: model:res.country,name:base.bl
+msgid "Saint Barthélémy"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_jm_14
 msgid "Saint Catherine"
 msgstr ""
@@ -20380,6 +20352,11 @@ msgid "Saint Helena pound"
 msgstr ""
 
 #. module: base
+#: model:res.country,name:base.sh
+msgid "Saint Helena, Ascension and Tristan da Cunha"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_bb_04
 #: model:res.country.state,name:base.state_jm_08
 msgid "Saint James"
@@ -20405,6 +20382,11 @@ msgid "Saint Kitts"
 msgstr ""
 
 #. module: base
+#: model:res.country,name:base.kn
+msgid "Saint Kitts and Nevis"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_mt_50
 msgid "Saint Lawrence"
 msgstr ""
@@ -20412,6 +20394,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_sc_22
 msgid "Saint Louis"
+msgstr ""
+
+#. module: base
+#: model:res.country,name:base.lc
+msgid "Saint Lucia"
 msgstr ""
 
 #. module: base
@@ -20428,6 +20415,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_dm_08
 #: model:res.country.state,name:base.state_gd_05
 msgid "Saint Mark"
+msgstr ""
+
+#. module: base
+#: model:res.country,name:base.mf
+msgid "Saint Martin (French part)"
 msgstr ""
 
 #. module: base
@@ -20473,6 +20465,11 @@ msgid "Saint Philip"
 msgstr ""
 
 #. module: base
+#: model:res.country,name:base.pm
+msgid "Saint Pierre and Miquelon"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_mc_sr
 msgid "Saint Roman"
 msgstr ""
@@ -20481,6 +20478,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_bb_11
 #: model:res.country.state,name:base.state_jm_03
 msgid "Saint Thomas"
+msgstr ""
+
+#. module: base
+#: model:res.country,name:base.vc
+msgid "Saint Vincent and the Grenadines"
 msgstr ""
 
 #. module: base
@@ -20619,7 +20621,7 @@ msgid "Samegrelo-Zemo Svaneti"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ws
+#: model:res.country,name:base.ws
 msgid "Samoa"
 msgstr ""
 
@@ -20705,7 +20707,7 @@ msgid "San Marcos"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sm
+#: model:res.country,name:base.sm
 #: model:res.country.state,name:base.state_sm_07
 msgid "San Marino"
 msgstr ""
@@ -20968,7 +20970,7 @@ msgid "Saturday"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sa
+#: model:res.country,name:base.sa
 msgid "Saudi Arabia"
 msgstr ""
 
@@ -21221,7 +21223,7 @@ msgid "Sene"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sn
+#: model:res.country,name:base.sn
 msgid "Senegal"
 msgstr ""
 
@@ -21335,7 +21337,7 @@ msgid "Sequences for users"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_rs
+#: model:res.country,name:base.rs
 msgid "Serbia"
 msgstr ""
 
@@ -21422,7 +21424,7 @@ msgid "Sevnica"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sc
+#: model:res.country,name:base.sc
 msgid "Seychelles"
 msgstr ""
 
@@ -21700,7 +21702,7 @@ msgid "Siem Reap"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sl
+#: model:res.country,name:base.sl
 msgid "Sierra Leone"
 msgstr ""
 
@@ -21791,7 +21793,7 @@ msgid "Sing Buri"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sg
+#: model:res.country,name:base.sg
 msgid "Singapore"
 msgstr ""
 
@@ -21822,9 +21824,13 @@ msgid "Sint Eustatius"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sx
 #: model:res.country.state,name:base.state_nl_sx
 msgid "Sint Maarten"
+msgstr ""
+
+#. module: base
+#: model:res.country,name:base.sx
+msgid "Sint Maarten (Dutch part)"
 msgstr ""
 
 #. module: base
@@ -21893,12 +21899,12 @@ msgid "Sliven"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sk
+#: model:res.country,name:base.sk
 msgid "Slovakia"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_si
+#: model:res.country,name:base.si
 msgid "Slovenia"
 msgstr ""
 
@@ -21983,7 +21989,7 @@ msgid "Sololá"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sb
+#: model:res.country,name:base.sb
 msgid "Solomon Islands"
 msgstr ""
 
@@ -22024,7 +22030,7 @@ msgid "Somali shilling"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_so
+#: model:res.country,name:base.so
 msgid "Somalia"
 msgstr ""
 
@@ -22135,7 +22141,7 @@ msgid "South Aegean"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_za
+#: model:res.country,name:base.za
 msgid "South Africa"
 msgstr ""
 
@@ -22191,8 +22197,8 @@ msgid "South Eleuthera"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gs
-msgid "South Georgia & South Sandwich Islands"
+#: model:res.country,name:base.gs
+msgid "South Georgia and the South Sandwich Islands"
 msgstr ""
 
 #. module: base
@@ -22236,7 +22242,7 @@ msgid "South Kivu"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_kr
+#: model:res.country,name:base.kr
 msgid "South Korea"
 msgstr ""
 
@@ -22266,7 +22272,7 @@ msgid "South Sinai"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ss
+#: model:res.country,name:base.ss
 msgid "South Sudan"
 msgstr ""
 
@@ -22358,7 +22364,7 @@ msgid "Sowa Town"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_es
+#: model:res.country,name:base.es
 msgid "Spain"
 msgstr ""
 
@@ -22388,7 +22394,7 @@ msgid "Središče ob Dravi"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_lk
+#: model:res.country,name:base.lk
 msgid "Sri Lanka"
 msgstr ""
 
@@ -22398,7 +22404,6 @@ msgid "Sri Lankan rupee"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_bl
 #: model:res.country.state,name:base.state_fr_bl
 msgid "St. Barthélemy"
 msgstr ""
@@ -22409,27 +22414,11 @@ msgid "St. Gallen"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sh
-msgid "St. Helena, Ascension & Tristan da Cunha"
-msgstr ""
-
-#. module: base
 #: model:res.country.state,name:base.state_mt_48
 msgid "St. Julian’s"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_kn
-msgid "St. Kitts & Nevis"
-msgstr ""
-
-#. module: base
-#: model:res.country,name:base.country_lc
-msgid "St. Lucia"
-msgstr ""
-
-#. module: base
-#: model:res.country,name:base.country_mf
 #: model:res.country.state,name:base.state_fr_mf
 msgid "St. Martin"
 msgstr ""
@@ -22440,14 +22429,8 @@ msgid "St. Paul’s Bay"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_pm
 #: model:res.country.state,name:base.state_fr_pm
 msgid "St. Pierre & Miquelon"
-msgstr ""
-
-#. module: base
-#: model:res.country,name:base.country_vc
-msgid "St. Vincent & Grenadines"
 msgstr ""
 
 #. module: base
@@ -22500,6 +22483,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_country__state_required
 #: model_terms:ir.ui.view,arch_db:base.view_country_search
 msgid "State Required"
+msgstr ""
+
+#. module: base
+#: model:res.country,name:base.ps
+msgid "State of Palestine"
 msgstr ""
 
 #. module: base
@@ -22728,7 +22716,7 @@ msgid "Sud-Ubangi"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sd
+#: model:res.country,name:base.sd
 msgid "Sudan"
 msgstr ""
 
@@ -22813,7 +22801,7 @@ msgid "Surin"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sr
+#: model:res.country,name:base.sr
 msgid "Suriname"
 msgstr ""
 
@@ -22833,8 +22821,8 @@ msgid "Svalbard"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sj
-msgid "Svalbard & Jan Mayen"
+#: model:res.country,name:base.sj
+msgid "Svalbard and Jan Mayen"
 msgstr ""
 
 #. module: base
@@ -22888,7 +22876,7 @@ msgid "Swazi lilangeni"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_se
+#: model:res.country,name:base.se
 msgid "Sweden"
 msgstr ""
 
@@ -22908,7 +22896,7 @@ msgid "Swiss franc"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ch
+#: model:res.country,name:base.ch
 msgid "Switzerland"
 msgstr ""
 
@@ -22933,7 +22921,7 @@ msgid "Symbol shown next to amounts"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_sy
+#: model:res.country,name:base.sy
 msgid "Syria"
 msgstr ""
 
@@ -23006,8 +22994,8 @@ msgid "São Paulo"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_st
-msgid "São Tomé & Príncipe"
+#: model:res.country,name:base.st
+msgid "São Tomé and Príncipe"
 msgstr ""
 
 #. module: base
@@ -23066,6 +23054,22 @@ msgstr ""
 msgid ""
 "T - ACTIVITIES OF HOUSEHOLDS AS EMPLOYERS; UNDIFFERENTIATED GOODS- AND "
 "SERVICES-PRODUCING ACTIVITIES OF HOUSEHOLDS FOR OWN USE"
+msgstr ""
+
+#. module: base
+#: model:res.country,vat_label:base.ug
+#: model:res.country,vat_label:base.uz
+msgid "TIN"
+msgstr ""
+
+#. module: base
+#: model:res.country,vat_label:base.zm
+msgid "TPIN"
+msgstr ""
+
+#. module: base
+#: model:res.country,vat_label:base.ae
+msgid "TRN"
 msgstr ""
 
 #. module: base
@@ -23183,7 +23187,7 @@ msgid "Taitung"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tw
+#: model:res.country,name:base.tw
 #: model:res.country.state,name:base.state_cn_tw
 msgid "Taiwan"
 msgstr ""
@@ -23199,7 +23203,7 @@ msgid "Tajawal"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tj
+#: model:res.country,name:base.tj
 msgid "Tajikistan"
 msgstr ""
 
@@ -23309,7 +23313,7 @@ msgid "Tanintharyi"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tz
+#: model:res.country,name:base.tz
 msgid "Tanzania"
 msgstr ""
 
@@ -23633,7 +23637,7 @@ msgid "Thai baht"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_th
+#: model:res.country,name:base.th
 msgid "Thailand"
 msgstr ""
 
@@ -24076,7 +24080,7 @@ msgid "Timiș"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tl
+#: model:res.country,name:base.tl
 msgid "Timor-Leste"
 msgstr ""
 
@@ -24196,7 +24200,7 @@ msgid "Togdheer"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tg
+#: model:res.country,name:base.tg
 msgid "Togo"
 msgstr ""
 
@@ -24206,7 +24210,7 @@ msgid "Tokat"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tk
+#: model:res.country,name:base.tk
 msgid "Tokelau"
 msgstr ""
 
@@ -24266,7 +24270,7 @@ msgid "Tomsk"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_to
+#: model:res.country,name:base.to
 msgid "Tonga"
 msgstr ""
 
@@ -24432,8 +24436,8 @@ msgid "Triesenberg"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tt
-msgid "Trinidad & Tobago"
+#: model:res.country,name:base.tt
+msgid "Trinidad and Tobago"
 msgstr ""
 
 #. module: base
@@ -24587,7 +24591,7 @@ msgid "Tunis"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tn
+#: model:res.country,name:base.tn
 msgid "Tunisia"
 msgstr ""
 
@@ -24607,7 +24611,7 @@ msgid "Turkish lira"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tm
+#: model:res.country,name:base.tm
 msgid "Turkmenistan"
 msgstr ""
 
@@ -24617,8 +24621,8 @@ msgid "Turkmenistan manat"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tc
-msgid "Turks & Caicos Islands"
+#: model:res.country,name:base.tc
+msgid "Turks and Caicos Islands"
 msgstr ""
 
 #. module: base
@@ -24642,7 +24646,7 @@ msgid "Tuva"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tv
+#: model:res.country,name:base.tv
 msgid "Tuvalu"
 msgstr ""
 
@@ -24716,7 +24720,7 @@ msgid "Türkistan oblysy"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_tr
+#: model:res.country,name:base.tr
 msgid "Türkiye"
 msgstr ""
 
@@ -24726,21 +24730,13 @@ msgid "U - ACTIVITIES OF EXTRATERRITORIAL ORGANISATIONS AND BODIES"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_um
 #: model:res.country.state,name:base.state_us_um
 msgid "U.S. Outlying Islands"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_vi
 #: model:res.country.state,name:base.state_us_vi
 msgid "U.S. Virgin Islands"
-msgstr ""
-
-#. module: base
-#: model:res.country,vat_label:base.country_at
-#: model:res.country,vat_label:base.country_ch
-msgid "UID"
 msgstr ""
 
 #. module: base
@@ -24750,8 +24746,13 @@ msgid "URL"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_de
-msgid "USt-IdNr."
+#: model:res.country,name:base.um
+msgid "USA Minor Outlying Islands"
+msgstr ""
+
+#. module: base
+#: model:res.country,vat_label:base.at
+msgid "USt"
 msgstr ""
 
 #. module: base
@@ -24785,7 +24786,7 @@ msgid "Udon Thani"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ug
+#: model:res.country,name:base.ug
 msgid "Uganda"
 msgstr ""
 
@@ -24800,7 +24801,7 @@ msgid "Ujar"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ua
+#: model:res.country,name:base.ua
 msgid "Ukraine"
 msgstr ""
 
@@ -24908,7 +24909,7 @@ msgid "Unique module name"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ae
+#: model:res.country,name:base.ae
 msgid "United Arab Emirates"
 msgstr ""
 
@@ -24918,12 +24919,12 @@ msgid "United Arab Emirates dirham"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_gb
+#: model:res.country,name:base.uk
 msgid "United Kingdom"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_us
+#: model:res.country,name:base.us
 msgid "United States"
 msgstr ""
 
@@ -25025,7 +25026,7 @@ msgid "Urozgan"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_uy
+#: model:res.country,name:base.uy
 msgid "Uruguay"
 msgstr ""
 
@@ -25270,7 +25271,7 @@ msgid "Uvs"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_uz
+#: model:res.country,name:base.uz
 msgid "Uzbekistan"
 msgstr ""
 
@@ -25290,8 +25291,34 @@ msgid "Uşak"
 msgstr ""
 
 #. module: base
-#: model:res.country,vat_label:base.country_gb
-#: model:res.country,vat_label:base.country_ie
+#: model:res.country,vat_label:base.be
+#: model:res.country,vat_label:base.bg
+#: model:res.country,vat_label:base.cy
+#: model:res.country,vat_label:base.cz
+#: model:res.country,vat_label:base.de
+#: model:res.country,vat_label:base.dk
+#: model:res.country,vat_label:base.ee
+#: model:res.country,vat_label:base.es
+#: model:res.country,vat_label:base.fi
+#: model:res.country,vat_label:base.fr
+#: model:res.country,vat_label:base.gr
+#: model:res.country,vat_label:base.hr
+#: model:res.country,vat_label:base.hu
+#: model:res.country,vat_label:base.ie
+#: model:res.country,vat_label:base.it
+#: model:res.country,vat_label:base.lt
+#: model:res.country,vat_label:base.lu
+#: model:res.country,vat_label:base.lv
+#: model:res.country,vat_label:base.mt
+#: model:res.country,vat_label:base.nl
+#: model:res.country,vat_label:base.pf
+#: model:res.country,vat_label:base.pl
+#: model:res.country,vat_label:base.pt
+#: model:res.country,vat_label:base.ro
+#: model:res.country,vat_label:base.se
+#: model:res.country,vat_label:base.si
+#: model:res.country,vat_label:base.sk
+#: model:res.country,vat_label:base.uk
 msgid "VAT"
 msgstr ""
 
@@ -25402,7 +25429,7 @@ msgid "Van"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_vu
+#: model:res.country,name:base.vu
 msgid "Vanuatu"
 msgstr ""
 
@@ -25449,11 +25476,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_country__vat_label
 msgid "Vat Label"
-msgstr ""
-
-#. module: base
-#: model:res.country,name:base.country_va
-msgid "Vatican City"
 msgstr ""
 
 #. module: base
@@ -25517,7 +25539,7 @@ msgid "Veneto"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ve
+#: model:res.country,name:base.ve
 msgid "Venezuela"
 msgstr ""
 
@@ -25638,7 +25660,7 @@ msgid "Vientiane Province"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_vn
+#: model:res.country,name:base.vn
 msgid "Vietnam"
 msgstr ""
 
@@ -25768,6 +25790,16 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_tl_vi
 msgid "Viqueque"
+msgstr ""
+
+#. module: base
+#: model:res.country,name:base.vg
+msgid "Virgin Islands (British)"
+msgstr ""
+
+#. module: base
+#: model:res.country,name:base.vi
+msgid "Virgin Islands (USA)"
 msgstr ""
 
 #. module: base
@@ -25992,9 +26024,13 @@ msgid "Wales"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_wf
 #: model:res.country.state,name:base.state_fr_wf
 msgid "Wallis & Futuna"
+msgstr ""
+
+#. module: base
+#: model:res.country,name:base.wf
+msgid "Wallis and Futuna"
 msgstr ""
 
 #. module: base
@@ -26207,7 +26243,7 @@ msgid "Western North"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_eh
+#: model:res.country,name:base.eh
 msgid "Western Sahara"
 msgstr ""
 
@@ -26596,7 +26632,7 @@ msgid "Yazd"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ye
+#: model:res.country,name:base.ye
 msgid "Yemen"
 msgstr ""
 
@@ -26790,7 +26826,7 @@ msgid "Zambezia"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_zm
+#: model:res.country,name:base.zm
 msgid "Zambia"
 msgstr ""
 
@@ -26935,7 +26971,7 @@ msgid "Ziguinchor"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_zw
+#: model:res.country,name:base.zw
 msgid "Zimbabwe"
 msgstr ""
 
@@ -27121,7 +27157,7 @@ msgid "Água Grande"
 msgstr ""
 
 #. module: base
-#: model:res.country,name:base.country_ax
+#: model:res.country,name:base.ax
 #: model:res.country.state,name:base.state_fi_01
 msgid "Åland Islands"
 msgstr ""

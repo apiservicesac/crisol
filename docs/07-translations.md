@@ -36,7 +36,7 @@ msgstr "Sin valor"
 
 - `#. module: base` (or `#. modules: a, b`) names the module; other `#.` lines are comments, among them `odoo-python` (a server message) and `odoo-javascript` (a web client message).
 - `#:` lines are references, one per line, sorted code, model, model terms:
-  - `model:<model>,<field>:<xml id>` — the whole value of a translatable field of a record found by its external identifier: `model:res.country,name:base.country_pe`, `model:ir.ui.menu,name:base.menu_contacts`, `model:ir.actions.act_window,name:base.action_partners`.
+  - `model:<model>,<field>:<xml id>` — the whole value of a translatable field of a record found by its external identifier: `model:res.country,name:base.pe`, `model:ir.ui.menu,name:base.menu_contacts`, `model:ir.actions.act_window,name:base.action_partners`.
   - `model_terms:<model>,<field>:<xml id>` — one term inside a field translated by terms: `model_terms:ir.ui.view,arch_db:base.view_partner_form`.
   - `code:<path>:0` — a message of the source code (the line is always 0, so moving code leaves the files unchanged).
 - `#,` flags, `msgctxt`, multi-line strings and C escapes are read and written; obsolete `#~` entries are skipped; plural forms are refused (Odoo has none).

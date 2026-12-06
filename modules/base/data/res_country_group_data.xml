@@ -4,26 +4,26 @@
     <record id="country_group_european_union" model="res.country.group">
         <field name="name">European Union</field>
         <field name="code">EU</field>
-        <field name="country_ids" refs="country_at,country_be,country_bg,country_cy,country_cz,country_de,country_dk,country_ee,country_es,country_fi,country_fr,country_gr,country_hr,country_hu,country_ie,country_it,country_lt,country_lu,country_lv,country_mt,country_nl,country_pl,country_pt,country_ro,country_se,country_si,country_sk"/>
+        <field name="country_ids" refs="at,be,bg,cy,cz,de,dk,ee,es,fi,fr,gr,hr,hu,ie,it,lt,lu,lv,mt,nl,pl,pt,ro,se,si,sk"/>
     </record>
     <record id="country_group_south_america" model="res.country.group">
         <field name="name">South America</field>
         <field name="code">005</field>
-        <field name="country_ids" refs="country_ar,country_bo,country_br,country_bv,country_cl,country_co,country_ec,country_fk,country_gf,country_gs,country_gy,country_pe,country_py,country_sr,country_uy,country_ve"/>
+        <field name="country_ids" refs="ar,bo,br,bv,cl,co,ec,fk,gf,gs,gy,pe,py,sr,uy,ve"/>
     </record>
     <record id="country_group_andean_community" model="res.country.group">
         <field name="name">Andean Community</field>
         <field name="code">CAN</field>
-        <field name="country_ids" refs="country_bo,country_co,country_ec,country_pe"/>
+        <field name="country_ids" refs="bo,co,ec,pe"/>
     </record>
     <record id="country_group_pacific_alliance" model="res.country.group">
         <field name="name">Pacific Alliance</field>
         <field name="code">AP</field>
-        <field name="country_ids" refs="country_cl,country_co,country_mx,country_pe"/>
+        <field name="country_ids" refs="cl,co,mx,pe"/>
     </record>
     <record id="country_group_mercosur" model="res.country.group">
         <field name="name">Mercosur</field>
         <field name="code">MERCOSUR</field>
-        <field name="country_ids" refs="country_ar,country_bo,country_br,country_py,country_uy"/>
+        <field name="country_ids" refs="ar,bo,br,py,uy"/>
     </record>
 </crisol>

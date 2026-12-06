@@ -1408,12 +1408,12 @@ async fn address_fields_follow_the_format_of_the_company_country() {
     };
     for (code, expected) in [
         (
-            "US",
-            ["street", "street2", "city", "state_id", "zip", "country_id"],
+            "ES",
+            ["street", "street2", "zip", "city", "state_id", "country_id"],
         ),
         (
-            "CY",
-            ["street", "street2", "zip", "city", "state_id", "country_id"],
+            "US",
+            ["street", "street2", "city", "state_id", "zip", "country_id"],
         ),
     ] {
         let country = server.country(&cookie, code).await;
@@ -1456,7 +1456,7 @@ async fn address_fields_follow_the_format_of_the_company_country() {
     assert_eq!(
         vat_label(&form["arch"]).as_deref(),
         None,
-        "Cyprus has no tax ID label"
+        "the United States have no tax ID label"
     );
     let peru = server.country(&cookie, "PE").await;
     server
