@@ -20,6 +20,8 @@ export interface GroupBySpec {
   /** Field name, with an optional date granularity: `create_date:month`. */
   groupBy: string;
   label: string;
+  /** The `name` of the arch's filter, for `search_default_<name>`; absent for custom groupings. */
+  name?: string;
 }
 
 /** The search view, read once: text fields, filters split by separators, and predefined groupings. */
@@ -61,7 +63,7 @@ function readElement(element: ArchElement, fields: FieldDescriptions, result: Se
       const groupBy = element.attrs['group_by'];
       const domain = parseDomain(element.attrs['domain']);
       if (groupBy) {
-        result.groupBys.push({ groupBy, label });
+        result.groupBys.push({ groupBy, label, name });
       } else if (domain) {
         result.filterGroups.at(-1)?.push({ name, label, domain });
       }

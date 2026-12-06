@@ -71,8 +71,8 @@ export class CollectionState {
   }
 
   /**
-   * The filters an action turns on by its context, Odoo's `search_default_<filter name>`, when it opens without a
-   * default favorite.
+   * The filters (and the grouping) an action turns on by its context, Odoo's `search_default_<filter name>`, when it
+   * opens without a default favorite.
    */
   applySearchDefaults(context: Record<string, unknown>, arch: SearchArch): void {
     const wanted = Object.entries(context)
@@ -80,6 +80,10 @@ export class CollectionState {
       .map(([key]) => key.slice(CollectionState.searchDefaultPrefix.length));
     const filters = arch.filterGroups.flat().filter((filter) => wanted.includes(filter.name));
     this.activeFilters.set(filters.map((filter) => filter.name));
+    const grouping = arch.groupBys.find((spec) => spec.name !== undefined && wanted.includes(spec.name));
+    if (grouping) {
+      this.groupBy.set(grouping);
+    }
   }
 
   removeFacet(key: string, arch: SearchArch): void {

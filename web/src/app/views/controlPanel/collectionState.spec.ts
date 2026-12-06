@@ -54,10 +54,14 @@ describe('collection state search defaults', () => {
           { name: 'extra', label: 'Extra', domain: [['application', '=', false]] },
         ],
       ],
-      groupBys: [],
+      groupBys: [{ name: 'category', groupBy: 'category_id', label: 'Category' }],
     };
     const state = new CollectionState();
-    state.applySearchDefaults({ search_default_app: 1, search_default_extra: 0, module: 'x' }, arch);
+    state.applySearchDefaults(
+      { search_default_app: 1, search_default_extra: 0, search_default_category: 1, module: 'x' },
+      arch,
+    );
     expect(state.activeFilters()).toEqual(['app']);
+    expect(state.groupBy()?.groupBy).toBe('category_id');
   });
 });
