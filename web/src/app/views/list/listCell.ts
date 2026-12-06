@@ -82,8 +82,7 @@ export class ListCell {
     if (column.widget === ListCell.colorPicker) {
       return 'color';
     }
-    const badge = column.widget === ListCell.badge || column.field.type === 'selection';
-    return badge && this.text() ? 'badge' : 'text';
+    return column.widget === ListCell.badge && this.text() ? 'badge' : 'text';
   });
   protected readonly imageUrl = computed(() => {
     const column = this.column();

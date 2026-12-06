@@ -4,11 +4,12 @@ import { ContentUrls } from '../../core/api/contentUrls';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Avatar } from '../../design/avatar/avatar';
 import { Badge } from '../../design/badge/badge';
+import { ListCell } from './listCell';
 import type { ListColumn } from './listColumn';
 
 /**
- * Phone row of a list: the portrait when the arch has an image, name, the first selection as a badge and up to two
- * lines of the other columns.
+ * Phone row of a list: the portrait when the arch has an image, name, the first `widget="badge"` column as a badge
+ * and up to two lines of the other columns.
  */
 @Component({
   selector: 'crisol-mobile-record-row',
@@ -53,13 +54,17 @@ export class MobileRecordRow {
   });
   protected readonly title = computed(() => this.texts()[0]?.text || `#${this.record().id}`);
   protected readonly badge = computed(
-    () => this.texts().find((entry) => entry.column.field.type === 'selection' && entry.text)?.text ?? null,
+    () => this.texts().find((entry) => MobileRecordRow.isBadge(entry.column) && entry.text)?.text ?? null,
   );
   protected readonly lines = computed(() => {
     const rest = this.texts()
       .slice(1)
-      .filter((entry) => entry.column.field.type !== 'selection' && entry.text !== '')
+      .filter((entry) => !MobileRecordRow.isBadge(entry.column) && entry.text !== '')
       .map((entry) => entry.text);
     return [rest[0], rest.slice(1, 3).join(' · ')].filter((line): line is string => Boolean(line));
   });
+
+  private static isBadge(column: ListColumn): boolean {
+    return column.widget === ListCell.badge;
+  }
 }

@@ -18,6 +18,8 @@ import type { IconName } from '../../design/icon/iconSet';
 export interface CardField {
   name: string;
   field: FieldDescription;
+  /** The arch's `widget`; `badge` shows the value as a badge. */
+  widget: string | null;
 }
 
 /**
@@ -78,6 +80,7 @@ export interface CardField {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KanbanCard {
+  private static readonly badgeWidget = 'badge';
   private static readonly lineIcons: Record<string, IconName | undefined> = {
     city: 'mapPin',
     email: 'mail',
@@ -134,14 +137,14 @@ export class KanbanCard {
         (entry) =>
           entry.name !== this.titleField()?.name &&
           entry.text !== '' &&
-          !KanbanCard.isBadgeType(entry.field) &&
+          entry.widget !== KanbanCard.badgeWidget &&
           !KanbanCard.isRelationList(entry.field),
       )
       .map((entry) => ({ name: entry.name, text: entry.text, icon: KanbanCard.lineIcons[entry.name] ?? null })),
   );
   protected readonly badges = computed(() =>
     this.texts()
-      .filter((entry) => KanbanCard.isBadgeType(entry.field) && entry.text !== '')
+      .filter((entry) => entry.widget === KanbanCard.badgeWidget && entry.text !== '')
       .map((entry) => entry.text),
   );
 
@@ -165,10 +168,6 @@ export class KanbanCard {
     } finally {
       this.busy.set(false);
     }
-  }
-
-  private static isBadgeType(field: FieldDescription): boolean {
-    return field.type === 'selection';
   }
 
   private static isRelationList(field: FieldDescription): boolean {
