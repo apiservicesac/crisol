@@ -9,9 +9,9 @@ use crate::models::{
     ConfigSettings, Country, CountryGroup, CountryState, Currency, CurrencyRate, DefaultValue,
     Device, DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group, GroupPrivilege,
     IdentityCheckWizard, InstalledModule, Language, Menu, ModuleCategory, ModuleDependency,
-    ModuleUninstall, Partner, PartnerBank, PartnerCategory, PartnerIndustry, PermissionState,
-    ReflectedField, ReflectedModel, ReflectedSelection, Sequence, SequenceDateRange, Session, User,
-    UserLog, View, WindowAction,
+    ModuleUninstall, OwnPasswordChange, Partner, PartnerBank, PartnerCategory, PartnerIndustry,
+    PermissionState, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
+    SequenceDateRange, Session, User, UserLog, View, WindowAction,
 };
 
 use crate::services::{
@@ -88,6 +88,7 @@ impl Module for BaseModule {
         registry.model(IdentityCheckWizard::definition());
         registry.model(ApiKeyDescription::definition());
         registry.model(ApiKeyShow::definition());
+        registry.model(OwnPasswordChange::definition());
         registry.model(AccessExplanationWizard::definition());
         registry.model(AccessExplanationLine::definition());
         registry.model(AccessExplanationField::definition());
@@ -103,6 +104,7 @@ impl Module for BaseModule {
         IdentityCheckWizard::register_methods(registry);
         ApiKeyDescription::register_methods(registry);
         AccessExplanationWizard::register_methods(registry);
+        OwnPasswordChange::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
@@ -209,6 +211,7 @@ impl Module for BaseModule {
         terms.extend(IdentityCheck::MESSAGES);
         terms.extend(ApiKeyDuration::MESSAGES);
         terms.extend(ApiKeyDescription::MESSAGES);
+        terms.extend(OwnPasswordChange::MESSAGES);
         terms
     }
 }

@@ -92,16 +92,29 @@
                             </group>
                         </page>
                         <page string="Security" name="page_security">
-                            <div name="api_keys">
-                                <h4>API Keys</h4>
-                                <p>Connect external services.</p>
-                                <field name="api_key_ids" invisible="not api_key_ids"/>
-                                <button name="api_key_wizard" string="Add API Key" type="object" class="btn btn-secondary"/>
+                            <div name="auth" class="o_setting_row">
+                                <div>
+                                    <h4>Change Password</h4>
+                                    <p>Update if compromised.</p>
+                                </div>
+                                <button name="preference_change_password" type="object" string="Change password" class="btn btn-secondary"/>
                             </div>
-                            <div name="devices">
-                                <h4>Devices</h4>
-                                <p>Check if they are yours.</p>
-                                <field name="device_ids"/>
+                            <div name="api_keys" class="o_setting_row">
+                                <div>
+                                    <h4>API Keys</h4>
+                                    <p>Connect external services.</p>
+                                </div>
+                                <div>
+                                    <field name="api_key_ids" invisible="not api_key_ids"/>
+                                    <button name="api_key_wizard" string="Add API Key" type="object" class="btn btn-secondary"/>
+                                </div>
+                            </div>
+                            <div name="devices" class="o_setting_row">
+                                <div>
+                                    <h4>Devices</h4>
+                                    <p>Check if they are yours.</p>
+                                </div>
+                                <field name="device_ids" mode="kanban"/>
                             </div>
                         </page>
                     </notebook>
@@ -163,6 +176,22 @@
                         <button special="cancel" string="Done!"/>
                     </footer>
                 </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="change_password_own_form" model="ir.ui.view">
+        <field name="name">Change Own Password</field>
+        <field name="model">change.password.own</field>
+        <field name="arch" type="xml">
+            <form string="Change Password">
+                <group>
+                    <field name="new_password" password="True" required="1"/>
+                    <field name="confirm_password" password="True" required="1"/>
+                </group>
+                <footer>
+                    <button string="Change Password" name="change_password" type="object" class="btn-primary" context="{'new_password': new_password, 'confirm_password': confirm_password}"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
             </form>
         </field>
     </record>

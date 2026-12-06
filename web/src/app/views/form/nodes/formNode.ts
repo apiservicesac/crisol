@@ -80,8 +80,16 @@ export class FormNode {
     button: 'mr-1.5 mb-1.5 inline-block',
   };
 
-  /** Odoo's `<div class="alert">`: a note of the form, such as the warnings of wizards. */
-  private static readonly alertClasses = 'mb-3 block rounded-lg bg-accent-soft px-3 py-2 text-ink';
+  /**
+   * Elements styled by an arch class: Odoo's `alert` (a note of the form, such as the warnings of wizards) and
+   * `o_setting_row` (a setting: its title and help on the left, what changes it on the right, as the preferences'
+   * Security tab).
+   */
+  private static readonly classStyles: Readonly<Record<string, string>> = {
+    alert: 'mb-3 block rounded-lg bg-accent-soft px-3 py-2 text-ink',
+    o_setting_row:
+      'mb-4 flex flex-col gap-2 border-b border-line pb-4 last:border-b-0 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-center md:gap-6',
+  };
 
   private readonly form = inject(FormContext);
   readonly node = input.required<ArchElement>();
@@ -111,9 +119,8 @@ export class FormNode {
   });
   protected readonly hostClasses = computed(() => {
     const node = this.node();
-    if ((node.attrs['class'] ?? '').split(/\s+/).includes('alert')) {
-      return FormNode.alertClasses;
-    }
-    return FormNode.textClasses[node.tag] ?? 'block';
+    const classes = (node.attrs['class'] ?? '').split(/\s+/);
+    const styled = Object.entries(FormNode.classStyles).find(([name]) => classes.includes(name));
+    return styled ? styled[1] : (FormNode.textClasses[node.tag] ?? 'block');
   });
 }

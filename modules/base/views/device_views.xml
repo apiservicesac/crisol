@@ -48,11 +48,14 @@
         <field name="model">res.device</field>
         <field name="arch" type="xml">
             <kanban create="0">
-                <field name="browser"/>
                 <field name="platform"/>
+                <field name="browser"/>
                 <field name="ip_address"/>
                 <field name="last_activity"/>
-                <field name="device_type"/>
+                <field name="revoked" invisible="1"/>
+                <footer>
+                    <button name="revoke" type="object" string="Log out" class="btn btn-secondary" invisible="revoked"/>
+                </footer>
             </kanban>
         </field>
     </record>

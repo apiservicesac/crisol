@@ -5,7 +5,7 @@ use crisol_macros::{methods, model};
 use crisol_orm::{Environment, Operation, OrmError, RecordSet};
 use serde_json::{Value as JsonValue, json};
 
-use super::{ApiKey, ApiKeyDescription, Company, Device, Group, Partner};
+use super::{ApiKey, ApiKeyDescription, Company, Device, Group, OwnPasswordChange, Partner};
 use crate::services::IdentityCheck;
 
 /// `res.users`: people who log in. Like Odoo, a user is a contact
@@ -150,6 +150,32 @@ impl User {
     ) -> Result<JsonValue, OrmError> {
         let _ = (environment, records, arguments);
         Ok(json!({ "type": "ir.actions.client", "tag": "reload" }))
+    }
+
+    /// Change password: after the identity check, the dialog asking for the
+    /// new password
+    #[api(write)]
+    async fn preference_change_password(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        if let Some(check) = IdentityCheck::require(
+            environment,
+            &records,
+            "preference_change_password",
+            &arguments,
+        )
+        .await?
+        {
+            return Ok(check);
+        }
+        Ok(json!({
+            "type": "ir.actions.act_window",
+            "res_model": OwnPasswordChange::NAME,
+            "target": "new",
+            "views": [[false, "form"]],
+        }))
     }
 
     /// Add API Key: after the identity check, the New API Key dialog
