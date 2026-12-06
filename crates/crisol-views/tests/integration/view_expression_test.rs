@@ -220,3 +220,22 @@ fn compile_arch_keeps_only_the_dict_contexts_of_buttons_and_fields() {
     );
     assert_eq!(context(&[3]), None, "not a dict: dropped");
 }
+
+#[test]
+fn compile_arch_compiles_decorations() {
+    let arch = XmlDocumentParser::parse(
+        r#"<list decoration-muted="(not active)"><field name="name" decoration-danger="state == 'late'"/></list>"#,
+    )
+    .expect("valid xml");
+    let compiled = ViewExpressionCompiler::compile_arch(&arch).expect("compiled");
+    let muted: Value =
+        serde_json::from_str(compiled.attribute("decoration-muted").expect("attribute")).unwrap();
+    assert_eq!(muted, json!({"op": "not", "operand": {"field": "active"}}));
+    assert_eq!(
+        compiled
+            .element_at(&[0])
+            .and_then(|field| field.attribute("decoration-danger"))
+            .map(|value| serde_json::from_str::<Value>(value).unwrap()["op"].clone()),
+        Some(json!("=="))
+    );
+}

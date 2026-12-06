@@ -1,7 +1,8 @@
 use crate::{ViewError, ViewExpression, ViewExpressionParser, XmlElement, XmlNode};
 
 /// Rewrites the Python expressions of an arch into JSON ASTs, so the web
-/// client never parses Python: the modifiers of every element and the
+/// client never parses Python: the modifiers and decorations
+/// (`decoration-muted`) of every element and the
 /// `context` dict of buttons and fields (dropped when it is not a dict of
 /// expressions the client can evaluate): a button's are the arguments of its
 /// method, a one2many's the defaults of its new lines.
@@ -10,6 +11,8 @@ pub struct ViewExpressionCompiler;
 impl ViewExpressionCompiler {
     pub const EXPRESSION_ATTRIBUTES: [&'static str; 4] =
         ["invisible", "readonly", "required", "column_invisible"];
+    /// `decoration-muted`, `decoration-danger`...: when a list row or field is styled.
+    pub const DECORATION_PREFIX: &'static str = "decoration-";
     pub const CONTEXT_ELEMENTS: [&'static str; 2] = ["button", "field"];
     pub const CONTEXT: &'static str = "context";
 
@@ -35,11 +38,10 @@ impl ViewExpressionCompiler {
     }
 
     fn compile_element(element: &mut XmlElement) -> Result<(), ViewError> {
-        for attribute in element
-            .attributes
-            .iter_mut()
-            .filter(|attribute| Self::EXPRESSION_ATTRIBUTES.contains(&attribute.name.as_str()))
-        {
+        for attribute in element.attributes.iter_mut().filter(|attribute| {
+            Self::EXPRESSION_ATTRIBUTES.contains(&attribute.name.as_str())
+                || attribute.name.starts_with(Self::DECORATION_PREFIX)
+        }) {
             attribute.value = ViewExpressionParser::parse(&attribute.value)?
                 .to_json()
                 .to_string();
