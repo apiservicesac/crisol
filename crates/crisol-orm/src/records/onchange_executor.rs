@@ -6,7 +6,7 @@ use super::{ComputeRunner, DefaultResolver, ReadExecutor};
 use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 
 /// What changing one field of a form changes in the others, before saving
-/// (Odoo's `onchange`): the inverse of the changed field when it has one,
+/// (Odoo's `onchange`): the inverse of the changed field when it has one (and those of the fields it gives),
 /// then every computed field of the record whose dependencies changed, in
 /// dependency order, from the form's values. Without a changed field, the
 /// form is a new record: the defaults of the fields it lacks, then every
@@ -35,17 +35,27 @@ impl OnchangeExecutor {
         match changed_field {
             Some(changed_field) => {
                 dirty.insert(changed_field.to_owned());
-                if let Some(FieldComputation::SameRecord {
-                    inverse: Some(inverse),
-                    ..
-                }) = &schema.field(changed_field)?.computation
-                {
+                let mut inverted: Vec<String> = Vec::new();
+                let mut pending = vec![changed_field.to_owned()];
+                while let Some(field_name) = pending.pop() {
+                    let Some(FieldComputation::SameRecord {
+                        inverse: Some(inverse),
+                        ..
+                    }) = &schema.field(&field_name)?.computation
+                    else {
+                        continue;
+                    };
+                    if inverted.contains(&field_name) {
+                        continue;
+                    }
+                    inverted.push(field_name);
                     let produced =
                         ComputeRunner::inverse(environment, schema, inverse, &ids, &record).await?;
-                    for (field_name, value) in produced.iter() {
-                        record.insert(field_name, value.clone());
-                        result.insert(field_name, value.clone());
-                        dirty.insert(field_name.to_owned());
+                    for (produced_name, value) in produced.iter() {
+                        record.insert(produced_name, value.clone());
+                        result.insert(produced_name, value.clone());
+                        dirty.insert(produced_name.to_owned());
+                        pending.push(produced_name.to_owned());
                     }
                 }
             }
