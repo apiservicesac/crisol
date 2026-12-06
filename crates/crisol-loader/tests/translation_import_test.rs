@@ -8,9 +8,9 @@ use crisol_loader::{
 use crisol_module_base::BaseModule;
 use crisol_module_l10n_pe::PeruLocalizationModule;
 use crisol_orm::{Environment, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
+use crisol_testkit::DisposableDatabase;
 use crisol_views::XmlDocumentWriter;
-use sqlx::postgres::{PgPool, PgPoolOptions};
-use sqlx::{AssertSqlSafe, Executor, Row};
+use sqlx::Row;
 
 /// Countries with names translated by `.po` files, one of them `noupdate`;
 /// installing the module turns Spanish (Peru) on.
@@ -135,35 +135,6 @@ impl Module for CountryPoModule {
     }
 }
 
-async fn fresh_pool(name: &str) -> PgPool {
-    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
-    let database = format!(
-        "{}_{name}",
-        std::env::var("CRISOL_TEST_DATABASE_PREFIX").unwrap_or_else(|_| "crisol_test".to_owned())
-    );
-    let admin = PgPoolOptions::new()
-        .max_connections(1)
-        .connect(&url)
-        .await
-        .unwrap();
-    admin
-        .execute(AssertSqlSafe(format!(
-            "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
-        )))
-        .await
-        .unwrap();
-    admin
-        .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
-        .await
-        .unwrap();
-    let (server, _) = url.rsplit_once('/').unwrap();
-    PgPoolOptions::new()
-        .max_connections(2)
-        .connect(&format!("{server}/{database}"))
-        .await
-        .unwrap()
-}
-
 async fn record_id(environment: &mut Environment, xml_id: &str) -> i64 {
     let identifier = ExternalIdentifier::parse(xml_id, "").unwrap();
     ExternalIdentifierStore::record_id(environment, &identifier)
@@ -184,7 +155,8 @@ async fn name(environment: &mut Environment, id: i64, language: &str) -> Value {
 
 #[tokio::test]
 async fn module_terms_follow_the_chain_noupdate_and_language_activation() {
-    let pool = fresh_pool("loader_translation_import").await;
+    let database = DisposableDatabase::create("loader_translation_import").await;
+    let pool = database.pool.clone();
     let modules: Vec<&dyn Module> = vec![&BaseModule, &CountryPoModule];
     let registry = Arc::new(RegistryBuilder::build(&modules, &["country_po".to_owned()]).unwrap());
     let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
@@ -317,7 +289,8 @@ async fn state_name(environment: &mut Environment, xml_id: &str, language: &str)
 
 #[tokio::test]
 async fn peru_turns_on_spanish_with_its_own_department_names() {
-    let pool = fresh_pool("loader_l10n_pe_translations").await;
+    let database = DisposableDatabase::create("loader_l10n_pe_translations").await;
+    let pool = database.pool.clone();
     let modules: Vec<&dyn Module> = vec![&BaseModule, &PeruLocalizationModule];
     let registry = Arc::new(RegistryBuilder::build(&modules, &["l10n_pe".to_owned()]).unwrap());
     let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();

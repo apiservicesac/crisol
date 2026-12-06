@@ -21,4 +21,5 @@ toml = "1.2.3"
 [dev-dependencies]
 crisol-module-base = { path = "../../modules/base" }
 crisol-module-l10n-pe = { path = "../../modules/l10n_pe" }
+crisol-testkit = { path = "../crisol-testkit" }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }

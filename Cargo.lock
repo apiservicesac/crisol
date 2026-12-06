@@ -475,6 +475,7 @@ dependencies = [
  "crisol-module-base",
  "crisol-module-l10n-pe",
  "crisol-orm",
+ "crisol-testkit",
  "crisol-views",
  "csv",
  "serde",

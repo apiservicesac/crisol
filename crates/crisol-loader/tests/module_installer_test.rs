@@ -7,39 +7,9 @@ use crisol_loader::{
 };
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, RegistryBuilder};
+use crisol_testkit::DisposableDatabase;
 use crisol_views::XmlDocumentWriter;
 use serde_json::json;
-use sqlx::postgres::{PgPool, PgPoolOptions};
-use sqlx::{AssertSqlSafe, Executor};
-
-async fn fresh_pool(name: &str) -> PgPool {
-    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
-    let database = format!(
-        "{}_{name}",
-        std::env::var("CRISOL_TEST_DATABASE_PREFIX").unwrap_or_else(|_| "crisol_test".to_owned())
-    );
-    let admin = PgPoolOptions::new()
-        .max_connections(1)
-        .connect(&url)
-        .await
-        .unwrap();
-    admin
-        .execute(AssertSqlSafe(format!(
-            "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
-        )))
-        .await
-        .unwrap();
-    admin
-        .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
-        .await
-        .unwrap();
-    let (server, _) = url.rsplit_once('/').unwrap();
-    PgPoolOptions::new()
-        .max_connections(2)
-        .connect(&format!("{server}/{database}"))
-        .await
-        .unwrap()
-}
 
 fn addons() -> Vec<crisol_loader::DeclarativeModule> {
     AddonsDirectory::scan(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/addons"))
@@ -48,7 +18,8 @@ fn addons() -> Vec<crisol_loader::DeclarativeModule> {
 
 #[tokio::test]
 async fn xml_module_extends_model_and_view_and_reinstall_updates() {
-    let pool = fresh_pool("loader").await;
+    let database = DisposableDatabase::create("loader").await;
+    let pool = database.pool.clone();
     let addons = addons();
     let mut modules: Vec<&dyn Module> = vec![&BaseModule];
     modules.extend(addons.iter().map(|module| module as &dyn Module));
@@ -133,7 +104,8 @@ async fn identifiers(environment: &mut Environment, names: &[&str]) -> Vec<(Stri
 
 #[tokio::test]
 async fn models_fields_and_options_are_reflected_with_odoo_identifiers() {
-    let pool = fresh_pool("loader_reflection").await;
+    let database = DisposableDatabase::create("loader_reflection").await;
+    let pool = database.pool.clone();
     let addons = addons();
     let mut modules: Vec<&dyn Module> = vec![&BaseModule];
     modules.extend(addons.iter().map(|module| module as &dyn Module));

@@ -6,37 +6,8 @@ use crisol_core::{
 use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore, ModuleInstaller};
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
-use sqlx::postgres::{PgPool, PgPoolOptions};
-use sqlx::{AssertSqlSafe, Executor};
-
-async fn fresh_pool(name: &str) -> PgPool {
-    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
-    let database = format!(
-        "{}_{name}",
-        std::env::var("CRISOL_TEST_DATABASE_PREFIX").unwrap_or_else(|_| "crisol_test".to_owned())
-    );
-    let admin = PgPoolOptions::new()
-        .max_connections(1)
-        .connect(&url)
-        .await
-        .unwrap();
-    admin
-        .execute(AssertSqlSafe(format!(
-            "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
-        )))
-        .await
-        .unwrap();
-    admin
-        .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
-        .await
-        .unwrap();
-    let (server, _) = url.rsplit_once('/').unwrap();
-    PgPoolOptions::new()
-        .max_connections(2)
-        .connect(&format!("{server}/{database}"))
-        .await
-        .unwrap()
-}
+use crisol_testkit::DisposableDatabase;
+use sqlx::PgPool;
 
 /// A module whose data file changes between two versions.
 struct CatalogModule {
@@ -93,7 +64,8 @@ async fn record_of(environment: &mut Environment, xml_id: &str) -> Option<i64> {
 
 #[tokio::test]
 async fn an_empty_many2one_in_a_data_file_clears_the_link() {
-    let pool = fresh_pool("loader_empty_many2one").await;
+    let database = DisposableDatabase::create("loader_empty_many2one").await;
+    let pool = database.pool.clone();
     let first = CatalogModule {
         data: r#"<crisol>
             <record id="menu_root" model="ir.ui.menu"><field name="name">Catalog</field></record>
@@ -126,7 +98,8 @@ async fn an_empty_many2one_in_a_data_file_clears_the_link() {
 
 #[tokio::test]
 async fn an_update_deletes_the_records_a_module_no_longer_ships() {
-    let pool = fresh_pool("loader_orphans").await;
+    let database = DisposableDatabase::create("loader_orphans").await;
+    let pool = database.pool.clone();
     let first = CatalogModule {
         data: r#"<crisol>
             <record id="menu_root" model="ir.ui.menu"><field name="name">Catalog</field></record>

@@ -4,8 +4,7 @@ use crisol_core::{FieldDefinition, ModelDefinition, ModuleManifest, Value};
 use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore, ModuleInstaller};
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
-use sqlx::postgres::PgPoolOptions;
-use sqlx::{AssertSqlSafe, Executor};
+use crisol_testkit::DisposableDatabase;
 
 /// A module with a translatable country name and its data in two languages.
 struct CountryDataModule;
@@ -40,32 +39,8 @@ impl Module for CountryDataModule {
 
 #[tokio::test]
 async fn data_files_load_translations_of_record_values() {
-    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
-    let admin = PgPoolOptions::new()
-        .max_connections(1)
-        .connect(&url)
-        .await
-        .unwrap();
-    let database = format!(
-        "{}_loader_translations",
-        std::env::var("CRISOL_TEST_DATABASE_PREFIX").unwrap_or_else(|_| "crisol_test".to_owned())
-    );
-    admin
-        .execute(AssertSqlSafe(format!(
-            "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
-        )))
-        .await
-        .unwrap();
-    admin
-        .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
-        .await
-        .unwrap();
-    let (server, _) = url.rsplit_once('/').unwrap();
-    let pool = PgPoolOptions::new()
-        .max_connections(2)
-        .connect(&format!("{server}/{database}"))
-        .await
-        .unwrap();
+    let database = DisposableDatabase::create("loader_translations").await;
+    let pool = database.pool.clone();
     let modules: Vec<&dyn Module> = vec![&BaseModule, &CountryDataModule];
     let registry =
         Arc::new(RegistryBuilder::build(&modules, &["country_data".to_owned()]).unwrap());
@@ -132,32 +107,8 @@ impl Module for NoupdateModule {
 
 #[tokio::test]
 async fn noupdate_records_are_created_once_and_kept() {
-    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
-    let admin = PgPoolOptions::new()
-        .max_connections(1)
-        .connect(&url)
-        .await
-        .unwrap();
-    let database = format!(
-        "{}_loader_noupdate",
-        std::env::var("CRISOL_TEST_DATABASE_PREFIX").unwrap_or_else(|_| "crisol_test".to_owned())
-    );
-    admin
-        .execute(AssertSqlSafe(format!(
-            "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
-        )))
-        .await
-        .unwrap();
-    admin
-        .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
-        .await
-        .unwrap();
-    let (server, _) = url.rsplit_once('/').unwrap();
-    let pool = PgPoolOptions::new()
-        .max_connections(2)
-        .connect(&format!("{server}/{database}"))
-        .await
-        .unwrap();
+    let database = DisposableDatabase::create("loader_noupdate").await;
+    let pool = database.pool.clone();
     let modules: Vec<&dyn Module> = vec![&BaseModule, &NoupdateModule];
     let registry =
         Arc::new(RegistryBuilder::build(&modules, &["noupdate_data".to_owned()]).unwrap());

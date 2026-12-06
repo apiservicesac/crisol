@@ -1,54 +1,23 @@
 use std::collections::HashSet;
-use std::sync::Arc;
 
 use crisol_core::{CrisolError, Domain, FieldValues, Value};
-use crisol_loader::ModuleInstaller;
 use crisol_module_base::BaseModule;
 use crisol_module_base::models::WindowAction;
 use crisol_module_l10n_pe::PeruLocalizationModule;
-use crisol_orm::{Environment, Module, OrmError, RegistryBuilder, SearchOptions};
-use sqlx::postgres::{PgPool, PgPoolOptions};
-use sqlx::{AssertSqlSafe, Executor};
+use crisol_orm::{Environment, OrmError, SearchOptions};
+use crisol_testkit::TestDatabase;
 
-async fn fresh_pool(name: &str) -> PgPool {
-    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
-    let database = format!(
-        "{}_{name}",
-        std::env::var("CRISOL_TEST_DATABASE_PREFIX").unwrap_or_else(|_| "crisol_test".to_owned())
-    );
-    let admin = PgPoolOptions::new()
-        .max_connections(1)
-        .connect(&url)
-        .await
-        .unwrap();
-    admin
-        .execute(AssertSqlSafe(format!(
-            "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
-        )))
-        .await
-        .unwrap();
-    admin
-        .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
-        .await
-        .unwrap();
-    let (server, _) = url.rsplit_once('/').unwrap();
-    PgPoolOptions::new()
-        .max_connections(2)
-        .connect(&format!("{server}/{database}"))
-        .await
-        .unwrap()
-}
-
-/// Every shipped module installed, in one transaction.
-async fn installed_environment(name: &str) -> Environment {
-    let pool = fresh_pool(name).await;
-    let modules: Vec<&dyn Module> = vec![&BaseModule, &PeruLocalizationModule];
-    let registry = Arc::new(RegistryBuilder::build(&modules, &["l10n_pe".to_owned()]).unwrap());
-    let mut environment = Environment::begin(registry, &pool).await.unwrap();
-    ModuleInstaller::install(&mut environment, &modules)
-        .await
-        .unwrap();
-    environment
+/// Every shipped module installed; the database lives as long as the first value.
+async fn installed_environment(name: &str) -> (TestDatabase, Environment) {
+    let database = TestDatabase::installed_from_template(
+        "l10n_pe",
+        name,
+        &[&BaseModule, &PeruLocalizationModule],
+        &["l10n_pe"],
+    )
+    .await;
+    let environment = database.environment().await;
+    (database, environment)
 }
 
 fn action(path: Option<&str>) -> FieldValues {
@@ -70,7 +39,7 @@ fn validation_message(error: OrmError) -> String {
 
 #[tokio::test]
 async fn every_shipped_action_has_a_valid_unique_path() {
-    let mut environment = installed_environment("action_paths_shipped").await;
+    let (_database, mut environment) = installed_environment("action_paths_shipped").await;
     let actions = environment
         .search_read(
             "ir.actions.act_window",
@@ -100,7 +69,7 @@ async fn every_shipped_action_has_a_valid_unique_path() {
 
 #[tokio::test]
 async fn paths_follow_odoo_rules() {
-    let mut environment = installed_environment("action_paths_rules").await;
+    let (_database, mut environment) = installed_environment("action_paths_rules").await;
     let accepted = environment
         .create(
             "ir.actions.act_window",
