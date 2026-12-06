@@ -117,6 +117,7 @@ impl Module for BaseModule {
         AccessExplanationWizard::register_methods(registry);
         OwnPasswordChange::register_methods(registry);
         Cron::register_methods(registry);
+        Job::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
@@ -211,6 +212,10 @@ impl Module for BaseModule {
             ModuleDataFile::new(
                 "views/technical_views.xml",
                 include_str!("../views/technical_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/ir_cron_views.xml",
+                include_str!("../views/ir_cron_views.xml"),
             ),
             ModuleDataFile::new(
                 "views/config_parameter_views.xml",

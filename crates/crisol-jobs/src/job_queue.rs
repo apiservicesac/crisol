@@ -1,6 +1,7 @@
 use crisol_orm::Environment;
+use crisol_orm::sql::{SqlParameters, SqlStatement};
 
-use crate::{JobsError, NewJob};
+use crate::{JobState, JobsError, NewJob};
 
 /// Queues jobs inside the caller's transaction (the outbox pattern): the
 /// job row commits or rolls back with the work that queued it, so workers
@@ -32,5 +33,41 @@ impl JobQueue {
             .first()
             .copied()
             .ok_or_else(|| JobsError::Validation("the job was not created".to_owned()))
+    }
+
+    /// Takes pending jobs out of the queue; running and finished ones stay
+    /// as they are. Returns how many were cancelled.
+    pub async fn cancel(environment: &mut Environment, ids: &[i64]) -> Result<u64, JobsError> {
+        let mut parameters = SqlParameters::new();
+        let cancelled = parameters.push_text(JobState::Cancelled.as_str());
+        let pending = parameters.push_text(JobState::Pending.as_str());
+        let ids = parameters.push_ids(ids);
+        let sql = format!(
+            "UPDATE \"crisol_job\" SET \"state\" = {cancelled}, \"date_done\" = clock_timestamp(), \
+                 \"write_date\" = now() \
+             WHERE \"id\" = ANY({ids}) AND \"state\" = {pending}"
+        );
+        Ok(environment
+            .execute(SqlStatement::new(sql, parameters))
+            .await?)
+    }
+
+    /// Queues failed and cancelled jobs again, as new: due now, with all
+    /// their attempts. Returns how many were queued.
+    pub async fn requeue(environment: &mut Environment, ids: &[i64]) -> Result<u64, JobsError> {
+        let mut parameters = SqlParameters::new();
+        let pending = parameters.push_text(JobState::Pending.as_str());
+        let failed = parameters.push_text(JobState::Failed.as_str());
+        let cancelled = parameters.push_text(JobState::Cancelled.as_str());
+        let ids = parameters.push_ids(ids);
+        let sql = format!(
+            "UPDATE \"crisol_job\" SET \"state\" = {pending}, \"attempts\" = 0, \
+                 \"date_scheduled\" = clock_timestamp(), \"date_started\" = NULL, \
+                 \"date_done\" = NULL, \"error\" = NULL, \"write_date\" = now() \
+             WHERE \"id\" = ANY({ids}) AND \"state\" IN ({failed}, {cancelled})"
+        );
+        Ok(environment
+            .execute(SqlStatement::new(sql, parameters))
+            .await?)
     }
 }

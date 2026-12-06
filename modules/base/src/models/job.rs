@@ -1,6 +1,8 @@
 use chrono::{DateTime, Utc};
 use crisol_core::typed::Many2one;
-use crisol_macros::model;
+use crisol_jobs::JobQueue;
+use crisol_macros::{methods, model};
+use crisol_orm::{Environment, OrmError, RecordSet};
 
 use super::{Cron, User};
 
@@ -84,4 +86,31 @@ pub struct Job {
         on_delete = "set_null"
     )]
     pub user_id: Many2one<User>,
+}
+
+#[methods]
+impl Job {
+    /// Takes the pending jobs out of the queue.
+    #[api(write)]
+    async fn action_cancel(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: serde_json::Value,
+    ) -> Result<serde_json::Value, OrmError> {
+        let _ = arguments;
+        JobQueue::cancel(environment, records.ids()).await?;
+        Ok(serde_json::Value::Bool(true))
+    }
+
+    /// Queues failed and cancelled jobs again, with all their attempts.
+    #[api(write)]
+    async fn action_requeue(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: serde_json::Value,
+    ) -> Result<serde_json::Value, OrmError> {
+        let _ = arguments;
+        JobQueue::requeue(environment, records.ids()).await?;
+        Ok(serde_json::Value::Bool(true))
+    }
 }
