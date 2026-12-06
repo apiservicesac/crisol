@@ -151,6 +151,7 @@ impl RegistryBuilder {
         self.resolve_record_names()?;
         Self::validate_constraints(&self.models)?;
         Self::validate_hierarchies(&self.models)?;
+        Self::validate_model_references(&self.models)?;
         Self::validate_resized_images(&self.models)?;
         Self::validate_settings_parameters(&self.models)?;
         FieldAttachments::validate(&self.models)?;
@@ -398,6 +399,33 @@ impl RegistryBuilder {
                     "{}: parent_store needs `{parent_name}` to be a stored many2one to `{}`",
                     schema.name, schema.name
                 )));
+            }
+        }
+        Ok(())
+    }
+
+    /// A record reference is an integer whose `model_field` is a char field
+    /// of the same model.
+    fn validate_model_references(
+        models: &BTreeMap<String, ModelSchema>,
+    ) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            for field in schema.fields() {
+                let Some(model_field) = &field.model_field else {
+                    continue;
+                };
+                let names_a_model = schema
+                    .field(model_field)
+                    .is_ok_and(|named| matches!(named.kind, FieldKind::Char) && named.has_column());
+                if !matches!(field.kind, FieldKind::Integer)
+                    || !field.has_column()
+                    || !names_a_model
+                {
+                    return Err(CrisolError::InvalidDefinition(format!(
+                        "{}.{}: a record reference is a stored integer whose `model_field` `{model_field}` is a stored char field",
+                        schema.name, field.name
+                    )));
+                }
             }
         }
         Ok(())

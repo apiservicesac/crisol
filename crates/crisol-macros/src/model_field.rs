@@ -71,6 +71,9 @@ impl ModelField {
         if options.sensitive {
             calls.push(quote!(.sensitive()));
         }
+        if let Some(model_field) = &options.model_field {
+            calls.push(quote!(.model_field(#model_field)));
+        }
         if let Some(sequence) = &options.tracking {
             calls.push(quote!(.tracking(#sequence)));
         }

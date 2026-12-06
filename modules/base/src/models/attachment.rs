@@ -30,7 +30,8 @@ pub struct Attachment {
     #[field(
         string = "Resource ID",
         help = "The record id this is attached to.",
-        index
+        index,
+        model_field = "res_model"
     )]
     pub res_id: Option<i64>,
     #[field(string = "Company")]

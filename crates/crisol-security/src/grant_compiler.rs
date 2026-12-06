@@ -2,7 +2,7 @@ use crisol_core::{DomainParser, FieldKind, Value};
 use crisol_orm::sql::{DomainCompiler, SqlFragment, SqlIdentifier, SqlParameters};
 use crisol_orm::{AccessRule, Environment, ModelSchema};
 
-use crate::{DomainPlaceholders, GrantRow, PermissionSubject, SecurityError};
+use crate::{DomainPlaceholders, GrantRow, PermissionSubject, RelatedTarget, SecurityError};
 
 /// Turns the pieces of a grant into record predicates: its scope and its
 /// domain.
@@ -100,19 +100,27 @@ impl GrantCompiler {
         Ok(SqlFragment::new(sql, parameters))
     }
 
-    /// The comodel of the many2one a related scope follows.
-    pub fn related_comodel<'a>(
-        schema: &'a ModelSchema,
+    /// What a related scope follows: a stored many2one, or a record
+    /// reference (an integer with a `model_field`).
+    pub fn related_target(
+        schema: &ModelSchema,
         grant: &GrantRow,
-    ) -> Result<(&'a str, String), SecurityError> {
+    ) -> Result<RelatedTarget, SecurityError> {
         let field_name = grant.related_field.as_deref().unwrap_or_default();
         let field = schema.field(field_name)?;
-        match &field.kind {
-            FieldKind::Many2one { comodel, .. } if field.has_column() => {
-                Ok((comodel.as_str(), field_name.to_owned()))
+        match (&field.kind, &field.model_field) {
+            (FieldKind::Many2one { comodel, .. }, _) if field.has_column() => {
+                Ok(RelatedTarget::Record {
+                    comodel: comodel.clone(),
+                    field: field_name.to_owned(),
+                })
             }
+            (FieldKind::Integer, Some(model_field)) => Ok(RelatedTarget::Document {
+                field: field_name.to_owned(),
+                model_field: model_field.clone(),
+            }),
             _ => Err(SecurityError::InvalidPermission(format!(
-                "permission `{}`: `{field_name}` is not a stored many2one of `{}`",
+                "permission `{}`: `{field_name}` is not a stored many2one nor a record reference of `{}`",
                 grant.name, schema.name
             ))),
         }

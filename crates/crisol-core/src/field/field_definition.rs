@@ -44,6 +44,10 @@ pub struct FieldDefinition {
     /// Changes are logged in the record's chatter by `mail.thread`, in
     /// this order (Odoo's `tracking=True` / `tracking=2`).
     pub tracking: Option<u32>,
+    /// On an integer field holding a record id, the char field naming its
+    /// model (Odoo's `Many2oneReference(model_field='res_model')`): the
+    /// permission engine's `related` scope follows it to the record.
+    pub model_field: Option<String>,
 }
 
 impl FieldDefinition {
@@ -75,6 +79,7 @@ impl FieldDefinition {
             settings: SettingsParameters::default(),
             selection_method: None,
             tracking: None,
+            model_field: None,
         }
     }
 
@@ -236,6 +241,13 @@ impl FieldDefinition {
     /// `mail.thread`, ordered by `sequence` (Odoo's `tracking=sequence`).
     pub fn tracking(mut self, sequence: u32) -> Self {
         self.tracking = Some(sequence);
+        self
+    }
+
+    /// Makes an integer field a reference to a record of the model named by
+    /// `model_field` (Odoo's `Many2oneReference`).
+    pub fn model_field(mut self, model_field: &str) -> Self {
+        self.model_field = Some(model_field.to_owned());
         self
     }
 

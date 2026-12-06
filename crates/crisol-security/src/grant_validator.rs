@@ -64,7 +64,7 @@ impl GrantValidator {
             .model(&grant.model)
             .map_err(|_| invalid(format!("unknown model `{}`", grant.model)))?;
         if grant.scope == GrantCompiler::RELATED_SCOPE {
-            GrantCompiler::related_comodel(schema, grant)?;
+            GrantCompiler::related_target(schema, grant)?;
         }
         GrantCompiler::domain(environment, schema, grant.domain.as_deref(), subject)
             .await

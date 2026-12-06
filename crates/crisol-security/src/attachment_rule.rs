@@ -1,9 +1,12 @@
 use crisol_core::{FieldKind, Value};
-use crisol_orm::sql::{ColumnValues, SqlFragment, SqlIdentifier, SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, FieldAttachments, ModelSchema};
 use sqlx::Row;
 
-use crate::{GrantCompiler, PermissionPolicy, PermissionSubject, PredicateAlgebra, SecurityError};
+use crate::{
+    DocumentRule, GrantCompiler, PermissionPolicy, PermissionSubject, PredicateAlgebra,
+    SecurityError,
+};
 
 /// Which attachments a user may use, as Odoo's `ir.attachment._check_access`,
 /// added by the permission engine to every rule of `ir.attachment` (so the
@@ -22,6 +25,8 @@ pub struct AttachmentRule;
 impl AttachmentRule {
     pub const SYSTEM_GROUP_MODULE: &'static str = "base";
     pub const SYSTEM_GROUP_NAME: &'static str = "group_system";
+    pub const RES_MODEL: &'static str = "res_model";
+    pub const RES_ID: &'static str = "res_id";
 
     /// The attachments the subject may do `operation` on.
     pub async fn predicate(
@@ -39,7 +44,18 @@ impl AttachmentRule {
             )?);
         }
         if depth < PermissionPolicy::MAX_DEPTH {
-            parts.push(Self::of_records(policy, environment, operation, depth).await?);
+            parts.push(
+                DocumentRule::predicate(
+                    policy,
+                    environment,
+                    FieldAttachments::MODEL,
+                    Self::RES_ID,
+                    Self::RES_MODEL,
+                    operation,
+                    depth,
+                )
+                .await?,
+            );
         }
         Ok(PredicateAlgebra::any(&parts))
     }
@@ -49,7 +65,7 @@ impl AttachmentRule {
         environment: &mut Environment,
         subject: &PermissionSubject,
     ) -> Result<SqlFragment, SecurityError> {
-        let res_id = SqlIdentifier::qualified(SqlFragment::ALIAS, "res_id")?;
+        let res_id = SqlIdentifier::qualified(SqlFragment::ALIAS, Self::RES_ID)?;
         let unattached = SqlFragment::new(
             format!("({res_id} IS NULL OR {res_id} = 0)"),
             SqlParameters::new(),
@@ -63,61 +79,6 @@ impl AttachmentRule {
             &Value::Integer(subject.user_id),
         )?;
         Ok(PredicateAlgebra::all(&[unattached, creator]))
-    }
-
-    /// Attachments whose record passes the subject's rule of the model:
-    /// `res_model = 'res.partner' AND res_id IN (SELECT id FROM res_partner
-    /// WHERE <rule>)`, every model whose rule holds for all records grouped
-    /// into one `res_model = ANY(..)`.
-    async fn of_records(
-        policy: &PermissionPolicy,
-        environment: &mut Environment,
-        operation: &str,
-        depth: usize,
-    ) -> Result<SqlFragment, SecurityError> {
-        let registry = environment.registry().clone();
-        let record_operation = GrantCompiler::parent_operation(operation);
-        let res_model = SqlIdentifier::qualified(SqlFragment::ALIAS, "res_model")?;
-        let res_id = SqlIdentifier::qualified(SqlFragment::ALIAS, "res_id")?;
-        let mut unrestricted = Vec::new();
-        let mut parts = Vec::new();
-        for schema in registry.models() {
-            if schema.name == FieldAttachments::MODEL {
-                continue;
-            }
-            let rule = policy
-                .rule_at(environment, &schema.name, record_operation, depth + 1)
-                .await?;
-            if !rule.allowed {
-                continue;
-            }
-            let Some(record_predicate) = rule.record_predicate() else {
-                unrestricted.push(schema.name.clone());
-                continue;
-            };
-            let mut parameters = SqlParameters::new();
-            let model = parameters.push_text(&schema.name);
-            let condition = parameters.append(record_predicate, GrantCompiler::RELATED_ALIAS);
-            parts.push(SqlFragment::new(
-                format!(
-                    "({res_model} = {model} AND {res_id} IN (SELECT {alias}.\"id\" FROM {table} {alias} WHERE COALESCE(({condition}), FALSE)))",
-                    alias = GrantCompiler::RELATED_ALIAS,
-                    table = SqlIdentifier::quote(&schema.table)?,
-                ),
-                parameters,
-            ));
-        }
-        if !unrestricted.is_empty() {
-            let mut parameters = SqlParameters::new();
-            let models = parameters.push_array(ColumnValues::Text(
-                unrestricted.into_iter().map(Some).collect(),
-            ));
-            parts.push(SqlFragment::new(
-                format!("({res_model} = ANY({models}) AND {res_id} IS NOT NULL)"),
-                parameters,
-            ));
-        }
-        Ok(PredicateAlgebra::any(&parts))
     }
 
     fn column_is(

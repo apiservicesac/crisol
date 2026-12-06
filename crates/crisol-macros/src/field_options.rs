@@ -20,6 +20,8 @@ pub struct FieldOptions {
     pub sensitive: bool,
     /// `tracking` or `tracking = 2`: changes logged in the chatter.
     pub tracking: Option<LitInt>,
+    /// `model_field = "res_model"`: the integer is a record of that model.
+    pub model_field: Option<LitStr>,
     pub index: Option<TokenStream>,
     pub text: Option<Span>,
     pub selection: Option<(Span, Vec<(LitStr, LitStr)>)>,
@@ -62,7 +64,7 @@ impl FieldOptions {
     /// The order of `tracking` without a number (Odoo's `tracking=True`).
     pub const DEFAULT_TRACKING: &'static str = "100";
 
-    const KNOWN_OPTIONS: &'static str = "string, help, required, readonly, index, sensitive, tracking, \
+    const KNOWN_OPTIONS: &'static str = "string, help, required, readonly, index, sensitive, tracking, model_field, \
         text, selection, default, on_delete, inverse, search, relation, column, comodel_column, \
         compute, depends, aggregate, related, store, translate, max_bytes, max_width, max_height, \
         config_parameter, implied_group, group, default_model";
@@ -108,6 +110,7 @@ impl FieldOptions {
                         }
                     }
                     "sensitive" => options.sensitive = true,
+                    "model_field" => options.model_field = Some(meta.value()?.parse()?),
                     "tracking" => {
                         options.tracking = Some(if meta.input.peek(syn::Token![=]) {
                             meta.value()?.parse()?

@@ -25,6 +25,8 @@ Every field kind and model option of the Crisol ORM, with the builder API (`cris
 | one2many | `FieldDefinition::one2many("line_ids", "sale.order.line", "order_id")` | `One2many<Line>` + `#[field(inverse = "..")]` | none | `in`, `= false`, `any` |
 | many2many | `FieldDefinition::many2many("tag_ids", "res.partner.category", "rel", "partner_id", "category_id")` | `Many2many<Tag>` | relation table | `in`, `= false`, `any`, `child_of` |
 
+An integer field with `.model_field("res_model")` (macro `model_field = "res_model"`) is Odoo's `Many2oneReference`: the id of a record of the model its char field names (`ir.attachment.res_id`, `mail.message.res_id`); the permission engine's `related` scope follows it (`docs/08-permissions.md`).
+
 Wrap any type in `Option<..>` when the field may be empty. Common options: `.string("Label")`, `.help("..")`, `.required()`, `.readonly()`, `.index(true)`, `.trigram_index()`, `.sensitive()`, `.on_delete(OnDelete::Cascade)` (macro: `string`, `help`, `required`, `readonly`, `index`, `index = "trigram"`, `sensitive`, `on_delete = "cascade"`).
 
 ### html

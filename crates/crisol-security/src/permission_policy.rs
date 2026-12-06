@@ -9,8 +9,9 @@ use crisol_orm::{
 };
 
 use crate::{
-    AttachmentRule, FieldAccessLoader, GrantCompiler, GrantLoader, GrantRow, GrantValidator,
-    ModelPermissions, PermissionEngine, PermissionSubject, PredicateAlgebra, SecurityError,
+    AttachmentRule, DocumentRule, FieldAccessLoader, GrantCompiler, GrantLoader, GrantRow,
+    GrantValidator, ModelPermissions, PermissionEngine, PermissionSubject, PredicateAlgebra,
+    RelatedTarget, SecurityError,
 };
 
 /// The access policy of one user for one request. Rules come from the
@@ -213,23 +214,36 @@ impl PermissionPolicy {
     ) -> Result<SqlFragment, SecurityError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
-        let scope = if grant.scope == GrantCompiler::RELATED_SCOPE {
-            let (comodel, field) = GrantCompiler::related_comodel(schema, grant)?;
-            if depth >= Self::MAX_DEPTH {
-                SqlFragment::constant(false)
-            } else {
-                let parent = self
-                    .rule_at(
-                        environment,
-                        comodel,
-                        GrantCompiler::parent_operation(operation),
-                        depth + 1,
-                    )
-                    .await?;
-                GrantCompiler::related(schema, registry.model(comodel)?, &field, &parent)?
-            }
-        } else {
+        let scope = if grant.scope != GrantCompiler::RELATED_SCOPE {
             GrantCompiler::scope(schema, grant, &self.subject)?
+        } else if depth >= Self::MAX_DEPTH {
+            SqlFragment::constant(false)
+        } else {
+            match GrantCompiler::related_target(schema, grant)? {
+                RelatedTarget::Record { comodel, field } => {
+                    let parent = self
+                        .rule_at(
+                            environment,
+                            &comodel,
+                            GrantCompiler::parent_operation(operation),
+                            depth + 1,
+                        )
+                        .await?;
+                    GrantCompiler::related(schema, registry.model(&comodel)?, &field, &parent)?
+                }
+                RelatedTarget::Document { field, model_field } => {
+                    DocumentRule::predicate(
+                        self,
+                        environment,
+                        model,
+                        &field,
+                        &model_field,
+                        operation,
+                        depth,
+                    )
+                    .await?
+                }
+            }
         };
         let domain =
             GrantCompiler::domain(environment, schema, grant.domain.as_deref(), &self.subject)

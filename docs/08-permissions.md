@@ -35,7 +35,7 @@ The multi-company rule (`company_id` empty or in the user's companies) applies o
 
 ### Attachments
 
-`ir.attachment` records point at any model (`res_model`, `res_id`), which no scope can follow, so `AttachmentRule` adds Odoo's attachment rules to every rule of `ir.attachment` compiled from its grants: public attachments for `read`, attachments of no record for their creator (every one for `base.group_system`), and the attachments of a record when the record passes the user's rule of its model (`read` for `read`, `export` and `print`; `write` for every other operation), one subquery per model whose rule limits records. `checksum`, `file_size`, `mimetype`, `res_field` and `access_token` are read-only for everyone.
+`ir.attachment` records point at any model (`res_model`, `res_id`), which no scope can follow, so `AttachmentRule` adds Odoo's attachment rules to every rule of `ir.attachment` compiled from its grants: public attachments for `read`, attachments of no record for their creator (every one for `base.group_system`), and the attachments of a record when the record passes the user's rule of its model (`read` for `read`, `export` and `print`; `write` for every other operation), one subquery per model whose rule limits records (`DocumentRule`, the same predicate as the `related` scope on a record reference). Models holding record references themselves are never documents of another one. `checksum`, `file_size`, `mimetype`, `res_field` and `access_token` are read-only for everyone.
 
 ### Scopes
 
@@ -44,7 +44,7 @@ The multi-company rule (`company_id` empty or in the user's companies) applies o
 | `all` | every record |
 | `company` | `company_id` is the user's current company or empty (models without `company_id`: all) |
 | `own` | the owner field is the user: `#[model(owner = "..")]`, else `user_id` (to `res.users`), else `create_uid`; `res.users` uses `id` |
-| `related` | the record of the many2one `related_field` passes the same user's rule (read for `read`/`export`/`print`, write otherwise), like Odoo 20's `access` domain operator; up to four levels |
+| `related` | the record of the many2one `related_field` passes the same user's rule (read for `read`/`export`/`print`, write otherwise), like Odoo 20's `access` domain operator; up to four levels. When `related_field` is a record reference (an integer with a `model_field`, Odoo's `Many2oneReference`, such as `res_id` beside `res_model`), the record it names passes the user's rule of its model (`DocumentRule`): Odoo's rule that reading a document lets one read its messages, followers and activities |
 
 `domain` limits any scope further. It is a JSON domain where `${user_id}`, `${partner_id}`, `${company_id}`, `${company_ids}`, `${group_ids}` and `${today}` are replaced. Domains are validated when they are written (model, fields, operators, operations), and `GET /api/v1/permissions/grants/{id}/review` shows the compiled SQL and whether PostgreSQL's plan reads the whole table.
 
