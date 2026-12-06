@@ -411,7 +411,9 @@ impl RegistryBuilder {
     ) -> Result<(), CrisolError> {
         for schema in models.values() {
             for field in schema.fields() {
-                let Some(model_field) = &field.model_field else {
+                let Some(model_field) =
+                    field.model_field.as_ref().filter(|_| !field.is_delegated())
+                else {
                     continue;
                 };
                 let names_a_model = schema
