@@ -461,6 +461,7 @@ dependencies = [
  "crisol-loader",
  "crisol-module-base",
  "crisol-module-l10n-pe",
+ "crisol-module-mail",
  "crisol-orm",
  "crisol-security",
  "crisol-server",
@@ -566,6 +567,24 @@ dependencies = [
  "crisol-core",
  "crisol-macros",
  "crisol-orm",
+]
+
+[[package]]
+name = "crisol-module-mail"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "crisol-core",
+ "crisol-jobs",
+ "crisol-macros",
+ "crisol-module-base",
+ "crisol-orm",
+ "crisol-security",
+ "crisol-testkit",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

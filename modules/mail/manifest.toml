@@ -1,0 +1,9 @@
+name = "mail"
+version = "0.1.0"
+summary = "Messages, followers, activities and outgoing emails"
+shortdesc = "Discuss"
+author = "Crisol"
+category = "Productivity/Discuss"
+license = "Other OSI approved licence"
+icon = "message-square"
+depends = ["base"]

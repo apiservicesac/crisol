@@ -14,6 +14,7 @@ crisol-jobs = { version = "0.1.0", path = "../crisol-jobs" }
 crisol-loader = { version = "0.1.0", path = "../crisol-loader" }
 crisol-module-base = { version = "0.1.0", path = "../../modules/base" }
 crisol-module-l10n-pe = { version = "0.1.0", path = "../../modules/l10n_pe" }
+crisol-module-mail = { version = "0.1.0", path = "../../modules/mail" }
 crisol-orm = { version = "0.1.0", path = "../crisol-orm" }
 crisol-security = { version = "0.1.0", path = "../crisol-security" }
 crisol-server = { version = "0.1.0", path = "../crisol-server" }

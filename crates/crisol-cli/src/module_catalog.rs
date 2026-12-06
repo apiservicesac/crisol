@@ -4,6 +4,7 @@ use std::sync::Arc;
 use crisol_loader::{AddonsDirectory, DeclarativeModule, LoaderError};
 use crisol_module_base::BaseModule;
 use crisol_module_l10n_pe::PeruLocalizationModule;
+use crisol_module_mail::MailModule;
 use crisol_orm::Module;
 
 /// Modules available to this binary: the compiled ones plus the XML-only
@@ -22,15 +23,18 @@ impl ModuleCatalog {
     }
 
     pub fn modules(&self) -> Vec<&dyn Module> {
-        let mut modules: Vec<&dyn Module> = vec![&BaseModule, &PeruLocalizationModule];
+        let mut modules: Vec<&dyn Module> = vec![&BaseModule, &PeruLocalizationModule, &MailModule];
         modules.extend(self.declarative.iter().map(|module| module as &dyn Module));
         modules
     }
 
     /// The same modules, owned, for a server that installs modules while it runs.
     pub fn shared_modules(&self) -> Vec<Arc<dyn Module>> {
-        let mut modules: Vec<Arc<dyn Module>> =
-            vec![Arc::new(BaseModule), Arc::new(PeruLocalizationModule)];
+        let mut modules: Vec<Arc<dyn Module>> = vec![
+            Arc::new(BaseModule),
+            Arc::new(PeruLocalizationModule),
+            Arc::new(MailModule),
+        ];
         modules.extend(
             self.declarative
                 .iter()

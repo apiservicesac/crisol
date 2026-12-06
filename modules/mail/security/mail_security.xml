@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="grant_message_subtype_user" model="crisol.grant">
+        <field name="name">Message subtypes for users</field>
+        <field name="model">mail.message.subtype</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_message_subtype_system" model="crisol.grant">
+        <field name="name">Message subtypes for administrators</field>
+        <field name="model">mail.message.subtype</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_message_document_read" model="crisol.grant">
+        <field name="name">Messages of the documents users read</field>
+        <field name="model">mail.message</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+        <field name="scope">related</field>
+        <field name="related_field">res_id</field>
+    </record>
+    <record id="grant_message_document_write" model="crisol.grant">
+        <field name="name">Messages of the documents users write</field>
+        <field name="model">mail.message</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">write,create,unlink</field>
+        <field name="scope">related</field>
+        <field name="related_field">res_id</field>
+    </record>
+    <record id="grant_message_author" model="crisol.grant">
+        <field name="name">Messages users wrote</field>
+        <field name="model">mail.message</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+        <field name="domain">[["author_id", "=", "${partner_id}"]]</field>
+    </record>
+    <record id="grant_message_recipient" model="crisol.grant">
+        <field name="name">Messages users received</field>
+        <field name="model">mail.message</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+        <field name="domain">[["notification_ids", "any", [["res_partner_id", "=", "${partner_id}"]]]]</field>
+    </record>
+    <record id="grant_message_system" model="crisol.grant">
+        <field name="name">Messages for administrators</field>
+        <field name="model">mail.message</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_tracking_value_user" model="crisol.grant">
+        <field name="name">Tracked changes of readable messages</field>
+        <field name="model">mail.tracking.value</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+        <field name="scope">related</field>
+        <field name="related_field">mail_message_id</field>
+    </record>
+    <record id="grant_tracking_value_system" model="crisol.grant">
+        <field name="name">Tracked changes for administrators</field>
+        <field name="model">mail.tracking.value</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_followers_document_read" model="crisol.grant">
+        <field name="name">Followers of the documents users read</field>
+        <field name="model">mail.followers</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+        <field name="scope">related</field>
+        <field name="related_field">res_id</field>
+    </record>
+    <record id="grant_followers_document_write" model="crisol.grant">
+        <field name="name">Followers of the documents users write</field>
+        <field name="model">mail.followers</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">write,create,unlink</field>
+        <field name="scope">related</field>
+        <field name="related_field">res_id</field>
+    </record>
+    <record id="grant_followers_system" model="crisol.grant">
+        <field name="name">Followers for administrators</field>
+        <field name="model">mail.followers</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_notification_own" model="crisol.grant">
+        <field name="name">Notifications of users</field>
+        <field name="model">mail.notification</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read,write</field>
+        <field name="domain">[["res_partner_id", "=", "${partner_id}"]]</field>
+    </record>
+    <record id="grant_notification_system" model="crisol.grant">
+        <field name="name">Notifications for administrators</field>
+        <field name="model">mail.notification</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_activity_type_user" model="crisol.grant">
+        <field name="name">Activity types for users</field>
+        <field name="model">mail.activity.type</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_activity_type_system" model="crisol.grant">
+        <field name="name">Activity types for administrators</field>
+        <field name="model">mail.activity.type</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_activity_document_read" model="crisol.grant">
+        <field name="name">Activities of the documents users read</field>
+        <field name="model">mail.activity</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+        <field name="scope">related</field>
+        <field name="related_field">res_id</field>
+    </record>
+    <record id="grant_activity_document_write" model="crisol.grant">
+        <field name="name">Activities of the documents users write</field>
+        <field name="model">mail.activity</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">write,create,unlink,archive</field>
+        <field name="scope">related</field>
+        <field name="related_field">res_id</field>
+    </record>
+    <record id="grant_activity_assigned" model="crisol.grant">
+        <field name="name">Activities assigned to users</field>
+        <field name="model">mail.activity</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read,write,unlink,archive</field>
+        <field name="domain">[["user_id", "=", "${user_id}"]]</field>
+    </record>
+    <record id="grant_activity_system" model="crisol.grant">
+        <field name="name">Activities for administrators</field>
+        <field name="model">mail.activity</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_mail_system" model="crisol.grant">
+        <field name="name">Outgoing emails for administrators</field>
+        <field name="model">mail.mail</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_template_user" model="crisol.grant">
+        <field name="name">Email templates for users</field>
+        <field name="model">mail.template</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_template_system" model="crisol.grant">
+        <field name="name">Email templates for administrators</field>
+        <field name="model">mail.template</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+</crisol>

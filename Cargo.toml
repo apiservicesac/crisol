@@ -13,6 +13,7 @@ members = [
     "crates/crisol-testkit",
     "modules/base",
     "modules/l10n_pe",
+    "modules/mail",
 ]
 
 [workspace.package]

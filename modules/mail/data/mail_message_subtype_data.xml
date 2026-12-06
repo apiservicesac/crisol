@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <data noupdate="1">
+        <record id="mt_comment" model="mail.message.subtype">
+            <field name="name">Discussions</field>
+            <field name="sequence" type="int">0</field>
+        </record>
+        <record id="mt_note" model="mail.message.subtype">
+            <field name="name">Note</field>
+            <field name="default">False</field>
+            <field name="internal">True</field>
+            <field name="sequence" type="int">100</field>
+        </record>
+        <record id="mt_activities" model="mail.message.subtype">
+            <field name="name">Activities</field>
+            <field name="default">False</field>
+            <field name="internal">True</field>
+            <field name="sequence" type="int">90</field>
+        </record>
+    </data>
+</crisol>
