@@ -90,6 +90,7 @@ crisol/
 │   ├── crisol-views/           # XML: tree, XPath, view inheritance, data files, expressions
 │   ├── crisol-macros/          # #[model], #[extend], #[methods], #[api], #[override_of]
 │   ├── crisol-loader/          # XML-only modules, ir.model.data, installation, resolved views
+│   ├── crisol-testkit/         # tests only: a database per test, cloned from template databases
 │   └── crisol-cli/             # `crisol` binary: module-install, view, db-sync, inspect, bench
 ├── modules/
 │   └── base/                  # res.company, res.partner, ir.module.module, ir.model.data, ir.ui.view

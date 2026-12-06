@@ -25,7 +25,7 @@ Everything runs in Docker through the Makefile:
 
 ```
 make db-up                      # development PostgreSQL on 127.0.0.1:55432
-make test                       # tests (the ORM tests use the development database)
+make test                       # tests in parallel, each on its own database cloned on the development server
 make lint                       # rustfmt + clippy without warnings
 make bench RECORDS=1000000      # ORM benchmark on a disposable database
 make cargo ARGS="run -p crisol-cli -- inspect res.partner"

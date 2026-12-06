@@ -5,6 +5,7 @@ HOST_GID ?= $(shell id -g)
 DATABASE_URL ?= postgres://crisol:crisol@127.0.0.1:55432/crisol
 DEV_DATABASE_CONTAINER ?= crisol-dev-postgres
 # Each checkout (main, worktrees) gets its own test databases, so parallel runs never drop each other's.
+# Tests run in parallel: each one clones its own database (see crates/crisol-testkit).
 TEST_DATABASE_PREFIX ?= $(subst -,_,$(notdir $(CURDIR)))_test
 NODE_IMAGE ?= node:24
 SERVER_PORT ?= 8090
@@ -24,7 +25,7 @@ build:
 	$(DOCKER_RUN) cargo build --workspace
 
 test:
-	$(DOCKER_RUN) cargo test --workspace -- --test-threads=1
+	$(DOCKER_RUN) cargo test --workspace
 
 lint:
 	$(DOCKER_RUN) sh -c "rustup component add clippy rustfmt >/dev/null 2>&1; cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings"

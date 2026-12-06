@@ -8,6 +8,7 @@ Crisol ERP is an open source ERP in Rust: modular and inheritable like Odoo, wit
   - `make build`, `make test`, `make lint`, `make fmt`, `make bench RECORDS=1000000`
   - `make cargo ARGS="..."` for any other cargo command.
   - `make db-up` starts the dev PostgreSQL (`crisol-dev-postgres`, 127.0.0.1:55432). Never point tests at another database.
+  - Tests run in parallel, one integration test binary per crate (`tests/integration/`). Each test takes its own database from `crisol-testkit` (`TestDatabase`, `DatabaseTemplate`): never a fixed database name, and starting states with modules installed come from templates.
 - Rust edition 2024, latest stable toolchain from the `rust:1-slim-bookworm` image.
 
 ## Code style
