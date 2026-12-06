@@ -25,6 +25,7 @@ tracing = "0.1.44"
 
 [dev-dependencies]
 crisol-module-base = { path = "../../modules/base" }
+crisol-testkit = { path = "../crisol-testkit" }
 http-body-util = "0.1.5"
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }

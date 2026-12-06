@@ -7,20 +7,20 @@ use axum::http::{HeaderMap, Request, StatusCode, header};
 use crisol_core::{Domain, DomainParser, FieldValues};
 use crisol_loader::{ModuleInstaller, TranslationCatalog};
 use crisol_module_base::BaseModule;
-use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryBuilder, SearchOptions};
+use crisol_orm::{DiskAttachmentStore, Environment, Module, SearchOptions};
 use crisol_security::{Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, RegistryHandle, ServerState};
+use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
 use image::{DynamicImage, ImageFormat, RgbImage};
 use serde_json::{Value, json};
-use sqlx::postgres::PgPoolOptions;
-use sqlx::{AssertSqlSafe, Executor};
 use tower::ServiceExt;
 
 /// A server on a fresh database with base, the administrator and `demo`,
 /// an internal user who may manage contacts.
 struct TestServer {
     router: Router,
+    _database: TestDatabase,
 }
 
 /// A response: status, headers and body bytes.
@@ -46,95 +46,72 @@ impl Answer {
 impl TestServer {
     const MAX_UPLOAD: usize = 64 * 1024;
     const BOUNDARY: &'static str = "crisol-test-boundary";
+    /// `base` installed with a demo internal user, both users with passwords.
+    const TEMPLATE: &'static str = "server_attachments";
 
     async fn start(name: &str) -> Self {
-        let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
-        let database = format!(
-            "{}_{name}",
-            std::env::var("CRISOL_TEST_DATABASE_PREFIX")
-                .unwrap_or_else(|_| "crisol_test".to_owned())
-        );
-        let admin = PgPoolOptions::new()
-            .max_connections(1)
-            .connect(&url)
-            .await
-            .unwrap();
-        admin
-            .execute(AssertSqlSafe(format!(
-                "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
-            )))
-            .await
-            .unwrap();
-        admin
-            .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
-            .await
-            .unwrap();
-        let (server, _) = url.rsplit_once('/').unwrap();
-        let pool = PgPoolOptions::new()
-            .max_connections(4)
-            .connect(&format!("{server}/{database}"))
-            .await
-            .unwrap();
         let modules: Vec<&dyn Module> = vec![&BaseModule];
-        let registry = Arc::new(RegistryBuilder::build(&modules, &["base".to_owned()]).unwrap());
+        let template = DatabaseTemplate::prepare(Self::TEMPLATE, async |pool: &sqlx::PgPool| {
+            let registry = TestDatabase::registry_of(&modules, &[BaseModule::NAME]);
+            let mut environment = Environment::begin(registry, pool).await.unwrap();
+            ModuleInstaller::install(&mut environment, &modules)
+                .await
+                .unwrap();
+            let group_domain = DomainParser::parse(&json!([
+                ["module", "=", "base"],
+                ["name", "in", ["group_user", "group_partner_manager"]]
+            ]))
+            .unwrap();
+            let groups: Vec<i64> = environment
+                .search_read(
+                    "ir.model.data",
+                    &group_domain,
+                    &["res_id"],
+                    &SearchOptions::new(),
+                )
+                .await
+                .unwrap()
+                .iter()
+                .filter_map(|row| row.get("res_id").and_then(crisol_core::Value::as_integer))
+                .collect();
+            let company = environment
+                .search("res.company", &Domain::all(), &SearchOptions::new())
+                .await
+                .unwrap()
+                .ids()[0];
+            environment
+                .create(
+                    "res.users",
+                    vec![
+                        FieldValues::new()
+                            .with("name", "Demo")
+                            .with("login", "demo")
+                            .with("company_id", company)
+                            .with("company_ids", crisol_core::Value::Ids(vec![company]))
+                            .with("group_ids", crisol_core::Value::Ids(groups)),
+                    ],
+                )
+                .await
+                .unwrap();
+            Authenticator::set_password(&mut environment, "admin", "admin-password")
+                .await
+                .unwrap();
+            Authenticator::set_password(&mut environment, "demo", "demo-password")
+                .await
+                .unwrap();
+            environment.commit().await.unwrap();
+        })
+        .await;
+        let database =
+            TestDatabase::from_template(&template, name, &modules, &[BaseModule::NAME]).await;
         let translations = Arc::new(TranslationCatalog::from_modules(&modules).unwrap());
-        let directory = std::env::temp_dir().join(format!("crisol_{database}"));
+        let directory = std::env::temp_dir().join(format!("crisol_{}", database.name()));
         let _ = std::fs::remove_dir_all(&directory);
         let store = Arc::new(DiskAttachmentStore::new(directory));
-        let mut environment = Environment::begin(registry.clone(), &pool)
-            .await
-            .unwrap()
-            .with_attachment_store(store.clone());
-        ModuleInstaller::install(&mut environment, &modules)
-            .await
-            .unwrap();
-        let group_domain = DomainParser::parse(&json!([
-            ["module", "=", "base"],
-            ["name", "in", ["group_user", "group_partner_manager"]]
-        ]))
-        .unwrap();
-        let groups: Vec<i64> = environment
-            .search_read(
-                "ir.model.data",
-                &group_domain,
-                &["res_id"],
-                &SearchOptions::new(),
-            )
-            .await
-            .unwrap()
-            .iter()
-            .filter_map(|row| row.get("res_id").and_then(crisol_core::Value::as_integer))
-            .collect();
-        let company = environment
-            .search("res.company", &Domain::all(), &SearchOptions::new())
-            .await
-            .unwrap()
-            .ids()[0];
-        environment
-            .create(
-                "res.users",
-                vec![
-                    FieldValues::new()
-                        .with("name", "Demo")
-                        .with("login", "demo")
-                        .with("company_id", company)
-                        .with("company_ids", crisol_core::Value::Ids(vec![company]))
-                        .with("group_ids", crisol_core::Value::Ids(groups)),
-                ],
-            )
-            .await
-            .unwrap();
-        Authenticator::set_password(&mut environment, "admin", "admin-password")
-            .await
-            .unwrap();
-        Authenticator::set_password(&mut environment, "demo", "demo-password")
-            .await
-            .unwrap();
-        environment.commit().await.unwrap();
         let state = ServerState {
-            registry: RegistryHandle::new(registry),
+            registry: RegistryHandle::new(database.registry.clone()),
             modules: Arc::new(vec![Arc::new(BaseModule)]),
-            pool,
+            pool: database.pool.clone(),
             translations,
             secure_cookie: false,
             permissions: PermissionEngine::new(),
@@ -143,6 +120,7 @@ impl TestServer {
         };
         Self {
             router: CrisolServer::router(state, None),
+            _database: database,
         }
     }
 

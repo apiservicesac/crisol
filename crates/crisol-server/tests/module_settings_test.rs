@@ -9,10 +9,9 @@ use crisol_module_base::BaseModule;
 use crisol_orm::{DiskAttachmentStore, Environment, Module, ModuleDataFile, RegistryBuilder};
 use crisol_security::{Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, RegistryHandle, ServerState};
+use crisol_testkit::DisposableDatabase;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
-use sqlx::postgres::PgPoolOptions;
-use sqlx::{AssertSqlSafe, Executor};
 use tower::ServiceExt;
 
 /// Installed: adds the `module_notes` setting.
@@ -132,32 +131,8 @@ async fn save_notes_setting(router: &Router, cookie: &str, on: bool) {
 
 #[tokio::test]
 async fn settings_install_and_uninstall_modules_while_the_server_runs() {
-    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
-    let database = format!(
-        "{}_api_module_settings",
-        std::env::var("CRISOL_TEST_DATABASE_PREFIX").unwrap_or_else(|_| "crisol_test".to_owned())
-    );
-    let admin = PgPoolOptions::new()
-        .max_connections(1)
-        .connect(&url)
-        .await
-        .unwrap();
-    admin
-        .execute(AssertSqlSafe(format!(
-            "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
-        )))
-        .await
-        .unwrap();
-    admin
-        .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
-        .await
-        .unwrap();
-    let (server, _) = url.rsplit_once('/').unwrap();
-    let pool = PgPoolOptions::new()
-        .max_connections(4)
-        .connect(&format!("{server}/{database}"))
-        .await
-        .unwrap();
+    let database = DisposableDatabase::create("api_module_settings").await;
+    let pool = database.pool.clone();
     let shared: Vec<Arc<dyn Module>> = vec![
         Arc::new(BaseModule),
         Arc::new(NotesSettingModule),
@@ -182,7 +157,7 @@ async fn settings_install_and_uninstall_modules_while_the_server_runs() {
         permissions: PermissionEngine::new(),
         secure_cookie: false,
         attachment_store: Arc::new(DiskAttachmentStore::new(
-            std::env::temp_dir().join(format!("crisol_{database}")),
+            std::env::temp_dir().join(format!("crisol_{}", database.name())),
         )),
         max_upload_bytes: 1024 * 1024,
     };

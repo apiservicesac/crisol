@@ -580,6 +580,7 @@ dependencies = [
  "crisol-module-base",
  "crisol-orm",
  "crisol-security",
+ "crisol-testkit",
  "crisol-views",
  "http-body-util",
  "image",

@@ -12,99 +12,77 @@ use crisol_module_base::BaseModule;
 use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryBuilder, SearchOptions};
 use crisol_security::{Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, RegistryHandle, ServerState};
+use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
-use sqlx::postgres::PgPoolOptions;
-use sqlx::{AssertSqlSafe, Executor};
 use tower::ServiceExt;
 
 struct TestServer {
     router: Router,
-    pool: sqlx::PgPool,
-    registry: Arc<crisol_orm::Registry>,
+    database: TestDatabase,
 }
 
 impl TestServer {
+    /// `base` installed, Spanish (Peru) active and the administrator's
+    /// password set, in Spanish.
+    const TEMPLATE: &'static str = "server_api";
+
     async fn start(name: &str) -> Self {
-        let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
-        let database = format!(
-            "{}_{name}",
-            std::env::var("CRISOL_TEST_DATABASE_PREFIX")
-                .unwrap_or_else(|_| "crisol_test".to_owned())
-        );
-        let admin = PgPoolOptions::new()
-            .max_connections(1)
-            .connect(&url)
-            .await
-            .unwrap();
-        admin
-            .execute(AssertSqlSafe(format!(
-                "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
-            )))
-            .await
-            .unwrap();
-        admin
-            .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
-            .await
-            .unwrap();
-        let (server, _) = url.rsplit_once('/').unwrap();
-        let pool = PgPoolOptions::new()
-            .max_connections(4)
-            .connect(&format!("{server}/{database}"))
-            .await
-            .unwrap();
         let modules: Vec<&dyn Module> = vec![&BaseModule];
-        let registry = Arc::new(RegistryBuilder::build(&modules, &["base".to_owned()]).unwrap());
+        let template = DatabaseTemplate::prepare(Self::TEMPLATE, async |pool: &sqlx::PgPool| {
+            let registry = TestDatabase::registry_of(&modules, &[BaseModule::NAME]);
+            let translations = TranslationCatalog::from_modules(&modules).unwrap();
+            let mut environment = Environment::begin(registry, pool).await.unwrap();
+            ModuleInstaller::install(&mut environment, &modules)
+                .await
+                .unwrap();
+            LanguageInstaller::install(
+                &mut environment,
+                &translations,
+                &["es_PE".to_owned()],
+                TranslationOverwrite::UpdatableRecords,
+            )
+            .await
+            .unwrap();
+            Authenticator::set_password(&mut environment, "admin", "admin-password")
+                .await
+                .unwrap();
+            let admin_domain = Domain::condition("login", DomainOperator::Equal, json!("admin"));
+            let admin = environment
+                .search("res.users", &admin_domain, &SearchOptions::new())
+                .await
+                .unwrap();
+            admin
+                .write(&mut environment, FieldValues::new().with("lang", "es_PE"))
+                .await
+                .unwrap();
+            environment.commit().await.unwrap();
+        })
+        .await;
+        let database =
+            TestDatabase::from_template(&template, name, &modules, &[BaseModule::NAME]).await;
         let translations = Arc::new(TranslationCatalog::from_modules(&modules).unwrap());
-        let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
-        ModuleInstaller::install(&mut environment, &modules)
-            .await
-            .unwrap();
-        LanguageInstaller::install(
-            &mut environment,
-            &translations,
-            &["es_PE".to_owned()],
-            TranslationOverwrite::UpdatableRecords,
-        )
-        .await
-        .unwrap();
-        Authenticator::set_password(&mut environment, "admin", "admin-password")
-            .await
-            .unwrap();
-        let admin_domain = Domain::condition("login", DomainOperator::Equal, json!("admin"));
-        let admin = environment
-            .search("res.users", &admin_domain, &SearchOptions::new())
-            .await
-            .unwrap();
-        admin
-            .write(&mut environment, FieldValues::new().with("lang", "es_PE"))
-            .await
-            .unwrap();
-        environment.commit().await.unwrap();
         let state = ServerState {
-            registry: RegistryHandle::new(registry.clone()),
+            registry: RegistryHandle::new(database.registry.clone()),
             modules: Arc::new(vec![Arc::new(BaseModule)]),
-            pool: pool.clone(),
+            pool: database.pool.clone(),
             translations,
             permissions: PermissionEngine::new(),
             secure_cookie: false,
             attachment_store: Arc::new(DiskAttachmentStore::new(
-                std::env::temp_dir().join(format!("crisol_{database}")),
+                std::env::temp_dir().join(format!("crisol_{}", database.name())),
             )),
             max_upload_bytes: 1024 * 1024,
         };
         Self {
             router: CrisolServer::router(state, None),
-            pool,
-            registry,
+            database,
         }
     }
 
     /// Sets a user's password directly in the database.
     async fn set_password(&self, login: &str, password: &str) {
-        let mut environment = Environment::begin(self.registry.clone(), &self.pool)
-            .await
-            .unwrap();
+        let mut environment = self.database.environment().await;
         Authenticator::set_password(&mut environment, login, password)
             .await
             .unwrap();
@@ -113,9 +91,7 @@ impl TestServer {
 
     /// The id of a record by external identifier (`base.group_user`).
     async fn reference(&self, xml_id: &str) -> i64 {
-        let mut environment = Environment::begin(self.registry.clone(), &self.pool)
-            .await
-            .unwrap();
+        let mut environment = self.database.environment().await;
         let identifier = ExternalIdentifier::parse(xml_id, "base").unwrap();
         ExternalIdentifierStore::record_id(&mut environment, &identifier)
             .await
@@ -408,20 +384,10 @@ async fn internal_users_get_no_settings_and_no_writes_on_admin_models() {
         .await;
     assert_eq!(status, StatusCode::OK, "{created}");
     {
-        let url = std::env::var("DATABASE_URL").unwrap();
-        let (server_url, _) = url.rsplit_once('/').unwrap();
-        let pool = PgPoolOptions::new()
-            .max_connections(1)
-            .connect(&format!(
-                "{server_url}/{}_api_access",
-                std::env::var("CRISOL_TEST_DATABASE_PREFIX")
-                    .unwrap_or_else(|_| "crisol_test".to_owned())
-            ))
-            .await
-            .unwrap();
+        let pool = &server.database.pool;
         let registry =
             Arc::new(RegistryBuilder::build(&[&BaseModule], &["base".to_owned()]).unwrap());
-        let mut environment = Environment::begin(registry, &pool).await.unwrap();
+        let mut environment = Environment::begin(registry, pool).await.unwrap();
         Authenticator::set_password(&mut environment, "ana", "ana-password")
             .await
             .unwrap();
@@ -527,9 +493,10 @@ async fn action_buttons_name_their_action_by_id() {
     let server = TestServer::start("api_action_buttons").await;
     let form_view = server.reference("base.view_partner_form").await;
     let companies = server.reference("base.action_companies").await;
-    let mut environment = Environment::begin(server.registry.clone(), &server.pool)
-        .await
-        .unwrap();
+    let mut environment =
+        Environment::begin(server.database.registry.clone(), &server.database.pool)
+            .await
+            .unwrap();
     environment
         .create(
             "ir.ui.view",
