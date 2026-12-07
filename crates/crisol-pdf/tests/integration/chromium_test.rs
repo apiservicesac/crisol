@@ -2,10 +2,16 @@ use crisol_orm::{PdfDocument, PdfEngine, PdfPaper};
 use crisol_pdf::ChromiumPdfEngine;
 
 /// Needs a running Chromium (`make pdf-up`, then
-/// `CRISOL_TEST_PDF_ENGINE_URL=http://127.0.0.1:9222`); skipped without one.
+/// `CRISOL_TEST_PDF_ENGINE_URL=http://127.0.0.1:9222 make test`); skipped
+/// without one, except in continuous integration (`CI` set), which must
+/// test it.
 #[tokio::test]
 async fn chromium_prints_headers_footers_and_page_numbers() {
     let Ok(endpoint) = std::env::var("CRISOL_TEST_PDF_ENGINE_URL") else {
+        assert!(
+            std::env::var("CI").is_err(),
+            "CI must test Chromium: start crisol-pdf and set CRISOL_TEST_PDF_ENGINE_URL"
+        );
         eprintln!("CRISOL_TEST_PDF_ENGINE_URL is not set: Chromium is not tested");
         return;
     };

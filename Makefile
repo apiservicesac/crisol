@@ -21,6 +21,7 @@ DOCKER_RUN = docker run --rm --network host \
 	-e CARGO_HOME=/workspace/.cargo-home \
 	-e DATABASE_URL=$(DATABASE_URL) \
 	-e CRISOL_TEST_DATABASE_PREFIX=$(TEST_DATABASE_PREFIX) \
+	-e CRISOL_TEST_PDF_ENGINE_URL -e CI \
 	-v $(CURDIR):/workspace -w /workspace \
 	$(RUST_IMAGE)
 

@@ -107,7 +107,7 @@ In development:
 ```
 make pdf-up                                                  # builds and starts crisol-pdf on 127.0.0.1:9222
 make serve ARGS="--pdf-engine-url http://127.0.0.1:9222"
-CRISOL_TEST_PDF_ENGINE_URL=http://127.0.0.1:9222 make cargo ARGS="test -p crisol-pdf"   # the Chromium test
+CRISOL_TEST_PDF_ENGINE_URL=http://127.0.0.1:9222 make test   # with the Chromium test, which the CI always runs
 make pdf-down
 ```
 
