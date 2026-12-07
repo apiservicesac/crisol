@@ -88,14 +88,6 @@
         <field name="binding_model_id" ref="model_res_users"/>
         <field name="context">{"active_id_field": "user_id"}</field>
     </record>
-    <record id="action_permission_history" model="ir.actions.act_window">
-        <field name="name">Permission History</field>
-        <field name="path">permission-history</field>
-        <field name="res_model">audit.log</field>
-        <field name="view_mode">list,form</field>
-        <field name="domain">[["model", "in", ["res.groups", "res.groups.privilege", "res.users", "crisol.grant", "crisol.field.access"]], ["operation", "in", ["create", "write", "unlink"]]]</field>
-        <field name="help">Every change to groups, privileges, users, permissions and field access is listed here.</field>
-    </record>
     <record id="action_currencies" model="ir.actions.act_window">
         <field name="name">Currencies</field>
         <field name="path">currencies</field>
@@ -636,11 +628,5 @@
         <field name="parent_id" ref="menu_security"/>
         <field name="action_id" ref="action_access_explain"/>
         <field name="sequence" type="int">20</field>
-    </record>
-    <record id="menu_permission_history" model="ir.ui.menu">
-        <field name="name">Permission History</field>
-        <field name="parent_id" ref="menu_security"/>
-        <field name="action_id" ref="action_permission_history"/>
-        <field name="sequence" type="int">30</field>
     </record>
 </crisol>

@@ -64,13 +64,13 @@ Per process, `PermissionEngine` keeps the compiled grants, field access and rule
 
 With a warm cache a permission check costs no query: a search is one query, a read one check (merged with the company rule) plus the read.
 
-## Explain, simulate and history
+## Explain and simulate
 
 - `POST /api/v1/permissions/explain` `{ "user_id", "model", "operation", "record_id"? }` → the decision (`allowed`, `denied`), its reason (`granted`, `no_grant`, `prohibited`, `outside_scope`, `company`), the deciding grants and every grant of the model with whether it applies to the user, gives the operation and covers the record, plus the restricted fields.
 - Explain Access (`crisol.access.explain`) is the same answer as a wizard: user, model, operation (or a named operation, `permission`: one of the permission names methods declare with `#[api(permission = ..)]`, which must be of the chosen model) and an optional record; Explain (`action_explain`, for readers of `crisol.grant`) fills the decision and its reason (translated selections), one line per permission of the model (`crisol.access.explain.line`: decides, applies to the user, gives the operation, covers the record), the deciding ones first, and the restricted fields (`crisol.access.explain.field`).
 - `POST /api/v1/permissions/simulate` `{ "user_id", "models"? }` → per model, the operations the user may do (and which are limited to some records) and the restricted fields.
 - `X-Crisol-Simulate-User: <id>` makes any request run as another user, for users who may read permissions and only as a user whose groups they all have; the transaction is always rolled back and write methods are refused, since their effects outside the database (mail, gateways) would not roll back. The user form's "See as this user" (`action_see_as`) turns it on in the web client and writes who looked as whom to `audit.log` (operation `simulate`).
-- Every change to groups, privileges, users, grants and field access is in `audit.log`, through the API or not; the "Permission History" action lists the creations, updates and deletions of those models, read-only, searched by user, model and kind of change and grouped by user, model or day; an entry's form shows the changes field by field, before and after.
+- Every change to groups, privileges, users, grants and field access is in `audit.log`, through the API or not.
 
 ## Odoo import
 
@@ -96,7 +96,6 @@ Python domains are translated (`user.id`, `uid`, `company_ids`, `user.partner_id
 | Restrictions and prohibitions, the same list | `/crisol/restrictions` | Settings ▸ Technical ▸ Security ▸ Restrictions |
 | Field access: the list of field restrictions, grouped by model (also the Access tab of a field's form) | `/crisol/field-access` | Settings ▸ Technical ▸ Security ▸ Field Access |
 | Explain Access, a wizard in a dialog (also in the user form's gear; See as this user is a button of the user form) | `/crisol/access-explain` | Settings ▸ Technical ▸ Security ▸ Explain Access |
-| Permission history | `/crisol/permission-history` | Settings ▸ Technical ▸ Security ▸ Permission History |
 
 The user form's "Access Rights" tab shows the privileges of every application as Odoo 19 does (`<field name="group_ids" widget="user_privileges"/>`).
 

@@ -6222,15 +6222,6 @@ msgid "Euros"
 msgstr "Euros"
 
 #. module: base
-#: model:ir.actions.act_window,help:base.action_permission_history
-msgid ""
-"Every change to groups, privileges, users, permissions and field access is "
-"listed here."
-msgstr ""
-"Aquí se lista cada cambio en grupos, privilegios, usuarios, permisos y "
-"acceso a campos."
-
-#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 msgid "Everyone"
 msgstr "Todos"
@@ -6478,7 +6469,6 @@ msgstr "Campo"
 #: model:ir.actions.act_window,name:base.action_field_access
 #: model:ir.model.fields,field_description:base.field_res_groups__field_access_ids
 #: model:ir.ui.menu,name:base.menu_field_access
-#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 #: model_terms:ir.ui.view,arch_db:base.view_field_access_list
 #: model_terms:ir.ui.view,arch_db:base.view_field_access_search
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
@@ -7372,7 +7362,6 @@ msgstr "Grupo al que se aplica el permiso"
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__group_ids
 #: model:ir.model.fields,field_description:base.field_res_users__group_ids
 #: model:ir.ui.menu,name:base.menu_action_res_groups
-#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 #: model_terms:ir.ui.view,arch_db:base.view_groups_list
 #: model_terms:ir.ui.view,arch_db:base.view_privilege_form
 msgid "Groups"
@@ -13868,17 +13857,6 @@ msgid "Permission"
 msgstr "Permiso"
 
 #. module: base
-#: model:ir.actions.act_window,name:base.action_permission_history
-#: model:ir.ui.menu,name:base.menu_permission_history
-msgid "Permission History"
-msgstr "Historial de permisos"
-
-#. module: base
-#: model:crisol.grant,name:base.grant_audit_permissions
-msgid "Permission history for access right managers"
-msgstr "Historial de permisos para gestores de permisos"
-
-#. module: base
 #: model:ir.model,name:base.model_crisol_permission_state
 msgid "Permission state"
 msgstr "Estado de permisos"
@@ -13888,7 +13866,6 @@ msgstr "Estado de permisos"
 #: model:ir.model.fields,field_description:base.field_res_groups__grant_ids
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 #: model_terms:ir.ui.view,arch_db:base.view_access_explain_line_list
-#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 #: model_terms:ir.ui.view,arch_db:base.view_grant_list
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
@@ -19300,7 +19277,6 @@ msgstr "Nombre de usuario"
 #: model:ir.model.fields,field_description:base.field_res_users__user_ids
 #: model:ir.ui.menu,name:base.menu_action_res_users
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
-#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_list

@@ -531,13 +531,6 @@
         <field name="group_id" ref="group_system"/>
         <field name="operations">read</field>
     </record>
-    <record id="grant_audit_permissions" model="crisol.grant">
-        <field name="name">Permission history for access right managers</field>
-        <field name="model">audit.log</field>
-        <field name="group_id" ref="group_erp_manager"/>
-        <field name="operations">read</field>
-        <field name="domain">[["model", "in", ["res.groups", "res.groups.privilege", "res.users", "crisol.grant", "crisol.field.access"]]]</field>
-    </record>
     <record id="grant_export" model="crisol.grant">
         <field name="name">Export for allowed users</field>
         <field name="model">*</field>

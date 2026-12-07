@@ -56,7 +56,7 @@ Described in `docs/08-permissions.md`.
 - [x] Field access: hidden, read-only, editable, per group or user.
 - [x] Named action permissions; buttons hidden automatically.
 - [x] Compiled, cached SQL predicate per user and model.
-- [x] Explain ("why") and simulate user; permission change history.
+- [x] Explain ("why") and simulate user.
 - [x] Import from Odoo `ir.model.access`, `ir.rule` and `ir.access`.
 - [x] Web client: permission matrix, field matrix, explain, user form with privileges.
 

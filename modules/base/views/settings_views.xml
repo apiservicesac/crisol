@@ -496,11 +496,6 @@
                 <field name="user_id"/>
                 <field name="model"/>
                 <field name="method"/>
-                <filter name="groups" string="Groups" domain='[["model", "in", ["res.groups", "res.groups.privilege"]]]'/>
-                <filter name="users" string="Users" domain='[["model", "=", "res.users"]]'/>
-                <filter name="permissions" string="Permissions" domain='[["model", "=", "crisol.grant"]]'/>
-                <filter name="field_access" string="Field Access" domain='[["model", "=", "crisol.field.access"]]'/>
-                <separator/>
                 <filter name="created" string="Created" domain='[["operation", "=", "create"]]'/>
                 <filter name="updated" string="Updated" domain='[["operation", "=", "write"]]'/>
                 <filter name="deleted" string="Deleted" domain='[["operation", "=", "unlink"]]'/>
