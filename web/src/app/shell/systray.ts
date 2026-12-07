@@ -11,7 +11,7 @@ import { Icon } from '../design/icon/icon';
 import { MenuItem } from '../design/menu/menuItem';
 import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
-import { ToastStore } from '../design/toast/toastStore';
+import { ToastStore } from '../core/feedback/toastStore';
 import { ActionRunner } from '../views/dialogs/actionRunner';
 import { ActivityMenu } from './activityMenu';
 import { InboxButton } from './inboxButton';

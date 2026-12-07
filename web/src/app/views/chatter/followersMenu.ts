@@ -10,7 +10,7 @@ import { Avatar } from '../../design/avatar/avatar';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { IconButton } from '../../design/iconButton/iconButton';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import { AddFollowersDialog } from './addFollowersDialog';
 import { FollowerSubtypesDialog, type FollowerSubtypesRequest } from './followerSubtypesDialog';
 

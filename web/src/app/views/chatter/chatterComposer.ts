@@ -16,7 +16,7 @@ import { IconButton } from '../../design/iconButton/iconButton';
 import type { IconName } from '../../design/icon/iconSet';
 import { mimetypeIcon } from '../../design/icon/mimetypeIcon';
 import { Input } from '../../design/input/input';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import { composeMessageBody, mentionedPartners } from './messageBody';
 import { findMentionQuery, insertMention, type MentionQuery } from './mentionQuery';
 

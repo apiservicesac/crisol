@@ -1,4 +1,4 @@
-import type { Domain } from '../../core/api/types/domain';
+import type { Domain } from '../api/types/domain';
 
 /** Number of top-level expressions of a prefix-notation domain (they are implicitly AND-combined). */
 function expressionCount(domain: Domain): number {

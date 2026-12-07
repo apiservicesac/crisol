@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { evaluateModifier } from '../../../core/expressions/expressionEvaluator';
-import { fieldElements } from '../../shared/archQueries';
+import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
+import { fieldElements } from '../../../core/arch/archQueries';
 import { FormContext } from '../formContext';
 import { FieldNode } from './fieldNode';
 

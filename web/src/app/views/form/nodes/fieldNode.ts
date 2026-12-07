@@ -1,10 +1,10 @@
 import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { evaluateModifier } from '../../../core/expressions/expressionEvaluator';
+import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { DeveloperModeStore } from '../../../core/preferences/developerModeStore';
-import { archDigits } from '../../shared/archQueries';
+import { archDigits } from '../../../core/arch/archQueries';
 import { FormContext } from '../formContext';
 import type { WidgetDisplay } from '../widgets/fieldWidget';
 import { Many2manyTagsWidget } from '../widgets/many2manyTagsWidget';

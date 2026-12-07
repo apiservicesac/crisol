@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { evaluateModifier } from '../../../core/expressions/expressionEvaluator';
-import { isArchElement, textContent } from '../../shared/archQueries';
+import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
+import { isArchElement, textContent } from '../../../core/arch/archQueries';
 import { FormContext } from '../formContext';
 import type { WidgetDisplay } from '../widgets/fieldWidget';
 import { ButtonNode } from './buttonNode';

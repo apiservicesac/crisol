@@ -2,7 +2,7 @@ import { isRecordObject, trustServerJson } from '../../core/api/narrow';
 import type { Domain } from '../../core/api/types/domain';
 import type { FieldDescriptions, FieldType } from '../../core/api/types/fieldDescription';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { childElements } from '../shared/archQueries';
+import { childElements } from '../../core/arch/archQueries';
 import type { GroupBySpec } from '../../core/api/types/groupBySpec';
 
 export interface SearchField {

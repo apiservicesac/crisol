@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { indentXml } from '../../../core/format/xmlIndenter';
 import { Input } from '../../../design/input/input';
-import { archOption } from '../../shared/archQueries';
+import { archOption } from '../../../core/arch/archQueries';
 import { FieldWidget } from './fieldWidget';
 
 /**

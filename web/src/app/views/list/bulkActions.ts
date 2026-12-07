@@ -5,7 +5,7 @@ import { ErrorDescriber } from '../../core/api/errorDescriber';
 import { RecordApi } from '../../core/api/recordApi';
 import { pluralKey } from '../../core/i18n/pluralKey';
 import { Confirmation } from '../../design/confirmDialog/confirmation';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import type { GearAction } from '../controlPanel/gearMenu';
 import type { ListSelection } from './listSelection';
 

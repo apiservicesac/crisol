@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { isRecordObject } from '../../../core/api/narrow';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { evaluateExpression } from '../../../core/expressions/expressionEvaluator';
+import { evaluateExpression } from '../../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../../design/button/button';
 import type { IconName } from '../../../design/icon/iconSet';
 import { IconButton } from '../../../design/iconButton/iconButton';

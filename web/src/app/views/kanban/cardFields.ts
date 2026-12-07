@@ -1,6 +1,6 @@
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { archOption, childElements, fieldElements } from '../shared/archQueries';
+import { archOption, childElements, fieldElements } from '../../core/arch/archQueries';
 import type { CardField } from './kanbanCard';
 
 /** The fields a kanban arch shows on its cards, with their widget, `invisible` and tag color field. */

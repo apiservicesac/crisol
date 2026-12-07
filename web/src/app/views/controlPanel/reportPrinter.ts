@@ -4,7 +4,7 @@ import { ErrorDescriber } from '../../core/api/errorDescriber';
 import { ReportApi } from '../../core/api/reportApi';
 import type { FileResponse } from '../../core/api/types/fileResponse';
 import type { ReportAction } from '../../core/api/types/reportAction';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 
 /**
  * Prints records with a report: a PDF downloads, an HTML report opens in a new tab. Many records print in a job on

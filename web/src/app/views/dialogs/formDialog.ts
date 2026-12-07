@@ -7,7 +7,7 @@ import { ModelApi } from '../../core/api/modelApi';
 import { isRecordObject } from '../../core/api/narrow';
 import { RecordApi } from '../../core/api/recordApi';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { evaluateExpression, evaluateModifier } from '../../core/expressions/expressionEvaluator';
+import { evaluateExpression, evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { FormContext } from '../form/formContext';
@@ -15,7 +15,7 @@ import { describeFormLayout, formFieldNames } from '../form/formLayout';
 import { FormSkeleton } from '../form/formSkeleton';
 import { FormNode } from '../form/nodes/formNode';
 import { RecordEditor } from '../form/recordEditor';
-import { childElements } from '../shared/archQueries';
+import { childElements } from '../../core/arch/archQueries';
 import type { FormDialogRequest } from './formDialogRequest';
 
 /**

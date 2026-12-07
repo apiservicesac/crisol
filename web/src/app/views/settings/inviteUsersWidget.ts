@@ -5,7 +5,7 @@ import { ErrorDescriber } from '../../core/api/errorDescriber';
 import { RecordApi } from '../../core/api/recordApi';
 import { Button } from '../../design/button/button';
 import { Input } from '../../design/input/input';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 
 /**
  * Odoo's `res_config_invite_users` of General Settings: email addresses to invite (`web_create_users`, which with

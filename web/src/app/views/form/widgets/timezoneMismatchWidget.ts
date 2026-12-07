@@ -4,7 +4,7 @@ import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { Icon } from '../../../design/icon/icon';
 import { Select } from '../../../design/select/select';
 import { Tooltip } from '../../../design/tooltip/tooltip';
-import { archOption } from '../../shared/archQueries';
+import { archOption } from '../../../core/arch/archQueries';
 import { FieldWidget } from './fieldWidget';
 
 /**

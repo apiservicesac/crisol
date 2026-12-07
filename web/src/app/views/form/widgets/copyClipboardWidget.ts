@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Button } from '../../../design/button/button';
-import { ToastStore } from '../../../design/toast/toastStore';
+import { ToastStore } from '../../../core/feedback/toastStore';
 import { FieldWidget } from './fieldWidget';
 
 /** Odoo's `CopyClipboardChar`: a text shown as is with a button that copies it, such as a new API key. */

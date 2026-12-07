@@ -7,7 +7,7 @@ import { isRecordObject, trustServerJson } from '../../core/api/narrow';
 import type { WindowAction } from '../../core/api/types/menuItem';
 import type { ClientActionResult, MethodAction, WindowActionResult } from '../../core/api/types/methodAction';
 import { SimulationStore } from '../../core/session/simulationStore';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import type { FormDialogRequest } from './formDialogRequest';
 
 /** Opens a window action in the main area: its model and record. */

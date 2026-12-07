@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { ComponentTesting } from '../../../testing/componentTesting';
 import type { WindowAction } from '../../core/api/types/menuItem';
 import { SimulationStore } from '../../core/session/simulationStore';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import { ActionRunner } from './actionRunner';
 import type { FormDialogRequest } from './formDialogRequest';
 

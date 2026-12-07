@@ -12,7 +12,7 @@ import { Button } from '../../design/button/button';
 import { EmptyState } from '../../design/emptyState/emptyState';
 import { Icon } from '../../design/icon/icon';
 import { Skeleton } from '../../design/skeleton/skeleton';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import { AppShell } from '../../shell/appShell';
 import { RecordLinks } from '../../core/router/recordLinks';
 

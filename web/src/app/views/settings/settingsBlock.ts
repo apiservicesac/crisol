@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, TemplateRef, computed, inject, inpu
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { matchesSearch } from '../../core/format/searchText';
 import { FormContext } from '../form/formContext';
-import { childElements } from '../shared/archQueries';
+import { childElements } from '../../core/arch/archQueries';
 import { HighlightText } from './highlightText';
 import { blockMatches } from './settingsArch';
 import { SettingsContext } from './settingsContext';

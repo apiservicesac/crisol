@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import type { Domain } from '../../core/api/types/domain';
-import { domainAnd, domainOr } from '../shared/domainAlgebra';
+import { domainAnd, domainOr } from '../../core/arch/domainAlgebra';
 import type { Favorite } from '../../core/api/types/favorite';
 import type { GroupBySpec } from '../../core/api/types/groupBySpec';
 import type { SearchArch } from './searchArch';

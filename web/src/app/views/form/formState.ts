@@ -2,8 +2,8 @@ import { computed, signal } from '@angular/core';
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
 import type { FieldValue, RecordValues, ServerRecord } from '../../core/api/types/recordValues';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { evaluateModifier } from '../../core/expressions/expressionEvaluator';
-import { childElements } from '../shared/archQueries';
+import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
+import { childElements } from '../../core/arch/archQueries';
 
 /**
  * Edited values over the stored record. The form is metadata driven, so values are one signal map keyed by field

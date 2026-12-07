@@ -1,4 +1,4 @@
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../api/types/viewArch';
 import { archCapabilities } from './archCapabilities';
 
 describe('archCapabilities', () => {

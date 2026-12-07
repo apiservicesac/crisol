@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../icon/icon';
-import { ToastStore } from './toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 
 @Component({
   selector: 'crisol-toast-outlet',

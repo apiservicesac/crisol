@@ -1,9 +1,9 @@
 import type { FieldDescription, FieldDescriptions } from '../../core/api/types/fieldDescription';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { evaluateModifier } from '../../core/expressions/expressionEvaluator';
+import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { isNumericFieldType } from '../../core/format/fieldTypes';
-import { archCapabilities } from '../shared/archCapabilities';
-import { archDigits, archOption, childElements } from '../shared/archQueries';
+import { archCapabilities } from '../../core/arch/archCapabilities';
+import { archDigits, archOption, childElements } from '../../core/arch/archQueries';
 
 export interface ListColumn {
   name: string;

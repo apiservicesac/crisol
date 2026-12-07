@@ -5,8 +5,8 @@ import { ErrorDescriber } from '../../../core/api/errorDescriber';
 import type { RecordValues } from '../../../core/api/types/recordValues';
 import { Button } from '../../../design/button/button';
 import { Input } from '../../../design/input/input';
-import { ToastStore } from '../../../design/toast/toastStore';
-import { archOption } from '../../shared/archQueries';
+import { ToastStore } from '../../../core/feedback/toastStore';
+import { archOption } from '../../../core/arch/archQueries';
 import { FieldWidget } from './fieldWidget';
 
 /**

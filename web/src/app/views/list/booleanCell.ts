@@ -5,7 +5,7 @@ import { RecordApi } from '../../core/api/recordApi';
 import type { ServerRecord } from '../../core/api/types/recordValues';
 import { Checkbox } from '../../design/checkbox/checkbox';
 import { Toggle } from '../../design/toggle/toggle';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import type { ListColumn } from './listColumn';
 
 /**

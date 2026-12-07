@@ -7,7 +7,7 @@ import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
 import { Input } from '../../design/input/input';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import { daysUntil, deadlineLabel } from './activityDeadline';
 import { activityIcon } from './activityIcon';
 

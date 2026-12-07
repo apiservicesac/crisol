@@ -17,7 +17,7 @@ import { SessionStore } from '../../core/session/sessionStore';
 import { Button } from '../../design/button/button';
 import { EmptyState } from '../../design/emptyState/emptyState';
 import { IconButton } from '../../design/iconButton/iconButton';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import { ActionStack } from '../../core/router/actionStack';
 import { CrisolUrl } from '../../core/router/crisolUrl';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
@@ -51,11 +51,11 @@ import { ListView, type RecordOpening } from '../../views/list/listView';
 import { MobileListGroup } from '../../views/list/mobileListGroup';
 import { MobileRecordRow } from '../../views/list/mobileRecordRow';
 import { FormContext } from '../../views/form/formContext';
-import { archCapabilities } from '../../views/shared/archCapabilities';
-import { archDisables } from '../../views/shared/archQueries';
+import { archCapabilities } from '../../core/arch/archCapabilities';
+import { archDisables } from '../../core/arch/archQueries';
 import { buildCardButtons, buildCardFields } from '../../views/kanban/cardFields';
 import { ActionSearchContext } from '../../views/shared/actionSearchContext';
-import { domainAnd } from '../../views/shared/domainAlgebra';
+import { domainAnd } from '../../core/arch/domainAlgebra';
 
 /** The window action on top of the stack shown as a list or kanban, with its control panel. */
 @Component({

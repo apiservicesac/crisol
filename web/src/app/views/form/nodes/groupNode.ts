@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, type TemplateRef } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { childElements } from '../../shared/archQueries';
+import { childElements } from '../../../core/arch/archQueries';
 import { AddressNode } from './addressNode';
 import { LabeledRowNode } from './labeledRowNode';
 

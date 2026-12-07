@@ -6,7 +6,7 @@ import { RecordApi } from '../../../core/api/recordApi';
 import type { Many2oneValue } from '../../../core/api/types/recordValues';
 import { Icon } from '../../../design/icon/icon';
 import { Tag } from '../../../design/tag/tag';
-import { archOption } from '../../shared/archQueries';
+import { archOption } from '../../../core/arch/archQueries';
 import type { RelatedTag } from '../../shared/relatedTagsStore';
 import { RecordAutocomplete } from './recordAutocomplete';
 import { FieldWidget } from './fieldWidget';

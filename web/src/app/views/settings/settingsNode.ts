@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ArchNode } from '../../core/api/types/viewArch';
-import { evaluateModifier } from '../../core/expressions/expressionEvaluator';
+import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { FormContext } from '../form/formContext';
 import { FieldNode } from '../form/nodes/fieldNode';
-import { isArchElement } from '../shared/archQueries';
+import { isArchElement } from '../../core/arch/archQueries';
 import { DeveloperToolsWidget } from './developerToolsWidget';
 import { InviteUsersWidget } from './inviteUsersWidget';
 import { EditionWidget } from './editionWidget';

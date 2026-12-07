@@ -4,7 +4,7 @@ import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
 import type { ServerRecord } from '../../core/api/types/recordValues';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { IconButton } from '../../design/iconButton/iconButton';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import { FormContext } from '../form/formContext';
 import { FieldNode } from '../form/nodes/fieldNode';
 import { RecordEditor } from '../form/recordEditor';

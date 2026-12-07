@@ -3,7 +3,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { ContentApi } from '../../../core/api/contentApi';
 import { ErrorDescriber } from '../../../core/api/errorDescriber';
 import type { StoredContent } from '../../../core/api/types/storedContent';
-import { ToastStore } from '../../../design/toast/toastStore';
+import { ToastStore } from '../../../core/feedback/toastStore';
 
 /**
  * The upload of one file for a binary or image widget: stores it on the server (the field then takes its checksum

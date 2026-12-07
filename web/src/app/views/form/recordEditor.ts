@@ -5,7 +5,7 @@ import { ApiError } from '../../core/api/apiError';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
 import { RecordApi } from '../../core/api/recordApi';
 import { Confirmation } from '../../design/confirmDialog/confirmation';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import { FormContext } from './formContext';
 import type { MethodOutcome } from './methodOutcome';
 

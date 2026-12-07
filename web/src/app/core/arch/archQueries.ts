@@ -1,4 +1,4 @@
-import type { ArchElement, ArchNode } from '../../core/api/types/viewArch';
+import type { ArchElement, ArchNode } from '../api/types/viewArch';
 
 export function isArchElement(node: ArchNode): node is ArchElement {
   return 'tag' in node;

@@ -3,9 +3,9 @@ import { QueryClient } from '@tanstack/angular-query';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
 import { RecordApi } from '../../core/api/recordApi';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { evaluateModifier } from '../../core/expressions/expressionEvaluator';
+import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import { ActionRunner } from '../dialogs/actionRunner';
 import { ContentUrls } from '../../core/api/contentUrls';
 import { relationIds } from '../../core/api/narrow';
@@ -16,7 +16,7 @@ import { Badge } from '../../design/badge/badge';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
 import { mimetypeIcon } from '../../design/icon/mimetypeIcon';
-import { textContent } from '../shared/archQueries';
+import { textContent } from '../../core/arch/archQueries';
 import { RelatedTags } from '../shared/relatedTags';
 
 export interface CardField {

@@ -13,7 +13,7 @@ import { buildCardFields } from '../../kanban/cardFields';
 import { KanbanCard } from '../../kanban/kanbanCard';
 import { buildListColumns } from '../../list/listColumn';
 import { ListView, type RecordOpening } from '../../list/listView';
-import { childElements } from '../../shared/archQueries';
+import { childElements } from '../../../core/arch/archQueries';
 import { FieldWidget } from './fieldWidget';
 import { RecordAutocomplete } from './recordAutocomplete';
 

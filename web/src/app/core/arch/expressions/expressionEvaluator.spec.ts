@@ -1,4 +1,4 @@
-import type { RecordValues } from '../api/types/recordValues';
+import type { RecordValues } from '../../api/types/recordValues';
 import { evaluateExpression, evaluateModifier, modifierFieldNames } from './expressionEvaluator';
 
 describe('evaluateModifier', () => {

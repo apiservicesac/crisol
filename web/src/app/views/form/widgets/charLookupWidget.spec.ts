@@ -4,7 +4,7 @@ import { ApiError } from '../../../core/api/apiError';
 import { RecordApi } from '../../../core/api/recordApi';
 import type { RecordValues } from '../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { ToastStore } from '../../../design/toast/toastStore';
+import { ToastStore } from '../../../core/feedback/toastStore';
 import { FormContext } from '../formContext';
 import { CharLookupWidget } from './charLookupWidget';
 

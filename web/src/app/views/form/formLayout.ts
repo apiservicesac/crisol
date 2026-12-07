@@ -1,7 +1,7 @@
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { modifierFieldNames } from '../../core/expressions/expressionEvaluator';
-import { childElements, fieldElements } from '../shared/archQueries';
+import { modifierFieldNames } from '../../core/arch/expressions/expressionEvaluator';
+import { childElements, fieldElements } from '../../core/arch/archQueries';
 
 /**
  * Where each part of a form arch renders: header buttons and statusbar, the sheet, the stat button box, and whether

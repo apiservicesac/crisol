@@ -10,9 +10,9 @@ import {
 } from '@angular/core';
 import { TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { evaluateModifier } from '../../../core/expressions/expressionEvaluator';
+import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
 import { Tab } from '../../../design/tabs/tab';
-import { childElements } from '../../shared/archQueries';
+import { childElements } from '../../../core/arch/archQueries';
 import { FormContext } from '../formContext';
 
 @Component({

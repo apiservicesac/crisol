@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import type { RecordValues } from '../../core/api/types/recordValues';
-import type { EditablePosition } from '../shared/archCapabilities';
+import type { EditablePosition } from '../../core/arch/archCapabilities';
 
 /** The row of an editable list being edited: a record id, or `new` for the line being added. */
 export type EditedRow = number | 'new';

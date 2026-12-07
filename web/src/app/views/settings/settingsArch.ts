@@ -1,7 +1,7 @@
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { matchesSearch } from '../../core/format/searchText';
-import { childElements, isArchElement } from '../shared/archQueries';
+import { childElements, isArchElement } from '../../core/arch/archQueries';
 
 /** One `<app>` of a settings arch: an entry of the sidebar and its section. */
 export interface SettingsApp {

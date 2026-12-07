@@ -1,5 +1,5 @@
-import { isRecordObject, trustServerJson } from '../api/narrow';
-import type { RecordValues } from '../api/types/recordValues';
+import { isRecordObject, trustServerJson } from '../../api/narrow';
+import type { RecordValues } from '../../api/types/recordValues';
 import type { ComparisonOperator, Expression } from './expression';
 import { isTruthy } from './isTruthy';
 

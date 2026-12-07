@@ -15,7 +15,7 @@ import { Button } from '../../design/button/button';
 import { Confirmation } from '../../design/confirmDialog/confirmation';
 import { EmptyState } from '../../design/emptyState/emptyState';
 import { Icon } from '../../design/icon/icon';
-import { ToastStore } from '../../design/toast/toastStore';
+import { ToastStore } from '../../core/feedback/toastStore';
 import { MenuStore } from '../../shell/menuStore';
 import { ActionResolver } from '../../core/router/actionResolver';
 import { ActionStack } from '../../core/router/actionStack';
