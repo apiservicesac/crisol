@@ -8,12 +8,15 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+base64 = "0.22.1"
 chrono = "0.4.45"
 crisol-core = { version = "0.1.0", path = "../../crates/crisol-core" }
 crisol-jobs = { version = "0.1.0", path = "../../crates/crisol-jobs" }
 crisol-macros = { version = "0.1.0", path = "../../crates/crisol-macros" }
 crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
+crisol-qweb = { version = "0.1.0", path = "../../crates/crisol-qweb" }
 crisol-security = { version = "0.1.0", path = "../../crates/crisol-security" }
+crisol-views = { version = "0.1.0", path = "../../crates/crisol-views" }
 httparse = "1.10.1"
 lettre = { version = "0.11.25", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls-tls"] }
 rust_decimal = "1.43.0"
@@ -28,5 +31,5 @@ webpki-roots = "1.0.12"
 [dev-dependencies]
 crisol-testkit = { path = "../../crates/crisol-testkit" }
 crisol-loader = { path = "../../crates/crisol-loader" }
-crisol-views = { path = "../../crates/crisol-views" }
+crisol-qweb = { path = "../../crates/crisol-qweb" }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }

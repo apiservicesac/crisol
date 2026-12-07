@@ -624,12 +624,14 @@ dependencies = [
 name = "crisol-module-base"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "chrono",
  "crisol-core",
  "crisol-jobs",
  "crisol-loader",
  "crisol-macros",
  "crisol-orm",
+ "crisol-qweb",
  "crisol-security",
  "crisol-testkit",
  "crisol-views",

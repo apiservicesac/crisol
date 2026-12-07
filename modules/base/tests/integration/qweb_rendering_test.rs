@@ -1,0 +1,115 @@
+use crisol_core::FieldValues;
+use crisol_loader::{DataFileLoader, LoadedIdentifiers};
+use crisol_module_base::services::QwebRendering;
+use crisol_orm::{Environment, ModuleDataFile};
+use crisol_qweb::{QwebRecords, QwebScope, QwebValue};
+use crisol_testkit::TestDatabase;
+
+async fn load(environment: &mut Environment, content: &str) {
+    let file = ModuleDataFile::new("views/test_templates.xml", content);
+    DataFileLoader::load(environment, "base", &file, &mut LoadedIdentifiers::new())
+        .await
+        .unwrap();
+}
+
+#[tokio::test]
+async fn templates_render_records_with_their_formats_and_extensions() {
+    let database = TestDatabase::with_base("base_qweb_rendering").await;
+    let mut environment = database
+        .environment()
+        .await
+        .with_companies(vec![1])
+        .with_company(1);
+    load(
+        &mut environment,
+        r#"<odoo>
+            <template id="test_partner_card">
+                <div class="card">
+                    <h1 t-field="doc.name"/>
+                    <p t-if="doc.city">City: <span t-field="doc.city"/></p>
+                    <p>Type: <span t-field="doc.company_type"/></p>
+                    <p t-out="format_amount(1234.5, res_company.currency_id)"/>
+                    <ul><li t-foreach="doc.child_ids" t-as="child" t-out="child.name"/></ul>
+                    <p t-field="doc.comment">No notes</p>
+                </div>
+            </template>
+            <template id="test_partner_card_extra" inherit_id="base.test_partner_card">
+                <xpath expr="//h1" position="after"><small t-out="doc.parent_id.name or 'no parent'"/></xpath>
+            </template>
+        </odoo>"#,
+    )
+    .await;
+    let parent = environment
+        .create(
+            "res.partner",
+            vec![
+                FieldValues::new()
+                    .with("name", "Andes & Co")
+                    .with("is_company", true)
+                    .with("city", "Arequipa"),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    environment
+        .create(
+            "res.partner",
+            vec![
+                FieldValues::new()
+                    .with("name", "Ana")
+                    .with("parent_id", parent),
+                FieldValues::new()
+                    .with("name", "Luis")
+                    .with("parent_id", parent),
+            ],
+        )
+        .await
+        .unwrap();
+    let doc = QwebRecords::new("res.partner", vec![parent]);
+    let html = QwebRendering::render(
+        &mut environment,
+        "base.test_partner_card",
+        QwebScope::new().with("doc", QwebValue::Records(doc.clone())),
+        &[doc],
+    )
+    .await
+    .unwrap();
+    let compact: String = html.split_ascii_whitespace().collect::<Vec<_>>().join(" ");
+    assert_eq!(
+        compact,
+        "<div class=\"card\"> <h1>Andes &amp; Co</h1><small>no parent</small> <p>City: <span>Arequipa</span></p> \
+         <p>Type: <span>Company</span></p> <p>$\u{a0}1,234.50</p> <ul><li>Ana</li><li>Luis</li></ul> <p>No notes</p> </div>"
+    );
+}
+
+#[tokio::test]
+async fn errors_name_the_template_and_unknown_templates_are_refused() {
+    let database = TestDatabase::with_base("base_qweb_rendering_errors").await;
+    let mut environment = database.environment().await;
+    load(
+        &mut environment,
+        r#"<odoo><template id="test_broken"><p t-out="doc.missing_field"/></template></odoo>"#,
+    )
+    .await;
+    let scope = QwebScope::new().with(
+        "doc",
+        QwebValue::Records(QwebRecords::new("res.partner", vec![1])),
+    );
+    let error = QwebRendering::render(&mut environment, "base.test_broken", scope, &[])
+        .await
+        .unwrap_err();
+    assert!(error.to_string().contains("missing_field"), "{error}");
+    let error = QwebRendering::render(&mut environment, "base.nothing", QwebScope::new(), &[])
+        .await
+        .unwrap_err();
+    assert!(error.to_string().contains("base.nothing"), "{error}");
+    let subject = QwebRendering::render_inline(
+        &mut environment,
+        "Hello {{ user.name || 'nobody' }} from {{ res_company.name }}",
+        QwebScope::new(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(subject, "Hello nobody from ");
+}
