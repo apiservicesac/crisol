@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
-use crisol_core::{CodeTerm, ModuleManifest};
+use crisol_core::CodeTerm;
 use crisol_jobs::CronScheduler;
-use crisol_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
+use crisol_macros::module;
+use crisol_orm::{Module, RegistryBuilder};
 use crisol_transport::ImageProcessor;
 
 use crate::jobs::{
@@ -30,26 +31,8 @@ use crate::services::{
 /// Registers the base models, methods, data, views, menus and translations.
 pub struct BaseModule;
 
-impl BaseModule {
-    pub const NAME: &'static str = "base";
-}
-
+#[module(manifest = "manifest.toml")]
 impl Module for BaseModule {
-    fn manifest(&self) -> ModuleManifest {
-        ModuleManifest::new(
-            Self::NAME,
-            env!("CARGO_PKG_VERSION"),
-            "Companies, contacts, users, access rights and system models",
-        )
-        .shortdesc("Base")
-        .description("The kernel of Crisol, needed by every installation.")
-        .author("Crisol")
-        .category("Hidden/Core")
-        .license("Other OSI approved licence")
-        .icon("box")
-        .application()
-    }
-
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(InstalledModule::definition());
         registry.model(ExternalIdentifier::definition());
@@ -149,128 +132,6 @@ impl Module for BaseModule {
         registry.job_handler(CronTriggerCleanup::NAME, Arc::new(CronTriggerCleanup));
         registry.job_handler(FinishedJobsCleanup::NAME, Arc::new(FinishedJobsCleanup));
         registry.job_handler(ReportBatch::NAME, Arc::new(ReportBatch));
-    }
-
-    fn data_files(&self) -> Vec<ModuleDataFile> {
-        vec![
-            ModuleDataFile::new(
-                "data/res_currency_data.xml",
-                include_str!("../data/res_currency_data.xml"),
-            ),
-            ModuleDataFile::new(
-                "data/res_country_data.xml",
-                include_str!("../data/res_country_data.xml"),
-            ),
-            ModuleDataFile::new(
-                "data/res_country_state_data.xml",
-                include_str!("../data/res_country_state_data.xml"),
-            ),
-            ModuleDataFile::new(
-                "data/res_country_group_data.xml",
-                include_str!("../data/res_country_group_data.xml"),
-            ),
-            ModuleDataFile::new(
-                "data/res_lang_data.xml",
-                include_str!("../data/res_lang_data.xml"),
-            ),
-            ModuleDataFile::new(
-                "security/base_groups.xml",
-                include_str!("../security/base_groups.xml"),
-            ),
-            ModuleDataFile::new(
-                "data/report_paperformat_data.xml",
-                include_str!("../data/report_paperformat_data.xml"),
-            ),
-            ModuleDataFile::new("data/base_data.xml", include_str!("../data/base_data.xml")),
-            ModuleDataFile::new(
-                "data/ir_cron_data.xml",
-                include_str!("../data/ir_cron_data.xml"),
-            ),
-            ModuleDataFile::new(
-                "data/res_partner_data.xml",
-                include_str!("../data/res_partner_data.xml"),
-            ),
-            ModuleDataFile::new(
-                "security/base_security.xml",
-                include_str!("../security/base_security.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/partner_views.xml",
-                include_str!("../views/partner_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/bank_views.xml",
-                include_str!("../views/bank_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/localization_views.xml",
-                include_str!("../views/localization_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/settings_views.xml",
-                include_str!("../views/settings_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/security_views.xml",
-                include_str!("../views/security_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/attachment_views.xml",
-                include_str!("../views/attachment_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/device_views.xml",
-                include_str!("../views/device_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/technical_views.xml",
-                include_str!("../views/technical_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/ir_cron_views.xml",
-                include_str!("../views/ir_cron_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/ir_mail_server_views.xml",
-                include_str!("../views/ir_mail_server_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/config_parameter_views.xml",
-                include_str!("../views/config_parameter_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/default_value_views.xml",
-                include_str!("../views/default_value_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/ir_actions_report_views.xml",
-                include_str!("../views/ir_actions_report_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/report_paperformat_views.xml",
-                include_str!("../views/report_paperformat_views.xml"),
-            ),
-            ModuleDataFile::new(
-                "views/res_config_settings_views.xml",
-                include_str!("../views/res_config_settings_views.xml"),
-            ),
-            ModuleDataFile::new("data/menus.xml", include_str!("../data/menus.xml")),
-        ]
-    }
-
-    fn renamed_identifiers(&self) -> Vec<ModuleDataFile> {
-        vec![ModuleDataFile::new(
-            "migrations/renamed_identifiers.csv",
-            include_str!("../migrations/renamed_identifiers.csv"),
-        )]
-    }
-
-    fn translation_files(&self) -> Vec<ModuleTranslationFile> {
-        vec![
-            ModuleTranslationFile::new("i18n/es.po", include_str!("../i18n/es.po")),
-            ModuleTranslationFile::new("i18n/es_419.po", include_str!("../i18n/es_419.po")),
-            ModuleTranslationFile::new("i18n/base.pot", include_str!("../i18n/base.pot")),
-        ]
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {
