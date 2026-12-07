@@ -1,6 +1,7 @@
 //! A QWeb template engine compatible with Odoo 20: Python-like expressions,
 //! the `t-*` directives, escaping with Markup, `t-call` with its content as
-//! `0`. Records, fields and templates are reached through a `QwebContext`; the engine knows nothing
+//! `0`, and Odoo's `inline_template` for one-line texts. Records, fields and
+//! templates are reached through a `QwebContext`; the engine knows nothing
 //! of the database, so reports, emails and later the portal share it.
 
 pub mod attribute_instruction;
@@ -19,6 +20,8 @@ mod expression_token;
 pub mod format_part;
 pub mod format_string;
 pub mod html_escaper;
+pub mod inline_part;
+pub mod inline_template;
 pub mod loop_directive;
 pub mod options_directive;
 pub mod output_directive;
@@ -59,6 +62,8 @@ use expression_token::ExpressionToken;
 pub use format_part::FormatPart;
 pub use format_string::FormatString;
 pub use html_escaper::HtmlEscaper;
+pub use inline_part::InlinePart;
+pub use inline_template::InlineTemplate;
 pub use loop_directive::LoopDirective;
 pub use options_directive::OptionsDirective;
 pub use output_directive::OutputDirective;
