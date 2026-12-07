@@ -5,7 +5,7 @@ use axum::extract::{Path, State};
 use chrono::{DateTime, Utc};
 use crisol_core::{FieldKind, Value};
 use crisol_orm::Operation;
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use serde_json::{Value as JsonValue, json};
 use sqlx::Row;
 
@@ -19,6 +19,8 @@ pub(crate) struct HistoryEndpoints;
 
 impl HistoryEndpoints {
     pub(crate) const LIMIT: i64 = 200;
+    /// The table of `audit.log`, which base declares.
+    pub(crate) const AUDIT_TABLE: &'static str = "audit_log";
     pub(crate) const USER_MODEL: &'static str = "res.users";
 
     pub(crate) async fn history(
@@ -39,8 +41,9 @@ impl HistoryEndpoints {
             parameters.push_value(&FieldKind::Char, &Value::from(model.as_str()))?;
         let record_parameter =
             parameters.push_value(&FieldKind::Json, &Value::Json(json!([request.id])))?;
+        let audit_table = SqlIdentifier::quote(Self::AUDIT_TABLE)?;
         let sql = format!(
-            "SELECT id, create_date, user_id, operation, method, changes FROM audit_log \
+            "SELECT id, create_date, user_id, operation, method, changes FROM {audit_table} \
              WHERE model = {model_parameter} AND record_ids @> {record_parameter} \
              ORDER BY id DESC LIMIT {}",
             Self::LIMIT

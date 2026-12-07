@@ -1,6 +1,8 @@
 use crisol_core::BoxFuture;
-use crisol_orm::sql::SqlStatement;
+use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
+
+use crate::models::UserLog;
 
 /// `base.user_log_gc`: keeps the last login of each user (Odoo's
 /// `_gc_user_logs`).
@@ -10,14 +12,14 @@ impl UserLogCleanup {
     pub const NAME: &'static str = "base.user_log_gc";
 
     async fn clean(environment: &mut Environment) -> Result<(), OrmError> {
+        let log_table = SqlIdentifier::quote(UserLog::TABLE)?;
         environment
-            .execute(SqlStatement::without_parameters(
-                "DELETE FROM \"res_users_log\" AS \"older\" WHERE EXISTS ( \
-                     SELECT 1 FROM \"res_users_log\" AS \"newer\" \
+            .execute(SqlStatement::without_parameters(format!(
+                "DELETE FROM {log_table} AS \"older\" WHERE EXISTS ( \
+                     SELECT 1 FROM {log_table} AS \"newer\" \
                      WHERE \"newer\".\"create_uid\" = \"older\".\"create_uid\" \
                        AND \"newer\".\"create_date\" > \"older\".\"create_date\")"
-                    .to_owned(),
-            ))
+            )))
             .await?;
         Ok(())
     }

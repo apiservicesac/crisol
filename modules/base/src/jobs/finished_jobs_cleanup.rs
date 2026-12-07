@@ -1,6 +1,6 @@
 use crisol_core::{BoxFuture, FieldKind, Value};
-use crisol_jobs::JobState;
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_jobs::{Job, JobState};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 /// `base.job_gc`: deletes the jobs done or cancelled more than
@@ -17,8 +17,9 @@ impl FinishedJobsCleanup {
         let cancelled = parameters.push_text(JobState::Cancelled.as_str());
         let days =
             parameters.push_value(&FieldKind::Integer, &Value::Integer(Self::RETENTION_DAYS))?;
+        let job_table = SqlIdentifier::quote(Job::TABLE)?;
         let sql = format!(
-            "DELETE FROM \"crisol_job\" WHERE \"state\" IN ({done}, {cancelled}) \
+            "DELETE FROM {job_table} WHERE \"state\" IN ({done}, {cancelled}) \
              AND \"write_date\" < now() - make_interval(days => {days}::int)"
         );
         environment

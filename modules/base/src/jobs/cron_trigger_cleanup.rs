@@ -1,5 +1,6 @@
 use crisol_core::BoxFuture;
-use crisol_orm::sql::SqlStatement;
+use crisol_jobs::{Cron, CronTrigger};
+use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 /// `base.cron_trigger_gc`: deletes the triggers of inactive scheduled
@@ -11,13 +12,14 @@ impl CronTriggerCleanup {
     pub const NAME: &'static str = "base.cron_trigger_gc";
 
     async fn clean(environment: &mut Environment) -> Result<(), OrmError> {
+        let trigger_table = SqlIdentifier::quote(CronTrigger::TABLE)?;
+        let cron_table = SqlIdentifier::quote(Cron::TABLE)?;
         environment
-            .execute(SqlStatement::without_parameters(
-                "DELETE FROM \"ir_cron_trigger\" AS \"trigger\" USING \"ir_cron\" AS \"cron\" \
+            .execute(SqlStatement::without_parameters(format!(
+                "DELETE FROM {trigger_table} AS \"trigger\" USING {cron_table} AS \"cron\" \
                  WHERE \"trigger\".\"cron_id\" = \"cron\".\"id\" AND NOT \"cron\".\"active\" \
                    AND \"trigger\".\"call_at\" < now() - interval '1 week'"
-                    .to_owned(),
-            ))
+            )))
             .await?;
         Ok(())
     }

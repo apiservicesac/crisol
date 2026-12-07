@@ -1,6 +1,8 @@
 use crisol_core::{BoxFuture, FieldKind, Value};
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
+
+use crate::models::DeviceLog;
 
 /// `base.device_log_gc`: keeps the last device log entry of each session,
 /// platform, browser and address (Odoo's `_gc_device_log`); after a first
@@ -16,8 +18,9 @@ impl DeviceLogCleanup {
             &FieldKind::DateTime,
             &job.last_call.map_or(Value::Null, Value::DateTime),
         )?;
+        let device_log_table = SqlIdentifier::quote(DeviceLog::TABLE)?;
         let sql = format!(
-            "DELETE FROM \"res_device_log\" AS \"older\" USING \"res_device_log\" AS \"newer\" \
+            "DELETE FROM {device_log_table} AS \"older\" USING {device_log_table} AS \"newer\" \
              WHERE \"older\".\"session_identifier\" = \"newer\".\"session_identifier\" \
                AND \"older\".\"platform\" IS NOT DISTINCT FROM \"newer\".\"platform\" \
                AND \"older\".\"browser\" IS NOT DISTINCT FROM \"newer\".\"browser\" \

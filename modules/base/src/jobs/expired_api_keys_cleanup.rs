@@ -1,6 +1,8 @@
 use crisol_core::BoxFuture;
-use crisol_orm::sql::SqlStatement;
+use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
+
+use crate::models::ApiKey;
 
 /// `base.api_key_gc`: deletes the API keys past their expiration date
 /// (Odoo's `_gc_user_apikeys`).
@@ -10,12 +12,12 @@ impl ExpiredApiKeysCleanup {
     pub const NAME: &'static str = "base.api_key_gc";
 
     async fn clean(environment: &mut Environment) -> Result<(), OrmError> {
+        let api_key_table = SqlIdentifier::quote(ApiKey::TABLE)?;
         environment
-            .execute(SqlStatement::without_parameters(
-                "DELETE FROM \"res_users_apikeys\" \
+            .execute(SqlStatement::without_parameters(format!(
+                "DELETE FROM {api_key_table} \
                  WHERE \"expiration_date\" IS NOT NULL AND \"expiration_date\" < now()"
-                    .to_owned(),
-            ))
+            )))
             .await?;
         Ok(())
     }

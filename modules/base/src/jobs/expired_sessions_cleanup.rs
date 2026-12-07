@@ -1,7 +1,8 @@
 use crisol_core::{BoxFuture, FieldKind, Value};
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
+use crate::models::{Device, DeviceLog, Session};
 use crate::services::DeviceRevocation;
 
 /// `base.session_gc`: deletes expired sessions and marks revoked the
@@ -18,16 +19,19 @@ impl ExpiredSessionsCleanup {
             &FieldKind::Integer,
             &Value::Integer(DeviceRevocation::IDENTIFIER_LENGTH),
         )?;
+        let device_log_table = SqlIdentifier::quote(DeviceLog::TABLE)?;
+        let session_table = SqlIdentifier::quote(Session::TABLE)?;
+        let device_table = SqlIdentifier::quote(Device::TABLE)?;
         let sql = format!(
-            "WITH \"expired\" AS (DELETE FROM \"auth_session\" WHERE \"expires_at\" <= now()), \
+            "WITH \"expired\" AS (DELETE FROM {session_table} WHERE \"expires_at\" <= now()), \
              \"live\" AS (SELECT left(\"token_hash\", {length}::int) AS \"identifier\" \
-                 FROM \"auth_session\" WHERE \"expires_at\" > now()), \
-             \"devices\" AS (UPDATE \"res_device\" SET \"revoked\" = true, \"write_date\" = now() \
+                 FROM {session_table} WHERE \"expires_at\" > now()), \
+             \"devices\" AS (UPDATE {device_table} SET \"revoked\" = true, \"write_date\" = now() \
                  WHERE NOT \"revoked\" AND NOT EXISTS (SELECT 1 FROM \"live\" \
-                     WHERE \"live\".\"identifier\" = \"res_device\".\"session_identifier\")) \
-             UPDATE \"res_device_log\" SET \"revoked\" = true, \"write_date\" = now() \
+                     WHERE \"live\".\"identifier\" = {device_table}.\"session_identifier\")) \
+             UPDATE {device_log_table} SET \"revoked\" = true, \"write_date\" = now() \
              WHERE NOT \"revoked\" AND NOT EXISTS (SELECT 1 FROM \"live\" \
-                 WHERE \"live\".\"identifier\" = \"res_device_log\".\"session_identifier\")"
+                 WHERE \"live\".\"identifier\" = {device_log_table}.\"session_identifier\")"
         );
         environment
             .execute(SqlStatement::new(sql, parameters))
