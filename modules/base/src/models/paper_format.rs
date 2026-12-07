@@ -1,5 +1,5 @@
 use crisol_core::typed::One2many;
-use crisol_core::{CrisolError, FieldValues, Value};
+use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
 use crisol_macros::{methods, model};
 
 use super::{PaperPrintHeight, PaperPrintWidth, PaperSize, ReportAction};
@@ -106,6 +106,13 @@ pub struct PaperFormat {
 
 #[methods]
 impl PaperFormat {
+    pub const FORMAT_OR_PAGE: CodeTerm = CodeTerm::new(
+        "base",
+        "You can select either a format or a specific page width/height, but not both.",
+        file!(),
+    );
+    pub const MESSAGES: [CodeTerm; 1] = [Self::FORMAT_OR_PAGE];
+
     /// Odoo's `_check_format_or_page`: a standard format or a page size, not both.
     #[constraint(fields = ["format", "page_width", "page_height"])]
     fn check_format_or_page(records: &[FieldValues]) -> Result<(), CrisolError> {
@@ -125,8 +132,7 @@ impl PaperFormat {
         });
         match both {
             true => Err(CrisolError::Validation(
-                "You can select either a format or a specific page width/height, but not both."
-                    .to_owned(),
+                Self::FORMAT_OR_PAGE.source.to_owned(),
             )),
             false => Ok(()),
         }

@@ -173,6 +173,56 @@ msgid "A value is mandatory"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__a0
+msgid "A0 841 x 1189 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__a1
+msgid "A1 594 x 841 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__a2
+msgid "A2 420 x 594 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__a3
+msgid "A3 297 x 420 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__a4
+msgid "A4 210 x 297 mm, 8.26 x 11.69 inches"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__a5
+msgid "A5 148 x 210 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__a6
+msgid "A6 105 x 148 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__a7
+msgid "A7 74 x 105 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__a8
+msgid "A8 52 x 74 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__a9
+msgid "A9 37 x 52 mm"
+msgstr ""
+
+#. module: base
 #: model:res.country,vat_label:base.au
 msgid "ABN"
 msgstr ""
@@ -363,6 +413,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_filters__action_id
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__action_id
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_report__binding_type__action
 #: model_terms:ir.ui.view,arch_db:base.view_window_action_search
 msgid "Action"
 msgstr ""
@@ -373,6 +424,7 @@ msgid "Action Description"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__name
 #: model:ir.model.fields,field_description:base.field_ir_cron__name
 msgid "Action Name"
 msgstr ""
@@ -534,6 +586,11 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_country_form
 msgid "Advanced Address Formatting"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
+msgid "Advanced Properties"
 msgstr ""
 
 #. module: base
@@ -1498,6 +1555,11 @@ msgid "Assign tags to your contacts to organize, filter and track them."
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__report_ids
+msgid "Associated reports"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_az_ast
 msgid "Astara"
 msgstr ""
@@ -1766,6 +1828,61 @@ msgstr ""
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_B
 msgid "B - MINING AND QUARRYING"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__b0
+msgid "B0 1000 x 1414 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__b1
+msgid "B1 707 x 1000 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__b10
+msgid "B10 31 x 44 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__b2
+msgid "B2 500 x 707 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__b3
+msgid "B3 353 x 500 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__b4
+msgid "B4 250 x 353 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__b5
+msgid "B5 176 x 250 mm, 6.93 x 9.84 inches"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__b6
+msgid "B6 125 x 176 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__b7
+msgid "B7 88 x 125 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__b8
+msgid "B8 62 x 88 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__b9
+msgid "B9 33 x 62 mm"
 msgstr ""
 
 #. module: base
@@ -2418,7 +2535,13 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__binding_model_id
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__binding_model_id
 msgid "Binding Model"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__binding_type
+msgid "Binding Type"
 msgstr ""
 
 #. module: base
@@ -2551,6 +2674,11 @@ msgstr ""
 #. module: base
 #: model:res.currency,full_name:base.BWP
 msgid "Botswana pula"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__margin_bottom
+msgid "Bottom Margin (mm)"
 msgstr ""
 
 #. module: base
@@ -2817,6 +2945,11 @@ msgstr ""
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_C
 msgid "C - MANUFACTURING"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__c5e
+msgid "C5E 163 x 229 mm"
 msgstr ""
 
 #. module: base
@@ -3709,6 +3842,11 @@ msgid "Column referring to the record in the model table"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__comm10e
+msgid "Comm10E 105 x 241 mm, U.S. Common 10 Envelope"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_act_window__view_mode
 msgid "Comma separated: kanban,list,form"
 msgstr ""
@@ -4340,6 +4478,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_job__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_cron__create_uid
@@ -4358,6 +4497,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__create_uid
+#: model:ir.model.fields,field_description:base.field_report_paperformat__create_uid
 #: model:ir.model.fields,field_description:base.field_res_bank__create_uid
 #: model:ir.model.fields,field_description:base.field_res_company__create_uid
 #: model:ir.model.fields,field_description:base.field_res_config_settings__create_uid
@@ -4397,6 +4537,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_job__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_date
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__create_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_date
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__create_date
 #: model:ir.model.fields,field_description:base.field_ir_cron__create_date
@@ -4415,6 +4556,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__create_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__create_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__create_date
+#: model:ir.model.fields,field_description:base.field_report_paperformat__create_date
 #: model:ir.model.fields,field_description:base.field_res_bank__create_date
 #: model:ir.model.fields,field_description:base.field_res_company__create_date
 #: model:ir.model.fields,field_description:base.field_res_config_settings__create_date
@@ -4658,6 +4800,7 @@ msgid "Cusco"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__custom
 #: model:ir.model.fields.selection,name:base.selection__res_company__layout_background__custom
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_search
@@ -4755,6 +4898,11 @@ msgstr ""
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_D
 msgid "D - ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__dle
+msgid "DLE 110 x 220 mm"
 msgstr ""
 
 #. module: base
@@ -4972,6 +5120,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model__order
 msgid "Default order of its records"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__default
+msgid "Default paper format?"
 msgstr ""
 
 #. module: base
@@ -5221,10 +5374,20 @@ msgid "Dirham"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__disable_shrinking
+msgid "Disable smart shrinking"
+msgstr ""
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Discard"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__header_line
+msgid "Display a header line"
 msgstr ""
 
 #. module: base
@@ -5325,6 +5488,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_grant__domain
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__domain
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__domain
 #: model:ir.model.fields,field_description:base.field_ir_filters__domain
 msgid "Domain"
 msgstr ""
@@ -5816,6 +5980,11 @@ msgid "Execution"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__executive
+msgid "Executive 7.5 x 10 inches, 190.5 x 254 mm"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__expiration_date
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys_description__expiration_date
 msgid "Expiration Date"
@@ -5843,6 +6012,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__explain_id
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__explain_id
 msgid "Explanation"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_report_paperformat__report_ids
+msgid "Explicitly associated reports"
 msgstr ""
 
 #. module: base
@@ -5894,6 +6068,11 @@ msgstr ""
 #. module: base
 #: model:ir.model,name:base.model_ir_model_data
 msgid "External identifier"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__report_name
+msgid "External identifier of the QWeb template"
 msgstr ""
 
 #. module: base
@@ -6274,6 +6453,11 @@ msgid "Foggia"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__folio
+msgid "Folio 210 x 330 mm"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__crisol_grant__scope__related
 msgid "Following a related document"
 msgstr ""
@@ -6324,6 +6508,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__form
 #: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "Form"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__report_type
+msgid "Format"
 msgstr ""
 
 #. module: base
@@ -6851,6 +7040,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_groups
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__group_ids
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__group_ids
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__group_ids
 #: model:ir.model.fields,field_description:base.field_res_users__group_ids
@@ -7066,6 +7256,11 @@ msgid "H - TRANSPORTATION AND STORAGE"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_report__report_type__qweb-html
+msgid "HTML"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_az_hac
 msgid "Hacıqabul"
 msgstr ""
@@ -7180,6 +7375,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_sa_37
 msgid "Hazm Al Jalamid"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__header_spacing
+msgid "Header spacing"
 msgstr ""
 
 #. module: base
@@ -7447,6 +7647,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_job__id
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__id
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:base.field_ir_attachment__id
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:base.field_ir_cron__id
@@ -7465,6 +7666,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__id
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__id
+#: model:ir.model.fields,field_description:base.field_report_paperformat__id
 #: model:ir.model.fields,field_description:base.field_res_bank__id
 #: model:ir.model.fields,field_description:base.field_res_company__id
 #: model:ir.model.fields,field_description:base.field_res_config_settings__id
@@ -7617,6 +7819,20 @@ msgid ""
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__attachment_use
+msgid ""
+"If enabled, then the second time the user prints with same attachment name, "
+"it returns the previous report."
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__multi
+msgid ""
+"If set to true, the action will not be displayed on the right toolbar of a "
+"form view."
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_default__company_id
 msgid "If set, action binding only applies for this company"
 msgstr ""
@@ -7629,6 +7845,12 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_default__condition
 msgid "If set, applies the default upon condition."
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__domain
+msgid ""
+"If set, the action will only appear on records that matches the domain."
 msgstr ""
 
 #. module: base
@@ -9404,6 +9626,11 @@ msgid "Lancashire"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__orientation__landscape
+msgid "Landscape"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__lang
 #: model:ir.model.fields,field_description:base.field_res_partner__lang
 #: model:ir.model.fields,field_description:base.field_res_users__lang
@@ -9499,6 +9726,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_job__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_cron__write_uid
@@ -9517,6 +9745,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__write_uid
+#: model:ir.model.fields,field_description:base.field_report_paperformat__write_uid
 #: model:ir.model.fields,field_description:base.field_res_bank__write_uid
 #: model:ir.model.fields,field_description:base.field_res_company__write_uid
 #: model:ir.model.fields,field_description:base.field_res_config_settings__write_uid
@@ -9556,6 +9785,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_job__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_date
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__write_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_date
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__write_date
 #: model:ir.model.fields,field_description:base.field_ir_cron__write_date
@@ -9574,6 +9804,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__write_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__write_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__write_date
+#: model:ir.model.fields,field_description:base.field_report_paperformat__write_date
 #: model:ir.model.fields,field_description:base.field_res_bank__write_date
 #: model:ir.model.fields,field_description:base.field_res_company__write_date
 #: model:ir.model.fields,field_description:base.field_res_config_settings__write_date
@@ -9691,8 +9922,23 @@ msgid "Lecco"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__ledger
+msgid "Ledger 431.8 x 279.4 mm"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__margin_left
+msgid "Left Margin (mm)"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__direction__ltr
 msgid "Left-to-Right"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__legal
+msgid "Legal 8.5 x 14 inches, 215.9 x 355.6 mm"
 msgstr ""
 
 #. module: base
@@ -9749,6 +9995,11 @@ msgstr ""
 #. module: base
 #: model:res.currency,full_name:base.LSL
 msgid "Lesotho loti"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__letter
+msgid "Letter 8.5 x 11 inches, 215.9 x 279.4 mm"
 msgstr ""
 
 #. module: base
@@ -10970,6 +11221,7 @@ msgid "Model Description"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__model
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__model
 msgid "Model Name"
 msgstr ""
@@ -11001,7 +11253,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_view__model
-msgid "Model the view displays"
+msgid "Model the view displays; QWeb templates have none"
 msgstr ""
 
 #. module: base
@@ -11434,6 +11686,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_module_category__name
 #: model:ir.model.fields,field_description:base.field_ir_module_module_dependency__name
 #: model:ir.model.fields,field_description:base.field_ir_sequence__name
+#: model:ir.model.fields,field_description:base.field_report_paperformat__name
 #: model:ir.model.fields,field_description:base.field_res_bank__name
 #: model:ir.model.fields,field_description:base.field_res_company__name
 #: model:ir.model.fields,field_description:base.field_res_country_group__name
@@ -11936,6 +12189,14 @@ msgid "No Outgoing Servers yet"
 msgstr ""
 
 #. module: base
+#. odoo-python
+#: code:modules/base/src/services/report_renderer.rs:0
+msgid ""
+"No PDF engine is configured: start the crisol-pdf service and give its "
+"address with --pdf-engine-url (or print as HTML)."
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_sequence__implementation__no_gap
 msgid "No gap"
 msgstr ""
@@ -12348,6 +12609,11 @@ msgid "On Delete"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__multi
+msgid "On Multiple Doc."
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__on_delete
 msgid "On delete property for many2one fields"
 msgstr ""
@@ -12398,6 +12664,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_menu__group_ids
 msgid "Only these groups see the menu; empty means everyone"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__group_ids
+msgid "Only these groups see the report; everyone when empty"
 msgstr ""
 
 #. module: base
@@ -12540,6 +12811,11 @@ msgid "Organization this contact works for"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__orientation
+msgid "Orientation"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_it_or
 msgid "Oristano"
 msgstr ""
@@ -12637,6 +12913,11 @@ msgid "Outgoing mail servers for administrators"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__dpi
+msgid "Output DPI"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_nl_ov
 msgid "Overijssel"
 msgstr ""
@@ -12722,6 +13003,16 @@ msgid "P - EDUCATION"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_report__report_type__qweb-pdf
+msgid "PDF"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_report__report_type__qweb-pdf-chromium
+msgid "PDF (Chromium)"
+msgstr ""
+
+#. module: base
 #: model:res.currency,currency_unit_label:base.TOP
 msgid "Paanga"
 msgstr ""
@@ -12734,6 +13025,16 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_it_pd
 msgid "Padova"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__page_height
+msgid "Page height (mm)"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__page_width
+msgid "Page width (mm)"
 msgstr ""
 
 #. module: base
@@ -12807,6 +13108,53 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ph_63
 msgid "Pangasinan"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__paperformat_id
+#: model:ir.ui.menu,name:base.paper_format_menuitem
+msgid "Paper Format"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_report_paperformat
+msgid "Paper Format Config"
+msgstr ""
+
+#. module: base
+#: model:ir.actions.act_window,name:base.paper_format_action
+msgid "Paper Format General Configuration"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__paperformat_id
+msgid "Paper format"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.paperformat_view_form
+#: model_terms:ir.ui.view,arch_db:base.paperformat_view_tree
+msgid "Paper format configuration"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_paperformat_system
+msgid "Paper formats for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_paperformat_user
+msgid "Paper formats for users"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__format
+msgid "Paper size"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__paperformat_id
+msgid "Paper the company's documents print on"
 msgstr ""
 
 #. module: base
@@ -13388,6 +13736,11 @@ msgid "Porto"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__orientation__portrait
+msgid "Portrait"
+msgstr ""
+
+#. module: base
 #: model:res.country,name:base.pt
 msgid "Portugal"
 msgstr ""
@@ -13531,8 +13884,23 @@ msgid "Print for users"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__print_page_height
+msgid "Print page height (mm)"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__print_page_width
+msgid "Print page width (mm)"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__perm_print
 msgid "Print the records"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__print_report_name
+msgid "Printed Report Name"
 msgstr ""
 
 #. module: base
@@ -13704,6 +14072,11 @@ msgstr ""
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_Q
 msgid "Q - HUMAN HEALTH AND SOCIAL WORK ACTIVITIES"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__qweb
+msgid "QWeb"
 msgstr ""
 
 #. module: base
@@ -14115,6 +14488,11 @@ msgid "Relation Table"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__attachment_use
+msgid "Reload from Attachment"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_uk90
 msgid "Renfrewshire"
 msgstr ""
@@ -14125,8 +14503,52 @@ msgid "Repeat every x."
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_report__binding_type__report
+#: model_terms:ir.ui.view,arch_db:base.act_report_xml_search_view
+#: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
+msgid "Report"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_ir_actions_report
+msgid "Report Action"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__report_footer
 msgid "Report Footer"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.act_report_xml_search_view
+msgid "Report Xml"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_report_action_system
+msgid "Report actions for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_report_action_user
+msgid "Report actions for users"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.act_report_xml_view_tree
+msgid "Report xml"
+msgstr ""
+
+#. module: base
+#: model:ir.ui.menu,name:base.reporting_menuitem
+msgid "Reporting"
+msgstr ""
+
+#. module: base
+#: model:ir.actions.act_window,name:base.ir_action_report
+#: model:ir.ui.menu,name:base.menu_ir_action_report
+#: model:ir.ui.menu,name:base.reports_menuitem
+msgid "Reports"
 msgstr ""
 
 #. module: base
@@ -14292,6 +14714,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_it_ri
 msgid "Rieti"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__margin_right
+msgid "Right Margin (mm)"
 msgstr ""
 
 #. module: base
@@ -15091,6 +15518,11 @@ msgid "Saulkrastu novads"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__attachment
+msgid "Save as Attachment Prefix"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_it_sv
 msgid "Savona"
 msgstr ""
@@ -15256,6 +15688,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.ui.menu,name:base.menu_security
+#: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Security"
@@ -15274,6 +15707,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_my_sgr
 msgid "Selangor"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_report_paperformat__format
+msgid "Select Proper Paper size"
 msgstr ""
 
 #. module: base
@@ -15463,6 +15901,13 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Set custom access rights for new users"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__binding_model_id
+msgid ""
+"Setting a value makes this action available in the Print menu of the given "
+"model."
 msgstr ""
 
 #. module: base
@@ -16587,6 +17032,11 @@ msgid "Tabasco"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__report_paperformat__format__tabloid
+msgid "Tabloid 279.4 x 431.8 mm"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_sa_80
 msgid "Tabuk"
 msgstr ""
@@ -16808,6 +17258,7 @@ msgid "Technical Features"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__report_name
 #: model:ir.model.fields,field_description:base.field_ir_module_module__name
 msgid "Technical Name"
 msgstr ""
@@ -17237,6 +17688,12 @@ msgid ""
 msgstr ""
 
 #. module: base
+#. odoo-python
+#: code:modules/base/src/services/report_renderer.rs:0
+msgid "The report needs the %s PDF engine, but the server runs %s."
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_crisol_access_explain_field__field_id
 msgid "The restricted field"
 msgstr ""
@@ -17254,6 +17711,14 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_country_state__code
 msgid "The state code."
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__report_type
+msgid ""
+"The type of the report that will be rendered, each one having its own "
+"rendering method. HTML means the report will be opened directly in your "
+"browser, PDF means the report will be generated and downloaded by the user."
 msgstr ""
 
 #. module: base
@@ -17306,6 +17771,22 @@ msgstr ""
 #. odoo-python
 #: code:crates/crisol-orm/src/attachment/image_processor.rs:0
 msgid "This image is too large (above 50 megapixels): reduce its size."
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__attachment
+msgid ""
+"This is the filename of the attachment used to store the printing result. "
+"Keep empty to not save the printed reports. You can use a python expression "
+"with the object and time variables."
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__print_report_name
+msgid ""
+"This is the filename of the report going to download. Keep empty to not "
+"change the report filename. You can use a python expression with the "
+"'object' and 'time' variables."
 msgstr ""
 
 #. module: base
@@ -17522,6 +18003,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__help
 msgid "Tooltip of the field"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__margin_top
+msgid "Top Margin (mm)"
 msgstr ""
 
 #. module: base
@@ -18038,6 +18524,11 @@ msgstr ""
 #. module: base
 #: model:res.currency,full_name:base.UYU
 msgid "Uruguayan peso"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__css_margins
+msgid "Use css margins"
 msgstr ""
 
 #. module: base
@@ -19352,6 +19843,14 @@ msgstr ""
 msgid ""
 "You can either upload a file from your computer or copy/paste an internet "
 "link to your file."
+msgstr ""
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/models/paper_format.rs:0
+msgid ""
+"You can select either a format or a specific page width/height, but not "
+"both."
 msgstr ""
 
 #. module: base

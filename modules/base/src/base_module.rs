@@ -23,7 +23,7 @@ use crate::models::{
 
 use crate::services::{
     ApiKeyDuration, DefaultValues, FieldAccessLink, IdentityCheck, NewUserGroups,
-    PermissionGeneration, SmtpDelivery,
+    PermissionGeneration, ReportRenderer, SmtpDelivery,
 };
 
 /// Registers the base models, methods, data, views, menus and translations.
@@ -283,6 +283,8 @@ impl Module for BaseModule {
         terms.extend(ApiKeyDescription::MESSAGES);
         terms.extend(OwnPasswordChange::MESSAGES);
         terms.extend(CronScheduler::MESSAGES);
+        terms.extend(PaperFormat::MESSAGES);
+        terms.extend(ReportRenderer::MESSAGES);
         terms.push(SmtpDelivery::SUCCESSFUL_TEST);
         terms
     }

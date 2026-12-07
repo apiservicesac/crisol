@@ -41,6 +41,11 @@ msgid "Archived industries are hidden"
 msgstr "Las industrias archivadas se ocultan"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_report_paperformat__report_ids
+msgid "Associated reports"
+msgstr "Reportes asociados"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__company_rate
 msgid "Company Rate"
 msgstr "Tasa de la empresa"
@@ -89,6 +94,11 @@ msgid "Exchange rates by date and company"
 msgstr "Tasas de cambio por fecha y compañía"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_report_paperformat__report_ids
+msgid "Explicitly associated reports"
+msgstr "Reportes asociados explícitamente"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_company__report_footer
 msgid "Footer text displayed at the bottom of all reports."
 msgstr "Texto del pie de página que aparece al final de todos los reportes."
@@ -97,6 +107,15 @@ msgstr "Texto del pie de página que aparece al final de todos los reportes."
 #: model:ir.model.fields,help:base.field_res_company__company_details
 msgid "Header text displayed at the top of all reports."
 msgstr "Texto del encabezado que aparece al inicio de todos los reportes."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__attachment_use
+msgid ""
+"If enabled, then the second time the user prints with same attachment name, "
+"it returns the previous report."
+msgstr ""
+"Si está activado, la segunda vez que el usuario imprima con el mismo nombre "
+"de adjunto, se devolverá el reporte anterior."
 
 #. module: base
 #: model:ir.actions.act_window,name:base.res_partner_industry_action
@@ -150,6 +169,21 @@ msgid "Name of the industry in the classification"
 msgstr "Nombre de la industria en la clasificación"
 
 #. module: base
+#. odoo-python
+#: code:modules/base/src/services/report_renderer.rs:0
+msgid ""
+"No PDF engine is configured: start the crisol-pdf service and give its "
+"address with --pdf-engine-url (or print as HTML)."
+msgstr ""
+"No hay ningún motor PDF configurado: inicie el servicio crisol-pdf e indique"
+" su dirección con --pdf-engine-url (o imprima en HTML)."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__group_ids
+msgid "Only these groups see the report; everyone when empty"
+msgstr "Solo estos grupos ven el reporte; todos si está vacío"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__same_company_registry_partner_id
 #: model:ir.model.fields,field_description:base.field_res_partner__same_company_registry_partner_id
 #: model:ir.model.fields,field_description:base.field_res_users__same_company_registry_partner_id
@@ -164,15 +198,64 @@ msgid "Person"
 msgstr "Persona"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_report__print_report_name
+msgid "Printed Report Name"
+msgstr "Nombre del reporte impreso"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency__rate_ids
 #: model_terms:ir.ui.view,arch_db:base.view_currency_form
 msgid "Rates"
 msgstr "Tasas"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_report__binding_type__report
+#: model_terms:ir.ui.view,arch_db:base.act_report_xml_search_view
+#: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
+msgid "Report"
+msgstr "Reporte"
+
+#. module: base
+#: model:ir.model,name:base.model_ir_actions_report
+msgid "Report Action"
+msgstr "Acción de reporte"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__report_footer
 msgid "Report Footer"
 msgstr "Pie de página del reporte"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.act_report_xml_search_view
+msgid "Report Xml"
+msgstr "Reporte XML"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_report_action_system
+msgid "Report actions for administrators"
+msgstr "Acciones de reporte para administradores"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_report_action_user
+msgid "Report actions for users"
+msgstr "Acciones de reporte para usuarios"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.act_report_xml_view_tree
+msgid "Report xml"
+msgstr "Reporte XML"
+
+#. module: base
+#: model:ir.ui.menu,name:base.reporting_menuitem
+msgid "Reporting"
+msgstr "Reportes"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.ir_action_report
+#: model:ir.ui.menu,name:base.menu_ir_action_report
+#: model:ir.ui.menu,name:base.reports_menuitem
+msgid "Reports"
+msgstr "Reportes"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
@@ -229,3 +312,42 @@ msgstr "La tasa de la divisa a la divisa de la tasa 1 "
 #: model:ir.model.fields,help:base.field_res_currency__rate
 msgid "The rate of the currency to the currency of rate 1."
 msgstr "La tasa de la divisa a la divisa de la tasa 1."
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/services/report_renderer.rs:0
+msgid "The report needs the %s PDF engine, but the server runs %s."
+msgstr "El reporte necesita el motor PDF %s, pero el servidor usa %s."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__report_type
+msgid ""
+"The type of the report that will be rendered, each one having its own "
+"rendering method. HTML means the report will be opened directly in your "
+"browser, PDF means the report will be generated and downloaded by the user."
+msgstr ""
+"El tipo de reporte que se generará, cada uno con su propio método. HTML "
+"significa que el reporte se abrirá directamente en el navegador; PDF, que el"
+" reporte se generará y el usuario lo descargará."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__attachment
+msgid ""
+"This is the filename of the attachment used to store the printing result. "
+"Keep empty to not save the printed reports. You can use a python expression "
+"with the object and time variables."
+msgstr ""
+"Nombre del archivo adjunto donde se guarda el resultado de la impresión. "
+"Déjelo vacío para no guardar los reportes impresos. Puede usar una expresión"
+" Python con las variables object y time."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_report__print_report_name
+msgid ""
+"This is the filename of the report going to download. Keep empty to not "
+"change the report filename. You can use a python expression with the "
+"'object' and 'time' variables."
+msgstr ""
+"Nombre del archivo del reporte que se descargará. Déjelo vacío para no "
+"cambiarlo. Puede usar una expresión Python con las variables 'object' y "
+"'time'."

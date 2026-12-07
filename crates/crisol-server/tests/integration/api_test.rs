@@ -1876,10 +1876,7 @@ async fn reports_list_for_their_model_and_print_records() {
         )
         .await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
-    assert!(
-        error.to_string().contains("No PDF engine is configured"),
-        "{error}"
-    );
+    assert!(error.to_string().contains("--pdf-engine-url"), "{error}");
 
     let many: Vec<i64> = {
         let mut environment = server.database.environment().await;

@@ -1,5 +1,5 @@
 use crisol_core::ModuleManifest;
-use crisol_orm::{Module, ModuleDataFile, RegistryBuilder};
+use crisol_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{DocumentLayout, ReportLayout};
 
@@ -56,6 +56,14 @@ impl Module for WebModule {
                 "views/base_document_layout_views.xml",
                 include_str!("../views/base_document_layout_views.xml"),
             ),
+        ]
+    }
+
+    fn translation_files(&self) -> Vec<ModuleTranslationFile> {
+        vec![
+            ModuleTranslationFile::new("i18n/es.po", include_str!("../i18n/es.po")),
+            ModuleTranslationFile::new("i18n/es_419.po", include_str!("../i18n/es_419.po")),
+            ModuleTranslationFile::new("i18n/web.pot", include_str!("../i18n/web.pot")),
         ]
     }
 }

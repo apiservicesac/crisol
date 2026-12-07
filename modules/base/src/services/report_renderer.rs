@@ -1,4 +1,4 @@
-use crisol_core::CrisolError;
+use crisol_core::{CodeTerm, CrisolError};
 use crisol_orm::{Environment, OrmError, PdfDocument};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue, ValueDisplay};
 use crisol_security::UserContextLoader;
@@ -22,6 +22,18 @@ impl ReportRenderer {
     pub const PDF_MIMETYPE: &'static str = "application/pdf";
     pub const PRINT: &'static str = "print";
     pub const DOCTYPE: &'static str = "<!DOCTYPE html>";
+    pub const NO_ENGINE: CodeTerm = CodeTerm::new(
+        "base",
+        "No PDF engine is configured: start the crisol-pdf service and give its address with \
+         --pdf-engine-url (or print as HTML).",
+        file!(),
+    );
+    pub const OTHER_ENGINE: CodeTerm = CodeTerm::new(
+        "base",
+        "The report needs the %s PDF engine, but the server runs %s.",
+        file!(),
+    );
+    pub const MESSAGES: [CodeTerm; 2] = [Self::NO_ENGINE, Self::OTHER_ENGINE];
     const HTML_ROOT: &'static str = "<html";
 
     pub async fn render(
@@ -98,20 +110,19 @@ impl ReportRenderer {
         report: &ReportDefinition,
         ids: &[i64],
     ) -> Result<Vec<u8>, OrmError> {
-        let engine = environment.pdf_engine().cloned().ok_or_else(|| {
-            CrisolError::Validation(
-                "No PDF engine is configured: start the crisol-pdf service and give its address \
-                 with --pdf-engine-url (or print as HTML)."
-                    .to_owned(),
-            )
-        })?;
+        let engine = environment
+            .pdf_engine()
+            .cloned()
+            .ok_or_else(|| CrisolError::Validation(environment.translate(&Self::NO_ENGINE)))?;
         if let Some(wanted) = report.engine()
             && wanted != engine.name()
         {
-            return Err(CrisolError::Validation(format!(
-                "The report needs the {wanted} PDF engine, but the server runs {}.",
-                engine.name()
-            ))
+            return Err(CrisolError::Validation(
+                environment
+                    .translate(&Self::OTHER_ENGINE)
+                    .replacen("%s", wanted, 1)
+                    .replacen("%s", engine.name(), 1),
+            )
             .into());
         }
         let paper = ReportPaper::of(environment, report.paperformat_id).await?;
