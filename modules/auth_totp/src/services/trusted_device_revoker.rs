@@ -1,0 +1,64 @@
+use crisol_core::{FieldValues, Value};
+use crisol_orm::{ChangeFuture, Environment, ModelSchema, RecordObserver};
+
+use super::TrustedDevices;
+
+/// A new password forgets the user's trusted browsers (Odoo's
+/// `change_password` override in `auth_totp`).
+pub struct TrustedDeviceRevoker;
+
+impl TrustedDeviceRevoker {
+    pub const MODEL: &'static str = "res.users";
+    pub const PASSWORD_FIELD: &'static str = "password_hash";
+}
+
+impl RecordObserver for TrustedDeviceRevoker {
+    fn observes(&self, schema: &ModelSchema) -> bool {
+        schema.name == Self::MODEL
+    }
+
+    fn previous_fields(&self, schema: &ModelSchema) -> Vec<String> {
+        let _ = schema;
+        Vec::new()
+    }
+
+    fn created<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        model: &'a str,
+        ids: &'a [i64],
+    ) -> ChangeFuture<'a> {
+        let _ = (environment, model, ids);
+        Box::pin(async { Ok(()) })
+    }
+
+    fn written<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        model: &'a str,
+        previous: &'a [FieldValues],
+        values: &'a FieldValues,
+    ) -> ChangeFuture<'a> {
+        let _ = model;
+        Box::pin(async move {
+            if !values.contains(Self::PASSWORD_FIELD) {
+                return Ok(());
+            }
+            let ids: Vec<i64> = previous
+                .iter()
+                .filter_map(|record| record.get("id").and_then(Value::as_integer))
+                .collect();
+            TrustedDevices::revoke(environment, &ids).await
+        })
+    }
+
+    fn unlinking<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        model: &'a str,
+        ids: &'a [i64],
+    ) -> ChangeFuture<'a> {
+        let _ = (environment, model, ids);
+        Box::pin(async { Ok(()) })
+    }
+}

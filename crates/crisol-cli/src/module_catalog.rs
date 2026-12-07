@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use crisol_loader::{AddonsDirectory, DeclarativeModule, LoaderError};
 use crisol_module_auth_signup::AuthSignupModule;
+use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_base::BaseModule;
 use crisol_module_l10n_pe::PeruLocalizationModule;
 use crisol_module_mail::MailModule;
@@ -33,6 +34,7 @@ impl ModuleCatalog {
             &AuthSignupModule,
             &PhoneValidationModule,
             &SmsModule,
+            &AuthTotpModule,
         ];
         modules.extend(self.declarative.iter().map(|module| module as &dyn Module));
         modules
@@ -47,6 +49,7 @@ impl ModuleCatalog {
             Arc::new(AuthSignupModule),
             Arc::new(PhoneValidationModule),
             Arc::new(SmsModule),
+            Arc::new(AuthTotpModule),
         ];
         modules.extend(
             self.declarative

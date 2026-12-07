@@ -1,0 +1,85 @@
+use chrono::{Duration, Utc};
+use crisol_core::{CodeTerm, DomainParser, FieldValues};
+use crisol_orm::{Environment, OrmError, SearchOptions};
+use serde_json::json;
+
+/// Odoo's `TOTP_RATE_LIMITS`: five code checks and five code emails an hour
+/// per user. Each attempt is logged; a success clears the user's log.
+pub struct TotpRateLimit;
+
+impl TotpRateLimit {
+    pub const MODEL: &'static str = "auth.totp.rate.limit.log";
+    pub const CODE_CHECK: &'static str = "code_check";
+    pub const SEND_EMAIL: &'static str = "send_email";
+    pub const LIMIT: i64 = 5;
+    pub const INTERVAL_SECONDS: i64 = 3600;
+    pub const CODE_CHECK_REACHED: CodeTerm = CodeTerm::new(
+        "auth_totp",
+        "You reached the limit of code verifications for your account, please try again later.",
+        file!(),
+    );
+    pub const SEND_EMAIL_REACHED: CodeTerm = CodeTerm::new(
+        "auth_totp",
+        "You reached the limit of authentication mails sent for your account, please try again later.",
+        file!(),
+    );
+
+    /// Logs an attempt; answers the message to show when the limit is reached.
+    pub async fn attempt(
+        environment: &mut Environment,
+        user_id: i64,
+        limit_type: &str,
+        ip: Option<&str>,
+    ) -> Result<Option<String>, OrmError> {
+        let since = Utc::now() - Duration::seconds(Self::INTERVAL_SECONDS);
+        let domain = DomainParser::parse(&json!([
+            ["user_id", "=", user_id],
+            ["limit_type", "=", limit_type],
+            ["create_date", ">=", since.to_rfc3339()]
+        ]))?;
+        environment.enter_sudo();
+        let result = async {
+            if environment.search_count(Self::MODEL, &domain).await? >= Self::LIMIT {
+                let term = if limit_type == Self::SEND_EMAIL {
+                    Self::SEND_EMAIL_REACHED
+                } else {
+                    Self::CODE_CHECK_REACHED
+                };
+                return Ok(Some(environment.translate(&term)));
+            }
+            let mut values = FieldValues::new()
+                .with("user_id", user_id)
+                .with("limit_type", limit_type);
+            if let Some(ip) = ip {
+                values.insert("ip", crisol_core::Value::from(ip));
+            }
+            environment.create(Self::MODEL, vec![values]).await?;
+            Ok(None)
+        }
+        .await;
+        environment.leave_sudo();
+        result
+    }
+
+    /// Clears the user's attempts of a kind.
+    pub async fn purge(
+        environment: &mut Environment,
+        user_id: i64,
+        limit_type: &str,
+    ) -> Result<(), OrmError> {
+        let domain = DomainParser::parse(&json!([
+            ["user_id", "=", user_id],
+            ["limit_type", "=", limit_type]
+        ]))?;
+        environment.enter_sudo();
+        let purged = async {
+            let attempts = environment
+                .search(Self::MODEL, &domain, &SearchOptions::new())
+                .await?;
+            attempts.unlink(environment).await
+        }
+        .await;
+        environment.leave_sudo();
+        purged
+    }
+}

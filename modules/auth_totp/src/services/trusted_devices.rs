@@ -1,0 +1,89 @@
+use chrono::{Duration, Utc};
+use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_module_base::services::ConfigParameters;
+use crisol_orm::{Environment, OrmError, SearchOptions};
+use crisol_security::SessionToken;
+use serde_json::{Value as Json, json};
+
+/// Browsers that skip the second factor for a while (Odoo's
+/// `auth_totp.device` and `td_id` cookie): `auth_totp.trusted_device_age`
+/// days, 90 by default as in Odoo 19.
+pub struct TrustedDevices;
+
+impl TrustedDevices {
+    pub const MODEL: &'static str = "auth_totp.device";
+    pub const AGE_PARAMETER: &'static str = "auth_totp.trusted_device_age";
+    pub const DEFAULT_AGE_DAYS: i64 = 90;
+
+    /// Trusts a new browser of the user: answers `{"key", "max_age"}`, the
+    /// cookie's value and lifetime in seconds.
+    pub async fn trust(
+        environment: &mut Environment,
+        user_id: i64,
+        name: &str,
+    ) -> Result<Json, OrmError> {
+        let days = ConfigParameters::get_int(environment, Self::AGE_PARAMETER)
+            .await?
+            .filter(|days| *days > 0)
+            .unwrap_or(Self::DEFAULT_AGE_DAYS);
+        let key = SessionToken::generate().map_err(|error| {
+            OrmError::Core(crisol_core::CrisolError::Validation(error.to_string()))
+        })?;
+        environment.enter_sudo();
+        let created = environment
+            .create(
+                Self::MODEL,
+                vec![
+                    FieldValues::new()
+                        .with("name", name)
+                        .with("user_id", user_id)
+                        .with("key", key.digest())
+                        .with(
+                            "expiration_date",
+                            Value::DateTime(Utc::now() + Duration::days(days)),
+                        ),
+                ],
+            )
+            .await;
+        environment.leave_sudo();
+        created?;
+        Ok(json!({ "key": key.value(), "max_age": days * 24 * 3600 }))
+    }
+
+    /// Whether `key` is a browser the user still trusts.
+    pub async fn is_trusted(
+        environment: &mut Environment,
+        user_id: i64,
+        key: &str,
+    ) -> Result<bool, OrmError> {
+        if key.trim().is_empty() {
+            return Ok(false);
+        }
+        let domain = DomainParser::parse(&json!([
+            ["user_id", "=", user_id],
+            ["key", "=", SessionToken::from_value(key.trim()).digest()],
+            "|",
+            ["expiration_date", "=", false],
+            ["expiration_date", ">", Utc::now().to_rfc3339()]
+        ]))?;
+        environment.enter_sudo();
+        let count = environment.search_count(Self::MODEL, &domain).await;
+        environment.leave_sudo();
+        Ok(count? > 0)
+    }
+
+    /// Forgets every trusted browser of the users (Odoo's `_revoke_all_devices`).
+    pub async fn revoke(environment: &mut Environment, user_ids: &[i64]) -> Result<(), OrmError> {
+        let domain = DomainParser::parse(&json!([["user_id", "in", user_ids]]))?;
+        environment.enter_sudo();
+        let revoked = async {
+            let devices = environment
+                .search(Self::MODEL, &domain, &SearchOptions::new())
+                .await?;
+            devices.unlink(environment).await
+        }
+        .await;
+        environment.leave_sudo();
+        revoked
+    }
+}

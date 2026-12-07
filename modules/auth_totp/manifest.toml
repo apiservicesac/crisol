@@ -1,0 +1,9 @@
+name = "auth_totp"
+version = "0.1.0"
+summary = "Add two-factor authentication"
+shortdesc = "Two-Factor Authentication (TOTP)"
+author = "Crisol"
+category = "Hidden/Tools"
+license = "Other OSI approved licence"
+icon = "shield-check"
+depends = ["base"]

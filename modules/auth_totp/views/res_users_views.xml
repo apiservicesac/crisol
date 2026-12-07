@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="res_users_view_search" model="ir.ui.view">
+        <field name="name">res.users.view.search.inherit.auth.totp</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="totp_enabled" string="Two-factor authentication Enabled" domain='[["totp_enabled", "!=", false]]'/>
+                <filter name="totp_disabled" string="Two-factor authentication Disabled" domain='[["totp_enabled", "=", false]]'/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_totp_form" model="ir.ui.view">
+        <field name="name">user form: add totp status</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='page_security']/group[@name='security']" position="after">
+                <div name="auth_2fa" class="o_setting_row">
+                    <div>
+                        <h4>Two-factor Authentication</h4>
+                        <p>Recommended for extra security.</p>
+                    </div>
+                    <div name="div_action_totp_enable_wizard">
+                        <field name="totp_enabled" invisible="1"/>
+                        <div class="fw-bold" invisible="totp_enabled">Disabled</div>
+                        <div class="fw-bold" invisible="not totp_enabled">Enabled</div>
+                        <button name="action_totp_disable" type="object" string="Disable" class="btn btn-secondary" invisible="not totp_enabled"/>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_totp_field" model="ir.ui.view">
+        <field name="name">users preference: totp</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='auth']" position="after">
+                <div name="auth_2fa" class="o_setting_row">
+                    <div>
+                        <h4>Two-factor Authentication</h4>
+                        <p>Recommended for extra security.</p>
+                    </div>
+                    <div>
+                        <field name="totp_enabled" invisible="1"/>
+                        <button invisible="totp_enabled" name="action_totp_enable_wizard" type="object" class="btn btn-secondary" string="Enable 2FA"/>
+                        <div class="fw-bold" invisible="not totp_enabled">Enabled</div>
+                        <button invisible="not totp_enabled" name="action_totp_disable" type="object" class="btn btn-secondary" string="Disable"/>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</crisol>

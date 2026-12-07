@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="grant_totp_wizard_user" model="crisol.grant">
+        <field name="name">Own two-factor activations</field>
+        <field name="model">auth_totp.wizard</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read,write,create,unlink</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_totp_device_user" model="crisol.grant">
+        <field name="name">Own trusted devices</field>
+        <field name="model">auth_totp.device</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read,unlink</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_totp_device_system" model="crisol.grant">
+        <field name="name">Trusted devices for administrators</field>
+        <field name="model">auth_totp.device</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,unlink</field>
+    </record>
+    <record id="grant_totp_rate_limit_system" model="crisol.grant">
+        <field name="name">Two-factor rate limit logs for administrators</field>
+        <field name="model">auth.totp.rate.limit.log</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read</field>
+    </record>
+</crisol>

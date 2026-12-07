@@ -62,3 +62,21 @@ Send SMS (phone field, contact form) ──▶ sms.composer ──▶ SMS note i
 - Retry (`action_set_outgoing`), Cancel (`action_set_canceled`) and Send Now (`send`) are Odoo's buttons of the SMS list and form. Base's daily auto-vacuum deletes the SMS marked for deletion (`sms.sms_gc`, Odoo's `_gc_device`); their notifications stay.
 
 Administrators manage SMS and templates; internal users read templates and send SMS from their own dialogs.
+
+## Two-factor authentication (`auth_totp`)
+
+`auth_totp` (Odoo's, depends on `base`; installed from Apps) adds a code from an authenticator app (Google Authenticator, Authy, Microsoft Authenticator, FreeOTP…) after the password: TOTP (RFC 6238), HMAC-SHA1, 6 digits, a new code every 30 seconds, the codes of the 30 seconds before and after accepted, as Odoo. `Totp`, `Base32` (RFC 4648) and `TotpSecret` (160 random bits) are Crisol's own code over the `hmac` and `sha1` crates; the QR code is drawn as SVG by the `qrcode` crate.
+
+| Model | Holds |
+|---|---|
+| `res.users` | `totp_secret` (sensitive: never read through the API), `totp_last_counter` (a code is used once), `totp_enabled` (stored, searchable: the users' search view has Odoo's Two-factor authentication Enabled and Disabled filters), `totp_trusted_device_ids`. |
+| `auth_totp.wizard` | The activation dialog: a new `secret`, its `url` (`otpauth://totp/<issuer>:<login>?secret=…&issuer=…&algorithm=SHA1&digits=6&period=30`, the issuer being the host of `web.base.url`, else the company) and `qrcode` (an SVG `data:` URL shown by the `image_url` widget), and the `code` typed, never stored. |
+| `auth_totp.device` | A trusted browser: its name ("Firefox on Linux"), user, the SHA-256 of the key its `td_id` cookie keeps and its expiration (Odoo keeps them as `browser` API keys). |
+| `auth.totp.rate.limit.log` | Each code check and code email, for Odoo's limit of five of each an hour per user. |
+
+- **Enable** (My Preferences ▸ Security ▸ Two-factor Authentication ▸ Enable 2FA, `action_totp_enable_wizard`): after the identity check, Two-Factor Authentication Activation shows the QR code, the key for apps that cannot scan it ("Cannot scan it?", with a copy button) and asks for the code; Enable Two-Factor Authentication (`enable`) checks it against the new secret, stores the secret and its counter, and closes the dialog with "2-Factor authentication is now enabled.". Only users enable their own.
+- **Disable** (`action_totp_disable`, behind the identity check): users disable their own in My Preferences; administrators (Access Rights, `base.group_erp_manager`) disable anyone's from the user form's Security tab, which shows Enabled or Disabled, for a user who lost their phone. Their trusted browsers are forgotten too.
+- **Login**: once enabled, the password opens a pending session and the login page asks for the code (`docs/03-api.md`, "Session"): "To login, enter below the six-digit authentication code provided by your Authenticator app.", with "Don't ask again on this device", which trusts the browser for `auth_totp.trusted_device_age` days (90 by default, Odoo 19's `TRUSTED_DEVICE_AGE_DAYS`). A wrong code, a code already used ("please use the latest 6-digit code") and the sixth try within an hour are refused; the session stays pending for 15 minutes. Cancel logs it out.
+- A new password forgets the user's trusted browsers (Odoo's `change_password` override).
+
+The methods the login calls are private methods of `res.users` (`mfa_type`, `mfa_trusted_device`, `mfa_prepare`, `mfa_check`, `mfa_trust_device`), overridable like any method: `auth_totp_mail` adds its email code through them.
