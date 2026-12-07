@@ -338,3 +338,43 @@ async fn only_the_user_or_an_administrator_disables_it() {
         Json::Null
     );
 }
+
+#[tokio::test]
+async fn concurrent_code_checks_cannot_pass_the_limit() {
+    let (database, ann, session) = database("totp_rate_limit_race").await;
+    let mut environment = as_user(&database, ann, session).await;
+    enable(&mut environment, ann).await;
+    environment.commit().await.unwrap();
+    let mut checks = tokio::task::JoinSet::new();
+    for _ in 0..20 {
+        let registry = database.registry.clone();
+        let pool = database.pool.clone();
+        checks.spawn(async move {
+            let mut environment = Environment::begin(registry, &pool).await.unwrap();
+            let answer = call(
+                &mut environment,
+                ann,
+                "mfa_check",
+                json!({"code": "000000"}),
+            )
+            .await;
+            environment.commit().await.unwrap();
+            answer
+        });
+    }
+    let mut checked = 0;
+    while let Some(answer) = checks.join_next().await {
+        let answer = answer.unwrap();
+        if !answer["error"]
+            .as_str()
+            .unwrap()
+            .contains("reached the limit")
+        {
+            checked += 1;
+        }
+    }
+    assert_eq!(
+        checked, 5,
+        "only five codes are checked, however many arrive at once"
+    );
+}

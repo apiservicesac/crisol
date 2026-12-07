@@ -1,5 +1,6 @@
 use chrono::{Duration, Utc};
-use crisol_core::{CodeTerm, DomainParser, FieldValues};
+use crisol_core::{CodeTerm, DomainParser, FieldKind, FieldValues, Value};
+use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
@@ -37,6 +38,7 @@ impl TotpRateLimit {
             ["limit_type", "=", limit_type],
             ["create_date", ">=", since.to_rfc3339()]
         ]))?;
+        Self::serialize(environment, user_id, limit_type).await?;
         environment.enter_sudo();
         let result = async {
             if environment.search_count(Self::MODEL, &domain).await? >= Self::LIMIT {
@@ -51,7 +53,7 @@ impl TotpRateLimit {
                 .with("user_id", user_id)
                 .with("limit_type", limit_type);
             if let Some(ip) = ip {
-                values.insert("ip", crisol_core::Value::from(ip));
+                values.insert("ip", Value::from(ip));
             }
             environment.create(Self::MODEL, vec![values]).await?;
             Ok(None)
@@ -59,6 +61,26 @@ impl TotpRateLimit {
         .await;
         environment.leave_sudo();
         result
+    }
+
+    /// Makes the attempts of one user and kind wait for each other until
+    /// their transaction ends (a transaction advisory lock), so concurrent
+    /// requests count each other's attempts instead of all passing the check.
+    async fn serialize(
+        environment: &mut Environment,
+        user_id: i64,
+        limit_type: &str,
+    ) -> Result<(), OrmError> {
+        let mut parameters = SqlParameters::new();
+        let kind = parameters.push_text(&format!("{}:{limit_type}", Self::MODEL));
+        let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(user_id))?;
+        environment
+            .fetch_all(SqlStatement::new(
+                format!("SELECT pg_advisory_xact_lock(hashtext({kind}), ({user})::integer)"),
+                parameters,
+            ))
+            .await?;
+        Ok(())
     }
 
     /// Clears the user's attempts of a kind.
