@@ -109,10 +109,12 @@ export class SearchableSetting {
       (this.revealed() || settingMatches(this.node(), this.form.fields(), this.context.query())),
   );
 
+  /** The header checkbox; the server's onchange runs when one watches it (Enforce two-factor authentication). */
   protected toggle(checked: boolean): void {
     const name = this.header()?.attrs['name'];
     if (name) {
       this.form.state.setValue(name, checked);
+      void this.form.fieldChanged(name);
     }
   }
 }
