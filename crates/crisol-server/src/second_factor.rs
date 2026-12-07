@@ -1,5 +1,6 @@
 use axum::http::{HeaderMap, HeaderValue, header};
 use crisol_orm::{Environment, MethodExposure};
+use crisol_security::UserContextLoader;
 use serde_json::{Value as Json, json};
 
 use crate::ApiError;
@@ -27,6 +28,17 @@ impl SecondFactor {
     pub const TRUST_DEVICE_METHOD: &'static str = "mfa_trust_device";
     /// Odoo's cookie of a trusted browser.
     pub const TRUSTED_DEVICE_COOKIE: &'static str = "td_id";
+
+    /// Speaks the user's language from now on: the messages of the second
+    /// step (a wrong code, an email that could not be sent) are theirs.
+    pub async fn speak_language_of(
+        environment: &mut Environment,
+        user_id: i64,
+    ) -> Result<(), ApiError> {
+        let user = UserContextLoader::load(environment, user_id).await?;
+        environment.set_language(&user.lang);
+        Ok(())
+    }
 
     /// The second factor the user still has to give, `None` when there is
     /// none or this browser is trusted.

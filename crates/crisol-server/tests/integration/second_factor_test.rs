@@ -4,11 +4,12 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use crisol_core::ModuleManifest;
-use crisol_loader::{ModuleInstaller, TranslationCatalog};
+use crisol_core::{Domain, DomainOperator, FieldValues};
+use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
 use crisol_module_base::BaseModule;
 use crisol_orm::{
     DiskAttachmentStore, Environment, MethodDefinition, MethodExposure, MethodFuture,
-    MethodHandler, Module, NextMethod, RecordSet, RegistryBuilder, RegistryHandle,
+    MethodHandler, Module, NextMethod, RecordSet, RegistryBuilder, RegistryHandle, SearchOptions,
 };
 use crisol_security::{Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, ServerState};
@@ -21,18 +22,18 @@ use tower::ServiceExt;
 /// `trusted-key` and cannot send its code, as `auth_totp` declares its
 /// methods.
 struct FakeSecondFactor {
-    answer: fn(&Value) -> Value,
+    answer: fn(&Value, &str) -> Value,
 }
 
 impl MethodHandler for FakeSecondFactor {
     fn call<'a>(
         &'a self,
-        _environment: &'a mut Environment,
+        environment: &'a mut Environment,
         _records: RecordSet,
         arguments: Value,
         _next: NextMethod,
     ) -> MethodFuture<'a> {
-        let answer = (self.answer)(&arguments);
+        let answer = (self.answer)(&arguments, environment.language());
         Box::pin(async move { Ok(answer) })
     }
 }
@@ -42,7 +43,7 @@ struct FakeSecondFactorModule;
 impl FakeSecondFactorModule {
     const NAME: &'static str = "fake_second_factor";
 
-    fn method(registry: &mut RegistryBuilder, name: &str, answer: fn(&Value) -> Value) {
+    fn method(registry: &mut RegistryBuilder, name: &str, answer: fn(&Value, &str) -> Value) {
         registry.method(
             "res.users",
             name,
@@ -61,26 +62,26 @@ impl Module for FakeSecondFactorModule {
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
-        Self::method(registry, "mfa_type", |_| json!("totp"));
-        Self::method(registry, "mfa_trusted_device", |arguments| {
+        Self::method(registry, "mfa_type", |_, _| json!("totp"));
+        Self::method(registry, "mfa_trusted_device", |arguments, _| {
             json!(arguments["key"] == "trusted-key")
         });
         Self::method(
             registry,
             "mfa_prepare",
-            |_| json!({"error": "No outgoing mail server is configured."}),
+            |_, _| json!({"error": "No outgoing mail server is configured."}),
         );
-        Self::method(registry, "mfa_check", |arguments| {
+        Self::method(registry, "mfa_check", |arguments, language| {
             if arguments["code"] == "123456" {
                 json!({"ok": true})
             } else {
-                json!({"error": "Verification failed, please double-check the 6-digit code"})
+                json!({"error": format!("Verification failed, please double-check the 6-digit code ({language})")})
             }
         });
         Self::method(
             registry,
             "mfa_trust_device",
-            |_| json!({"key": "trusted-key", "max_age": 7_776_000}),
+            |_, _| json!({"key": "trusted-key", "max_age": 7_776_000}),
         );
     }
 }
@@ -96,6 +97,27 @@ async fn router(name: &str) -> (Router, TestDatabase) {
                 .await
                 .unwrap();
             Authenticator::set_password(&mut environment, "admin", "admin-password")
+                .await
+                .unwrap();
+            let translations = TranslationCatalog::from_modules(&modules).unwrap();
+            LanguageInstaller::install(
+                &mut environment,
+                &translations,
+                &["es_PE".to_owned()],
+                TranslationOverwrite::UpdatableRecords,
+            )
+            .await
+            .unwrap();
+            let admin = environment
+                .search(
+                    "res.users",
+                    &Domain::condition("login", DomainOperator::Equal, json!("admin")),
+                    &SearchOptions::new(),
+                )
+                .await
+                .unwrap();
+            admin
+                .write(&mut environment, FieldValues::new().with("lang", "es_PE"))
                 .await
                 .unwrap();
             environment.commit().await.unwrap();
@@ -203,7 +225,8 @@ async fn a_second_factor_holds_the_session_until_the_code_is_right() {
         body["error"]["message"]
             .as_str()
             .unwrap()
-            .contains("6-digit code")
+            .ends_with("6-digit code (es_PE)"),
+        "the second step speaks the user's language: {body}"
     );
     assert_eq!(
         get_session(&router, &pending).await,

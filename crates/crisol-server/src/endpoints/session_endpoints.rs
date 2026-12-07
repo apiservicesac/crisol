@@ -41,6 +41,7 @@ impl SessionEndpoints {
             &request.password,
         )
         .await?;
+        SecondFactor::speak_language_of(&mut environment, user_id).await?;
         if let Some(kind) = SecondFactor::required(&mut environment, user_id, &headers).await? {
             let token = Authenticator::open_pending_session(&mut environment, user_id).await?;
             let problem = SecondFactor::prepare(&mut environment, user_id, &headers).await?;
@@ -70,6 +71,7 @@ impl SessionEndpoints {
         let token = SessionCookie::read(&headers).ok_or_else(ApiError::not_authenticated)?;
         let mut environment = Self::environment(&state).await?;
         let (session_id, user_id) = Authenticator::pending(&mut environment, &token).await?;
+        SecondFactor::speak_language_of(&mut environment, user_id).await?;
         if let Some(reason) =
             SecondFactor::check(&mut environment, user_id, request.code.trim(), &headers).await?
         {
@@ -94,6 +96,7 @@ impl SessionEndpoints {
         let token = SessionCookie::read(&headers).ok_or_else(ApiError::not_authenticated)?;
         let mut environment = Self::environment(&state).await?;
         let (_, user_id) = Authenticator::pending(&mut environment, &token).await?;
+        SecondFactor::speak_language_of(&mut environment, user_id).await?;
         let problem = SecondFactor::prepare(&mut environment, user_id, &headers).await?;
         environment.commit().await?;
         match problem {
