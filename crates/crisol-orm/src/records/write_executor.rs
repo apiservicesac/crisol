@@ -10,7 +10,7 @@ use super::{
     ParentPathMaintainer, ReadExecutor, RelatedValues, SelectionResolver, ValuesNormalizer,
     ValuesValidator,
 };
-use crate::access::{Operation, RecordGuard};
+use crate::access::{NestedWriteGuard, Operation, RecordGuard};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, FieldAttachments, ModelSchema, OrmError, RecordObserver};
 
@@ -46,6 +46,7 @@ impl WriteExecutor {
             field_access.ensure_writable(&values)?;
         }
         RecordGuard::ensure(environment, model, ids, &rules).await?;
+        NestedWriteGuard::check(environment, model, &values).await?;
         let registry = environment.registry().clone();
         let observers = registry.record_observers(model);
         environment.enter_sudo();

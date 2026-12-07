@@ -10,7 +10,7 @@ use super::{
     InverseApplier, ParentPathMaintainer, ReadExecutor, RelatedValues, SelectionResolver,
     TransientVacuum, ValuesNormalizer, ValuesValidator, WriteExecutor,
 };
-use crate::access::{Operation, RecordGuard};
+use crate::access::{NestedWriteGuard, Operation, RecordGuard};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError, StoredContent};
 
@@ -44,6 +44,9 @@ impl CreateExecutor {
                 for row in &rows {
                     field_access.ensure_writable(row)?;
                 }
+            }
+            for row in &rows {
+                NestedWriteGuard::check(environment, model, row).await?;
             }
             environment.enter_sudo();
             let created = Self::create_unguarded(environment, model, rows).await;

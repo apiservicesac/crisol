@@ -384,3 +384,34 @@ async fn users_cannot_move_to_another_company_or_contact() {
         "the first allowed company replaces it"
     );
 }
+
+#[tokio::test]
+async fn children_written_with_their_parent_need_their_own_create_access() {
+    let fixture = PermissionFixture::create("negative_nested_writes").await;
+    let bob = internal_user(&fixture, "bob").await;
+    let mut environment = fixture.as_user(bob).await;
+    let forged_device = environment
+        .browse("res.users", vec![bob])
+        .write(
+            &mut environment,
+            FieldValues::new().with(
+                "device_ids",
+                Value::Children(vec![
+                    FieldValues::new().with("session_identifier", "forged-session"),
+                ]),
+            ),
+        )
+        .await;
+    assert!(
+        matches!(forged_device, Err(OrmError::OperationDenied { ref model, .. }) if model == "res.device"),
+        "users only read their devices: {forged_device:?}"
+    );
+    environment
+        .browse("res.users", vec![bob])
+        .write(
+            &mut environment,
+            FieldValues::new().with("signature", "<p>Bob</p>"),
+        )
+        .await
+        .expect("writing their own preferences stays allowed");
+}
