@@ -111,7 +111,7 @@ When the job ends, the cron records it as Odoo 19's `_update_failure_count`: suc
 | `base.cron_trigger_gc` | `_gc_cron_triggers` | triggers of inactive crons older than a week |
 | `base.job_gc` | (queue_job's vacuum) | jobs done or cancelled over 30 days ago; failed jobs stay |
 
-Odoo base has no other periodic task Crisol shares (its currency rates update belongs to Invoicing).
+Odoo base has no other periodic task Crisol shares (its currency rates update belongs to Invoicing). `mail` adds Odoo's "Mail: Email Queue Manager" (`mail.ir_cron_mail_scheduler_action`, hourly, handler `mail.process_email_queue`), which every queued email triggers (`docs/11-messaging.md`).
 
 ## Screens
 

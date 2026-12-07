@@ -67,7 +67,7 @@ HTTP (axum)
 
 ## Real time
 
-PostgreSQL `LISTEN/NOTIFY` → the HTTP process → Server-Sent Events to the browser. It is used for notifications and to refresh open views. Redis is not needed.
+PostgreSQL `LISTEN/NOTIFY` → the HTTP process → Server-Sent Events to the browser. It is used for notifications and to refresh open views. Redis is not needed. Not built yet: until then the web client polls the chatter, the inbox and the activity menu (`docs/11-messaging.md`).
 
 ## Attachments
 
@@ -94,7 +94,9 @@ crisol/
 │   ├── crisol-testkit/         # tests only: a database per test, cloned from template databases
 │   └── crisol-cli/             # `crisol` binary: module-install, view, db-sync, inspect, bench
 ├── modules/
-│   └── base/                  # res.company, res.partner, ir.module.module, ir.model.data, ir.ui.view
+│   ├── base/                  # res.company, res.partner, ir.module.module, ir.model.data, ir.ui.view, ir.mail_server
+│   ├── mail/                  # chatter: messages, followers, activities, mail queue (docs/11-messaging.md)
+│   └── auth_signup/           # invitations and password resets by email
 ├── bench/                     # the same benchmark for Odoo (odoo shell)
 └── docs/
 ```

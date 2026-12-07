@@ -78,7 +78,7 @@ Approvals, conditions, delegations, validity windows, teams and shared records w
 
 - [x] Computes and inverses that read other records (model methods, `docs/06-orm-reference.md`), and with them Odoo 19's `active_lang_count`, `tz_offset` (timezone mismatch widget), duplicate tax ID and company registry warnings on contacts, company rates editable both ways and the current rate of currencies; `active_test` in action contexts (Currencies shows inactive ones); Log out from all devices and Add a language in My Preferences; one2many kanbans with Add and line dialogs, colored tags and many2many lists; Learn More, Module Info and Show All in Apps; named operations in Explain Access.
 
-Left for later: translation import, export and Application Terms in the interface (the `crisol i18n-export` command covers export), inviting users by email (2.6), document layout (reports), import settings (once an import module exists).
+Left for later: translation import, export and Application Terms in the interface (the `crisol i18n-export` command covers export), document layout (reports), import settings (once an import module exists).
 
 ## Phase 2.5 · Jobs and scheduled actions
 
@@ -91,8 +91,16 @@ Described in `docs/10-jobs.md`.
 
 ## Phase 2.6 · Messaging
 
-- [ ] Messages, notes, followers, activities and notifications (`mail.*`), chatter in the web client.
-- [ ] Outgoing mail through SMTP (`ir.mail_server`), mail queue.
+Described in `docs/11-messaging.md`.
+
+- [x] ORM: abstract models and mixin inheritance (`abstract_model`, `inherit`), tracked fields, record observers, record references followed by the `related` permission scope, messages of modules translated at runtime.
+- [x] Messages, notes, followers, subtypes, tracked changes, activities and notifications (`mail.*`) like Odoo 19's `mail`, their access derived from the record's; contacts with the chatter and activities.
+- [x] Chatter in the web client (Send message, Log note with mentions and attachments, followers and subtypes, activities with their planning dialog), the systray's activity menu and inbox counter, the Inbox and My Activities pages; polling until the real-time bus.
+- [x] Outgoing mail through SMTP (`ir.mail_server` with Test Connection, `lettre`), the `mail.mail` queue sent by a scheduled action with retries, `mail.template` behind a renderer the reports phase replaces, email notifications by the user's preference.
+- [x] `auth_signup`: Invite New Users in General Settings, invitation and password reset emails with expiring signup links, Reset Password on the login page.
+- [x] Settings ▸ Technical ▸ Email, Discuss and Activities with Odoo 19's menus, in Spanish from Odoo 19's wording.
+
+Left out, as Odoo's Discuss app and gateway: channels, chat, calls, livechat, incoming mail, aliases, bounces, blacklist, activity plans and chaining, portal sign up.
 
 ## Phase 2.7 · Phone, SMS, sign-in security and enrichment
 

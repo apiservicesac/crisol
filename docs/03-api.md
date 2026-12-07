@@ -34,6 +34,16 @@ Programs log in with an API key instead of the cookie: `Authorization: Bearer <k
 
 Users create their keys as in Odoo 19, from My Preferences (`res.users.action_get`, the `base.view_users_form_simple_modif` form in a dialog) ▸ Security ▸ Add API Key (`api_key_wizard`). Sensitive actions go through Odoo's identity check (`IdentityCheck`): unless the password was confirmed in this session in the last ten minutes (`auth.session.identity_checked_at`), they answer the `res.users.identitycheck` dialog, whose Confirm Password (`run_check`, the password sent in the button's context and never stored) checks it and runs the action. API keys (Bearer requests) have no session and are refused. Then `res.users.apikeys.description` asks for a description and a duration (`selection_duration`: 1 day to 1 year, persistent and custom date for administrators, other users up to the longest `api_key_duration` of their groups, one day by default), Generate key (`make_key`) creates the key and answers `res.users.apikeys.show` with the key in its context (`default_key`): the dialog shows it once with a copy button and nothing stores it. The keys list on the same tab deletes a key with its trash button (`remove`, identity checked). Change password on the same tab (`preference_change_password`, identity checked) opens `change.password.own`, whose Change Password (`change_password`) takes the new password and its confirmation from the button's context, sets it and reloads; the devices are cards whose Log out (`revoke`) ends their sessions, and Log out from all devices (`action_revoke_all_devices`, identity checked) ends every session of the user but the current one and reloads. Beside the language, administrators (`base.group_system`) get Odoo's Add a language button, which opens the `add-languages` wizard (`base.action_view_base_language_install`).
 
+Administrators logging in save the address they reached the server at as `web.base.url` (through `X-Forwarded-Host` and `X-Forwarded-Proto`), unless `web.base.url.freeze` is set, as Odoo does: links in emails use it.
+
+### Signup links (`auth_signup`)
+
+Without a session; 404 when `auth_signup` is not installed (`docs/11-messaging.md`):
+
+- `GET /api/v1/auth/signup?token=…` → `{ "token", "name", "login" }` of a valid invitation or reset link, 404 for an invalid, expired or spent one.
+- `POST /api/v1/auth/signup` `{ "token", "password" }` → 204: sets the password, spends the link and logs the user in (session cookie).
+- `POST /api/v1/auth/reset_password` `{ "login" }` → 204: emails a reset link to the user of that login or email, if there is one.
+
 `GET /api/v1/session` → session info:
 
 ```json
@@ -67,7 +77,7 @@ A menu shows when it has no `group_ids` or the user has one of them, and its act
 
 `GET /api/v1/actions` → every window action the user may open (its model is readable), in a menu or not, with the same fields as the menu's `action`, ordered by id. The web client resolves the paths of its URLs with it.
 
-- `path` is the readable segment of the web client URL (`/crisol/contacts`), Odoo's `ir.actions.act_window.path`. Every window action has one: it is required and unique, matches `[a-z][a-z0-9_-]*`, may not be `new` and may not start with `m-` or `action-` (Odoo's reserved prefixes). The shipped ones follow Odoo 19's names: `contacts`, `companies`, `users`, `groups`, `privileges`, `access-rights`, `restrictions`, `field-access`, `access-explain`, `permission-history`, `currencies`, `currency-rates`, `countries`, `country-states`, `country-groups`, `languages`, `add-languages`, `sequences`, `audit-log`, `apps`, `user-device`, `settings`, `api-keys`, `crons`; where Odoo 19 has none they are readable names: `contact-tags`, `industries`, `banks`, `bank-accounts`, `menu-items`, `window-actions`, `views`, `user-filters`, `models`, `fields`, `fields-selection`, `external-identifiers`, `system-parameters`, `user-defined-defaults`, `cron-triggers`, `jobs`.
+- `path` is the readable segment of the web client URL (`/crisol/contacts`), Odoo's `ir.actions.act_window.path`. Every window action has one: it is required and unique, matches `[a-z][a-z0-9_-]*`, may not be `new` and may not start with `m-` or `action-` (Odoo's reserved prefixes). The shipped ones follow Odoo 19's names: `contacts`, `companies`, `users`, `groups`, `privileges`, `access-rights`, `restrictions`, `field-access`, `access-explain`, `permission-history`, `currencies`, `currency-rates`, `countries`, `country-states`, `country-groups`, `languages`, `add-languages`, `sequences`, `audit-log`, `apps`, `user-device`, `settings`, `api-keys`, `crons`, `email-templates`; where Odoo 19 has none they are readable names: `contact-tags`, `industries`, `banks`, `bank-accounts`, `menu-items`, `window-actions`, `views`, `user-filters`, `models`, `fields`, `fields-selection`, `external-identifiers`, `system-parameters`, `user-defined-defaults`, `cron-triggers`, `jobs`, `mail-servers`, `emails`, `messages`, `message-subtypes`, `tracking-values`, `notifications`, `followers`, `activity-overview`, `activity-types`.
 - An action whose `view_modes` is only `form` is a settings action (Odoo's `res.config.settings` actions, `settings` among them): the web client draws the settings form of its model (`docs/09-settings.md`).
 - `xml_id` is the action's external identifier (`module.name`), `false` for actions created through the API.
 - `help` is what the view shows while it has no records (Odoo's `o_view_nocontent`), `false` without one; its first paragraph is the title.
@@ -144,6 +154,10 @@ Binary and image fields read as the SHA-256 checksum of their content (64 hex di
 `/api/v1/models/{model}/name_search` `{ "query": "ac", "limit": 8 }` → `{ "results": [[7, "Acme"]] }` (for many2one inputs).
 
 `/api/v1/models/{model}/call/{method}` `{ "ids": [7], "arguments": {} }` → `{ "result": ... }`. Only methods exposed with `#[api(read)]` or `#[api(write)]`; form buttons `<button name="archive" type="object"/>` use it. After a write method commits, the server installs and uninstalls the modules it marked (`to install`, `to remove`, as `res.config.settings.execute` does) and the next requests see the new modules (`docs/09-settings.md`). The settings form uses `res.config.settings`'s `default_get`, `execute` and `module_changes`.
+
+### Messaging (`mail`)
+
+The chatter, the inbox and the activity menu are model methods called through `/call/{method}`: `mail_thread_data`, `message_post`, `message_subscribe`, `message_unsubscribe` and `mail_follower_subtypes` on any model inheriting `mail.thread` (`/api/v1/models/res.partner/call/message_post` `{ "ids": [5], "arguments": { "body": "<p>Hi</p>", "subtype_xmlid": "mail.mt_comment", "partner_ids": [7] } }`), `action_done`, `action_feedback` and `systray_activity_groups` on `mail.activity`, `inbox_data` and `mark_as_read` on `mail.notification`, `send_mail` on `mail.template`, `test_smtp_connection` on `ir.mail_server`. They are described in `docs/11-messaging.md`. A method may answer Odoo's `{"type": "ir.actions.client", "tag": "display_notification", "params": {"message", "type"}}`, which the web client shows as a toast.
 
 ## Grouping
 
