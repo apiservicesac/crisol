@@ -3,15 +3,16 @@ use crisol_macros::model;
 
 use super::{ViewMode, ViewType};
 
-/// `ir.ui.view`: XML views and the extensions other modules apply to them.
-/// Archived views are left out when views are resolved.
+/// `ir.ui.view`: XML views, QWeb templates (`type` `qweb`, no model) and
+/// the extensions other modules apply to them. Archived views are left out
+/// when views are resolved.
 #[model(name = "ir.ui.view", description = "View", order = "priority, id")]
 pub struct View {
     pub id: i64,
     #[field(string = "View name", help = "Descriptive name", required)]
     pub name: String,
-    #[field(help = "Model the view displays", required, index)]
-    pub model: String,
+    #[field(help = "Model the view displays; QWeb templates have none", index)]
+    pub model: Option<String>,
     #[field(
         string = "Inherited view",
         help = "View this one extends",
@@ -23,7 +24,13 @@ pub struct View {
     #[field(
         string = "View Type",
         help = "Kind of view, taken from the root element of its architecture",
-        selection = [("list", "List"), ("form", "Form"), ("kanban", "Kanban"), ("search", "Search")],
+        selection = [
+            ("list", "List"),
+            ("form", "Form"),
+            ("kanban", "Kanban"),
+            ("search", "Search"),
+            ("qweb", "QWeb")
+        ],
         compute = ViewType,
         store,
         depends = ["arch_db"]

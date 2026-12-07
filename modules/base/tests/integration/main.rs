@@ -18,6 +18,7 @@ pub mod jobs_test;
 pub mod mail_server_test;
 pub mod new_user_groups_test;
 pub mod own_password_change_test;
+pub mod qweb_views_test;
 pub mod sequence_test;
 pub mod settings_test;
 pub mod technical_test;
