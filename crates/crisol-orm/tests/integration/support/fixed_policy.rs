@@ -8,7 +8,7 @@ use crisol_orm::{
 
 /// A policy with fixed answers: partners of one city may be read, nothing
 /// may be created, `city` is read-only and `active` hidden.
-pub struct FixedPolicy {
+pub(crate) struct FixedPolicy {
     pub city: String,
 }
 

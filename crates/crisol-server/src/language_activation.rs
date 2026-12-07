@@ -6,11 +6,11 @@ use crate::{ApiError, ServerState};
 
 /// Turning languages on through the API (`res.lang`, `active = true`)
 /// loads the terms of every installed module for them, like Odoo.
-pub struct LanguageActivation;
+pub(crate) struct LanguageActivation;
 
 impl LanguageActivation {
     /// Codes of the languages among `ids` that a write of `values` turns on.
-    pub async fn activated_by(
+    pub(crate) async fn activated_by(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
@@ -33,7 +33,7 @@ impl LanguageActivation {
             .collect())
     }
 
-    pub async fn load_terms(
+    pub(crate) async fn load_terms(
         environment: &mut Environment,
         state: &ServerState,
         codes: &[String],

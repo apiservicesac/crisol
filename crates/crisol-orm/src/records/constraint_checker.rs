@@ -7,11 +7,11 @@ use crate::{Environment, ModelSchema, OrmError};
 
 /// Runs the Rust constraints of a model on the records just created or
 /// written: one read of every field the triggered constraints need.
-pub struct ConstraintChecker;
+pub(crate) struct ConstraintChecker;
 
 impl ConstraintChecker {
     /// `changed`: the written fields, or `None` after a create (every constraint runs).
-    pub async fn check(
+    pub(crate) async fn check(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],

@@ -9,7 +9,7 @@ use crate::field_type::FieldType;
 /// `user()`, `company()` (many2one fields), `today()` (dates), `lang()`,
 /// `tz()` (texts) or `now()`
 /// (datetimes).
-pub struct FieldDefault {
+pub(crate) struct FieldDefault {
     expression: Expr,
     literal: Option<Lit>,
     dynamic: Option<String>,
@@ -19,7 +19,7 @@ pub struct FieldDefault {
 impl FieldDefault {
     const DYNAMIC_DEFAULTS: [&'static str; 6] = ["user", "company", "today", "now", "lang", "tz"];
 
-    pub fn parse(expression: Expr) -> syn::Result<Self> {
+    pub(crate) fn parse(expression: Expr) -> syn::Result<Self> {
         if let Expr::Call(call) = &expression {
             let name = match &*call.func {
                 Expr::Path(path) => path.path.get_ident().map(ToString::to_string),
@@ -65,7 +65,7 @@ impl FieldDefault {
 
     /// Checks that the default suits the field and returns the builder call:
     /// `.default(value)` or `.default_today()` and the like.
-    pub fn builder_tokens(
+    pub(crate) fn builder_tokens(
         &self,
         field_type: &FieldType,
         is_textual: bool,

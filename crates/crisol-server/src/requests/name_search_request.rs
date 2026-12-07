@@ -3,7 +3,7 @@ use serde::Deserialize;
 use super::RequestContext;
 
 #[derive(Debug, Deserialize)]
-pub struct NameSearchRequest {
+pub(crate) struct NameSearchRequest {
     #[serde(default)]
     pub query: String,
     pub limit: Option<i64>,
@@ -12,5 +12,5 @@ pub struct NameSearchRequest {
 }
 
 impl NameSearchRequest {
-    pub const DEFAULT_LIMIT: i64 = 8;
+    pub(crate) const DEFAULT_LIMIT: i64 = 8;
 }

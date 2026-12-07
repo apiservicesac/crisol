@@ -11,7 +11,7 @@ use crate::method_signature::MethodSignature;
 /// The user's body moves to a hidden `__crisol_original_<name>` function; the
 /// public `<name>` dispatches through the inheritance chain, so calling it from
 /// Rust runs every override, like Odoo.
-pub struct ApiMethod {
+pub(crate) struct ApiMethod {
     function: ImplItemFn,
     arguments: ApiArguments,
     signature: MethodSignature,
@@ -20,7 +20,7 @@ pub struct ApiMethod {
 }
 
 impl ApiMethod {
-    pub fn parse(
+    pub(crate) fn parse(
         mut function: ImplItemFn,
         attribute: &Attribute,
         self_type: &Type,
@@ -41,7 +41,7 @@ impl ApiMethod {
     }
 
     /// The hidden original and the public dispatching function.
-    pub fn impl_items(&self) -> TokenStream {
+    pub(crate) fn impl_items(&self) -> TokenStream {
         let name = &self.function.sig.ident;
         let method = name.to_string();
         let (documentation, other_attributes): (Vec<&Attribute>, Vec<&Attribute>) = self
@@ -71,7 +71,7 @@ impl ApiMethod {
         }
     }
 
-    pub fn handler_tokens(&self) -> TokenStream {
+    pub(crate) fn handler_tokens(&self) -> TokenStream {
         let handler = &self.handler;
         let self_type = &self.self_type;
         let original = self.original_ident();
@@ -96,7 +96,7 @@ impl ApiMethod {
         }
     }
 
-    pub fn registration_tokens(&self) -> TokenStream {
+    pub(crate) fn registration_tokens(&self) -> TokenStream {
         let handler = &self.handler;
         let method = self.function.sig.ident.to_string();
         let exposure = &self.arguments.exposure;

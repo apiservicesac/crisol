@@ -7,10 +7,10 @@ use crate::{Environment, FieldAttachments, OrmError};
 
 /// Deletes records with one DELETE, then their attachments, and refreshes
 /// the parents' aggregates.
-pub struct UnlinkExecutor;
+pub(crate) struct UnlinkExecutor;
 
 impl UnlinkExecutor {
-    pub async fn unlink(
+    pub(crate) async fn unlink(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],

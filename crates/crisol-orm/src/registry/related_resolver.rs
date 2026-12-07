@@ -8,13 +8,13 @@ use super::ModelSchema;
 /// many2one, the declared kind matches the target (whose exact kind and
 /// `translate` flag are copied), hops through other non-stored related fields
 /// are expanded, and paths that cannot be written become read-only.
-pub struct RelatedResolver;
+pub(crate) struct RelatedResolver;
 
 impl RelatedResolver {
     /// Guards against related fields that point at each other.
-    pub const MAX_EXPANSIONS: usize = 32;
+    pub(crate) const MAX_EXPANSIONS: usize = 32;
 
-    pub fn resolve(models: &mut BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
+    pub(crate) fn resolve(models: &mut BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
         let mut resolved = Vec::new();
         for schema in models.values() {
             for field in schema

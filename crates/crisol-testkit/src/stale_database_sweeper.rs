@@ -8,7 +8,7 @@ use crate::source_fingerprint::SourceFingerprint;
 /// Drops what earlier runs of the same checkout left behind: test databases
 /// of runs that are no longer alive (killed before their guards ran) and
 /// templates built from other sources.
-pub struct StaleDatabaseSweeper {
+pub(crate) struct StaleDatabaseSweeper {
     admin_url: String,
     run_prefix: String,
     template_prefix: String,
@@ -19,7 +19,7 @@ impl StaleDatabaseSweeper {
     const PREFIXED_DATABASES: &'static str =
         "SELECT datname FROM pg_database WHERE starts_with(datname, $1) ORDER BY datname";
 
-    pub fn new(
+    pub(crate) fn new(
         admin_url: String,
         run_prefix: String,
         template_prefix: String,
@@ -33,7 +33,7 @@ impl StaleDatabaseSweeper {
         }
     }
 
-    pub async fn sweep(self) {
+    pub(crate) async fn sweep(self) {
         let mut connection = PgConnection::connect(&self.admin_url)
             .await
             .expect("connect to the dev database");

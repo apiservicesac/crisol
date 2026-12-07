@@ -11,7 +11,7 @@ use crate::{Environment, ModelSchema, OrmError};
 /// environment (today in the user's timezone, UTC without one, the user's
 /// language and timezone), then the
 /// fields' constant defaults.
-pub struct DefaultResolver {
+pub(crate) struct DefaultResolver {
     provided: FieldValues,
     user: Value,
     company: Value,
@@ -22,7 +22,10 @@ pub struct DefaultResolver {
 }
 
 impl DefaultResolver {
-    pub async fn prepare(environment: &mut Environment, model: &str) -> Result<Self, OrmError> {
+    pub(crate) async fn prepare(
+        environment: &mut Environment,
+        model: &str,
+    ) -> Result<Self, OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         let mut provided = FieldValues::new();
@@ -80,7 +83,7 @@ impl DefaultResolver {
 
     /// Fills the many2many fields the caller left out with the provided
     /// defaults, before the links are split from the row.
-    pub fn apply_links(&self, schema: &ModelSchema, row: &mut FieldValues) {
+    pub(crate) fn apply_links(&self, schema: &ModelSchema, row: &mut FieldValues) {
         for (field_name, value) in self.provided.iter() {
             let links = schema
                 .field(field_name)
@@ -92,7 +95,7 @@ impl DefaultResolver {
     }
 
     /// Fills every column of the row that the caller left out and has a default.
-    pub fn apply(&self, schema: &ModelSchema, row: &mut FieldValues) {
+    pub(crate) fn apply(&self, schema: &ModelSchema, row: &mut FieldValues) {
         for (field_name, value) in self.provided.iter() {
             let column = schema
                 .field(field_name)

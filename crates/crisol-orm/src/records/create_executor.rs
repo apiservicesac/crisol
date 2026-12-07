@@ -20,7 +20,7 @@ use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError
 /// model), defaults, same-record computes, then one
 /// `INSERT ... SELECT * FROM unnest(...)` per batch, whatever the row count.
 /// One2many children are created together, batched across all parents.
-pub struct CreateExecutor;
+pub(crate) struct CreateExecutor;
 
 /// Values split out of a row before the INSERT: relations and binary contents.
 struct RelationalValues {
@@ -30,9 +30,9 @@ struct RelationalValues {
 }
 
 impl CreateExecutor {
-    pub const BATCH_SIZE: usize = 10_000;
+    pub(crate) const BATCH_SIZE: usize = 10_000;
 
-    pub fn create<'a>(
+    pub(crate) fn create<'a>(
         environment: &'a mut Environment,
         model: &'a str,
         rows: Vec<FieldValues>,

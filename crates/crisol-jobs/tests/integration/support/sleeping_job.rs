@@ -5,7 +5,7 @@ use crisol_orm::{Environment, JobFuture, JobHandler, JobRun};
 use super::RecordingJob;
 
 /// Waits `{"milliseconds": n}`, then records its run.
-pub struct SleepingJob;
+pub(crate) struct SleepingJob;
 
 impl JobHandler for SleepingJob {
     fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {

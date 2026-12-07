@@ -3,12 +3,12 @@ use crisol_orm::ModelSchema;
 use crisol_views::{XmlAttribute, XmlElement, XmlNode};
 
 /// A plain view generated from the fields when a model has no view of a type.
-pub struct DefaultViewBuilder;
+pub(crate) struct DefaultViewBuilder;
 
 impl DefaultViewBuilder {
-    pub const LIST_COLUMNS: usize = 6;
+    pub(crate) const LIST_COLUMNS: usize = 6;
 
-    pub fn build(schema: &ModelSchema, view_type: &str) -> XmlElement {
+    pub(crate) fn build(schema: &ModelSchema, view_type: &str) -> XmlElement {
         let fields = Self::visible_fields(schema);
         match view_type {
             "form" => {

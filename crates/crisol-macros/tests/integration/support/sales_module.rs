@@ -7,16 +7,16 @@ use rust_decimal::Decimal;
 use super::order_amounts::{LineSubtotal, OrderTotal};
 
 /// The sales example of the ORM tests, declared with the macros.
-pub struct SalesModule;
+pub(crate) struct SalesModule;
 
 #[model(name = "res.company", description = "Company")]
-pub struct Company {
+pub(crate) struct Company {
     #[field(required)]
     pub name: String,
 }
 
 #[model(name = "res.partner", description = "Contact", order = "name")]
-pub struct Partner {
+pub(crate) struct Partner {
     #[field(required)]
     pub name: String,
     pub city: Option<String>,
@@ -26,7 +26,7 @@ pub struct Partner {
 }
 
 #[model(name = "sale.order", description = "Sales order", order = "id desc")]
-pub struct SaleOrder {
+pub(crate) struct SaleOrder {
     pub id: i64,
     #[field(required)]
     pub name: String,
@@ -48,7 +48,7 @@ pub struct SaleOrder {
 }
 
 #[model(name = "sale.order.line", description = "Sales order line")]
-pub struct SaleOrderLine {
+pub(crate) struct SaleOrderLine {
     #[field(required, on_delete = "cascade")]
     pub order_id: Many2one<SaleOrder>,
     #[field(required)]

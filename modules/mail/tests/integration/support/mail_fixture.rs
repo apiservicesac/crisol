@@ -10,13 +10,13 @@ use crisol_testkit::TestDatabase;
 use serde_json::{Value as Json, json};
 
 /// A database with `mail` installed, its users and their environments.
-pub struct MailFixture {
+pub(crate) struct MailFixture {
     pub database: TestDatabase,
     pub engine: Arc<PermissionEngine>,
 }
 
 impl MailFixture {
-    pub async fn create(label: &str) -> Self {
+    pub(crate) async fn create(label: &str) -> Self {
         let database = TestDatabase::installed_from_template(
             "mail",
             label,
@@ -31,7 +31,7 @@ impl MailFixture {
     }
 
     /// The superuser, in the main company.
-    pub async fn superuser(&self) -> Environment {
+    pub(crate) async fn superuser(&self) -> Environment {
         self.database
             .environment()
             .await
@@ -40,7 +40,7 @@ impl MailFixture {
     }
 
     /// An environment of the user with their permissions.
-    pub async fn as_user(&self, user_id: i64) -> Environment {
+    pub(crate) async fn as_user(&self, user_id: i64) -> Environment {
         let mut environment = self.database.environment().await;
         let user = UserContextLoader::load(&mut environment, user_id)
             .await
@@ -55,7 +55,7 @@ impl MailFixture {
 
     /// An internal user who may edit contacts, with an email and a notification preference;
     /// answers the user and their contact.
-    pub async fn user(
+    pub(crate) async fn user(
         &self,
         environment: &mut Environment,
         login: &str,
@@ -95,7 +95,7 @@ impl MailFixture {
         (user_id, partner_id)
     }
 
-    pub async fn partner(&self, environment: &mut Environment, name: &str) -> i64 {
+    pub(crate) async fn partner(&self, environment: &mut Environment, name: &str) -> i64 {
         environment
             .create(
                 "res.partner",
@@ -111,7 +111,7 @@ impl MailFixture {
     }
 
     /// Records of a model matching a JSON domain, with some fields.
-    pub async fn search(
+    pub(crate) async fn search(
         &self,
         environment: &mut Environment,
         model: &str,
@@ -133,7 +133,7 @@ impl MailFixture {
     }
 
     /// The messages of a record, oldest first.
-    pub async fn messages(
+    pub(crate) async fn messages(
         &self,
         environment: &mut Environment,
         model: &str,
@@ -158,7 +158,7 @@ impl MailFixture {
     }
 
     /// The partners following a record.
-    pub async fn followers(
+    pub(crate) async fn followers(
         &self,
         environment: &mut Environment,
         model: &str,
@@ -177,7 +177,7 @@ impl MailFixture {
     }
 
     /// `(partner, type, status, is_read)` of a message's notifications.
-    pub async fn notifications(
+    pub(crate) async fn notifications(
         &self,
         environment: &mut Environment,
         message_id: i64,
@@ -214,7 +214,7 @@ impl MailFixture {
         .collect()
     }
 
-    pub async fn reference(&self, environment: &mut Environment, xml_id: &str) -> i64 {
+    pub(crate) async fn reference(&self, environment: &mut Environment, xml_id: &str) -> i64 {
         XmlReferences::record_id(environment, xml_id).await.unwrap()
     }
 }

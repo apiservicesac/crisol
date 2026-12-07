@@ -13,10 +13,10 @@ use crate::{Environment, ModelSchema, OrmError};
 /// `child_of` becomes `parent_path =like '1/5/%'` (an indexed prefix search)
 /// and `parent_of` becomes `id in [ancestors]`. On a relational field the
 /// hierarchy is the comodel's: `('categ_id', 'child_of', 5)`.
-pub struct HierarchyResolver;
+pub(crate) struct HierarchyResolver;
 
 impl HierarchyResolver {
-    pub async fn resolve(
+    pub(crate) async fn resolve(
         environment: &mut Environment,
         model: &str,
         domain: &Domain,

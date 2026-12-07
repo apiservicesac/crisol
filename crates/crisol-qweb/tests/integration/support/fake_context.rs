@@ -9,7 +9,7 @@ use crisol_views::XmlDocumentParser;
 
 /// Templates, records and groups held in memory.
 #[derive(Default)]
-pub struct FakeContext {
+pub(crate) struct FakeContext {
     templates: HashMap<(String, String), Arc<CompiledTemplate>>,
     records: HashMap<(String, i64), Vec<(String, QwebValue)>>,
     groups: Vec<String>,
@@ -17,24 +17,24 @@ pub struct FakeContext {
 }
 
 impl FakeContext {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             language: "en_US".to_owned(),
             ..Self::default()
         }
     }
 
-    pub fn template(mut self, name: &str, arch: &str) -> Self {
+    pub(crate) fn template(mut self, name: &str, arch: &str) -> Self {
         self.add_template("en_US", name, arch);
         self
     }
 
-    pub fn translated_template(mut self, language: &str, name: &str, arch: &str) -> Self {
+    pub(crate) fn translated_template(mut self, language: &str, name: &str, arch: &str) -> Self {
         self.add_template(language, name, arch);
         self
     }
 
-    pub fn record(mut self, model: &str, id: i64, fields: Vec<(&str, QwebValue)>) -> Self {
+    pub(crate) fn record(mut self, model: &str, id: i64, fields: Vec<(&str, QwebValue)>) -> Self {
         self.records.insert(
             (model.to_owned(), id),
             fields
@@ -45,12 +45,12 @@ impl FakeContext {
         self
     }
 
-    pub fn group(mut self, group: &str) -> Self {
+    pub(crate) fn group(mut self, group: &str) -> Self {
         self.groups.push(group.to_owned());
         self
     }
 
-    pub fn compiled(&self, name: &str) -> Arc<CompiledTemplate> {
+    pub(crate) fn compiled(&self, name: &str) -> Arc<CompiledTemplate> {
         self.templates[&("en_US".to_owned(), name.to_owned())].clone()
     }
 

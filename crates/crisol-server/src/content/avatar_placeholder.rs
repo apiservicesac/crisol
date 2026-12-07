@@ -4,15 +4,15 @@ use crisol_orm::ContentHash;
 /// first letter of its name, white on a colour derived from the name and the
 /// creation date, so it stays the same for the record and differs between
 /// records.
-pub struct AvatarPlaceholder;
+pub(crate) struct AvatarPlaceholder;
 
 impl AvatarPlaceholder {
-    pub const MIMETYPE: &'static str = "image/svg+xml";
-    pub const SIZE: u32 = 180;
+    pub(crate) const MIMETYPE: &'static str = "image/svg+xml";
+    pub(crate) const SIZE: u32 = 180;
 
     /// SVG bytes for a record called `name`; `seed` adds what tells two
     /// records with the same name apart (their creation date).
-    pub fn svg(name: &str, seed: &str) -> Vec<u8> {
+    pub(crate) fn svg(name: &str, seed: &str) -> Vec<u8> {
         let initial = name
             .trim()
             .chars()

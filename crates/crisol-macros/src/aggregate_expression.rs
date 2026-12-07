@@ -4,7 +4,7 @@ use syn::LitStr;
 
 /// An aggregate written as `"sum(order_line.price_subtotal)"` or `"count(order_line)"`,
 /// checked at compile time.
-pub struct AggregateExpression {
+pub(crate) struct AggregateExpression {
     function: &'static str,
     relation_field: String,
     target_field: Option<String>,
@@ -18,7 +18,7 @@ impl AggregateExpression {
         ("max", "Max"),
     ];
 
-    pub fn parse(literal: &LitStr) -> syn::Result<Self> {
+    pub(crate) fn parse(literal: &LitStr) -> syn::Result<Self> {
         let text = literal.value();
         let invalid = |reason: &str| {
             syn::Error::new_spanned(
@@ -70,7 +70,7 @@ impl AggregateExpression {
         }
     }
 
-    pub fn tokens(&self) -> TokenStream {
+    pub(crate) fn tokens(&self) -> TokenStream {
         let function = syn::Ident::new(self.function, proc_macro2::Span::call_site());
         let relation_field = &self.relation_field;
         let target_field = match &self.target_field {

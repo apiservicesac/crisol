@@ -3,10 +3,10 @@ use syn::{Ident, Type};
 
 /// Names the hidden handler struct of a method: `__CrisolSaleOrderActionConfirm`
 /// for `action_confirm` declared on `SaleOrder`.
-pub struct HandlerName;
+pub(crate) struct HandlerName;
 
 impl HandlerName {
-    pub fn of(self_type: &Type, function: &Ident) -> syn::Result<Ident> {
+    pub(crate) fn of(self_type: &Type, function: &Ident) -> syn::Result<Ident> {
         let type_ident = match self_type {
             Type::Path(type_path) => type_path.path.segments.last().map(|segment| &segment.ident),
             _ => None,

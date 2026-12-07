@@ -12,12 +12,12 @@ use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError
 /// Reads records: one SELECT for the columns plus one per x2many field and
 /// one per related hop. Only requested fields are loaded; there is no
 /// implicit prefetch.
-pub struct ReadExecutor;
+pub(crate) struct ReadExecutor;
 
 impl ReadExecutor {
     /// Reads with the company rule and, when access is enforced, the read
     /// rule applied; hidden fields are left out of the result.
-    pub async fn read(
+    pub(crate) async fn read(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
@@ -55,7 +55,7 @@ impl ReadExecutor {
     /// Reads the dependencies of computed fields, without record rules:
     /// fields of the model or paths through many2one fields
     /// (`"parent_id.lang"`, see `DependencyPath`).
-    pub async fn read_dependencies(
+    pub(crate) async fn read_dependencies(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
@@ -78,7 +78,7 @@ impl ReadExecutor {
     }
 
     /// Reads without record rules, for the ORM's own recomputations.
-    pub async fn read_unchecked(
+    pub(crate) async fn read_unchecked(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],

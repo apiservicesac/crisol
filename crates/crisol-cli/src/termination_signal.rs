@@ -1,9 +1,9 @@
 /// Ctrl+C, or `SIGTERM` (`docker stop`, systemd) on Unix: the process stops
 /// gracefully.
-pub struct TerminationSignal;
+pub(crate) struct TerminationSignal;
 
 impl TerminationSignal {
-    pub async fn received() {
+    pub(crate) async fn received() {
         #[cfg(unix)]
         {
             use tokio::signal::unix::{SignalKind, signal};

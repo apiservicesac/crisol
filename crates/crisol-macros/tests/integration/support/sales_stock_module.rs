@@ -3,10 +3,10 @@ use crisol_macros::{extend, methods};
 use crisol_orm::{Environment, Module, NextMethod, OrmError, RecordSet, RegistryBuilder};
 
 /// A bridge module: adds a field to `sale.order` and overrides `action_confirm`.
-pub struct SalesStockModule;
+pub(crate) struct SalesStockModule;
 
 #[extend(model = "sale.order")]
-pub struct SaleOrderDelivery {
+pub(crate) struct SaleOrderDelivery {
     #[field(
         selection = [("none", "Nothing to deliver"), ("pending", "Pending")],
         default = "none"

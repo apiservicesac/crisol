@@ -8,15 +8,15 @@ use crate::ApiError;
 
 /// Finds the primary view of a type for a model: no `inherit_id`, the
 /// lowest priority, root element matching the type.
-pub struct ViewLocator;
+pub(crate) struct ViewLocator;
 
 impl ViewLocator {
-    pub const VIEW_MODEL: &'static str = "ir.ui.view";
-    pub const VIEW_TYPES: [&'static str; 4] = ["list", "form", "kanban", "search"];
+    pub(crate) const VIEW_MODEL: &'static str = "ir.ui.view";
+    pub(crate) const VIEW_TYPES: [&'static str; 4] = ["list", "form", "kanban", "search"];
 
     /// The view named by its external identifier when it is a primary view
     /// of that model and type, as an action's `views` names it.
-    pub async fn named(
+    pub(crate) async fn named(
         environment: &mut Environment,
         model: &str,
         view_type: &str,
@@ -48,7 +48,7 @@ impl ViewLocator {
         Ok(matches.then(|| identifier.to_string()))
     }
 
-    pub async fn primary(
+    pub(crate) async fn primary(
         environment: &mut Environment,
         model: &str,
         view_type: &str,

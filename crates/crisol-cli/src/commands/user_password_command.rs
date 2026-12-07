@@ -7,12 +7,12 @@ use sqlx::postgres::PgPoolOptions;
 use crate::module_catalog::ModuleCatalog;
 
 /// `crisol user-password admin`: sets a password (read from CRISOL_PASSWORD).
-pub struct UserPasswordCommand;
+pub(crate) struct UserPasswordCommand;
 
 impl UserPasswordCommand {
-    pub const PASSWORD_VARIABLE: &'static str = "CRISOL_PASSWORD";
+    pub(crate) const PASSWORD_VARIABLE: &'static str = "CRISOL_PASSWORD";
 
-    pub async fn run(
+    pub(crate) async fn run(
         database_url: &str,
         catalog: &ModuleCatalog,
         login: &str,

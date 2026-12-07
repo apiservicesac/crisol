@@ -1,12 +1,12 @@
 /// The `Content-Disposition` header of a served file (RFC 6266): an ASCII
 /// `filename` every browser reads and the exact UTF-8 name in `filename*`.
-pub struct ContentDisposition;
+pub(crate) struct ContentDisposition;
 
 impl ContentDisposition {
-    pub const INLINE: &'static str = "inline";
-    pub const ATTACHMENT: &'static str = "attachment";
+    pub(crate) const INLINE: &'static str = "inline";
+    pub(crate) const ATTACHMENT: &'static str = "attachment";
 
-    pub fn header(disposition: &str, file_name: &str) -> String {
+    pub(crate) fn header(disposition: &str, file_name: &str) -> String {
         let ascii: String = file_name
             .chars()
             .map(|character| {

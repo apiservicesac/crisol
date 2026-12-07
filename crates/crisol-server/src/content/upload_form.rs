@@ -7,17 +7,17 @@ use crate::ApiError;
 
 /// A multipart form: its text fields and its files (parts named `file`),
 /// each file at most `max_bytes`.
-pub struct UploadForm {
+pub(crate) struct UploadForm {
     pub fields: HashMap<String, String>,
     pub files: Vec<UploadedFile>,
 }
 
 impl UploadForm {
-    pub const FILE_PART: &'static str = "file";
+    pub(crate) const FILE_PART: &'static str = "file";
     /// Text fields are small: anything longer is refused.
-    pub const MAX_FIELD_BYTES: usize = 4096;
+    pub(crate) const MAX_FIELD_BYTES: usize = 4096;
 
-    pub async fn read(mut multipart: Multipart, max_bytes: usize) -> Result<Self, ApiError> {
+    pub(crate) async fn read(mut multipart: Multipart, max_bytes: usize) -> Result<Self, ApiError> {
         let mut form = Self {
             fields: HashMap::new(),
             files: Vec::new(),
@@ -59,7 +59,7 @@ impl UploadForm {
         Ok(form)
     }
 
-    pub fn field(&self, name: &str) -> Option<&str> {
+    pub(crate) fn field(&self, name: &str) -> Option<&str> {
         self.fields
             .get(name)
             .map(String::as_str)

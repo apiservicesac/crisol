@@ -10,7 +10,7 @@ use crate::model_delegation::ModelDelegation;
 /// parent_name = "parent_id", rec_name = "code", owner = "user_id", transient,
 /// abstract_model, inherit = "mail.thread", check(..))]`.
 /// `unique`, `inherits`, `inherit` and `check` may repeat.
-pub struct ModelArguments {
+pub(crate) struct ModelArguments {
     pub name: LitStr,
     pub description: LitStr,
     pub order: Option<LitStr>,
@@ -35,7 +35,7 @@ impl ModelArguments {
         `parent_store`, `parent_name`, `rec_name`, `owner`, `transient`, `abstract_model`, `inherit` \
         or `check`";
 
-    pub fn parse(arguments: TokenStream) -> syn::Result<Self> {
+    pub(crate) fn parse(arguments: TokenStream) -> syn::Result<Self> {
         let mut name: Option<LitStr> = None;
         let mut description: Option<LitStr> = None;
         let mut order: Option<LitStr> = None;

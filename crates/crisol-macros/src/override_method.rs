@@ -8,7 +8,7 @@ use crate::override_arguments::OverrideArguments;
 
 /// An override declared with `#[override_of(...)]` inside `#[methods]`.
 /// The function stays as written; `next` is Odoo's `super()`.
-pub struct OverrideMethod {
+pub(crate) struct OverrideMethod {
     pub function: ImplItemFn,
     arguments: OverrideArguments,
     signature: MethodSignature,
@@ -17,7 +17,7 @@ pub struct OverrideMethod {
 }
 
 impl OverrideMethod {
-    pub fn parse(
+    pub(crate) fn parse(
         mut function: ImplItemFn,
         attribute: &Attribute,
         self_type: &Type,
@@ -37,7 +37,7 @@ impl OverrideMethod {
         })
     }
 
-    pub fn handler_tokens(&self) -> TokenStream {
+    pub(crate) fn handler_tokens(&self) -> TokenStream {
         let handler = &self.handler;
         let self_type = &self.self_type;
         let function = &self.function.sig.ident;
@@ -62,7 +62,7 @@ impl OverrideMethod {
         }
     }
 
-    pub fn registration_tokens(&self) -> TokenStream {
+    pub(crate) fn registration_tokens(&self) -> TokenStream {
         let handler = &self.handler;
         let method = &self.arguments.method;
         let model = match &self.arguments.model {

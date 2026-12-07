@@ -2,4 +2,4 @@
 
 mod mail_fixture;
 
-pub use mail_fixture::MailFixture;
+pub(crate) use mail_fixture::MailFixture;

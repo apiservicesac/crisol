@@ -3,15 +3,15 @@ use syn::{Expr, ExprArray, Lit, LitStr};
 
 /// Parses the bracketed string lists of field options:
 /// `["a", "b"]` and `[("draft", "Quotation"), ("sale", "Sales order")]`.
-pub struct StringList;
+pub(crate) struct StringList;
 
 impl StringList {
-    pub fn parse_strings(input: ParseStream) -> syn::Result<Vec<LitStr>> {
+    pub(crate) fn parse_strings(input: ParseStream) -> syn::Result<Vec<LitStr>> {
         let array: ExprArray = input.parse()?;
         array.elems.iter().map(Self::string_literal).collect()
     }
 
-    pub fn parse_pairs(input: ParseStream) -> syn::Result<Vec<(LitStr, LitStr)>> {
+    pub(crate) fn parse_pairs(input: ParseStream) -> syn::Result<Vec<(LitStr, LitStr)>> {
         let array: ExprArray = input.parse()?;
         array
             .elems

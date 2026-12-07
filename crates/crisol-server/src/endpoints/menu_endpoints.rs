@@ -17,12 +17,12 @@ use crate::{ApiError, ServerState};
 /// when it has no groups or the user has one of them (`InterfaceGroups`:
 /// Technical Features only in developer mode), and, without an action, when
 /// one of its children shows.
-pub struct MenuEndpoints;
+pub(crate) struct MenuEndpoints;
 
 impl MenuEndpoints {
-    pub const MENU_MODEL: &'static str = "ir.ui.menu";
+    pub(crate) const MENU_MODEL: &'static str = "ir.ui.menu";
 
-    pub async fn list(
+    pub(crate) async fn list(
         State(state): State<ServerState>,
         headers: HeaderMap,
     ) -> Result<Json<JsonValue>, ApiError> {

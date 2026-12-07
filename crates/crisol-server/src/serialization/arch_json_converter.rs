@@ -3,10 +3,10 @@ use serde_json::{Map, Value as Json, json};
 
 /// Turns a resolved arch into the JSON tree of the API. The arch comes
 /// already translated: views are translated term by term in the database.
-pub struct ArchJsonConverter;
+pub(crate) struct ArchJsonConverter;
 
 impl ArchJsonConverter {
-    pub fn convert(element: &XmlElement) -> Json {
+    pub(crate) fn convert(element: &XmlElement) -> Json {
         let attributes: Map<String, Json> = element
             .attributes
             .iter()

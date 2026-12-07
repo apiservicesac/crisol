@@ -1,7 +1,7 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
 /// `price_subtotal = quantity * price_unit` for the benchmark lines.
-pub struct LineSubtotal;
+pub(super) struct LineSubtotal;
 
 impl FieldComputer for LineSubtotal {
     fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {

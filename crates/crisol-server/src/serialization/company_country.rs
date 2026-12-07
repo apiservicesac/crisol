@@ -5,15 +5,15 @@ use crate::ApiError;
 
 /// A field of the current company's country, read as the superuser: views
 /// follow it as Odoo's do (`self.env.company.country_id`).
-pub struct CompanyCountry;
+pub(crate) struct CompanyCountry;
 
 impl CompanyCountry {
-    pub const COMPANY_MODEL: &'static str = "res.company";
-    pub const COUNTRY_MODEL: &'static str = "res.country";
+    pub(crate) const COMPANY_MODEL: &'static str = "res.company";
+    pub(crate) const COUNTRY_MODEL: &'static str = "res.country";
 
     /// The value of `field_name` on the country of the current company;
     /// `None` without a company or a country.
-    pub async fn read(
+    pub(crate) async fn read(
         environment: &mut Environment,
         field_name: &str,
     ) -> Result<Option<Value>, ApiError> {

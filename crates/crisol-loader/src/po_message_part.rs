@@ -1,6 +1,6 @@
 /// The part of a `.po` message that continuation lines (`"..."`) extend.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PoMessagePart {
+pub(crate) enum PoMessagePart {
     None,
     Context,
     Source,

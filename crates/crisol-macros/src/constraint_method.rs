@@ -8,7 +8,7 @@ use crate::handler_name::HandlerName;
 /// A model constraint declared with `#[constraint(fields = [..])]` inside
 /// `#[methods]`: `fn check(records: &[FieldValues]) -> Result<(), CrisolError>`,
 /// run after create and write in the same transaction.
-pub struct ConstraintMethod {
+pub(crate) struct ConstraintMethod {
     pub function: ImplItemFn,
     arguments: ConstraintArguments,
     handler: syn::Ident,
@@ -18,7 +18,7 @@ pub struct ConstraintMethod {
 impl ConstraintMethod {
     const SIGNATURE: &'static str = "fn name(records: &[FieldValues]) -> Result<(), CrisolError>";
 
-    pub fn parse(
+    pub(crate) fn parse(
         mut function: ImplItemFn,
         attribute: &Attribute,
         self_type: &Type,
@@ -37,7 +37,7 @@ impl ConstraintMethod {
         })
     }
 
-    pub fn handler_tokens(&self) -> TokenStream {
+    pub(crate) fn handler_tokens(&self) -> TokenStream {
         let handler = &self.handler;
         let self_type = &self.self_type;
         let function = &self.function.sig.ident;
@@ -56,7 +56,7 @@ impl ConstraintMethod {
         }
     }
 
-    pub fn registration_tokens(&self) -> TokenStream {
+    pub(crate) fn registration_tokens(&self) -> TokenStream {
         let handler = &self.handler;
         let name = self.function.sig.ident.to_string();
         let fields = &self.arguments.fields;

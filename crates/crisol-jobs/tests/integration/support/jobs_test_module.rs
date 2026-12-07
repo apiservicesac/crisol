@@ -9,15 +9,15 @@ use super::{FailingJob, GuardedJob, RecordingJob, SleepingJob};
 /// a `jobs_test.run` row per run, `jobs_test.guarded` too with the job
 /// user's permissions, `jobs_test.fail` always fails and `jobs_test.sleep`
 /// waits `{"milliseconds": n}` before recording its run.
-pub struct JobsTestModule;
+pub(crate) struct JobsTestModule;
 
 impl JobsTestModule {
-    pub const NAME: &'static str = "jobs_test";
-    pub const RUN_MODEL: &'static str = "jobs_test.run";
-    pub const RECORD: &'static str = "jobs_test.record";
-    pub const GUARDED: &'static str = "jobs_test.guarded";
-    pub const FAIL: &'static str = "jobs_test.fail";
-    pub const SLEEP: &'static str = "jobs_test.sleep";
+    pub(crate) const NAME: &'static str = "jobs_test";
+    pub(crate) const RUN_MODEL: &'static str = "jobs_test.run";
+    pub(crate) const RECORD: &'static str = "jobs_test.record";
+    pub(crate) const GUARDED: &'static str = "jobs_test.guarded";
+    pub(crate) const FAIL: &'static str = "jobs_test.fail";
+    pub(crate) const SLEEP: &'static str = "jobs_test.sleep";
 }
 
 impl Module for JobsTestModule {

@@ -11,10 +11,10 @@ use crate::override_method::OverrideMethod;
 
 /// Expands `#[methods]` on an `impl` block: dispatching functions, hidden
 /// handler structs (methods, overrides and constraints) and `register_methods`.
-pub struct MethodsExpansion;
+pub(crate) struct MethodsExpansion;
 
 impl MethodsExpansion {
-    pub fn expand(arguments: TokenStream, item: TokenStream) -> TokenStream {
+    pub(crate) fn expand(arguments: TokenStream, item: TokenStream) -> TokenStream {
         Self::try_expand(arguments, item).unwrap_or_else(syn::Error::into_compile_error)
     }
 

@@ -5,7 +5,7 @@ mod order_amounts;
 mod sales_module;
 mod sales_stock_module;
 
-pub use crisol_testkit::TestDatabase;
-pub use fixed_policy::FixedPolicy;
-pub use sales_module::SalesModule;
-pub use sales_stock_module::SalesStockModule;
+pub(crate) use crisol_testkit::TestDatabase;
+pub(crate) use fixed_policy::FixedPolicy;
+pub(crate) use sales_module::SalesModule;
+pub(crate) use sales_stock_module::SalesStockModule;

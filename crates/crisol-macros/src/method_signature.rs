@@ -1,7 +1,7 @@
 use syn::{FnArg, ImplItemFn, ReturnType, Type};
 
 /// The checked signature of an `#[api]` method or an `#[override_of]` override.
-pub struct MethodSignature {
+pub(crate) struct MethodSignature {
     /// Parameter types in order: environment, records, arguments and, for overrides, next.
     pub parameter_types: Vec<Type>,
 }
@@ -14,11 +14,11 @@ impl MethodSignature {
         records: RecordSet, arguments: serde_json::Value, next: NextMethod) \
         -> Result<serde_json::Value, OrmError>";
 
-    pub fn parse_api(function: &ImplItemFn) -> syn::Result<Self> {
+    pub(crate) fn parse_api(function: &ImplItemFn) -> syn::Result<Self> {
         Self::parse(function, 3, Self::API_SIGNATURE)
     }
 
-    pub fn parse_override(function: &ImplItemFn) -> syn::Result<Self> {
+    pub(crate) fn parse_override(function: &ImplItemFn) -> syn::Result<Self> {
         Self::parse(function, 4, Self::OVERRIDE_SIGNATURE)
     }
 
@@ -75,7 +75,7 @@ impl MethodSignature {
         Ok(Self { parameter_types })
     }
 
-    pub fn arguments_type(&self) -> &Type {
+    pub(crate) fn arguments_type(&self) -> &Type {
         &self.parameter_types[2]
     }
 }

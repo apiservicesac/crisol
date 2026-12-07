@@ -2,16 +2,16 @@ use syn::{Attribute, LitStr};
 
 /// The arguments of `#[override_of("method")]` or
 /// `#[override_of(model = "res.partner", method = "archive")]`.
-pub struct OverrideArguments {
+pub(crate) struct OverrideArguments {
     /// The overridden model; `None` means the model of the `impl` block.
     pub model: Option<LitStr>,
     pub method: LitStr,
 }
 
 impl OverrideArguments {
-    pub const ATTRIBUTE: &'static str = "override_of";
+    pub(crate) const ATTRIBUTE: &'static str = "override_of";
 
-    pub fn parse(attribute: &Attribute) -> syn::Result<Self> {
+    pub(crate) fn parse(attribute: &Attribute) -> syn::Result<Self> {
         let mut model: Option<LitStr> = None;
         let mut method: Option<LitStr> = None;
         if let Ok(literal) = attribute.parse_args::<LitStr>() {

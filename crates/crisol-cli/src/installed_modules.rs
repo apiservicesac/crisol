@@ -1,10 +1,10 @@
 use sqlx::{PgPool, Row};
 
 /// The modules installed in a database, read from `ir.module.module`.
-pub struct InstalledModules;
+pub(crate) struct InstalledModules;
 
 impl InstalledModules {
-    pub async fn read(pool: &PgPool) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    pub(crate) async fn read(pool: &PgPool) -> Result<Vec<String>, Box<dyn std::error::Error>> {
         let rows = sqlx::query(
             "SELECT name FROM ir_module_module WHERE state = 'installed' ORDER BY name",
         )

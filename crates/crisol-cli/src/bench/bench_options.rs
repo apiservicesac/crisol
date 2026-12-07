@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 /// The options of `crisol bench`.
-pub struct BenchOptions {
+pub(crate) struct BenchOptions {
     pub records: usize,
     /// Modules installed in the benchmark database besides `bench`.
     pub modules: Vec<String>,

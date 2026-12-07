@@ -19,15 +19,15 @@ use crate::module_catalog::ModuleCatalog;
 /// superuser, as the benchmark models grant nothing. With `--check`, the
 /// statements of each step are checked against the budgets of a reference
 /// file (`bench/reference.json`, run in CI).
-pub struct BenchCommand;
+pub(crate) struct BenchCommand;
 
 impl BenchCommand {
-    pub const DATABASE: &'static str = "crisol_bench";
-    pub const LINES_PER_ORDER: usize = 10;
-    pub const PAGE_SIZE: i64 = 80;
-    pub const USER_MODEL: &'static str = "res.users";
+    pub(crate) const DATABASE: &'static str = "crisol_bench";
+    pub(crate) const LINES_PER_ORDER: usize = 10;
+    pub(crate) const PAGE_SIZE: i64 = 80;
+    pub(crate) const USER_MODEL: &'static str = "res.users";
 
-    pub async fn run(
+    pub(crate) async fn run(
         database_url: &str,
         catalog: &ModuleCatalog,
         options: BenchOptions,

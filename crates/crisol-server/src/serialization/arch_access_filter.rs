@@ -14,14 +14,14 @@ use crate::request_scope::RequestScope;
 /// (`groups="base.group_system"`, or those reserved to users without a
 /// group, `groups="!base.group_no_one"`; `InterfaceGroups`: Technical Features only
 /// in developer mode).
-pub struct ArchAccessFilter;
+pub(crate) struct ArchAccessFilter;
 
 impl ArchAccessFilter {
-    pub const GROUPS: &'static str = "groups";
-    pub const READONLY: &'static str = "readonly";
-    pub const OBJECT_BUTTON: &'static str = "object";
+    pub(crate) const GROUPS: &'static str = "groups";
+    pub(crate) const READONLY: &'static str = "readonly";
+    pub(crate) const OBJECT_BUTTON: &'static str = "object";
 
-    pub async fn apply(
+    pub(crate) async fn apply(
         scope: &mut RequestScope,
         model: &str,
         arch: &mut XmlElement,

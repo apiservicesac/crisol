@@ -9,10 +9,10 @@ use crate::{Environment, OrmError};
 
 /// Groups records by one field in a single `GROUP BY`, with record counts
 /// and sums, under the same archived and company rules as a search.
-pub struct GroupExecutor;
+pub(crate) struct GroupExecutor;
 
 impl GroupExecutor {
-    pub async fn read_group(
+    pub(crate) async fn read_group(
         environment: &mut Environment,
         model: &str,
         domain: &Domain,

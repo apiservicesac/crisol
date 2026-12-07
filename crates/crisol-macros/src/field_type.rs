@@ -2,7 +2,7 @@ use syn::{GenericArgument, PathArguments, Type};
 
 /// The field kind deduced from a struct field's Rust type. `Option<T>` is
 /// accepted and ignored; type names are matched by their last path segment.
-pub enum FieldType {
+pub(crate) enum FieldType {
     Char,
     Boolean,
     Integer,
@@ -25,7 +25,7 @@ impl FieldType {
         serde_json::Value, Html, Binary, Image, Properties, Many2one<T>, One2many<T>, \
         Many2many<T>, or an Option of one of them";
 
-    pub fn from_type(field_type: &Type) -> syn::Result<Self> {
+    pub(crate) fn from_type(field_type: &Type) -> syn::Result<Self> {
         let unknown = || {
             syn::Error::new_spanned(
                 field_type,
@@ -62,7 +62,7 @@ impl FieldType {
         }
     }
 
-    pub fn type_name(&self) -> &'static str {
+    pub(crate) fn type_name(&self) -> &'static str {
         match self {
             Self::Char => "char",
             Self::Boolean => "boolean",
@@ -83,7 +83,7 @@ impl FieldType {
     }
 
     /// The model of a `Many2one<M>` field, by the last segment of `M`.
-    pub fn many2one_target(&self) -> Option<String> {
+    pub(crate) fn many2one_target(&self) -> Option<String> {
         let Self::Many2one(Type::Path(target)) = self else {
             return None;
         };

@@ -17,12 +17,12 @@ use crate::{ComputeArguments, Environment, ModelSchema, OrmError, RecordSet};
 /// - inverse: `{"values": {..}}` (the values being written, the field's new
 ///   value among them; the record set holds the written records) → an object
 ///   with the values of other fields of the model to write as well.
-pub struct ComputeRunner;
+pub(crate) struct ComputeRunner;
 
 impl ComputeRunner {
     /// The values of a computed field for records given by their dependency
     /// values (and `id` when they exist).
-    pub async fn compute(
+    pub(crate) async fn compute(
         environment: &mut Environment,
         model: &str,
         field: &FieldDefinition,
@@ -63,7 +63,7 @@ impl ComputeRunner {
     }
 
     /// The values of other fields that writing a computed field gives.
-    pub async fn inverse(
+    pub(crate) async fn inverse(
         environment: &mut Environment,
         schema: &ModelSchema,
         inverse: &InverseSource,

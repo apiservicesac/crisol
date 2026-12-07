@@ -9,10 +9,10 @@ use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 /// Recomputes stored same-record fields whose dependencies changed: one read
 /// of the dependencies, one compute batch per field, one UPDATE ... FROM
 /// unnest(...).
-pub struct SameRecordRecomputer;
+pub(crate) struct SameRecordRecomputer;
 
 impl SameRecordRecomputer {
-    pub async fn recompute(
+    pub(crate) async fn recompute(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],

@@ -8,11 +8,11 @@ use crate::{Environment, ModelSchema, OrmError, SearchOptions};
 /// Display names of records: the value of the model's `rec_name`, or
 /// `"<description> #<id>"` when the model has none. Archived records keep
 /// their name; records outside the user's companies are left out.
-pub struct DisplayNameResolver;
+pub(crate) struct DisplayNameResolver;
 
 impl DisplayNameResolver {
     /// One query per model (plus one per hop when `rec_name` is delegated).
-    pub async fn resolve(
+    pub(crate) async fn resolve(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
@@ -56,7 +56,7 @@ impl DisplayNameResolver {
 
     /// `ilike` on `rec_name` (every record when the query is blank), ordered as
     /// the model, returning `(id, display name)` pairs.
-    pub async fn name_search(
+    pub(crate) async fn name_search(
         environment: &mut Environment,
         model: &str,
         query: &str,

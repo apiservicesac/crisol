@@ -6,10 +6,10 @@ use crate::ForwardedHeaders;
 /// The device behind a request, from its headers: its address (which
 /// `ForwardedHeaders` left in `X-Forwarded-For` or `X-Real-IP`) and the
 /// `User-Agent`.
-pub struct RequestClient;
+pub(crate) struct RequestClient;
 
 impl RequestClient {
-    pub fn describe(headers: &HeaderMap) -> ClientDescription {
+    pub(crate) fn describe(headers: &HeaderMap) -> ClientDescription {
         let header_text = |name: &str| {
             headers
                 .get(name)

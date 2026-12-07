@@ -7,13 +7,13 @@ use crate::model_field::ModelField;
 
 /// A struct annotated with `#[model]` or `#[extend]`: its fields, and the
 /// struct itself with the `#[field]` attributes removed.
-pub struct ModelStruct {
+pub(crate) struct ModelStruct {
     pub item: ItemStruct,
     fields: Vec<ModelField>,
 }
 
 impl ModelStruct {
-    pub fn parse(item: TokenStream) -> syn::Result<Self> {
+    pub(crate) fn parse(item: TokenStream) -> syn::Result<Self> {
         let mut item: ItemStruct = syn::parse2(item)?;
         if !item.generics.params.is_empty() {
             return Err(syn::Error::new_spanned(
@@ -49,7 +49,7 @@ impl ModelStruct {
 
     /// The struct without its `#[field]` attributes, emitted next to a compile
     /// error so the error does not cascade into "type not found" errors.
-    pub fn without_field_attributes(item: &TokenStream) -> TokenStream {
+    pub(crate) fn without_field_attributes(item: &TokenStream) -> TokenStream {
         let Ok(mut item) = syn::parse2::<ItemStruct>(item.clone()) else {
             return TokenStream::new();
         };
@@ -62,12 +62,12 @@ impl ModelStruct {
     }
 
     /// The declared field with this name, if any.
-    pub fn field(&self, name: &str) -> Option<&ModelField> {
+    pub(crate) fn field(&self, name: &str) -> Option<&ModelField> {
         self.fields.iter().find(|field| field.name() == name)
     }
 
     /// `FieldDefinition` expressions for every declared field except `id`.
-    pub fn field_definitions(&self) -> syn::Result<Vec<TokenStream>> {
+    pub(crate) fn field_definitions(&self) -> syn::Result<Vec<TokenStream>> {
         self.fields
             .iter()
             .filter(|field| !field.is_id())
@@ -76,7 +76,7 @@ impl ModelStruct {
     }
 
     /// `impl TypedModel` reading every struct field from `model`.
-    pub fn typed_model_tokens(&self, model: &LitStr) -> TokenStream {
+    pub(crate) fn typed_model_tokens(&self, model: &LitStr) -> TokenStream {
         let ident = &self.item.ident;
         let names: Vec<String> = self.fields.iter().map(ModelField::name).collect();
         let idents = self.fields.iter().map(|field| &field.ident);

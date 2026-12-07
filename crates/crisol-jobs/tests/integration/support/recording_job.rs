@@ -5,10 +5,13 @@ use super::JobsTestModule;
 
 /// Creates a `jobs_test.run` row naming the job and the attempt, as the
 /// superuser.
-pub struct RecordingJob;
+pub(crate) struct RecordingJob;
 
 impl RecordingJob {
-    pub async fn record(environment: &mut Environment, job: &JobRun) -> Result<(), OrmError> {
+    pub(crate) async fn record(
+        environment: &mut Environment,
+        job: &JobRun,
+    ) -> Result<(), OrmError> {
         environment.enter_sudo();
         let recorded = Self::create(environment, job).await;
         environment.leave_sudo();
@@ -16,7 +19,10 @@ impl RecordingJob {
     }
 
     /// The row, with the environment's permissions.
-    pub async fn create(environment: &mut Environment, job: &JobRun) -> Result<(), OrmError> {
+    pub(crate) async fn create(
+        environment: &mut Environment,
+        job: &JobRun,
+    ) -> Result<(), OrmError> {
         environment
             .create(
                 JobsTestModule::RUN_MODEL,

@@ -8,10 +8,13 @@ use crate::ApiError;
 /// Reads the `values` of a create or write request into typed values,
 /// refusing magic and sensitive fields and computed fields that take no
 /// writes (those with an inverse or declared writable do).
-pub struct ValuesReader;
+pub(crate) struct ValuesReader;
 
 impl ValuesReader {
-    pub fn read(schema: &ModelSchema, values: &Map<String, Json>) -> Result<FieldValues, ApiError> {
+    pub(crate) fn read(
+        schema: &ModelSchema,
+        values: &Map<String, Json>,
+    ) -> Result<FieldValues, ApiError> {
         let mut typed = FieldValues::new();
         for (field_name, json) in values {
             let field = schema.field(field_name)?;
@@ -32,7 +35,7 @@ impl ValuesReader {
 
     /// Reads the values a form holds, for an onchange: every value of a
     /// field the request may send, others (id, lines, secrets) ignored.
-    pub fn read_form(
+    pub(crate) fn read_form(
         schema: &ModelSchema,
         values: &Map<String, Json>,
     ) -> Result<FieldValues, ApiError> {

@@ -8,13 +8,13 @@ use crate::{Environment, ModelSchema, OrmError};
 /// record) of `parent_store` models up to date with set-based statements:
 /// one UPDATE after a create, one cycle check and one UPDATE of the whole
 /// moved subtrees after the parent changes.
-pub struct ParentPathMaintainer;
+pub(crate) struct ParentPathMaintainer;
 
 impl ParentPathMaintainer {
-    pub const SEPARATOR: char = '/';
+    pub(crate) const SEPARATOR: char = '/';
 
     /// Sets the path of new records from their parent's path.
-    pub async fn after_create(
+    pub(crate) async fn after_create(
         environment: &mut Environment,
         schema: &ModelSchema,
         ids: &[i64],
@@ -41,7 +41,7 @@ impl ParentPathMaintainer {
     }
 
     /// Refuses to make records descend from themselves (one query).
-    pub async fn check_move(
+    pub(crate) async fn check_move(
         environment: &mut Environment,
         schema: &ModelSchema,
         ids: &[i64],
@@ -81,7 +81,7 @@ impl ParentPathMaintainer {
 
     /// Rewrites the paths of the moved records and of all their descendants;
     /// a descendant follows its nearest moved ancestor.
-    pub async fn after_move(
+    pub(crate) async fn after_move(
         environment: &mut Environment,
         schema: &ModelSchema,
         ids: &[i64],
@@ -116,7 +116,7 @@ impl ParentPathMaintainer {
 
     /// Computes every path from scratch (one recursive query), for tables
     /// that existed before `parent_store` was enabled.
-    pub async fn rebuild(
+    pub(crate) async fn rebuild(
         environment: &mut Environment,
         schema: &ModelSchema,
     ) -> Result<(), OrmError> {
@@ -141,7 +141,7 @@ impl ParentPathMaintainer {
     }
 
     /// The ids written in a path, root first.
-    pub fn ids_of(path: &str) -> Vec<i64> {
+    pub(crate) fn ids_of(path: &str) -> Vec<i64> {
         path.split(Self::SEPARATOR)
             .filter_map(|segment| segment.parse().ok())
             .collect()

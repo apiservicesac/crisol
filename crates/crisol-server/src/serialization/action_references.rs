@@ -8,14 +8,17 @@ use crate::request_scope::RequestScope;
 /// Resolves Odoo's `%(module.xml_id)d` in `<button type="action" name="..">`
 /// to the id of the window action, which the web client opens. A button
 /// naming an action that does not exist is removed.
-pub struct ActionReferences;
+pub(crate) struct ActionReferences;
 
 impl ActionReferences {
-    pub const ACTION_BUTTON: &'static str = "action";
+    pub(crate) const ACTION_BUTTON: &'static str = "action";
     const PREFIX: &'static str = "%(";
     const SUFFIX: &'static str = ")d";
 
-    pub async fn resolve(scope: &mut RequestScope, arch: &mut XmlElement) -> Result<(), ApiError> {
+    pub(crate) async fn resolve(
+        scope: &mut RequestScope,
+        arch: &mut XmlElement,
+    ) -> Result<(), ApiError> {
         let mut references = Vec::new();
         Self::collect(arch, &mut references);
         scope.environment.enter_sudo();

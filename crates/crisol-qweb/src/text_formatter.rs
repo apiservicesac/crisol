@@ -3,12 +3,12 @@ use crate::{QwebError, QwebValue, ValueArithmetic, ValueDisplay};
 /// Python's `'text %s' % values`: the conversions `%s`, `%r`, `%d`, `%i`
 /// and `%f`, with flags (`-`, `0`, `+`, space), a width and a precision
 /// (`%05d`, `%-10s`, `%.2f`), and `%%`; one value or a tuple of values.
-pub struct TextFormatter;
+pub(crate) struct TextFormatter;
 
 impl TextFormatter {
     const FLAGS: [char; 4] = ['-', '0', '+', ' '];
 
-    pub fn format(template: &str, arguments: &QwebValue) -> Result<String, QwebError> {
+    pub(crate) fn format(template: &str, arguments: &QwebValue) -> Result<String, QwebError> {
         let values: Vec<QwebValue> = match arguments {
             QwebValue::List(items) => items.iter().cloned().collect(),
             other => vec![other.clone()],

@@ -4,7 +4,7 @@ mod bench_reference;
 mod bench_step;
 mod line_subtotal;
 
-pub use bench_module::BenchModule;
-pub use bench_options::BenchOptions;
-pub use bench_reference::BenchReference;
-pub use bench_step::BenchStep;
+pub(crate) use bench_module::BenchModule;
+pub(crate) use bench_options::BenchOptions;
+pub(crate) use bench_reference::BenchReference;
+pub(crate) use bench_step::BenchStep;

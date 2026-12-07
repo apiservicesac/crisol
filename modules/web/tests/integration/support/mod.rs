@@ -1,3 +1,3 @@
 mod web_fixture;
 
-pub use web_fixture::WebFixture;
+pub(crate) use web_fixture::WebFixture;

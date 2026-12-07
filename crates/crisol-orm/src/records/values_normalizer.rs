@@ -15,20 +15,20 @@ use crate::{
 /// are checked, scaled to their field's bounds and their resized copies
 /// (`resized_from`) written along. One normalizer serves every row of a
 /// create or write.
-pub struct ValuesNormalizer {
+pub(crate) struct ValuesNormalizer {
     sanitizer: HtmlSanitizer,
     contents: HashMap<String, StoredContent>,
 }
 
 impl ValuesNormalizer {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             sanitizer: HtmlSanitizer::new(),
             contents: HashMap::new(),
         }
     }
 
-    pub async fn normalize(
+    pub(crate) async fn normalize(
         &mut self,
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -75,7 +75,7 @@ impl ValuesNormalizer {
     }
 
     /// What `ir.attachment` keeps about a content this normalizer stored.
-    pub fn content(&self, reference: &str) -> Option<&StoredContent> {
+    pub(crate) fn content(&self, reference: &str) -> Option<&StoredContent> {
         self.contents.get(reference)
     }
 

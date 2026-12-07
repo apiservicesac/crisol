@@ -17,21 +17,21 @@ use crate::request_client::RequestClient;
 /// | `mfa_prepare` | `{"ip", "device", "browser"}` | sends what the user needs (the code by email), `{"error"}` when it cannot |
 /// | `mfa_check` | `{"code", "ip"}` | `{"ok": true}` or `{"error": "<message>"}` |
 /// | `mfa_trust_device` | `{"name"}` | `{"key", "max_age"}` of a new trusted device |
-pub struct SecondFactor;
+pub(crate) struct SecondFactor;
 
 impl SecondFactor {
-    pub const USER_MODEL: &'static str = "res.users";
-    pub const TYPE_METHOD: &'static str = "mfa_type";
-    pub const TRUSTED_DEVICE_METHOD: &'static str = "mfa_trusted_device";
-    pub const PREPARE_METHOD: &'static str = "mfa_prepare";
-    pub const CHECK_METHOD: &'static str = "mfa_check";
-    pub const TRUST_DEVICE_METHOD: &'static str = "mfa_trust_device";
+    pub(crate) const USER_MODEL: &'static str = "res.users";
+    pub(crate) const TYPE_METHOD: &'static str = "mfa_type";
+    pub(crate) const TRUSTED_DEVICE_METHOD: &'static str = "mfa_trusted_device";
+    pub(crate) const PREPARE_METHOD: &'static str = "mfa_prepare";
+    pub(crate) const CHECK_METHOD: &'static str = "mfa_check";
+    pub(crate) const TRUST_DEVICE_METHOD: &'static str = "mfa_trust_device";
     /// Odoo's cookie of a trusted browser.
-    pub const TRUSTED_DEVICE_COOKIE: &'static str = "td_id";
+    pub(crate) const TRUSTED_DEVICE_COOKIE: &'static str = "td_id";
 
     /// Speaks the user's language from now on: the messages of the second
     /// step (a wrong code, an email that could not be sent) are theirs.
-    pub async fn speak_language_of(
+    pub(crate) async fn speak_language_of(
         environment: &mut Environment,
         user_id: i64,
     ) -> Result<(), ApiError> {
@@ -42,7 +42,7 @@ impl SecondFactor {
 
     /// The second factor the user still has to give, `None` when there is
     /// none or this browser is trusted.
-    pub async fn required(
+    pub(crate) async fn required(
         environment: &mut Environment,
         user_id: i64,
         headers: &HeaderMap,
@@ -68,7 +68,7 @@ impl SecondFactor {
 
     /// Lets the module send what the user needs to answer (an email code);
     /// answers why it could not, if it could not.
-    pub async fn prepare(
+    pub(crate) async fn prepare(
         environment: &mut Environment,
         user_id: i64,
         headers: &HeaderMap,
@@ -93,7 +93,7 @@ impl SecondFactor {
     }
 
     /// `Ok(None)` when the code is right, else the reason to show.
-    pub async fn check(
+    pub(crate) async fn check(
         environment: &mut Environment,
         user_id: i64,
         code: &str,
@@ -121,7 +121,7 @@ impl SecondFactor {
     }
 
     /// The cookie trusting this browser, when the module gives a key.
-    pub async fn trust_device(
+    pub(crate) async fn trust_device(
         environment: &mut Environment,
         user_id: i64,
         headers: &HeaderMap,

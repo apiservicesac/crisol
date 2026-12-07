@@ -4,6 +4,6 @@ mod order_amounts;
 mod sales_module;
 mod sales_stock_module;
 
-pub use crisol_testkit::TestDatabase;
-pub use sales_module::{Partner, SaleOrder, SaleOrderLine, SalesModule};
-pub use sales_stock_module::{SaleOrderDelivery, SalesStockModule};
+pub(crate) use crisol_testkit::TestDatabase;
+pub(crate) use sales_module::{Partner, SaleOrder, SaleOrderLine, SalesModule};
+pub(crate) use sales_stock_module::{SaleOrderDelivery, SalesStockModule};

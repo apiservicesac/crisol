@@ -4,14 +4,14 @@ use syn::parse::Parser;
 
 /// The arguments of `#[extend(model = "res.partner", inherit = "mail.thread")]`;
 /// `inherit` may repeat.
-pub struct ExtendArguments {
+pub(crate) struct ExtendArguments {
     pub model: LitStr,
     /// Abstract models the extended model takes from now on.
     pub inherit: Vec<LitStr>,
 }
 
 impl ExtendArguments {
-    pub fn parse(arguments: TokenStream) -> syn::Result<Self> {
+    pub(crate) fn parse(arguments: TokenStream) -> syn::Result<Self> {
         let mut model: Option<LitStr> = None;
         let mut inherit: Vec<LitStr> = Vec::new();
         let parser = syn::meta::parser(|meta| {

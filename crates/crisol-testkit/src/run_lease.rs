@@ -11,17 +11,17 @@ use crate::blocking_runtime::BlockingRuntime;
 /// run token, held by a connection that lives as long as the process. The
 /// databases of a run whose lock is free belong to a finished (or killed)
 /// process and can be swept.
-pub struct RunLease {
+pub(crate) struct RunLease {
     token: String,
 }
 
 impl RunLease {
     /// Hex digits of the token, kept short to leave room in database names.
-    pub const TOKEN_LENGTH: usize = 12;
+    pub(crate) const TOKEN_LENGTH: usize = 12;
 
     /// Takes the lock of a new run token and keeps it on a background thread
     /// until the process exits.
-    pub fn acquire(admin_url: &str) -> Self {
+    pub(crate) fn acquire(admin_url: &str) -> Self {
         let token = Self::new_token();
         let (ready_sender, ready_receiver) = mpsc::channel();
         let admin_url = admin_url.to_owned();
@@ -40,12 +40,12 @@ impl RunLease {
         Self { token }
     }
 
-    pub fn token(&self) -> &str {
+    pub(crate) fn token(&self) -> &str {
         &self.token
     }
 
     /// The advisory lock held while the run with this token is alive.
-    pub fn lock_name(token: &str) -> String {
+    pub(crate) fn lock_name(token: &str) -> String {
         format!("crisol test run {token}")
     }
 

@@ -12,7 +12,7 @@ use crate::server_role::ServerRole;
 /// Command line of the `crisol` binary.
 #[derive(Parser)]
 #[command(name = "crisol", version, about = "Crisol ERP")]
-pub struct CliArguments {
+pub(crate) struct CliArguments {
     #[arg(
         long,
         env = "DATABASE_URL",
@@ -31,7 +31,7 @@ pub struct CliArguments {
 }
 
 #[derive(Subcommand)]
-pub enum CliCommand {
+pub(crate) enum CliCommand {
     /// Create or update the tables of the given modules (never drops anything).
     DbSync {
         #[arg(long, value_delimiter = ',', default_value = "base")]

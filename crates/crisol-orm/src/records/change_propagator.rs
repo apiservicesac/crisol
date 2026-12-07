@@ -15,12 +15,12 @@ use crate::{AggregateTrigger, Environment, ModelSchema, OrmError};
 /// related fields of other records copying them, then the parents'
 /// aggregates and whatever depends on those. Every step is declared in the
 /// registry.
-pub struct ChangePropagator;
+pub(crate) struct ChangePropagator;
 
 impl ChangePropagator {
     /// `previous_parents`: parent ids per inverse field, read before the change
     /// (records moved to another parent, or deleted).
-    pub fn propagate<'a>(
+    pub(crate) fn propagate<'a>(
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
@@ -52,7 +52,7 @@ impl ChangePropagator {
     /// before the INSERT (`prepared` lists those that were), then the
     /// parents' aggregates. When everything was prepared, no new row is
     /// written twice.
-    pub async fn propagate_created(
+    pub(crate) async fn propagate_created(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
@@ -160,7 +160,7 @@ impl ChangePropagator {
     }
 
     /// Distinct values of a many2one column for the given records.
-    pub async fn current_parents(
+    pub(crate) async fn current_parents(
         environment: &mut Environment,
         model: &str,
         inverse_field: &str,

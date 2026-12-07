@@ -6,10 +6,10 @@ use crate::module_catalog::ModuleCatalog;
 
 /// `crisol i18n-export base [--lang es]`: prints the `.pot` template of a
 /// module, or its `.po` file for a language, in Odoo's format.
-pub struct TranslationExportCommand;
+pub(crate) struct TranslationExportCommand;
 
 impl TranslationExportCommand {
-    pub fn run(
+    pub(crate) fn run(
         catalog: &ModuleCatalog,
         module_name: &str,
         language: Option<&str>,

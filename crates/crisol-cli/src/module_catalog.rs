@@ -15,12 +15,12 @@ use crisol_orm::Module;
 
 /// Modules available to this binary: the compiled ones plus the XML-only
 /// modules found in the addons path.
-pub struct ModuleCatalog {
+pub(crate) struct ModuleCatalog {
     declarative: Vec<DeclarativeModule>,
 }
 
 impl ModuleCatalog {
-    pub fn load(addons_path: Option<&Path>) -> Result<Self, LoaderError> {
+    pub(crate) fn load(addons_path: Option<&Path>) -> Result<Self, LoaderError> {
         let declarative = match addons_path {
             Some(path) => AddonsDirectory::scan(path)?,
             None => Vec::new(),
@@ -28,7 +28,7 @@ impl ModuleCatalog {
         Ok(Self { declarative })
     }
 
-    pub fn modules(&self) -> Vec<&dyn Module> {
+    pub(crate) fn modules(&self) -> Vec<&dyn Module> {
         let mut modules: Vec<&dyn Module> = vec![
             &BaseModule,
             &WebModule,
@@ -45,7 +45,7 @@ impl ModuleCatalog {
     }
 
     /// The same modules, owned, for a server that installs modules while it runs.
-    pub fn shared_modules(&self) -> Vec<Arc<dyn Module>> {
+    pub(crate) fn shared_modules(&self) -> Vec<Arc<dyn Module>> {
         let mut modules: Vec<Arc<dyn Module>> = vec![
             Arc::new(BaseModule),
             Arc::new(WebModule),

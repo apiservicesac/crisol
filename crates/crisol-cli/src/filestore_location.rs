@@ -6,12 +6,12 @@ use sqlx::postgres::PgConnectOptions;
 /// Where a database keeps its attachment contents: `--filestore` when given,
 /// otherwise `filestore/<database name>`, so two databases never share (and
 /// garbage-collect) each other's files.
-pub struct FilestoreLocation;
+pub(crate) struct FilestoreLocation;
 
 impl FilestoreLocation {
-    pub const DEFAULT_ROOT: &'static str = "filestore";
+    pub(crate) const DEFAULT_ROOT: &'static str = "filestore";
 
-    pub fn resolve(
+    pub(crate) fn resolve(
         explicit: Option<&Path>,
         database_url: &str,
     ) -> Result<PathBuf, Box<dyn std::error::Error>> {

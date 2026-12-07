@@ -8,10 +8,10 @@ use crate::{
 /// The recordset methods templates use without reaching the database
 /// themselves: `filtered`, `mapped` and `sorted` (with a lambda or a field
 /// name) and `ensure_one`; any other goes to the `QwebContext`.
-pub struct RecordsMethods;
+pub(crate) struct RecordsMethods;
 
 impl RecordsMethods {
-    pub async fn call(
+    pub(crate) async fn call(
         records: &QwebRecords,
         name: &str,
         arguments: Vec<QwebValue>,

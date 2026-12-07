@@ -7,12 +7,12 @@ use lopdf::{Document, Object, Stream, dictionary};
 /// A PDF engine for tests: keeps the documents it is given and answers a
 /// one-page PDF for each.
 #[derive(Default)]
-pub struct RecordingPdfEngine {
+pub(crate) struct RecordingPdfEngine {
     pub documents: Mutex<Vec<PdfDocument>>,
 }
 
 impl RecordingPdfEngine {
-    pub fn rendered(&self) -> Vec<PdfDocument> {
+    pub(crate) fn rendered(&self) -> Vec<PdfDocument> {
         self.documents.lock().unwrap().clone()
     }
 

@@ -1,11 +1,11 @@
 /// Derives a field label from its name like Odoo does:
 /// `partner_id` becomes "Partner", `amount_total` becomes "Amount Total".
-pub struct FieldLabel;
+pub(crate) struct FieldLabel;
 
 impl FieldLabel {
     const RELATION_SUFFIXES: [&'static str; 2] = ["_ids", "_id"];
 
-    pub fn from_field_name(field_name: &str) -> String {
+    pub(crate) fn from_field_name(field_name: &str) -> String {
         let base = Self::RELATION_SUFFIXES
             .iter()
             .find_map(|suffix| field_name.strip_suffix(suffix))

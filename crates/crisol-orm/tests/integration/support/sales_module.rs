@@ -11,9 +11,9 @@ use crisol_orm::{
 use super::order_amounts::{LineSubtotal, OrderTotal};
 
 /// A small sales module used by the tests: company, partner, order, lines.
-pub struct SalesModule;
+pub(crate) struct SalesModule;
 
-pub struct ConfirmOrder;
+pub(super) struct ConfirmOrder;
 
 impl MethodHandler for ConfirmOrder {
     fn call<'a>(

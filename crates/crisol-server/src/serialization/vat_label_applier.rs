@@ -8,14 +8,14 @@ use crate::ApiError;
 /// country calls it (`vat_label`: RUC, NIF, EIN...), Odoo's
 /// `format.vat.label.mixin`: `<field name="vat">` and `<label for="vat">`
 /// take it as their `string`.
-pub struct VatLabelApplier;
+pub(crate) struct VatLabelApplier;
 
 impl VatLabelApplier {
-    pub const MODELS: [&'static str; 2] = ["res.partner", "res.company"];
-    pub const VAT_FIELD: &'static str = "vat";
-    pub const LABEL_FIELD: &'static str = "vat_label";
+    pub(crate) const MODELS: [&'static str; 2] = ["res.partner", "res.company"];
+    pub(crate) const VAT_FIELD: &'static str = "vat";
+    pub(crate) const LABEL_FIELD: &'static str = "vat_label";
 
-    pub async fn apply(
+    pub(crate) async fn apply(
         environment: &mut Environment,
         model: &str,
         arch: &mut XmlElement,

@@ -8,15 +8,15 @@ use crate::{ApiError, ForwardedHeaders};
 /// Saves the address administrators reach the server at as `web.base.url`
 /// when they log in, as Odoo does, unless `web.base.url.freeze` is set: the
 /// links of emails (signup, notifications) are built from it.
-pub struct BaseUrlRecorder;
+pub(crate) struct BaseUrlRecorder;
 
 impl BaseUrlRecorder {
-    pub const MODEL: &'static str = "ir.config_parameter";
-    pub const PARAMETER: &'static str = "web.base.url";
-    pub const FREEZE_PARAMETER: &'static str = "web.base.url.freeze";
-    pub const SYSTEM_GROUP: &'static str = "base.group_system";
+    pub(crate) const MODEL: &'static str = "ir.config_parameter";
+    pub(crate) const PARAMETER: &'static str = "web.base.url";
+    pub(crate) const FREEZE_PARAMETER: &'static str = "web.base.url.freeze";
+    pub(crate) const SYSTEM_GROUP: &'static str = "base.group_system";
 
-    pub async fn record(
+    pub(crate) async fn record(
         environment: &mut Environment,
         headers: &HeaderMap,
     ) -> Result<(), ApiError> {

@@ -14,10 +14,10 @@ use crate::{ApiError, ServerState};
 
 /// `read_group`: one group per value of a field, with counts, sums and the
 /// domain that opens each group's records.
-pub struct GroupEndpoint;
+pub(crate) struct GroupEndpoint;
 
 impl GroupEndpoint {
-    pub async fn read_group(
+    pub(crate) async fn read_group(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,

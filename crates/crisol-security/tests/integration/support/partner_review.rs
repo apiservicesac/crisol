@@ -2,11 +2,11 @@ use crisol_orm::{Environment, MethodFuture, MethodHandler, NextMethod, RecordSet
 
 /// `res.partner.action_review`: does nothing but needs the named operation
 /// `review`, as `#[api(write, permission = "res.partner.review")]` would.
-pub struct PartnerReview;
+pub(crate) struct PartnerReview;
 
 impl PartnerReview {
-    pub const METHOD: &'static str = "action_review";
-    pub const PERMISSION: &'static str = "res.partner.review";
+    pub(crate) const METHOD: &'static str = "action_review";
+    pub(crate) const PERMISSION: &'static str = "res.partner.review";
 }
 
 impl MethodHandler for PartnerReview {

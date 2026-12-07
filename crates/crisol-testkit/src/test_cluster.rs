@@ -18,7 +18,7 @@ use crate::stale_database_sweeper::StaleDatabaseSweeper;
 ///   test ends; swept by a later run if the process died first.
 /// - `<prefix>_t<source fingerprint>_<key>`: a template, kept between runs
 ///   while the sources do not change.
-pub struct TestCluster {
+pub(crate) struct TestCluster {
     admin_url: String,
     server_url: String,
     prefix: String,
@@ -32,7 +32,7 @@ impl TestCluster {
     const TEMPLATE_MARKER: &'static str = "_t";
 
     /// The cluster of this process, started (and swept) on first use.
-    pub fn shared() -> &'static Self {
+    pub(crate) fn shared() -> &'static Self {
         static SHARED: OnceLock<TestCluster> = OnceLock::new();
         SHARED.get_or_init(Self::start)
     }
@@ -63,22 +63,22 @@ impl TestCluster {
     }
 
     /// A connection to the maintenance database, to create and drop others.
-    pub async fn admin_connection(&self) -> PgConnection {
+    pub(crate) async fn admin_connection(&self) -> PgConnection {
         PgConnection::connect(&self.admin_url)
             .await
             .expect("connect to the dev database")
     }
 
-    pub fn admin_url(&self) -> &str {
+    pub(crate) fn admin_url(&self) -> &str {
         &self.admin_url
     }
 
-    pub fn database_url(&self, name: &str) -> String {
+    pub(crate) fn database_url(&self, name: &str) -> String {
         format!("{}/{name}", self.server_url)
     }
 
     /// A new name for a test database of this run, unique in the process.
-    pub fn run_database_name(&self, label: &str) -> String {
+    pub(crate) fn run_database_name(&self, label: &str) -> String {
         static NEXT_NUMBER: AtomicU64 = AtomicU64::new(1);
         let number = NEXT_NUMBER.fetch_add(1, Ordering::Relaxed);
         let mut name = format!("{}{}_{number}_{label}", self.run_prefix(), self.run.token());
@@ -87,7 +87,7 @@ impl TestCluster {
     }
 
     /// The template database of `key` for the current sources.
-    pub fn template_database_name(&self, key: &str) -> String {
+    pub(crate) fn template_database_name(&self, key: &str) -> String {
         let name = format!("{}{}_{key}", self.template_prefix(), self.fingerprint);
         assert!(
             name.len() <= SqlIdentifier::MAX_LENGTH,

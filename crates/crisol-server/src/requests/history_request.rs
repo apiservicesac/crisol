@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
-pub struct HistoryRequest {
+pub(crate) struct HistoryRequest {
     pub id: i64,
 }

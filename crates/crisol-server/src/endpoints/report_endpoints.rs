@@ -22,17 +22,17 @@ use crate::{ApiError, ServerState};
 /// records print in a job: the answer is then `202 {"job_id"}`, and
 /// `GET /api/v1/report/jobs/{id}` tells when the file of
 /// `GET /api/v1/report/jobs/{id}/content` is ready, to the user who asked.
-pub struct ReportEndpoints;
+pub(crate) struct ReportEndpoints;
 
 impl ReportEndpoints {
-    pub const REPORT_MODEL: &'static str = "ir.actions.report";
-    pub const MODEL_MODEL: &'static str = "ir.model";
-    pub const RENDER_METHOD: &'static str = "render_report";
-    pub const PRINT: &'static str = "print";
-    pub const JOB_MODEL: &'static str = "crisol.job";
-    pub const ATTACHMENT_MODEL: &'static str = "ir.attachment";
+    pub(crate) const REPORT_MODEL: &'static str = "ir.actions.report";
+    pub(crate) const MODEL_MODEL: &'static str = "ir.model";
+    pub(crate) const RENDER_METHOD: &'static str = "render_report";
+    pub(crate) const PRINT: &'static str = "print";
+    pub(crate) const JOB_MODEL: &'static str = "crisol.job";
+    pub(crate) const ATTACHMENT_MODEL: &'static str = "ir.attachment";
 
-    pub async fn list(
+    pub(crate) async fn list(
         State(state): State<ServerState>,
         Query(query): Query<ReportQuery>,
         headers: HeaderMap,
@@ -98,7 +98,7 @@ impl ReportEndpoints {
         Ok(Json(JsonValue::Array(listed)))
     }
 
-    pub async fn print(
+    pub(crate) async fn print(
         State(state): State<ServerState>,
         Path((converter, report)): Path<(String, String)>,
         Query(query): Query<ReportQuery>,
@@ -131,7 +131,7 @@ impl ReportEndpoints {
     }
 
     /// The state of a print job: `{"state", "error", "ready"}`.
-    pub async fn job(
+    pub(crate) async fn job(
         State(state): State<ServerState>,
         Path(job_id): Path<i64>,
         headers: HeaderMap,
@@ -147,7 +147,7 @@ impl ReportEndpoints {
     }
 
     /// The file a print job made.
-    pub async fn job_content(
+    pub(crate) async fn job_content(
         State(state): State<ServerState>,
         Path(job_id): Path<i64>,
         headers: HeaderMap,

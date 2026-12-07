@@ -17,10 +17,10 @@ use crate::{ApiError, FieldLabelCache, ModuleOperations, ServerState};
 
 /// CRUD, name search and method calls on any model. The ORM enforces the
 /// user's permissions; every change gets an audit entry.
-pub struct RecordEndpoints;
+pub(crate) struct RecordEndpoints;
 
 impl RecordEndpoints {
-    pub async fn search_read(
+    pub(crate) async fn search_read(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,
@@ -74,7 +74,7 @@ impl RecordEndpoints {
         })))
     }
 
-    pub async fn read(
+    pub(crate) async fn read(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,
@@ -94,7 +94,7 @@ impl RecordEndpoints {
         Ok(Json(json!({ "records": records })))
     }
 
-    pub async fn create(
+    pub(crate) async fn create(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,
@@ -123,7 +123,7 @@ impl RecordEndpoints {
         Ok(Json(json!({ "id": created.ids()[0] })))
     }
 
-    pub async fn write(
+    pub(crate) async fn write(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,
@@ -157,7 +157,7 @@ impl RecordEndpoints {
 
     /// The values computed fields take when a field of a form changes,
     /// without writing (Odoo's `onchange`).
-    pub async fn onchange(
+    pub(crate) async fn onchange(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,
@@ -182,7 +182,7 @@ impl RecordEndpoints {
         ))
     }
 
-    pub async fn unlink(
+    pub(crate) async fn unlink(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,
@@ -206,7 +206,7 @@ impl RecordEndpoints {
 
     /// Reads records to export: the user needs `export` on every record
     /// besides `read`; hidden fields are left out.
-    pub async fn export(
+    pub(crate) async fn export(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,
@@ -240,7 +240,7 @@ impl RecordEndpoints {
     }
 
     /// Creates records from imported rows: the user needs `import` and `create`.
-    pub async fn import(
+    pub(crate) async fn import(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,
@@ -275,7 +275,7 @@ impl RecordEndpoints {
         Ok(Json(json!({ "ids": created.ids() })))
     }
 
-    pub async fn name_search(
+    pub(crate) async fn name_search(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,
@@ -299,7 +299,7 @@ impl RecordEndpoints {
         Ok(Json(json!({ "results": results })))
     }
 
-    pub async fn call(
+    pub(crate) async fn call(
         State(state): State<ServerState>,
         Path((model, method)): Path<(String, String)>,
         headers: HeaderMap,

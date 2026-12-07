@@ -7,7 +7,7 @@ use super::FieldLabels;
 
 /// Human text for a field value: option labels, record names, Yes/No, "File"
 /// for contents, or "None" for empty values, in the user's language.
-pub struct ValueLabeler<'a> {
+pub(crate) struct ValueLabeler<'a> {
     pub translations: &'a TranslationCatalog,
     pub language: &'a str,
     pub labels: &'a FieldLabels,
@@ -16,13 +16,13 @@ pub struct ValueLabeler<'a> {
 }
 
 impl ValueLabeler<'_> {
-    pub const EMPTY: CodeTerm = CodeTerm::new("base", "None", file!());
-    pub const YES: CodeTerm = CodeTerm::new("base", "Yes", file!());
-    pub const NO: CodeTerm = CodeTerm::new("base", "No", file!());
+    pub(crate) const EMPTY: CodeTerm = CodeTerm::new("base", "None", file!());
+    pub(crate) const YES: CodeTerm = CodeTerm::new("base", "Yes", file!());
+    pub(crate) const NO: CodeTerm = CodeTerm::new("base", "No", file!());
     /// A binary or image value: its checksum means nothing to a reader.
-    pub const FILE: CodeTerm = CodeTerm::new("base", "File", file!());
+    pub(crate) const FILE: CodeTerm = CodeTerm::new("base", "File", file!());
 
-    pub fn label(&self, field: &FieldDefinition, value: &Value) -> String {
+    pub(crate) fn label(&self, field: &FieldDefinition, value: &Value) -> String {
         match (&field.kind, value) {
             (_, Value::Null) => self.message(&Self::EMPTY),
             (FieldKind::Boolean, Value::Boolean(flag)) => {

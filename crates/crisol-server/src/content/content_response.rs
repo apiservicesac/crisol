@@ -8,7 +8,7 @@ use super::ContentDisposition;
 /// A file served by the content and image endpoints: its type, an ETag (the
 /// content checksum) honouring `If-None-Match`, cache headers, and the
 /// protections for contents a browser could run.
-pub struct ContentResponse {
+pub(crate) struct ContentResponse {
     pub content: Vec<u8>,
     pub mimetype: String,
     /// Strong validator of the bytes, without quotes (a checksum).
@@ -20,13 +20,13 @@ pub struct ContentResponse {
 }
 
 impl ContentResponse {
-    pub const IMMUTABLE_CACHE: &'static str = "private, max-age=31536000, immutable";
-    pub const REVALIDATED_CACHE: &'static str = "private, no-cache";
+    pub(crate) const IMMUTABLE_CACHE: &'static str = "private, max-age=31536000, immutable";
+    pub(crate) const REVALIDATED_CACHE: &'static str = "private, no-cache";
     /// Nothing a served file contains may run or load anything.
-    pub const SANDBOX_POLICY: &'static str =
+    pub(crate) const SANDBOX_POLICY: &'static str =
         "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 
-    pub fn respond(self, request_headers: &HeaderMap) -> Response {
+    pub(crate) fn respond(self, request_headers: &HeaderMap) -> Response {
         let etag = format!("\"{}\"", self.etag);
         let cache = if self.immutable {
             Self::IMMUTABLE_CACHE

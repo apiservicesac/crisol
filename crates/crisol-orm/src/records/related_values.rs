@@ -7,10 +7,10 @@ use crate::ModelSchema;
 /// Values written to related and delegated fields, taken out of a row and
 /// grouped by the many2one they go through, renamed to the linked model's
 /// fields: `{"partner_id": {"lang": "es_PE"}}`.
-pub struct RelatedValues;
+pub(crate) struct RelatedValues;
 
 impl RelatedValues {
-    pub fn split(
+    pub(crate) fn split(
         schema: &ModelSchema,
         values: &mut FieldValues,
     ) -> Result<BTreeMap<String, FieldValues>, CrisolError> {

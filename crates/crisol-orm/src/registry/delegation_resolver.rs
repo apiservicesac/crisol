@@ -9,10 +9,10 @@ use super::ModelSchema;
 /// (`C` inherits `B` inherits `A`) shows `A`'s fields on `C`; fields that
 /// modules add to a parent, such as localization fields, are included. The
 /// model's own fields win over the parent's.
-pub struct DelegationResolver;
+pub(crate) struct DelegationResolver;
 
 impl DelegationResolver {
-    pub fn resolve(models: &mut BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
+    pub(crate) fn resolve(models: &mut BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
         let mut expanded: BTreeSet<String> = models
             .values()
             .filter(|schema| schema.delegations.is_empty())

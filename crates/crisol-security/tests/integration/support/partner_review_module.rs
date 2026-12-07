@@ -6,10 +6,10 @@ use crisol_orm::{MethodDefinition, MethodExposure, Module, RegistryBuilder};
 use super::PartnerReview;
 
 /// A test module adding a method guarded by a named permission to contacts.
-pub struct PartnerReviewModule;
+pub(crate) struct PartnerReviewModule;
 
 impl PartnerReviewModule {
-    pub const NAME: &'static str = "partner_review";
+    pub(crate) const NAME: &'static str = "partner_review";
 }
 
 impl Module for PartnerReviewModule {

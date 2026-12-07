@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 /// One measured step of the benchmark.
-pub struct BenchStep {
+pub(crate) struct BenchStep {
     pub name: String,
     pub rows: usize,
     pub elapsed: Duration,
@@ -9,7 +9,7 @@ pub struct BenchStep {
 }
 
 impl BenchStep {
-    pub fn print(&self) {
+    pub(crate) fn print(&self) {
         let milliseconds = self.elapsed.as_secs_f64() * 1000.0;
         let per_second = if milliseconds > 0.0 {
             self.rows as f64 / (milliseconds / 1000.0)

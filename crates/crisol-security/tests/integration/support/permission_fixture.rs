@@ -12,7 +12,7 @@ use super::PartnerReviewModule;
 /// A database with `base` (and a test module adding a named permission to
 /// contacts) installed, users and groups made on demand, and
 /// one permission engine shared by every environment, as in the server.
-pub struct PermissionFixture {
+pub(crate) struct PermissionFixture {
     pub database: TestDatabase,
     pub engine: Arc<PermissionEngine>,
 }
@@ -20,7 +20,7 @@ pub struct PermissionFixture {
 impl PermissionFixture {
     const TEMPLATE: &'static str = "base_partner_review";
 
-    pub async fn create(name: &str) -> Self {
+    pub(crate) async fn create(name: &str) -> Self {
         let database = TestDatabase::installed_from_template(
             Self::TEMPLATE,
             name,
@@ -35,7 +35,7 @@ impl PermissionFixture {
     }
 
     /// An environment without policy: the superuser.
-    pub async fn superuser(&self) -> Environment {
+    pub(crate) async fn superuser(&self) -> Environment {
         self.database
             .environment()
             .await
@@ -44,12 +44,12 @@ impl PermissionFixture {
     }
 
     /// An environment of the user with their permission policy.
-    pub async fn as_user(&self, user_id: i64) -> Environment {
+    pub(crate) async fn as_user(&self, user_id: i64) -> Environment {
         let (environment, _) = self.with_policy(user_id).await;
         environment
     }
 
-    pub async fn with_policy(&self, user_id: i64) -> (Environment, Arc<PermissionPolicy>) {
+    pub(crate) async fn with_policy(&self, user_id: i64) -> (Environment, Arc<PermissionPolicy>) {
         let mut environment = self.database.environment().await;
         let user = UserContextLoader::load(&mut environment, user_id)
             .await
@@ -64,7 +64,7 @@ impl PermissionFixture {
     }
 
     /// The id of a record by external identifier (`base.group_user`).
-    pub async fn reference(&self, environment: &mut Environment, xml_id: &str) -> i64 {
+    pub(crate) async fn reference(&self, environment: &mut Environment, xml_id: &str) -> i64 {
         let (module, name) = xml_id.split_once('.').unwrap();
         let domain = Domain::condition("module", DomainOperator::Equal, json!(module)).and(
             Domain::condition("name", DomainOperator::Equal, json!(name)),
@@ -77,7 +77,7 @@ impl PermissionFixture {
     }
 
     /// A user with the given groups (external identifiers or ids).
-    pub async fn user(
+    pub(crate) async fn user(
         &self,
         environment: &mut Environment,
         login: &str,
@@ -100,7 +100,7 @@ impl PermissionFixture {
             .ids()[0]
     }
 
-    pub async fn group(&self, environment: &mut Environment, name: &str) -> i64 {
+    pub(crate) async fn group(&self, environment: &mut Environment, name: &str) -> i64 {
         environment
             .create("res.groups", vec![FieldValues::new().with("name", name)])
             .await
@@ -108,7 +108,7 @@ impl PermissionFixture {
             .ids()[0]
     }
 
-    pub async fn grant(&self, environment: &mut Environment, values: FieldValues) -> i64 {
+    pub(crate) async fn grant(&self, environment: &mut Environment, values: FieldValues) -> i64 {
         let values = values.with("name", "test permission");
         environment
             .create("crisol.grant", vec![values])
@@ -117,7 +117,11 @@ impl PermissionFixture {
             .ids()[0]
     }
 
-    pub async fn partners(&self, environment: &mut Environment, cities: &[&str]) -> Vec<i64> {
+    pub(crate) async fn partners(
+        &self,
+        environment: &mut Environment,
+        cities: &[&str],
+    ) -> Vec<i64> {
         let rows = cities
             .iter()
             .map(|city| {
@@ -135,7 +139,11 @@ impl PermissionFixture {
     }
 
     /// Ids of the partners the environment's user can search.
-    pub async fn visible_partners(&self, environment: &mut Environment, ids: &[i64]) -> Vec<i64> {
+    pub(crate) async fn visible_partners(
+        &self,
+        environment: &mut Environment,
+        ids: &[i64],
+    ) -> Vec<i64> {
         let domain = Domain::condition("id", DomainOperator::In, json!(ids));
         let mut found = environment
             .search("res.partner", &domain, &SearchOptions::new())

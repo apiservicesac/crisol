@@ -20,13 +20,13 @@ use crate::termination_signal::TerminationSignal;
 /// workers and the scheduler (`--role worker`), or both (`--role all`), for
 /// the modules installed in the database. Ctrl+C or `SIGTERM` stops it
 /// after the requests and jobs in flight.
-pub struct ServeCommand;
+pub(crate) struct ServeCommand;
 
 impl ServeCommand {
-    pub const DEFAULT_POOL_SIZE: u32 = 16;
-    pub const DEFAULT_ACQUIRE_TIMEOUT: Duration = Duration::from_secs(30);
+    pub(crate) const DEFAULT_POOL_SIZE: u32 = 16;
+    pub(crate) const DEFAULT_ACQUIRE_TIMEOUT: Duration = Duration::from_secs(30);
 
-    pub async fn run(
+    pub(crate) async fn run(
         database_url: &str,
         catalog: &ModuleCatalog,
         options: ServeOptions,

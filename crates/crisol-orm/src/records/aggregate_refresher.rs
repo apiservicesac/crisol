@@ -4,11 +4,11 @@ use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{AggregateTrigger, Environment, OrmError};
 
 /// Refreshes the aggregate fields of many parents with one set-based UPDATE.
-pub struct AggregateRefresher;
+pub(crate) struct AggregateRefresher;
 
 impl AggregateRefresher {
     /// Refreshes several aggregates of the same parent and relation at once.
-    pub async fn refresh(
+    pub(crate) async fn refresh(
         environment: &mut Environment,
         triggers: &[&AggregateTrigger],
         parent_ids: &[i64],

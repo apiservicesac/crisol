@@ -14,17 +14,17 @@ use crate::{ApiError, ServerState};
 /// The pages of signup links, without a session (Odoo's `/web/signup` and
 /// `/web/reset_password`): they call the private methods `auth_signup`
 /// declares on `res.users` as the superuser, and answer 404 without it.
-pub struct SignupEndpoints;
+pub(crate) struct SignupEndpoints;
 
 impl SignupEndpoints {
-    pub const USER_MODEL: &'static str = "res.users";
-    pub const INFO_METHOD: &'static str = "signup_retrieve_info";
-    pub const SIGNUP_METHOD: &'static str = "signup";
-    pub const RESET_METHOD: &'static str = "reset_password";
+    pub(crate) const USER_MODEL: &'static str = "res.users";
+    pub(crate) const INFO_METHOD: &'static str = "signup_retrieve_info";
+    pub(crate) const SIGNUP_METHOD: &'static str = "signup";
+    pub(crate) const RESET_METHOD: &'static str = "reset_password";
 
     /// `GET /auth/signup?token=` → `{ "name", "login" }`, or 404 for a link
     /// that is not valid any more.
-    pub async fn info(
+    pub(crate) async fn info(
         State(state): State<ServerState>,
         Query(query): Query<SignupQuery>,
     ) -> Result<Json<JsonValue>, ApiError> {
@@ -47,7 +47,7 @@ impl SignupEndpoints {
     /// `POST /auth/signup` `{ "token", "password" }`: sets the password,
     /// spends the link and answers like a login: the session, or the
     /// second factor still due (a link never skips it).
-    pub async fn signup(
+    pub(crate) async fn signup(
         State(state): State<ServerState>,
         headers: HeaderMap,
         Json(request): Json<SignupRequest>,
@@ -70,7 +70,7 @@ impl SignupEndpoints {
     /// A login and an address only ask for a few links an hour. The link is
     /// sent after answering, so the answer's time tells nobody whether the
     /// account exists either; failures go to the server log.
-    pub async fn reset_password(
+    pub(crate) async fn reset_password(
         State(state): State<ServerState>,
         headers: HeaderMap,
         Json(request): Json<ResetPasswordRequest>,

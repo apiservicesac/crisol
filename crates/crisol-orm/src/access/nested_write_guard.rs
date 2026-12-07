@@ -10,10 +10,10 @@ use crate::{Environment, OrmError};
 /// a write) are created by the ORM in sudo; when access is enforced they
 /// are checked first as the user's own creates of their model would be:
 /// the comodel's `create` operation and its field access, at any depth.
-pub struct NestedWriteGuard;
+pub(crate) struct NestedWriteGuard;
 
 impl NestedWriteGuard {
-    pub fn check<'a>(
+    pub(crate) fn check<'a>(
         environment: &'a mut Environment,
         model: &'a str,
         values: &'a FieldValues,

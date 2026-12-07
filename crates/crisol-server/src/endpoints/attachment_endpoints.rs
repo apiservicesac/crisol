@@ -16,14 +16,14 @@ use crate::{ApiError, ServerState};
 
 /// `POST /api/v1/attachments` (multipart upload) and
 /// `GET /api/v1/attachments/{id}/content` (download).
-pub struct AttachmentEndpoints;
+pub(crate) struct AttachmentEndpoints;
 
 impl AttachmentEndpoints {
-    pub const MODEL: &'static str = FieldAttachments::MODEL;
+    pub(crate) const MODEL: &'static str = FieldAttachments::MODEL;
     /// Administrators may store HTML, SVG and other active contents as such.
-    pub const SYSTEM_GROUP: &'static str = "base.group_system";
+    pub(crate) const SYSTEM_GROUP: &'static str = "base.group_system";
     /// What an upload answers about each attachment it created.
-    pub const UPLOAD_FIELDS: [&'static str; 7] = [
+    pub(crate) const UPLOAD_FIELDS: [&'static str; 7] = [
         "name",
         "mimetype",
         "file_size",
@@ -39,7 +39,7 @@ impl AttachmentEndpoints {
 
     /// Creates one attachment per `file` part, attached to `res_model` and
     /// `res_id` when given (the user must be able to write that record).
-    pub async fn upload(
+    pub(crate) async fn upload(
         State(state): State<ServerState>,
         headers: HeaderMap,
         multipart: Multipart,
@@ -121,7 +121,7 @@ impl AttachmentEndpoints {
     /// one or one whose `access_token` is given, even without a session. A
     /// link attachment redirects to its URL, only within a session: this
     /// server never sends a stranger to another site.
-    pub async fn content(
+    pub(crate) async fn content(
         State(state): State<ServerState>,
         Path(id): Path<i64>,
         Query(query): Query<ContentQuery>,

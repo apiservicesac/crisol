@@ -14,13 +14,13 @@ use crate::{ApiError, ServerState};
 /// size is served (`image_1920` at 128 serves `image_128`), or the image is
 /// scaled on the fly when the model keeps none. A record without image gets
 /// a generated avatar with its initial.
-pub struct ImageEndpoint;
+pub(crate) struct ImageEndpoint;
 
 impl ImageEndpoint {
-    pub const SIZES: [u32; 5] = [128, 256, 512, 1024, 1920];
+    pub(crate) const SIZES: [u32; 5] = [128, 256, 512, 1024, 1920];
     const PLACEHOLDER_FIELDS: [&'static str; 1] = [ModelSchema::CREATE_DATE];
 
-    pub async fn original(
+    pub(crate) async fn original(
         State(state): State<ServerState>,
         Path((model, id, field_name)): Path<(String, i64, String)>,
         Query(query): Query<ContentQuery>,
@@ -29,7 +29,7 @@ impl ImageEndpoint {
         Self::serve(state, model, id, field_name, None, query, headers).await
     }
 
-    pub async fn sized(
+    pub(crate) async fn sized(
         State(state): State<ServerState>,
         Path((model, id, field_name, size)): Path<(String, i64, String, u32)>,
         Query(query): Query<ContentQuery>,

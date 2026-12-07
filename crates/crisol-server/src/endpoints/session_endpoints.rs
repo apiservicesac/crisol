@@ -17,19 +17,19 @@ use crate::session_cookie::SessionCookie;
 use crate::{ApiError, ServerState};
 
 /// Login, logout and the current session.
-pub struct SessionEndpoints;
+pub(crate) struct SessionEndpoints;
 
 impl SessionEndpoints {
-    pub const COMPANY_MODEL: &'static str = "res.company";
-    pub const LANGUAGE_MODEL: &'static str = "res.lang";
+    pub(crate) const COMPANY_MODEL: &'static str = "res.company";
+    pub(crate) const LANGUAGE_MODEL: &'static str = "res.lang";
     /// Odoo's formats of `en_US`, for a language without its own.
-    pub const DEFAULT_DATE_FORMAT: &'static str = "%m/%d/%Y";
-    pub const DEFAULT_TIME_FORMAT: &'static str = "%H:%M:%S";
+    pub(crate) const DEFAULT_DATE_FORMAT: &'static str = "%m/%d/%Y";
+    pub(crate) const DEFAULT_TIME_FORMAT: &'static str = "%H:%M:%S";
 
     /// Checks the password; a user with a second factor (and no trusted
     /// browser) gets a pending session and `{"mfa": "<kind>"}` (with
     /// `error` when the code could not be sent), the others their session.
-    pub async fn login(
+    pub(crate) async fn login(
         State(state): State<ServerState>,
         headers: HeaderMap,
         Json(request): Json<LoginRequest>,
@@ -98,7 +98,7 @@ impl SessionEndpoints {
 
     /// The user proved their password (login, signup link): the second
     /// factor still due, with a pending session, or their session.
-    pub async fn authenticated(
+    pub(crate) async fn authenticated(
         state: ServerState,
         mut environment: Environment,
         headers: HeaderMap,
@@ -126,7 +126,7 @@ impl SessionEndpoints {
 
     /// `POST /session/mfa`: the second factor of a pending session. A wrong
     /// code is refused (and counted by the module) without ending it.
-    pub async fn second_factor(
+    pub(crate) async fn second_factor(
         State(state): State<ServerState>,
         headers: HeaderMap,
         Json(request): Json<SecondFactorRequest>,
@@ -153,7 +153,7 @@ impl SessionEndpoints {
     }
 
     /// `POST /session/mfa/resend`: sends the second factor's email again.
-    pub async fn resend_second_factor(
+    pub(crate) async fn resend_second_factor(
         State(state): State<ServerState>,
         headers: HeaderMap,
     ) -> Result<StatusCode, ApiError> {
@@ -211,7 +211,7 @@ impl SessionEndpoints {
         Ok(response)
     }
 
-    pub async fn logout(
+    pub(crate) async fn logout(
         State(state): State<ServerState>,
         headers: HeaderMap,
     ) -> Result<Response, ApiError> {
@@ -227,7 +227,7 @@ impl SessionEndpoints {
         Ok(response)
     }
 
-    pub async fn current(
+    pub(crate) async fn current(
         State(state): State<ServerState>,
         headers: HeaderMap,
     ) -> Result<Json<JsonValue>, ApiError> {

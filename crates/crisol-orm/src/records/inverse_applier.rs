@@ -15,12 +15,12 @@ use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 /// reads from each record first, as Odoo's inverse methods see their record
 /// (the magic fields, `id` among them, are never written: an inverse
 /// depending on them gets the records' ids).
-pub struct InverseApplier;
+pub(crate) struct InverseApplier;
 
 impl InverseApplier {
     /// The stored fields the inverses of the written fields depend on, and
     /// those of the inverses they lead to, that the values lack.
-    pub fn missing_inputs(schema: &ModelSchema, values: &FieldValues) -> Vec<String> {
+    pub(crate) fn missing_inputs(schema: &ModelSchema, values: &FieldValues) -> Vec<String> {
         let mut missing: Vec<String> = Vec::new();
         let mut pending: Vec<&FieldDefinition> = schema
             .fields()
@@ -57,7 +57,7 @@ impl InverseApplier {
     }
 
     /// `ids`: the records written (none at create).
-    pub async fn apply(
+    pub(crate) async fn apply(
         environment: &mut Environment,
         schema: &ModelSchema,
         ids: &[i64],

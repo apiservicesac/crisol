@@ -18,12 +18,12 @@ use crate::serialization::{
 use crate::{ApiError, ServerState};
 
 /// Field descriptions and resolved views of a model.
-pub struct MetadataEndpoints;
+pub(crate) struct MetadataEndpoints;
 
 impl MetadataEndpoints {
-    pub const FORM: &'static str = "form";
+    pub(crate) const FORM: &'static str = "form";
 
-    pub async fn fields(
+    pub(crate) async fn fields(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,
@@ -75,7 +75,7 @@ impl MetadataEndpoints {
         Ok(options)
     }
 
-    pub async fn view(
+    pub(crate) async fn view(
         State(state): State<ServerState>,
         Path((model, view_type)): Path<(String, String)>,
         Query(query): Query<ViewQuery>,

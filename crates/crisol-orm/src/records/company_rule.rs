@@ -5,10 +5,10 @@ use crate::{ModelSchema, OrmError};
 
 /// The automatic multi-company record rule: records of the allowed companies,
 /// or shared records without company. Always an indexable condition.
-pub struct CompanyRule;
+pub(crate) struct CompanyRule;
 
 impl CompanyRule {
-    pub fn condition(
+    pub(crate) fn condition(
         schema: &ModelSchema,
         alias: &str,
         company_ids: &[i64],

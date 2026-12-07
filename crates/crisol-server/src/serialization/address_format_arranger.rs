@@ -9,15 +9,15 @@ use crate::ApiError;
 /// company's country writes them, Odoo's `_view_get_address`: the first of
 /// them in the format's city line stays where it is, the others of that line
 /// follow it in the format's order, and those the line lacks come after.
-pub struct AddressFormatArranger;
+pub(crate) struct AddressFormatArranger;
 
 impl AddressFormatArranger {
-    pub const ADDRESS_CLASS: &'static str = "o_address_format";
-    pub const ARRANGED_FIELDS: [&'static str; 3] = ["zip", "city", "state_id"];
-    pub const CITY_PLACEHOLDER: &'static str = "%(city)s";
-    pub const FORMAT_FIELD: &'static str = "address_format";
+    pub(crate) const ADDRESS_CLASS: &'static str = "o_address_format";
+    pub(crate) const ARRANGED_FIELDS: [&'static str; 3] = ["zip", "city", "state_id"];
+    pub(crate) const CITY_PLACEHOLDER: &'static str = "%(city)s";
+    pub(crate) const FORMAT_FIELD: &'static str = "address_format";
 
-    pub async fn apply(
+    pub(crate) async fn apply(
         environment: &mut Environment,
         arch: &mut XmlElement,
     ) -> Result<(), ApiError> {
@@ -36,7 +36,7 @@ impl AddressFormatArranger {
 
     /// The fields of the format's city line, in its order (`state_code` and
     /// `state_name` are the state field).
-    pub fn city_line_order(format: &str) -> Vec<&'static str> {
+    pub(crate) fn city_line_order(format: &str) -> Vec<&'static str> {
         let Some(line) = format
             .lines()
             .find(|line| line.contains(Self::CITY_PLACEHOLDER))
@@ -63,7 +63,7 @@ impl AddressFormatArranger {
     }
 
     /// Reorders the address blocks of an arch for a city line order.
-    pub fn arrange(element: &mut XmlElement, order: &[&str]) {
+    pub(crate) fn arrange(element: &mut XmlElement, order: &[&str]) {
         if Self::is_address_block(element) {
             Self::arrange_block(element, order);
         }

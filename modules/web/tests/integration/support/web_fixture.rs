@@ -8,12 +8,12 @@ use crisol_testkit::TestDatabase;
 
 /// A database with `web` installed, a test report of contacts and a long
 /// test invoice (`web.test_invoice`).
-pub struct WebFixture {
+pub(crate) struct WebFixture {
     pub database: TestDatabase,
 }
 
 impl WebFixture {
-    pub const DOCUMENT: &'static str = r#"<odoo>
+    pub(crate) const DOCUMENT: &'static str = r#"<odoo>
         <template id="test_partner_document">
             <t t-call="web.html_container">
                 <t t-foreach="docs" t-as="o">
@@ -71,9 +71,9 @@ impl WebFixture {
         </record>
     </odoo>"#;
     /// Lines of the test invoice.
-    pub const INVOICE_LINES: u32 = 60;
+    pub(crate) const INVOICE_LINES: u32 = 60;
 
-    pub async fn create(label: &str) -> Self {
+    pub(crate) async fn create(label: &str) -> Self {
         let database = TestDatabase::installed_from_template(
             "web",
             label,
@@ -84,7 +84,7 @@ impl WebFixture {
         Self { database }
     }
 
-    pub async fn environment(&self) -> Environment {
+    pub(crate) async fn environment(&self) -> Environment {
         let mut environment = self
             .database
             .environment()
@@ -103,11 +103,11 @@ impl WebFixture {
         environment
     }
 
-    pub async fn reference(environment: &mut Environment, xml_id: &str) -> i64 {
+    pub(crate) async fn reference(environment: &mut Environment, xml_id: &str) -> i64 {
         XmlReferences::record_id(environment, xml_id).await.unwrap()
     }
 
-    pub async fn print(environment: &mut Environment, partner_id: i64) -> String {
+    pub(crate) async fn print(environment: &mut Environment, partner_id: i64) -> String {
         let docs = QwebRecords::new("res.partner", vec![partner_id]);
         let scope = QwebScope::new()
             .with("docs", QwebValue::Records(docs.clone()))

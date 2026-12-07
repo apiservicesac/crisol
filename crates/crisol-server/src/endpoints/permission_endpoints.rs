@@ -14,14 +14,14 @@ use crate::{ApiError, ServerState};
 
 /// The permission screens' endpoints: operations of a model, explain,
 /// simulate a user, review a grant's SQL, and the privileges of the user form.
-pub struct PermissionEndpoints;
+pub(crate) struct PermissionEndpoints;
 
 impl PermissionEndpoints {
     /// Who may look at other users' permissions: readers of `crisol.grant`.
-    pub const GRANT_MODEL: &'static str = "crisol.grant";
+    pub(crate) const GRANT_MODEL: &'static str = "crisol.grant";
 
     /// `GET /permissions/operations/{model}`: standard and named operations.
-    pub async fn operations(
+    pub(crate) async fn operations(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,
@@ -48,7 +48,7 @@ impl PermissionEndpoints {
     }
 
     /// `POST /permissions/explain`: why a user may or may not do something.
-    pub async fn explain(
+    pub(crate) async fn explain(
         State(state): State<ServerState>,
         headers: HeaderMap,
         Json(request): Json<ExplainRequest>,
@@ -73,7 +73,7 @@ impl PermissionEndpoints {
     }
 
     /// `POST /permissions/simulate`: what a user may do on each model.
-    pub async fn simulate(
+    pub(crate) async fn simulate(
         State(state): State<ServerState>,
         headers: HeaderMap,
         Json(request): Json<SimulateRequest>,
@@ -136,7 +136,7 @@ impl PermissionEndpoints {
 
     /// `GET /permissions/grants/{id}/review`: the SQL of a grant and whether
     /// PostgreSQL's plan for it reads the whole table.
-    pub async fn review(
+    pub(crate) async fn review(
         State(state): State<ServerState>,
         Path(grant_id): Path<i64>,
         headers: HeaderMap,
@@ -211,7 +211,7 @@ impl PermissionEndpoints {
 
     /// `GET /permissions/privileges`: applications, their privileges and
     /// the groups each offers, lowest first, for the user form.
-    pub async fn privileges(
+    pub(crate) async fn privileges(
         State(state): State<ServerState>,
         headers: HeaderMap,
     ) -> Result<Json<JsonValue>, ApiError> {

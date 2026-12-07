@@ -5,15 +5,15 @@ use std::time::SystemTime;
 /// A short hash of the workspace sources (path, size and modification time of
 /// every file of the crates and modules), so template databases built from an
 /// older version of the code are never reused.
-pub struct SourceFingerprint;
+pub(crate) struct SourceFingerprint;
 
 impl SourceFingerprint {
-    pub const LENGTH: usize = 12;
+    pub(crate) const LENGTH: usize = 12;
     const SOURCE_DIRECTORIES: [&'static str; 2] = ["crates", "modules"];
     const SOURCE_FILES: [&'static str; 2] = ["Cargo.toml", "Cargo.lock"];
     const SKIPPED_DIRECTORIES: [&'static str; 2] = ["target", "node_modules"];
 
-    pub fn of_workspace() -> String {
+    pub(crate) fn of_workspace() -> String {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let mut files = Vec::new();
         for directory in Self::SOURCE_DIRECTORIES {

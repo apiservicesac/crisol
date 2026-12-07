@@ -10,14 +10,14 @@ use super::BenchStep;
 /// counts do not depend on the machine, so CI fails on a regression of
 /// set-based SQL (a loop per record) whatever the runner's speed; times
 /// are printed, not checked.
-pub struct BenchReference {
+pub(crate) struct BenchReference {
     pub records: usize,
     pub modules: Vec<String>,
     pub queries: Vec<(String, u64)>,
 }
 
 impl BenchReference {
-    pub fn load(path: &Path) -> Result<Self, Box<dyn std::error::Error>> {
+    pub(crate) fn load(path: &Path) -> Result<Self, Box<dyn std::error::Error>> {
         let json: Json = serde_json::from_str(&std::fs::read_to_string(path)?)?;
         let records = json
             .get("records")
@@ -51,7 +51,7 @@ impl BenchReference {
     /// Fails when the run is not comparable or a step ran more statements
     /// than its budget; a step the reference lacks fails too, so new steps
     /// get a budget.
-    pub fn check(
+    pub(crate) fn check(
         &self,
         records: usize,
         modules: &[String],

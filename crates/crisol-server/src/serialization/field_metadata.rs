@@ -12,12 +12,12 @@ use super::FieldLabels;
 /// pointing back (`relation_field`), which new lines get; fields an onchange method watches carry `onchange`.
 /// Fields hidden to the user are left out and read-only ones (computed fields without an inverse among them) are
 /// marked so.
-pub struct FieldMetadata;
+pub(crate) struct FieldMetadata;
 
 impl FieldMetadata {
     /// `dynamic`: the options of the selections a method answers, which
     /// carry their own labels.
-    pub fn describe(
+    pub(crate) fn describe(
         schema: &ModelSchema,
         labels: &FieldLabels,
         dynamic: &HashMap<String, Vec<SelectionOption>>,

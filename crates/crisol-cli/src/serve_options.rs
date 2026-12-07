@@ -8,7 +8,7 @@ use crate::pdf_engine_choice::PdfEngineChoice;
 use crate::server_role::ServerRole;
 
 /// The options of `crisol serve`.
-pub struct ServeOptions {
+pub(crate) struct ServeOptions {
     pub role: ServerRole,
     pub listen: SocketAddr,
     pub web_directory: Option<PathBuf>,

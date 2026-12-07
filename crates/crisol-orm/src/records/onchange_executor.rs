@@ -13,10 +13,10 @@ use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 /// form is a new record: the defaults of the fields it lacks, then every
 /// related and computed field it lacks. Paths through many2one fields read the linked
 /// records. Nothing is written.
-pub struct OnchangeExecutor;
+pub(crate) struct OnchangeExecutor;
 
 impl OnchangeExecutor {
-    pub async fn onchange(
+    pub(crate) async fn onchange(
         environment: &mut Environment,
         model: &str,
         values: FieldValues,

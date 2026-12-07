@@ -2,7 +2,7 @@ use proc_macro2::{Ident, Span};
 use syn::{Attribute, LitStr};
 
 /// The arguments of `#[api(read|write|private, description = "..", permission = "model.operation")]`.
-pub struct ApiArguments {
+pub(crate) struct ApiArguments {
     /// The `MethodExposure` variant.
     pub exposure: Ident,
     pub description: Option<LitStr>,
@@ -11,12 +11,12 @@ pub struct ApiArguments {
 }
 
 impl ApiArguments {
-    pub const ATTRIBUTE: &'static str = "api";
+    pub(crate) const ATTRIBUTE: &'static str = "api";
 
     const EXPOSURES: [(&'static str, &'static str); 3] =
         [("read", "Read"), ("write", "Write"), ("private", "Private")];
 
-    pub fn parse(attribute: &Attribute) -> syn::Result<Self> {
+    pub(crate) fn parse(attribute: &Attribute) -> syn::Result<Self> {
         let mut exposure: Option<Ident> = None;
         let mut description: Option<LitStr> = None;
         let mut permission: Option<LitStr> = None;

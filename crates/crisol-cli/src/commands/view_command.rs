@@ -8,10 +8,10 @@ use sqlx::postgres::PgPoolOptions;
 use crate::module_catalog::ModuleCatalog;
 
 /// `crisol view base.view_partner_form`: the arch the web client receives.
-pub struct ViewCommand;
+pub(crate) struct ViewCommand;
 
 impl ViewCommand {
-    pub async fn run(
+    pub(crate) async fn run(
         database_url: &str,
         catalog: &ModuleCatalog,
         modules: &[String],

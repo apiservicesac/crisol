@@ -10,16 +10,18 @@ use crate::request_scope::RequestScope;
 /// The window actions a user may open (those whose model they may read), as
 /// the web client receives them: names and help in the user's language, the
 /// `path` of their URL and their external identifier.
-pub struct WindowActionReader;
+pub(crate) struct WindowActionReader;
 
 impl WindowActionReader {
-    pub const ACTION_MODEL: &'static str = "ir.actions.act_window";
-    pub const IDENTIFIER_MODEL: &'static str = "ir.model.data";
-    pub const MODEL_MODEL: &'static str = "ir.model";
-    pub const CURRENT_TARGET: &'static str = "current";
+    pub(crate) const ACTION_MODEL: &'static str = "ir.actions.act_window";
+    pub(crate) const IDENTIFIER_MODEL: &'static str = "ir.model.data";
+    pub(crate) const MODEL_MODEL: &'static str = "ir.model";
+    pub(crate) const CURRENT_TARGET: &'static str = "current";
 
     /// Readable actions by id.
-    pub async fn readable(scope: &mut RequestScope) -> Result<BTreeMap<i64, JsonValue>, ApiError> {
+    pub(crate) async fn readable(
+        scope: &mut RequestScope,
+    ) -> Result<BTreeMap<i64, JsonValue>, ApiError> {
         scope.environment.enter_sudo();
         let loaded = Self::load(scope).await;
         scope.environment.leave_sudo();

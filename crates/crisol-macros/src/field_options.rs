@@ -8,7 +8,7 @@ use crate::string_list::StringList;
 
 /// Everything written in the `#[field(...)]` attributes of one struct field.
 #[derive(Default)]
-pub struct FieldOptions {
+pub(crate) struct FieldOptions {
     /// Span of the first `#[field]` attribute, for errors about the whole field.
     pub span: Option<Span>,
     pub string: Option<LitStr>,
@@ -60,10 +60,10 @@ pub struct FieldOptions {
 }
 
 impl FieldOptions {
-    pub const ATTRIBUTE: &'static str = "field";
-    pub const TERMS_TRANSLATION: &'static str = "terms";
+    pub(crate) const ATTRIBUTE: &'static str = "field";
+    pub(crate) const TERMS_TRANSLATION: &'static str = "terms";
     /// The order of `tracking` without a number (Odoo's `tracking=True`).
-    pub const DEFAULT_TRACKING: &'static str = "100";
+    pub(crate) const DEFAULT_TRACKING: &'static str = "100";
 
     const KNOWN_OPTIONS: &'static str = "string, help, required, readonly, index, sensitive, secret, tracking, model_field, \
         text, selection, default, on_delete, inverse, search, relation, column, comodel_column, \
@@ -71,11 +71,11 @@ impl FieldOptions {
         config_parameter, implied_group, group, default_model";
 
     /// Whether `compute` names a type or a method.
-    pub fn is_computed(&self) -> bool {
+    pub(crate) fn is_computed(&self) -> bool {
         self.compute.is_some() || self.compute_method.is_some()
     }
 
-    pub fn parse(attributes: &[Attribute]) -> syn::Result<Self> {
+    pub(crate) fn parse(attributes: &[Attribute]) -> syn::Result<Self> {
         let mut options = Self::default();
         for attribute in attributes
             .iter()

@@ -9,10 +9,10 @@ use crate::installed_modules::InstalledModules;
 use crate::module_catalog::ModuleCatalog;
 
 /// `crisol attachment-gc`: deletes the stored contents no attachment uses.
-pub struct AttachmentGcCommand;
+pub(crate) struct AttachmentGcCommand;
 
 impl AttachmentGcCommand {
-    pub async fn run(
+    pub(crate) async fn run(
         database_url: &str,
         catalog: &ModuleCatalog,
         filestore: &Path,

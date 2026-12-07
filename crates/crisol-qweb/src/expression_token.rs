@@ -1,6 +1,6 @@
 /// A token of a QWeb (Python) expression.
 #[derive(Debug, Clone, PartialEq)]
-pub enum ExpressionToken {
+pub(crate) enum ExpressionToken {
     /// A name or a keyword (`and`, `not`, `lambda`, `True`…).
     Name(String),
     Integer(i64),

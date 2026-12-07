@@ -10,17 +10,17 @@ use crate::request_scope::RequestScope;
 /// counts in developer mode. Every internal user has that group through
 /// Internal User, as in Odoo, so developer mode (`X-Crisol-Debug: 1`)
 /// reveals what it reserves to internal users and to nobody else.
-pub struct InterfaceGroups;
+pub(crate) struct InterfaceGroups;
 
 impl InterfaceGroups {
-    pub const TECHNICAL_FEATURES_MODULE: &'static str = "base";
-    pub const TECHNICAL_FEATURES_NAME: &'static str = "group_no_one";
-    pub const TECHNICAL_FEATURES: &'static str = "base.group_no_one";
-    pub const GROUP_MODEL: &'static str = "res.groups";
-    pub const IDENTIFIER_MODEL: &'static str = "ir.model.data";
+    pub(crate) const TECHNICAL_FEATURES_MODULE: &'static str = "base";
+    pub(crate) const TECHNICAL_FEATURES_NAME: &'static str = "group_no_one";
+    pub(crate) const TECHNICAL_FEATURES: &'static str = "base.group_no_one";
+    pub(crate) const GROUP_MODEL: &'static str = "res.groups";
+    pub(crate) const IDENTIFIER_MODEL: &'static str = "ir.model.data";
 
     /// Ids of the groups menus are filtered with.
-    pub async fn ids(scope: &mut RequestScope) -> Result<Vec<i64>, ApiError> {
+    pub(crate) async fn ids(scope: &mut RequestScope) -> Result<Vec<i64>, ApiError> {
         let mut group_ids = scope.policy.subject().group_ids.clone();
         if !scope.developer_mode {
             let technical_features = Self::technical_features_id(scope).await?;
@@ -31,7 +31,7 @@ impl InterfaceGroups {
 
     /// External identifiers of the groups `groups="..."` attributes of views
     /// are checked against.
-    pub fn xml_ids(scope: &RequestScope) -> Vec<&str> {
+    pub(crate) fn xml_ids(scope: &RequestScope) -> Vec<&str> {
         scope
             .user
             .group_xml_ids

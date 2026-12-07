@@ -23,7 +23,7 @@ use crate::{ApiError, RequestStatistics, ServerState, session_cookie::SessionCoo
 /// `X-Crisol-Debug: 1` marks a request of the web client in developer mode,
 /// where Technical Features count among the user's groups
 /// (`InterfaceGroups`).
-pub struct RequestScope {
+pub(crate) struct RequestScope {
     pub environment: Environment,
     pub user: UserContext,
     pub policy: Arc<PermissionPolicy>,
@@ -33,13 +33,13 @@ pub struct RequestScope {
 }
 
 impl RequestScope {
-    pub const SIMULATE_HEADER: &'static str = "x-crisol-simulate-user";
-    pub const SIMULATION_MODEL: &'static str = "crisol.grant";
-    pub const DEVELOPER_MODE_HEADER: &'static str = "x-crisol-debug";
-    pub const DEVELOPER_MODE_ON: &'static str = "1";
-    pub const BEARER_PREFIX: &'static str = "Bearer ";
+    pub(crate) const SIMULATE_HEADER: &'static str = "x-crisol-simulate-user";
+    pub(crate) const SIMULATION_MODEL: &'static str = "crisol.grant";
+    pub(crate) const DEVELOPER_MODE_HEADER: &'static str = "x-crisol-debug";
+    pub(crate) const DEVELOPER_MODE_ON: &'static str = "1";
+    pub(crate) const BEARER_PREFIX: &'static str = "Bearer ";
 
-    pub async fn open(state: &ServerState, headers: &HeaderMap) -> Result<Self, ApiError> {
+    pub(crate) async fn open(state: &ServerState, headers: &HeaderMap) -> Result<Self, ApiError> {
         let mut environment = Environment::begin(state.registry.current(), &state.pool).await?;
         let (mut user, mut policy) = match Self::bearer_key(headers) {
             Some(key) => {
@@ -131,7 +131,7 @@ impl RequestScope {
     }
 
     /// Whether the user may do an operation on a model at all.
-    pub async fn may(&mut self, model: &str, operation: &str) -> Result<bool, ApiError> {
+    pub(crate) async fn may(&mut self, model: &str, operation: &str) -> Result<bool, ApiError> {
         if self.environment.registry().model(model).is_err() {
             return Ok(false);
         }
@@ -143,14 +143,14 @@ impl RequestScope {
     }
 
     /// Fails unless the user may do the operation on the model at all.
-    pub async fn ensure(&mut self, model: &str, operation: &str) -> Result<(), ApiError> {
+    pub(crate) async fn ensure(&mut self, model: &str, operation: &str) -> Result<(), ApiError> {
         self.environment.registry().model(model)?;
         self.environment.check_operation(model, operation).await?;
         Ok(())
     }
 
     /// Commits the request, or rolls it back when simulating another user.
-    pub async fn commit(self) -> Result<(), ApiError> {
+    pub(crate) async fn commit(self) -> Result<(), ApiError> {
         self.statistics.record(self.environment.query_count());
         if self.simulating {
             return Ok(self.environment.rollback().await?);

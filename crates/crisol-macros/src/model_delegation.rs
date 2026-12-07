@@ -2,14 +2,14 @@ use syn::LitStr;
 
 /// One `inherits = "res.partner:partner_id"` of `#[model]`: the parent model
 /// and the many2one that links to it.
-pub struct ModelDelegation {
+pub(crate) struct ModelDelegation {
     pub parent_model: String,
     pub link_field: String,
     pub literal: LitStr,
 }
 
 impl ModelDelegation {
-    pub fn parse(literal: LitStr) -> syn::Result<Self> {
+    pub(crate) fn parse(literal: LitStr) -> syn::Result<Self> {
         let value = literal.value();
         let invalid = || {
             syn::Error::new_spanned(

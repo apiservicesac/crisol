@@ -10,14 +10,14 @@ use crate::{Environment, ModelSchema, OrmError};
 /// Checks that records may go through some operations: the multi-company
 /// rule always, and the access policy's rules when the environment enforces
 /// them. Both are one query; nothing runs when no rule restricts records.
-pub struct RecordGuard;
+pub(crate) struct RecordGuard;
 
 impl RecordGuard {
-    pub const ALIAS: &'static str = "r0";
+    pub(crate) const ALIAS: &'static str = "r0";
 
     /// The rules of the operations, failing on one the user may not do at
     /// all. Empty when the environment does not enforce access.
-    pub async fn rules(
+    pub(crate) async fn rules(
         environment: &mut Environment,
         model: &str,
         operations: &[&str],
@@ -38,7 +38,7 @@ impl RecordGuard {
     }
 
     /// Fails unless every record passes the company rule and the rules.
-    pub async fn ensure(
+    pub(crate) async fn ensure(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
@@ -58,7 +58,7 @@ impl RecordGuard {
     /// meet the rules and the company rule, so nobody creates or moves a
     /// record into a company they are not in. No query when neither
     /// restricts records.
-    pub async fn ensure_after(
+    pub(crate) async fn ensure_after(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],

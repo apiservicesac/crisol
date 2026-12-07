@@ -9,7 +9,7 @@ use crate::field_type::FieldType;
 
 /// One struct field of a `#[model]` or `#[extend]` struct, checked and ready
 /// to become a `FieldDefinition`.
-pub struct ModelField {
+pub(crate) struct ModelField {
     pub ident: Ident,
     field_type: FieldType,
     options: FieldOptions,
@@ -17,9 +17,9 @@ pub struct ModelField {
 
 impl ModelField {
     /// The id column every model has; a struct may declare it to read it.
-    pub const ID: &'static str = "id";
+    pub(crate) const ID: &'static str = "id";
 
-    pub fn parse(field: &Field) -> syn::Result<Self> {
+    pub(crate) fn parse(field: &Field) -> syn::Result<Self> {
         let ident = field
             .ident
             .clone()
@@ -36,16 +36,16 @@ impl ModelField {
     }
 
     /// The field name: a raw identifier (`r#type`) names the field `type`.
-    pub fn name(&self) -> String {
+    pub(crate) fn name(&self) -> String {
         self.ident.unraw().to_string()
     }
 
     /// `id` is created by the ORM; it is read but never declared.
-    pub fn is_id(&self) -> bool {
+    pub(crate) fn is_id(&self) -> bool {
         self.ident == Self::ID
     }
 
-    pub fn definition_tokens(&self) -> syn::Result<TokenStream> {
+    pub(crate) fn definition_tokens(&self) -> syn::Result<TokenStream> {
         let constructor = self.constructor_tokens();
         let string = match &self.options.string {
             Some(label) => label.clone(),
@@ -389,7 +389,7 @@ impl ModelField {
     }
 
     /// The many2one target model's struct name, for `parent_store` checks.
-    pub fn many2one_target(&self) -> Option<String> {
+    pub(crate) fn many2one_target(&self) -> Option<String> {
         self.field_type.many2one_target()
     }
 

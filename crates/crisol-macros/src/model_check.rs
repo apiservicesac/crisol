@@ -3,14 +3,14 @@ use syn::meta::ParseNestedMeta;
 
 /// One `check(name = "..", sql = "..", message = "..")` of `#[model]`: a SQL
 /// `CHECK` constraint reported as a validation error with `message`.
-pub struct ModelCheck {
+pub(crate) struct ModelCheck {
     pub name: LitStr,
     pub sql: LitStr,
     pub message: LitStr,
 }
 
 impl ModelCheck {
-    pub fn parse(meta: &ParseNestedMeta) -> syn::Result<Self> {
+    pub(crate) fn parse(meta: &ParseNestedMeta) -> syn::Result<Self> {
         let mut name: Option<LitStr> = None;
         let mut sql: Option<LitStr> = None;
         let mut message: Option<LitStr> = None;

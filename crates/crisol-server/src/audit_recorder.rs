@@ -7,12 +7,12 @@ use crate::ApiError;
 /// Writes one `audit.log` entry per API change, without credentials
 /// (`SecretRedactor`); the entries of a write on many records are created
 /// together.
-pub struct AuditRecorder;
+pub(crate) struct AuditRecorder;
 
 impl AuditRecorder {
-    pub const MODEL: &'static str = "audit.log";
+    pub(crate) const MODEL: &'static str = "audit.log";
 
-    pub async fn record(
+    pub(crate) async fn record(
         environment: &mut Environment,
         model: &str,
         record_ids: &[i64],
@@ -96,7 +96,7 @@ impl AuditRecorder {
 
     /// One entry per record with `{ field: { "old": ..., "new": ... } }` for
     /// every field whose value really changed, so the history can show both.
-    pub async fn record_changes(
+    pub(crate) async fn record_changes(
         environment: &mut Environment,
         model: &str,
         previous_records: &[FieldValues],

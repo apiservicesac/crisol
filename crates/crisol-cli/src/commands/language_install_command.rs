@@ -9,10 +9,10 @@ use crate::module_catalog::ModuleCatalog;
 
 /// `crisol language-install es_PE`: activates languages and loads the terms
 /// of every installed module for them.
-pub struct LanguageInstallCommand;
+pub(crate) struct LanguageInstallCommand;
 
 impl LanguageInstallCommand {
-    pub async fn run(
+    pub(crate) async fn run(
         database_url: &str,
         catalog: &ModuleCatalog,
         codes: &[String],

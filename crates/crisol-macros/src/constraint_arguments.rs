@@ -5,14 +5,14 @@ use crate::string_list::StringList;
 
 /// The arguments of `#[constraint(fields = ["price", "discount"])]`: the
 /// fields read for the check and whose changes trigger it.
-pub struct ConstraintArguments {
+pub(crate) struct ConstraintArguments {
     pub fields: Vec<LitStr>,
 }
 
 impl ConstraintArguments {
-    pub const ATTRIBUTE: &'static str = "constraint";
+    pub(crate) const ATTRIBUTE: &'static str = "constraint";
 
-    pub fn parse(attribute: &Attribute) -> syn::Result<Self> {
+    pub(crate) fn parse(attribute: &Attribute) -> syn::Result<Self> {
         let mut fields: Option<(Span, Vec<LitStr>)> = None;
         attribute.parse_nested_meta(|meta| {
             if meta.path.is_ident("fields") {

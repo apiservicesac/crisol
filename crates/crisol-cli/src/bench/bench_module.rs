@@ -9,10 +9,10 @@ use super::line_subtotal::LineSubtotal;
 
 /// Orders and lines with computed subtotals and aggregated totals, the
 /// shape of the sales workload, for `crisol bench`.
-pub struct BenchModule;
+pub(crate) struct BenchModule;
 
 impl BenchModule {
-    pub const NAME: &'static str = "bench";
+    pub(crate) const NAME: &'static str = "bench";
 }
 
 impl Module for BenchModule {

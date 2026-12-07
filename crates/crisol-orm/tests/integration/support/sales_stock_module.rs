@@ -6,9 +6,9 @@ use crisol_orm::{
 };
 
 /// A bridge module: adds a field to `sale.order` and overrides `action_confirm`.
-pub struct SalesStockModule;
+pub(crate) struct SalesStockModule;
 
-pub struct ConfirmOrderWithDelivery;
+pub(super) struct ConfirmOrderWithDelivery;
 
 impl MethodHandler for ConfirmOrderWithDelivery {
     fn call<'a>(

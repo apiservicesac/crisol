@@ -7,12 +7,12 @@ use crate::model_arguments::ModelArguments;
 use crate::model_struct::ModelStruct;
 
 /// Expands `#[model(...)]`: the struct, its `ModelDefinition`, `ModelName` and `TypedModel`.
-pub struct ModelExpansion;
+pub(crate) struct ModelExpansion;
 
 impl ModelExpansion {
     const DEFAULT_PARENT_NAME: &'static str = "parent_id";
 
-    pub fn expand(arguments: TokenStream, item: TokenStream) -> TokenStream {
+    pub(crate) fn expand(arguments: TokenStream, item: TokenStream) -> TokenStream {
         let fallback = ModelStruct::without_field_attributes(&item);
         Self::try_expand(arguments, item).unwrap_or_else(|error| {
             let error = error.into_compile_error();

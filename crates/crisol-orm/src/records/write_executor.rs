@@ -17,12 +17,12 @@ use crate::{Environment, FieldAttachments, ModelSchema, OrmError, RecordObserver
 /// Writes the same values on many records: one UPDATE for the columns, then
 /// many2many replacement, new one2many children, related and delegated values
 /// on the linked records, and change propagation.
-pub struct WriteExecutor;
+pub(crate) struct WriteExecutor;
 
 impl WriteExecutor {
-    pub const ACTIVE_FIELD: &'static str = "active";
+    pub(crate) const ACTIVE_FIELD: &'static str = "active";
 
-    pub fn write<'a>(
+    pub(crate) fn write<'a>(
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],

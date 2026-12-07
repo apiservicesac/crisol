@@ -9,10 +9,10 @@ use crate::{ApiError, ServerState};
 
 /// `GET /actions`: every window action the user may open, menu or not, so
 /// the web client resolves any URL path to its action.
-pub struct ActionEndpoints;
+pub(crate) struct ActionEndpoints;
 
 impl ActionEndpoints {
-    pub async fn list(
+    pub(crate) async fn list(
         State(state): State<ServerState>,
         headers: HeaderMap,
     ) -> Result<Json<JsonValue>, ApiError> {

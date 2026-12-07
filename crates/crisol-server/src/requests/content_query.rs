@@ -2,7 +2,7 @@ use serde::Deserialize;
 
 /// Query string of the content and image endpoints.
 #[derive(Debug, Default, Deserialize)]
-pub struct ContentQuery {
+pub(crate) struct ContentQuery {
     /// `true`: `Content-Disposition: attachment` (save) instead of `inline`.
     #[serde(default)]
     pub download: bool,

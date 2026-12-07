@@ -10,13 +10,13 @@ use crate::{Environment, OrmError, SearchOptions};
 
 /// Runs searches: one SELECT of ids with the domain, the company rule and,
 /// when access is enforced, the user's read rule.
-pub struct SearchExecutor;
+pub(crate) struct SearchExecutor;
 
 impl SearchExecutor {
-    pub const ALIAS: &'static str = "t0";
-    pub const ACTIVE_FIELD: &'static str = "active";
+    pub(crate) const ALIAS: &'static str = "t0";
+    pub(crate) const ACTIVE_FIELD: &'static str = "active";
 
-    pub async fn search(
+    pub(crate) async fn search(
         environment: &mut Environment,
         model: &str,
         domain: &Domain,
@@ -73,7 +73,7 @@ impl SearchExecutor {
     /// Counts the matching records; with `limit`, stops counting there
     /// (Odoo's `search_count(limit=)`), so a count over a large table
     /// costs no more than reading that many ids.
-    pub async fn count(
+    pub(crate) async fn count(
         environment: &mut Environment,
         model: &str,
         domain: &Domain,

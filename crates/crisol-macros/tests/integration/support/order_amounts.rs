@@ -2,7 +2,7 @@ use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 use rust_decimal::Decimal;
 
 /// Line subtotal: quantity times unit price.
-pub struct LineSubtotal;
+pub(super) struct LineSubtotal;
 
 impl FieldComputer for LineSubtotal {
     fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {
@@ -15,7 +15,7 @@ impl FieldComputer for LineSubtotal {
 }
 
 /// Order total: untaxed amount plus 18% tax.
-pub struct OrderTotal;
+pub(super) struct OrderTotal;
 
 impl FieldComputer for OrderTotal {
     fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {

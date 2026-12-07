@@ -4,10 +4,13 @@ use crate::ModelSchema;
 
 /// Checks values before they reach SQL: known fields, no writes to computed
 /// or magic fields, allowed selection options and required values.
-pub struct ValuesValidator;
+pub(crate) struct ValuesValidator;
 
 impl ValuesValidator {
-    pub fn check_writable(schema: &ModelSchema, values: &FieldValues) -> Result<(), CrisolError> {
+    pub(crate) fn check_writable(
+        schema: &ModelSchema,
+        values: &FieldValues,
+    ) -> Result<(), CrisolError> {
         for (field_name, value) in values.iter() {
             let field = schema.field(field_name)?;
             let is_maintained_path =
@@ -48,7 +51,10 @@ impl ValuesValidator {
         Ok(())
     }
 
-    pub fn check_required(schema: &ModelSchema, values: &FieldValues) -> Result<(), CrisolError> {
+    pub(crate) fn check_required(
+        schema: &ModelSchema,
+        values: &FieldValues,
+    ) -> Result<(), CrisolError> {
         let missing = schema
             .column_fields()
             .filter(|field| field.required && !field.is_computed() && field.related.is_none())

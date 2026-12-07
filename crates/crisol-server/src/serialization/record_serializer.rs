@@ -9,10 +9,10 @@ use crate::ApiError;
 
 /// Turns records into API JSON: many2one as `[id, "name"]`, empty values as
 /// `false`, sensitive fields dropped.
-pub struct RecordSerializer;
+pub(crate) struct RecordSerializer;
 
 impl RecordSerializer {
-    pub async fn serialize(
+    pub(crate) async fn serialize(
         environment: &mut Environment,
         schema: &ModelSchema,
         records: &[FieldValues],

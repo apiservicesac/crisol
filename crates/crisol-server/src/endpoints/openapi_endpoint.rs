@@ -6,10 +6,10 @@ use super::ImageEndpoint;
 use crate::ServerState;
 
 /// `GET /api/openapi.json`: the generic API, with the installed models listed.
-pub struct OpenApiEndpoint;
+pub(crate) struct OpenApiEndpoint;
 
 impl OpenApiEndpoint {
-    pub async fn document(State(state): State<ServerState>) -> Json<JsonValue> {
+    pub(crate) async fn document(State(state): State<ServerState>) -> Json<JsonValue> {
         let registry = state.registry.current();
         let models: Vec<&str> = registry
             .models()

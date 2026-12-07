@@ -16,13 +16,13 @@ use crate::serialization::{DisplayNames, ValueLabeler};
 use crate::{ApiError, ServerState};
 
 /// The audit trail of one record, newest first, with readable old → new values.
-pub struct HistoryEndpoint;
+pub(crate) struct HistoryEndpoint;
 
 impl HistoryEndpoint {
-    pub const LIMIT: i64 = 200;
-    pub const USER_MODEL: &'static str = "res.users";
+    pub(crate) const LIMIT: i64 = 200;
+    pub(crate) const USER_MODEL: &'static str = "res.users";
 
-    pub async fn history(
+    pub(crate) async fn history(
         State(state): State<ServerState>,
         Path(model): Path<String>,
         headers: HeaderMap,

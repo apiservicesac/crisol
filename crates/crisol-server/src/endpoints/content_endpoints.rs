@@ -14,10 +14,10 @@ use crate::{ApiError, ServerState};
 /// `POST /api/v1/content` stores a file for a binary or image field and
 /// answers its reference, which a create or write then sets on the field;
 /// `GET /api/v1/content/{model}/{id}/{field}` serves the content of a field.
-pub struct ContentEndpoints;
+pub(crate) struct ContentEndpoints;
 
 impl ContentEndpoints {
-    pub async fn upload(
+    pub(crate) async fn upload(
         State(state): State<ServerState>,
         headers: HeaderMap,
         multipart: Multipart,
@@ -38,7 +38,7 @@ impl ContentEndpoints {
         })))
     }
 
-    pub async fn download(
+    pub(crate) async fn download(
         State(state): State<ServerState>,
         Path((model, id, field_name)): Path<(String, i64, String)>,
         Query(query): Query<ContentQuery>,

@@ -3,7 +3,7 @@ use serde::Deserialize;
 use super::RequestContext;
 
 #[derive(Debug, Deserialize)]
-pub struct SearchReadRequest {
+pub(crate) struct SearchReadRequest {
     #[serde(default = "SearchReadRequest::empty_domain")]
     pub domain: serde_json::Value,
     #[serde(default)]
@@ -18,7 +18,7 @@ pub struct SearchReadRequest {
 }
 
 impl SearchReadRequest {
-    pub const MAX_LIMIT: i64 = 2000;
+    pub(crate) const MAX_LIMIT: i64 = 2000;
 
     fn empty_domain() -> serde_json::Value {
         serde_json::Value::Array(Vec::new())

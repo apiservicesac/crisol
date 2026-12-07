@@ -1,7 +1,7 @@
 use crate::{ExpressionToken, QwebError};
 
 /// Splits a Python expression into tokens.
-pub struct ExpressionLexer;
+pub(crate) struct ExpressionLexer;
 
 impl ExpressionLexer {
     /// Longest first, so `**` wins over `*`.
@@ -10,7 +10,7 @@ impl ExpressionLexer {
         "*", "/", "%", "<", ">", "=",
     ];
 
-    pub fn tokenize(source: &str) -> Result<Vec<ExpressionToken>, QwebError> {
+    pub(crate) fn tokenize(source: &str) -> Result<Vec<ExpressionToken>, QwebError> {
         let characters: Vec<char> = source.chars().collect();
         let mut tokens = Vec::new();
         let mut position = 0;

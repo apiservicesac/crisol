@@ -4,10 +4,10 @@ use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, OrmError};
 use super::RecordingJob;
 
 /// Records its run, then fails: the run is rolled back.
-pub struct FailingJob;
+pub(crate) struct FailingJob;
 
 impl FailingJob {
-    pub const MESSAGE: &'static str = "the job failed on purpose";
+    pub(crate) const MESSAGE: &'static str = "the job failed on purpose";
 }
 
 impl JobHandler for FailingJob {

@@ -6,14 +6,14 @@ use crate::{Environment, OrmError, RelatedTrigger};
 /// Refreshes a stored related field with one set-based UPDATE that follows
 /// its path with joins, for the records reaching the changed ids at the
 /// trigger's hop. Only rows whose value really changes are written.
-pub struct RelatedRefresher;
+pub(crate) struct RelatedRefresher;
 
 impl RelatedRefresher {
-    pub const SOURCE_ALIAS: &'static str = "c";
-    pub const JOIN_ALIAS_PREFIX: &'static str = "j";
+    pub(crate) const SOURCE_ALIAS: &'static str = "c";
+    pub(crate) const JOIN_ALIAS_PREFIX: &'static str = "j";
 
     /// Returns the ids of the records whose value changed.
-    pub async fn refresh(
+    pub(crate) async fn refresh(
         environment: &mut Environment,
         trigger: &RelatedTrigger,
         changed_ids: &[i64],

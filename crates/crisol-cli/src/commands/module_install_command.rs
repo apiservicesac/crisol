@@ -11,10 +11,10 @@ use crate::module_catalog::ModuleCatalog;
 /// modules already installed are updated with them, as Odoo keeps every
 /// installed module in its registry; their records no longer shipped are
 /// removed.
-pub struct ModuleInstallCommand;
+pub(crate) struct ModuleInstallCommand;
 
 impl ModuleInstallCommand {
-    pub async fn run(
+    pub(crate) async fn run(
         database_url: &str,
         catalog: &ModuleCatalog,
         modules: &[String],

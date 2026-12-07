@@ -5,10 +5,10 @@ use crate::extend_arguments::ExtendArguments;
 use crate::model_struct::ModelStruct;
 
 /// Expands `#[extend(model = "...")]`: the struct, its `ModelExtension` and `TypedModel`.
-pub struct ExtendExpansion;
+pub(crate) struct ExtendExpansion;
 
 impl ExtendExpansion {
-    pub fn expand(arguments: TokenStream, item: TokenStream) -> TokenStream {
+    pub(crate) fn expand(arguments: TokenStream, item: TokenStream) -> TokenStream {
         let fallback = ModelStruct::without_field_attributes(&item);
         Self::try_expand(arguments, item).unwrap_or_else(|error| {
             let error = error.into_compile_error();
