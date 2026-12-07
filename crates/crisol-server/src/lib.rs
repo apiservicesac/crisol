@@ -3,6 +3,7 @@
 
 mod api_error;
 mod audit_recorder;
+mod base_url_recorder;
 mod content;
 mod crisol_server;
 mod endpoints;

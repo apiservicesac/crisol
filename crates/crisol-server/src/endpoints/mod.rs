@@ -10,6 +10,7 @@ mod openapi_endpoint;
 mod permission_endpoints;
 mod record_endpoints;
 mod session_endpoints;
+mod signup_endpoints;
 
 pub use action_endpoints::ActionEndpoints;
 pub use attachment_endpoints::AttachmentEndpoints;
@@ -23,3 +24,4 @@ pub use openapi_endpoint::OpenApiEndpoint;
 pub use permission_endpoints::PermissionEndpoints;
 pub use record_endpoints::RecordEndpoints;
 pub use session_endpoints::SessionEndpoints;
+pub use signup_endpoints::SignupEndpoints;

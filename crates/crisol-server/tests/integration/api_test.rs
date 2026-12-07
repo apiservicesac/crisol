@@ -1748,3 +1748,39 @@ async fn groups_with_an_exclamation_mark_are_for_users_without_the_group() {
         "the groups of a field's sub-view apply too: {wizard:?}"
     );
 }
+
+#[tokio::test]
+async fn administrators_logging_in_save_the_base_url_and_signup_needs_its_module() {
+    let server = TestServer::start("server_base_url").await;
+    let request = Request::builder()
+        .method("POST")
+        .uri("/api/v1/session/login")
+        .header(header::CONTENT_TYPE, "application/json")
+        .header(header::HOST, "erp.example.com")
+        .header("x-forwarded-proto", "https")
+        .body(Body::from(
+            json!({"login": "admin", "password": "admin-password"}).to_string(),
+        ))
+        .unwrap();
+    let response = server.router.clone().oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let mut environment = server.database.environment().await;
+    let rows = environment
+        .search_read(
+            "ir.config_parameter",
+            &Domain::condition("key", DomainOperator::Equal, json!("web.base.url")),
+            &["value"],
+            &SearchOptions::new(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        rows[0].get("value"),
+        Some(&crisol_core::Value::from("https://erp.example.com"))
+    );
+
+    let (status, _, _) = server
+        .call("GET", "/api/v1/auth/signup?token=abc", None, Value::Null)
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "without auth_signup");
+}

@@ -7,6 +7,7 @@ use crisol_orm::{Environment, SearchOptions};
 use crisol_security::{Authenticator, DeviceTracker, UserContext};
 use serde_json::{Value as JsonValue, json};
 
+use crate::base_url_recorder::BaseUrlRecorder;
 use crate::request_client::RequestClient;
 use crate::request_scope::RequestScope;
 use crate::requests::LoginRequest;
@@ -39,6 +40,9 @@ impl SessionEndpoints {
             &RequestClient::describe(&headers),
         )
         .await?;
+        if user.has_group(BaseUrlRecorder::SYSTEM_GROUP) {
+            BaseUrlRecorder::record(&mut environment, &headers).await?;
+        }
         let body = Self::describe(&mut environment, &user).await?;
         environment.commit().await?;
         let mut response = Json(body).into_response();
