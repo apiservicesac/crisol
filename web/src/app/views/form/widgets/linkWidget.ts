@@ -12,7 +12,8 @@ interface LinkKind {
 
 /**
  * Odoo's `email`, `phone` and `url` widgets: a text input with the icon that opens the address (send an email, call,
- * visit), and a plain link when read-only.
+ * visit), and a plain link when read-only. The server's onchange runs once the address is typed (the input loses the
+ * focus), so a phone is formatted when it is complete, as in Odoo.
  */
 @Component({
   selector: 'crisol-link-widget',
@@ -37,7 +38,8 @@ interface LinkKind {
           [invalid]="invalid()"
           [dirty]="changed()"
           [attr.aria-required]="field().required || null"
-          (input)="setValue(inputValue($event))"
+          (input)="type(inputValue($event))"
+          (change)="commit()"
         />
         @if (text()) {
           <a
@@ -72,6 +74,14 @@ export class LinkWidget extends FieldWidget {
     const widget = this.node().attrs['widget'];
     return widget === 'email' ? 'email' : widget === 'phone' ? 'tel' : 'url';
   });
+  protected type(text: string): void {
+    this.form.state.setValue(this.fieldName(), text);
+  }
+
+  protected commit(): void {
+    void this.form.fieldChanged(this.fieldName());
+  }
+
   protected readonly href = computed(() => {
     const address = this.text().trim();
     const kind = this.kind();
