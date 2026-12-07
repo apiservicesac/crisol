@@ -22,6 +22,7 @@ export class ComponentTesting<Component> {
 
   /** Translations answer their keys, the router has `routes` and queries do not retry. */
   static configure(providers: (Provider | EnvironmentProviders)[] = [], routes: Routes = []): void {
+    ComponentTesting.useDesktop();
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule.forRoot({ langs: { es: {} }, translocoConfig: { defaultLang: 'es' } })],
       providers: [
@@ -30,6 +31,16 @@ export class ComponentTesting<Component> {
         ...providers,
       ],
     });
+  }
+
+  /** jsdom has no media queries: every screen is a desktop one. */
+  private static useDesktop(): void {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
   }
 
   /** Waits for the fake server's answers and the renders they cause. */
@@ -62,7 +73,7 @@ export class ComponentTesting<Component> {
   /** The first button whose text contains `label`. */
   button(label: string): HTMLButtonElement | null {
     const found = this.queryAll('button').find(
-      (button) => button.textContent.includes(label) || button.getAttribute('aria-label') === label,
+      (button) => button.textContent.includes(label) || (button.getAttribute('aria-label') ?? '').endsWith(label),
     );
     return found instanceof HTMLButtonElement ? found : null;
   }
