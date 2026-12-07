@@ -17,7 +17,8 @@ use crate::models::{
     GroupPrivilege, IdentityCheckWizard, InstalledModule, Job, Language, MailServer, Menu,
     ModuleCategory, ModuleDependency, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner,
     PartnerBank, PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
-    ReflectedSelection, Sequence, SequenceDateRange, Session, User, UserLog, View, WindowAction,
+    ReflectedSelection, ReportAction, Sequence, SequenceDateRange, Session, User, UserLog, View,
+    WindowAction,
 };
 
 use crate::services::{
@@ -103,6 +104,7 @@ impl Module for BaseModule {
         registry.model(Job::definition());
         registry.model(MailServer::definition());
         registry.model(PaperFormat::definition());
+        registry.model(ReportAction::definition());
         Partner::register_methods(registry);
         CurrencyRate::register_methods(registry);
         Currency::register_methods(registry);
@@ -236,6 +238,10 @@ impl Module for BaseModule {
             ModuleDataFile::new(
                 "views/default_value_views.xml",
                 include_str!("../views/default_value_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/ir_actions_report_views.xml",
+                include_str!("../views/ir_actions_report_views.xml"),
             ),
             ModuleDataFile::new(
                 "views/report_paperformat_views.xml",

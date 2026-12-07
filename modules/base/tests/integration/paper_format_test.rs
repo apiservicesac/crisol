@@ -60,3 +60,44 @@ async fn paper_formats_give_their_printed_page_and_refuse_two_sizes() {
         .unwrap_err();
     assert!(error.to_string().contains("not both"), "{error}");
 }
+
+#[tokio::test]
+async fn reports_bind_to_models_and_list_under_their_paper_format() {
+    let database = TestDatabase::with_base("base_report_actions").await;
+    let mut environment = database.environment().await;
+    let euro = XmlReferences::record_id(&mut environment, "base.paperformat_euro")
+        .await
+        .unwrap();
+    let partner_model = XmlReferences::record_id(&mut environment, "base.model_res_partner")
+        .await
+        .unwrap();
+    let report = environment
+        .create(
+            "ir.actions.report",
+            vec![
+                FieldValues::new()
+                    .with("name", "Contact Card")
+                    .with("model", "res.partner")
+                    .with("report_name", "base.contact_card")
+                    .with("paperformat_id", euro)
+                    .with("binding_model_id", partner_model),
+            ],
+        )
+        .await
+        .unwrap();
+    let values = report
+        .read(&mut environment, &["report_type", "binding_type"])
+        .await
+        .unwrap();
+    assert_eq!(values[0].get("report_type"), Some(&Value::from("qweb-pdf")));
+    assert_eq!(values[0].get("binding_type"), Some(&Value::from("report")));
+    let paper = environment
+        .browse("report.paperformat", vec![euro])
+        .read(&mut environment, &["report_ids"])
+        .await
+        .unwrap();
+    assert_eq!(
+        paper[0].get("report_ids"),
+        Some(&Value::Ids(report.ids().to_vec()))
+    );
+}

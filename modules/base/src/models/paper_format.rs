@@ -1,7 +1,8 @@
+use crisol_core::typed::One2many;
 use crisol_core::{CrisolError, FieldValues, Value};
 use crisol_macros::{methods, model};
 
-use super::{PaperPrintHeight, PaperPrintWidth, PaperSize};
+use super::{PaperPrintHeight, PaperPrintWidth, PaperSize, ReportAction};
 
 /// `report.paperformat`: the paper a report prints on, its orientation
 /// and its margins in millimetres.
@@ -95,6 +96,12 @@ pub struct PaperFormat {
     pub print_page_height: f64,
     #[field(string = "Use css margins", default = false)]
     pub css_margins: bool,
+    #[field(
+        string = "Associated reports",
+        help = "Explicitly associated reports",
+        inverse = "paperformat_id"
+    )]
+    pub report_ids: One2many<ReportAction>,
 }
 
 #[methods]

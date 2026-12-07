@@ -320,6 +320,18 @@
         <field name="group_id" ref="group_system"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
+    <record id="grant_report_action_user" model="crisol.grant">
+        <field name="name">Report actions for users</field>
+        <field name="model">ir.actions.report</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_report_action_system" model="crisol.grant">
+        <field name="name">Report actions for administrators</field>
+        <field name="model">ir.actions.report</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
     <record id="grant_paperformat_user" model="crisol.grant">
         <field name="name">Paper formats for users</field>
         <field name="model">report.paperformat</field>

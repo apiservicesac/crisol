@@ -198,6 +198,11 @@
         <field name="res_model">ir.ui.menu</field>
         <field name="help">Manage and customize the items available and displayed in your Crisol system menu. You can delete an item by clicking on the box at the beginning of each line and then delete it through the button that appeared. Items can be assigned to specific groups in order to make them accessible to some users within the system.</field>
     </record>
+    <record id="ir_action_report" model="ir.actions.act_window">
+        <field name="name">Reports</field>
+        <field name="path">reports</field>
+        <field name="res_model">ir.actions.report</field>
+    </record>
     <record id="ir_action_window" model="ir.actions.act_window">
         <field name="name">Window Actions</field>
         <field name="path">window-actions</field>
@@ -473,6 +478,11 @@
         <field name="parent_id" ref="next_id_6"/>
         <field name="action_id" ref="ir_action_window"/>
     </record>
+    <record id="menu_ir_action_report" model="ir.ui.menu">
+        <field name="name">Reports</field>
+        <field name="parent_id" ref="next_id_6"/>
+        <field name="action_id" ref="ir_action_report"/>
+    </record>
     <record id="ir_default_menu" model="ir.ui.menu">
         <field name="name">User-defined Defaults</field>
         <field name="parent_id" ref="next_id_6"/>
@@ -539,6 +549,13 @@
         <field name="parent_id" ref="reporting_menuitem"/>
         <field name="action_id" ref="paper_format_action"/>
         <field name="sequence" type="int">2</field>
+        <field name="group_ids" refs="group_no_one"/>
+    </record>
+    <record id="reports_menuitem" model="ir.ui.menu">
+        <field name="name">Reports</field>
+        <field name="parent_id" ref="reporting_menuitem"/>
+        <field name="action_id" ref="ir_action_report"/>
+        <field name="sequence" type="int">3</field>
         <field name="group_ids" refs="group_no_one"/>
     </record>
     <record id="menu_email" model="ir.ui.menu">
