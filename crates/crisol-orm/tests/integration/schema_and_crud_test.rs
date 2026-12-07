@@ -1,6 +1,8 @@
+use std::sync::Arc;
+
 use crate::support::{SalesModule, TestDatabase};
-use crisol_core::{Domain, FieldValues, Value};
-use crisol_orm::{SchemaSynchronizer, SearchOptions};
+use crisol_core::{Domain, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value};
+use crisol_orm::{Environment, Module, RegistryBuilder, SchemaSynchronizer, SearchOptions};
 
 #[tokio::test]
 async fn schema_synchronization_is_idempotent() {
@@ -148,4 +150,51 @@ async fn trigram_index_serves_ilike_searches() {
         plan.iter().any(|line| line.contains("Bitmap Index Scan")),
         "{plan:?}"
     );
+}
+
+#[tokio::test]
+async fn a_field_that_is_no_longer_required_accepts_empty_values() {
+    struct RequiredModule;
+    impl Module for RequiredModule {
+        fn manifest(&self) -> ModuleManifest {
+            ModuleManifest::new("required", "1.0.0", "Required")
+        }
+        fn register(&self, registry: &mut RegistryBuilder) {
+            registry.model(
+                ModelDefinition::new("x.view", "View")
+                    .field(FieldDefinition::char("name").required())
+                    .field(FieldDefinition::char("model").required()),
+            );
+        }
+    }
+    struct OptionalModule;
+    impl Module for OptionalModule {
+        fn manifest(&self) -> ModuleManifest {
+            ModuleManifest::new("optional", "1.0.0", "Optional")
+        }
+        fn register(&self, registry: &mut RegistryBuilder) {
+            registry.model(
+                ModelDefinition::new("x.view", "View")
+                    .field(FieldDefinition::char("name").required())
+                    .field(FieldDefinition::char("model")),
+            );
+        }
+    }
+    let database =
+        TestDatabase::synchronized("schema_optional", &[&RequiredModule], &["required"]).await;
+    let registry =
+        Arc::new(RegistryBuilder::build(&[&OptionalModule], &["optional".to_owned()]).unwrap());
+    let mut environment = Environment::begin(registry, &database.pool).await.unwrap();
+    let report = SchemaSynchronizer::synchronize(&mut environment)
+        .await
+        .unwrap();
+    assert_eq!(report.columns_made_optional, ["x_view.model"]);
+    let again = SchemaSynchronizer::synchronize(&mut environment)
+        .await
+        .unwrap();
+    assert!(again.is_unchanged(), "second run changed: {again:?}");
+    environment
+        .create("x.view", vec![FieldValues::new().with("name", "template")])
+        .await
+        .unwrap();
 }

@@ -9,10 +9,11 @@ use crate::sql::{ColumnType, ConstraintName, SqlIdentifier, SqlStatement, Transl
 use crate::{Environment, ModelSchema, OrmError};
 
 /// Brings the database in line with the registry. It only adds tables,
-/// columns, foreign keys and indexes, and turns the column of a field that
+/// columns, foreign keys and indexes, turns the column of a field that
 /// became translatable into `jsonb` (the old text becomes its `en_US`
-/// value, like Odoo); it never drops anything. Destructive changes go in
-/// explicit, versioned module migrations.
+/// value, like Odoo) and lifts `NOT NULL` from the column of a field that
+/// is not required any more; it never drops anything. Destructive changes
+/// go in explicit, versioned module migrations.
 pub struct SchemaSynchronizer;
 
 impl SchemaSynchronizer {
@@ -23,6 +24,7 @@ impl SchemaSynchronizer {
     pub async fn synchronize(environment: &mut Environment) -> Result<SchemaReport, OrmError> {
         let registry = environment.registry().clone();
         let mut columns = Self::existing_columns(environment).await?;
+        let not_null_columns = Self::not_null_columns(environment).await?;
         let constraints = Self::existing_constraints(environment).await?;
         let mut report = SchemaReport::default();
         for schema in registry.models() {
@@ -58,6 +60,20 @@ impl SchemaSynchronizer {
                             .await?;
                         report
                             .columns_translated
+                            .push(format!("{}.{}", schema.table, field.name));
+                    }
+                    if not_null_columns.contains(&key)
+                        && !ModelSchema::is_magic(&field.name)
+                        && !Self::needs_not_null(field)
+                    {
+                        environment
+                            .execute(SqlStatement::without_parameters(format!(
+                                "ALTER TABLE {table} ALTER COLUMN {} DROP NOT NULL",
+                                SqlIdentifier::quote(&field.name)?
+                            )))
+                            .await?;
+                        report
+                            .columns_made_optional
                             .push(format!("{}.{}", schema.table, field.name));
                     }
                     continue;
@@ -194,16 +210,21 @@ impl SchemaSynchronizer {
         is_new_table: bool,
     ) -> Result<String, OrmError> {
         let column_type = ColumnType::of_field(field).unwrap_or("text");
-        let not_null =
-            if is_new_table && field.required && !field.is_computed() && field.related.is_none() {
-                " NOT NULL"
-            } else {
-                ""
-            };
+        let not_null = if is_new_table && Self::needs_not_null(field) {
+            " NOT NULL"
+        } else {
+            ""
+        };
         Ok(format!(
             "ALTER TABLE {table} ADD COLUMN {} {column_type}{not_null}",
             SqlIdentifier::quote(&field.name)?
         ))
+    }
+
+    /// Whether the field's column is `NOT NULL`: required, and given by
+    /// whoever writes the record rather than computed or related.
+    fn needs_not_null(field: &FieldDefinition) -> bool {
+        field.required && !field.is_computed() && field.related.is_none()
     }
 
     /// `{"en_US": <old text>}`, keeping empty values empty.
@@ -311,6 +332,20 @@ impl SchemaSynchronizer {
                     row.try_get::<String, _>(2)?,
                 ))
             })
+            .collect()
+    }
+
+    /// `(table, column)` of the columns declared `NOT NULL`.
+    async fn not_null_columns(
+        environment: &mut Environment,
+    ) -> Result<HashSet<(String, String)>, OrmError> {
+        let rows = environment
+            .fetch_all(SqlStatement::without_parameters(
+                "SELECT table_name::text, column_name::text FROM information_schema.columns WHERE table_schema = current_schema() AND is_nullable = 'NO'".to_owned(),
+            ))
+            .await?;
+        rows.iter()
+            .map(|row| Ok((row.try_get::<String, _>(0)?, row.try_get::<String, _>(1)?)))
             .collect()
     }
 
