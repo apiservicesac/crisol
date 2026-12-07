@@ -30,5 +30,6 @@ pub use forwarded_headers::ForwardedHeaders;
 pub use module_operations::ModuleOperations;
 pub use request_statistics::RequestStatistics;
 pub use security_headers::SecurityHeaders;
+pub use serialization::FieldLabelCache;
 pub use server_messages::ServerMessages;
 pub use server_state::ServerState;

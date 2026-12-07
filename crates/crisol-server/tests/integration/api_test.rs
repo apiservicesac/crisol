@@ -17,7 +17,7 @@ use crisol_orm::{
 use crisol_security::{
     ApiKeyAuthenticator, AttemptKind, AttemptLimiter, Authenticator, PermissionEngine,
 };
-use crisol_server::{CrisolServer, RequestStatistics, ServerState};
+use crisol_server::{CrisolServer, FieldLabelCache, RequestStatistics, ServerState};
 use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
@@ -86,6 +86,7 @@ impl TestServer {
             attempts: Arc::new(AttemptLimiter::new()),
             trusted_proxies: Arc::new(vec![TestServer::PROXY.parse().unwrap()]),
             statistics: Arc::new(RequestStatistics::default()),
+            field_labels: Arc::new(FieldLabelCache::default()),
         };
         Self {
             statistics: state.statistics.clone(),

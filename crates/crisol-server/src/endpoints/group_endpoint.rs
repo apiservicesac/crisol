@@ -9,7 +9,7 @@ use serde_json::{Map, Value as JsonValue, json};
 
 use crate::request_scope::RequestScope;
 use crate::requests::ReadGroupRequest;
-use crate::serialization::{DisplayNames, FieldLabels, ValueLabeler};
+use crate::serialization::{DisplayNames, ValueLabeler};
 use crate::{ApiError, ServerState};
 
 /// `read_group`: one group per value of a field, with counts, sums and the
@@ -48,7 +48,10 @@ impl GroupEndpoint {
             }
             _ => HashMap::new(),
         };
-        let labels = FieldLabels::load(&mut scope.environment, schema).await?;
+        let labels = state
+            .field_labels
+            .labels(&mut scope.environment, schema)
+            .await?;
         let labeler = ValueLabeler {
             translations: &state.translations,
             language: &scope.user.lang,

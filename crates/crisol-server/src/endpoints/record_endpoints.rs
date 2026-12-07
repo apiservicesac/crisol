@@ -13,7 +13,7 @@ use crate::requests::{
     OnchangeRequest, ReadRequest, SearchReadRequest, WriteRequest,
 };
 use crate::serialization::{RecordSerializer, ValuesReader};
-use crate::{ApiError, ModuleOperations, ServerState};
+use crate::{ApiError, FieldLabelCache, ModuleOperations, ServerState};
 
 /// CRUD, name search and method calls on any model. The ORM enforces the
 /// user's permissions; every change gets an audit entry.
@@ -149,6 +149,9 @@ impl RecordEndpoints {
         LanguageActivation::load_terms(&mut scope.environment, &state, &activated).await?;
         AuditRecorder::record_changes(&mut scope.environment, &model, &previous, &values).await?;
         scope.commit().await?;
+        if !activated.is_empty() || FieldLabelCache::SOURCE_MODELS.contains(&model.as_str()) {
+            state.field_labels.clear();
+        }
         Ok(Json(json!({ "ok": true })))
     }
 

@@ -10,7 +10,7 @@ use crisol_orm::{
     DiskAttachmentStore, Environment, Module, ModuleDataFile, RegistryBuilder, RegistryHandle,
 };
 use crisol_security::{AttemptLimiter, Authenticator, PermissionEngine};
-use crisol_server::{CrisolServer, RequestStatistics, ServerState};
+use crisol_server::{CrisolServer, FieldLabelCache, RequestStatistics, ServerState};
 use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
@@ -174,6 +174,7 @@ async fn settings_install_and_uninstall_modules_while_the_server_runs() {
         attempts: Arc::new(AttemptLimiter::new()),
         trusted_proxies: Arc::new(Vec::new()),
         statistics: Arc::new(RequestStatistics::default()),
+        field_labels: Arc::new(FieldLabelCache::default()),
     };
     let router = CrisolServer::router(state, None);
     let (_, _, cookie) = request(

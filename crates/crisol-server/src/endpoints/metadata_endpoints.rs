@@ -13,7 +13,7 @@ use crate::request_scope::RequestScope;
 use crate::requests::ViewQuery;
 use crate::serialization::{
     ActionReferences, AddressFormatArranger, ArchAccessFilter, ArchJsonConverter,
-    DefaultViewBuilder, FieldLabels, FieldMetadata, VatLabelApplier, ViewLocator,
+    DefaultViewBuilder, FieldMetadata, VatLabelApplier, ViewLocator,
 };
 use crate::{ApiError, ServerState};
 
@@ -33,11 +33,14 @@ impl MetadataEndpoints {
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         let field_access = scope.environment.field_access(&model).await?;
+        let labels = state
+            .field_labels
+            .labels(&mut scope.environment, schema)
+            .await?;
         scope.environment.enter_sudo();
-        let labels = FieldLabels::load(&mut scope.environment, schema).await;
         let dynamic = Self::dynamic_selections(&mut scope, &state, schema).await;
         scope.environment.leave_sudo();
-        let body = FieldMetadata::describe(schema, &labels?, &dynamic?, field_access.as_deref());
+        let body = FieldMetadata::describe(schema, &labels, &dynamic?, field_access.as_deref());
         scope.commit().await?;
         Ok(Json(body))
     }

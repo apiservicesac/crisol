@@ -12,7 +12,7 @@ use sqlx::Row;
 
 use crate::request_scope::RequestScope;
 use crate::requests::HistoryRequest;
-use crate::serialization::{DisplayNames, FieldLabels, ValueLabeler};
+use crate::serialization::{DisplayNames, ValueLabeler};
 use crate::{ApiError, ServerState};
 
 /// The audit trail of one record, newest first, with readable old → new values.
@@ -94,7 +94,10 @@ impl HistoryEndpoint {
         for (comodel, ids) in &related {
             names.extend(DisplayNames::resolve(&mut scope.environment, comodel, ids).await?);
         }
-        let labels = FieldLabels::load(&mut scope.environment, schema).await?;
+        let labels = state
+            .field_labels
+            .labels(&mut scope.environment, schema)
+            .await?;
         let labeler = ValueLabeler {
             translations: &state.translations,
             language: &scope.user.lang,

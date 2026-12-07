@@ -6,7 +6,7 @@ use crisol_security::{AttemptLimiter, PermissionEngine};
 use ipnet::IpNet;
 use sqlx::PgPool;
 
-use crate::RequestStatistics;
+use crate::{FieldLabelCache, RequestStatistics};
 
 /// What every request shares: the registry, the pool, the translation files,
 /// the attachment store and the PDF engine.
@@ -36,4 +36,6 @@ pub struct ServerState {
     pub trusted_proxies: Arc<Vec<IpNet>>,
     /// Statements run by the finished requests.
     pub statistics: Arc<RequestStatistics>,
+    /// Field labels by model and language.
+    pub field_labels: Arc<FieldLabelCache>,
 }

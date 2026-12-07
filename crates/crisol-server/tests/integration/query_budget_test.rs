@@ -90,6 +90,28 @@ async fn the_list_and_the_form_cost_the_same_for_any_page() {
         )
         .await;
     QueryBudget::constant(10).assert_within("list of 80 contacts", 80, list);
+    let grouping = json!({ "domain": [], "groupby": "country_id", "aggregates": [] });
+    let first_grouping = server
+        .measured(
+            "POST",
+            "/api/v1/models/res.partner/read_group",
+            Some(&ana),
+            grouping.clone(),
+        )
+        .await;
+    let grouped = server
+        .measured(
+            "POST",
+            "/api/v1/models/res.partner/read_group",
+            Some(&ana),
+            grouping,
+        )
+        .await;
+    assert!(
+        grouped < first_grouping,
+        "field labels are read once: {first_grouping} statements, then {grouped}"
+    );
+    QueryBudget::constant(3).assert_within("grouping contacts", 1, grouped);
     let (_, limited, _) = server
         .call(
             "POST",

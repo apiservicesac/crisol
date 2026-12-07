@@ -6,7 +6,7 @@ use crisol_module_base::services::EgressPolicy;
 use crisol_orm::{DiskAttachmentStore, PdfEngine, RegistryBuilder, RegistryHandle};
 use crisol_pdf::ChromiumPdfEngine;
 use crisol_security::{AttemptLimiter, PermissionEngine};
-use crisol_server::{CrisolServer, RequestStatistics, ServerState};
+use crisol_server::{CrisolServer, FieldLabelCache, RequestStatistics, ServerState};
 use sqlx::postgres::PgPoolOptions;
 
 use crate::installed_modules::InstalledModules;
@@ -80,6 +80,7 @@ impl ServeCommand {
                 attempts: Arc::new(AttemptLimiter::new()),
                 trusted_proxies: Arc::new(options.trusted_proxies),
                 statistics: Arc::new(RequestStatistics::default()),
+                field_labels: Arc::new(FieldLabelCache::default()),
             };
             let router = CrisolServer::router(state, options.web_directory.as_deref());
             let mut stopping = shutdown;
