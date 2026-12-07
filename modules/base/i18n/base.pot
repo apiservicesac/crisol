@@ -15,19 +15,19 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/window_action.rs:0
+#: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid "'action-' is a reserved prefix."
 msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/window_action.rs:0
+#: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid "'m-' is a reserved prefix."
 msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/window_action.rs:0
+#: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid "'new' is reserved, and can not be used as path."
 msgstr ""
 
@@ -48,37 +48,37 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/api_key_duration.rs:0
+#: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "1 Day"
 msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/api_key_duration.rs:0
+#: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "1 Month"
 msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/api_key_duration.rs:0
+#: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "1 Week"
 msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/api_key_duration.rs:0
+#: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "1 Year"
 msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/api_key_duration.rs:0
+#: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "3 Months"
 msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/api_key_duration.rs:0
+#: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "6 Months"
 msgstr ""
 
@@ -4122,7 +4122,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/mail_server.rs:0
+#: code:modules/base/src/models/mail_servers/mail_server.rs:0
 msgid "Connection Test Successful!"
 msgstr ""
 
@@ -4809,7 +4809,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/api_key_duration.rs:0
+#: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "Custom Date"
 msgstr ""
 
@@ -6324,7 +6324,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:crates/crisol-server/src/serialization/value_labeler.rs:0
+#: code:crates/crisol-server/src/responses/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__ir_attachment__type__binary
 msgid "File"
 msgstr ""
@@ -8011,7 +8011,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/identity_check.rs:0
+#: code:modules/base/src/services/users/identity_check.rs:0
 msgid ""
 "Incorrect Password, try again or click on Forgot Password to reset your "
 "password."
@@ -8186,7 +8186,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/sequence.rs:0
+#: code:modules/base/src/models/sequences/sequence.rs:0
 msgid "Invalid prefix or suffix for the sequence"
 msgstr ""
 
@@ -12178,7 +12178,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:crates/crisol-server/src/serialization/value_labeler.rs:0
+#: code:crates/crisol-server/src/responses/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_line__matches__no
 msgid "No"
 msgstr ""
@@ -12190,7 +12190,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/report_renderer.rs:0
+#: code:modules/base/src/services/reports/report_renderer.rs:0
 msgid ""
 "No PDF engine is configured: install Paper Muncher or give its path with "
 "--paper-muncher-path (or print as HTML)."
@@ -12218,7 +12218,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:crates/crisol-server/src/serialization/value_labeler.rs:0
+#: code:crates/crisol-server/src/responses/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__none
 msgid "None"
 msgstr ""
@@ -12657,7 +12657,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/api_key_description.rs:0
+#: code:modules/base/src/models/users/api_key_description.rs:0
 msgid "Only internal users can create API keys"
 msgstr ""
 
@@ -13483,7 +13483,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/api_key_duration.rs:0
+#: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "Persistent Key"
 msgstr ""
 
@@ -15924,7 +15924,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/own_password_change.rs:0
+#: code:modules/base/src/models/users/own_password_change.rs:0
 msgid "Setting empty passwords is not allowed for security reasons!"
 msgstr ""
 
@@ -17412,13 +17412,13 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/api_key_duration.rs:0
+#: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "The API key duration exceeds the maximum your groups allow."
 msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/api_key_duration.rs:0
+#: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "The API key must have an expiration date"
 msgstr ""
 
@@ -17431,7 +17431,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/installed_module.rs:0
+#: code:modules/base/src/models/modules/installed_module.rs:0
 msgid "The `base` module cannot be uninstalled"
 msgstr ""
 
@@ -17452,7 +17452,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/user.rs:0
+#: code:modules/base/src/models/users/user.rs:0
 msgid "The chosen company is not in the allowed companies for this user"
 msgstr ""
 
@@ -17573,7 +17573,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/own_password_change.rs:0
+#: code:modules/base/src/models/users/own_password_change.rs:0
 msgid "The new password and its confirmation must be identical."
 msgstr ""
 
@@ -17603,7 +17603,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/window_action.rs:0
+#: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid ""
 "The path should contain only lowercase alphanumeric characters, underscore, "
 "and dash, and it should start with a letter."
@@ -17688,7 +17688,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/report_renderer.rs:0
+#: code:modules/base/src/services/reports/report_renderer.rs:0
 msgid "The report needs the %s PDF engine, but the server runs %s."
 msgstr ""
 
@@ -17795,7 +17795,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/identity_check.rs:0
+#: code:modules/base/src/services/users/identity_check.rs:0
 msgid "This method can only be accessed over HTTP"
 msgstr ""
 
@@ -17806,7 +17806,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:crates/crisol-jobs/src/cron_scheduler.rs:0
+#: code:crates/crisol-jobs/src/cron/cron_scheduler.rs:0
 msgid "This scheduled action is already running."
 msgstr ""
 
@@ -19812,7 +19812,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:crates/crisol-server/src/serialization/value_labeler.rs:0
+#: code:crates/crisol-server/src/responses/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_line__matches__yes
 msgid "Yes"
 msgstr ""
@@ -19846,7 +19846,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/paper_format.rs:0
+#: code:modules/base/src/models/reports/paper_format.rs:0
 msgid ""
 "You can select either a format or a specific page width/height, but not "
 "both."
