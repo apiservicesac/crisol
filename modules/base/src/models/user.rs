@@ -5,7 +5,9 @@ use crisol_macros::{methods, model};
 use crisol_orm::{Environment, Operation, OrmError, RecordSet};
 use serde_json::{Value as JsonValue, json};
 
-use super::{ApiKey, ApiKeyDescription, Company, Device, Group, OwnPasswordChange, Partner};
+use super::{
+    ApiKey, ApiKeyDescription, AuditEntry, Company, Device, Group, OwnPasswordChange, Partner,
+};
 use crate::services::{DeviceRevocation, IdentityCheck, UserInvitations};
 
 /// `res.users`: people who log in. Like Odoo, a user is a contact
@@ -153,6 +155,18 @@ impl User {
         environment
             .ensure_operation(Self::GRANT_MODEL, Operation::READ, &[])
             .await?;
+        // Who looked as whom stays in the audit log.
+        let mut entry = FieldValues::new()
+            .with("model", Self::NAME)
+            .with("record_ids", Value::Json(json!(records.ids())))
+            .with("operation", "simulate");
+        if let Some(user_id) = environment.user_id() {
+            entry.insert("user_id", Value::Integer(user_id));
+        }
+        environment.enter_sudo();
+        let logged = environment.create(AuditEntry::NAME, vec![entry]).await;
+        environment.leave_sudo();
+        logged?;
         let user = records
             .read(environment, &["name"])
             .await?

@@ -2248,3 +2248,119 @@ async fn forwarded_addresses_are_only_believed_from_trusted_proxies() {
         "an untrusted peer is itself the client; a trusted proxy names the client it saw"
     );
 }
+
+#[tokio::test]
+async fn seeing_as_another_user_is_logged_read_only_and_bounded() {
+    let server = TestServer::start("api_see_as").await;
+    let admin = server.login("admin", "admin-password").await;
+    let models = "/api/v1/models";
+    let internal_user = server.reference("base.group_user").await;
+    let (_, payroll, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.groups/create"),
+            Some(&admin),
+            json!({ "values": { "name": "Payroll" } }),
+        )
+        .await;
+    let mut users = Vec::new();
+    for (login, groups) in [
+        ("bob", vec![internal_user]),
+        (
+            "carla",
+            vec![internal_user, payroll["id"].as_i64().unwrap()],
+        ),
+    ] {
+        let (_, user, _) = server
+            .call(
+                "POST",
+                &format!("{models}/res.users/create"),
+                Some(&admin),
+                json!({ "values": { "name": login, "login": login, "company_id": 1, "company_ids": [1], "group_ids": groups } }),
+            )
+            .await;
+        users.push(user["id"].as_i64().unwrap());
+    }
+    let (bob, carla) = (users[0], users[1]);
+    server.set_password("bob", "bob-password").await;
+
+    let (status, _, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/call/action_see_as"),
+            Some(&admin),
+            json!({ "ids": [bob], "arguments": {} }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, audit, _) = server
+        .call(
+            "POST",
+            &format!("{models}/audit.log/search_read"),
+            Some(&admin),
+            json!({ "domain": [["operation", "=", "simulate"]], "fields": ["record_ids", "user_id"] }),
+        )
+        .await;
+    assert_eq!(audit["records"][0]["record_ids"], json!([bob]), "{audit}");
+
+    let (status, _) = server
+        .call_simulating(
+            "POST",
+            &format!("{models}/res.partner/create"),
+            &admin,
+            bob,
+            json!({ "values": { "name": "Simulated" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "bob may not create contacts");
+    let (status, _) = server
+        .call_simulating(
+            "POST",
+            &format!("{models}/res.users/write"),
+            &admin,
+            bob,
+            json!({ "ids": [bob], "values": { "signature": "<p>Simulated</p>" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "a simulated write is tried...");
+    let (_, read, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/read"),
+            Some(&admin),
+            json!({ "ids": [bob], "fields": ["signature"] }),
+        )
+        .await;
+    assert_eq!(
+        read["records"][0]["signature"],
+        json!(false),
+        "...and rolled back"
+    );
+    let (status, refused) = server
+        .call_simulating(
+            "POST",
+            &format!("{models}/res.users/call/preference_save"),
+            &admin,
+            bob,
+            json!({ "ids": [bob], "arguments": {} }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "{refused}");
+    let (status, _) = server
+        .call_simulating("GET", "/api/v1/session", &admin, carla, json!(null))
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::FORBIDDEN,
+        "carla has a group the administrator lacks"
+    );
+    let bob_cookie = server.login("bob", "bob-password").await;
+    let (status, _) = server
+        .call_simulating("GET", "/api/v1/session", &bob_cookie, carla, json!(null))
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::FORBIDDEN,
+        "only permission readers see as others"
+    );
+}

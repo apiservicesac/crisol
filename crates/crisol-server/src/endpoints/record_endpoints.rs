@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, State};
-use axum::http::HeaderMap;
+use axum::http::{HeaderMap, StatusCode};
 use crisol_core::DomainParser;
 use crisol_orm::{MethodExposure, Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
@@ -291,6 +291,13 @@ impl RecordEndpoints {
             )));
         }
         let changes = chain.exposure == MethodExposure::Write;
+        if changes && scope.simulating {
+            return Err(ApiError::new(
+                StatusCode::FORBIDDEN,
+                ApiError::ACCESS_DENIED,
+                "Actions that change data do not run while seeing the application as another user",
+            ));
+        }
         let records = scope.environment.browse(&model, request.ids.clone());
         let result = records
             .call(&mut scope.environment, &method, request.arguments.clone())

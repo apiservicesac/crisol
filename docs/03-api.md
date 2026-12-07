@@ -279,7 +279,7 @@ Permissions are `crisol.grant` records (`docs/08-permissions.md`) enforced by th
 - `GET /api/v1/permissions/grants/{id}/review` → `{ "condition": "...", "uses_index": true, "total_cost": 8.27, "scans": [["Index Scan", "res_partner"]] }`.
 - `GET /api/v1/permissions/privileges` → `{ "categories": [{ "id": 1, "name": "User types", "privileges": [{ "id": 1, "name": "User type", "groups": [...] }] }], "other_groups": [...] }`.
 
-Explain, simulate and review need read access to `crisol.grant`. Those users may also send `X-Crisol-Simulate-User: <user id>` with any request to see the answer of another user; such requests are always rolled back.
+Explain, simulate and review need read access to `crisol.grant`. Those users may also send `X-Crisol-Simulate-User: <user id>` with any request to see the answer of another user whose groups they all have (403 otherwise); such requests are always rolled back, and method calls that change data (`#[api(write)]`, which may send mail or reach other services) answer 403.
 
 Attachments follow Odoo's `ir.attachment` access, added by the permission engine to every rule of `ir.attachment` (`AttachmentRule`, `docs/08-permissions.md`) and so enforced by the ORM on every endpoint: a public attachment is readable by anyone; an attachment of a record follows the user's rule on that record, `read` to read it and `write` for any change; an attachment of no record belongs to its creator and administrators. `checksum`, `file_size`, `mimetype`, `res_field` and `access_token` are read-only for everyone (`crisol.field.access`): the server sets them.
 

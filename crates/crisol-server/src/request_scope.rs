@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use axum::http::{HeaderMap, header};
+use axum::http::{HeaderMap, StatusCode, header};
 use crisol_orm::{Environment, Operation, OrmError};
 use crisol_security::{
     ApiKeyAuthenticator, Authenticator, DeviceTracker, PermissionPolicy, UserContext,
@@ -15,8 +15,10 @@ use crate::{ApiError, ServerState, session_cookie::SessionCookie};
 /// inside one transaction. The ORM enforces the policy on every operation.
 ///
 /// A user who may read permissions can send `X-Crisol-Simulate-User` to see
-/// the application as another user: the request runs with that user's
-/// policy and its transaction is always rolled back.
+/// the application as another user whose groups they all have: the
+/// request runs with that user's policy, its transaction is always rolled
+/// back, and methods that change data (and may reach outside, such as
+/// sending mail) are refused.
 ///
 /// `X-Crisol-Debug: 1` marks a request of the web client in developer mode,
 /// where Technical Features count among the user's groups
@@ -67,7 +69,19 @@ impl RequestScope {
                 }));
             }
             checker.set_access_policy(None);
-            user = UserContextLoader::load(&mut checker, simulated).await?;
+            let seen = UserContextLoader::load(&mut checker, simulated).await?;
+            if !seen
+                .group_ids
+                .iter()
+                .all(|group_id| user.group_ids.contains(group_id))
+            {
+                return Err(ApiError::new(
+                    StatusCode::FORBIDDEN,
+                    ApiError::ACCESS_DENIED,
+                    "You cannot see the application as a user with groups you do not have",
+                ));
+            }
+            user = seen;
             policy = state.permissions.policy(&mut checker, &user).await?;
             environment = checker;
         }

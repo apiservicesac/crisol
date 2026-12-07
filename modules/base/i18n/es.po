@@ -16244,6 +16244,11 @@ msgid "See as this user"
 msgstr "Ver como este usuario"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__audit_log__operation__simulate
+msgid "Seen as"
+msgstr "Visto como"
+
+#. module: base
 #: model:res.country.state,name:base.state_es_sg
 msgid "Segovia"
 msgstr "Provincia de Segovia"
