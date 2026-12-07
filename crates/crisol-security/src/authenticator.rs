@@ -24,7 +24,9 @@ impl Authenticator {
         Self::open_session(environment, user_id).await
     }
 
-    /// The active user whose login and password these are.
+    /// The active user whose login and password these are. An unknown
+    /// login or a user without password costs one hash as well, so the
+    /// answer's time tells nothing.
     pub async fn verify_credentials(
         environment: &mut Environment,
         login: &str,
@@ -41,14 +43,19 @@ impl Authenticator {
                 &SearchOptions::new().limit(1),
             )
             .await?;
-        let user = users.first().ok_or(SecurityError::InvalidCredentials)?;
-        let stored_hash = user
-            .get("password_hash")
+        let stored_hash = users
+            .first()
+            .and_then(|user| user.get("password_hash"))
             .and_then(Value::as_text)
             .unwrap_or_default();
-        if stored_hash.is_empty() || !PasswordDigest::verify(password, stored_hash).await {
+        if stored_hash.is_empty() {
+            PasswordDigest::verify_decoy(password).await;
             return Err(SecurityError::InvalidCredentials);
         }
+        if !PasswordDigest::verify(password, stored_hash).await {
+            return Err(SecurityError::InvalidCredentials);
+        }
+        let user = users.first().ok_or(SecurityError::InvalidCredentials)?;
         user.get("id")
             .and_then(Value::as_integer)
             .ok_or(SecurityError::InvalidCredentials)

@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
-use crisol_orm::{Environment, MethodExposure};
+use crisol_orm::{Environment, MethodExposure, Registry};
 use crisol_security::{AttemptKind, Authenticator};
 use serde_json::{Value as JsonValue, json};
 
@@ -67,7 +67,9 @@ impl SignupEndpoints {
 
     /// `POST /auth/reset_password` `{ "login" }`: emails a reset link to the
     /// user of that login or email; answers 204 whether one exists or not.
-    /// A login and an address only ask for a few links an hour.
+    /// A login and an address only ask for a few links an hour. The link is
+    /// sent after answering, so the answer's time tells nobody whether the
+    /// account exists either; failures go to the server log.
     pub async fn reset_password(
         State(state): State<ServerState>,
         headers: HeaderMap,
@@ -81,15 +83,25 @@ impl SignupEndpoints {
         state
             .attempts
             .attempt(AttemptKind::PasswordResetByLogin, &request.login)?;
-        let mut environment = Self::environment(&state).await?;
+        Self::installed(&state.registry.current(), Self::RESET_METHOD)?;
+        tokio::spawn(async move {
+            if let Err(error) = Self::send_reset_link(&state, request.login).await {
+                tracing::warn!(message = %error.message, "a password reset failed");
+            }
+        });
+        Ok(StatusCode::NO_CONTENT)
+    }
+
+    async fn send_reset_link(state: &ServerState, login: String) -> Result<(), ApiError> {
+        let mut environment = Self::environment(state).await?;
         Self::call(
             &mut environment,
             Self::RESET_METHOD,
-            json!({"login": request.login}),
+            json!({"login": login}),
         )
         .await?;
         environment.commit().await?;
-        Ok(StatusCode::NO_CONTENT)
+        Ok(())
     }
 
     async fn environment(state: &ServerState) -> Result<Environment, ApiError> {
@@ -99,19 +111,25 @@ impl SignupEndpoints {
             .with_translator(state.translations.clone()))
     }
 
+    /// Fails with 404 unless `auth_signup` declares the private method.
+    fn installed(registry: &Registry, method: &str) -> Result<(), ApiError> {
+        let not_installed = || ApiError::not_found("Signup is not installed".to_owned());
+        let chain = registry
+            .method(Self::USER_MODEL, method)
+            .map_err(|_| not_installed())?;
+        if chain.exposure != MethodExposure::Private {
+            return Err(not_installed());
+        }
+        Ok(())
+    }
+
     /// A private method of `res.users`, as the superuser.
     async fn call(
         environment: &mut Environment,
         method: &str,
         arguments: JsonValue,
     ) -> Result<JsonValue, ApiError> {
-        let registry = environment.registry().clone();
-        let chain = registry
-            .method(Self::USER_MODEL, method)
-            .map_err(|_| ApiError::not_found("Signup is not installed".to_owned()))?;
-        if chain.exposure != MethodExposure::Private {
-            return Err(ApiError::not_found("Signup is not installed".to_owned()));
-        }
+        Self::installed(environment.registry(), method)?;
         Ok(environment
             .browse(Self::USER_MODEL, Vec::new())
             .call(environment, method, arguments)

@@ -3,7 +3,7 @@ use std::sync::OnceLock;
 use argon2::Argon2;
 use argon2::password_hash::phc::PasswordHash;
 use argon2::password_hash::{PasswordHasher, PasswordVerifier};
-use tokio::sync::Semaphore;
+use tokio::sync::{OnceCell, Semaphore};
 
 use crate::SecurityError;
 
@@ -47,6 +47,22 @@ impl PasswordDigest {
         })
         .await
         .unwrap_or(false)
+    }
+
+    /// Verifies the password against a hash of a random one, always
+    /// false: an unknown login takes as long as a known one.
+    pub async fn verify_decoy(password: &str) -> bool {
+        static DECOY: OnceCell<String> = OnceCell::const_new();
+        let decoy = DECOY
+            .get_or_try_init(|| async {
+                let random = crate::SessionToken::generate()?;
+                Self::hash(random.value()).await
+            })
+            .await;
+        match decoy {
+            Ok(decoy) => Self::verify(password, decoy).await,
+            Err(_) => false,
+        }
     }
 
     /// Runs one hash on the blocking pool once a permit is free.

@@ -49,7 +49,7 @@ Without a session; 404 when `auth_signup` is not installed (`docs/11-messaging.m
 
 - `GET /api/v1/auth/signup?token=…` → `{ "token", "name", "login" }` of a valid invitation or reset link, 404 for an invalid, expired or spent one.
 - `POST /api/v1/auth/signup` `{ "token", "password" }`: sets the password (ending every session the user had), spends the link and answers like `POST /api/v1/session/login`: the session (cookie and session body), or `{ "mfa": "<kind>" }` with a pending session when the user has a second factor, which `POST /api/v1/session/mfa` completes. A link never skips the second factor.
-- `POST /api/v1/auth/reset_password` `{ "login" }` → 204: emails a reset link to the user of that login or email, if there is one.
+- `POST /api/v1/auth/reset_password` `{ "login" }` → 204: emails a reset link to the user of that login or email, if there is one. The answer is the same, and as fast, whether the account exists, has an email or the email could be sent: the link is sent after answering and failures only reach the server log. Likewise an unknown login costs the same password hash as a known one.
 
 `GET /api/v1/session` → session info:
 

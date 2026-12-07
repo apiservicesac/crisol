@@ -72,7 +72,8 @@ impl SignupAccounts {
     }
 
     /// Emails a reset link to the active user whose login or email this is;
-    /// unknown logins do nothing, so the page tells nobody who has an account.
+    /// unknown logins do nothing and a link that cannot be sent is only
+    /// logged, so the page tells nobody who has an account.
     pub async fn reset_password(
         environment: &mut Environment,
         login: &str,
@@ -99,7 +100,9 @@ impl SignupAccounts {
         if users.len() != 1 {
             return Ok(());
         }
-        SignupInvitations::send(environment, users.ids()).await?;
+        if let Err(error) = SignupInvitations::send(environment, users.ids()).await {
+            tracing::warn!(%error, "a password reset link could not be sent");
+        }
         Ok(())
     }
 

@@ -16,6 +16,7 @@ crisol-module-mail = { version = "0.1.0", path = "../mail" }
 crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
 crisol-security = { version = "0.1.0", path = "../../crates/crisol-security" }
 serde_json = "1.0.154"
+tracing = "0.1.44"
 
 [dev-dependencies]
 crisol-testkit = { path = "../../crates/crisol-testkit" }

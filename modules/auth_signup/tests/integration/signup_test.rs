@@ -212,6 +212,22 @@ async fn users_who_logged_in_get_a_reset_link_that_expires() {
         )
         .await
         .unwrap();
+    environment
+        .create(
+            "res.users",
+            vec![
+                FieldValues::new()
+                    .with("name", "Mute")
+                    .with("login", "mute"),
+            ],
+        )
+        .await
+        .unwrap();
+    environment
+        .browse("res.users", Vec::new())
+        .call(&mut environment, "reset_password", json!({"login": "mute"}))
+        .await
+        .expect("a user without email answers like an unknown login");
     let messages = catcher.messages();
     assert_eq!(messages.len(), 1, "unknown logins send nothing");
     assert!(
