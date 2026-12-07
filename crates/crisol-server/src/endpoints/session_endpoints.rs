@@ -8,12 +8,12 @@ use crisol_security::{AttemptKind, Authenticator, DeviceTracker, SecurityError, 
 use serde_json::{Value as JsonValue, json};
 
 use crate::base_url_recorder::BaseUrlRecorder;
-use crate::request_client::RequestClient;
+use crate::http::RequestClient;
+use crate::http::SessionCookie;
 use crate::request_scope::RequestScope;
 use crate::requests::{LoginRequest, SecondFactorRequest};
+use crate::responses::DisplayNames;
 use crate::second_factor::SecondFactor;
-use crate::serialization::DisplayNames;
-use crate::session_cookie::SessionCookie;
 use crate::{ApiError, ServerState};
 
 /// Login, logout and the current session.

@@ -12,7 +12,7 @@ use sqlx::Row;
 
 use crate::request_scope::RequestScope;
 use crate::requests::HistoryRequest;
-use crate::serialization::{DisplayNames, ValueLabeler};
+use crate::responses::{DisplayNames, ValueLabeler};
 use crate::{ApiError, ServerState};
 
 /// The audit trail of one record, newest first, with readable old → new values.

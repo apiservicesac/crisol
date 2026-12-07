@@ -4,7 +4,7 @@ use axum::http::HeaderMap;
 use serde_json::Value as JsonValue;
 
 use crate::request_scope::RequestScope;
-use crate::serialization::WindowActionReader;
+use crate::views::WindowActionReader;
 use crate::{ApiError, ServerState};
 
 /// `GET /actions`: every window action the user may open, menu or not, so

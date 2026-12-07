@@ -7,7 +7,7 @@ use crisol_security::{AttemptKind, Authenticator};
 use serde_json::{Value as JsonValue, json};
 
 use super::SessionEndpoints;
-use crate::request_client::RequestClient;
+use crate::http::RequestClient;
 use crate::requests::{ResetPasswordRequest, SignupQuery, SignupRequest};
 use crate::{ApiError, ServerState};
 

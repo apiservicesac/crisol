@@ -9,7 +9,7 @@ use serde_json::{Value as JsonValue, json};
 
 use crate::interface_groups::InterfaceGroups;
 use crate::request_scope::RequestScope;
-use crate::serialization::WindowActionReader;
+use crate::views::WindowActionReader;
 use crate::{ApiError, ServerState};
 
 /// `GET /menus`: the menu tree the user may see, with the actions it opens;

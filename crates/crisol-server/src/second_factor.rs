@@ -4,7 +4,7 @@ use crisol_security::UserContextLoader;
 use serde_json::{Value as Json, json};
 
 use crate::ApiError;
-use crate::request_client::RequestClient;
+use crate::http::RequestClient;
 
 /// The second step of the login, when a module asks for one (Odoo's
 /// `_mfa_type` and `/web/login/totp`): the server only calls the private

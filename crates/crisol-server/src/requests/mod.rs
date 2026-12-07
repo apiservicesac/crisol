@@ -19,6 +19,7 @@ mod second_factor_request;
 mod signup_query;
 mod signup_request;
 mod simulate_request;
+mod values_reader;
 mod view_query;
 mod write_request;
 
@@ -43,5 +44,6 @@ pub(crate) use second_factor_request::SecondFactorRequest;
 pub(crate) use signup_query::SignupQuery;
 pub(crate) use signup_request::SignupRequest;
 pub(crate) use simulate_request::SimulateRequest;
+pub(crate) use values_reader::ValuesReader;
 pub(crate) use view_query::ViewQuery;
 pub(crate) use write_request::WriteRequest;

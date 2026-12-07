@@ -7,8 +7,9 @@ use crisol_security::{
     UserContextLoader,
 };
 
-use crate::request_client::RequestClient;
-use crate::{ApiError, RequestStatistics, ServerState, session_cookie::SessionCookie};
+use crate::http::RequestClient;
+use crate::http::SessionCookie;
+use crate::{ApiError, RequestStatistics, ServerState};
 
 /// One authenticated request: the logged-in user and an environment with
 /// their user id, companies, language, timezone and permission policy,

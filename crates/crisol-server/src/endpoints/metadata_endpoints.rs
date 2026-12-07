@@ -11,9 +11,10 @@ use serde_json::{Value as JsonValue, json};
 
 use crate::request_scope::RequestScope;
 use crate::requests::ViewQuery;
-use crate::serialization::{
+use crate::responses::FieldMetadata;
+use crate::views::{
     ActionReferences, AddressFormatArranger, ArchAccessFilter, ArchJsonConverter,
-    DefaultViewBuilder, FieldMetadata, VatLabelApplier, ViewLocator,
+    DefaultViewBuilder, VatLabelApplier, ViewLocator,
 };
 use crate::{ApiError, ServerState};
 

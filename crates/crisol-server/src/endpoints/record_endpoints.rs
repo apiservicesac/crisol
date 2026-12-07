@@ -8,11 +8,12 @@ use serde_json::{Value as JsonValue, json};
 use crate::audit_recorder::AuditRecorder;
 use crate::language_activation::LanguageActivation;
 use crate::request_scope::RequestScope;
+use crate::requests::ValuesReader;
 use crate::requests::{
     CallRequest, CreateRequest, ExportRequest, IdsRequest, ImportRequest, NameSearchRequest,
     OnchangeRequest, ReadRequest, SearchReadRequest, WriteRequest,
 };
-use crate::serialization::{RecordSerializer, ValuesReader};
+use crate::responses::RecordSerializer;
 use crate::{ApiError, FieldLabelCache, ModuleOperations, ServerState};
 
 /// CRUD, name search and method calls on any model. The ORM enforces the

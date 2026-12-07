@@ -11,7 +11,7 @@ use crate::audit_recorder::AuditRecorder;
 use crate::content::{ContentResponse, UploadForm};
 use crate::request_scope::RequestScope;
 use crate::requests::ContentQuery;
-use crate::serialization::RecordSerializer;
+use crate::responses::RecordSerializer;
 use crate::{ApiError, ServerState};
 
 /// `POST /api/v1/attachments` (multipart upload) and

@@ -1,6 +1,6 @@
 use crisol_core::CodeTerm;
 
-use crate::serialization::ValueLabeler;
+use crate::responses::ValueLabeler;
 
 /// The server messages that are not data, exported as `code:` entries of
 /// the `base` translations.
