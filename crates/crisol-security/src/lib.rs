@@ -4,6 +4,7 @@ mod authentication;
 mod grants;
 mod permissions;
 mod security_error;
+mod security_schema;
 mod users;
 
 pub use authentication::{
@@ -17,4 +18,5 @@ pub use permissions::{
     PredicateAlgebra, RelatedTarget,
 };
 pub use security_error::SecurityError;
+pub use security_schema::SecuritySchema;
 pub use users::{PermissionSubject, SubjectLoader, UserContext, UserContextLoader};

@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 
 use crisol_core::{FieldKind, Value};
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, FieldAccess, FieldAccessLevel};
 use sqlx::Row;
 
-use crate::{PermissionSubject, SecurityError};
+use crate::{PermissionSubject, SecurityError, SecuritySchema};
 
 /// Reads the field access entries of a model that apply to a subject and
 /// resolves one level per field: the user's own entries win over their
@@ -23,10 +23,11 @@ impl FieldAccessLoader {
         let model_parameter = parameters.push_text(model);
         let groups = parameters.push_ids(&subject.group_ids);
         let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user_id))?;
+        let field_access = SqlIdentifier::quote(SecuritySchema::FIELD_ACCESS)?;
         let sql = format!(
             "SELECT f.\"field\", f.\"level\", \
                     CASE WHEN f.\"user_id\" IS NOT NULL THEN 2 WHEN f.\"group_id\" IS NOT NULL THEN 1 ELSE 0 END \
-             FROM \"crisol_field_access\" f \
+             FROM {field_access} f \
              WHERE f.\"active\" AND f.\"model\" = {model_parameter} \
                AND ((f.\"group_id\" IS NULL AND f.\"user_id\" IS NULL) \
                     OR f.\"group_id\" = ANY({groups}) OR f.\"user_id\" = {user})"

@@ -1,10 +1,11 @@
 use chrono::Utc;
 use crisol_orm::Environment;
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use sqlx::Row;
 
 use crate::{
-    PermissionSubject, ResolvedSession, SecurityError, SessionToken, UserContext, UserContextLoader,
+    PermissionSubject, ResolvedSession, SecurityError, SecuritySchema, SessionToken, UserContext,
+    UserContextLoader,
 };
 
 /// Resolves the session of a request in one statement: the live session
@@ -24,26 +25,34 @@ impl SessionLoader {
     ) -> Result<ResolvedSession, SecurityError> {
         let mut parameters = SqlParameters::new();
         let digest = parameters.push_text(&token.digest());
+        let user_groups = SqlIdentifier::quote(SecuritySchema::USER_GROUPS)?;
+        let implied_groups = SqlIdentifier::quote(SecuritySchema::IMPLIED_GROUPS)?;
+        let user_companies = SqlIdentifier::quote(SecuritySchema::USER_COMPANIES)?;
+        let users = SqlIdentifier::quote(SecuritySchema::USERS)?;
+        let partners = SqlIdentifier::quote(SecuritySchema::PARTNERS)?;
+        let sessions = SqlIdentifier::quote(SecuritySchema::SESSIONS)?;
+        let permission_state = SqlIdentifier::quote(SecuritySchema::PERMISSION_STATE)?;
+        let external_identifiers = SqlIdentifier::quote(SecuritySchema::EXTERNAL_IDENTIFIERS)?;
         let sql = format!(
             "WITH RECURSIVE session AS ( \
-                 SELECT s.\"id\", s.\"user_id\" FROM \"auth_session\" s \
+                 SELECT s.\"id\", s.\"user_id\" FROM {sessions} s \
                  WHERE s.\"token_hash\" = {digest} AND s.\"expires_at\" > now() \
                    AND s.\"second_factor_pending\" IS NOT TRUE \
                  LIMIT 1), \
              granted(id) AS ( \
-                 SELECT r.\"gid\" FROM \"res_groups_users_rel\" r JOIN session ON r.\"uid\" = session.\"user_id\" \
-                 UNION SELECT i.\"hid\" FROM \"res_groups_implied_rel\" i JOIN granted g ON i.\"gid\" = g.id) \
+                 SELECT r.\"gid\" FROM {user_groups} r JOIN session ON r.\"uid\" = session.\"user_id\" \
+                 UNION SELECT i.\"hid\" FROM {implied_groups} i JOIN granted g ON i.\"gid\" = g.id) \
              SELECT session.\"id\", u.\"id\", u.\"login\", p.\"name\", p.\"lang\", p.\"tz\", \
                     u.\"company_id\", u.\"partner_id\", \
-                    ARRAY(SELECT c.\"company_id\" FROM \"res_company_users_rel\" c \
+                    ARRAY(SELECT c.\"company_id\" FROM {user_companies} c \
                           WHERE c.\"user_id\" = u.\"id\" ORDER BY c.\"company_id\"), \
                     ARRAY(SELECT id FROM granted ORDER BY id), \
                     ARRAY(SELECT d.\"module\" || '.' || d.\"name\" FROM granted \
-                          JOIN \"ir_model_data\" d ON d.\"model\" = 'res.groups' AND d.\"res_id\" = granted.id \
+                          JOIN {external_identifiers} d ON d.\"model\" = 'res.groups' AND d.\"res_id\" = granted.id \
                           ORDER BY granted.id), \
-                    COALESCE((SELECT max(\"generation\") FROM \"crisol_permission_state\"), 0) \
-             FROM session JOIN \"res_users\" u ON u.\"id\" = session.\"user_id\" AND u.\"active\" \
-             JOIN \"res_partner\" p ON p.\"id\" = u.\"partner_id\""
+                    COALESCE((SELECT max(\"generation\") FROM {permission_state}), 0) \
+             FROM session JOIN {users} u ON u.\"id\" = session.\"user_id\" AND u.\"active\" \
+             JOIN {partners} p ON p.\"id\" = u.\"partner_id\""
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))

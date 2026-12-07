@@ -1,11 +1,12 @@
 use chrono::{Duration, Utc};
 use crisol_core::{Domain, DomainOperator, FieldKind, FieldValues, Value};
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
 use crate::{
-    PasswordDigest, SecurityError, SessionLoader, SessionToken, UserContext, UserContextLoader,
+    PasswordDigest, SecurityError, SecuritySchema, SessionLoader, SessionToken, UserContext,
+    UserContextLoader,
 };
 
 /// Logs users in and out and resolves session tokens.
@@ -169,10 +170,12 @@ impl Authenticator {
     ) -> Result<(), SecurityError> {
         let mut parameters = SqlParameters::new();
         let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(user_id))?;
+        let users_log = SqlIdentifier::quote(SecuritySchema::USERS_LOG)?;
+        let users = SqlIdentifier::quote(SecuritySchema::USERS)?;
         let sql = format!(
-            "WITH logged AS (INSERT INTO res_users_log (create_uid, create_date, write_uid, write_date) \
+            "WITH logged AS (INSERT INTO {users_log} (create_uid, create_date, write_uid, write_date) \
                  VALUES ({user}, now(), {user}, now()) RETURNING create_date) \
-             UPDATE res_users SET login_date = (SELECT create_date FROM logged) WHERE id = {user}"
+             UPDATE {users} SET login_date = (SELECT create_date FROM logged) WHERE id = {user}"
         );
         environment
             .execute(SqlStatement::new(sql, parameters))

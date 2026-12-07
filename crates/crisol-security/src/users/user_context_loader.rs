@@ -1,9 +1,9 @@
 use crisol_core::{FieldKind, Value};
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError};
 use sqlx::Row;
 
-use crate::{SecurityError, UserContext};
+use crate::{SecurityError, SecuritySchema, UserContext};
 
 /// Builds the `UserContext` of a user: profile, companies and the closure of
 /// their groups through `implied_ids`, in one recursive query.
@@ -73,12 +73,15 @@ impl UserContextLoader {
     ) -> Result<(Vec<i64>, Vec<String>), OrmError> {
         let mut parameters = SqlParameters::new();
         let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(user_id))?;
+        let user_groups = SqlIdentifier::quote(SecuritySchema::USER_GROUPS)?;
+        let implied_groups = SqlIdentifier::quote(SecuritySchema::IMPLIED_GROUPS)?;
+        let external_identifiers = SqlIdentifier::quote(SecuritySchema::EXTERNAL_IDENTIFIERS)?;
         let sql = format!(
             "WITH RECURSIVE granted(id) AS ( \
-                 SELECT gid FROM res_groups_users_rel WHERE uid = {user} \
-                 UNION SELECT implied.hid FROM res_groups_implied_rel implied JOIN granted ON implied.gid = granted.id) \
+                 SELECT gid FROM {user_groups} WHERE uid = {user} \
+                 UNION SELECT implied.hid FROM {implied_groups} implied JOIN granted ON implied.gid = granted.id) \
              SELECT granted.id, data.module || '.' || data.name FROM granted \
-             LEFT JOIN ir_model_data data ON data.model = 'res.groups' AND data.res_id = granted.id \
+             LEFT JOIN {external_identifiers} data ON data.model = 'res.groups' AND data.res_id = granted.id \
              ORDER BY granted.id"
         );
         let rows = environment

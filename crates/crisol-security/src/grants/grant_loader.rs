@@ -1,9 +1,9 @@
 use crisol_core::{FieldKind, Value};
-use crisol_orm::sql::{ColumnValues, SqlParameters, SqlStatement, TranslatedText};
+use crisol_orm::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crisol_orm::{Environment, Operation};
 use sqlx::Row;
 
-use crate::{GrantRow, PermissionSubject, SecurityError};
+use crate::{GrantRow, PermissionSubject, SecurityError, SecuritySchema};
 
 /// Reads grants in one query.
 pub struct GrantLoader;
@@ -67,10 +67,11 @@ impl GrantLoader {
         language: &str,
     ) -> Result<Vec<GrantRow>, SecurityError> {
         let name = TranslatedText::expression("g.\"name\"", language, &mut parameters);
+        let grants = SqlIdentifier::quote(SecuritySchema::GRANTS)?;
         let sql = format!(
             "SELECT g.\"id\", {name}, g.\"model\", g.\"effect\", g.\"group_id\", g.\"user_id\", \
                     g.\"operations\", g.\"scope\", g.\"related_field\", g.\"domain\" \
-             FROM \"crisol_grant\" g WHERE {filter} ORDER BY g.\"id\""
+             FROM {grants} g WHERE {filter} ORDER BY g.\"id\""
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
