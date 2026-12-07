@@ -7,11 +7,11 @@
     "list view: ordered page + limited count": 4,
     "read one page (80 records)": 3,
     "group contacts by city": 3,
-    "write one field on 10% of contacts": 11,
+    "write one field on 10% of contacts": 6,
     "write the email (tracked) on 1% of contacts": 24,
-    "create orders with lines + totals": 12,
-    "edit lines: recompute subtotals + totals": 10,
+    "create orders with lines + totals": 6,
+    "edit lines: recompute subtotals + totals": 5,
     "read all order totals": 3,
-    "delete all orders (lines cascade)": 6
+    "delete all orders (lines cascade)": 2
   }
 }

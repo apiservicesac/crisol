@@ -15,6 +15,21 @@ Measured numbers, with how and where they were taken. They are a snapshot: rerun
 
 `crisol bench` (`make bench`, a build with the `bench` feature of `crisol-cli`) runs the ORM steps on its own fresh database; `--modules mail --user admin` runs them on an installed one as a user, and `--check bench/reference.json` fails when a step runs more statements than its budget (CI does it with 10,000 contacts).
 
+## December 7, 2026 (without the generic audit log)
+
+`make bench RECORDS=100000 ARGS="--modules mail --user admin"`, before (main at 2903912, every change written to `audit.log`, one run) and after removing the audit log (two runs). Same machine; the host was busier than in block B, so times vary by up to a third between runs, while statements do not.
+
+| Step | Before | Statements | After | Statements |
+|---|---:|---:|---:|---:|
+| Write a field on 10% | 638 ms | 9 | 439–561 ms | 6 |
+| Write the email (tracked) on 1% | 123 ms | 22 | 105–149 ms | 20 |
+| Create orders with lines and totals | 232 ms | 10 | 147–195 ms | 6 |
+| Edit lines: subtotals and totals | 48 ms | 8 | 30–33 ms | 5 |
+| Delete all orders | 15.6 ms | 4 | 12.4–12.8 ms | 2 |
+| Create contacts (one call) | 14,793 ms | 56 | 14,342–14,378 ms | 54 |
+
+The budgets of `bench/reference.json` for those steps are the counts measured with 10,000 contacts (write 6, create orders 6, edit lines 5, delete 2).
+
 ## December 7, 2026 (phase 2.9, block B)
 
 Before: main at the audit (e2a9c15). After: the block B branch. Same machine, same method.

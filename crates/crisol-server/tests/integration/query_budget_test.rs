@@ -153,7 +153,7 @@ async fn the_list_and_the_form_cost_the_same_for_any_page() {
 }
 
 #[tokio::test]
-async fn writing_many_records_with_their_audit_is_set_based() {
+async fn writing_many_records_is_set_based() {
     let server = TestServer::start("api_budget_write").await;
     let admin = server.login("admin", "admin-password").await;
     let ana = server.internal_user(&admin).await;
@@ -166,5 +166,5 @@ async fn writing_many_records_with_their_audit_is_set_based() {
             json!({ "ids": ids, "values": { "email": "changed@example.com", "phone": "+51 999 000 111" } }),
         )
         .await;
-    QueryBudget::constant(8).assert_within("POST /write with audit", RECORDS as u64, written);
+    QueryBudget::constant(5).assert_within("POST /write", RECORDS as u64, written);
 }
