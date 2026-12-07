@@ -30,14 +30,23 @@ import type { FormDialogRequest } from './formDialogRequest';
   providers: [FormContext, RecordEditor],
   templateUrl: './formDialog.html',
   host: {
-    class: 'flex max-h-[90vh] w-[min(94vw,760px)] flex-col overflow-hidden rounded-xl bg-surface shadow-overlay',
+    class: 'flex max-h-[90vh] flex-col overflow-hidden rounded-xl bg-surface shadow-overlay',
+    '[class]': 'widthClass',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormDialog {
   static readonly cancelSpecial = 'cancel';
+  /** Odoo's `dialog_size` context key: the dialog's width. */
+  static readonly sizeContextKey = 'dialog_size';
+  static readonly widths: Readonly<Record<string, string>> = {
+    'extra-large': 'w-[min(96vw,1240px)]',
+    large: 'w-[min(94vw,1000px)]',
+  };
+  static readonly defaultWidth = 'w-[min(94vw,760px)]';
 
   protected readonly request = inject<FormDialogRequest>(DIALOG_DATA);
+  protected readonly widthClass = FormDialog.widthOf(this.request.context[FormDialog.sizeContextKey]);
   private readonly dialogRef = inject(DialogRef);
   protected readonly form = inject(FormContext);
   private readonly editor = inject(RecordEditor);
@@ -146,5 +155,9 @@ export class FormDialog {
         ? childElements(child).filter((button) => button.tag === 'button')
         : FormDialog.footerButtons(child),
     );
+  }
+
+  private static widthOf(size: unknown): string {
+    return (typeof size === 'string' ? FormDialog.widths[size] : undefined) ?? FormDialog.defaultWidth;
   }
 }
