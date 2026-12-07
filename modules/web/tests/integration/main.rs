@@ -3,4 +3,5 @@
 
 pub mod document_layout_test;
 pub mod report_layout_test;
+pub mod report_print_test;
 mod support;

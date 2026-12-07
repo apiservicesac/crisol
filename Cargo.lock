@@ -813,13 +813,16 @@ dependencies = [
 name = "crisol-module-web"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "crisol-core",
  "crisol-loader",
  "crisol-macros",
  "crisol-module-base",
  "crisol-orm",
+ "crisol-pdf",
  "crisol-qweb",
  "crisol-testkit",
+ "lopdf",
  "serde_json",
  "tokio",
 ]

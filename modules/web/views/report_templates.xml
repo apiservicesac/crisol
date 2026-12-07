@@ -28,6 +28,7 @@
             .header, .article, .footer { box-sizing: border-box; width: 100%; padding-left: 10mm; padding-right: 10mm; }
             .header { padding-top: 8mm; font-size: 9pt; color: #212529; }
             .footer { padding-bottom: 6mm; font-size: 8pt; color: #212529; }
+            .o_body_pdf .footer { padding-top: 10mm; padding-bottom: 4mm; }
             .o_body_html .article { padding-top: 6mm; padding-bottom: 6mm; }
             h1, h2, h3, h4 { margin: 0 0 3mm; font-weight: 600; line-height: 1.2; }
             h1 { font-size: 20pt; }
@@ -38,7 +39,7 @@
             address { font-style: normal; margin: 0; }
             img { max-width: 100%; }
             .row { display: flex; flex-wrap: wrap; margin-left: -2mm; margin-right: -2mm; }
-            .row .col, .row [class*=col-] { box-sizing: border-box; padding-left: 2mm; padding-right: 2mm; }
+            .row .col, .row .col-auto, .row .col-2, .row .col-3, .row .col-4, .row .col-5, .row .col-6, .row .col-7, .row .col-8, .row .col-9, .row .col-12 { box-sizing: border-box; padding-left: 2mm; padding-right: 2mm; }
             .col { flex: 1 0 0%; }
             .col-auto { flex: 0 0 auto; }
             .col-2 { flex: 0 0 16.666%; max-width: 16.666%; }
