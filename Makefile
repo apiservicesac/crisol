@@ -15,6 +15,12 @@ CARGO_DENY_VERSION ?= 0.22.3
 # cargo-deny fetches the RustSec database with git, which the slim image lacks.
 DENY_IMAGE ?= rust:1-bookworm
 WEB_DEV_PORT ?= 5190
+# The e2e smoke suite: a throwaway database per checkout, served on E2E_PORT, driven by Playwright's image.
+E2E_PORT ?= 8091
+E2E_DATABASE ?= $(subst -,_,$(notdir $(CURDIR)))_e2e
+E2E_MODULES ?= base,mail
+E2E_PASSWORD ?= crisol-e2e
+PLAYWRIGHT_IMAGE ?= mcr.microsoft.com/playwright:v1.65.2-noble
 
 DOCKER_RUN = docker run --rm --network host \
 	-u $(HOST_UID):$(HOST_GID) \
@@ -22,10 +28,11 @@ DOCKER_RUN = docker run --rm --network host \
 	-e DATABASE_URL=$(DATABASE_URL) \
 	-e CRISOL_TEST_DATABASE_PREFIX=$(TEST_DATABASE_PREFIX) \
 	-e CI \
+	-e CRISOL_PASSWORD \
 	-v $(CURDIR):/workspace -w /workspace \
 	$(RUST_IMAGE)
 
-.PHONY: toolchain build test lint fmt deny bench cargo db-up db-down serve web-install web-dev web-build web-test web-format web-check web-audit
+.PHONY: toolchain build test lint fmt deny bench cargo db-up db-down serve web-install web-dev web-build web-test web-format web-check web-audit e2e-server web-e2e
 
 # Builds the toolchain image; Docker's cache makes it instant once built.
 toolchain:
@@ -101,3 +108,21 @@ web-check:
 # Known vulnerabilities of the web client's packages (the npm advisory database).
 web-audit:
 	$(NODE_RUN) sh -c "corepack pnpm audit"
+
+# A throwaway database (E2E_DATABASE, dropped first) with E2E_MODULES and the admin user's password E2E_PASSWORD,
+# served on E2E_PORT with the built client (make web-build first). Runs in the foreground until stopped.
+e2e-server: DATABASE_URL = postgres://crisol:crisol@127.0.0.1:55432/$(E2E_DATABASE)
+e2e-server: toolchain
+	docker run --rm --network host -e PGPASSWORD=crisol postgres:17 sh -c "dropdb -h 127.0.0.1 -p 55432 -U crisol --if-exists --force $(E2E_DATABASE) && createdb -h 127.0.0.1 -p 55432 -U crisol $(E2E_DATABASE)"
+	$(DOCKER_RUN) cargo run -q -p crisol-cli -- module-install $(E2E_MODULES)
+	CRISOL_PASSWORD=$(E2E_PASSWORD) $(DOCKER_RUN) cargo run -q -p crisol-cli -- user-password admin
+	$(DOCKER_RUN) cargo run -q -p crisol-cli -- serve --listen 127.0.0.1:$(E2E_PORT) --web-dir web/dist --insecure-cookie
+
+# The Playwright smoke suite (web/e2e) against the server of make e2e-server.
+web-e2e:
+	docker run --rm --network host --ipc host \
+		-u $(HOST_UID):$(HOST_GID) \
+		-e HOME=/workspace/web/.home -e CI \
+		-e E2E_BASE_URL=http://127.0.0.1:$(E2E_PORT) -e E2E_PASSWORD=$(E2E_PASSWORD) \
+		-v $(CURDIR):/workspace -w /workspace/web \
+		$(PLAYWRIGHT_IMAGE) node_modules/.bin/playwright test $(ARGS)

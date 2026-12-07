@@ -35,6 +35,20 @@ export default defineConfig(
     },
   },
   {
+    files: ['e2e/**/*.ts', 'playwright.config.ts'],
+    extends: [
+      javascript.configs.recommended,
+      ...typescript.configs.strictTypeChecked,
+      ...typescript.configs.stylisticTypeChecked,
+    ],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+    },
+  },
+  {
     files: ['src/app/core/api/narrow.ts'],
     rules: {
       '@typescript-eslint/consistent-type-assertions': 'off',

@@ -1,0 +1,60 @@
+import { expect, type Page } from '@playwright/test';
+
+/** The administrator of the throwaway database (`make e2e-server`) and what the suite sets up through the API. */
+export class CrisolSession {
+  static readonly login = 'admin';
+  static readonly password = process.env['E2E_PASSWORD'] ?? 'crisol-e2e';
+
+  constructor(private readonly page: Page) {}
+
+  /** Signs in through the login page and waits for the apps. */
+  async signIn(): Promise<void> {
+    await this.page.goto('/login');
+    await this.page.locator('#login').fill(CrisolSession.login);
+    await this.page.locator('#password').fill(CrisolSession.password);
+    await this.page.locator('button[type=submit]').click();
+    await expect(this.page).toHaveURL(/\/crisol$/);
+  }
+
+  /** A model method or endpoint called as the signed-in user, as the client does. */
+  async post(path: string, body: unknown): Promise<unknown> {
+    const response = await this.page.request.post(`/api/v1${path}`, { data: body });
+    expect(response.ok(), await response.text()).toBe(true);
+    const result: unknown = await response.json();
+    return result;
+  }
+
+  /** Creates a record and answers its id. */
+  async create(model: string, values: Record<string, unknown>): Promise<number> {
+    const created = await this.post(`/models/${model}/create`, { values });
+    const id: unknown = typeof created === 'object' && created !== null ? Reflect.get(created, 'id') : null;
+    if (typeof id !== 'number') {
+      throw new Error(`creating a ${model} answered no id`);
+    }
+    return id;
+  }
+
+  /** A contact with a unique name, for tests that change it. */
+  async createContact(name: string, values: Record<string, unknown> = {}): Promise<number> {
+    return this.create('res.partner', { name, ...values });
+  }
+
+  /** An HTML report of contacts in their Print menu: the company letterhead, a template every database has. */
+  async createLetterheadReport(): Promise<void> {
+    const found = await this.post('/models/ir.model/search_read', {
+      domain: [['model', '=', 'res.partner']],
+      fields: ['id'],
+      limit: 1,
+      offset: 0,
+    });
+    const records: unknown = typeof found === 'object' && found !== null ? Reflect.get(found, 'records') : [];
+    const model: unknown = Array.isArray(records) ? records[0] : null;
+    await this.create('ir.actions.report', {
+      name: 'Letterhead',
+      model: 'res.partner',
+      report_name: 'web.external_layout',
+      report_type: 'qweb-html',
+      binding_model_id: typeof model === 'object' && model !== null ? Reflect.get(model, 'id') : false,
+    });
+  }
+}

@@ -12,6 +12,8 @@ Everything runs in Docker through the Makefile at the repository root; nothing i
 | `make web-test`    | Unit tests (Vitest through the Angular CLI).                                                                                                     |
 | `make web-format`  | Formats the sources with Prettier.                                                                                                               |
 | `make web-check`   | Prettier, ESLint, type check, unit tests and production build, with zero warnings.                                                               |
+| `make e2e-server`  | A throwaway database (`E2E_DATABASE`, dropped first) with `base` and `mail`, served with the built client on `E2E_PORT` (default 8091).          |
+| `make web-e2e`     | The Playwright smoke suite (`e2e/`) against that server, in Playwright's image: login, list → form → save, search, a wizard, settings, printing. |
 
 ## Stack
 

@@ -33,10 +33,11 @@ make web-audit                  # known vulnerabilities of the web client's pack
 make bench RECORDS=1000000      # ORM benchmark on a disposable database (ARGS="--modules mail --user admin --check bench/reference.json")
 make cargo ARGS="run -p crisol-cli -- inspect res.partner"
 make web-install && make web-build   # web client in web/dist
+make e2e-server & make web-e2e       # Playwright smoke suite against a throwaway database and server
 make serve                           # API + client at http://127.0.0.1:8090, with the job workers (--role all)
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the same targets on every push to `main` and every pull request: `make lint` and `make test` against PostgreSQL 17 with Paper Muncher printing PDFs, `make web-check`, `make deny`, `make web-audit` and the query budgets of `make bench` (`bench/reference.json`).
+GitHub Actions (`.github/workflows/ci.yml`) runs the same targets on every push to `main` and every pull request: `make lint` and `make test` against PostgreSQL 17 with Paper Muncher printing PDFs, `make web-check`, the Playwright smoke suite (`make e2e-server` and `make web-e2e`), `make deny`, `make web-audit` and the query budgets of `make bench` (`bench/reference.json`).
 
 Code, identifiers and commit messages are in English.
 

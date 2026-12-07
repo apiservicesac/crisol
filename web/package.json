@@ -10,10 +10,11 @@
     "build": "ng build",
     "test": "ng test --watch=false",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.e2e.json --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "prettier --check . && eslint . --max-warnings 0 && tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && ng test --watch=false && ng build"
+    "e2e": "playwright test",
+    "check": "prettier --check . && eslint . --max-warnings 0 && tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.e2e.json --noEmit && ng test --watch=false && ng build"
   },
   "dependencies": {
     "@angular/aria": "22.3.2",
@@ -33,10 +34,12 @@
   },
   "devDependencies": {
     "@angular/build": "22.3.0",
-    "@eslint/js": "10.0.1",
     "@angular/cli": "22.3.0",
     "@angular/compiler-cli": "22.3.2",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.4",
     "angular-eslint": "22.8.0",
     "eslint": "10.16.0",
     "jsdom": "31.0.1",
