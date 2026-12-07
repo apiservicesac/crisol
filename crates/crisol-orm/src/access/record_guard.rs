@@ -5,7 +5,7 @@ use sqlx::Row;
 use super::AccessRule;
 use crate::records::CompanyRule;
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crate::{Environment, OrmError};
+use crate::{Environment, ModelSchema, OrmError};
 
 /// Checks that records may go through some operations: the multi-company
 /// rule always, and the access policy's rules when the environment enforces
@@ -84,31 +84,13 @@ impl RecordGuard {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         let mut parameters = SqlParameters::new();
-        let mut conditions = Vec::new();
-        if let Some(company) = CompanyRule::condition(
-            schema,
-            Self::ALIAS,
-            environment.company_ids(),
-            &mut parameters,
-        )? {
-            conditions.push(company);
-        }
-        for rule in rules {
-            if let Some(predicate) = rule.record_predicate() {
-                conditions.push(format!(
-                    "COALESCE(({}), FALSE)",
-                    parameters.append(predicate, Self::ALIAS)
-                ));
-            }
-        }
-        if conditions.is_empty() {
+        let Some(condition) = Self::condition(environment, schema, rules, &mut parameters)? else {
             return Ok(Vec::new());
-        }
+        };
         let placeholder = parameters.push_ids(ids);
         let sql = format!(
-            "SELECT {alias}.\"id\" FROM {} {alias} WHERE {alias}.\"id\" = ANY({placeholder}) AND NOT ({})",
+            "SELECT {alias}.\"id\" FROM {} {alias} WHERE {alias}.\"id\" = ANY({placeholder}) AND NOT ({condition})",
             SqlIdentifier::quote(&schema.table)?,
-            conditions.join(" AND "),
             alias = Self::ALIAS
         );
         let rows = environment
@@ -119,7 +101,32 @@ impl RecordGuard {
             .collect()
     }
 
-    fn refuse(model: &str, rules: &[Arc<AccessRule>], ids: Vec<i64>) -> OrmError {
+    /// What a record (aliased `ALIAS`) must meet: the company rule and the
+    /// rules; `None` when nothing restricts records.
+    pub(crate) fn condition(
+        environment: &Environment,
+        schema: &ModelSchema,
+        rules: &[Arc<AccessRule>],
+        parameters: &mut SqlParameters,
+    ) -> Result<Option<String>, OrmError> {
+        let mut conditions = Vec::new();
+        if let Some(company) =
+            CompanyRule::condition(schema, Self::ALIAS, environment.company_ids(), parameters)?
+        {
+            conditions.push(company);
+        }
+        for rule in rules {
+            if let Some(predicate) = rule.record_predicate() {
+                conditions.push(format!(
+                    "COALESCE(({}), FALSE)",
+                    parameters.append(predicate, Self::ALIAS)
+                ));
+            }
+        }
+        Ok((!conditions.is_empty()).then(|| conditions.join(" AND ")))
+    }
+
+    pub(crate) fn refuse(model: &str, rules: &[Arc<AccessRule>], ids: Vec<i64>) -> OrmError {
         OrmError::AccessDenied {
             model: model.to_owned(),
             operation: rules

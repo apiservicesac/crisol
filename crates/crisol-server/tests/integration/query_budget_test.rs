@@ -89,7 +89,7 @@ async fn the_list_and_the_form_cost_the_same_for_any_page() {
             }),
         )
         .await;
-    QueryBudget::constant(10).assert_within("list of 80 contacts", 80, list);
+    QueryBudget::constant(9).assert_within("list of 80 contacts", 80, list);
     let grouping = json!({ "domain": [], "groupby": "country_id", "aggregates": [] });
     let first_grouping = server
         .measured(
@@ -149,7 +149,7 @@ async fn the_list_and_the_form_cost_the_same_for_any_page() {
             }),
         )
         .await;
-    QueryBudget::constant(6).assert_within("form of a contact", 1, form);
+    QueryBudget::constant(5).assert_within("form of a contact", 1, form);
 }
 
 #[tokio::test]
@@ -166,5 +166,5 @@ async fn writing_many_records_with_their_audit_is_set_based() {
             json!({ "ids": ids, "values": { "email": "changed@example.com", "phone": "+51 999 000 111" } }),
         )
         .await;
-    QueryBudget::constant(9).assert_within("POST /write with audit", RECORDS as u64, written);
+    QueryBudget::constant(8).assert_within("POST /write with audit", RECORDS as u64, written);
 }

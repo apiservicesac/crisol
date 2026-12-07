@@ -422,7 +422,11 @@ async fn permission_changes_invalidate_the_cache_and_checks_keep_their_budget() 
         .read(&mut environment, &["name"])
         .await
         .unwrap();
-    assert_eq!(environment.query_count() - before, 2, "one check, one read");
+    assert_eq!(
+        environment.query_count() - before,
+        1,
+        "the read checks the rules in its own SELECT"
+    );
     drop(environment);
 
     let mut manager_environment = fixture.as_user(root).await;

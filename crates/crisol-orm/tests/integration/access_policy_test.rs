@@ -154,7 +154,7 @@ async fn reads_under_a_policy_keep_their_query_budget() {
     partners.read(&mut scoped, &["name"]).await.unwrap();
     assert_eq!(
         scoped.query_count() - before,
-        2,
-        "one query checks the rule, one reads"
+        1,
+        "the read checks the rule in its own SELECT"
     );
 }

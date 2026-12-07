@@ -1,10 +1,11 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::Arc;
 
 use crisol_core::{FieldComputation, FieldDefinition, FieldKind, FieldValues, RelatedField, Value};
 use sqlx::Row;
 
 use super::ComputeRunner;
-use crate::access::{Operation, RecordGuard};
+use crate::access::{AccessRule, Operation, RecordGuard};
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError, Registry};
 
@@ -24,7 +25,6 @@ impl ReadExecutor {
     ) -> Result<Vec<FieldValues>, OrmError> {
         let rules = RecordGuard::rules(environment, model, &[Operation::READ]).await?;
         let field_access = environment.field_access(model).await?;
-        RecordGuard::ensure(environment, model, ids, &rules).await?;
         match field_access.filter(|access| !access.is_unrestricted()) {
             Some(access) => {
                 let registry = environment.registry().clone();
@@ -46,9 +46,9 @@ impl ReadExecutor {
                 if visible.is_empty() {
                     visible.push(ModelSchema::ID);
                 }
-                Self::read_unchecked(environment, model, ids, &visible).await
+                Self::read_names(environment, model, ids, &visible, Some(&rules)).await
             }
-            None => Self::read_unchecked(environment, model, ids, field_names).await,
+            None => Self::read_names(environment, model, ids, field_names, Some(&rules)).await,
         }
     }
 
@@ -70,7 +70,7 @@ impl ReadExecutor {
             .iter()
             .map(|dependency| DependencyPath::definition(&registry.models, schema, dependency))
             .collect::<Result<_, _>>()?;
-        let records = Self::read_fields(environment, model, ids, &fields).await?;
+        let records = Self::read_fields(environment, model, ids, &fields, None).await?;
         Ok(ids
             .iter()
             .filter_map(|id| records.get(id).cloned())
@@ -83,6 +83,18 @@ impl ReadExecutor {
         model: &str,
         ids: &[i64],
         field_names: &[&str],
+    ) -> Result<Vec<FieldValues>, OrmError> {
+        Self::read_names(environment, model, ids, field_names, None).await
+    }
+
+    /// Reads fields by name; with `guard`, the company rule and those rules
+    /// are checked by the SELECT of the columns itself.
+    async fn read_names(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        field_names: &[&str],
+        guard: Option<&[Arc<AccessRule>]>,
     ) -> Result<Vec<FieldValues>, OrmError> {
         if ids.is_empty() {
             return Ok(Vec::new());
@@ -97,7 +109,7 @@ impl ReadExecutor {
                 .map(|name| schema.field(name).cloned())
                 .collect::<Result<_, _>>()?
         };
-        let records = Self::read_fields(environment, model, ids, &fields).await?;
+        let records = Self::read_fields(environment, model, ids, &fields, guard).await?;
         Ok(ids
             .iter()
             .filter_map(|id| records.get(id).cloned())
@@ -106,12 +118,16 @@ impl ReadExecutor {
 
     /// Reads field definitions by id: one SELECT for the columns, one per
     /// x2many field and, for related fields, one per hop shared by every
-    /// field that follows the same many2one.
+    /// field that follows the same many2one. With `guard`, the SELECT of
+    /// the columns also checks the company rule and the rules (Odoo reads
+    /// with its record rules in the query too), failing before anything
+    /// else is read.
     async fn read_fields(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
         fields: &[FieldDefinition],
+        guard: Option<&[Arc<AccessRule>]>,
     ) -> Result<HashMap<i64, FieldValues>, OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
@@ -133,7 +149,7 @@ impl ReadExecutor {
                 hidden_links.push(link.to_owned());
             }
         }
-        let mut records = Self::read_columns(environment, schema, ids, &columns).await?;
+        let mut records = Self::read_columns(environment, schema, ids, &columns, guard).await?;
         let mut contents = Vec::new();
         for field in fields.iter().filter(|field| {
             !field.has_column() && !field.is_related_through_path() && !field.is_computed_on_read()
@@ -290,7 +306,14 @@ impl ReadExecutor {
             let linked = if targets.is_empty() {
                 HashMap::new()
             } else {
-                Box::pin(Self::read_fields(environment, comodel, &targets, &unique)).await?
+                Box::pin(Self::read_fields(
+                    environment,
+                    comodel,
+                    &targets,
+                    &unique,
+                    None,
+                ))
+                .await?
             };
             for record in records.values_mut() {
                 let target = record
@@ -346,21 +369,53 @@ impl ReadExecutor {
         schema: &ModelSchema,
         ids: &[i64],
         columns: &[&FieldDefinition],
+        guard: Option<&[Arc<AccessRule>]>,
     ) -> Result<HashMap<i64, FieldValues>, OrmError> {
         let mut selected = vec!["\"id\"".to_owned()];
         for field in columns {
             selected.push(SqlIdentifier::quote(&field.name)?);
         }
         let mut parameters = SqlParameters::new();
+        let allowed = match guard {
+            Some(rules) => RecordGuard::condition(environment, schema, rules, &mut parameters)?,
+            None => None,
+        };
+        let checked = allowed.is_some();
+        if let Some(allowed) = allowed {
+            selected.push(format!("({allowed}) IS NOT FALSE"));
+        }
         let placeholder = parameters.push_ids(ids);
         let sql = format!(
-            "SELECT {} FROM {} WHERE \"id\" = ANY({placeholder})",
+            "SELECT {} FROM {} {alias} WHERE {alias}.\"id\" = ANY({placeholder})",
             selected.join(", "),
-            SqlIdentifier::quote(&schema.table)?
+            SqlIdentifier::quote(&schema.table)?,
+            alias = RecordGuard::ALIAS
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
             .await?;
+        if checked {
+            let denied: Vec<i64> = rows
+                .iter()
+                .map(|row| {
+                    Ok::<_, OrmError>((
+                        row.try_get::<i64, _>(0)?,
+                        row.try_get::<bool, _>(columns.len() + 1)?,
+                    ))
+                })
+                .collect::<Result<Vec<_>, _>>()?
+                .into_iter()
+                .filter(|(_, allowed)| !allowed)
+                .map(|(id, _)| id)
+                .collect();
+            if !denied.is_empty() {
+                return Err(RecordGuard::refuse(
+                    &schema.name,
+                    guard.unwrap_or_default(),
+                    denied,
+                ));
+            }
+        }
         let language = environment.language();
         let mut records = HashMap::with_capacity(rows.len());
         for row in &rows {
