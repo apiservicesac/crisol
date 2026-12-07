@@ -1,4 +1,4 @@
-use crisol_core::typed::{Html, Many2one};
+use crisol_core::typed::Many2one;
 use crisol_macros::{methods, model};
 use crisol_module_base::models::{MailServer, ReflectedModel};
 use crisol_orm::{Environment, OrmError, RecordSet};
@@ -7,7 +7,9 @@ use serde_json::Value as Json;
 use crate::services::{MailQueue, TemplateMailer};
 
 /// `mail.template`: an email written once and rendered for a record of its
-/// model (`{{ object.name }}` placeholders, see `TemplateRenderer`).
+/// model: QWeb in the body, `{{ object.name }}` in the other texts (see
+/// `QwebTemplateRenderer`). The body is kept as written, directives
+/// included; the email it renders is sanitized.
 #[model(
     name = "mail.template",
     description = "Email Templates",
@@ -66,8 +68,8 @@ pub struct MailTemplate {
         help = "Email address to which replies will be redirected when sending emails in mass; only used when the reply is not logged in the original discussion thread."
     )]
     pub reply_to: Option<String>,
-    #[field(string = "Body", translate)]
-    pub body_html: Option<Html>,
+    #[field(string = "Body", text, translate)]
+    pub body_html: Option<String>,
     #[field(
         string = "Language",
         help = "Optional translation language (ISO code) to select when sending out an email. If not set, the english version will be used. This should usually be a placeholder expression that provides the appropriate language, e.g. {{ object.partner_id.lang }}."

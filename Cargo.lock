@@ -843,6 +843,7 @@ dependencies = [
  "crisol-macros",
  "crisol-module-base",
  "crisol-orm",
+ "crisol-qweb",
  "crisol-security",
  "crisol-testkit",
  "serde_json",

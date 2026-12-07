@@ -10,10 +10,10 @@
             <field name="lang">{{ object.lang }}</field>
             <field name="auto_delete">True</field>
             <field name="body_html"><![CDATA[<div style="font-family: sans-serif; font-size: 14px; color: #1f2937;">
-<p>Dear {{ object.name }},</p>
-<p>{{ ctx.inviter }} requested you activate two-factor authentication to protect your account.</p>
+<p>Dear <t t-out="object.name"/>,</p>
+<p><t t-out="ctx.get('inviter')"/> requested you activate two-factor authentication to protect your account.</p>
 <p>Two-factor Authentication ("2FA") is a system of double authentication. The first one is done with your password and the second one with a code you get from a dedicated mobile app. Popular ones include Authy, Google Authenticator or the Microsoft Authenticator.</p>
-<p><a href="{{ ctx.invite_url }}" style="display: inline-block; padding: 8px 16px; background-color: #0d7680; color: #ffffff; text-decoration: none; border-radius: 6px;">Activate my two-factor Authentication</a></p>
+<p><a t-att-href="ctx.get('invite_url')" style="display: inline-block; padding: 8px 16px; background-color: #0d7680; color: #ffffff; text-decoration: none; border-radius: 6px;">Activate my two-factor Authentication</a></p>
 <p>Then open My Preferences, Security, and choose Enable 2FA.</p>
 </div>]]></field>
         </record>
@@ -26,17 +26,17 @@
             <field name="lang">{{ object.lang }}</field>
             <field name="auto_delete">True</field>
             <field name="body_html"><![CDATA[<div style="font-family: sans-serif; font-size: 14px; color: #1f2937;">
-<p>Dear {{ object.name }},</p>
+<p>Dear <t t-out="object.name"/>,</p>
 <p>Someone is trying to log in into your account with a new device.</p>
 <ul>
-<li>Location: {{ ctx.location }}</li>
-<li>Device: {{ ctx.device }}</li>
-<li>Browser: {{ ctx.browser }}</li>
-<li>IP address: {{ ctx.ip }}</li>
+<li>Location: <t t-out="ctx.get('location')"/></li>
+<li>Device: <t t-out="ctx.get('device')"/></li>
+<li>Browser: <t t-out="ctx.get('browser')"/></li>
+<li>IP address: <t t-out="ctx.get('ip')"/></li>
 </ul>
 <p>If this is you, please enter the following code to complete the login:</p>
-<p style="text-align: center;"><span style="display: inline-block; padding: 8px 16px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 24px; letter-spacing: 4px;">{{ ctx.code }}</span></p>
-<p><small>Please note that this code expires in {{ ctx.expiration }}.</small></p>
+<p style="text-align: center;"><span style="display: inline-block; padding: 8px 16px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 24px; letter-spacing: 4px;"><t t-out="ctx.get('code')"/></span></p>
+<p><small>Please note that this code expires in <t t-out="ctx.get('expiration')"/>.</small></p>
 <p>If you did NOT initiate this log-in, you should immediately change your password to ensure account security.</p>
 <p>We also strongly recommend enabling the two-factor authentication using an authenticator app to help secure your account.</p>
 </div>]]></field>
@@ -44,15 +44,15 @@
         <record id="account_security_alert" model="mail.template">
             <field name="name">Settings: Security Update</field>
             <field name="model_id" ref="base.model_res_users"/>
-            <field name="subject">{{ ctx.subject }}</field>
+            <field name="subject">{{ ctx.get('subject') }}</field>
             <field name="email_from">{{ object.company_id.email }}</field>
             <field name="email_to">{{ object.email }}</field>
             <field name="lang">{{ object.lang }}</field>
             <field name="auto_delete">True</field>
             <field name="body_html"><![CDATA[<div style="font-family: sans-serif; font-size: 14px; color: #1f2937;">
-<p>Dear {{ object.name }},</p>
-<p>{{ ctx.content }}</p>
-<p>Date: {{ ctx.date }}</p>
+<p>Dear <t t-out="object.name"/>,</p>
+<p><t t-out="ctx.get('content')"/></p>
+<p>Date: <t t-out="ctx.get('date')"/></p>
 <p>If you don't recognize it, you should change your password immediately: use Reset Password on the login page.</p>
 <p>Otherwise, you can safely ignore this email.</p>
 </div>]]></field>

@@ -4,8 +4,8 @@ use serde_json::Value as Json;
 use super::RenderFuture;
 
 /// Renders the texts of `mail.template` for one record. Every template goes
-/// through this interface (`TemplateMailer::renderer`), so the QWeb engine
-/// of the reports phase replaces `PlaceholderRenderer` in one place.
+/// through this interface (`TemplateMailer::renderer`), which gives
+/// `QwebTemplateRenderer`.
 pub trait TemplateRenderer: Send + Sync {
     /// `text` rendered for the record `res_id` of `model` (`object`) and the
     /// values of `context` (`ctx`); with `escape`, inserted values are made

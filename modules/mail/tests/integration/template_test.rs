@@ -42,7 +42,10 @@ async fn templates_render_placeholders_for_the_record() {
                     .with("name", "Welcome")
                     .with("model_id", model_id)
                     .with("subject", "Welcome {{ object.name }} from {{ object.create_uid.name }}")
-                    .with("body_html", "<p>Hello {{ object.name }} from {{ object.city }}, {{ object.company_id }}</p>")
+                    .with(
+                        "body_html",
+                        "<p>Hello <t t-out=\"object.name\"/> from <t t-out=\"object.city\"/>, <t t-out=\"object.company_id.name or ''\"/></p>",
+                    )
                     .with("email_to", "{{ object.email }}")
                     .with("partner_to", "{{ object.id }}"),
             ],
