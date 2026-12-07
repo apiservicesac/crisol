@@ -165,7 +165,16 @@ The inverse receives the values being written (a create's whole row) and runs be
 
 `search = Type` (`FieldSearch`, builder `.search(..)`) makes a non-stored computed field searchable: each condition on it becomes the domain the search method gives, compiled in its place (Odoo's `search=`).
 
-`Environment::onchange(model, values, Some(changed_field))` (API: `POST /models/{model}/onchange`) gives what changing a field of a form changes, without writing (Odoo's `onchange`): the inverse of the changed field, then every computed field whose dependencies changed, in dependency order, paths read on the linked records. With `None`, the values are a new record's: the defaults of the fields they lack (as a create would apply them), then every computed field they lack.
+`Environment::onchange(model, values, Some(changed_field))` (API: `POST /models/{model}/onchange`) gives what changing a field of a form changes, without writing (Odoo's `onchange`): the inverse of the changed field, then the onchange methods watching the fields changed so far, then every computed field whose dependencies changed, in dependency order, paths read on the linked records. With `None`, the values are a new record's: the defaults of the fields they lack (as a create would apply them), then every computed field they lack.
+
+### Onchange methods
+
+```rust
+ModelExtension::new("res.partner").onchange(&["phone", "country_id"], "onchange_phone_validation")
+ModelDefinition::new("x.note", "Note").onchange(&["name"], "onchange_name")
+```
+
+Odoo's `@api.onchange('phone', 'country_id')`: when a form changes one of the fields, the model method is called (once per onchange, on the record being edited, none for a new one) with `{"values": {..}}`, the form's values in the API's JSON form, and answers an object with the values of other fields, which join the form; they may run other onchange methods and recompute the computed fields depending on them. Nothing is written: saving writes what the form holds. The method is an ordinary model method (`#[api(private)]`, overridable); the registry refuses an onchange naming a field or a method the model lacks. `GET /fields` marks the fields an onchange watches with `"onchange": true`, so the web client asks the server when they change.
 
 ### Compute and inverse methods
 

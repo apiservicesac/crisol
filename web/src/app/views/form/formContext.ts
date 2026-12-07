@@ -66,11 +66,11 @@ export class FormContext {
     return values;
   }
 
-  /** A writable computed field (its inverse), or a field a computed field of the form depends on. */
+  /** A writable computed field (its inverse), a field an onchange method watches, or a field a computed field of the form depends on. */
   private triggersOnchange(fieldName: string): boolean {
     const fields = this.fields();
     const changed = fields[fieldName];
-    if (changed?.depends !== undefined && !changed.readonly) {
+    if ((changed?.depends !== undefined && !changed.readonly) || changed?.onchange === true) {
       return true;
     }
     return formFieldNames(this.arch(), fields).some((shown) =>

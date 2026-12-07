@@ -1,6 +1,9 @@
 use std::sync::Arc;
 
-use crate::{CheckConstraint, ConstraintDefinition, Delegation, FieldDefinition, ModelConstraint};
+use crate::{
+    CheckConstraint, ConstraintDefinition, Delegation, FieldDefinition, ModelConstraint,
+    OnchangeMethod,
+};
 
 /// A new model declared by a module (Odoo `_name`).
 #[derive(Debug, Clone, PartialEq)]
@@ -36,6 +39,8 @@ pub struct ModelDefinition {
     /// Abstract models whose fields and methods this model takes (Odoo
     /// `_inherit = ['mail.thread']`), in order.
     pub inherit: Vec<String>,
+    /// Methods a form runs when some fields change (Odoo `@api.onchange`).
+    pub onchanges: Vec<OnchangeMethod>,
 }
 
 impl ModelDefinition {
@@ -59,7 +64,15 @@ impl ModelDefinition {
             transient: false,
             abstract_model: false,
             inherit: Vec::new(),
+            onchanges: Vec::new(),
         }
+    }
+
+    /// Runs the model method `method` when a form changes one of `fields`,
+    /// see `OnchangeMethod`.
+    pub fn onchange(mut self, fields: &[&str], method: &str) -> Self {
+        self.onchanges.push(OnchangeMethod::new(fields, method));
+        self
     }
 
     /// Makes the records temporary, like Odoo's `TransientModel`.

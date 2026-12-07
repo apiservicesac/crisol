@@ -85,7 +85,7 @@ A menu shows when it has no `group_ids` or the user has one of them, and its act
 
 ## Model metadata
 
-`GET /api/v1/models/{model}/fields` → every field the user may read (sensitive fields are never listed), with `string`, `help` and option labels read from `ir.model.fields` and `ir.model.fields.selection` in the user's language (the options of a selection taken from a method are the ones it answers); computed fields carry `depends` and `store`:
+`GET /api/v1/models/{model}/fields` → every field the user may read (sensitive fields are never listed), with `string`, `help` and option labels read from `ir.model.fields` and `ir.model.fields.selection` in the user's language (the options of a selection taken from a method are the ones it answers); computed fields carry `depends` and `store`, and fields an onchange method watches `"onchange": true` (`docs/06-orm-reference.md`):
 
 ```json
 {
@@ -145,7 +145,7 @@ Value encoding in responses: empty values are `false` (Odoo style); many2one is 
 
 `/api/v1/models/{model}/unlink` `{ "ids": [8] }` → `{ "ok": true }`
 
-`/api/v1/models/{model}/onchange` `{ "values": { "name": "Ann", "is_company": false, "company_type": "company" }, "field": "company_type" }` → `{ "values": { "is_company": true } }`: what changes in a form when one field changes, nothing written (Odoo's `onchange`, `docs/06-orm-reference.md`). `values` are the form's values in request encoding; only the fields whose value changes come back, in response encoding. Without `field`, the values are those of a new record: the answer adds the defaults of the fields it lacks and every computed field it lacks (Odoo's `onchange` of a new record, `default_get` included). The web client calls it when it opens a new record (with the `default_<field>` values of the action's context) and when the user changes a field another field depends on or a computed field with an inverse.
+`/api/v1/models/{model}/onchange` `{ "values": { "name": "Ann", "is_company": false, "company_type": "company" }, "field": "company_type" }` → `{ "values": { "is_company": true } }`: what changes in a form when one field changes, nothing written (Odoo's `onchange` with its onchange methods, `docs/06-orm-reference.md`). `values` are the form's values in request encoding; only the fields whose value changes come back, in response encoding. Without `field`, the values are those of a new record: the answer adds the defaults of the fields it lacks and every computed field it lacks (Odoo's `onchange` of a new record, `default_get` included). The web client calls it when it opens a new record (with the `default_<field>` values of the action's context) and when the user changes a field another field depends on, a computed field with an inverse or a field an onchange method watches.
 
 Value encoding in requests: computed fields are written only when they have an inverse or are declared writable; `false` clears a field; many2one takes an id; many2many takes the full list of ids; monetary accepts a number or a decimal string.
 

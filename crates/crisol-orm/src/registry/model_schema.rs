@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use crisol_core::{
     CheckConstraint, ConstraintDefinition, CrisolError, Delegation, FieldComputation,
-    FieldDefinition, FieldIndex, FieldKind, ModelDefinition, OnDelete,
+    FieldDefinition, FieldIndex, FieldKind, ModelDefinition, OnDelete, OnchangeMethod,
 };
 
 /// A model after every module's extensions have been merged: the final
@@ -36,6 +36,8 @@ pub struct ModelSchema {
     /// The abstract models whose fields and methods the model took, those
     /// they inherit included, resolved by the registry.
     pub inherit: Vec<String>,
+    /// Methods a form runs when some fields change, of every module.
+    pub onchanges: Vec<OnchangeMethod>,
     fields: Vec<FieldDefinition>,
     positions: HashMap<String, usize>,
     /// Modules that declared or redefined each field (for delegated
@@ -76,6 +78,7 @@ impl ModelSchema {
             transient: definition.transient,
             abstract_model: definition.abstract_model,
             inherit: definition.inherit,
+            onchanges: definition.onchanges,
             fields: Vec::new(),
             positions: HashMap::new(),
             field_modules: HashMap::new(),
@@ -134,6 +137,13 @@ impl ModelSchema {
     /// (`mail.thread`), directly or through another one.
     pub fn inherits_from(&self, abstract_model: &str) -> bool {
         self.inherit.iter().any(|name| name == abstract_model)
+    }
+
+    /// Whether changing the field in a form runs an onchange method.
+    pub fn triggers_onchange(&self, field_name: &str) -> bool {
+        self.onchanges
+            .iter()
+            .any(|onchange| onchange.watches(field_name))
     }
 
     /// Fields shown from a delegation parent, read and written through its link.

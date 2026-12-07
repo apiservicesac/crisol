@@ -18,7 +18,7 @@ pub use field::{
 };
 pub use model::{
     CheckConstraint, ConstraintDefinition, Delegation, ModelConstraint, ModelDefinition,
-    ModelExtension,
+    ModelExtension, OnchangeMethod,
 };
 pub use module::{CodeTerm, ModuleGraph, ModuleManifest};
 pub use typed::{

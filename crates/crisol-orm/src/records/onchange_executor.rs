@@ -1,13 +1,14 @@
 use std::collections::BTreeSet;
 
-use crisol_core::{FieldComputation, FieldDefinition, FieldValues, Value};
+use crisol_core::{FieldComputation, FieldDefinition, FieldValues, InverseSource, Value};
 
 use super::{ComputeRunner, DefaultResolver, ReadExecutor};
 use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 
 /// What changing one field of a form changes in the others, before saving
 /// (Odoo's `onchange`): the inverse of the changed field when it has one (and those of the fields it gives),
-/// then every computed field of the record whose dependencies changed, in
+/// then the onchange methods watching the fields changed so far (each once,
+/// Odoo's `@api.onchange`), then every computed field of the record whose dependencies changed, in
 /// dependency order, from the form's values. Without a changed field, the
 /// form is a new record: the defaults of the fields it lacks, then every
 /// computed field it lacks. Paths through many2one fields read the linked
@@ -58,6 +59,15 @@ impl OnchangeExecutor {
                         pending.push(produced_name.to_owned());
                     }
                 }
+                Self::run_onchange_methods(
+                    environment,
+                    schema,
+                    &ids,
+                    &mut record,
+                    &mut result,
+                    &mut dirty,
+                )
+                .await?;
             }
             None => {
                 let defaults = DefaultResolver::prepare(environment, model).await?;
@@ -105,6 +115,40 @@ impl OnchangeExecutor {
             record.insert(&field.name, value);
         }
         Ok(result)
+    }
+
+    /// Runs each onchange method watching a changed field, once, with the
+    /// form's values; the values it answers join the form and may run
+    /// other onchange methods.
+    async fn run_onchange_methods(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        ids: &[i64],
+        record: &mut FieldValues,
+        result: &mut FieldValues,
+        dirty: &mut BTreeSet<String>,
+    ) -> Result<(), OrmError> {
+        let mut ran: BTreeSet<String> = BTreeSet::new();
+        loop {
+            let Some(onchange) = schema.onchanges.iter().find(|onchange| {
+                !ran.contains(&onchange.method)
+                    && dirty.iter().any(|field_name| onchange.watches(field_name))
+            }) else {
+                return Ok(());
+            };
+            ran.insert(onchange.method.clone());
+            let method = InverseSource::Method(onchange.method.clone());
+            let produced =
+                ComputeRunner::inverse(environment, schema, &method, ids, record).await?;
+            for (field_name, value) in produced.iter() {
+                if record.get(field_name) == Some(value) {
+                    continue;
+                }
+                record.insert(field_name, value.clone());
+                result.insert(field_name, value.clone());
+                dirty.insert(field_name.to_owned());
+            }
+        }
     }
 
     /// Every field computed from its record, each after the computed fields

@@ -31,6 +31,8 @@ export interface FieldDescription {
   /** Computed fields: what they are computed from (`parent_id.lang` follows a link) and whether they are stored. */
   depends?: string[];
   store?: boolean;
+  /** An onchange method of the model watches the field (Odoo's `@api.onchange`). */
+  onchange?: boolean;
 }
 
 export type FieldDescriptions = Record<string, FieldDescription | undefined>;

@@ -150,6 +150,34 @@ impl MethodHandler for CompanyRateInverse {
     }
 }
 
+/// `onchange_name`: a form whose name changes gets the language its suffix
+/// names (`Ann (es_PE)` → `es_PE`), as Odoo's `@api.onchange('name')`.
+struct NameOnchange;
+
+impl MethodHandler for NameOnchange {
+    fn call<'a>(
+        &'a self,
+        _environment: &'a mut Environment,
+        _records: RecordSet,
+        arguments: serde_json::Value,
+        _next: NextMethod,
+    ) -> MethodFuture<'a> {
+        Box::pin(async move {
+            let name = ComputeArguments::values(&arguments)["name"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned();
+            let language = name
+                .split_once('(')
+                .map(|(_, rest)| rest.trim_end_matches(')').to_owned());
+            Ok(match language {
+                Some(language) => serde_json::json!({ "lang": language }),
+                None => serde_json::json!({}),
+            })
+        })
+    }
+}
+
 /// An override of `compute_active_language_count` in another module: one
 /// more than the original, as an Odoo module calling `super()`.
 struct ActiveLanguageCountPlusOne;
@@ -215,7 +243,8 @@ impl Module for EnvironmentComputeModule {
                 .field(
                     FieldDefinition::many2one("same_name_id", "x.contact")
                         .computed_by_method(&["name"], "compute_same_name"),
-                ),
+                )
+                .onchange(&["name"], "onchange_name"),
         );
         registry.model(
             ModelDefinition::new("x.setting", "Setting")
@@ -239,6 +268,11 @@ impl Module for EnvironmentComputeModule {
             "x.contact",
             "compute_same_name",
             Self::private(Arc::new(SameNameContact), "Contact with the same name"),
+        );
+        registry.method(
+            "x.contact",
+            "onchange_name",
+            Self::private(Arc::new(NameOnchange), "Language from the name"),
         );
         registry.method(
             "x.rate",
@@ -532,4 +566,69 @@ async fn a_compute_method_must_exist() {
         .err()
         .expect("the registry refuses a compute method that does not exist");
     assert!(error.to_string().contains("compute_label"));
+}
+
+#[tokio::test]
+async fn onchange_methods_fill_other_fields_of_the_form() {
+    let database = database("orm2_method_onchange").await;
+    let mut environment = database.environment().await;
+    languages(&mut environment, &[true]).await;
+    let schema = environment.registry().model("x.contact").unwrap();
+    assert!(schema.triggers_onchange("name"));
+    assert!(!schema.triggers_onchange("lang"));
+    let changed = environment
+        .onchange(
+            "x.contact",
+            FieldValues::new().with("name", "Ann (es_PE)"),
+            Some("name"),
+        )
+        .await
+        .unwrap();
+    assert_eq!(changed.get("lang"), Some(&Value::from("es_PE")));
+    assert_eq!(
+        changed.get("active_language_count"),
+        Some(&Value::Integer(1)),
+        "the fields computed from what the method gave follow"
+    );
+    let unchanged = environment
+        .onchange(
+            "x.contact",
+            FieldValues::new().with("name", "Bob").with("lang", "en_US"),
+            Some("name"),
+        )
+        .await
+        .unwrap();
+    assert!(!unchanged.contains("lang"));
+    assert_eq!(
+        environment
+            .search_count("x.contact", &Domain::all())
+            .await
+            .unwrap(),
+        0,
+        "nothing is written"
+    );
+}
+
+struct UnknownOnchangeModule;
+
+impl Module for UnknownOnchangeModule {
+    fn manifest(&self) -> ModuleManifest {
+        ModuleManifest::new("unknown_onchange", "1.0.0", "Names a missing method")
+    }
+
+    fn register(&self, registry: &mut RegistryBuilder) {
+        registry.model(
+            ModelDefinition::new("x.note", "Note")
+                .field(FieldDefinition::char("name"))
+                .onchange(&["name"], "onchange_missing"),
+        );
+    }
+}
+
+#[test]
+fn an_onchange_naming_a_missing_method_is_refused() {
+    let error = RegistryBuilder::build(&[&UnknownOnchangeModule], &["unknown_onchange".to_owned()])
+        .err()
+        .expect("the registry refuses it");
+    assert!(error.to_string().contains("onchange_missing"));
 }

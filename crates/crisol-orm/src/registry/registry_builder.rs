@@ -160,6 +160,7 @@ impl RegistryBuilder {
         let related_triggers = Self::related_triggers(&self.models)?;
         let methods = self.method_chains()?;
         Self::validate_compute_methods(&self.models, &methods)?;
+        Self::validate_onchange_methods(&self.models, &methods)?;
         Ok(Registry {
             models: self.models,
             methods,
@@ -203,6 +204,7 @@ impl RegistryBuilder {
             }
             schema.constraints.extend(extension.constraints);
             schema.checks.extend(extension.checks);
+            schema.onchanges.extend(extension.onchanges);
         }
         Ok(())
     }
@@ -358,6 +360,27 @@ impl RegistryBuilder {
                             schema.name, field.name
                         )));
                     }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Onchange methods name fields and a method of their model.
+    fn validate_onchange_methods(
+        models: &BTreeMap<String, ModelSchema>,
+        methods: &HashMap<(String, String), MethodChain>,
+    ) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            for onchange in &schema.onchanges {
+                for field_name in &onchange.fields {
+                    schema.field(field_name)?;
+                }
+                if !methods.contains_key(&(schema.name.clone(), onchange.method.clone())) {
+                    return Err(CrisolError::InvalidDefinition(format!(
+                        "{}: the onchange method `{}` does not exist",
+                        schema.name, onchange.method
+                    )));
                 }
             }
         }

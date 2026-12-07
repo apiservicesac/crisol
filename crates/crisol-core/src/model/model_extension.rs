@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
-use crate::{CheckConstraint, ConstraintDefinition, FieldDefinition, ModelConstraint};
+use crate::{
+    CheckConstraint, ConstraintDefinition, FieldDefinition, ModelConstraint, OnchangeMethod,
+};
 
 /// Fields that a module adds to (or redefines on) an existing model (Odoo `_inherit`).
 #[derive(Debug, Clone, PartialEq)]
@@ -16,6 +18,8 @@ pub struct ModelExtension {
     /// with their order (Odoo's `email = fields.Char(tracking=1)` in an
     /// `_inherit` class).
     pub tracking: Vec<(String, u32)>,
+    /// Methods a form runs when some fields change, see `OnchangeMethod`.
+    pub onchanges: Vec<OnchangeMethod>,
 }
 
 impl ModelExtension {
@@ -27,6 +31,7 @@ impl ModelExtension {
             checks: Vec::new(),
             inherit: Vec::new(),
             tracking: Vec::new(),
+            onchanges: Vec::new(),
         }
     }
 
@@ -46,6 +51,13 @@ impl ModelExtension {
     /// `FieldDefinition::tracking`.
     pub fn tracking(mut self, field_name: &str, sequence: u32) -> Self {
         self.tracking.push((field_name.to_owned(), sequence));
+        self
+    }
+
+    /// Runs the model method `method` when a form changes one of `fields`,
+    /// see `OnchangeMethod` (Odoo's `@api.onchange` in an `_inherit` class).
+    pub fn onchange(mut self, fields: &[&str], method: &str) -> Self {
+        self.onchanges.push(OnchangeMethod::new(fields, method));
         self
     }
 

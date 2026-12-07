@@ -9,8 +9,8 @@ use super::FieldLabels;
 /// `GET /fields`: what the client needs to render and validate each field,
 /// with labels in the user's language; computed fields list what they
 /// depend on (`depends`), for the form's onchange, and whether they are stored; one2many fields name the many2one
-/// pointing back (`relation_field`), which new lines get. Fields hidden to the user are left out and read-only ones
-/// are marked so.
+/// pointing back (`relation_field`), which new lines get; fields an onchange method watches carry `onchange`.
+/// Fields hidden to the user are left out and read-only ones are marked so.
 pub struct FieldMetadata;
 
 impl FieldMetadata {
@@ -30,10 +30,14 @@ impl FieldMetadata {
             if level == FieldAccessLevel::Hidden {
                 continue;
             }
-            fields.insert(
-                field.name.clone(),
-                Self::field(field, labels, dynamic.get(&field.name), level),
-            );
+            let mut description = Self::field(field, labels, dynamic.get(&field.name), level);
+            if let (true, Some(object)) = (
+                schema.triggers_onchange(&field.name),
+                description.as_object_mut(),
+            ) {
+                object.insert("onchange".into(), Json::Bool(true));
+            }
+            fields.insert(field.name.clone(), description);
         }
         Json::Object(fields)
     }
