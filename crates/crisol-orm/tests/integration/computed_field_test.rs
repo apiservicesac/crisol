@@ -131,6 +131,25 @@ impl FieldInverse for VipTag {
     }
 }
 
+/// `secret_word`: a value that only lives in a form, as the password of an
+/// identity check: it depends on the record's id, reads empty and keeps
+/// nothing when written.
+struct FormOnlyWord;
+
+impl FieldComputer for FormOnlyWord {
+    fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {
+        let _ = record;
+        Ok(Value::Null)
+    }
+}
+
+impl FieldInverse for FormOnlyWord {
+    fn inverse(&self, values: &FieldValues) -> Result<FieldValues, CrisolError> {
+        let _ = values;
+        Ok(FieldValues::new())
+    }
+}
+
 struct ContactModule;
 
 impl Module for ContactModule {
@@ -181,6 +200,11 @@ impl Module for ContactModule {
                     FieldDefinition::boolean("vip")
                         .computed(&["tags"], Arc::new(VipTag))
                         .inverse(Arc::new(VipTag)),
+                )
+                .field(
+                    FieldDefinition::char("secret_word")
+                        .computed(&["id"], Arc::new(FormOnlyWord))
+                        .inverse(Arc::new(FormOnlyWord)),
                 ),
         );
         registry.model(
@@ -642,4 +666,30 @@ async fn onchange_applies_the_inverse_and_recomputes_without_writing() {
     assert_eq!(new_record.get("kind"), Some(&Value::from("person")));
     assert_eq!(new_record.get("label"), Some(&Value::from("Bo (person)")));
     assert!(!new_record.contains("name"));
+}
+
+#[tokio::test]
+async fn an_inverse_depending_on_the_id_is_written_without_writing_the_id() {
+    let database = database("orm2_computed_inverse_on_id").await;
+    let mut environment = database.environment().await;
+    let contacts = environment
+        .create("x.contact", vec![FieldValues::new().with("name", "Ann")])
+        .await
+        .unwrap();
+    contacts
+        .write(
+            &mut environment,
+            FieldValues::new().with("secret_word", "swordfish"),
+        )
+        .await
+        .unwrap();
+    let rows = contacts
+        .read(&mut environment, &["secret_word"])
+        .await
+        .unwrap();
+    assert_eq!(
+        rows[0].get("secret_word"),
+        Some(&Value::Null),
+        "nothing is kept"
+    );
 }

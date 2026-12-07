@@ -12,7 +12,9 @@ use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 /// `inverse_company_rate` writes `company_rate`, whose inverse writes
 /// `rate`. An inverse reads the values it is given; `missing_inputs` names
 /// the stored fields it depends on that a write lacks, which the writer
-/// reads from each record first, as Odoo's inverse methods see their record.
+/// reads from each record first, as Odoo's inverse methods see their record
+/// (the magic fields, `id` among them, are never written: an inverse
+/// depending on them gets the records' ids).
 pub struct InverseApplier;
 
 impl InverseApplier {
@@ -39,6 +41,9 @@ impl InverseApplier {
                 let Ok(definition) = schema.field(input) else {
                     continue;
                 };
+                if ModelSchema::is_magic(input) {
+                    continue;
+                }
                 if definition.has_column() {
                     if !values.contains(input) && !missing.iter().any(|name| name == input) {
                         missing.push(input.to_owned());
