@@ -1,67 +1,20 @@
 //! Authentication, sessions and the permission engine (`docs/08-permissions.md`).
 
-mod access_explanation;
-mod api_key_authenticator;
-mod attachment_rule;
-mod attempt_kind;
-mod attempt_limiter;
-mod authenticator;
-mod client_description;
-mod device_tracker;
-mod document_rule;
-mod domain_placeholders;
-mod field_access_loader;
-mod grant_compiler;
-mod grant_loader;
-mod grant_row;
-mod grant_validator;
-mod grant_verdict;
-mod model_permissions;
-mod password_digest;
-mod permission_cache;
-mod permission_engine;
-mod permission_explainer;
-mod permission_policy;
-mod permission_subject;
-mod predicate_algebra;
-mod related_target;
-mod resolved_session;
+mod authentication;
+mod grants;
+mod permissions;
 mod security_error;
-mod session_loader;
-mod session_token;
-mod subject_loader;
-mod user_context;
-mod user_context_loader;
+mod users;
 
-pub use access_explanation::AccessExplanation;
-pub use api_key_authenticator::ApiKeyAuthenticator;
-pub use attachment_rule::AttachmentRule;
-pub use attempt_kind::AttemptKind;
-pub use attempt_limiter::AttemptLimiter;
-pub use authenticator::Authenticator;
-pub use client_description::ClientDescription;
-pub use device_tracker::DeviceTracker;
-pub use document_rule::DocumentRule;
-pub use domain_placeholders::DomainPlaceholders;
-pub use field_access_loader::FieldAccessLoader;
-pub use grant_compiler::GrantCompiler;
-pub use grant_loader::GrantLoader;
-pub use grant_row::GrantRow;
-pub use grant_validator::GrantValidator;
-pub use grant_verdict::GrantVerdict;
-pub use model_permissions::ModelPermissions;
-pub use password_digest::PasswordDigest;
-pub use permission_cache::PermissionCache;
-pub use permission_engine::PermissionEngine;
-pub use permission_explainer::PermissionExplainer;
-pub use permission_policy::PermissionPolicy;
-pub use permission_subject::PermissionSubject;
-pub use predicate_algebra::PredicateAlgebra;
-pub use related_target::RelatedTarget;
-pub use resolved_session::ResolvedSession;
+pub use authentication::{
+    ApiKeyAuthenticator, AttemptKind, AttemptLimiter, Authenticator, ClientDescription,
+    DeviceTracker, PasswordDigest, ResolvedSession, SessionLoader, SessionToken,
+};
+pub use grants::{GrantCompiler, GrantLoader, GrantRow, GrantValidator, GrantVerdict};
+pub use permissions::{
+    AccessExplanation, AttachmentRule, DocumentRule, DomainPlaceholders, FieldAccessLoader,
+    ModelPermissions, PermissionCache, PermissionEngine, PermissionExplainer, PermissionPolicy,
+    PredicateAlgebra, RelatedTarget,
+};
 pub use security_error::SecurityError;
-pub use session_loader::SessionLoader;
-pub use session_token::SessionToken;
-pub use subject_loader::SubjectLoader;
-pub use user_context::UserContext;
-pub use user_context_loader::UserContextLoader;
+pub use users::{PermissionSubject, SubjectLoader, UserContext, UserContextLoader};
