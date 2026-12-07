@@ -113,12 +113,15 @@ impl ModelExpansion {
             let (check_name, sql, message) = (&check.name, &check.sql, &check.message);
             quote!(.check(#check_name, #sql, #message))
         });
+        let table = name.value().replace('.', "_");
         Ok(quote! {
             #item
 
             impl #ident {
                 /// The technical name of the model.
                 pub const NAME: &'static str = #name;
+                /// The model's table.
+                pub const TABLE: &'static str = #table;
 
                 /// The model as declared by this struct.
                 pub fn definition() -> ::crisol_core::ModelDefinition {
