@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use crisol_loader::{AddonsDirectory, DeclarativeModule, LoaderError};
+use crisol_loader::{AddonsDirectory, LoaderError};
 use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
@@ -14,38 +14,13 @@ use crisol_module_web::WebModule;
 use crisol_orm::Module;
 
 /// Modules available to this binary: the compiled ones plus the XML-only
-/// modules found in the addons path.
+/// modules found in the addons path, listed once.
 pub(crate) struct ModuleCatalog {
-    declarative: Vec<DeclarativeModule>,
+    modules: Vec<Arc<dyn Module>>,
 }
 
 impl ModuleCatalog {
     pub(crate) fn load(addons_path: Option<&Path>) -> Result<Self, LoaderError> {
-        let declarative = match addons_path {
-            Some(path) => AddonsDirectory::scan(path)?,
-            None => Vec::new(),
-        };
-        Ok(Self { declarative })
-    }
-
-    pub(crate) fn modules(&self) -> Vec<&dyn Module> {
-        let mut modules: Vec<&dyn Module> = vec![
-            &BaseModule,
-            &WebModule,
-            &L10nPeModule,
-            &MailModule,
-            &AuthSignupModule,
-            &PhoneValidationModule,
-            &SmsModule,
-            &AuthTotpModule,
-            &AuthTotpMailModule,
-        ];
-        modules.extend(self.declarative.iter().map(|module| module as &dyn Module));
-        modules
-    }
-
-    /// The same modules, owned, for a server that installs modules while it runs.
-    pub(crate) fn shared_modules(&self) -> Vec<Arc<dyn Module>> {
         let mut modules: Vec<Arc<dyn Module>> = vec![
             Arc::new(BaseModule),
             Arc::new(WebModule),
@@ -57,11 +32,22 @@ impl ModuleCatalog {
             Arc::new(AuthTotpModule),
             Arc::new(AuthTotpMailModule),
         ];
-        modules.extend(
-            self.declarative
-                .iter()
-                .map(|module| Arc::new(module.clone()) as Arc<dyn Module>),
-        );
-        modules
+        if let Some(path) = addons_path {
+            modules.extend(
+                AddonsDirectory::scan(path)?
+                    .into_iter()
+                    .map(|module| Arc::new(module) as Arc<dyn Module>),
+            );
+        }
+        Ok(Self { modules })
+    }
+
+    pub(crate) fn modules(&self) -> Vec<&dyn Module> {
+        self.modules.iter().map(|module| module.as_ref()).collect()
+    }
+
+    /// The same modules, shared, for a server that installs modules while it runs.
+    pub(crate) fn shared_modules(&self) -> Vec<Arc<dyn Module>> {
+        self.modules.clone()
     }
 }
