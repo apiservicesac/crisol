@@ -1,3 +1,4 @@
+#[cfg(feature = "bench")]
 mod bench;
 mod cli_arguments;
 mod cli_command;
@@ -14,6 +15,7 @@ use std::time::Duration;
 
 use clap::Parser;
 
+#[cfg(feature = "bench")]
 use bench::BenchOptions;
 use cli_arguments::CliArguments;
 use cli_command::CliCommand;
@@ -96,6 +98,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             commands::AttachmentGcCommand::run(database_url, &catalog, &filestore, grace_minutes)
                 .await?
         }
+        #[cfg(feature = "bench")]
         CliCommand::Bench {
             records,
             modules,

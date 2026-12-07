@@ -13,7 +13,7 @@ Measured numbers, with how and where they were taken. They are a snapshot: rerun
   - Form: `read` of one contact with the 27 fields of the form, plus the chatter (`mail_thread_data`).
 - **Odoo 19** (19.0-20261015, `contacts` installed, 2 to 8 workers) was measured the same way in the phase 2.9 audit; its numbers are quoted from there, not measured again.
 
-`crisol bench` (`make bench`) runs the ORM steps on its own fresh database; `--modules mail --user admin` runs them on an installed one as a user, and `--check bench/reference.json` fails when a step runs more statements than its budget (CI does it with 10,000 contacts).
+`crisol bench` (`make bench`, a build with the `bench` feature of `crisol-cli`) runs the ORM steps on its own fresh database; `--modules mail --user admin` runs them on an installed one as a user, and `--check bench/reference.json` fails when a step runs more statements than its budget (CI does it with 10,000 contacts).
 
 ## December 7, 2026 (phase 2.9, block B)
 

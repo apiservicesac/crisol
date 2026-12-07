@@ -123,7 +123,9 @@ pub(crate) enum CliCommand {
         #[arg(long, default_value_t = 60)]
         grace_minutes: u64,
     },
-    /// Measure the ORM on a throw-away database.
+    /// Measure the ORM on a throw-away database (built with the `bench`
+    /// feature: `make bench`).
+    #[cfg(feature = "bench")]
     Bench {
         #[arg(long, default_value_t = 100_000)]
         records: usize,

@@ -1,4 +1,5 @@
 mod attachment_gc_command;
+#[cfg(feature = "bench")]
 mod bench_command;
 mod database_sync_command;
 mod inspect_command;
@@ -11,6 +12,7 @@ mod user_password_command;
 mod view_command;
 
 pub(crate) use attachment_gc_command::AttachmentGcCommand;
+#[cfg(feature = "bench")]
 pub(crate) use bench_command::BenchCommand;
 pub(crate) use database_sync_command::DatabaseSyncCommand;
 pub(crate) use inspect_command::InspectCommand;

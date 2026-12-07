@@ -28,11 +28,15 @@ crisol-pdf.workspace = true
 crisol-security.workspace = true
 crisol-server.workspace = true
 crisol-views.workspace = true
-rust_decimal.workspace = true
-serde_json.workspace = true
+rust_decimal = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
 sqlx = { workspace = true, features = ["postgres", "runtime-tokio"] }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal"] }
 tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[features]
+# `crisol bench`: the benchmark models and steps, left out of production builds.
+bench = ["dep:rust_decimal", "dep:serde_json"]
 
 [[bin]]
 name = "crisol"

@@ -35,10 +35,10 @@ build: toolchain
 	$(DOCKER_RUN) cargo build --workspace
 
 test: toolchain
-	$(DOCKER_RUN) cargo test --workspace
+	$(DOCKER_RUN) cargo test --workspace --all-features
 
 lint: toolchain
-	$(DOCKER_RUN) sh -c "rustup component add clippy rustfmt >/dev/null 2>&1; cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings"
+	$(DOCKER_RUN) sh -c "rustup component add clippy rustfmt >/dev/null 2>&1; cargo fmt --all -- --check && cargo clippy --workspace --all-targets --all-features -- -D warnings"
 
 fmt: toolchain
 	$(DOCKER_RUN) sh -c "rustup component add rustfmt >/dev/null 2>&1; cargo fmt --all"
@@ -51,7 +51,7 @@ deny:
 
 # make bench RECORDS=10000 ARGS="--modules mail --user admin --check bench/reference.json"
 bench: toolchain
-	$(DOCKER_RUN) cargo run --release -p crisol-cli -- bench --records $(or $(RECORDS),1000000) $(ARGS)
+	$(DOCKER_RUN) cargo run --release -p crisol-cli --features bench -- bench --records $(or $(RECORDS),1000000) $(ARGS)
 
 # Pass any cargo command: make cargo ARGS="add -p crisol-core serde"
 cargo: toolchain
