@@ -2,13 +2,15 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::future::Future;
 use std::pin::Pin;
 
-use crisol_core::{CrisolError, FieldComputation, FieldDefinition, FieldKind, FieldValues, Value};
+use crisol_core::{
+    ComputeSource, CrisolError, FieldComputation, FieldDefinition, FieldKind, FieldValues, Value,
+};
 use sqlx::Row;
 
 use super::{
-    ChangeOrigin, ChangePropagator, ComputeRunner, ConstraintChecker, DefaultResolver,
-    InverseApplier, ParentPathMaintainer, ReadExecutor, RelatedValues, SelectionResolver,
-    TransientVacuum, ValuesNormalizer, ValuesValidator, WriteExecutor,
+    ChangePropagator, ComputeRunner, ConstraintChecker, DefaultResolver, InverseApplier,
+    ParentPathMaintainer, ReadExecutor, RelatedValues, SelectionResolver, TransientVacuum,
+    ValuesNormalizer, ValuesValidator, WriteExecutor,
 };
 use crate::access::{NestedWriteGuard, Operation, RecordGuard};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
@@ -98,6 +100,11 @@ impl CreateExecutor {
                 relational.push(relations);
                 given.push(names);
             }
+            let mut prepared_fields =
+                Self::fill_related(environment, schema, &mut prepared, &given).await?;
+            if Self::allocate_ids(environment, schema, &mut prepared).await? {
+                prepared_fields.insert(ModelSchema::ID.to_owned());
+            }
             Self::compute_missing(environment, schema, &mut prepared, &given, path_inputs).await?;
             for row in &prepared {
                 ValuesValidator::check_required(schema, row)?;
@@ -117,13 +124,12 @@ impl CreateExecutor {
                 .iter()
                 .map(|field| field.name.clone())
                 .collect();
-            ChangePropagator::propagate(
+            ChangePropagator::propagate_created(
                 environment,
                 model,
                 &ids,
                 changed,
-                HashMap::new(),
-                ChangeOrigin::Create,
+                &prepared_fields,
             )
             .await?;
             ConstraintChecker::check(environment, model, &ids, None).await?;
@@ -182,6 +188,113 @@ impl CreateExecutor {
             }
         }
         Ok(inputs)
+    }
+
+    /// The stored related fields the rows were not given, read before the
+    /// INSERT through their links (one read per field, none when no row
+    /// has a link): new rows are then written once, and the related
+    /// refresh after the INSERT is left to the fields whose link is
+    /// computed or whose value is translated. Answers the fields filled.
+    async fn fill_related(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        rows: &mut [FieldValues],
+        given: &[Vec<String>],
+    ) -> Result<BTreeSet<String>, OrmError> {
+        let registry = environment.registry().clone();
+        let mut filled = BTreeSet::new();
+        for trigger in registry.related_triggers(&schema.name) {
+            if trigger.hop != 0 || trigger.model != schema.name {
+                continue;
+            }
+            let field = schema.field(&trigger.field)?;
+            let Some(related) = &field.related else {
+                continue;
+            };
+            let link = schema.field(&trigger.watched_field)?;
+            let Some(comodel) = link.kind.comodel() else {
+                continue;
+            };
+            let rest = related.path[1..].join(&DependencyPath::SEPARATOR.to_string());
+            let target =
+                DependencyPath::definition(&registry.models, registry.model(comodel)?, &rest)?;
+            if link.is_computed() || field.translate || target.translate {
+                continue;
+            }
+            let targets: Vec<i64> = rows
+                .iter()
+                .filter_map(|row| row.get(&link.name).and_then(Value::as_integer))
+                .collect::<BTreeSet<i64>>()
+                .into_iter()
+                .collect();
+            let values: HashMap<i64, Value> =
+                ReadExecutor::read_dependencies(environment, comodel, &targets, &[&rest])
+                    .await?
+                    .into_iter()
+                    .filter_map(|record| {
+                        let id = record.get(ModelSchema::ID).and_then(Value::as_integer)?;
+                        Some((id, record.get(&rest).cloned().unwrap_or(Value::Null)))
+                    })
+                    .collect();
+            for (row, names) in rows.iter_mut().zip(given) {
+                if names.contains(&field.name) {
+                    continue;
+                }
+                let value = row
+                    .get(&link.name)
+                    .and_then(Value::as_integer)
+                    .and_then(|id| values.get(&id))
+                    .cloned()
+                    .unwrap_or(Value::Null);
+                row.insert(&field.name, value);
+            }
+            filled.insert(field.name.clone());
+        }
+        Ok(filled)
+    }
+
+    /// Takes the ids of the new rows from the table's sequence before the
+    /// INSERT when stored fields computed by functions depend on `id`
+    /// (`commercial_partner_id`), so they are computed with the other
+    /// values instead of by an UPDATE of every new row. Not when a method
+    /// computes such a field: it reads records, which do not exist yet.
+    async fn allocate_ids(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        rows: &mut [FieldValues],
+    ) -> Result<bool, OrmError> {
+        let computers: Vec<bool> = schema
+            .same_record_computed_fields()
+            .filter_map(|field| match &field.computation {
+                Some(FieldComputation::SameRecord {
+                    depends, computer, ..
+                }) if depends.iter().any(|depend| depend == ModelSchema::ID) => {
+                    Some(matches!(computer, ComputeSource::Method(_)))
+                }
+                _ => None,
+            })
+            .collect();
+        if computers.is_empty() || computers.contains(&true) {
+            return Ok(false);
+        }
+        let mut parameters = SqlParameters::new();
+        let table = parameters.push_text(&SqlIdentifier::quote(&schema.table)?);
+        let column = parameters.push_text(ModelSchema::ID);
+        let count =
+            parameters.push_value(&FieldKind::Integer, &Value::Integer(rows.len() as i64))?;
+        let sql = format!(
+            "SELECT nextval(pg_get_serial_sequence({table}, {column})) FROM generate_series(1, {count})"
+        );
+        let allocated = environment
+            .fetch_all(SqlStatement::new(sql, parameters))
+            .await?;
+        for (row, allocated) in rows.iter_mut().zip(allocated) {
+            row.insert(
+                ModelSchema::ID,
+                Value::Integer(allocated.try_get::<i64, _>(0)?),
+            );
+        }
+        Ok(true)
     }
 
     /// Checks a row, splits out its relations and contents and applies the
@@ -283,7 +396,11 @@ impl CreateExecutor {
     ) -> Result<Vec<i64>, OrmError> {
         let columns: Vec<&FieldDefinition> = schema
             .column_fields()
-            .filter(|field| !ModelSchema::is_magic(&field.name))
+            .filter(|field| {
+                !ModelSchema::is_magic(&field.name)
+                    || (field.name == ModelSchema::ID
+                        && rows.iter().all(|row| row.contains(ModelSchema::ID)))
+            })
             .filter(|field| rows.iter().any(|row| row.contains(&field.name)))
             .collect();
         let user = environment

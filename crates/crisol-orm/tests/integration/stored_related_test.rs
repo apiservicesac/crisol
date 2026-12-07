@@ -115,9 +115,9 @@ async fn stored_related_fields_follow_their_sources() {
     let orders = environment.create("sale.order", rows).await.unwrap();
     assert_eq!(
         environment.query_count() - before,
-        5,
-        "one INSERT, one UPDATE per stored related field, then one read and one UPDATE \
-         for the field computed from them"
+        4,
+        "the stored related values are read before one INSERT that writes them with the \
+         field computed from them; nothing is updated afterwards"
     );
     let ids = orders.ids().to_vec();
     assert_eq!(

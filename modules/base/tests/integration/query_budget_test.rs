@@ -1,5 +1,8 @@
-use crisol_core::FieldValues;
+use crisol_core::{FieldValues, Value};
+use crisol_orm::Environment;
+use crisol_orm::sql::SqlStatement;
 use crisol_testkit::{QueryBudget, TestDatabase};
+use sqlx::Row;
 
 /// Contacts each budget is checked with.
 const RECORDS: usize = 100;
@@ -30,11 +33,49 @@ async fn creating_contacts_is_set_based() {
             }
         })
         .collect();
+    let updated_before = updated_partners(&mut environment).await;
     let before = environment.query_count();
-    environment.create("res.partner", contacts).await.unwrap();
-    QueryBudget::constant(8).assert_within(
-        "create contacts",
-        RECORDS as u64,
-        environment.query_count() - before,
+    let created = environment.create("res.partner", contacts).await.unwrap();
+    let queries = environment.query_count() - before;
+    QueryBudget::constant(7).assert_within("create contacts", RECORDS as u64, queries);
+    assert_eq!(
+        updated_partners(&mut environment).await,
+        updated_before,
+        "new contacts are written once, their computed fields with them"
     );
+    let rows = created
+        .read(
+            &mut environment,
+            &["complete_name", "commercial_partner_id", "parent_name"],
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        rows[0].get("complete_name"),
+        Some(&Value::from("Holding, Contact 000"))
+    );
+    assert_eq!(
+        rows[0].get("commercial_partner_id"),
+        Some(&Value::Integer(company))
+    );
+    assert_eq!(rows[0].get("parent_name"), Some(&Value::from("Holding")));
+    assert_eq!(
+        rows[1].get("complete_name"),
+        Some(&Value::from("Contact 001"))
+    );
+    assert_eq!(
+        rows[1].get("commercial_partner_id"),
+        Some(&Value::Integer(created.ids()[1]))
+    );
+}
+
+/// Rows of `res_partner` updated so far by the transaction.
+async fn updated_partners(environment: &mut Environment) -> i64 {
+    let rows = environment
+        .fetch_all(SqlStatement::without_parameters(
+            "SELECT pg_stat_get_xact_tuples_updated('res_partner'::regclass)".to_owned(),
+        ))
+        .await
+        .unwrap();
+    rows[0].get(0)
 }

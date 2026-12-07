@@ -1,9 +1,7 @@
-/// What caused a change being propagated.
+/// What caused a change being propagated; creates have their own path
+/// (`ChangePropagator::propagate_created`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChangeOrigin {
-    /// New records: their computed values were prepared before the INSERT and
-    /// nothing references them yet.
-    Create,
     Write,
     Unlink,
 }
