@@ -3,6 +3,7 @@ import { AttachmentPreviewWidget } from './attachmentPreviewWidget';
 import { AuditChangesWidget } from './auditChangesWidget';
 import { BinaryWidget } from './binaryWidget';
 import { BooleanToggleWidget } from './booleanToggleWidget';
+import { CharLookupWidget } from './charLookupWidget';
 import { CodeWidget } from './codeWidget';
 import { ColorPickerWidget } from './colorPickerWidget';
 import { CopyClipboardWidget } from './copyClipboardWidget';
@@ -20,6 +21,7 @@ export const namedWidgets: Readonly<Record<string, Type<FieldWidget>>> = {
   audit_changes: AuditChangesWidget,
   binary: BinaryWidget,
   boolean_toggle: BooleanToggleWidget,
+  char_lookup: CharLookupWidget,
   code: CodeWidget,
   color_picker: ColorPickerWidget,
   CopyClipboardChar: CopyClipboardWidget,
