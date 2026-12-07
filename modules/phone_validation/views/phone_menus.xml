@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="phone_menu_main" model="ir.ui.menu">
+        <field name="name">Phone / SMS</field>
+        <field name="parent_id" ref="base.menu_custom"/>
+        <field name="sequence" type="int">3</field>
+    </record>
+</crisol>

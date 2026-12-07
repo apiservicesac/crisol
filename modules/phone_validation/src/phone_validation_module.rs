@@ -43,10 +43,16 @@ impl Module for PhoneValidationModule {
     }
 
     fn data_files(&self) -> Vec<ModuleDataFile> {
-        vec![ModuleDataFile::new(
-            "views/res_partner_views.xml",
-            include_str!("../views/res_partner_views.xml"),
-        )]
+        vec![
+            ModuleDataFile::new(
+                "views/res_partner_views.xml",
+                include_str!("../views/res_partner_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/phone_menus.xml",
+                include_str!("../views/phone_menus.xml"),
+            ),
+        ]
     }
 
     fn translation_files(&self) -> Vec<ModuleTranslationFile> {
