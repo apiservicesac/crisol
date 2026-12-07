@@ -1,8 +1,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use crisol_core::BoxFuture;
 use crisol_qweb::{
-    CompiledTemplate, QwebContext, QwebError, QwebFuture, QwebRecords, QwebValue, TemplateCompiler,
+    CompiledTemplate, QwebContext, QwebError, QwebRecords, QwebValue, TemplateCompiler,
     ValueDisplay,
 };
 use crisol_views::XmlDocumentParser;
@@ -74,7 +75,10 @@ impl FakeContext {
 }
 
 impl QwebContext for FakeContext {
-    fn template<'a>(&'a mut self, name: &'a str) -> QwebFuture<'a, Arc<CompiledTemplate>> {
+    fn template<'a>(
+        &'a mut self,
+        name: &'a str,
+    ) -> BoxFuture<'a, Result<Arc<CompiledTemplate>, QwebError>> {
         Box::pin(async move {
             self.templates
                 .get(&(self.language.clone(), name.to_owned()))
@@ -88,7 +92,7 @@ impl QwebContext for FakeContext {
         &'a mut self,
         records: &'a QwebRecords,
         name: &'a str,
-    ) -> QwebFuture<'a, QwebValue> {
+    ) -> BoxFuture<'a, Result<QwebValue, QwebError>> {
         Box::pin(async move { self.value(records, name) })
     }
 
@@ -97,7 +101,7 @@ impl QwebContext for FakeContext {
         name: &'a str,
         arguments: Vec<QwebValue>,
         _keywords: Vec<(String, QwebValue)>,
-    ) -> QwebFuture<'a, Option<QwebValue>> {
+    ) -> BoxFuture<'a, Result<Option<QwebValue>, QwebError>> {
         Box::pin(async move {
             Ok(match name {
                 "format_amount" => Some(QwebValue::from(format!(
@@ -114,7 +118,7 @@ impl QwebContext for FakeContext {
         records: &'a QwebRecords,
         name: &'a str,
         _arguments: Vec<QwebValue>,
-    ) -> QwebFuture<'a, Option<QwebValue>> {
+    ) -> BoxFuture<'a, Result<Option<QwebValue>, QwebError>> {
         Box::pin(async move {
             Ok(match name {
                 "sorted" => {
@@ -132,7 +136,7 @@ impl QwebContext for FakeContext {
         records: &'a QwebRecords,
         field_name: &'a str,
         options: &'a QwebValue,
-    ) -> QwebFuture<'a, Option<String>> {
+    ) -> BoxFuture<'a, Result<Option<String>, QwebError>> {
         Box::pin(async move {
             let value = self.value(records, field_name)?;
             if value.is_none_or_false() {
@@ -151,7 +155,7 @@ impl QwebContext for FakeContext {
         &'a mut self,
         value: &'a QwebValue,
         options: &'a QwebValue,
-    ) -> QwebFuture<'a, Option<String>> {
+    ) -> BoxFuture<'a, Result<Option<String>, QwebError>> {
         Box::pin(async move {
             let widget = options
                 .get("widget")
@@ -161,7 +165,7 @@ impl QwebContext for FakeContext {
         })
     }
 
-    fn has_groups<'a>(&'a mut self, groups: &'a str) -> QwebFuture<'a, bool> {
+    fn has_groups<'a>(&'a mut self, groups: &'a str) -> BoxFuture<'a, Result<bool, QwebError>> {
         Box::pin(async move {
             Ok(groups
                 .split(',')

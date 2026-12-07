@@ -8,6 +8,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+crisol-core.workspace = true
 chrono.workspace = true
 crisol-views.workspace = true
 rust_decimal.workspace = true

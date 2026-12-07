@@ -1,10 +1,11 @@
 use std::sync::Arc;
 
 use crisol_core::{
-    AggregateDefinition, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, OnDelete,
+    AggregateDefinition, BoxFuture, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest,
+    OnDelete,
 };
 use crisol_orm::{
-    Environment, MethodDefinition, MethodExposure, MethodFuture, MethodHandler, Module, NextMethod,
+    Environment, MethodDefinition, MethodExposure, MethodHandler, Module, NextMethod, OrmError,
     RecordSet, RegistryBuilder,
 };
 
@@ -22,7 +23,7 @@ impl MethodHandler for ConfirmOrder {
         records: RecordSet,
         _arguments: serde_json::Value,
         _next: NextMethod,
-    ) -> MethodFuture<'a> {
+    ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             records
                 .write(environment, FieldValues::new().with("state", "sale"))

@@ -1,12 +1,9 @@
 use std::collections::HashMap;
-use std::future::Future;
-use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
+use crisol_core::BoxFuture;
 use crisol_orm::sql::SqlFragment;
-use crisol_orm::{
-    AccessFuture, AccessPolicy, AccessRule, Environment, FieldAccess, FieldAttachments, OrmError,
-};
+use crisol_orm::{AccessPolicy, AccessRule, Environment, FieldAccess, FieldAttachments, OrmError};
 
 use crate::{
     AttachmentRule, DocumentRule, FieldAccessLoader, GrantCompiler, GrantLoader, GrantRow,
@@ -23,10 +20,6 @@ pub struct PermissionPolicy {
     /// Set once this request changed permissions: its rules are private.
     changed: Mutex<Option<HashMap<String, Arc<ModelPermissions>>>>,
 }
-
-/// The future of a rule compilation, boxed for the related scope recursion.
-type RuleFuture<'a> =
-    Pin<Box<dyn Future<Output = Result<Arc<AccessRule>, SecurityError>> + Send + 'a>>;
 
 impl PermissionPolicy {
     /// Models whose changes alter compiled permissions; base's change
@@ -101,7 +94,7 @@ impl PermissionPolicy {
         model: &'a str,
         operation: &'a str,
         depth: usize,
-    ) -> RuleFuture<'a> {
+    ) -> BoxFuture<'a, Result<Arc<AccessRule>, SecurityError>> {
         Box::pin(async move {
             let permissions = self.model_permissions(environment, model).await?;
             if let Some(rule) = permissions.rule(operation) {
@@ -291,7 +284,7 @@ impl AccessPolicy for PermissionPolicy {
         environment: &'a mut Environment,
         model: &'a str,
         operation: &'a str,
-    ) -> AccessFuture<'a, Arc<AccessRule>> {
+    ) -> BoxFuture<'a, Result<Arc<AccessRule>, OrmError>> {
         Box::pin(async move {
             self.rule_at(environment, model, operation, 0)
                 .await
@@ -303,7 +296,7 @@ impl AccessPolicy for PermissionPolicy {
         &'a self,
         environment: &'a mut Environment,
         model: &'a str,
-    ) -> AccessFuture<'a, Arc<FieldAccess>> {
+    ) -> BoxFuture<'a, Result<Arc<FieldAccess>, OrmError>> {
         Box::pin(async move {
             let permissions = self
                 .model_permissions(environment, model)
@@ -317,7 +310,7 @@ impl AccessPolicy for PermissionPolicy {
         &'a self,
         environment: &'a mut Environment,
         model: &'a str,
-    ) -> AccessFuture<'a, ()> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
             self.changed_records(environment, model)
                 .await

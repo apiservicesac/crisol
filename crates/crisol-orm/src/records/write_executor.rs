@@ -1,9 +1,7 @@
 use std::collections::{BTreeSet, HashMap};
-use std::future::Future;
-use std::pin::Pin;
 use std::sync::Arc;
 
-use crisol_core::{CrisolError, FieldKind, FieldValues, Value};
+use crisol_core::{BoxFuture, CrisolError, FieldKind, FieldValues, Value};
 
 use super::{
     ChangeOrigin, ChangePropagator, ConstraintChecker, CreateExecutor, InverseApplier,
@@ -27,7 +25,7 @@ impl WriteExecutor {
         model: &'a str,
         ids: &'a [i64],
         values: FieldValues,
-    ) -> Pin<Box<dyn Future<Output = Result<(), OrmError>> + Send + 'a>> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(Self::write_records(environment, model, ids, values))
     }
 

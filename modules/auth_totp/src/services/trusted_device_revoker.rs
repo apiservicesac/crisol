@@ -1,5 +1,5 @@
-use crisol_core::{FieldValues, Value};
-use crisol_orm::{ChangeFuture, Environment, ModelSchema, RecordObserver};
+use crisol_core::{BoxFuture, FieldValues, Value};
+use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 use super::TrustedDevices;
 
@@ -27,7 +27,7 @@ impl RecordObserver for TrustedDeviceRevoker {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (environment, model, ids);
         Box::pin(async { Ok(()) })
     }
@@ -38,7 +38,7 @@ impl RecordObserver for TrustedDeviceRevoker {
         model: &'a str,
         previous: &'a [FieldValues],
         values: &'a FieldValues,
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = model;
         Box::pin(async move {
             if !values.contains(Self::PASSWORD_FIELD) {
@@ -57,7 +57,7 @@ impl RecordObserver for TrustedDeviceRevoker {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (environment, model, ids);
         Box::pin(async { Ok(()) })
     }

@@ -1,8 +1,8 @@
 use chrono::Utc;
-use crisol_core::{CodeTerm, FieldValues, Value};
+use crisol_core::{BoxFuture, CodeTerm, FieldValues, Value};
 use crisol_module_base::services::XmlReferences;
 use crisol_module_mail::services::TemplateMailer;
-use crisol_orm::{ChangeFuture, Environment, ModelSchema, OrmError, RecordObserver};
+use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 use serde_json::json;
 
 /// Tells users by email that their second factor was turned on or off
@@ -96,7 +96,7 @@ impl RecordObserver for SecurityUpdateNotifier {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (environment, model, ids);
         Box::pin(async { Ok(()) })
     }
@@ -107,7 +107,7 @@ impl RecordObserver for SecurityUpdateNotifier {
         model: &'a str,
         previous: &'a [FieldValues],
         values: &'a FieldValues,
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = model;
         Box::pin(async move {
             let Some(secret) = values.get(Self::SECRET_FIELD) else {
@@ -127,7 +127,7 @@ impl RecordObserver for SecurityUpdateNotifier {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (environment, model, ids);
         Box::pin(async { Ok(()) })
     }

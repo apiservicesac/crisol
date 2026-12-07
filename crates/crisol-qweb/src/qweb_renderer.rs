@@ -1,8 +1,9 @@
+use crisol_core::BoxFuture;
+
 use crate::{
     AttributeInstruction, CallDirective, CompiledTemplate, DynamicValue, ExpressionEvaluator,
     FormatPart, FormatString, HtmlEscaper, OptionsDirective, OutputDirective, QwebContext,
-    QwebError, QwebFuture, QwebScope, QwebValue, TemplateElement, TemplateNode, ValueDisplay,
-    ValueIterator,
+    QwebError, QwebScope, QwebValue, TemplateElement, TemplateNode, ValueDisplay, ValueIterator,
 };
 
 /// Renders compiled templates to HTML. Every value is escaped unless it is
@@ -53,7 +54,7 @@ impl QwebRenderer {
         context: &'a mut dyn QwebContext,
         output: &'a mut String,
         depth: usize,
-    ) -> QwebFuture<'a, ()> {
+    ) -> BoxFuture<'a, Result<(), QwebError>> {
         Box::pin(async move {
             for node in nodes {
                 match node {

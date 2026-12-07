@@ -1,7 +1,4 @@
-use std::future::Future;
-use std::pin::Pin;
-
-use crisol_core::{FieldKind, FieldValues, Value};
+use crisol_core::{BoxFuture, FieldKind, FieldValues, Value};
 
 use super::{Operation, RecordGuard};
 use crate::{Environment, OrmError};
@@ -17,7 +14,7 @@ impl NestedWriteGuard {
         environment: &'a mut Environment,
         model: &'a str,
         values: &'a FieldValues,
-    ) -> Pin<Box<dyn Future<Output = Result<(), OrmError>> + Send + 'a>> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
             if !environment.enforces_access() {
                 return Ok(());

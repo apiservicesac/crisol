@@ -1,7 +1,7 @@
-use crisol_core::FieldValues;
+use crisol_core::{BoxFuture, FieldValues};
 
-use super::{ChangeFuture, ModelSchema};
-use crate::Environment;
+use super::ModelSchema;
+use crate::{Environment, OrmError};
 
 /// Told about the records of the models it observes as they are created,
 /// written and deleted through the ORM's public API, after the access
@@ -21,7 +21,7 @@ pub trait RecordObserver: Send + Sync {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a>;
+    ) -> BoxFuture<'a, Result<(), OrmError>>;
 
     /// After records were written: `previous` holds each record's `id` and
     /// its values of `previous_fields` that the write gave, read before it.
@@ -31,7 +31,7 @@ pub trait RecordObserver: Send + Sync {
         model: &'a str,
         previous: &'a [FieldValues],
         values: &'a FieldValues,
-    ) -> ChangeFuture<'a>;
+    ) -> BoxFuture<'a, Result<(), OrmError>>;
 
     /// Before records are deleted.
     fn unlinking<'a>(
@@ -39,5 +39,5 @@ pub trait RecordObserver: Send + Sync {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a>;
+    ) -> BoxFuture<'a, Result<(), OrmError>>;
 }

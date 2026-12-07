@@ -87,7 +87,7 @@ impl ApiMethod {
                     records: ::crisol_orm::RecordSet,
                     arguments: #arguments_type,
                     _next: ::crisol_orm::NextMethod,
-                ) -> ::crisol_orm::MethodFuture<'a> {
+                ) -> ::crisol_core::BoxFuture<'a, ::std::result::Result<::serde_json::Value, ::crisol_orm::OrmError>> {
                     ::std::boxed::Box::pin(async move {
                         <#self_type>::#original(environment, records, arguments).await
                     })

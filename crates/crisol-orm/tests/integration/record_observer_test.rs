@@ -1,7 +1,9 @@
 use std::sync::{Arc, Mutex};
 
-use crisol_core::{FieldDefinition, FieldValues, ModelDefinition, ModelExtension, ModuleManifest};
-use crisol_orm::{ChangeFuture, Environment, ModelSchema, Module, RecordObserver, RegistryBuilder};
+use crisol_core::{
+    BoxFuture, FieldDefinition, FieldValues, ModelDefinition, ModelExtension, ModuleManifest,
+};
+use crisol_orm::{Environment, ModelSchema, Module, OrmError, RecordObserver, RegistryBuilder};
 
 use crate::support::TestDatabase;
 
@@ -29,7 +31,7 @@ impl RecordObserver for EventLog {
         _environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
             self.events
                 .lock()
@@ -45,7 +47,7 @@ impl RecordObserver for EventLog {
         _model: &'a str,
         previous: &'a [FieldValues],
         values: &'a FieldValues,
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
             for record in previous {
                 let fields: Vec<String> = record
@@ -67,7 +69,7 @@ impl RecordObserver for EventLog {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
             let still_there = environment
                 .browse(model, ids.to_vec())

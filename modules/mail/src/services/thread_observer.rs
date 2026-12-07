@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use crisol_core::{CodeTerm, FieldKind, FieldValues, Value};
+use crisol_core::{BoxFuture, CodeTerm, FieldKind, FieldValues, Value};
 use crisol_module_base::services::XmlReferences;
-use crisol_orm::{ChangeFuture, Environment, ModelSchema, OrmError, RecordObserver};
+use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 use serde_json::json;
 
 use super::{
@@ -247,7 +247,7 @@ impl RecordObserver for ThreadObserver {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(Self::on_created(environment, model, ids))
     }
 
@@ -257,7 +257,7 @@ impl RecordObserver for ThreadObserver {
         model: &'a str,
         previous: &'a [FieldValues],
         values: &'a FieldValues,
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = values;
         Box::pin(Self::on_written(environment, model, previous))
     }
@@ -267,7 +267,7 @@ impl RecordObserver for ThreadObserver {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(Self::on_unlinking(environment, model, ids))
     }
 }

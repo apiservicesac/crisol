@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use crisol_core::CrisolError;
+use crisol_core::{BoxFuture, CrisolError};
 
-use super::{AttachmentFuture, AttachmentStore, ContentHash};
+use super::{AttachmentStore, ContentHash};
 use crate::OrmError;
 
 /// Stores contents as files named by their SHA-256 under a directory,
@@ -47,7 +47,7 @@ impl DiskAttachmentStore {
 }
 
 impl AttachmentStore for DiskAttachmentStore {
-    fn store<'a>(&'a self, content: &'a [u8]) -> AttachmentFuture<'a, String> {
+    fn store<'a>(&'a self, content: &'a [u8]) -> BoxFuture<'a, Result<String, OrmError>> {
         Box::pin(async move {
             let reference = ContentHash::of(content);
             let path = self.path_of(&reference)?;
@@ -70,7 +70,7 @@ impl AttachmentStore for DiskAttachmentStore {
         })
     }
 
-    fn load<'a>(&'a self, reference: &'a str) -> AttachmentFuture<'a, Vec<u8>> {
+    fn load<'a>(&'a self, reference: &'a str) -> BoxFuture<'a, Result<Vec<u8>, OrmError>> {
         Box::pin(async move {
             let path = self.path_of(reference)?;
             tokio::fs::read(&path)
@@ -81,7 +81,7 @@ impl AttachmentStore for DiskAttachmentStore {
 
     /// Files named like a reference in the fan-out folders; temporary files
     /// and anything else are left alone.
-    fn references(&self) -> AttachmentFuture<'_, Vec<(String, SystemTime)>> {
+    fn references(&self) -> BoxFuture<'_, Result<Vec<(String, SystemTime)>, OrmError>> {
         Box::pin(async move {
             let mut found = Vec::new();
             let mut folders = match tokio::fs::read_dir(&self.directory).await {
@@ -122,7 +122,7 @@ impl AttachmentStore for DiskAttachmentStore {
         })
     }
 
-    fn remove<'a>(&'a self, reference: &'a str) -> AttachmentFuture<'a, ()> {
+    fn remove<'a>(&'a self, reference: &'a str) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
             let path = self.path_of(reference)?;
             match tokio::fs::remove_file(&path).await {

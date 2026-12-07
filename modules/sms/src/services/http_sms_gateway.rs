@@ -1,6 +1,7 @@
+use crisol_core::BoxFuture;
 use crisol_module_base::services::{HttpClient, HttpRequest};
 
-use super::{SmsFailure, SmsFuture, SmsGateway};
+use super::{SmsFailure, SmsGateway};
 
 /// The generic HTTP provider: one request per message to the configured
 /// URL. `{{to}}` and `{{text}}` are replaced by the number and the message,
@@ -62,7 +63,7 @@ impl HttpSmsGateway {
 }
 
 impl SmsGateway for HttpSmsGateway {
-    fn send<'a>(&'a self, number: &'a str, text: &'a str) -> SmsFuture<'a> {
+    fn send<'a>(&'a self, number: &'a str, text: &'a str) -> BoxFuture<'a, Result<(), SmsFailure>> {
         Box::pin(async move {
             let response = HttpClient::send(&self.request(number, text))
                 .await

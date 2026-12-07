@@ -1,5 +1,6 @@
+use crisol_core::BoxFuture;
 use crisol_orm::sql::SqlStatement;
-use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, OrmError};
+use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 /// `base.cron_trigger_gc`: deletes the triggers of inactive scheduled
 /// actions older than a week; active ones lose theirs when they run (Odoo's
@@ -23,7 +24,11 @@ impl CronTriggerCleanup {
 }
 
 impl JobHandler for CronTriggerCleanup {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = job;
         Box::pin(Self::clean(environment))
     }

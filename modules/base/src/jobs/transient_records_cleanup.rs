@@ -1,4 +1,5 @@
-use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, TransientVacuum};
+use crisol_core::BoxFuture;
+use crisol_orm::{Environment, JobHandler, JobRun, OrmError, TransientVacuum};
 
 /// `base.transient_vacuum`: deletes the old rows of every transient model
 /// (Odoo's `_transient_vacuum` autovacuum).
@@ -9,7 +10,11 @@ impl TransientRecordsCleanup {
 }
 
 impl JobHandler for TransientRecordsCleanup {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = job;
         Box::pin(async move {
             let deleted = TransientVacuum::vacuum_all(environment).await?;

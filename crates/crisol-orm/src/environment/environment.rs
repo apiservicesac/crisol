@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crisol_core::{CodeTerm, CrisolError, Domain, FieldValues};
+use crisol_core::{BoxFuture, CodeTerm, CrisolError, Domain, FieldValues};
 use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
 use super::{MessageTranslator, SearchOptions};
 use crate::access::{
-    AccessFuture, AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, Operation, RecordGuard,
+    AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, Operation, RecordGuard,
 };
 use crate::records::{
     CreateExecutor, DisplayNameResolver, GroupExecutor, HierarchyResolver, OnchangeExecutor,
@@ -211,7 +211,7 @@ impl Environment {
     pub fn field_access<'a>(
         &'a mut self,
         model: &'a str,
-    ) -> AccessFuture<'a, Option<Arc<FieldAccess>>> {
+    ) -> BoxFuture<'a, Result<Option<Arc<FieldAccess>>, OrmError>> {
         Box::pin(async move {
             if !self.enforces_access() {
                 return Ok(None);

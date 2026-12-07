@@ -1,9 +1,11 @@
 use std::sync::Arc;
 
-use crisol_core::{FieldDefinition, FieldValues, ModelDefinition, ModelExtension, ModuleManifest};
+use crisol_core::{
+    BoxFuture, FieldDefinition, FieldValues, ModelDefinition, ModelExtension, ModuleManifest,
+};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{
-    Environment, MethodDefinition, MethodExposure, MethodFuture, MethodHandler, Module, NextMethod,
+    Environment, MethodDefinition, MethodExposure, MethodHandler, Module, NextMethod, OrmError,
     RecordSet, RegistryBuilder,
 };
 use serde_json::{Value as Json, json};
@@ -21,7 +23,7 @@ impl MethodHandler for Trace {
         records: RecordSet,
         arguments: Json,
         next: NextMethod,
-    ) -> MethodFuture<'a> {
+    ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             let mut trace = vec![json!(self.0)];
             if let Ok(Json::Array(rest)) = next.call(environment, records, arguments).await {

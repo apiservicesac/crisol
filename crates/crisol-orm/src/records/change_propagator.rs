@@ -1,7 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::future::Future;
-use std::pin::Pin;
 
+use crisol_core::BoxFuture;
 use sqlx::Row;
 
 use super::{AggregateRefresher, ChangeOrigin, RelatedRefresher, SameRecordRecomputer};
@@ -27,7 +26,7 @@ impl ChangePropagator {
         changed: BTreeSet<String>,
         previous_parents: HashMap<String, Vec<i64>>,
         origin: ChangeOrigin,
-    ) -> Pin<Box<dyn Future<Output = Result<(), OrmError>> + Send + 'a>> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
             let mut changed = changed;
             let registry = environment.registry().clone();

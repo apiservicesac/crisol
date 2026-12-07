@@ -1,10 +1,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use crisol_core::BoxFuture;
 use crisol_orm::sql::{SqlFragment, SqlParameters};
-use crisol_orm::{
-    AccessFuture, AccessPolicy, AccessRule, Environment, FieldAccess, FieldAccessLevel,
-};
+use crisol_orm::{AccessPolicy, AccessRule, Environment, FieldAccess, FieldAccessLevel, OrmError};
 
 /// A policy with fixed answers: partners of one city may be read, nothing
 /// may be created, `city` is read-only and `active` hidden.
@@ -33,7 +32,7 @@ impl AccessPolicy for FixedPolicy {
         _environment: &'a mut Environment,
         model: &'a str,
         operation: &'a str,
-    ) -> AccessFuture<'a, Arc<AccessRule>> {
+    ) -> BoxFuture<'a, Result<Arc<AccessRule>, OrmError>> {
         Box::pin(async move {
             let rule = match (model, operation) {
                 (_, "create") => AccessRule::denied(model, operation),
@@ -51,7 +50,7 @@ impl AccessPolicy for FixedPolicy {
         &'a self,
         _environment: &'a mut Environment,
         model: &'a str,
-    ) -> AccessFuture<'a, Arc<FieldAccess>> {
+    ) -> BoxFuture<'a, Result<Arc<FieldAccess>, OrmError>> {
         Box::pin(async move {
             let levels = HashMap::from([
                 ("city".to_owned(), FieldAccessLevel::ReadOnly),
@@ -69,7 +68,7 @@ impl AccessPolicy for FixedPolicy {
         &'a self,
         _environment: &'a mut Environment,
         _model: &'a str,
-    ) -> AccessFuture<'a, ()> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async { Ok(()) })
     }
 }

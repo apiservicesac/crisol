@@ -1,6 +1,6 @@
-use crisol_core::{CrisolError, FieldValues};
+use crisol_core::{BoxFuture, CrisolError, FieldValues};
 use crisol_jobs::{JobQueue, NewJob};
-use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, OrmError};
+use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 use serde_json::json;
 
 use crate::services::{ReportAttachments, ReportRenderer};
@@ -69,7 +69,11 @@ impl ReportBatch {
 }
 
 impl JobHandler for ReportBatch {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(Self::print(environment, job))
     }
 }

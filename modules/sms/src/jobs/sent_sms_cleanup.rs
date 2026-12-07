@@ -1,5 +1,6 @@
+use crisol_core::BoxFuture;
 use crisol_orm::sql::SqlStatement;
-use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, OrmError};
+use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 /// `sms.sms_gc`: deletes the SMS marked for deletion once sent, in base's
 /// daily auto-vacuum (Odoo's `sms.sms._gc_device`); their notifications
@@ -20,7 +21,11 @@ impl SentSmsCleanup {
 }
 
 impl JobHandler for SentSmsCleanup {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = job;
         Box::pin(Self::clean(environment))
     }

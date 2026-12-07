@@ -1,9 +1,11 @@
 use std::sync::Arc;
 
 use crate::support::TestDatabase;
-use crisol_core::{FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value};
+use crisol_core::{
+    BoxFuture, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value,
+};
 use crisol_orm::{
-    Environment, MethodDefinition, MethodExposure, MethodFuture, MethodHandler, Module, NextMethod,
+    Environment, MethodDefinition, MethodExposure, MethodHandler, Module, NextMethod, OrmError,
     RecordSet, RegistryBuilder, SelectionResolver,
 };
 
@@ -17,7 +19,7 @@ impl MethodHandler for LanguageOptions {
         _records: RecordSet,
         _arguments: serde_json::Value,
         _next: NextMethod,
-    ) -> MethodFuture<'a> {
+    ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             let rows = environment
                 .search_read(

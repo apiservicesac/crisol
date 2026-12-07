@@ -2,8 +2,10 @@ use std::sync::Arc;
 
 use crate::support::TestDatabase;
 use chrono::{NaiveDate, Utc};
-use crisol_core::{FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value};
-use crisol_orm::{DefaultsFuture, DefaultsProvider, Environment, Module, RegistryBuilder};
+use crisol_core::{
+    BoxFuture, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value,
+};
+use crisol_orm::{DefaultsProvider, Environment, Module, OrmError, RegistryBuilder};
 
 /// Stands in for `ir.default`: priority 5 and the first user as follower on
 /// every new task.
@@ -14,7 +16,7 @@ impl DefaultsProvider for StoredDefaults {
         &'a self,
         _environment: &'a mut Environment,
         model: &'a str,
-    ) -> DefaultsFuture<'a> {
+    ) -> BoxFuture<'a, Result<FieldValues, OrmError>> {
         Box::pin(async move {
             Ok(match model {
                 "project.task" => FieldValues::new()

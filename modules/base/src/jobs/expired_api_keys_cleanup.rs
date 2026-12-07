@@ -1,5 +1,6 @@
+use crisol_core::BoxFuture;
 use crisol_orm::sql::SqlStatement;
-use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, OrmError};
+use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 /// `base.api_key_gc`: deletes the API keys past their expiration date
 /// (Odoo's `_gc_user_apikeys`).
@@ -21,7 +22,11 @@ impl ExpiredApiKeysCleanup {
 }
 
 impl JobHandler for ExpiredApiKeysCleanup {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = job;
         Box::pin(Self::clean(environment))
     }

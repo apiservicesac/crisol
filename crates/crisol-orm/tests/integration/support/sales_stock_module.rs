@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use crisol_core::{FieldDefinition, FieldValues, ModelExtension, ModuleManifest};
+use crisol_core::{BoxFuture, FieldDefinition, FieldValues, ModelExtension, ModuleManifest};
 use crisol_orm::{
-    Environment, MethodFuture, MethodHandler, Module, NextMethod, RecordSet, RegistryBuilder,
+    Environment, MethodHandler, Module, NextMethod, OrmError, RecordSet, RegistryBuilder,
 };
 
 /// A bridge module: adds a field to `sale.order` and overrides `action_confirm`.
@@ -17,7 +17,7 @@ impl MethodHandler for ConfirmOrderWithDelivery {
         records: RecordSet,
         arguments: serde_json::Value,
         next: NextMethod,
-    ) -> MethodFuture<'a> {
+    ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             let mut trace = next.call(environment, records.clone(), arguments).await?;
             records

@@ -843,6 +843,7 @@ dependencies = [
 name = "crisol-pdf"
 version = "0.1.0"
 dependencies = [
+ "crisol-core",
  "crisol-orm",
  "httparse",
  "lopdf",
@@ -854,6 +855,7 @@ name = "crisol-qweb"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "crisol-core",
  "crisol-views",
  "rust_decimal",
  "thiserror",

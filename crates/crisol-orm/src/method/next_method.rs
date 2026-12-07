@@ -1,4 +1,6 @@
-use super::{MethodChain, MethodFuture};
+use crisol_core::BoxFuture;
+
+use super::MethodChain;
 use crate::{Environment, OrmError, RecordSet};
 
 /// Handle to the next implementation in a chain (Odoo's `super()`).
@@ -19,7 +21,7 @@ impl NextMethod {
         environment: &mut Environment,
         records: RecordSet,
         arguments: serde_json::Value,
-    ) -> MethodFuture<'_> {
+    ) -> BoxFuture<'_, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             let position = self.position.ok_or_else(|| OrmError::NoParentMethod {
                 model: self.chain.model.clone(),

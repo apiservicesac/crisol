@@ -1,12 +1,16 @@
 use std::sync::Arc;
 
-use crisol_core::{CrisolError, ModuleManifest};
-use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, Module, RegistryBuilder};
+use crisol_core::{BoxFuture, CrisolError, ModuleManifest};
+use crisol_orm::{Environment, JobHandler, JobRun, Module, OrmError, RegistryBuilder};
 
 struct NothingToDo;
 
 impl JobHandler for NothingToDo {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (environment, job);
         Box::pin(async { Ok(()) })
     }
@@ -15,7 +19,11 @@ impl JobHandler for NothingToDo {
 struct CleanupHandler;
 
 impl JobHandler for CleanupHandler {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (environment, job);
         Box::pin(async { Ok(()) })
     }

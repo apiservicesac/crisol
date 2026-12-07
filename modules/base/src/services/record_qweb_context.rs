@@ -3,11 +3,9 @@ use std::sync::Arc;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use crisol_core::{CrisolError, Domain, DomainOperator, FieldKind, Value};
+use crisol_core::{BoxFuture, CrisolError, Domain, DomainOperator, FieldKind, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
-use crisol_qweb::{
-    CompiledTemplate, QwebContext, QwebError, QwebFuture, QwebRecords, QwebValue, ValueDisplay,
-};
+use crisol_qweb::{CompiledTemplate, QwebContext, QwebError, QwebRecords, QwebValue, ValueDisplay};
 use crisol_security::{UserContext, UserContextLoader};
 use serde_json::json;
 
@@ -356,7 +354,10 @@ impl<'e> RecordQwebContext<'e> {
 }
 
 impl QwebContext for RecordQwebContext<'_> {
-    fn template<'a>(&'a mut self, name: &'a str) -> QwebFuture<'a, Arc<CompiledTemplate>> {
+    fn template<'a>(
+        &'a mut self,
+        name: &'a str,
+    ) -> BoxFuture<'a, Result<Arc<CompiledTemplate>, QwebError>> {
         Box::pin(async move {
             let language = self.environment.language().to_owned();
             let template = QwebTemplateStore::compiled(self.environment, name, &language).await;
@@ -368,7 +369,7 @@ impl QwebContext for RecordQwebContext<'_> {
         &'a mut self,
         records: &'a QwebRecords,
         name: &'a str,
-    ) -> QwebFuture<'a, QwebValue> {
+    ) -> BoxFuture<'a, Result<QwebValue, QwebError>> {
         Box::pin(async move {
             let value = self.read_attribute(records, name).await;
             value.map_err(|error| self.fail(error))
@@ -380,7 +381,7 @@ impl QwebContext for RecordQwebContext<'_> {
         name: &'a str,
         arguments: Vec<QwebValue>,
         _keywords: Vec<(String, QwebValue)>,
-    ) -> QwebFuture<'a, Option<QwebValue>> {
+    ) -> BoxFuture<'a, Result<Option<QwebValue>, QwebError>> {
         Box::pin(async move {
             let value = self.call_function(name, &arguments).await;
             value.map_err(|error| self.fail(error))
@@ -392,7 +393,7 @@ impl QwebContext for RecordQwebContext<'_> {
         records: &'a QwebRecords,
         name: &'a str,
         _arguments: Vec<QwebValue>,
-    ) -> QwebFuture<'a, Option<QwebValue>> {
+    ) -> BoxFuture<'a, Result<Option<QwebValue>, QwebError>> {
         Box::pin(async move {
             let value = self.call_method(records, name).await;
             value.map_err(|error| self.fail(error))
@@ -404,7 +405,7 @@ impl QwebContext for RecordQwebContext<'_> {
         records: &'a QwebRecords,
         field_name: &'a str,
         options: &'a QwebValue,
-    ) -> QwebFuture<'a, Option<String>> {
+    ) -> BoxFuture<'a, Result<Option<String>, QwebError>> {
         Box::pin(async move {
             let html = self.format_field(records, field_name, options).await;
             html.map_err(|error| self.fail(error))
@@ -415,14 +416,14 @@ impl QwebContext for RecordQwebContext<'_> {
         &'a mut self,
         value: &'a QwebValue,
         options: &'a QwebValue,
-    ) -> QwebFuture<'a, Option<String>> {
+    ) -> BoxFuture<'a, Result<Option<String>, QwebError>> {
         Box::pin(async move {
             let html = self.format_widget(value, options).await;
             html.map_err(|error| self.fail(error))
         })
     }
 
-    fn has_groups<'a>(&'a mut self, groups: &'a str) -> QwebFuture<'a, bool> {
+    fn has_groups<'a>(&'a mut self, groups: &'a str) -> BoxFuture<'a, Result<bool, QwebError>> {
         Box::pin(async move {
             let passes = self.user_has_groups(groups).await;
             passes.map_err(|error| self.fail(error))

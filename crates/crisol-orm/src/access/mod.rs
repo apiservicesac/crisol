@@ -8,7 +8,7 @@ mod read_access;
 mod record_guard;
 mod search_paths;
 
-pub use access_policy::{AccessFuture, AccessPolicy};
+pub use access_policy::AccessPolicy;
 pub use access_rule::AccessRule;
 pub use field_access::FieldAccess;
 pub use field_access_level::FieldAccessLevel;

@@ -1,4 +1,5 @@
-use crisol_orm::{Environment, JobFuture, JobHandler, JobRun};
+use crisol_core::BoxFuture;
+use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 use crate::services::MailQueue;
 
@@ -11,7 +12,11 @@ impl MailQueueJob {
 }
 
 impl JobHandler for MailQueueJob {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = job;
         Box::pin(async move {
             MailQueue::process(environment).await?;

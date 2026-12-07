@@ -1,9 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::future::Future;
-use std::pin::Pin;
 
 use crisol_core::{
-    ComputeSource, CrisolError, FieldComputation, FieldDefinition, FieldKind, FieldValues, Value,
+    BoxFuture, ComputeSource, CrisolError, FieldComputation, FieldDefinition, FieldKind,
+    FieldValues, Value,
 };
 use sqlx::Row;
 
@@ -29,7 +28,7 @@ impl CreateExecutor {
         environment: &'a mut Environment,
         model: &'a str,
         rows: Vec<FieldValues>,
-    ) -> Pin<Box<dyn Future<Output = Result<Vec<i64>, OrmError>> + Send + 'a>> {
+    ) -> BoxFuture<'a, Result<Vec<i64>, OrmError>> {
         Box::pin(async move {
             if rows.is_empty() {
                 return Ok(Vec::new());
@@ -65,7 +64,7 @@ impl CreateExecutor {
         environment: &'a mut Environment,
         model: &'a str,
         rows: Vec<FieldValues>,
-    ) -> Pin<Box<dyn Future<Output = Result<Vec<i64>, OrmError>> + Send + 'a>> {
+    ) -> BoxFuture<'a, Result<Vec<i64>, OrmError>> {
         Box::pin(async move {
             let registry = environment.registry().clone();
             let schema = registry.model(model)?;

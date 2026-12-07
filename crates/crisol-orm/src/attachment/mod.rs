@@ -8,7 +8,7 @@ mod mime_sniffer;
 mod stored_content;
 
 pub use attachment_garbage_collector::AttachmentGarbageCollector;
-pub use attachment_store::{AttachmentFuture, AttachmentStore};
+pub use attachment_store::AttachmentStore;
 pub use content_hash::ContentHash;
 pub use disk_attachment_store::DiskAttachmentStore;
 pub use field_attachments::FieldAttachments;

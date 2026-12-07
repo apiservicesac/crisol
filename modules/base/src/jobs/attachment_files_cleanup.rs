@@ -1,4 +1,5 @@
-use crisol_orm::{AttachmentGarbageCollector, Environment, JobFuture, JobHandler, JobRun};
+use crisol_core::BoxFuture;
+use crisol_orm::{AttachmentGarbageCollector, Environment, JobHandler, JobRun, OrmError};
 
 /// `base.attachment_gc`: deletes the stored contents no attachment
 /// references, older than an hour (Odoo's `_gc_file_store`, the command
@@ -10,7 +11,11 @@ impl AttachmentFilesCleanup {
 }
 
 impl JobHandler for AttachmentFilesCleanup {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = job;
         Box::pin(async move {
             let Some(store) = environment.attachment_store().cloned() else {

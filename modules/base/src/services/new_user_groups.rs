@@ -1,5 +1,5 @@
-use crisol_core::{FieldValues, Value};
-use crisol_orm::{DefaultsFuture, DefaultsProvider, Environment, OrmError};
+use crisol_core::{BoxFuture, FieldValues, Value};
+use crisol_orm::{DefaultsProvider, Environment, OrmError};
 
 use super::{GroupImplication, XmlReferences};
 use crate::models::User;
@@ -38,7 +38,7 @@ impl DefaultsProvider for NewUserGroups {
         &'a self,
         environment: &'a mut Environment,
         model: &'a str,
-    ) -> DefaultsFuture<'a> {
+    ) -> BoxFuture<'a, Result<FieldValues, OrmError>> {
         Box::pin(async move {
             if model != User::NAME {
                 return Ok(FieldValues::new());

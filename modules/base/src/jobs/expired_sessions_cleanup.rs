@@ -1,6 +1,6 @@
-use crisol_core::{FieldKind, Value};
+use crisol_core::{BoxFuture, FieldKind, Value};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
-use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, OrmError};
+use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 use crate::services::DeviceRevocation;
 
@@ -37,7 +37,11 @@ impl ExpiredSessionsCleanup {
 }
 
 impl JobHandler for ExpiredSessionsCleanup {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = job;
         Box::pin(Self::clean(environment))
     }

@@ -1,6 +1,6 @@
-use crisol_core::{FieldKind, Value};
+use crisol_core::{BoxFuture, FieldKind, Value};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
-use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, OrmError};
+use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 /// `base.device_log_gc`: keeps the last device log entry of each session,
 /// platform, browser and address (Odoo's `_gc_device_log`); after a first
@@ -33,7 +33,11 @@ impl DeviceLogCleanup {
 }
 
 impl JobHandler for DeviceLogCleanup {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(Self::clean(environment, job))
     }
 

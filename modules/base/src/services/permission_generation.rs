@@ -1,5 +1,6 @@
+use crisol_core::BoxFuture;
 use crisol_orm::sql::SqlStatement;
-use crisol_orm::{ChangeFuture, ChangeObserver, Environment};
+use crisol_orm::{ChangeObserver, Environment, OrmError};
 
 /// Grows the generation of `crisol.permission.state` with every change of
 /// groups, users, permissions or field access, in the same
@@ -24,7 +25,7 @@ impl ChangeObserver for PermissionGeneration {
         &'a self,
         environment: &'a mut Environment,
         _model: &'a str,
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
             environment
                 .execute(SqlStatement::without_parameters(

@@ -1,6 +1,7 @@
 use std::sync::Mutex;
 
-use crisol_orm::{PdfDocument, PdfEngine, PdfFuture};
+use crisol_core::BoxFuture;
+use crisol_orm::{OrmError, PdfDocument, PdfEngine};
 use lopdf::content::{Content, Operation};
 use lopdf::{Document, Object, Stream, dictionary};
 
@@ -54,7 +55,7 @@ impl PdfEngine for RecordingPdfEngine {
         "recording"
     }
 
-    fn render<'a>(&'a self, document: &'a PdfDocument) -> PdfFuture<'a, Vec<u8>> {
+    fn render<'a>(&'a self, document: &'a PdfDocument) -> BoxFuture<'a, Result<Vec<u8>, OrmError>> {
         Box::pin(async move {
             self.documents.lock().unwrap().push(document.clone());
             Ok(Self::one_page())

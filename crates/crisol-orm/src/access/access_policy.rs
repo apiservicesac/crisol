@@ -1,12 +1,9 @@
-use std::future::Future;
-use std::pin::Pin;
 use std::sync::Arc;
+
+use crisol_core::BoxFuture;
 
 use super::{AccessRule, FieldAccess};
 use crate::{Environment, OrmError};
-
-/// The future returned by an access policy.
-pub type AccessFuture<'a, T> = Pin<Box<dyn Future<Output = Result<T, OrmError>> + Send + 'a>>;
 
 /// Decides what the user of an environment may do. The ORM asks it before
 /// every search, read, write, create, unlink and method call made through
@@ -22,14 +19,14 @@ pub trait AccessPolicy: Send + Sync {
         environment: &'a mut Environment,
         model: &'a str,
         operation: &'a str,
-    ) -> AccessFuture<'a, Arc<AccessRule>>;
+    ) -> BoxFuture<'a, Result<Arc<AccessRule>, OrmError>>;
 
     /// Hidden and read-only fields of a model.
     fn field_access<'a>(
         &'a self,
         environment: &'a mut Environment,
         model: &'a str,
-    ) -> AccessFuture<'a, Arc<FieldAccess>>;
+    ) -> BoxFuture<'a, Result<Arc<FieldAccess>, OrmError>>;
 
     /// Told after records of `model` are created, written or deleted (in
     /// sudo too), so changes to permissions take effect at once.
@@ -37,5 +34,5 @@ pub trait AccessPolicy: Send + Sync {
         &'a self,
         environment: &'a mut Environment,
         model: &'a str,
-    ) -> AccessFuture<'a, ()>;
+    ) -> BoxFuture<'a, Result<(), OrmError>>;
 }

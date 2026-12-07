@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
+use crisol_core::BoxFuture;
 use crisol_orm::sql::{SqlIdentifier, SqlStatement};
-use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, OrmError};
+use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 /// `base.autovacuum`, the handler of Odoo's "Base: Auto-vacuum internal
 /// data" scheduled action: runs every job handler that declares itself an
@@ -45,7 +46,11 @@ impl Autovacuum {
 }
 
 impl JobHandler for Autovacuum {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(Self::run_all(environment, job))
     }
 }

@@ -1,5 +1,5 @@
-use crisol_core::CrisolError;
-use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, OrmError};
+use crisol_core::{BoxFuture, CrisolError};
+use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 use super::RecordingJob;
 
@@ -11,7 +11,11 @@ impl FailingJob {
 }
 
 impl JobHandler for FailingJob {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
             RecordingJob::record(environment, job).await?;
             Err(OrmError::Core(CrisolError::Validation(

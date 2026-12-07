@@ -4,12 +4,12 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use crisol_core::ModuleManifest;
-use crisol_core::{Domain, DomainOperator, FieldValues};
+use crisol_core::{BoxFuture, Domain, DomainOperator, FieldValues};
 use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
 use crisol_module_base::BaseModule;
 use crisol_orm::{
-    DiskAttachmentStore, Environment, MethodDefinition, MethodExposure, MethodFuture,
-    MethodHandler, Module, NextMethod, RecordSet, RegistryBuilder, RegistryHandle, SearchOptions,
+    DiskAttachmentStore, Environment, MethodDefinition, MethodExposure, MethodHandler, Module,
+    NextMethod, OrmError, RecordSet, RegistryBuilder, RegistryHandle, SearchOptions,
 };
 use crisol_security::{AttemptLimiter, Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, FieldLabelCache, RequestStatistics, ServerState};
@@ -32,7 +32,7 @@ impl MethodHandler for FakeSecondFactor {
         _records: RecordSet,
         arguments: Value,
         _next: NextMethod,
-    ) -> MethodFuture<'a> {
+    ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         let answer = (self.answer)(&arguments, environment.language());
         Box::pin(async move { Ok(answer) })
     }

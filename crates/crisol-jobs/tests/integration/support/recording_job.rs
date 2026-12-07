@@ -1,5 +1,5 @@
-use crisol_core::FieldValues;
-use crisol_orm::{Environment, JobFuture, JobHandler, JobRun, OrmError};
+use crisol_core::{BoxFuture, FieldValues};
+use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 use super::JobsTestModule;
 
@@ -38,7 +38,11 @@ impl RecordingJob {
 }
 
 impl JobHandler for RecordingJob {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(Self::record(environment, job))
     }
 }

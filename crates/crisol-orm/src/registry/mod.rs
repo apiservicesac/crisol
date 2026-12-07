@@ -15,11 +15,11 @@ mod related_resolver;
 mod related_trigger;
 
 pub use aggregate_trigger::AggregateTrigger;
-pub use change_observer::{ChangeFuture, ChangeObserver};
-pub use defaults_provider::{DefaultsFuture, DefaultsProvider};
+pub use change_observer::ChangeObserver;
+pub use defaults_provider::DefaultsProvider;
 pub(crate) use delegation_resolver::DelegationResolver;
 pub use dependency_path::DependencyPath;
-pub use job_handler::{JobFuture, JobHandler};
+pub use job_handler::JobHandler;
 pub use job_run::JobRun;
 pub use model_schema::ModelSchema;
 pub use record_observer::RecordObserver;

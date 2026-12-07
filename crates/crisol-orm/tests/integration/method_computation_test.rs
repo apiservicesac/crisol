@@ -2,11 +2,12 @@ use std::sync::Arc;
 
 use crate::support::TestDatabase;
 use crisol_core::{
-    Domain, DomainOperator, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value,
+    BoxFuture, Domain, DomainOperator, FieldDefinition, FieldValues, ModelDefinition,
+    ModuleManifest, Value,
 };
 use crisol_orm::{
-    ComputeArguments, Environment, MethodDefinition, MethodExposure, MethodFuture, MethodHandler,
-    Module, NextMethod, RecordSet, RegistryBuilder, SearchOptions,
+    ComputeArguments, Environment, MethodDefinition, MethodExposure, MethodHandler, Module,
+    NextMethod, OrmError, RecordSet, RegistryBuilder, SearchOptions,
 };
 use rust_decimal::Decimal;
 
@@ -21,7 +22,7 @@ impl MethodHandler for ActiveLanguageCount {
         _records: RecordSet,
         arguments: serde_json::Value,
         _next: NextMethod,
-    ) -> MethodFuture<'a> {
+    ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             let count = environment
                 .search_count(
@@ -48,7 +49,7 @@ impl MethodHandler for SameNameContact {
         _records: RecordSet,
         arguments: serde_json::Value,
         _next: NextMethod,
-    ) -> MethodFuture<'a> {
+    ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             let records = ComputeArguments::records(&arguments).to_vec();
             let mut answer = Vec::with_capacity(records.len());
@@ -108,7 +109,7 @@ impl MethodHandler for CompanyRate {
         _records: RecordSet,
         arguments: serde_json::Value,
         _next: NextMethod,
-    ) -> MethodFuture<'a> {
+    ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             let base = BaseRate::read(environment).await?;
             let records = ComputeArguments::records(&arguments).to_vec();
@@ -138,7 +139,7 @@ impl MethodHandler for CompanyRateInverse {
         _records: RecordSet,
         arguments: serde_json::Value,
         _next: NextMethod,
-    ) -> MethodFuture<'a> {
+    ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             let base = BaseRate::read(environment).await?;
             let company_rate = ComputeArguments::values(&arguments)["company_rate"]
@@ -161,7 +162,7 @@ impl MethodHandler for NameOnchange {
         _records: RecordSet,
         arguments: serde_json::Value,
         _next: NextMethod,
-    ) -> MethodFuture<'a> {
+    ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             let name = ComputeArguments::values(&arguments)["name"]
                 .as_str()
@@ -189,7 +190,7 @@ impl MethodHandler for ActiveLanguageCountPlusOne {
         records: RecordSet,
         arguments: serde_json::Value,
         next: NextMethod,
-    ) -> MethodFuture<'a> {
+    ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             let original = next.call(environment, records, arguments).await?;
             Ok(serde_json::Value::Array(

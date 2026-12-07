@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
-use crisol_core::{CrisolError, Domain, DomainOperator, FieldKind, FieldValues, Value};
+use crisol_core::{BoxFuture, CrisolError, Domain, DomainOperator, FieldKind, FieldValues, Value};
 use crisol_orm::sql::{JsonValueReader, SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{DefaultsFuture, DefaultsProvider, Environment, OrmError, SearchOptions};
+use crisol_orm::{DefaultsProvider, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 use sqlx::Row;
 
@@ -209,7 +209,7 @@ impl DefaultsProvider for DefaultValues {
         &'a self,
         environment: &'a mut Environment,
         model: &'a str,
-    ) -> DefaultsFuture<'a> {
+    ) -> BoxFuture<'a, Result<FieldValues, OrmError>> {
         Box::pin(Self::applicable(environment, model))
     }
 }

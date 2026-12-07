@@ -1,5 +1,6 @@
+use crisol_core::BoxFuture;
 use crisol_orm::sql::SqlStatement;
-use crisol_orm::{ChangeFuture, ChangeObserver, Environment};
+use crisol_orm::{ChangeObserver, Environment, OrmError};
 
 /// Points every field access entry at its `ir.model.fields` record
 /// (`field_id`) from its model and field names, in the same transaction as
@@ -26,7 +27,7 @@ impl ChangeObserver for FieldAccessLink {
         &'a self,
         environment: &'a mut Environment,
         _model: &'a str,
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
             environment
                 .execute(SqlStatement::without_parameters(Self::LINK.to_owned()))

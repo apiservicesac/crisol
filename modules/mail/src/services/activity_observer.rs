@@ -1,5 +1,5 @@
-use crisol_core::{CodeTerm, FieldValues, Value};
-use crisol_orm::{ChangeFuture, Environment, ModelSchema, OrmError, RecordObserver};
+use crisol_core::{BoxFuture, CodeTerm, FieldValues, Value};
+use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 use super::{CurrentPartner, EmailLayout, FollowerSubscriptions, MessagePoster, PostedMessage};
 
@@ -118,7 +118,7 @@ impl RecordObserver for ActivityObserver {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = model;
         Box::pin(Self::assigned(environment, ids))
     }
@@ -129,7 +129,7 @@ impl RecordObserver for ActivityObserver {
         model: &'a str,
         previous: &'a [FieldValues],
         values: &'a FieldValues,
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = model;
         Box::pin(async move {
             let Some(new_user) = values.get("user_id").and_then(Value::as_integer) else {
@@ -152,7 +152,7 @@ impl RecordObserver for ActivityObserver {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (environment, model, ids);
         Box::pin(async { Ok(()) })
     }

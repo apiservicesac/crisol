@@ -1,7 +1,8 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use crisol_orm::{OrmError, PdfDocument, PdfEngine, PdfFuture};
+use crisol_core::BoxFuture;
+use crisol_orm::{OrmError, PdfDocument, PdfEngine};
 use tokio::sync::Semaphore;
 
 use crate::PaperMuncherSession;
@@ -43,7 +44,7 @@ impl PdfEngine for PaperMuncherPdfEngine {
         Self::NAME
     }
 
-    fn render<'a>(&'a self, document: &'a PdfDocument) -> PdfFuture<'a, Vec<u8>> {
+    fn render<'a>(&'a self, document: &'a PdfDocument) -> BoxFuture<'a, Result<Vec<u8>, OrmError>> {
         Box::pin(async move {
             let _permit = self
                 .processes

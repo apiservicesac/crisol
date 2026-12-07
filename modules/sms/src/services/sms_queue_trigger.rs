@@ -1,7 +1,7 @@
 use chrono::Utc;
-use crisol_core::{FieldValues, Value};
+use crisol_core::{BoxFuture, FieldValues, Value};
 use crisol_module_base::services::XmlReferences;
-use crisol_orm::{ChangeFuture, Environment, ModelSchema, RecordObserver};
+use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 /// Wakes the SMS queue up when messages are queued (Odoo's `sms.sms`
 /// `create` calling the queue cron's `_trigger`): the worker sends them
@@ -49,7 +49,7 @@ impl RecordObserver for SmsQueueTrigger {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (model, ids);
         Box::pin(Self::trigger(environment))
     }
@@ -60,7 +60,7 @@ impl RecordObserver for SmsQueueTrigger {
         model: &'a str,
         previous: &'a [FieldValues],
         values: &'a FieldValues,
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (model, previous);
         Box::pin(async move {
             if values.get("state").and_then(Value::as_text) == Some("outgoing") {
@@ -75,7 +75,7 @@ impl RecordObserver for SmsQueueTrigger {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-    ) -> ChangeFuture<'a> {
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (environment, model, ids);
         Box::pin(async { Ok(()) })
     }
