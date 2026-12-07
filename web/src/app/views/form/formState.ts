@@ -52,12 +52,18 @@ export class FormState {
     return FormState.serialized({ ...this.given(), ...this.changes() }, fields);
   }
 
+  /** Computed fields that take no writes stay out: an onchange shows them, the server computes them. */
   private static serialized(values: RecordValues, fields: FieldDescriptions): RecordValues {
     return Object.fromEntries(
-      Object.entries(values).map(([fieldName, value]) => {
-        const many2one = fields[fieldName]?.type === 'many2one' && Array.isArray(value);
-        return [fieldName, many2one ? value[0] : (value ?? false)];
-      }),
+      Object.entries(values)
+        .filter(([fieldName]) => {
+          const field = fields[fieldName];
+          return !(field?.depends !== undefined && field.readonly === true);
+        })
+        .map(([fieldName, value]) => {
+          const many2one = fields[fieldName]?.type === 'many2one' && Array.isArray(value);
+          return [fieldName, many2one ? value[0] : (value ?? false)];
+        }),
     );
   }
 

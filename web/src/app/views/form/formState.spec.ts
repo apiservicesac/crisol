@@ -44,6 +44,18 @@ describe('FormState', () => {
     expect(state.serializedChanges(fields)).toEqual({ name: 'Acme Corp', is_company: false });
   });
 
+  it('leaves the computed fields that take no writes out of what saving sends', () => {
+    const state = new FormState();
+    const withComputed: FieldDescriptions = {
+      ...fields,
+      complete_name: { type: 'char', string: 'Complete Name', readonly: true, depends: ['name'] },
+      company_type: { type: 'selection', string: 'Company Type', depends: ['is_company'] },
+    };
+    state.setValue('name', 'Acme');
+    state.applyComputed({ complete_name: 'Acme', company_type: 'company' });
+    expect(state.serializedChanges(withComputed)).toEqual({ name: 'Acme', company_type: 'company' });
+  });
+
   it('shows defaults under the edits of a new record and creates it with the values its action gave', () => {
     const state = new FormState();
     state.defaults.set({ is_company: false, name: '' });

@@ -10,7 +10,8 @@ use super::FieldLabels;
 /// with labels in the user's language; computed fields list what they
 /// depend on (`depends`), for the form's onchange, and whether they are stored; one2many fields name the many2one
 /// pointing back (`relation_field`), which new lines get; fields an onchange method watches carry `onchange`.
-/// Fields hidden to the user are left out and read-only ones are marked so.
+/// Fields hidden to the user are left out and read-only ones (computed fields without an inverse among them) are
+/// marked so.
 pub struct FieldMetadata;
 
 impl FieldMetadata {
@@ -55,7 +56,8 @@ impl FieldMetadata {
             "required": field.required,
             "readonly": field.readonly
                 || ModelSchema::is_magic(&field.name)
-                || level == FieldAccessLevel::ReadOnly,
+                || level == FieldAccessLevel::ReadOnly
+                || !field.accepts_writes(),
         });
         if let (Some(FieldComputation::SameRecord { depends, .. }), Some(object)) =
             (&field.computation, description.as_object_mut())
