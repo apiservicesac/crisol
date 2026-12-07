@@ -7,6 +7,7 @@ import { CodeWidget } from './codeWidget';
 import { ColorPickerWidget } from './colorPickerWidget';
 import { CopyClipboardWidget } from './copyClipboardWidget';
 import type { FieldWidget } from './fieldWidget';
+import { ImageUrlWidget } from './imageUrlWidget';
 import { ImageWidget } from './imageWidget';
 import { LinkWidget } from './linkWidget';
 import { Many2manyTagsWidget } from './many2manyTagsWidget';
@@ -24,6 +25,7 @@ export const namedWidgets: Readonly<Record<string, Type<FieldWidget>>> = {
   CopyClipboardChar: CopyClipboardWidget,
   email: LinkWidget,
   image: ImageWidget,
+  image_url: ImageUrlWidget,
   many2many_tags: Many2manyTagsWidget,
   phone: LinkWidget,
   timezone_mismatch: TimezoneMismatchWidget,
