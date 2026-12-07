@@ -3,6 +3,7 @@ import type { Domain } from '../../core/api/types/domain';
 import type { FieldDescriptions, FieldType } from '../../core/api/types/fieldDescription';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { childElements } from '../shared/archQueries';
+import type { GroupBySpec } from '../../core/api/types/groupBySpec';
 
 export interface SearchField {
   name: string;
@@ -14,14 +15,6 @@ export interface SearchFilter {
   name: string;
   label: string;
   domain: Domain;
-}
-
-export interface GroupBySpec {
-  /** Field name, with an optional date granularity: `create_date:month`. */
-  groupBy: string;
-  label: string;
-  /** The `name` of the arch's filter, for `search_default_<name>`; absent for custom groupings. */
-  name?: string;
 }
 
 /** A section of the search panel (Odoo's `<searchpanel>`): the values of a field, each with its count. */

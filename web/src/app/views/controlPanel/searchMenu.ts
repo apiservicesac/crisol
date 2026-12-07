@@ -7,8 +7,8 @@ import { IconButton } from '../../design/iconButton/iconButton';
 import { Input } from '../../design/input/input';
 import { Select, type SelectOption } from '../../design/select/select';
 import type { CollectionState } from './collectionState';
-import type { Favorite } from './favorite';
-import type { FavoriteChoice } from './favoriteChoice';
+import type { Favorite } from '../../core/api/types/favorite';
+import type { FavoriteChoice } from '../../core/api/types/favoriteChoice';
 import type { SearchArch } from './searchArch';
 
 /** Filters, Group by and Favorites (saved searches, `ir.filters`), opened from the search bar toggle. */

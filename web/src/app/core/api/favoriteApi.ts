@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { queryOptions } from '@tanstack/angular-query';
-import type { Favorite } from '../../views/controlPanel/favorite';
+import type { Favorite } from './types/favorite';
 import { ApiClient } from './apiClient';
 import { trustServerJson } from './narrow';
 import type { Domain } from './types/domain';

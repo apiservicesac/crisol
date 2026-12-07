@@ -4,8 +4,8 @@ import { Icon } from '../../design/icon/icon';
 import type { SelectOption } from '../../design/select/select';
 import type { CollectionState } from './collectionState';
 import { FacetChip } from './facetChip';
-import type { Favorite } from './favorite';
-import type { FavoriteChoice } from './favoriteChoice';
+import type { Favorite } from '../../core/api/types/favorite';
+import type { FavoriteChoice } from '../../core/api/types/favoriteChoice';
 import type { SearchArch } from './searchArch';
 import { SearchMenu } from './searchMenu';
 

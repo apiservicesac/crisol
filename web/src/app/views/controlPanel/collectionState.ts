@@ -1,8 +1,9 @@
 import { signal } from '@angular/core';
 import type { Domain } from '../../core/api/types/domain';
 import { domainAnd, domainOr } from '../shared/domainAlgebra';
-import type { Favorite } from './favorite';
-import type { GroupBySpec, SearchArch } from './searchArch';
+import type { Favorite } from '../../core/api/types/favorite';
+import type { GroupBySpec } from '../../core/api/types/groupBySpec';
+import type { SearchArch } from './searchArch';
 import type { FieldSearch, SearchFacet } from './searchFacet';
 
 /** How an action shows its records: from a list or a kanban arch. */

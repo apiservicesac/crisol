@@ -29,7 +29,7 @@ import {
   type CollectionViewType,
 } from '../../views/controlPanel/collectionState';
 import { CollectionStateStore } from '../../views/controlPanel/collectionStateStore';
-import type { FavoriteChoice } from '../../views/controlPanel/favoriteChoice';
+import type { FavoriteChoice } from '../../core/api/types/favoriteChoice';
 import { ControlPanel } from '../../views/controlPanel/controlPanel';
 import { GearMenu } from '../../views/controlPanel/gearMenu';
 import { PrintMenu } from '../../views/controlPanel/printMenu';

@@ -1,5 +1,5 @@
 import { CollectionState } from './collectionState';
-import type { Favorite } from './favorite';
+import type { Favorite } from '../../core/api/types/favorite';
 import type { SearchArch } from './searchArch';
 
 describe('collection state favorites', () => {
