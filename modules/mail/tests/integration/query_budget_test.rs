@@ -59,11 +59,7 @@ async fn writing_tracked_fields_is_set_based() {
         )
         .await
         .unwrap();
-    QueryBudget {
-        fixed: 20,
-        per_record: 17,
-    }
-    .assert_within(
+    QueryBudget::constant(30).assert_within(
         "tracked write",
         RECORDS as u64,
         environment.query_count() - before,

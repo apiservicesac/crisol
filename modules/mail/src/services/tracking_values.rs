@@ -1,3 +1,5 @@
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+
 use chrono::{NaiveTime, TimeZone, Utc};
 use crisol_core::{DomainParser, FieldDefinition, FieldKind, FieldValues, Value};
 use crisol_orm::{Environment, ModelSchema, OrmError, SearchOptions};
@@ -24,40 +26,91 @@ impl TrackingValues {
         fields
     }
 
-    /// The rows for the tracked fields whose value went from `previous` to
-    /// `current`.
-    pub async fn changes(
+    /// For each `(previous, current)` pair of a record, the rows of the
+    /// tracked fields whose value changed. The field ids and the names of
+    /// the many2one values are read once for all the records.
+    pub async fn changes_many(
         environment: &mut Environment,
         schema: &ModelSchema,
-        previous: &FieldValues,
-        current: &FieldValues,
-    ) -> Result<Vec<FieldValues>, OrmError> {
-        let changed: Vec<&FieldDefinition> = Self::tracked_fields(schema)
-            .into_iter()
-            .filter(|field| previous.contains(&field.name))
-            .filter(|field| {
-                let old = previous.get(&field.name).unwrap_or(&Value::Null);
-                let new = current.get(&field.name).unwrap_or(&Value::Null);
-                Self::normalized(old) != Self::normalized(new)
+        records: &[(&FieldValues, &FieldValues)],
+    ) -> Result<Vec<Vec<FieldValues>>, OrmError> {
+        let tracked = Self::tracked_fields(schema);
+        let changed: Vec<Vec<&FieldDefinition>> = records
+            .iter()
+            .map(|(previous, current)| {
+                tracked
+                    .iter()
+                    .copied()
+                    .filter(|field| previous.contains(&field.name))
+                    .filter(|field| {
+                        let old = previous.get(&field.name).unwrap_or(&Value::Null);
+                        let new = current.get(&field.name).unwrap_or(&Value::Null);
+                        Self::normalized(old) != Self::normalized(new)
+                    })
+                    .collect()
             })
             .collect();
-        if changed.is_empty() {
-            return Ok(Vec::new());
-        }
-        let field_ids = Self::field_ids(environment, &schema.name, &changed).await?;
-        let mut rows = Vec::with_capacity(changed.len());
-        for field in changed {
-            let mut row = FieldValues::new();
-            if let Some(field_id) = field_ids.iter().find(|(name, _)| name == &field.name) {
-                row.insert("field_id", Value::Integer(field_id.1));
+        let mut fields: Vec<&FieldDefinition> = Vec::new();
+        for field in changed.iter().flatten() {
+            if !fields.iter().any(|known| known.name == field.name) {
+                fields.push(field);
             }
-            let old = previous.get(&field.name).unwrap_or(&Value::Null);
-            let new = current.get(&field.name).unwrap_or(&Value::Null);
-            Self::store(environment, field, "old", old, &mut row).await?;
-            Self::store(environment, field, "new", new, &mut row).await?;
-            rows.push(row);
         }
-        Ok(rows)
+        if fields.is_empty() {
+            return Ok(vec![Vec::new(); records.len()]);
+        }
+        let field_ids = Self::field_ids(environment, &schema.name, &fields).await?;
+        let names = Self::many2one_names(environment, records, &changed).await?;
+        Ok(records
+            .iter()
+            .zip(&changed)
+            .map(|((previous, current), fields)| {
+                fields
+                    .iter()
+                    .map(|field| {
+                        let mut row = FieldValues::new();
+                        if let Some(field_id) = field_ids.get(&field.name) {
+                            row.insert("field_id", Value::Integer(*field_id));
+                        }
+                        let old = previous.get(&field.name).unwrap_or(&Value::Null);
+                        let new = current.get(&field.name).unwrap_or(&Value::Null);
+                        Self::store(field, "old", old, &names, &mut row);
+                        Self::store(field, "new", new, &names, &mut row);
+                        row
+                    })
+                    .collect()
+            })
+            .collect())
+    }
+
+    /// The display names of the many2one values that changed, by comodel
+    /// and id: one read per comodel.
+    async fn many2one_names(
+        environment: &mut Environment,
+        records: &[(&FieldValues, &FieldValues)],
+        changed: &[Vec<&FieldDefinition>],
+    ) -> Result<HashMap<(String, i64), String>, OrmError> {
+        let mut wanted: BTreeMap<&str, BTreeSet<i64>> = BTreeMap::new();
+        for ((previous, current), fields) in records.iter().zip(changed) {
+            for field in fields {
+                if let FieldKind::Many2one { comodel, .. } = &field.kind {
+                    let ids = wanted.entry(comodel.as_str()).or_default();
+                    for values in [previous, current] {
+                        if let Some(id) = values.get(&field.name).and_then(Value::as_integer) {
+                            ids.insert(id);
+                        }
+                    }
+                }
+            }
+        }
+        let mut names = HashMap::new();
+        for (comodel, ids) in wanted {
+            let ids: Vec<i64> = ids.into_iter().collect();
+            for (id, name) in environment.display_names(comodel, &ids).await? {
+                names.insert((comodel.to_owned(), id), name);
+            }
+        }
+        Ok(names)
     }
 
     /// Empty texts and false read alike.
@@ -69,13 +122,13 @@ impl TrackingValues {
         }
     }
 
-    async fn store(
-        environment: &mut Environment,
+    fn store(
         field: &FieldDefinition,
         side: &str,
         value: &Value,
+        names: &HashMap<(String, i64), String>,
         row: &mut FieldValues,
-    ) -> Result<(), OrmError> {
+    ) {
         let column = |kind: &str| format!("{side}_value_{kind}");
         match (&field.kind, value) {
             (_, Value::Null) => {}
@@ -109,10 +162,9 @@ impl TrackingValues {
                 row.insert(&column("char"), Value::Text(label.to_owned()));
             }
             (FieldKind::Many2one { comodel, .. }, Value::Integer(id)) => {
-                let name = environment
-                    .display_names(comodel, &[*id])
-                    .await?
-                    .remove(id)
+                let name = names
+                    .get(&(comodel.clone(), *id))
+                    .cloned()
                     .unwrap_or_default();
                 row.insert(&column("integer"), Value::Integer(*id));
                 row.insert(&column("char"), Value::Text(name));
@@ -128,14 +180,13 @@ impl TrackingValues {
                 row.insert(&column("char"), Value::Text(text));
             }
         }
-        Ok(())
     }
 
     async fn field_ids(
         environment: &mut Environment,
         model: &str,
         fields: &[&FieldDefinition],
-    ) -> Result<Vec<(String, i64)>, OrmError> {
+    ) -> Result<HashMap<String, i64>, OrmError> {
         let names: Vec<&str> = fields.iter().map(|field| field.name.as_str()).collect();
         let domain = DomainParser::parse(&json!([["model", "=", model], ["name", "in", names]]))?;
         environment.enter_sudo();

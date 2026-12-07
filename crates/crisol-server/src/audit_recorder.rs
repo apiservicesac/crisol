@@ -5,7 +5,8 @@ use serde_json::Value as Json;
 use crate::ApiError;
 
 /// Writes one `audit.log` entry per API change, without credentials
-/// (`SecretRedactor`).
+/// (`SecretRedactor`); the entries of a write on many records are created
+/// together.
 pub struct AuditRecorder;
 
 impl AuditRecorder {
@@ -19,6 +20,19 @@ impl AuditRecorder {
         method: Option<&str>,
         changes: Json,
     ) -> Result<(), ApiError> {
+        let entry = Self::entry(environment, model, record_ids, operation, method, changes).await?;
+        Self::create(environment, vec![entry]).await
+    }
+
+    /// The entry of a change, its credentials redacted.
+    async fn entry(
+        environment: &mut Environment,
+        model: &str,
+        record_ids: &[i64],
+        operation: &str,
+        method: Option<&str>,
+        changes: Json,
+    ) -> Result<FieldValues, ApiError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model).ok();
         let secret_value = match schema {
@@ -43,8 +57,19 @@ impl AuditRecorder {
         if let Some(method) = method {
             entry = entry.with("method", method);
         }
+        Ok(entry)
+    }
+
+    /// Creates the entries in one create, as the superuser.
+    async fn create(
+        environment: &mut Environment,
+        entries: Vec<FieldValues>,
+    ) -> Result<(), ApiError> {
+        if entries.is_empty() {
+            return Ok(());
+        }
         environment.enter_sudo();
-        let created = environment.create(Self::MODEL, vec![entry]).await;
+        let created = environment.create(Self::MODEL, entries).await;
         environment.leave_sudo();
         created?;
         Ok(())
@@ -77,6 +102,7 @@ impl AuditRecorder {
         previous_records: &[FieldValues],
         written: &FieldValues,
     ) -> Result<(), ApiError> {
+        let mut entries = Vec::with_capacity(previous_records.len());
         for previous in previous_records {
             let mut changes = serde_json::Map::new();
             for (field_name, new_value) in written.iter() {
@@ -92,16 +118,18 @@ impl AuditRecorder {
                 .get("id")
                 .and_then(Value::as_integer)
                 .unwrap_or_default();
-            Self::record(
-                environment,
-                model,
-                &[record_id],
-                "write",
-                None,
-                Json::Object(changes),
-            )
-            .await?;
+            entries.push(
+                Self::entry(
+                    environment,
+                    model,
+                    &[record_id],
+                    "write",
+                    None,
+                    Json::Object(changes),
+                )
+                .await?,
+            );
         }
-        Ok(())
+        Self::create(environment, entries).await
     }
 }

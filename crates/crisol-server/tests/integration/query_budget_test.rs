@@ -118,9 +118,5 @@ async fn writing_many_records_with_their_audit_is_set_based() {
             json!({ "ids": ids, "values": { "email": "changed@example.com", "phone": "+51 999 000 111" } }),
         )
         .await;
-    QueryBudget {
-        fixed: 13,
-        per_record: 2,
-    }
-    .assert_within("POST /write with audit", RECORDS as u64, written);
+    QueryBudget::constant(20).assert_within("POST /write with audit", RECORDS as u64, written);
 }

@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crisol_core::{CodeTerm, FieldKind, FieldValues, Value};
 use crisol_module_base::services::XmlReferences;
@@ -105,39 +105,42 @@ impl ThreadObserver {
             .read(environment, &names)
             .await;
         environment.leave_sudo();
-        let user_fields = Self::user_fields(schema);
-        for row in current? {
-            let id = row.get("id").and_then(Value::as_integer);
-            let Some(before) = previous
-                .iter()
-                .find(|before| before.get("id").and_then(Value::as_integer) == id)
-            else {
+        let current = current?;
+        let previous_by_id: HashMap<i64, &FieldValues> = previous
+            .iter()
+            .filter_map(|before| Some((before.get("id").and_then(Value::as_integer)?, before)))
+            .collect();
+        let records: Vec<(&FieldValues, &FieldValues)> = current
+            .iter()
+            .filter_map(|row| {
+                let id = row.get("id").and_then(Value::as_integer)?;
+                Some((*previous_by_id.get(&id)?, row))
+            })
+            .collect();
+        let changes = TrackingValues::changes_many(environment, schema, &records).await?;
+        let mut changed_rows = Vec::new();
+        let mut notes = Vec::new();
+        for ((_, row), tracking) in records.iter().zip(changes) {
+            let Some(res_id) = row.get("id").and_then(Value::as_integer) else {
                 continue;
             };
-            let Some(res_id) = id else {
-                continue;
-            };
-            let changes = TrackingValues::changes(environment, schema, before, &row).await?;
-            if changes.is_empty() {
+            if tracking.is_empty() {
                 continue;
             }
-            let changed_users: Vec<String> = user_fields
-                .iter()
-                .filter(|name| before.contains(name))
-                .cloned()
-                .collect();
-            Self::follow_users(
-                environment,
-                model,
-                std::slice::from_ref(&row),
-                &changed_users,
-            )
-            .await?;
-            let note = PostedMessage::note("")
-                .message_type(PostedMessage::NOTIFICATION)
-                .tracking(changes);
-            MessagePoster::post(environment, model, res_id, &note).await?;
+            changed_rows.push((*row).clone());
+            notes.push((
+                res_id,
+                PostedMessage::note("")
+                    .message_type(PostedMessage::NOTIFICATION)
+                    .tracking(tracking),
+            ));
         }
+        let changed_users: Vec<String> = Self::user_fields(schema)
+            .into_iter()
+            .filter(|name| previous.iter().any(|before| before.contains(name)))
+            .collect();
+        Self::follow_users(environment, model, &changed_rows, &changed_users).await?;
+        MessagePoster::post_many(environment, model, &notes).await?;
         Ok(())
     }
 
