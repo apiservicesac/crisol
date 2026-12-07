@@ -50,6 +50,10 @@ async fn strings_lists_and_dicts_have_their_methods() {
         "Invoice F001 - 3.14"
     );
     assert_eq!(text("'abcdef'[1:3]").await, "bc");
+    assert_eq!(
+        text("'%05d|%-4s|%4s|%+.1f|%05.1f' % (42, 'ab', 'cd', 2.25, -3.14)").await,
+        "00042|ab  |  cd|+2.2|-03.1"
+    );
     assert_eq!(text("{'a': 1}.get('b', 2)").await, "2");
     assert_eq!(text("{'a': 1}['a']").await, "1");
     assert_eq!(text("len('ñandú') + len([1, 2])").await, "7");
