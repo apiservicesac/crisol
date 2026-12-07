@@ -9,8 +9,8 @@ use sqlx::Row;
 
 use super::{
     ChangePropagator, ComputeRunner, ConstraintChecker, DefaultResolver, InverseApplier,
-    ParentPathMaintainer, ReadExecutor, RelatedValues, SelectionResolver, TransientVacuum,
-    ValuesNormalizer, ValuesValidator, WriteExecutor,
+    ParentPathMaintainer, ReadExecutor, RelatedValues, RelationalValues, SelectionResolver,
+    TransientVacuum, ValuesNormalizer, ValuesValidator, WriteExecutor,
 };
 use crate::access::{NestedWriteGuard, Operation, RecordGuard};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
@@ -21,13 +21,6 @@ use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError
 /// `INSERT ... SELECT * FROM unnest(...)` per batch, whatever the row count.
 /// One2many children are created together, batched across all parents.
 pub(crate) struct CreateExecutor;
-
-/// Values split out of a row before the INSERT: relations and binary contents.
-struct RelationalValues {
-    children: Vec<(String, Vec<FieldValues>)>,
-    links: Vec<(String, Vec<i64>)>,
-    contents: Vec<(String, Option<String>)>,
-}
 
 impl CreateExecutor {
     pub(crate) const BATCH_SIZE: usize = 10_000;

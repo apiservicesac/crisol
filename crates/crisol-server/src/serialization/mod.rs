@@ -1,5 +1,6 @@
 mod action_references;
 mod address_format_arranger;
+mod arch_access;
 mod arch_access_filter;
 mod arch_json_converter;
 mod company_country;
@@ -17,6 +18,7 @@ mod window_action_reader;
 
 pub(crate) use action_references::ActionReferences;
 pub(crate) use address_format_arranger::AddressFormatArranger;
+use arch_access::ArchAccess;
 pub(crate) use arch_access_filter::ArchAccessFilter;
 pub(crate) use arch_json_converter::ArchJsonConverter;
 pub(crate) use company_country::CompanyCountry;

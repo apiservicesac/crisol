@@ -4,7 +4,7 @@ use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError};
 use sqlx::Row;
 
-use super::SequenceAffix;
+use super::{SequenceAffix, SequenceSettings};
 use crate::models::Sequence;
 
 /// Takes the next number of an `ir.sequence` with one UPDATE that locks the
@@ -12,15 +12,6 @@ use crate::models::Sequence;
 /// so numbers never repeat nor skip. Call it when a document is confirmed,
 /// never for drafts, so the lock stays short.
 pub struct SequenceNumber;
-
-/// What a sequence needs to give a number.
-struct SequenceSettings {
-    prefix: Option<String>,
-    suffix: Option<String>,
-    padding: i64,
-    number_increment: i64,
-    use_date_range: bool,
-}
 
 impl SequenceNumber {
     pub const DATE_RANGE_MODEL: &'static str = "ir.sequence.date_range";

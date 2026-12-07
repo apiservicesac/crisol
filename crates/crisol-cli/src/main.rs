@@ -1,5 +1,6 @@
 mod bench;
 mod cli_arguments;
+mod cli_command;
 mod commands;
 mod filestore_location;
 mod installed_modules;
@@ -14,7 +15,8 @@ use std::time::Duration;
 use clap::Parser;
 
 use bench::BenchOptions;
-use cli_arguments::{CliArguments, CliCommand};
+use cli_arguments::CliArguments;
+use cli_command::CliCommand;
 use filestore_location::FilestoreLocation;
 use module_catalog::ModuleCatalog;
 use serve_options::ServeOptions;

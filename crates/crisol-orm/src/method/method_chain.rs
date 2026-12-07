@@ -1,14 +1,7 @@
 use std::sync::Arc;
 
-use super::{MethodExposure, MethodHandler};
+use super::{MethodExposure, MethodLink};
 use crate::access::Operation;
-
-/// One implementation in a chain and the module that contributed it.
-#[derive(Clone)]
-pub struct MethodLink {
-    pub module: String,
-    pub handler: Arc<dyn MethodHandler>,
-}
 
 /// Every implementation of a method, from the original (index 0) to the
 /// override of the last loaded module. Calls enter at the last link.
