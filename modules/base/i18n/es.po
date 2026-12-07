@@ -436,6 +436,7 @@ msgstr "Activar"
 #: model:ir.model.fields,field_description:base.field_crisol_grant__active
 #: model:ir.model.fields,field_description:base.field_ir_cron__active
 #: model:ir.model.fields,field_description:base.field_ir_filters__active
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__active
 #: model:ir.model.fields,field_description:base.field_ir_sequence__active
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__active
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__active
@@ -1324,6 +1325,7 @@ msgstr "Archivar y restaurar los registros"
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_field_access_search
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
+#: model_terms:ir.ui.view,arch_db:base.view_ir_mail_server_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_bank_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
 #: model_terms:ir.ui.view,arch_db:base.view_res_company_search
@@ -1685,6 +1687,11 @@ msgstr "Austria"
 #: model:ir.model.fields,field_description:base.field_res_users_identitycheck__auth_method
 msgid "Auth Method"
 msgstr "Método de autenticación"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__smtp_authentication
+msgid "Authenticate with"
+msgstr "Autentificar con"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_module__author
@@ -3552,6 +3559,27 @@ msgid "Chon"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_mail_server__smtp_encryption
+msgid ""
+"Choose the connection encryption scheme:\n"
+"- None: SMTP sessions are done in cleartext.\n"
+"- TLS (STARTTLS): TLS encryption is requested at start of SMTP session (Recommended)\n"
+"- SSL/TLS: SMTP sessions are encrypted with SSL/TLS through a dedicated port (default: 465)\n"
+"\n"
+"Choose an additionnal variant for SSL or TLS:\n"
+"- encryption and validation: encrypt the data and authentify the server using its SSL certificate (Recommended)\n"
+"- encryption only: encrypt the data but skip server authentication"
+msgstr ""
+"Elija el esquema de encriptación de la conexión:\n"
+"- Ninguno: Las sesiones SMTP se realizan en texto plano.\n"
+"- TLS (STARTTLS): Se solicita encriptación TLS al inicio de la sesión SMTP (recomendado).\n"
+"- SSL/TLS: Las sesiones SMTP se encriptan con SSL/TLS a través de un puerto dedicado (por defecto: 465)\n"
+"\n"
+"Elija una variante adicional para SSL o TLS:\n"
+"- Encriptación y validación: encripte los datos y autentique el servidor con su certificado SSL (recomendado).\n"
+"- Solo encriptación: encripte los datos pero omita la autenticación del servidor."
+
+#. module: base
 #: model:res.country,name:base.cx
 msgid "Christmas Island"
 msgstr "Isla de Navidad"
@@ -3777,6 +3805,15 @@ msgid ""
 msgstr ""
 "Separadas por comas: read, create, write, unlink, archive, export, import, "
 "print, una operación con nombre o * para todas"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_mail_server__from_filter
+msgid ""
+"Comma-separated list of addresses or domains for which this server can be used.\n"
+"e.g.: \"notification@odoo.com\" or \"odoo.com\""
+msgstr ""
+"Lista separada por comas de direcciones o dominios para los cuáles se puede usar este servidor.\n"
+"por ejemplo: \"notification@odoo.com\" o \"odoo.com\""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__comment
@@ -4025,6 +4062,22 @@ msgstr "Conecte servicios externos."
 #: model:res.country.state,name:base.state_us_7
 msgid "Connecticut"
 msgstr "Connecticut"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_mail_server_form
+msgid "Connection"
+msgstr "Conexión"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__smtp_encryption
+msgid "Connection Encryption"
+msgstr "Encriptación de la conexión"
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/services/smtp_delivery.rs:0
+msgid "Connection Test Successful!"
+msgstr "¡Prueba de conexión exitosa!"
 
 #. module: base
 #: model:res.country.state,name:base.RO_CT
@@ -4387,6 +4440,7 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_ir_cron_trigger__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_default__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_filters__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_data__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__create_uid
@@ -4443,6 +4497,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_ir_cron_trigger__create_date
 #: model:ir.model.fields,field_description:base.field_ir_default__create_date
 #: model:ir.model.fields,field_description:base.field_ir_filters__create_date
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model_data__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__create_date
@@ -5793,6 +5848,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_company__email
 #: model:ir.model.fields,field_description:base.field_res_partner__email
 #: model:ir.model.fields,field_description:base.field_res_users__email
+#: model:ir.ui.menu,name:base.menu_email
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
@@ -6139,6 +6195,11 @@ msgstr "F - CONSTRUCCIÓN"
 #: model:res.country.state,name:base.state_ng_fc
 msgid "FCT"
 msgstr "Territorio de la Capital Federal"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__from_filter
+msgid "FROM Filtering"
+msgstr "Filtro DESDE"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__crisol_job__state__failed
@@ -7610,6 +7671,11 @@ msgid "Hong Kong dollar"
 msgstr "dólar hongkonés"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_mail_server__smtp_host
+msgid "Hostname or IP of SMTP server"
+msgstr "Nombre de host o dirección IP del servidor SMTP"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.sequence_view
 msgid "Hour 00->12: %(h12)s"
 msgstr "Hora 00->12: %(h12)s"
@@ -7728,6 +7794,7 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_ir_cron_trigger__id
 #: model:ir.model.fields,field_description:base.field_ir_default__id
 #: model:ir.model.fields,field_description:base.field_ir_filters__id
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__id
 #: model:ir.model.fields,field_description:base.field_ir_model__id
 #: model:ir.model.fields,field_description:base.field_ir_model_data__id
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__id
@@ -9808,6 +9875,7 @@ msgstr "Último día del rango"
 #: model:ir.model.fields,field_description:base.field_ir_cron_trigger__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_default__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_filters__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_data__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__write_uid
@@ -9864,6 +9932,7 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_ir_cron_trigger__write_date
 #: model:ir.model.fields,field_description:base.field_ir_default__write_date
 #: model:ir.model.fields,field_description:base.field_ir_filters__write_date
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model_data__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__write_date
@@ -10589,6 +10658,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_in_mh
 msgid "Maharashtra"
 msgstr "Maharastra"
+
+#. module: base
+#: model:ir.model,name:base.model_ir_mail_server
+msgid "Mail Server"
+msgstr "Servidor de correo"
 
 #. module: base
 #: model:ir.ui.menu,name:base.menu_module_tree
@@ -11754,6 +11828,7 @@ msgstr "Provincia de Namangán"
 #: model:ir.model.fields,field_description:base.field_crisol_grant__name
 #: model:ir.model.fields,field_description:base.field_crisol_job__name
 #: model:ir.model.fields,field_description:base.field_ir_attachment__name
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__name
 #: model:ir.model.fields,field_description:base.field_ir_model_data__name
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__name
 #: model:ir.model.fields,field_description:base.field_ir_module_category__name
@@ -12257,6 +12332,11 @@ msgid "No"
 msgstr "No"
 
 #. module: base
+#: model:ir.actions.act_window,help:base.action_ir_mail_server_list
+msgid "No Outgoing Servers yet"
+msgstr "Todavía no hay servidores salientes"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_sequence__implementation__no_gap
 msgid "No gap"
 msgstr "Sin huecos"
@@ -12279,6 +12359,7 @@ msgstr "No actualizable"
 #. module: base
 #. odoo-python
 #: code:crates/crisol-server/src/serialization/value_labeler.rs:0
+#: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__none
 msgid "None"
 msgstr "Sin valor"
 
@@ -12781,6 +12862,16 @@ msgstr ""
 " destino, como su uso y propósito"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_mail_server__smtp_pass
+msgid "Optional password for SMTP authentication"
+msgstr "Contraseña opcional para la autenticación del SMTP"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_mail_server__smtp_user
+msgid "Optional username for SMTP authentication"
+msgstr "Usuario opcional para la autenticación del SMTP"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__selection_ids
 msgid "Options of selection fields"
 msgstr "Opciones de los campos de selección"
@@ -12940,6 +13031,25 @@ msgstr "Uguiyas (1973–2017)"
 #: model:res.country.state,name:base.state_es_or
 msgid "Ourense (Orense)"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_ir_mail_server_search
+msgid "Outgoing Mail Server"
+msgstr "Servidor de correo de salida"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_ir_mail_server_list
+#: model:ir.ui.menu,name:base.menu_mail_servers
+#: model_terms:ir.ui.view,arch_db:base.ir_mail_server_form
+#: model_terms:ir.ui.view,arch_db:base.ir_mail_server_list
+#: model_terms:ir.ui.view,arch_db:base.view_ir_mail_server_search
+msgid "Outgoing Mail Servers"
+msgstr "Servidores de correo de salida"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_mail_server_system
+msgid "Outgoing mail servers for administrators"
+msgstr "Servidores de correo saliente para administradores"
 
 #. module: base
 #: model:res.country.state,name:base.state_nl_ov
@@ -13282,6 +13392,7 @@ msgid "Pasco"
 msgstr "Departamento de Pasco"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__smtp_pass
 #: model:ir.model.fields,field_description:base.field_res_users_identitycheck__password
 #: model:ir.model.fields.selection,name:base.selection__res_users_identitycheck__auth_method__password
 msgid "Password"
@@ -13916,6 +14027,7 @@ msgstr "Imprimir los registros"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_job__priority
 #: model:ir.model.fields,field_description:base.field_ir_cron__priority
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__sequence
 msgid "Priority"
 msgstr "Prioridad"
 
@@ -15030,6 +15142,31 @@ msgstr "SHA-256 de la clave"
 #: model:ir.model.fields,help:base.field_auth_session__token_hash
 msgid "SHA-256 of the session token"
 msgstr "SHA-256 del token de sesión"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__smtp_port
+msgid "SMTP Port"
+msgstr "Puerto SMTP"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_mail_server__smtp_port
+msgid "SMTP Port. Usually 465 for SSL, and 25 or 587 for other cases."
+msgstr "Puerto SMTP. Habitualmente 465 para SSL, y 25 o 587 para otros casos."
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__smtp_host
+msgid "SMTP Server"
+msgstr "Servidor SMTP"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__ssl_strict
+msgid "SSL/TLS, encryption and validation"
+msgstr "SSL/TLS, encriptación y validación"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__ssl
+msgid "SSL/TLS, encryption only"
+msgstr "SSL/TLS, solo encriptación"
 
 #. module: base
 #: model:res.country.state,name:base.state_ee_74
@@ -16954,6 +17091,16 @@ msgid "TIN"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__starttls_strict
+msgid "TLS (STARTTLS), encryption and validation"
+msgstr "TLS (STARTTLS), encriptación y validación"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__starttls
+msgid "TLS (STARTTLS), encryption only"
+msgstr "TLS (STARTTLS), solo encriptación"
+
+#. module: base
 #: model:res.country.state,name:base.state_vn_VN-CT
 msgid "TP Cần Thơ"
 msgstr ""
@@ -17315,6 +17462,11 @@ msgstr "Provincia de Teruel"
 #: model:res.country.state,name:base.state_ch_ti
 msgid "Tessin"
 msgstr "Tesino"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_mail_server_form
+msgid "Test Connection"
+msgstr "Probar conexión"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.GEL
@@ -18594,6 +18746,13 @@ msgid "User-defined Filters"
 msgstr "Filtros definidos por el usuario"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_mail_server__smtp_user
+#: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_authentication__login
+#: model_terms:ir.ui.view,arch_db:base.ir_mail_server_form
+msgid "Username"
+msgstr "Nombre de usuario"
+
+#. module: base
 #: model:ir.actions.act_window,name:base.action_users
 #: model:ir.model.fields,field_description:base.field_ir_filters__user_ids
 #: model:ir.model.fields,field_description:base.field_res_groups__user_ids
@@ -19442,6 +19601,16 @@ msgid "What's this key for?"
 msgstr "¿Para qué es esta clave?"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_mail_server__sequence
+msgid ""
+"When no specific mail server is requested for a mail, the highest priority "
+"one is used. Default priority is 10 (smaller number = higher priority)"
+msgstr ""
+"Cuando para un correo no se especifica un servidor de correo en concreto, se"
+" usa el de mayor prioridad. La prioridad por defecto es 10 (número más "
+"pequeño = mayor prioridad)"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_company__tz
 #: model:ir.model.fields,help:base.field_res_partner__tz
 #: model:ir.model.fields,help:base.field_res_users__tz
@@ -20128,9 +20297,19 @@ msgid "e.g. My Company"
 msgstr "p. ej., Mi compañía"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_mail_server_form
+msgid "e.g. My Outgoing Server"
+msgstr "p. ej., mi servidor de salida"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "e.g. Sales Director"
 msgstr "p. ej., Director de ventas"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_mail_server_form
+msgid "e.g. email@domain.com, domain.com"
+msgstr "p. ej. email@dominio.com, dominio.com"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
