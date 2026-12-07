@@ -5,7 +5,7 @@ use crisol_core::{BoxFuture, CodeTerm, CrisolError, Domain, FieldValues};
 use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
-use super::{MessageTranslator, SearchOptions};
+use super::{ExternalReference, MessageTranslator, SearchOptions};
 use crate::access::{
     AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, Operation, RecordGuard,
 };
@@ -335,6 +335,32 @@ impl Environment {
 
     pub async fn rollback(self) -> Result<(), OrmError> {
         Ok(self.transaction.rollback().await?)
+    }
+
+    /// The id of the record an external identifier (`base.group_user`)
+    /// names, read as the superuser (Odoo's `env.ref`); an error when it
+    /// does not exist.
+    pub async fn reference(&mut self, xml_id: &str) -> Result<i64, OrmError> {
+        ExternalReference::resolve(self, xml_id, None)
+            .await?
+            .ok_or_else(|| ExternalReference::unknown(xml_id).into())
+    }
+
+    /// The id of the record an external identifier names, `None` when it
+    /// does not exist (`env.ref(xml_id, raise_if_not_found=False)`).
+    pub async fn reference_optional(&mut self, xml_id: &str) -> Result<Option<i64>, OrmError> {
+        ExternalReference::resolve(self, xml_id, None).await
+    }
+
+    /// The id of the record of `model` an external identifier names, `None`
+    /// when it names none: a report's `report_name` is also the external
+    /// identifier of its template view.
+    pub async fn reference_in(
+        &mut self,
+        model: &str,
+        xml_id: &str,
+    ) -> Result<Option<i64>, OrmError> {
+        ExternalReference::resolve(self, xml_id, Some(model)).await
     }
 
     pub fn browse(&self, model: &str, ids: Vec<i64>) -> RecordSet {

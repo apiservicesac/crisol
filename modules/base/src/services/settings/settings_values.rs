@@ -4,7 +4,7 @@ use serde_json::{Map, Value as Json, json};
 
 use crate::models::{ConfigSettings, InstalledModule};
 use crate::services::{
-    ConfigParameters, DefaultValues, GroupImplication, SettingKind, SettingsField, XmlReferences,
+    ConfigParameters, DefaultValues, GroupImplication, SettingKind, SettingsField,
 };
 
 /// Reads and saves `res.config.settings` the way Odoo's `default_get` and
@@ -90,7 +90,7 @@ impl SettingsValues {
                     implied_group,
                 } => {
                     let group_ids = Self::resolve(environment, groups).await?;
-                    let implied_id = XmlReferences::record_id(environment, implied_group).await?;
+                    let implied_id = environment.reference(implied_group).await?;
                     if field.is_on(&value) {
                         GroupImplication::apply(environment, &group_ids, implied_id).await?;
                     } else {
@@ -146,7 +146,7 @@ impl SettingsValues {
         groups: &[String],
         implied_group: &str,
     ) -> Result<bool, OrmError> {
-        let implied_id = XmlReferences::record_id(environment, implied_group).await?;
+        let implied_id = environment.reference(implied_group).await?;
         for group_id in Self::resolve(environment, groups).await? {
             if !GroupImplication::all_implied(environment, &[group_id])
                 .await?
@@ -164,7 +164,7 @@ impl SettingsValues {
     ) -> Result<Vec<i64>, OrmError> {
         let mut ids = Vec::with_capacity(xml_ids.len());
         for xml_id in xml_ids {
-            ids.push(XmlReferences::record_id(environment, xml_id).await?);
+            ids.push(environment.reference(xml_id).await?);
         }
         Ok(ids)
     }

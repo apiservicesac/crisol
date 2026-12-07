@@ -1,6 +1,5 @@
 use chrono::Utc;
 use crisol_core::{BoxFuture, CodeTerm, FieldValues, Value};
-use crisol_module_base::services::XmlReferences;
 use crisol_module_mail::services::TemplateMailer;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 use serde_json::json;
@@ -43,7 +42,7 @@ impl SecurityUpdateNotifier {
         user_ids: &[i64],
         activated: bool,
     ) -> Result<(), OrmError> {
-        let Ok(template_id) = XmlReferences::record_id(environment, Self::TEMPLATE).await else {
+        let Ok(template_id) = environment.reference(Self::TEMPLATE).await else {
             return Ok(());
         };
         let (subject, content) = if activated {

@@ -3,7 +3,7 @@ use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
 use crisol_module_auth_totp_mail::services::TotpMailLogin;
 use crisol_module_base::BaseModule;
-use crisol_module_base::services::{ConfigParameters, XmlReferences};
+use crisol_module_base::services::ConfigParameters;
 use crisol_module_mail::MailModule;
 use crisol_orm::{Environment, SearchOptions};
 use crisol_testkit::{SmtpCatcher, TestDatabase};
@@ -50,9 +50,7 @@ async fn database(label: &str, catcher: &SmtpCatcher) -> (TestDatabase, Environm
     )
     .await
     .unwrap();
-    let internal = XmlReferences::record_id(&mut environment, "base.group_user")
-        .await
-        .unwrap();
+    let internal = environment.reference("base.group_user").await.unwrap();
     let ann = environment
         .create(
             "res.users",

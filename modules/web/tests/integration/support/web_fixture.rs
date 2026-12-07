@@ -1,6 +1,6 @@
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
 use crisol_module_base::BaseModule;
-use crisol_module_base::services::{QwebRendering, XmlReferences};
+use crisol_module_base::services::QwebRendering;
 use crisol_module_web::WebModule;
 use crisol_orm::{Environment, ModuleDataFile};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue};
@@ -104,7 +104,7 @@ impl WebFixture {
     }
 
     pub(crate) async fn reference(environment: &mut Environment, xml_id: &str) -> i64 {
-        XmlReferences::record_id(environment, xml_id).await.unwrap()
+        environment.reference(xml_id).await.unwrap()
     }
 
     pub(crate) async fn print(environment: &mut Environment, partner_id: i64) -> String {

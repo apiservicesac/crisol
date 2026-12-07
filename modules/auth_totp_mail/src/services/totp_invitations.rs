@@ -1,5 +1,5 @@
 use crisol_core::{CodeTerm, Value};
-use crisol_module_base::services::{ConfigParameters, XmlReferences};
+use crisol_module_base::services::ConfigParameters;
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
@@ -38,7 +38,7 @@ impl TotpInvitations {
             "invite_url": format!("{}{}", base.trim_end_matches('/'), Self::PAGE),
             "inviter": inviter,
         });
-        let template_id = XmlReferences::record_id(environment, Self::TEMPLATE).await?;
+        let template_id = environment.reference(Self::TEMPLATE).await?;
         let invited = environment
             .as_superuser(async |environment| {
                 let users = environment

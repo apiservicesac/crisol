@@ -1,7 +1,6 @@
 use crisol_core::{FieldKind, Value};
-use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters};
 use crisol_orm::{Environment, FieldAttachments, ModelSchema};
-use sqlx::Row;
 
 use crate::{
     DocumentRule, GrantCompiler, PermissionPolicy, PermissionSubject, PredicateAlgebra,
@@ -23,8 +22,7 @@ use crate::{
 pub struct AttachmentRule;
 
 impl AttachmentRule {
-    pub const SYSTEM_GROUP_MODULE: &'static str = "base";
-    pub const SYSTEM_GROUP_NAME: &'static str = "group_system";
+    pub const SYSTEM_GROUP: &'static str = "base.group_system";
     pub const RES_MODEL: &'static str = "res_model";
     pub const RES_ID: &'static str = "res_id";
 
@@ -101,21 +99,7 @@ impl AttachmentRule {
         environment: &mut Environment,
         subject: &PermissionSubject,
     ) -> Result<bool, SecurityError> {
-        let mut parameters = SqlParameters::new();
-        let module = parameters.push_text(Self::SYSTEM_GROUP_MODULE);
-        let name = parameters.push_text(Self::SYSTEM_GROUP_NAME);
-        let groups = parameters.push_ids(&subject.group_ids);
-        let sql = format!(
-            "SELECT EXISTS (SELECT 1 FROM \"ir_model_data\" WHERE \"module\" = {module} \
-             AND \"name\" = {name} AND \"res_id\" = ANY({groups}))"
-        );
-        let rows = environment
-            .fetch_all(SqlStatement::new(sql, parameters))
-            .await?;
-        Ok(rows
-            .first()
-            .map(|row| row.try_get::<bool, _>(0))
-            .transpose()?
-            .unwrap_or(false))
+        let system = environment.reference_optional(Self::SYSTEM_GROUP).await?;
+        Ok(system.is_some_and(|group_id| subject.group_ids.contains(&group_id)))
     }
 }

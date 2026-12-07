@@ -1,7 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crisol_core::{BoxFuture, CodeTerm, FieldKind, FieldValues, Value};
-use crisol_module_base::services::XmlReferences;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 use serde_json::json;
 
@@ -32,7 +31,8 @@ impl ThreadObserver {
     /// Whether `mail`'s data is loaded: while it installs, records created
     /// by the data of the modules loaded before it are not logged.
     async fn ready(environment: &mut Environment) -> bool {
-        XmlReferences::record_id(environment, PostedMessage::NOTE_SUBTYPE)
+        environment
+            .reference(PostedMessage::NOTE_SUBTYPE)
             .await
             .is_ok()
     }

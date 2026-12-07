@@ -9,7 +9,6 @@ mod reports;
 mod sequences;
 mod settings;
 mod users;
-mod xml_references;
 
 pub use currencies::{CompanyRates, CurrencyFormat};
 pub use languages::{LanguageFormats, TimezoneOffset, Timezones};
@@ -33,4 +32,3 @@ pub use users::{
     ApiKeyDuration, DeviceRevocation, GroupImplication, IdentityCheck, NewUserGroups,
     UserInvitations,
 };
-pub use xml_references::XmlReferences;

@@ -1,4 +1,3 @@
-use crisol_module_base::services::XmlReferences;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Map, Value as Json, json};
 
@@ -43,7 +42,7 @@ impl PartnerEnrichment {
                 Self::optional(&record.condition),
             );
         }
-        let peru = XmlReferences::record_id(environment, Self::PERU).await?;
+        let peru = environment.reference(Self::PERU).await?;
         values.insert(
             "country_id".to_owned(),
             Self::link(environment, "res.country", peru).await?,

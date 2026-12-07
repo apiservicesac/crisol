@@ -1,6 +1,5 @@
 use chrono::Utc;
 use crisol_core::{BoxFuture, FieldValues, Value};
-use crisol_module_base::services::XmlReferences;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 /// Wakes the SMS queue up when messages are queued (Odoo's `sms.sms`
@@ -15,7 +14,7 @@ impl SmsQueueTrigger {
 
     /// Asks the queue's scheduled action to run now.
     pub async fn trigger(environment: &mut Environment) -> Result<(), crisol_orm::OrmError> {
-        let Ok(cron_id) = XmlReferences::record_id(environment, Self::CRON).await else {
+        let Ok(cron_id) = environment.reference(Self::CRON).await else {
             return Ok(());
         };
         let created = environment

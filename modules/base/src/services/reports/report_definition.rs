@@ -78,35 +78,13 @@ impl ReportDefinition {
         environment: &mut Environment,
         reference: &str,
     ) -> Result<Vec<FieldValues>, OrmError> {
-        if let Some((module, name)) = reference.split_once('.') {
-            let domain = Domain::condition("module", DomainOperator::Equal, json!(module))
-                .and(Domain::condition(
-                    "name",
-                    DomainOperator::Equal,
-                    json!(name),
-                ))
-                .and(Domain::condition(
-                    "model",
-                    DomainOperator::Equal,
-                    json!(Self::MODEL),
-                ));
-            let identifiers = environment
-                .search_read(
-                    "ir.model.data",
-                    &domain,
-                    &["res_id"],
-                    &SearchOptions::new().limit(1),
-                )
-                .await?;
-            if let Some(id) = identifiers
-                .first()
-                .and_then(|identifier| identifier.get("res_id").and_then(Value::as_integer))
-            {
-                return environment
-                    .browse(Self::MODEL, vec![id])
-                    .read(environment, &Self::FIELDS)
-                    .await;
-            }
+        if reference.contains('.')
+            && let Some(id) = environment.reference_in(Self::MODEL, reference).await?
+        {
+            return environment
+                .browse(Self::MODEL, vec![id])
+                .read(environment, &Self::FIELDS)
+                .await;
         }
         let domain = Domain::condition("report_name", DomainOperator::Equal, json!(reference));
         environment

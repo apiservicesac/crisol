@@ -1,7 +1,6 @@
 use chrono::Utc;
 use crisol_core::CodeTerm;
 use crisol_module_auth_totp::services::{Totp, TotpLogin, TotpRateLimit};
-use crisol_module_base::services::XmlReferences;
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
@@ -62,7 +61,7 @@ impl TotpMailLogin {
             "browser": detail("browser"),
             "ip": detail("ip"),
         });
-        let template_id = XmlReferences::record_id(environment, Self::TEMPLATE).await?;
+        let template_id = environment.reference(Self::TEMPLATE).await?;
         let sent = environment
             .as_superuser(async |environment| {
                 let mail_id =

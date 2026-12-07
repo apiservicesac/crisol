@@ -1,7 +1,3 @@
-use crisol_core::{Domain, DomainOperator, Value};
-use crisol_orm::SearchOptions;
-use serde_json::json;
-
 use crate::ApiError;
 use crate::request_scope::RequestScope;
 
@@ -13,11 +9,8 @@ use crate::request_scope::RequestScope;
 pub(crate) struct InterfaceGroups;
 
 impl InterfaceGroups {
-    pub(crate) const TECHNICAL_FEATURES_MODULE: &'static str = "base";
-    pub(crate) const TECHNICAL_FEATURES_NAME: &'static str = "group_no_one";
     pub(crate) const TECHNICAL_FEATURES: &'static str = "base.group_no_one";
     pub(crate) const GROUP_MODEL: &'static str = "res.groups";
-    pub(crate) const IDENTIFIER_MODEL: &'static str = "ir.model.data";
 
     /// Ids of the groups menus are filtered with.
     pub(crate) async fn ids(scope: &mut RequestScope) -> Result<Vec<i64>, ApiError> {
@@ -43,37 +36,9 @@ impl InterfaceGroups {
 
     /// The id of Technical Features, read as the superuser.
     async fn technical_features_id(scope: &mut RequestScope) -> Result<Option<i64>, ApiError> {
-        let domain = Domain::condition(
-            "module",
-            DomainOperator::Equal,
-            json!(Self::TECHNICAL_FEATURES_MODULE),
-        )
-        .and(Domain::condition(
-            "name",
-            DomainOperator::Equal,
-            json!(Self::TECHNICAL_FEATURES_NAME),
-        ))
-        .and(Domain::condition(
-            "model",
-            DomainOperator::Equal,
-            json!(Self::GROUP_MODEL),
-        ));
-        let rows = scope
+        Ok(scope
             .environment
-            .as_superuser(async |environment| {
-                environment
-                    .search_read(
-                        Self::IDENTIFIER_MODEL,
-                        &domain,
-                        &["res_id"],
-                        &SearchOptions::new(),
-                    )
-                    .await
-            })
-            .await;
-        Ok(rows?
-            .first()
-            .and_then(|row| row.get("res_id"))
-            .and_then(Value::as_integer))
+            .reference_in(Self::GROUP_MODEL, Self::TECHNICAL_FEATURES)
+            .await?)
     }
 }

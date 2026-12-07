@@ -1,6 +1,6 @@
 use crisol_core::FieldValues;
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
-use crisol_module_base::services::{QwebRendering, XmlReferences};
+use crisol_module_base::services::QwebRendering;
 use crisol_orm::{Environment, ModuleDataFile};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue};
 use crisol_testkit::TestDatabase;
@@ -69,7 +69,8 @@ async fn templates_render_records_with_their_formats_and_extensions() {
         .await
         .unwrap();
     let doc = QwebRecords::new("res.partner", vec![parent]);
-    let name_template = XmlReferences::record_id(&mut environment, "base.test_partner_name")
+    let name_template = environment
+        .reference("base.test_partner_name")
         .await
         .unwrap();
     let html = QwebRendering::render(

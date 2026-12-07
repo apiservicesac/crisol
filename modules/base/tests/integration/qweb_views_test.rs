@@ -1,6 +1,5 @@
 use crisol_core::Value;
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
-use crisol_module_base::services::XmlReferences;
 use crisol_orm::ModuleDataFile;
 use crisol_testkit::TestDatabase;
 
@@ -27,10 +26,9 @@ async fn templates_are_qweb_views_without_model() {
     )
     .await
     .unwrap();
-    let template = XmlReferences::record_id(&mut environment, "base.report_greeting")
-        .await
-        .unwrap();
-    let extension = XmlReferences::record_id(&mut environment, "base.report_greeting_extra")
+    let template = environment.reference("base.report_greeting").await.unwrap();
+    let extension = environment
+        .reference("base.report_greeting_extra")
         .await
         .unwrap();
     let views = environment

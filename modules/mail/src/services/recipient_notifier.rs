@@ -4,7 +4,7 @@ use crisol_core::{FieldValues, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
-use crisol_module_base::services::{GroupImplication, NewUserGroups, XmlReferences};
+use crisol_module_base::services::{GroupImplication, NewUserGroups};
 
 use super::{EmailLayout, PostedMessage};
 
@@ -211,7 +211,7 @@ impl RecipientNotifier {
         if rows.is_empty() {
             return Ok(BTreeMap::new());
         }
-        let internal = XmlReferences::record_id(environment, NewUserGroups::INTERNAL_USER).await?;
+        let internal = environment.reference(NewUserGroups::INTERNAL_USER).await?;
         let internal_groups = GroupImplication::implying(environment, internal).await?;
         let mut preferences = BTreeMap::new();
         for row in rows {

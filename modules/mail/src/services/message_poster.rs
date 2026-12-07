@@ -4,7 +4,6 @@ use std::hash::{BuildHasher, Hasher};
 
 use chrono::Utc;
 use crisol_core::{FieldValues, Value};
-use crisol_module_base::services::XmlReferences;
 use crisol_orm::{Environment, OrmError};
 use serde_json::json;
 
@@ -54,8 +53,7 @@ impl MessagePoster {
         let mut subtypes = BTreeMap::new();
         for (_, posted) in messages {
             if !subtypes.contains_key(&posted.subtype_xmlid) {
-                let subtype_id =
-                    XmlReferences::record_id(environment, &posted.subtype_xmlid).await?;
+                let subtype_id = environment.reference(&posted.subtype_xmlid).await?;
                 subtypes.insert(posted.subtype_xmlid.clone(), subtype_id);
             }
         }

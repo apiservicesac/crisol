@@ -1,6 +1,5 @@
 use chrono::Utc;
 use crisol_core::{BoxFuture, FieldValues, Value};
-use crisol_module_base::services::XmlReferences;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 /// Wakes the mail queue up when emails are queued (Odoo's `mail.mail`
@@ -32,7 +31,7 @@ impl RecordObserver for MailQueueTrigger {
     ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (model, ids);
         Box::pin(async move {
-            let Ok(cron_id) = XmlReferences::record_id(environment, Self::CRON).await else {
+            let Ok(cron_id) = environment.reference(Self::CRON).await else {
                 return Ok(());
             };
             let created = environment

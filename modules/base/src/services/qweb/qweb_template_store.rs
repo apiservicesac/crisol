@@ -8,7 +8,7 @@ use crisol_views::{ViewDefinition, ViewResolver, XmlDocumentParser};
 use serde_json::json;
 use sqlx::Row;
 
-use crate::services::{QwebTemplateCache, XmlReferences};
+use crate::services::QwebTemplateCache;
 
 /// Finds QWeb templates by external identifier (`web.external_layout`) or
 /// by view id (`t-call="{{ company.external_report_layout_id.id }}"`),
@@ -26,11 +26,9 @@ impl QwebTemplateStore {
     ) -> Result<Arc<CompiledTemplate>, OrmError> {
         let view_id = match name.parse::<i64>() {
             Ok(view_id) => view_id,
-            Err(_) => XmlReferences::record_id(environment, name)
-                .await
-                .map_err(|_| {
-                    CrisolError::Validation(format!("The template {name} does not exist."))
-                })?,
+            Err(_) => environment.reference(name).await.map_err(|_| {
+                CrisolError::Validation(format!("The template {name} does not exist."))
+            })?,
         };
         let (database, stamp) = Self::stamp(environment).await?;
         let key = (database, view_id, language.to_owned());

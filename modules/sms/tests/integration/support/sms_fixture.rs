@@ -1,6 +1,6 @@
 use crisol_core::{DomainParser, FieldValues, Value};
 use crisol_module_base::BaseModule;
-use crisol_module_base::services::{ConfigParameters, XmlReferences};
+use crisol_module_base::services::ConfigParameters;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
 use crisol_module_sms::SmsModule;
@@ -31,9 +31,7 @@ impl SmsFixture {
             .await
             .with_companies(vec![1])
             .with_company(1);
-        let admin = XmlReferences::record_id(&mut environment, "base.user_admin")
-            .await
-            .unwrap();
+        let admin = environment.reference("base.user_admin").await.unwrap();
         let mut environment = environment.with_user(admin);
         let peru = Self::peru(&mut environment).await;
         let company_partner = environment
@@ -56,9 +54,7 @@ impl SmsFixture {
     }
 
     pub async fn peru(environment: &mut Environment) -> i64 {
-        XmlReferences::record_id(environment, "base.pe")
-            .await
-            .unwrap()
+        environment.reference("base.pe").await.unwrap()
     }
 
     /// The HTTP provider pointing at `url`.

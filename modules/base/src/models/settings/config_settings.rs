@@ -4,9 +4,7 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
 use crate::models::{Company, Group};
-use crate::services::{
-    GeneralSettings, ModuleChanges, NewUserGroups, SettingsValues, XmlReferences,
-};
+use crate::services::{GeneralSettings, ModuleChanges, NewUserGroups, SettingsValues};
 
 /// `res.config.settings`: the settings screen, a transient record whose
 /// fields say where their value lives (Odoo's conventions, see
@@ -97,7 +95,7 @@ impl ConfigSettings {
         arguments: Json,
     ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
-        let group_id = XmlReferences::record_id(environment, NewUserGroups::DEFAULT_GROUP).await?;
+        let group_id = environment.reference(NewUserGroups::DEFAULT_GROUP).await?;
         Ok(json!({
             "type": "ir.actions.act_window",
             "name": "Edit new user default group",

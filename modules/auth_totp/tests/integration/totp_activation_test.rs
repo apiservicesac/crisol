@@ -3,7 +3,6 @@ use crisol_core::{FieldValues, Value};
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp::services::{Base32, Totp, TrustedDevices};
 use crisol_module_base::BaseModule;
-use crisol_module_base::services::XmlReferences;
 use crisol_orm::Environment;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_security::Authenticator;
@@ -25,9 +24,7 @@ async fn database(label: &str) -> (TestDatabase, i64, i64) {
         .await
         .with_companies(vec![1])
         .with_company(1);
-    let internal = XmlReferences::record_id(&mut environment, "base.group_user")
-        .await
-        .unwrap();
+    let internal = environment.reference("base.group_user").await.unwrap();
     let ann = environment
         .create(
             "res.users",
@@ -293,9 +290,7 @@ async fn only_the_user_or_an_administrator_disables_it() {
         .await
         .with_companies(vec![1])
         .with_company(1);
-    let internal = XmlReferences::record_id(&mut setup, "base.group_user")
-        .await
-        .unwrap();
+    let internal = setup.reference("base.group_user").await.unwrap();
     let bob = setup
         .create(
             "res.users",

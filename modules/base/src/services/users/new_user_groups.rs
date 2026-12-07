@@ -2,7 +2,7 @@ use crisol_core::{BoxFuture, FieldValues, Value};
 use crisol_orm::{DefaultsProvider, Environment, OrmError};
 
 use crate::models::User;
-use crate::services::{GroupImplication, XmlReferences};
+use crate::services::GroupImplication;
 
 /// The groups of a new user when none are given, as Odoo's
 /// `res.users._default_groups`: Internal User, plus the groups that
@@ -16,11 +16,10 @@ impl NewUserGroups {
 
     async fn groups(environment: &mut Environment) -> Result<FieldValues, OrmError> {
         let mut group_ids = Vec::new();
-        if let Ok(internal) = XmlReferences::record_id(environment, Self::INTERNAL_USER).await {
+        if let Ok(internal) = environment.reference(Self::INTERNAL_USER).await {
             group_ids.push(internal);
         }
-        if let Ok(default_group) = XmlReferences::record_id(environment, Self::DEFAULT_GROUP).await
-        {
+        if let Ok(default_group) = environment.reference(Self::DEFAULT_GROUP).await {
             let implied = GroupImplication::all_implied(environment, &[default_group]).await?;
             group_ids.extend(implied.into_iter().filter(|id| *id != default_group));
         }

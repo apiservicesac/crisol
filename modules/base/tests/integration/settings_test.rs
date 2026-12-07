@@ -2,9 +2,7 @@ use crisol_core::{
     Domain, DomainOperator, FieldDefinition, FieldValues, ModelExtension, ModuleManifest, Value,
 };
 use crisol_module_base::BaseModule;
-use crisol_module_base::services::{
-    ConfigParameters, DefaultValues, GroupImplication, XmlReferences,
-};
+use crisol_module_base::services::{ConfigParameters, DefaultValues, GroupImplication};
 use crisol_orm::{Module, ModuleDataFile, RegistryBuilder, SearchOptions};
 use crisol_testkit::TestDatabase;
 use serde_json::json;
@@ -158,12 +156,8 @@ async fn execute_saves_each_kind_of_setting_where_odoo_does() {
             .unwrap(),
         Some(15)
     );
-    let user_group = XmlReferences::record_id(&mut environment, "base.group_user")
-        .await
-        .unwrap();
-    let discount = XmlReferences::record_id(&mut environment, "sales.group_discount")
-        .await
-        .unwrap();
+    let user_group = environment.reference("base.group_user").await.unwrap();
+    let discount = environment.reference("sales.group_discount").await.unwrap();
     assert!(
         GroupImplication::all_implied(&mut environment, &[user_group])
             .await
@@ -307,7 +301,8 @@ async fn general_settings_count_users_languages_and_companies() {
         (company["res_model"].clone(), company["res_id"].clone()),
         (json!("res.company"), json!(1))
     );
-    let default_group = XmlReferences::record_id(&mut environment, "base.default_user_group")
+    let default_group = environment
+        .reference("base.default_user_group")
         .await
         .unwrap();
     let groups = settings

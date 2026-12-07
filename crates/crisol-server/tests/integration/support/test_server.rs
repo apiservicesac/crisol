@@ -4,10 +4,7 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use crisol_core::{Domain, DomainOperator, FieldValues};
-use crisol_loader::{
-    ExternalIdentifier, ExternalIdentifierStore, LanguageInstaller, ModuleInstaller,
-    TranslationCatalog, TranslationOverwrite,
-};
+use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
 use crisol_module_base::BaseModule;
 use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryHandle, SearchOptions};
 use crisol_security::{AttemptLimiter, Authenticator, PermissionEngine};
@@ -129,10 +126,7 @@ impl TestServer {
     /// The id of a record by external identifier (`base.group_user`).
     pub(crate) async fn reference(&self, xml_id: &str) -> i64 {
         let mut environment = self.database.environment().await;
-        let identifier = ExternalIdentifier::parse(xml_id, "base").unwrap();
-        ExternalIdentifierStore::record_id(&mut environment, &identifier)
-            .await
-            .unwrap()
+        environment.reference(xml_id).await.unwrap()
     }
 
     /// The menu names of a user, as the web client gets them in developer

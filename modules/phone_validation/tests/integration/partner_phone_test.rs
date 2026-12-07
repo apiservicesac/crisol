@@ -1,6 +1,5 @@
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_module_base::BaseModule;
-use crisol_module_base::services::XmlReferences;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
 use crisol_orm::{Environment, SearchOptions};
@@ -24,7 +23,7 @@ async fn database(label: &str) -> (TestDatabase, Environment) {
 }
 
 async fn country(environment: &mut Environment, xml_id: &str) -> i64 {
-    XmlReferences::record_id(environment, xml_id).await.unwrap()
+    environment.reference(xml_id).await.unwrap()
 }
 
 async fn sanitized(environment: &mut Environment, partner_id: i64) -> Value {

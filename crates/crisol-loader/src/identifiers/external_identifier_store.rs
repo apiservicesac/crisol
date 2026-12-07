@@ -41,9 +41,9 @@ impl ExternalIdentifierStore {
         environment: &mut Environment,
         identifier: &ExternalIdentifier,
     ) -> Result<i64, LoaderError> {
-        Self::lookup(environment, identifier)
+        environment
+            .reference_optional(&identifier.to_string())
             .await?
-            .map(|(_, record_id, _)| record_id)
             .ok_or_else(|| LoaderError::UnknownExternalIdentifier(identifier.to_string()))
     }
 

@@ -1,12 +1,12 @@
 use crisol_core::{FieldValues, Value};
-use crisol_module_base::services::XmlReferences;
 use crisol_testkit::TestDatabase;
 
 #[tokio::test]
 async fn paper_formats_give_their_printed_page_and_refuse_two_sizes() {
     let database = TestDatabase::with_base("base_paper_format").await;
     let mut environment = database.environment().await;
-    let euro = XmlReferences::record_id(&mut environment, "base.paperformat_euro")
+    let euro = environment
+        .reference("base.paperformat_euro")
         .await
         .unwrap();
     let company = environment
@@ -65,10 +65,12 @@ async fn paper_formats_give_their_printed_page_and_refuse_two_sizes() {
 async fn reports_bind_to_models_and_list_under_their_paper_format() {
     let database = TestDatabase::with_base("base_report_actions").await;
     let mut environment = database.environment().await;
-    let euro = XmlReferences::record_id(&mut environment, "base.paperformat_euro")
+    let euro = environment
+        .reference("base.paperformat_euro")
         .await
         .unwrap();
-    let partner_model = XmlReferences::record_id(&mut environment, "base.model_res_partner")
+    let partner_model = environment
+        .reference("base.model_res_partner")
         .await
         .unwrap();
     let report = environment

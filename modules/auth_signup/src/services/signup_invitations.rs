@@ -1,5 +1,4 @@
 use crisol_core::{CodeTerm, CrisolError, Value};
-use crisol_module_base::services::XmlReferences;
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
@@ -95,7 +94,7 @@ impl SignupInvitations {
             };
             let token = SignupTokens::prepare(environment, partner_id, signup_type).await?;
             let url = SignupUrl::of(environment, &token).await?;
-            let template_id = XmlReferences::record_id(environment, template).await?;
+            let template_id = environment.reference(template).await?;
             let mail_id = TemplateMailer::send_mail(
                 environment,
                 template_id,

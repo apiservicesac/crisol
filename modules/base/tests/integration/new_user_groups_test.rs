@@ -1,5 +1,5 @@
 use crisol_core::{FieldValues, Value};
-use crisol_module_base::services::{GroupImplication, XmlReferences};
+use crisol_module_base::services::GroupImplication;
 use crisol_testkit::TestDatabase;
 
 async fn new_user_groups(environment: &mut crisol_orm::Environment, login: &str) -> Vec<i64> {
@@ -31,13 +31,13 @@ async fn new_user_groups(environment: &mut crisol_orm::Environment, login: &str)
 async fn new_users_get_internal_user_and_the_default_access_rights() {
     let database = TestDatabase::with_base("base_new_user_groups").await;
     let mut environment = database.environment().await;
-    let internal = XmlReferences::record_id(&mut environment, "base.group_user")
+    let internal = environment.reference("base.group_user").await.unwrap();
+    let default_group = environment
+        .reference("base.default_user_group")
         .await
         .unwrap();
-    let default_group = XmlReferences::record_id(&mut environment, "base.default_user_group")
-        .await
-        .unwrap();
-    let export = XmlReferences::record_id(&mut environment, "base.group_allow_export")
+    let export = environment
+        .reference("base.group_allow_export")
         .await
         .unwrap();
     assert_eq!(new_user_groups(&mut environment, "ana").await, [internal]);
