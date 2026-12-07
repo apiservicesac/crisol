@@ -13,6 +13,7 @@ pub struct ServeOptions {
     pub web_directory: Option<PathBuf>,
     pub secure_cookie: bool,
     pub trusted_proxies: Vec<IpNet>,
+    pub allow_private_egress: bool,
     pub filestore: PathBuf,
     pub max_upload_bytes: usize,
     pub job_workers: usize,

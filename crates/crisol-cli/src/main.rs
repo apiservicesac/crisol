@@ -38,6 +38,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             web_dir,
             insecure_cookie,
             trusted_proxies,
+            allow_private_egress,
             max_upload_size,
             job_workers,
             job_timeout,
@@ -49,6 +50,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 web_directory: web_dir,
                 secure_cookie: !insecure_cookie,
                 trusted_proxies,
+                allow_private_egress,
                 filestore: FilestoreLocation::resolve(
                     arguments.filestore.as_deref(),
                     database_url,

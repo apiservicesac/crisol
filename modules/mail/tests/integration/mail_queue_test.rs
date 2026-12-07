@@ -1,4 +1,5 @@
 use crisol_core::{FieldValues, Value};
+use crisol_module_base::services::EgressPolicy;
 use crisol_module_mail::services::MailQueue;
 use crisol_orm::Environment;
 use crisol_testkit::SmtpCatcher;
@@ -49,6 +50,7 @@ async fn state(
 async fn the_queue_sends_notifications_and_wakes_its_scheduled_action() {
     let fixture = MailFixture::create("mail_queue_send").await;
     let catcher = SmtpCatcher::start().await;
+    EgressPolicy::allow_private_networks();
     let mut environment = fixture.superuser().await;
     environment
         .create(
@@ -138,6 +140,7 @@ async fn the_queue_sends_notifications_and_wakes_its_scheduled_action() {
 async fn temporary_failures_are_retried_and_permanent_ones_fail() {
     let fixture = MailFixture::create("mail_queue_retry").await;
     let catcher = SmtpCatcher::start().await;
+    EgressPolicy::allow_private_networks();
     let mut environment = fixture.superuser().await;
     environment
         .create(

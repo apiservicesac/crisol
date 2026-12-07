@@ -3,7 +3,7 @@ use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
 use crisol_module_auth_totp_mail::services::TotpMailLogin;
 use crisol_module_base::BaseModule;
-use crisol_module_base::services::{ConfigParameters, XmlReferences};
+use crisol_module_base::services::{ConfigParameters, EgressPolicy, XmlReferences};
 use crisol_module_mail::MailModule;
 use crisol_orm::{Environment, SearchOptions};
 use crisol_testkit::{SmtpCatcher, TestDatabase};
@@ -80,6 +80,7 @@ async fn call(environment: &mut Environment, user: i64, method: &str, arguments:
 #[tokio::test]
 async fn the_policy_asks_for_a_code_by_email_that_logs_in() {
     let catcher = SmtpCatcher::start().await;
+    EgressPolicy::allow_private_networks();
     let (_database, mut environment, ann) = database("totp_mail_policy", &catcher).await;
     assert_eq!(
         call(&mut environment, ann, "mfa_type", json!({})).await,
@@ -140,6 +141,7 @@ async fn the_policy_asks_for_a_code_by_email_that_logs_in() {
 #[tokio::test]
 async fn emails_are_limited_to_five_an_hour() {
     let catcher = SmtpCatcher::start().await;
+    EgressPolicy::allow_private_networks();
     let (_database, mut environment, ann) = database("totp_mail_limit", &catcher).await;
     ConfigParameters::set_str(&mut environment, "auth_totp.policy", Some("all_required"))
         .await
@@ -163,6 +165,7 @@ async fn emails_are_limited_to_five_an_hour() {
 #[tokio::test]
 async fn enabling_or_disabling_the_second_factor_tells_the_user() {
     let catcher = SmtpCatcher::start().await;
+    EgressPolicy::allow_private_networks();
     let (_database, mut environment, ann) = database("totp_mail_alerts", &catcher).await;
     for secret in [Value::from("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"), Value::Null] {
         environment
@@ -203,6 +206,7 @@ async fn enabling_or_disabling_the_second_factor_tells_the_user() {
 #[tokio::test]
 async fn administrators_invite_users_to_use_two_factor_authentication() {
     let catcher = SmtpCatcher::start().await;
+    EgressPolicy::allow_private_networks();
     let (_database, mut environment, ann) = database("totp_mail_invite", &catcher).await;
     ConfigParameters::set_str(
         &mut environment,
@@ -226,6 +230,7 @@ async fn administrators_invite_users_to_use_two_factor_authentication() {
 #[tokio::test]
 async fn the_setting_enforces_employees_first() {
     let catcher = SmtpCatcher::start().await;
+    EgressPolicy::allow_private_networks();
     let (_database, mut environment, _ann) = database("totp_mail_settings", &catcher).await;
     let changed = environment
         .onchange(

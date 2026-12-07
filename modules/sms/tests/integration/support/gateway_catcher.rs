@@ -1,5 +1,6 @@
 use std::sync::{Arc, Mutex};
 
+use crisol_module_base::services::EgressPolicy;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
@@ -13,6 +14,7 @@ pub struct GatewayCatcher {
 
 impl GatewayCatcher {
     pub async fn start(statuses: &[u16]) -> Self {
+        EgressPolicy::allow_private_networks();
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}/send", listener.local_addr().unwrap());
         let requests = Arc::new(Mutex::new(Vec::new()));

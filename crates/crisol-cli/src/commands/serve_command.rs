@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use crisol_jobs::{JobRuntime, JobWorkerPool, Shutdown, WorkerSettings};
 use crisol_loader::TranslationCatalog;
+use crisol_module_base::services::EgressPolicy;
 use crisol_orm::{DiskAttachmentStore, PdfEngine, RegistryBuilder, RegistryHandle};
 use crisol_pdf::ChromiumPdfEngine;
 use crisol_security::{AttemptLimiter, PermissionEngine};
@@ -27,6 +28,9 @@ impl ServeCommand {
         catalog: &ModuleCatalog,
         options: ServeOptions,
     ) -> Result<(), Box<dyn std::error::Error>> {
+        if options.allow_private_egress {
+            EgressPolicy::allow_private_networks();
+        }
         let pool = PgPoolOptions::new()
             .max_connections(Self::POOL_SIZE)
             .connect(database_url)

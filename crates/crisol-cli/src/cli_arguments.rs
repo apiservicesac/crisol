@@ -67,6 +67,11 @@ pub enum CliCommand {
             default_value = "127.0.0.1/32,::1/128"
         )]
         trusted_proxies: Vec<IpNet>,
+        /// Let outgoing connections (SMS gateways, lookup services, SMTP)
+        /// reach private and local addresses; by default only public ones,
+        /// so database administrators cannot reach the host's network.
+        #[arg(long, env = "CRISOL_ALLOW_PRIVATE_EGRESS")]
+        allow_private_egress: bool,
         /// Largest uploaded file, in bytes (Odoo's web.max_file_upload_size: 128 MiB).
         #[arg(long, env = "CRISOL_MAX_UPLOAD_SIZE", default_value_t = 128 * 1024 * 1024)]
         max_upload_size: usize,

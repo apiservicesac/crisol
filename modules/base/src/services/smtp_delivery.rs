@@ -7,7 +7,7 @@ use lettre::transport::smtp::authentication::Credentials;
 use lettre::transport::smtp::client::{Tls, TlsParameters};
 use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 
-use super::{MailDeliveryFailure, OutgoingEmail, SmtpSettings};
+use super::{EgressPolicy, MailDeliveryFailure, OutgoingEmail, SmtpSettings};
 
 /// Talks SMTP with `lettre`: Odoo's `ir.mail_server` `connect`, `send_email`
 /// and `test_smtp_connection`. Nothing here touches the database.
@@ -26,7 +26,7 @@ impl SmtpDelivery {
 
     /// Connects, greets and authenticates, then quits.
     pub async fn test_connection(settings: &SmtpSettings) -> Result<(), MailDeliveryFailure> {
-        let transport = Self::transport(settings)?;
+        let transport = Self::transport(settings).await?;
         match transport.test_connection().await {
             Ok(true) => Ok(()),
             Ok(false) => Err(MailDeliveryFailure::temporary(format!(
@@ -42,7 +42,7 @@ impl SmtpDelivery {
         email: &OutgoingEmail,
     ) -> Result<(), MailDeliveryFailure> {
         let message = Self::message(email)?;
-        let transport = Self::transport(settings)?;
+        let transport = Self::transport(settings).await?;
         transport
             .send(message)
             .await
@@ -50,16 +50,30 @@ impl SmtpDelivery {
             .map_err(|error| Self::failure(&error))
     }
 
-    fn transport(
+    /// The connection to the server: to the address the process's
+    /// `EgressPolicy` allows (resolved once, so the name cannot change in
+    /// between), with TLS checked against the configured host name.
+    async fn transport(
         settings: &SmtpSettings,
     ) -> Result<AsyncSmtpTransport<Tokio1Executor>, MailDeliveryFailure> {
-        let mut builder =
-            AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(settings.host.as_str())
-                .port(settings.port)
-                .timeout(Some(Self::TIMEOUT))
-                .hello_name(lettre::transport::smtp::extension::ClientId::Domain(
-                    Self::HELLO_NAME.to_owned(),
-                ));
+        let address = EgressPolicy::process()
+            .resolve(&settings.host, settings.port)
+            .await
+            .map_err(|failure| MailDeliveryFailure {
+                reason: failure.reason,
+                temporary: failure.temporary,
+            })?
+            .first()
+            .map(|address| address.ip().to_string())
+            .ok_or_else(|| {
+                MailDeliveryFailure::temporary(format!("cannot resolve {}", settings.host))
+            })?;
+        let mut builder = AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(address.as_str())
+            .port(settings.port)
+            .timeout(Some(Self::TIMEOUT))
+            .hello_name(lettre::transport::smtp::extension::ClientId::Domain(
+                Self::HELLO_NAME.to_owned(),
+            ));
         if settings.encryption != SmtpSettings::NO_ENCRYPTION {
             let parameters = TlsParameters::builder(settings.host.clone())
                 .dangerous_accept_invalid_certs(!settings.validates_certificate())

@@ -1,5 +1,5 @@
 use crisol_core::FieldValues;
-use crisol_module_base::services::{OutgoingEmail, SmtpDelivery, SmtpSettings};
+use crisol_module_base::services::{EgressPolicy, OutgoingEmail, SmtpDelivery, SmtpSettings};
 use crisol_orm::Environment;
 use crisol_testkit::{SmtpCatcher, TestDatabase};
 use serde_json::json;
@@ -26,6 +26,7 @@ async fn test_connection_answers_a_notification_or_the_failure() {
     let database = TestDatabase::with_base("base_mail_server_test").await;
     let mut environment = database.environment().await;
     let catcher = SmtpCatcher::start().await;
+    EgressPolicy::allow_private_networks();
     let working = mail_server(&mut environment, catcher.port).await;
     let answer = environment
         .browse("ir.mail_server", vec![working])
@@ -55,6 +56,7 @@ async fn emails_are_sent_with_html_and_text_and_failures_are_classified() {
     let database = TestDatabase::with_base("base_mail_server_send").await;
     let mut environment = database.environment().await;
     let catcher = SmtpCatcher::start().await;
+    EgressPolicy::allow_private_networks();
     let server = mail_server(&mut environment, catcher.port).await;
     let settings = SmtpSettings::of_server(&mut environment, server)
         .await

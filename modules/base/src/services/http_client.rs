@@ -1,190 +1,136 @@
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
-use tokio::net::TcpStream;
-use tokio_rustls::TlsConnector;
-use tokio_rustls::rustls::pki_types::ServerName;
-use tokio_rustls::rustls::{ClientConfig, RootCertStore};
-use url::Url;
+use reqwest::header::{HeaderName, HeaderValue};
+use reqwest::{Client, Method, redirect};
+use rustls::ClientConfig;
+use url::{Host, Url};
 
-use super::{ChunkedBody, HttpFailure, HttpRequest, HttpResponse};
+use super::{EgressPolicy, EgressResolver, HttpFailure, HttpRequest, HttpResponse};
 
-/// A small HTTP/1.1 client for the requests modules send to services they
-/// are configured with (SMS gateways, lookup services): one request per
-/// connection, TLS checked against the Mozilla roots, a timeout over the
-/// whole exchange and a bounded answer. Like SMTP, it never runs inside a
+/// The HTTP client of the requests modules send to services they are
+/// configured with (SMS gateways, lookup services), on `reqwest`: TLS
+/// checked against the Mozilla roots, no redirects followed, a timeout
+/// over the whole exchange, a bounded answer, and only the addresses the
+/// process's `EgressPolicy` allows. Like SMTP, it never runs inside a
 /// transaction that waits on it longer than `TIMEOUT`.
 pub struct HttpClient;
 
 impl HttpClient {
     pub const TIMEOUT: Duration = Duration::from_secs(15);
+    pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
     pub const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
     pub const USER_AGENT: &'static str = "Crisol";
-    pub const MAX_HEADERS: usize = 64;
 
     pub async fn send(request: &HttpRequest) -> Result<HttpResponse, HttpFailure> {
-        Self::send_within(request, Self::TIMEOUT).await
+        Self::send_with(request, Self::TIMEOUT, EgressPolicy::process()).await
     }
 
-    pub async fn send_within(
+    pub async fn send_with(
         request: &HttpRequest,
         timeout: Duration,
+        policy: EgressPolicy,
     ) -> Result<HttpResponse, HttpFailure> {
-        tokio::time::timeout(timeout, Self::exchange(request))
-            .await
-            .map_err(|_| HttpFailure::temporary("the server did not answer in time"))?
-    }
-
-    async fn exchange(request: &HttpRequest) -> Result<HttpResponse, HttpFailure> {
         let url = Url::parse(&request.url)
             .map_err(|error| HttpFailure::permanent(format!("invalid URL: {error}")))?;
-        let secure = match url.scheme() {
-            "https" => true,
-            "http" => false,
-            scheme => {
-                return Err(HttpFailure::permanent(format!(
-                    "unsupported URL scheme `{scheme}`"
-                )));
-            }
-        };
-        let host = url
-            .host_str()
-            .ok_or_else(|| HttpFailure::permanent("the URL has no host"))?
-            .to_owned();
-        let port = url
-            .port_or_known_default()
-            .ok_or_else(|| HttpFailure::permanent("the URL has no port"))?;
-        let message = Self::message(request, &url, &host)?;
-        let stream = TcpStream::connect((host.trim_matches(['[', ']']), port))
-            .await
-            .map_err(|error| {
-                HttpFailure::temporary(format!("cannot connect to {host}: {error}"))
-            })?;
-        let raw = if secure {
-            let server_name = ServerName::try_from(host.trim_matches(['[', ']']).to_owned())
-                .map_err(|error| HttpFailure::permanent(format!("invalid host: {error}")))?;
-            let tls = Self::connector()
-                .connect(server_name, stream)
-                .await
-                .map_err(|error| HttpFailure::temporary(format!("TLS error: {error}")))?;
-            Self::round_trip(tls, &message).await?
-        } else {
-            Self::round_trip(stream, &message).await?
-        };
-        Self::parse(&raw)
-    }
-
-    fn connector() -> TlsConnector {
-        let roots = RootCertStore {
-            roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
-        };
-        let config = ClientConfig::builder()
-            .with_root_certificates(roots)
-            .with_no_client_auth();
-        TlsConnector::from(Arc::new(config))
-    }
-
-    /// The request as sent: request line, headers (refused when they hold
-    /// a line break) and body.
-    fn message(request: &HttpRequest, url: &Url, host: &str) -> Result<Vec<u8>, HttpFailure> {
-        let breaks = |text: &str| text.contains(['\r', '\n']);
-        if request.method.is_empty() || !request.method.chars().all(|c| c.is_ascii_uppercase()) {
+        if !matches!(url.scheme(), "http" | "https") {
             return Err(HttpFailure::permanent(format!(
-                "invalid HTTP method `{}`",
-                request.method
+                "unsupported URL scheme `{}`",
+                url.scheme()
             )));
         }
-        let mut target = url.path().to_owned();
-        if let Some(query) = url.query() {
-            target.push('?');
-            target.push_str(query);
-        }
-        let authority = match url.port() {
-            Some(port) => format!("{host}:{port}"),
-            None => host.to_owned(),
-        };
-        let mut head = format!(
-            "{} {target} HTTP/1.1\r\nHost: {authority}\r\nUser-Agent: {}\r\nAccept: application/json\r\nConnection: close\r\nContent-Length: {}\r\n",
-            request.method,
-            Self::USER_AGENT,
-            request.body.len()
-        );
+        Self::check_literal_host(&url, policy)?;
+        let method = Method::from_bytes(request.method.as_bytes()).map_err(|_| {
+            HttpFailure::permanent(format!("invalid HTTP method `{}`", request.method))
+        })?;
+        let mut builder = Self::client(policy)?
+            .request(method, url)
+            .timeout(timeout)
+            .header(reqwest::header::ACCEPT, "application/json")
+            .body(request.body.clone());
         for (name, value) in &request.headers {
-            if name.is_empty() || breaks(name) || breaks(value) || name.contains(':') {
-                return Err(HttpFailure::permanent(format!("invalid header `{name}`")));
-            }
-            head.push_str(&format!("{name}: {value}\r\n"));
+            let name = HeaderName::from_bytes(name.as_bytes())
+                .map_err(|_| HttpFailure::permanent(format!("invalid header `{name}`")))?;
+            let value = HeaderValue::from_str(value)
+                .map_err(|_| HttpFailure::permanent(format!("invalid header `{name}`")))?;
+            builder = builder.header(name, value);
         }
-        head.push_str("\r\n");
-        let mut message = head.into_bytes();
-        message.extend_from_slice(&request.body);
-        Ok(message)
-    }
-
-    async fn round_trip<Stream>(mut stream: Stream, message: &[u8]) -> Result<Vec<u8>, HttpFailure>
-    where
-        Stream: AsyncRead + AsyncWrite + Unpin,
-    {
-        let lost =
-            |error: std::io::Error| HttpFailure::temporary(format!("connection lost: {error}"));
-        stream.write_all(message).await.map_err(lost)?;
-        stream.flush().await.map_err(lost)?;
-        let mut raw = Vec::new();
-        let mut buffer = [0u8; 8192];
-        loop {
-            let read = match stream.read(&mut buffer).await {
-                Ok(read) => read,
-                // A TLS peer closing without close_notify after a complete answer.
-                Err(error)
-                    if error.kind() == std::io::ErrorKind::UnexpectedEof && !raw.is_empty() =>
-                {
-                    0
-                }
-                Err(error) => return Err(lost(error)),
-            };
-            if read == 0 {
-                return Ok(raw);
-            }
-            raw.extend_from_slice(&buffer[..read]);
-            if raw.len() > Self::MAX_RESPONSE_BYTES {
+        let mut response = builder.send().await.map_err(Self::failure)?;
+        let status = response.status().as_u16();
+        let mut body = Vec::new();
+        while let Some(chunk) = response.chunk().await.map_err(Self::failure)? {
+            if body.len() + chunk.len() > Self::MAX_RESPONSE_BYTES {
                 return Err(HttpFailure::permanent("the answer is too large"));
             }
+            body.extend_from_slice(&chunk);
+        }
+        Ok(HttpResponse { status, body })
+    }
+
+    /// An address written in the URL is never resolved: check it here.
+    fn check_literal_host(url: &Url, policy: EgressPolicy) -> Result<(), HttpFailure> {
+        let address = match url.host() {
+            Some(Host::Ipv4(address)) => address.into(),
+            Some(Host::Ipv6(address)) => address.into(),
+            Some(Host::Domain(_)) => return Ok(()),
+            None => return Err(HttpFailure::permanent("the URL has no host")),
+        };
+        if policy.allows(address) {
+            Ok(())
+        } else {
+            Err(EgressPolicy::refusal(&address.to_string()))
         }
     }
 
-    fn parse(raw: &[u8]) -> Result<HttpResponse, HttpFailure> {
-        let mut headers = [httparse::EMPTY_HEADER; Self::MAX_HEADERS];
-        let mut response = httparse::Response::new(&mut headers);
-        let head_length = match response.parse(raw) {
-            Ok(httparse::Status::Complete(length)) => length,
-            Ok(httparse::Status::Partial) => {
-                return Err(HttpFailure::temporary("the answer was cut short"));
-            }
-            Err(error) => return Err(HttpFailure::permanent(format!("malformed answer: {error}"))),
-        };
-        let status = response.code.unwrap_or_default();
-        let header = |name: &str| {
-            response
-                .headers
-                .iter()
-                .find(|header| header.name.eq_ignore_ascii_case(name))
-                .map(|header| {
-                    String::from_utf8_lossy(header.value)
-                        .trim()
-                        .to_ascii_lowercase()
-                })
-        };
-        let rest = &raw[head_length..];
-        let body = if header("transfer-encoding").is_some_and(|value| value.contains("chunked")) {
-            ChunkedBody::decode(rest)?
+    /// One client per policy, built once and shared (connection pool).
+    fn client(policy: EgressPolicy) -> Result<Client, HttpFailure> {
+        static PUBLIC_ONLY: OnceLock<Client> = OnceLock::new();
+        static ANY: OnceLock<Client> = OnceLock::new();
+        let cell = if policy == EgressPolicy::ANY {
+            &ANY
         } else {
-            match header("content-length").and_then(|length| length.parse::<usize>().ok()) {
-                Some(length) if length <= rest.len() => rest[..length].to_vec(),
-                Some(_) => return Err(HttpFailure::temporary("the answer was cut short")),
-                None => rest.to_vec(),
-            }
+            &PUBLIC_ONLY
         };
-        Ok(HttpResponse { status, body })
+        if let Some(client) = cell.get() {
+            return Ok(client.clone());
+        }
+        let client = Client::builder()
+            .tls_backend_preconfigured(Self::tls())
+            .redirect(redirect::Policy::none())
+            .connect_timeout(Self::CONNECT_TIMEOUT)
+            .user_agent(Self::USER_AGENT)
+            .http1_title_case_headers()
+            .no_proxy()
+            .dns_resolver(Arc::new(EgressResolver { policy }))
+            .build()
+            .map_err(|error| HttpFailure::permanent(format!("cannot build the client: {error}")))?;
+        Ok(cell.get_or_init(|| client).clone())
+    }
+
+    fn tls() -> ClientConfig {
+        let roots = rustls::RootCertStore {
+            roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
+        };
+        ClientConfig::builder()
+            .with_root_certificates(roots)
+            .with_no_client_auth()
+    }
+
+    fn failure(error: reqwest::Error) -> HttpFailure {
+        let mut reason = error.to_string();
+        let mut source = std::error::Error::source(&error);
+        while let Some(cause) = source {
+            reason = format!("{reason}: {cause}");
+            source = cause.source();
+        }
+        if error.is_timeout() {
+            HttpFailure::temporary("the server did not answer in time")
+        } else if reason.contains("private or local address") {
+            HttpFailure::permanent(reason)
+        } else if error.is_connect() || error.is_request() || error.is_body() {
+            HttpFailure::temporary(reason)
+        } else {
+            HttpFailure::permanent(reason)
+        }
     }
 }

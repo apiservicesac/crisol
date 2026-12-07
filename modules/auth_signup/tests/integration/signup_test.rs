@@ -2,6 +2,7 @@ use chrono::Utc;
 use crisol_core::{DomainParser, FieldValues, Value};
 use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_base::BaseModule;
+use crisol_module_base::services::EgressPolicy;
 use crisol_module_mail::MailModule;
 use crisol_orm::{Environment, SearchOptions};
 use crisol_security::Authenticator;
@@ -77,6 +78,7 @@ fn token_of(message: &str) -> String {
 #[tokio::test]
 async fn invited_users_set_their_password_with_the_link_once() {
     let catcher = SmtpCatcher::start().await;
+    EgressPolicy::allow_private_networks();
     let (_database, mut environment) = database("auth_signup_invite", &catcher).await;
     let created = environment
         .browse("res.users", Vec::new())
@@ -173,6 +175,7 @@ async fn invited_users_set_their_password_with_the_link_once() {
 #[tokio::test]
 async fn users_who_logged_in_get_a_reset_link_that_expires() {
     let catcher = SmtpCatcher::start().await;
+    EgressPolicy::allow_private_networks();
     let (_database, mut environment) = database("auth_signup_reset", &catcher).await;
     let user_id = environment
         .create(

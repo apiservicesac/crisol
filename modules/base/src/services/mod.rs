@@ -1,11 +1,12 @@
 mod address_layout;
 mod api_key_duration;
-mod chunked_body;
 mod company_rates;
 mod config_parameters;
 mod currency_format;
 mod default_values;
 mod device_revocation;
+mod egress_policy;
+mod egress_resolver;
 mod field_access_link;
 mod general_settings;
 mod group_implication;
@@ -51,12 +52,13 @@ mod xml_references;
 
 pub use address_layout::AddressLayout;
 pub use api_key_duration::ApiKeyDuration;
-pub use chunked_body::ChunkedBody;
 pub use company_rates::CompanyRates;
 pub use config_parameters::ConfigParameters;
 pub use currency_format::CurrencyFormat;
 pub use default_values::DefaultValues;
 pub use device_revocation::DeviceRevocation;
+pub use egress_policy::EgressPolicy;
+pub use egress_resolver::EgressResolver;
 pub use field_access_link::FieldAccessLink;
 pub use general_settings::GeneralSettings;
 pub use group_implication::GroupImplication;

@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use crisol_core::FieldValues;
 use crisol_module_base::BaseModule;
-use crisol_module_base::services::ConfigParameters;
+use crisol_module_base::services::{ConfigParameters, EgressPolicy};
 use crisol_module_l10n_pe::PeruLocalizationModule;
 use crisol_module_l10n_pe::services::{TaxpayerLookup, TaxpayerRecord};
 use crisol_orm::Environment;
@@ -83,6 +83,7 @@ impl LookupService {
 }
 
 async fn database(label: &str) -> (TestDatabase, Environment) {
+    EgressPolicy::allow_private_networks();
     let database = TestDatabase::installed_from_template(
         "l10n_pe",
         label,
@@ -154,7 +155,12 @@ async fn a_ruc_fills_the_company_its_address_department_and_status() {
         request.starts_with("POST /api/v1/ruc HTTP/1.1\r\n"),
         "{request}"
     );
-    assert!(request.contains("X-API-Key: secret-key\r\n"));
+    assert!(
+        request
+            .to_ascii_lowercase()
+            .contains("x-api-key: secret-key\r\n"),
+        "{request}"
+    );
 }
 
 #[tokio::test]

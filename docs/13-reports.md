@@ -92,7 +92,7 @@ General Settings ▸ Companies ▸ Document Layout ▸ Configure Document Layout
 
 ## The PDF engine
 
-Crisol stays one binary and PostgreSQL. PDFs come from a separate, optional service: Chromium without a window (`chrome-headless-shell`), driven over the DevTools protocol (`chromiumoxide`). The proposal that chose it measured five engines with the same invoice (`capturas-rediseno/crisol-reportes`).
+Crisol stays one binary and PostgreSQL. PDFs come from a separate, optional service: Chromium without a window (`chrome-headless-shell`), driven over the DevTools protocol (`chromiumoxide`, pinned to an exact version since it has a single main maintainer: each upgrade is reviewed against the CDP changes of the Chromium image). Its DevTools port has no authentication: run the service on a private Docker network and never publish 9222 on the host. The proposal that chose it measured five engines with the same invoice (`capturas-rediseno/crisol-reportes`).
 
 ```
 crisol serve --pdf-engine-url http://crisol-pdf:9222      # or CRISOL_PDF_ENGINE_URL
