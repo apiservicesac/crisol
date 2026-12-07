@@ -1,5 +1,7 @@
 # Every Rust command runs inside Docker; nothing is installed on the host.
-RUST_IMAGE ?= rust:1-slim-bookworm
+# The toolchain image is the Rust image with Paper Muncher (docker/toolchain).
+RUST_BASE_IMAGE ?= rust:1-slim-bookworm
+RUST_IMAGE ?= crisol-toolchain
 HOST_UID ?= $(shell id -u)
 HOST_GID ?= $(shell id -g)
 DATABASE_URL ?= postgres://crisol:crisol@127.0.0.1:55432/crisol
@@ -25,18 +27,22 @@ DOCKER_RUN = docker run --rm --network host \
 	-v $(CURDIR):/workspace -w /workspace \
 	$(RUST_IMAGE)
 
-.PHONY: build test lint fmt deny bench cargo db-up db-down pdf-up pdf-down serve web-install web-dev web-build web-test web-format web-check web-audit
+.PHONY: toolchain build test lint fmt deny bench cargo db-up db-down pdf-up pdf-down serve web-install web-dev web-build web-test web-format web-check web-audit
 
-build:
+# Builds the toolchain image; Docker's cache makes it instant once built.
+toolchain:
+	docker build -q --build-arg RUST_BASE_IMAGE=$(RUST_BASE_IMAGE) -t $(RUST_IMAGE) docker/toolchain >/dev/null
+
+build: toolchain
 	$(DOCKER_RUN) cargo build --workspace
 
-test:
+test: toolchain
 	$(DOCKER_RUN) cargo test --workspace
 
-lint:
+lint: toolchain
 	$(DOCKER_RUN) sh -c "rustup component add clippy rustfmt >/dev/null 2>&1; cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings"
 
-fmt:
+fmt: toolchain
 	$(DOCKER_RUN) sh -c "rustup component add rustfmt >/dev/null 2>&1; cargo fmt --all"
 
 # Advisories (RustSec), licenses, sources and duplicates of the dependency
@@ -46,11 +52,11 @@ deny:
 	$(DOCKER_RUN:$(RUST_IMAGE)=$(DENY_IMAGE)) sh -c "cargo deny --version 2>/dev/null | grep -q ' $(CARGO_DENY_VERSION)$$' || cargo install --locked --quiet --force cargo-deny --version $(CARGO_DENY_VERSION); cargo deny --locked check"
 
 # make bench RECORDS=10000 ARGS="--modules mail --user admin --check bench/reference.json"
-bench:
+bench: toolchain
 	$(DOCKER_RUN) cargo run --release -p crisol-cli -- bench --records $(or $(RECORDS),1000000) $(ARGS)
 
 # Pass any cargo command: make cargo ARGS="add -p crisol-core serde"
-cargo:
+cargo: toolchain
 	$(DOCKER_RUN) cargo $(ARGS)
 
 db-up:
@@ -72,7 +78,7 @@ pdf-down:
 	docker stop $(PDF_ENGINE_CONTAINER)
 
 # Runs the server on SERVER_PORT with the built web client (make web-build first).
-serve:
+serve: toolchain
 	$(DOCKER_RUN) cargo run -p crisol-cli -- serve --listen 0.0.0.0:$(SERVER_PORT) --web-dir web/dist --insecure-cookie $(ARGS)
 
 NODE_RUN = docker run --rm --network host \
