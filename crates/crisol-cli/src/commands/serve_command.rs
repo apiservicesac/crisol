@@ -5,13 +5,14 @@ use crisol_jobs::{JobRuntime, JobWorkerPool, Shutdown, WorkerSettings};
 use crisol_loader::TranslationCatalog;
 use crisol_module_base::services::EgressPolicy;
 use crisol_orm::{DiskAttachmentStore, PdfEngine, RegistryBuilder, RegistryHandle};
-use crisol_pdf::ChromiumPdfEngine;
+use crisol_pdf::{PaperMuncherBinary, PaperMuncherPdfEngine};
 use crisol_security::{AttemptLimiter, PermissionEngine};
 use crisol_server::{CrisolServer, FieldLabelCache, RequestStatistics, ServerState};
 use sqlx::postgres::PgPoolOptions;
 
 use crate::installed_modules::InstalledModules;
 use crate::module_catalog::ModuleCatalog;
+use crate::pdf_engine_choice::PdfEngineChoice;
 use crate::serve_options::ServeOptions;
 use crate::termination_signal::TerminationSignal;
 
@@ -46,10 +47,7 @@ impl ServeCommand {
         let permissions = PermissionEngine::new();
         let attachment_store = Arc::new(DiskAttachmentStore::new(&options.filestore));
         let translations = Arc::new(TranslationCatalog::from_modules(&modules)?);
-        let pdf_engine = options.pdf_engine_url.as_deref().map(|endpoint| {
-            println!("pdf engine: chromium at {endpoint}");
-            Arc::new(ChromiumPdfEngine::new(endpoint)) as Arc<dyn PdfEngine>
-        });
+        let pdf_engine = Self::pdf_engine(&options).await;
         let (stop, shutdown) = Shutdown::channel();
         tokio::spawn(async move {
             TerminationSignal::received().await;
@@ -96,6 +94,36 @@ impl ServeCommand {
             workers.await?;
         }
         Ok(())
+    }
+
+    /// The engine of `--pdf-engine`; without its program the server still
+    /// runs, printing reports as HTML only.
+    async fn pdf_engine(options: &ServeOptions) -> Option<Arc<dyn PdfEngine>> {
+        if options.pdf_engine == PdfEngineChoice::None {
+            println!("pdf engine: none, reports print as HTML only");
+            return None;
+        }
+        let located = PaperMuncherBinary::locate(options.paper_muncher_path.as_deref());
+        let binary = match located {
+            Ok(binary) => binary,
+            Err(error) => {
+                println!("pdf engine: {error}; reports print as HTML only");
+                return None;
+            }
+        };
+        match PaperMuncherBinary::version(&binary).await {
+            Ok(version) => {
+                println!(
+                    "pdf engine: paper-muncher {version} at {}",
+                    binary.display()
+                );
+                Some(Arc::new(PaperMuncherPdfEngine::new(binary)) as Arc<dyn PdfEngine>)
+            }
+            Err(error) => {
+                println!("pdf engine: {error}; reports print as HTML only");
+                None
+            }
+        }
     }
 
     /// `host:pid`, naming this process in the jobs it runs.

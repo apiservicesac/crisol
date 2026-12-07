@@ -24,8 +24,8 @@ impl ReportRenderer {
     pub const DOCTYPE: &'static str = "<!DOCTYPE html>";
     pub const NO_ENGINE: CodeTerm = CodeTerm::new(
         "base",
-        "No PDF engine is configured: start the crisol-pdf service and give its address with \
-         --pdf-engine-url (or print as HTML).",
+        "No PDF engine is configured: install Paper Muncher or give its path with \
+         --paper-muncher-path (or print as HTML).",
         file!(),
     );
     pub const OTHER_ENGINE: CodeTerm = CodeTerm::new(

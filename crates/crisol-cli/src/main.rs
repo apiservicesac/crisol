@@ -4,6 +4,7 @@ mod commands;
 mod filestore_location;
 mod installed_modules;
 mod module_catalog;
+mod pdf_engine_choice;
 mod serve_options;
 mod server_role;
 mod termination_signal;
@@ -45,7 +46,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             job_timeout,
             db_pool_size,
             db_acquire_timeout,
-            pdf_engine_url,
+            pdf_engine,
+            paper_muncher_path,
         } => {
             let options = ServeOptions {
                 role,
@@ -63,7 +65,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 job_timeout: Duration::from_secs(job_timeout),
                 db_pool_size,
                 db_acquire_timeout: Duration::from_secs(db_acquire_timeout),
-                pdf_engine_url,
+                pdf_engine,
+                paper_muncher_path,
             };
             commands::ServeCommand::run(database_url, &catalog, options).await?
         }

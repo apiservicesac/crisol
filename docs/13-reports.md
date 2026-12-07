@@ -10,7 +10,7 @@ Phase 2.8 prints records as Odoo 20 does: a QWeb template (`ir.ui.view` of type 
 | Templates over records: fields, `t-field` formats, caches | `base` (`QwebRendering`, `RecordQwebContext`, `QwebFieldFormatter`, `QwebTemplateStore`) | `ir.qweb`, `ir.qweb.field.*` |
 | `ir.actions.report`, `report.paperformat`, printing, attachments, the batch job | `base` | `ir.actions.report`, `report.paperformat` |
 | The PDF engine interface | `crisol-orm` (`PdfEngine`, `PdfDocument`, `PdfPaper`) | Odoo 20's `_run_pdf_engine` |
-| Chromium over the DevTools protocol | `crates/crisol-pdf` (`ChromiumPdfEngine`) | Odoo 20's `base_report_*` engines |
+| Paper Muncher as a sandboxed process | `crates/crisol-pdf` (`PaperMuncherPdfEngine`) | Odoo 20's `base_report_paper_muncher` |
 | Layouts, `report.layout`, Configure Document Layout | `web` (installed with `base`) | `web` |
 | Print menu, downloads, the wizard's widgets | web client | `web` |
 
@@ -50,7 +50,7 @@ Errors name the template and the element: ``template `sale.report_saleorder_docu
 
 ## Report actions
 
-`ir.actions.report` holds, as Odoo 19: `name`, `model`, `report_type` (`qweb-html`, `qweb-pdf`, `qweb-pdf-chromium`), `report_name` (the template), `group_ids`, `multi` (not in forms), `paperformat_id`, `print_report_name` (the file name, an expression with `object` and `time`), `attachment` (the name of the attachment that keeps the PDF of each record; empty keeps none), `attachment_use` (Reload from Attachment: print it again from that attachment), `binding_model_id` and `binding_type` (`report`: the Print menu of the model) and Odoo 20's `domain` (a JSON domain the records must match for the report to show).
+`ir.actions.report` holds, as Odoo 19: `name`, `model`, `report_type` (`qweb-html`, `qweb-pdf`, `qweb-pdf-paper-muncher`), `report_name` (the template), `group_ids`, `multi` (not in forms), `paperformat_id`, `print_report_name` (the file name, an expression with `object` and `time`), `attachment` (the name of the attachment that keeps the PDF of each record; empty keeps none), `attachment_use` (Reload from Attachment: print it again from that attachment), `binding_model_id` and `binding_type` (`report`: the Print menu of the model) and Odoo 20's `domain` (a JSON domain the records must match for the report to show).
 
 ```xml
 <record id="action_report_saleorder" model="ir.actions.report">
@@ -92,24 +92,19 @@ General Settings ▸ Companies ▸ Document Layout ▸ Configure Document Layout
 
 ## The PDF engine
 
-Crisol stays one binary and PostgreSQL. PDFs come from a separate, optional service: Chromium without a window (`chrome-headless-shell`), driven over the DevTools protocol (`chromiumoxide`, pinned to an exact version since it has a single main maintainer: each upgrade is reviewed against the CDP changes of the Chromium image). Its DevTools port has no authentication: run the service on a private Docker network and never publish 9222 on the host. The proposal that chose it measured five engines with the same invoice (`capturas-rediseno/crisol-reportes`).
+Crisol stays one binary and PostgreSQL. PDFs are printed by Paper Muncher, Odoo 20's own HTML to PDF engine (`odoo/paper-muncher`, C++, LGPL-3.0), installed beside Crisol as Odoo installs it in its image: Crisol runs the `paper-muncher` program and links nothing of it. The proposal of phase 2.8 measured five engines with the same invoice (`capturas-rediseno/crisol-reportes`); Chromium, used first, was dropped because a separate browser service does not fit one binary and PostgreSQL.
 
 ```
-crisol serve --pdf-engine-url http://crisol-pdf:9222      # or CRISOL_PDF_ENGINE_URL
+crisol serve                                                    # paper-muncher on PATH, else /opt/paper-muncher/bin
+crisol serve --paper-muncher-path /usr/local/bin/paper-muncher  # or CRISOL_PAPER_MUNCHER_PATH
+crisol serve --pdf-engine none                                  # HTML only (CRISOL_PDF_ENGINE)
 ```
 
-Each document gets its own browser context, without JavaScript and without network (every resource is inside its HTML), and is printed with Chromium's header and footer templates, which only use installed fonts: the `crisol-pdf` image (`docker/crisol-pdf/Dockerfile`) adds those of the layouts (Lato, Roboto, Open Sans, Montserrat; others fall back). The connection opens on first use and again after a failure; a document takes 120 seconds at most. Keep the service off the Internet.
+Each document is printed by its own process (`PaperMuncherPdfEngine`), started with `--sandboxed`: it opens no file, reaches no network and gets 1 GiB of memory at most. It asks for the body, header and footer over its pipe (`pipe:` addresses: HTTP requests written on its standard output and answered on its standard input, as Odoo 20 runs it) and sends the PDF back the same way; anything else it asks for is not found, so every resource (styles, fonts, images) is inside the HTML. The header and footer print in the paper format's top and bottom margins (`--header-size`, `--footer-size`), with `<span class="page"/>` and `<span class="topage"/>` filled in. At most one process per processor prints at a time; a document gets 120 seconds and 256 MiB of PDF at most, and its process is killed past them.
 
-Without an engine, HTML reports work and PDF ones answer "No PDF engine is configured". `PdfEngine` is the seam for another engine (WeasyPrint, Paper Muncher): `qweb-pdf` reports use the configured engine, `qweb-pdf-<name>` ones require it by name.
+On start the server says which program and version it found. Without the program it says so and keeps running: HTML reports work and PDF ones answer "No PDF engine is configured". `PdfEngine` is the seam for another engine: `qweb-pdf` reports use the configured engine, `qweb-pdf-<name>` ones require it by name (`qweb-pdf-paper-muncher`).
 
-In development:
-
-```
-make pdf-up                                                  # builds and starts crisol-pdf on 127.0.0.1:9222
-make serve ARGS="--pdf-engine-url http://127.0.0.1:9222"
-CRISOL_TEST_PDF_ENGINE_URL=http://127.0.0.1:9222 make test   # with the Chromium test, which the CI always runs
-make pdf-down
-```
+Paper Muncher's releases (`github.com/odoo/paper-muncher/releases`) have packages for Debian and Ubuntu, which install it in `/opt/paper-muncher`, and a generic Linux build. Crisol is tested with 0.10.0, the version of the toolchain image (`docker/toolchain/Dockerfile`, the package checked against its SHA-256), so in development `make serve` and `make test` print PDFs with nothing else to start; the CI runs the same image.
 
 ## API
 
@@ -135,4 +130,4 @@ The Print menu (printer icon) of a form lists the model's reports for the record
 
 ## Tests
 
-`crates/crisol-qweb/tests` (expressions, directives, calls, errors), `crates/crisol-pdf/tests` (print settings; Chromium when `CRISOL_TEST_PDF_ENGINE_URL` is set), `modules/base/tests/integration/{qweb_views,qweb_rendering,paper_format,report_rendering}_test.rs` (templates in the database, formats, prefetching, actions, attachments, the batch job, with a PDF engine that records what it prints), `modules/web/tests` (layouts and the wizard), the server's report API and the web client's specs.
+`crates/crisol-qweb/tests` (expressions, directives, calls, errors), `crates/crisol-pdf/tests` (arguments, the pipe and Paper Muncher printing, required in the CI), `modules/base/tests/integration/{qweb_views,qweb_rendering,paper_format,report_rendering}_test.rs` (templates in the database, formats, prefetching, actions, attachments, the batch job, with a PDF engine that records what it prints), `modules/web/tests` (layouts and the wizard), the server's report API and the web client's specs.

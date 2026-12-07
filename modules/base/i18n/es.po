@@ -12600,11 +12600,11 @@ msgstr "Todavía no hay servidores salientes"
 #. odoo-python
 #: code:modules/base/src/services/report_renderer.rs:0
 msgid ""
-"No PDF engine is configured: start the crisol-pdf service and give its "
-"address with --pdf-engine-url (or print as HTML)."
+"No PDF engine is configured: install Paper Muncher or give its path with "
+"--paper-muncher-path (or print as HTML)."
 msgstr ""
-"No hay ningún motor PDF configurado: inicie el servicio crisol-pdf e indique"
-" su dirección con --pdf-engine-url (o imprima en HTML)."
+"No hay ningún motor PDF configurado: instale Paper Muncher o indique su ruta"
+" con --paper-muncher-path (o imprima en HTML)."
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_sequence__implementation__no_gap
@@ -13432,9 +13432,9 @@ msgid "PDF"
 msgstr "PDF"
 
 #. module: base
-#: model:ir.model.fields.selection,name:base.selection__ir_actions_report__report_type__qweb-pdf-chromium
-msgid "PDF (Chromium)"
-msgstr "PDF (Chromium)"
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_report__report_type__qweb-pdf-paper-muncher
+msgid "PDF (Paper Muncher)"
+msgstr "PDF (Paper Muncher)"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.TOP

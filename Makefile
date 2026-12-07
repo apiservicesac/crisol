@@ -11,11 +11,9 @@ DEV_DATABASE_CONTAINER ?= crisol-dev-postgres
 TEST_DATABASE_PREFIX ?= $(subst -,_,$(notdir $(CURDIR)))_test
 NODE_IMAGE ?= node:24
 SERVER_PORT ?= 8090
-PDF_ENGINE_CONTAINER ?= crisol-pdf
 CARGO_DENY_VERSION ?= 0.22.3
 # cargo-deny fetches the RustSec database with git, which the slim image lacks.
 DENY_IMAGE ?= rust:1-bookworm
-PDF_ENGINE_PORT ?= 9222
 WEB_DEV_PORT ?= 5190
 
 DOCKER_RUN = docker run --rm --network host \
@@ -23,11 +21,11 @@ DOCKER_RUN = docker run --rm --network host \
 	-e CARGO_HOME=/workspace/.cargo-home \
 	-e DATABASE_URL=$(DATABASE_URL) \
 	-e CRISOL_TEST_DATABASE_PREFIX=$(TEST_DATABASE_PREFIX) \
-	-e CRISOL_TEST_PDF_ENGINE_URL -e CI \
+	-e CI \
 	-v $(CURDIR):/workspace -w /workspace \
 	$(RUST_IMAGE)
 
-.PHONY: toolchain build test lint fmt deny bench cargo db-up db-down pdf-up pdf-down serve web-install web-dev web-build web-test web-format web-check web-audit
+.PHONY: toolchain build test lint fmt deny bench cargo db-up db-down serve web-install web-dev web-build web-test web-format web-check web-audit
 
 # Builds the toolchain image; Docker's cache makes it instant once built.
 toolchain:
@@ -67,17 +65,8 @@ db-up:
 db-down:
 	docker stop $(DEV_DATABASE_CONTAINER)
 
-# The PDF engine of reports (Chromium, docker/crisol-pdf) on 127.0.0.1:PDF_ENGINE_PORT;
-# give it to the server with: make serve ARGS="--pdf-engine-url http://127.0.0.1:9222".
-pdf-up:
-	docker build -q -t $(PDF_ENGINE_CONTAINER) docker/crisol-pdf >/dev/null
-	docker start $(PDF_ENGINE_CONTAINER) >/dev/null 2>&1 || docker run -d --name $(PDF_ENGINE_CONTAINER) \
-		-p 127.0.0.1:$(PDF_ENGINE_PORT):9222 $(PDF_ENGINE_CONTAINER)
-
-pdf-down:
-	docker stop $(PDF_ENGINE_CONTAINER)
-
-# Runs the server on SERVER_PORT with the built web client (make web-build first).
+# Runs the server on SERVER_PORT with the built web client (make web-build first);
+# reports print as PDF with the toolchain's Paper Muncher.
 serve: toolchain
 	$(DOCKER_RUN) cargo run -p crisol-cli -- serve --listen 0.0.0.0:$(SERVER_PORT) --web-dir web/dist --insecure-cookie $(ARGS)
 

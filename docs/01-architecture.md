@@ -13,7 +13,7 @@
 | Serialization | `serde`, `serde_json`, `toml` | |
 | Logs and traces | `tracing` + optional OpenTelemetry | Every SQL query is recorded in a span with its duration |
 | Passwords | `argon2` | |
-| Reports | QWeb templates (`crisol-qweb`), printed by headless Chromium over the DevTools protocol (`crisol-pdf`, an optional service behind `PdfEngine`) | Odoo's templates, inheritance and layouts; no wkhtmltopdf; the engine can be swapped (`docs/13-reports.md`) |
+| Reports | QWeb templates (`crisol-qweb`), printed by Paper Muncher, Odoo 20's engine, as a sandboxed process (`crisol-pdf`, behind `PdfEngine`) | Odoo's templates, inheritance and layouts; no wkhtmltopdf; the engine can be swapped (`docs/13-reports.md`) |
 | Translations | `.po` files (gettext) in Odoo's format | Odoo translators and their files work unchanged (`docs/07-translations.md`) |
 | Web client | React + Vite + TypeScript + TanStack Query + Tailwind + Radix | Stack proven in production; attracts more contributors than a Rust/WASM frontend |
 
@@ -76,7 +76,7 @@ PostgreSQL `LISTEN/NOTIFY` → the HTTP process → Server-Sent Events to the br
 
 ## Reports
 
-QWeb templates live in each module (`views/report_templates.xml`), as `ir.ui.view` records extended by `xpath` like any view, and render records to HTML inside the company's layout; `ir.actions.report` binds them to the Print menu. PDFs come from an optional `crisol-pdf` service (Chromium without a window) behind the `PdfEngine` interface, so the server stays one binary; many records print in a job. See `docs/13-reports.md`.
+QWeb templates live in each module (`views/report_templates.xml`), as `ir.ui.view` records extended by `xpath` like any view, and render records to HTML inside the company's layout; `ir.actions.report` binds them to the Print menu. PDFs come from Paper Muncher, a program installed beside the binary as Odoo does, run once per document behind the `PdfEngine` interface; many records print in a job. See `docs/13-reports.md`.
 
 ## Repository structure
 
@@ -92,7 +92,7 @@ crisol/
 │   ├── crisol-loader/          # XML-only modules, ir.model.data, installation, resolved views
 │   ├── crisol-jobs/            # job queue, workers, cron scheduler (docs/10-jobs.md)
 │   ├── crisol-qweb/            # QWeb template engine (docs/13-reports.md)
-│   ├── crisol-pdf/             # Chromium PDF engine over the DevTools protocol
+│   ├── crisol-pdf/             # Paper Muncher PDF engine (a sandboxed process)
 │   ├── crisol-testkit/         # tests only: a database per test, cloned from template databases
 │   └── crisol-cli/             # `crisol` binary: module-install, view, db-sync, inspect, bench
 ├── modules/
@@ -108,7 +108,7 @@ crisol/
 └── docs/
 ```
 
-`crisol-security` holds users, groups and permissions, `crisol-jobs` the job queue, the workers and the cron scheduler (`docs/10-jobs.md`), `crisol-qweb` the QWeb engine and `crisol-pdf` the Chromium PDF engine (`docs/13-reports.md`), `crisol-server` the HTTP API. Planned for the next phases: SSE and MCP in the server.
+`crisol-security` holds users, groups and permissions, `crisol-jobs` the job queue, the workers and the cron scheduler (`docs/10-jobs.md`), `crisol-qweb` the QWeb engine and `crisol-pdf` the Paper Muncher PDF engine (`docs/13-reports.md`), `crisol-server` the HTTP API. Planned for the next phases: SSE and MCP in the server.
 
 ### Structure of a module
 
@@ -146,7 +146,7 @@ demo = ["demo/sale_order.csv"]
 ## Deployment
 
 - Distroless Docker image with the static binary and the web client assets embedded (`rust-embed`). Goal: an image under 40 MB and under 80 MB of RAM at idle with the v1 modules.
-- `docker compose up` with two services, `crisol` and `postgres`, and a third for PDF reports, `crisol-pdf` (`docker/crisol-pdf`), kept off the Internet.
+- `docker compose up` with two services, `crisol` and `postgres`; the `crisol` image also installs Paper Muncher's package, which prints PDF reports.
 - Configuration through environment variables or `crisol.toml`.
 
 ## Compilation and third-party modules

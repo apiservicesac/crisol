@@ -172,11 +172,11 @@ msgstr "Nombre de la industria en la clasificación"
 #. odoo-python
 #: code:modules/base/src/services/report_renderer.rs:0
 msgid ""
-"No PDF engine is configured: start the crisol-pdf service and give its "
-"address with --pdf-engine-url (or print as HTML)."
+"No PDF engine is configured: install Paper Muncher or give its path with "
+"--paper-muncher-path (or print as HTML)."
 msgstr ""
-"No hay ningún motor PDF configurado: inicie el servicio crisol-pdf e indique"
-" su dirección con --pdf-engine-url (o imprima en HTML)."
+"No hay ningún motor PDF configurado: instale Paper Muncher o indique su ruta"
+" con --paper-muncher-path (o imprima en HTML)."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_report__group_ids

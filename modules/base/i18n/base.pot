@@ -12192,8 +12192,8 @@ msgstr ""
 #. odoo-python
 #: code:modules/base/src/services/report_renderer.rs:0
 msgid ""
-"No PDF engine is configured: start the crisol-pdf service and give its "
-"address with --pdf-engine-url (or print as HTML)."
+"No PDF engine is configured: install Paper Muncher or give its path with "
+"--paper-muncher-path (or print as HTML)."
 msgstr ""
 
 #. module: base
@@ -13008,8 +13008,8 @@ msgid "PDF"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields.selection,name:base.selection__ir_actions_report__report_type__qweb-pdf-chromium
-msgid "PDF (Chromium)"
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_report__report_type__qweb-pdf-paper-muncher
+msgid "PDF (Paper Muncher)"
 msgstr ""
 
 #. module: base

@@ -6,7 +6,7 @@ Open source ERP written in Rust. It is modular and inheritable like Odoo, but it
 
 1. **Familiar to Odoo users.** Named models (`sale.order`), model inheritance, methods and views, `manifest`, `access.csv`, XML views, CSV data and `.po` translations.
 2. **Performance by design.** All data access is translated to set-based SQL, with no implicit recompute cascades and no arbitrary access rules converted to SQL.
-3. **Lightweight.** One static binary (`crisol`) and PostgreSQL. No wkhtmltopdf, no Redis and no message broker in version 1.
+3. **Lightweight.** One static binary (`crisol`) and PostgreSQL, with Odoo's Paper Muncher installed beside it for PDF reports. No wkhtmltopdf, no browser, no Redis and no message broker in version 1.
 4. **Explicit control.** Every extension goes through a declared point, and the inheritance order is set by the dependency graph, never by import order or the linker.
 5. **Simple.** If an Odoo feature exists for historical reasons and almost nobody uses it, it is not copied.
 
@@ -36,7 +36,7 @@ make web-install && make web-build   # web client in web/dist
 make serve                           # API + client at http://127.0.0.1:8090, with the job workers (--role all)
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the same targets on every push to `main` and every pull request: `make lint` and `make test` against PostgreSQL 17 and the `crisol-pdf` service, `make web-check`, `make deny`, `make web-audit` and the query budgets of `make bench` (`bench/reference.json`).
+GitHub Actions (`.github/workflows/ci.yml`) runs the same targets on every push to `main` and every pull request: `make lint` and `make test` against PostgreSQL 17 with Paper Muncher printing PDFs, `make web-check`, `make deny`, `make web-audit` and the query budgets of `make bench` (`bench/reference.json`).
 
 Code, identifiers and commit messages are in English.
 
@@ -45,7 +45,7 @@ Code, identifiers and commit messages are in English.
 - Put HTTPS in front of `crisol serve`: session cookies are `Secure` and HSTS is sent unless `--insecure-cookie` is given, which is only for local development (`make serve` passes it).
 - Name the reverse proxies with `--trusted-proxies` (loopback by default): only their `X-Forwarded-For`, `-Host` and `-Proto` are believed. Set `web.base.url.freeze` once `web.base.url` is right.
 - Outgoing connections (SMS gateways, RUC/DNI lookups, SMTP) only reach public addresses; `--allow-private-egress` lets them reach a private network.
-- Run `crisol-pdf` on a private Docker network: its DevTools port has no authentication and must never be published.
+- PDF reports are printed by Paper Muncher (`docs/13-reports.md`), one sandboxed process per document without file or network access; install the release Crisol is tested with and keep it updated.
 - Logins, reset links and second factor codes are rate limited, password changes end the other sessions, and `audit.log` never stores passwords or secrets (`docs/03-api.md`, `docs/08-permissions.md`).
 
 ## License

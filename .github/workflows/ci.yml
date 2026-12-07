@@ -1,6 +1,7 @@
 # Every push to main and every pull request runs what the Makefile runs by
-# hand, in the same Docker images: lint and tests against PostgreSQL 17 and
-# the crisol-pdf service, the web client's checks, and the dependency audits.
+# hand, in the same Docker images: lint and tests against PostgreSQL 17 with
+# Paper Muncher printing PDFs (the toolchain image, docker/toolchain), the web
+# client's checks, and the dependency audits.
 name: CI
 
 on:
@@ -34,9 +35,6 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
-    env:
-      # The Chromium test fails in CI without it (crates/crisol-pdf).
-      CRISOL_TEST_PDF_ENGINE_URL: http://127.0.0.1:9222
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -46,8 +44,8 @@ jobs:
             target
           key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: rust-${{ runner.os }}-
-      - name: Start the PDF engine
-        run: make pdf-up
+      - name: Build the toolchain image with Paper Muncher
+        run: make toolchain
       - name: Lint
         run: make lint
       - name: Test

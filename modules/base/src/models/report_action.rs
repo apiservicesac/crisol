@@ -31,7 +31,7 @@ pub struct ReportAction {
         selection = [
             ("qweb-html", "HTML"),
             ("qweb-pdf", "PDF"),
-            ("qweb-pdf-chromium", "PDF (Chromium)")
+            ("qweb-pdf-paper-muncher", "PDF (Paper Muncher)")
         ],
         default = "qweb-pdf",
         required

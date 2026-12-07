@@ -6,6 +6,7 @@ use crisol_jobs::WorkerSettings;
 use ipnet::IpNet;
 
 use crate::commands::ServeCommand;
+use crate::pdf_engine_choice::PdfEngineChoice;
 use crate::server_role::ServerRole;
 
 /// Command line of the `crisol` binary.
@@ -91,11 +92,14 @@ pub enum CliCommand {
         /// Seconds a request waits for a free connection before failing.
         #[arg(long, env = "CRISOL_DB_ACQUIRE_TIMEOUT", default_value_t = ServeCommand::DEFAULT_ACQUIRE_TIMEOUT.as_secs())]
         db_acquire_timeout: u64,
-        /// DevTools address of the Chromium that prints reports as PDF (the
-        /// crisol-pdf service): `http://crisol-pdf:9222`. Without it reports
-        /// print as HTML only.
-        #[arg(long, env = "CRISOL_PDF_ENGINE_URL")]
-        pdf_engine_url: Option<String>,
+        /// The engine that prints reports as PDF. Without its program (or
+        /// with `none`) reports print as HTML only.
+        #[arg(long, env = "CRISOL_PDF_ENGINE", value_enum, default_value_t = PdfEngineChoice::PaperMuncher)]
+        pdf_engine: PdfEngineChoice,
+        /// The `paper-muncher` program; by default the one on PATH, else
+        /// /opt/paper-muncher/bin/paper-muncher (where its packages install it).
+        #[arg(long, env = "CRISOL_PAPER_MUNCHER_PATH")]
+        paper_muncher_path: Option<PathBuf>,
     },
     /// Print the translation template (.pot) of a module, or with `--lang` its .po file.
     I18nExport {
