@@ -1785,3 +1785,99 @@ async fn administrators_logging_in_save_the_base_url_and_signup_needs_its_module
         .await;
     assert_eq!(status, StatusCode::NOT_FOUND, "without auth_signup");
 }
+
+#[tokio::test]
+async fn reports_list_for_their_model_and_print_records() {
+    let server = TestServer::start("server_reports").await;
+    let mut environment = server.database.environment().await;
+    let file = crisol_orm::ModuleDataFile::new(
+        "views/test_report.xml",
+        r#"<odoo>
+            <template id="test_contact_card_template"><t t-foreach="docs" t-as="doc"><h1 t-field="doc.name"/></t></template>
+            <record id="test_contact_card" model="ir.actions.report">
+                <field name="name">Contact Card</field>
+                <field name="model">res.partner</field>
+                <field name="report_name">base.test_contact_card_template</field>
+                <field name="report_type">qweb-html</field>
+                <field name="binding_model_id" ref="base.model_res_partner"/>
+            </record>
+            <record id="test_company_card" model="ir.actions.report">
+                <field name="name">Company Card</field>
+                <field name="model">res.partner</field>
+                <field name="report_name">base.test_contact_card_template</field>
+                <field name="binding_model_id" ref="base.model_res_partner"/>
+                <field name="domain">[["is_company", "=", true]]</field>
+            </record>
+        </odoo>"#,
+    );
+    crisol_loader::DataFileLoader::load(
+        &mut environment,
+        "base",
+        &file,
+        &mut crisol_loader::LoadedIdentifiers::new(),
+    )
+    .await
+    .unwrap();
+    let partner = environment
+        .create(
+            "res.partner",
+            vec![FieldValues::new().with("name", "Ana <Lima>")],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    environment.commit().await.unwrap();
+    let cookie = server.login("admin", "admin-password").await;
+
+    let (status, reports, _) = server
+        .call(
+            "GET",
+            &format!("/api/v1/reports?model=res.partner&ids={partner}"),
+            Some(&cookie),
+            Value::Null,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let names: Vec<&str> = reports
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|report| report["name"].as_str())
+        .collect();
+    assert_eq!(names, ["Contact Card"], "the company card needs a company");
+    assert_eq!(reports[0]["xml_id"], "base.test_contact_card");
+    assert_eq!(reports[0]["report_type"], "qweb-html");
+
+    let request = Request::builder()
+        .uri(format!(
+            "/api/v1/report/html/base.test_contact_card?ids={partner}"
+        ))
+        .header(header::COOKIE, &cookie)
+        .body(Body::empty())
+        .unwrap();
+    let response = server.router.clone().oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()[header::CONTENT_TYPE], "text/html");
+    assert!(
+        response.headers()[header::CONTENT_DISPOSITION]
+            .to_str()
+            .unwrap()
+            .starts_with("inline; filename=\"Contact Card.html\"")
+    );
+    let body = response.into_body().collect().await.unwrap().to_bytes();
+    assert_eq!(&body[..], b"<h1>Ana &lt;Lima&gt;</h1>");
+
+    let (status, error, _) = server
+        .call(
+            "GET",
+            &format!("/api/v1/report/pdf/base.test_company_card?ids={partner}"),
+            Some(&cookie),
+            Value::Null,
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(
+        error.to_string().contains("No PDF engine is configured"),
+        "{error}"
+    );
+}

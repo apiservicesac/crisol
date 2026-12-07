@@ -9,6 +9,7 @@ workspace = true
 
 [dependencies]
 axum = { version = "0.8.9", features = ["multipart"] }
+base64 = "0.22.1"
 chrono = "0.4.45"
 crisol-core = { version = "0.1.0", path = "../crisol-core" }
 crisol-loader = { version = "0.1.0", path = "../crisol-loader" }

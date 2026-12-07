@@ -9,6 +9,7 @@ mod metadata_endpoints;
 mod openapi_endpoint;
 mod permission_endpoints;
 mod record_endpoints;
+mod report_endpoints;
 mod session_endpoints;
 mod signup_endpoints;
 
@@ -23,5 +24,6 @@ pub use metadata_endpoints::MetadataEndpoints;
 pub use openapi_endpoint::OpenApiEndpoint;
 pub use permission_endpoints::PermissionEndpoints;
 pub use record_endpoints::RecordEndpoints;
+pub use report_endpoints::ReportEndpoints;
 pub use session_endpoints::SessionEndpoints;
 pub use signup_endpoints::SignupEndpoints;

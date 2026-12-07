@@ -9,7 +9,7 @@ use tower_http::services::{ServeDir, ServeFile};
 use crate::endpoints::{
     ActionEndpoints, AttachmentEndpoints, ContentEndpoints, GroupEndpoint, HistoryEndpoint,
     ImageEndpoint, MenuEndpoints, MetadataEndpoints, OpenApiEndpoint, PermissionEndpoints,
-    RecordEndpoints, SessionEndpoints, SignupEndpoints,
+    RecordEndpoints, ReportEndpoints, SessionEndpoints, SignupEndpoints,
 };
 use crate::{ApiError, ServerState};
 
@@ -97,6 +97,8 @@ impl CrisolServer {
                 "/content/{model}/{id}/{field}",
                 get(ContentEndpoints::download),
             )
+            .route("/reports", get(ReportEndpoints::list))
+            .route("/report/{converter}/{report}", get(ReportEndpoints::print))
             .route("/image/{model}/{id}/{field}", get(ImageEndpoint::original))
             .route(
                 "/image/{model}/{id}/{field}/{size}",
