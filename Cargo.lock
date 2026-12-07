@@ -588,12 +588,16 @@ dependencies = [
  "crisol-security",
  "crisol-testkit",
  "crisol-views",
+ "httparse",
  "lettre",
  "rust_decimal",
  "serde_json",
  "sqlx",
  "tokio",
+ "tokio-rustls",
  "tracing",
+ "url",
+ "webpki-roots",
 ]
 
 [[package]]

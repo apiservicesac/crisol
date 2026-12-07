@@ -14,11 +14,16 @@ crisol-jobs = { version = "0.1.0", path = "../../crates/crisol-jobs" }
 crisol-macros = { version = "0.1.0", path = "../../crates/crisol-macros" }
 crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
 crisol-security = { version = "0.1.0", path = "../../crates/crisol-security" }
+httparse = "1.10.1"
 lettre = { version = "0.11.25", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls-tls"] }
 rust_decimal = "1.43.0"
 serde_json = "1.0.154"
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+tokio = { version = "1.54.1", features = ["net", "io-util", "time"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
 tracing = "0.1.44"
+url = "2.5.9"
+webpki-roots = "1.0.12"
 
 [dev-dependencies]
 crisol-testkit = { path = "../../crates/crisol-testkit" }

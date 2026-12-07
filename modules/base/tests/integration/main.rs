@@ -13,6 +13,7 @@ pub mod data_characters_test;
 pub mod default_value_test;
 pub mod field_access_link_test;
 pub mod grant_operations_test;
+pub mod http_client_test;
 pub mod jobs_test;
 pub mod mail_server_test;
 pub mod new_user_groups_test;
