@@ -59,6 +59,34 @@ impl MailQueue {
         Ok(due.len())
     }
 
+    /// The failure of an email the queue gave up on, if it did (a sent
+    /// email may be deleted already).
+    pub async fn failure(
+        environment: &mut Environment,
+        mail_id: i64,
+    ) -> Result<Option<String>, OrmError> {
+        let domain = DomainParser::parse(&json!([
+            ["id", "=", mail_id],
+            ["state", "=", Self::EXCEPTION]
+        ]))?;
+        environment.enter_sudo();
+        let rows = environment
+            .search_read(
+                Self::MODEL,
+                &domain,
+                &["failure_reason"],
+                &SearchOptions::new(),
+            )
+            .await;
+        environment.leave_sudo();
+        Ok(rows?.first().map(|row| {
+            row.get("failure_reason")
+                .and_then(Value::as_text)
+                .unwrap_or_default()
+                .to_owned()
+        }))
+    }
+
     /// Sends the given emails that are still outgoing.
     pub async fn send(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
         environment.enter_sudo();
@@ -79,6 +107,7 @@ impl MailQueue {
                     "body_html",
                     "body",
                     "email_from",
+                    "author_id",
                     "email_to",
                     "email_cc",
                     "reply_to",
@@ -169,7 +198,11 @@ impl MailQueue {
                 .filter(|text| !text.is_empty())
                 .map(str::to_owned)
         };
-        let email_from = match text("email_from") {
+        let author_email = match mail.get("author_id").and_then(Value::as_integer) {
+            Some(author_id) => MessagePoster::formatted_email(environment, author_id).await?,
+            None => None,
+        };
+        let email_from = match text("email_from").or(author_email) {
             Some(email_from) => email_from,
             None => ConfigParameters::get_str(environment, Self::DEFAULT_FROM_PARAMETER)
                 .await?

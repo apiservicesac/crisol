@@ -2,7 +2,7 @@ use crisol_core::{CrisolError, FieldValues, Value};
 use crisol_orm::{Environment, OrmError};
 use serde_json::Value as Json;
 
-use super::{PlaceholderRenderer, TemplateRenderer};
+use super::{CurrentPartner, PlaceholderRenderer, TemplateRenderer};
 
 /// Queues the email of a `mail.template` for one record (Odoo's
 /// `send_mail`): its texts rendered for the record in the language the
@@ -79,6 +79,9 @@ impl TemplateMailer {
             } else {
                 mail.insert(field, Value::Text(rendered));
             }
+        }
+        if let Some(author_id) = CurrentPartner::of(environment).await? {
+            mail.insert("author_id", Value::Integer(author_id));
         }
         if let Some(server_id) = template.get("mail_server_id").and_then(Value::as_integer) {
             mail.insert("mail_server_id", Value::Integer(server_id));
