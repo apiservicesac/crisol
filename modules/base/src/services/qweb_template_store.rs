@@ -10,7 +10,8 @@ use sqlx::Row;
 
 use super::{QwebTemplateCache, XmlReferences};
 
-/// Finds QWeb templates by external identifier (`web.external_layout`),
+/// Finds QWeb templates by external identifier (`web.external_layout`) or
+/// by view id (`t-call="{{ company.external_report_layout_id.id }}"`),
 /// applies their active extensions in the requested language and compiles
 /// them, once per change of the database's views (`QwebTemplateCache`).
 pub struct QwebTemplateStore;
@@ -23,9 +24,14 @@ impl QwebTemplateStore {
         name: &str,
         language: &str,
     ) -> Result<Arc<CompiledTemplate>, OrmError> {
-        let view_id = XmlReferences::record_id(environment, name)
-            .await
-            .map_err(|_| CrisolError::Validation(format!("The template {name} does not exist.")))?;
+        let view_id = match name.parse::<i64>() {
+            Ok(view_id) => view_id,
+            Err(_) => XmlReferences::record_id(environment, name)
+                .await
+                .map_err(|_| {
+                    CrisolError::Validation(format!("The template {name} does not exist."))
+                })?,
+        };
         let (database, stamp) = Self::stamp(environment).await?;
         let key = (database, view_id, language.to_owned());
         if let Some(template) = QwebTemplateCache::get(&key, &stamp) {

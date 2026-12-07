@@ -1,6 +1,6 @@
 use crisol_core::FieldValues;
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
-use crisol_module_base::services::QwebRendering;
+use crisol_module_base::services::{QwebRendering, XmlReferences};
 use crisol_orm::{Environment, ModuleDataFile};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue};
 use crisol_testkit::TestDatabase;
@@ -31,8 +31,10 @@ async fn templates_render_records_with_their_formats_and_extensions() {
                     <p t-out="format_amount(1234.5, res_company.currency_id)"/>
                     <ul><li t-foreach="doc.child_ids" t-as="child" t-out="child.name"/></ul>
                     <p t-field="doc.comment">No notes</p>
+                    <t t-call="{{ name_template }}" name="doc.city"/>
                 </div>
             </template>
+            <template id="test_partner_name"><b t-out="name"/><t t-if="'company_id' in doc._fields">!</t></template>
             <template id="test_partner_card_extra" inherit_id="base.test_partner_card">
                 <xpath expr="//h1" position="after"><small t-out="doc.parent_id.name or 'no parent'"/></xpath>
             </template>
@@ -67,10 +69,15 @@ async fn templates_render_records_with_their_formats_and_extensions() {
         .await
         .unwrap();
     let doc = QwebRecords::new("res.partner", vec![parent]);
+    let name_template = XmlReferences::record_id(&mut environment, "base.test_partner_name")
+        .await
+        .unwrap();
     let html = QwebRendering::render(
         &mut environment,
         "base.test_partner_card",
-        QwebScope::new().with("doc", QwebValue::Records(doc.clone())),
+        QwebScope::new()
+            .with("doc", QwebValue::Records(doc.clone()))
+            .with("name_template", QwebValue::Integer(name_template)),
         &[doc],
     )
     .await
@@ -79,7 +86,7 @@ async fn templates_render_records_with_their_formats_and_extensions() {
     assert_eq!(
         compact,
         "<div class=\"card\"> <h1>Andes &amp; Co</h1><small>no parent</small> <p>City: <span>Arequipa</span></p> \
-         <p>Type: <span>Company</span></p> <p>$\u{a0}1,234.50</p> <ul><li>Ana</li><li>Luis</li></ul> <p>No notes</p> </div>"
+         <p>Type: <span>Company</span></p> <p>$\u{a0}1,234.50</p> <ul><li>Ana</li><li>Luis</li></ul> <p>No notes</p> <b>Arequipa</b>! </div>"
     );
 }
 

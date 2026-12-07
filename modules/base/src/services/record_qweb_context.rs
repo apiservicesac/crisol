@@ -28,6 +28,8 @@ impl<'e> RecordQwebContext<'e> {
     /// Most records whose field is read in one query.
     pub const PREFETCH_LIMIT: usize = 1000;
     pub const DISPLAY_NAME: &'static str = "display_name";
+    /// `record._fields`: the names of the model's fields (`'company_id' in o._fields`).
+    pub const FIELDS: &'static str = "_fields";
 
     pub fn new(environment: &'e mut Environment) -> Self {
         Self {
@@ -68,6 +70,15 @@ impl<'e> RecordQwebContext<'e> {
     ) -> Result<QwebValue, OrmError> {
         let registry = self.environment.registry().clone();
         let schema = registry.model(&records.model)?;
+        if name == Self::FIELDS {
+            return Ok(QwebValue::list(
+                schema
+                    .fields()
+                    .iter()
+                    .map(|field| QwebValue::from(field.name.as_str()))
+                    .collect(),
+            ));
+        }
         if name == Self::DISPLAY_NAME && schema.field(name).is_err() {
             let names = self
                 .environment
