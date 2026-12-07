@@ -1,7 +1,7 @@
 use chrono::{Duration, Utc};
 use crisol_core::{Domain, DomainOperator, Value};
 use crisol_orm::SearchOptions;
-use crisol_security::{ApiKeyAuthenticator, UserContextLoader};
+use crisol_security::ApiKeyAuthenticator;
 use crisol_testkit::TestDatabase;
 use serde_json::json;
 
@@ -69,28 +69,6 @@ async fn api_keys_are_shown_once_and_log_their_user_in() {
             .is_err(),
         "a key scoped to something else does not open the API"
     );
-
-    let mut as_admin = database
-        .environment()
-        .await
-        .with_user(admin)
-        .with_companies(
-            UserContextLoader::load(&mut environment, admin)
-                .await
-                .unwrap()
-                .company_ids,
-        );
-    let generated = as_admin
-        .browse("res.users.apikeys", Vec::new())
-        .call(&mut as_admin, "generate", json!({ "name": "Script" }))
-        .await
-        .unwrap();
-    assert_eq!(generated["key"].as_str().map(str::len), Some(64));
-    let invalid = as_admin
-        .browse("res.users.apikeys", Vec::new())
-        .call(&mut as_admin, "generate", json!({ "name": " " }))
-        .await;
-    assert!(invalid.is_err(), "a key needs a description");
 }
 
 #[tokio::test]

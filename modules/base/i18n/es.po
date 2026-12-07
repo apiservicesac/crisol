@@ -17998,12 +17998,6 @@ msgid "The API key must have an expiration date"
 msgstr "La clave API debe tener una fecha de vencimiento"
 
 #. module: base
-#. odoo-python
-#: code:modules/base/src/models/api_key.rs:0
-msgid "The API key needs a description."
-msgstr "La clave API necesita una descripción."
-
-#. module: base
 #: model:ir.model.fields,help:base.field_res_lang__grouping
 msgid ""
 "The International Grouping will represent 123456789 to be 123,456,789.00; "
@@ -18037,7 +18031,8 @@ msgstr "El campo binario o de imagen al que pertenece este contenido"
 #. odoo-python
 #: code:modules/base/src/models/user.rs:0
 msgid "The chosen company is not in the allowed companies for this user"
-msgstr "La compañía elegida no está entre las compañías permitidas para este usuario"
+msgstr ""
+"La compañía elegida no está entre las compañías permitidas para este usuario"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__readonly
@@ -18068,12 +18063,6 @@ msgstr "El objeto de la base de datos al que se adjuntará este archivo."
 #: model:ir.model.fields,help:base.field_res_users__company_id
 msgid "The default company for this user."
 msgstr "La compañía predeterminada de este usuario."
-
-#. module: base
-#. odoo-python
-#: code:modules/base/src/models/api_key.rs:0
-msgid "The expiration date must be a future date and time."
-msgstr "La fecha de vencimiento debe ser una fecha y hora futuras."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_access_explain_field__explain_id

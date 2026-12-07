@@ -12,7 +12,7 @@ use crisol_module_base::BaseModule;
 use crisol_orm::{
     DiskAttachmentStore, Environment, Module, RegistryBuilder, RegistryHandle, SearchOptions,
 };
-use crisol_security::{Authenticator, PermissionEngine};
+use crisol_security::{ApiKeyAuthenticator, Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, ServerState};
 use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
@@ -1228,7 +1228,7 @@ async fn settings_menus_of_technical_features_need_developer_mode() {
 async fn api_keys_authenticate_as_bearer_tokens() {
     let server = TestServer::start("api_bearer").await;
     let cookie = server.login("admin", "admin-password").await;
-    let (status, generated, _) = server
+    let (status, _, _) = server
         .call(
             "POST",
             "/api/v1/models/res.users.apikeys/call/generate",
@@ -1236,8 +1236,17 @@ async fn api_keys_authenticate_as_bearer_tokens() {
             json!({ "ids": [], "arguments": { "name": "Integration" } }),
         )
         .await;
-    assert_eq!(status, StatusCode::OK, "{generated}");
-    let key = generated["result"]["key"].as_str().unwrap().to_owned();
+    assert_eq!(
+        status,
+        StatusCode::NOT_FOUND,
+        "keys are only made through the identity check"
+    );
+    let admin = server.reference("base.user_admin").await;
+    let mut environment = server.database.environment().await;
+    let key = ApiKeyAuthenticator::generate(&mut environment, admin, "Integration", None, None)
+        .await
+        .unwrap();
+    environment.commit().await.unwrap();
     let session = |authorization: String| {
         Request::builder()
             .method("GET")

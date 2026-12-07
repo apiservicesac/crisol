@@ -276,7 +276,6 @@ impl Module for BaseModule {
         let mut terms = WindowAction::MESSAGES.to_vec();
         terms.extend(ImageProcessor::MESSAGES);
         terms.extend(Sequence::MESSAGES);
-        terms.extend(ApiKey::MESSAGES);
         terms.extend(InstalledModule::MESSAGES);
         terms.extend(IdentityCheck::MESSAGES);
         terms.extend(ApiKeyDuration::MESSAGES);

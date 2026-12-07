@@ -132,8 +132,8 @@ async fn explain_access_covers_the_named_operations_of_methods() {
         .unwrap();
     assert!(
         options.as_array().unwrap().contains(&json!([
-            "res.users.apikeys.generate",
-            "res.users.apikeys.generate"
+            "res.users.apikeys.unlink",
+            "res.users.apikeys.unlink"
         ])),
         "{options}"
     );
@@ -150,7 +150,7 @@ async fn explain_access_covers_the_named_operations_of_methods() {
                 FieldValues::new()
                     .with("user_id", admin)
                     .with("model_id", key_model)
-                    .with("permission", "res.users.apikeys.generate"),
+                    .with("permission", "res.users.apikeys.unlink"),
             ],
         )
         .await

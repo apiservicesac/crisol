@@ -17418,12 +17418,6 @@ msgid "The API key must have an expiration date"
 msgstr ""
 
 #. module: base
-#. odoo-python
-#: code:modules/base/src/models/api_key.rs:0
-msgid "The API key needs a description."
-msgstr ""
-
-#. module: base
 #: model:ir.model.fields,help:base.field_res_lang__grouping
 msgid ""
 "The International Grouping will represent 123456789 to be 123,456,789.00; "
@@ -17483,12 +17477,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users__company_id
 msgid "The default company for this user."
-msgstr ""
-
-#. module: base
-#. odoo-python
-#: code:modules/base/src/models/api_key.rs:0
-msgid "The expiration date must be a future date and time."
 msgstr ""
 
 #. module: base

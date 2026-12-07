@@ -492,14 +492,14 @@
         <field name="name">Own API keys</field>
         <field name="model">res.users.apikeys</field>
         <field name="group_id" ref="group_user"/>
-        <field name="operations">read,unlink,generate</field>
+        <field name="operations">read,unlink</field>
         <field name="scope">own</field>
     </record>
     <record id="grant_api_key_system" model="crisol.grant">
         <field name="name">API keys for administrators</field>
         <field name="model">res.users.apikeys</field>
         <field name="group_id" ref="group_system"/>
-        <field name="operations">read,unlink,generate</field>
+        <field name="operations">read,unlink</field>
     </record>
     <record id="grant_filters_user" model="crisol.grant">
         <field name="name">Own and shared filters</field>
