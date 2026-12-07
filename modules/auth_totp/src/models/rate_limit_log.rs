@@ -7,7 +7,6 @@ use crisol_module_base::models::User;
 /// `TOTP_RATE_LIMITS`).
 #[model(
     name = "auth.totp.rate.limit.log",
-    unaudited,
     description = "TOTP rate limit logs",
     order = "id desc"
 )]

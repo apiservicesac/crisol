@@ -31,8 +31,6 @@ pub struct ModelSchema {
     pub checks: Vec<CheckConstraint>,
     /// Temporary records, vacuumed by `TransientVacuum`.
     pub transient: bool,
-    /// Changes to its records go to the audit log.
-    pub audited: bool,
     /// A mixin without table (Odoo `AbstractModel`), see `inherit`.
     pub abstract_model: bool,
     /// The abstract models whose fields and methods the model took, those
@@ -78,7 +76,6 @@ impl ModelSchema {
             constraints: definition.constraints,
             checks: definition.checks,
             transient: definition.transient,
-            audited: definition.audited,
             abstract_model: definition.abstract_model,
             inherit: definition.inherit,
             onchanges: definition.onchanges,

@@ -14,7 +14,6 @@ use crate::services::SmsQueue;
 /// notification keeps what happened.
 #[model(
     name = "sms.sms",
-    unaudited,
     description = "Outgoing SMS",
     order = "id desc",
     rec_name = "number"

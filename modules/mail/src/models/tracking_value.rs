@@ -10,7 +10,6 @@ use super::Message;
 /// id and its name, a selection its label).
 #[model(
     name = "mail.tracking.value",
-    unaudited,
     description = "Mail Tracking Value",
     order = "id"
 )]

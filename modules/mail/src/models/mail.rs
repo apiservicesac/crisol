@@ -14,7 +14,6 @@ use crate::services::MailQueue;
 /// and sending state. Temporary failures are retried a few times.
 #[model(
     name = "mail.mail",
-    unaudited,
     description = "Outgoing Mails",
     order = "id desc",
     rec_name = "subject",

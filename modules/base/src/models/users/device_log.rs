@@ -6,12 +6,7 @@ use crate::models::User;
 
 /// `res.device.log`: the activity of a session over time, a row each time it
 /// is seen again after a while or from another address.
-#[model(
-    name = "res.device.log",
-    description = "Device Log",
-    order = "id desc",
-    unaudited
-)]
+#[model(name = "res.device.log", description = "Device Log", order = "id desc")]
 pub struct DeviceLog {
     pub id: i64,
     #[field(

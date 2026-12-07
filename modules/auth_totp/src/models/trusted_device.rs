@@ -9,7 +9,6 @@ use crisol_module_base::models::User;
 /// for API keys (Odoo stores them as `browser` API keys).
 #[model(
     name = "auth_totp.device",
-    unaudited,
     description = "Authentication Device",
     order = "id desc"
 )]

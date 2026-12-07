@@ -12,7 +12,7 @@ use crate::JobQueue;
 /// their handler and retry failures later (`docs/10-jobs.md`). Declared
 /// here with the SQL that runs the queue; base adds the user (`JobUser`)
 /// and registers it.
-#[model(name = "crisol.job", description = "Job", order = "id desc", unaudited)]
+#[model(name = "crisol.job", description = "Job", order = "id desc")]
 pub struct Job {
     pub id: i64,
     #[field(string = "Name", required)]

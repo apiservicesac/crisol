@@ -23,8 +23,6 @@ pub(crate) struct ModelArguments {
     pub owner: Option<LitStr>,
     /// Temporary records, like Odoo's `TransientModel`.
     pub transient: Option<Span>,
-    /// Records left out of the audit log.
-    pub unaudited: Option<Span>,
     /// A mixin without table, like Odoo's `AbstractModel`.
     pub abstract_model: Option<Span>,
     /// Abstract models whose fields and methods the model takes.
@@ -34,7 +32,7 @@ pub(crate) struct ModelArguments {
 
 impl ModelArguments {
     const KNOWN_OPTIONS: &'static str = "`name`, `description`, `order`, `unique`, `inherits`, \
-        `parent_store`, `parent_name`, `rec_name`, `owner`, `transient`, `unaudited`, \
+        `parent_store`, `parent_name`, `rec_name`, `owner`, `transient`, \
         `abstract_model`, `inherit` or `check`";
 
     pub(crate) fn parse(arguments: TokenStream) -> syn::Result<Self> {
@@ -48,7 +46,6 @@ impl ModelArguments {
         let mut rec_name: Option<LitStr> = None;
         let mut owner: Option<LitStr> = None;
         let mut transient: Option<Span> = None;
-        let mut unaudited: Option<Span> = None;
         let mut abstract_model: Option<Span> = None;
         let mut inherit: Vec<LitStr> = Vec::new();
         let mut checks: Vec<ModelCheck> = Vec::new();
@@ -73,8 +70,6 @@ impl ModelArguments {
                 owner = Some(meta.value()?.parse()?);
             } else if meta.path.is_ident("transient") {
                 transient = meta.path.get_ident().map(syn::Ident::span);
-            } else if meta.path.is_ident("unaudited") {
-                unaudited = meta.path.get_ident().map(syn::Ident::span);
             } else if meta.path.is_ident("abstract_model") {
                 abstract_model = meta.path.get_ident().map(syn::Ident::span);
             } else if meta.path.is_ident("inherit") {
@@ -114,7 +109,6 @@ impl ModelArguments {
             rec_name,
             owner,
             transient,
-            unaudited,
             abstract_model,
             inherit,
             checks,
