@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { FieldWidget } from './fieldWidget';
 
-/** JSON values (audit changes and similar) are shown read-only. */
+/** JSON values are shown read-only. */
 @Component({
   selector: 'crisol-json-widget',
   template: `<pre class="max-h-80 overflow-auto rounded-lg bg-sunken p-3 text-sm whitespace-pre-wrap">{{

@@ -132,11 +132,6 @@
         <field name="path">sequences</field>
         <field name="res_model">ir.sequence</field>
     </record>
-    <record id="action_audit" model="ir.actions.act_window">
-        <field name="name">Audit log</field>
-        <field name="path">audit-log</field>
-        <field name="res_model">audit.log</field>
-    </record>
     <record id="action_modules" model="ir.actions.act_window">
         <field name="name">Apps</field>
         <field name="path">apps</field>
@@ -506,12 +501,6 @@
         <field name="parent_id" ref="next_id_9"/>
         <field name="action_id" ref="action_attachment"/>
         <field name="sequence" type="int">10</field>
-    </record>
-    <record id="menu_audit" model="ir.ui.menu">
-        <field name="name">Audit log</field>
-        <field name="parent_id" ref="next_id_9"/>
-        <field name="action_id" ref="action_audit"/>
-        <field name="sequence" type="int">60</field>
     </record>
     <record id="next_id_5" model="ir.ui.menu">
         <field name="name">Sequences &amp; Identifiers</field>

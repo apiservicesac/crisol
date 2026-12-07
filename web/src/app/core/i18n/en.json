@@ -275,11 +275,6 @@
     "10": "Green",
     "11": "Violet"
   },
-  "audit": {
-    "field": "Field",
-    "before": "Before",
-    "after": "After"
-  },
   "searchPanel": {
     "all": "All"
   },

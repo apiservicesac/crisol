@@ -450,63 +450,6 @@
             </list>
         </field>
     </record>
-    <record id="view_audit_list" model="ir.ui.view">
-        <field name="name">audit.log.list</field>
-        <field name="model">audit.log</field>
-        <field name="arch" type="xml">
-            <list string="Audit log" create="0" edit="0" delete="0">
-                <field name="create_date"/>
-                <field name="user_id" widget="many2one_avatar"/>
-                <field name="operation"/>
-                <field name="model"/>
-                <field name="record_ids" optional="hide"/>
-                <field name="method" optional="show"/>
-            </list>
-        </field>
-    </record>
-    <record id="view_audit_form" model="ir.ui.view">
-        <field name="name">audit.log.form</field>
-        <field name="model">audit.log</field>
-        <field name="arch" type="xml">
-            <form string="Audit entry" create="0" edit="0" delete="0">
-                <sheet>
-                    <group>
-                        <group>
-                            <field name="create_date"/>
-                            <field name="user_id"/>
-                            <field name="operation"/>
-                        </group>
-                        <group>
-                            <field name="model"/>
-                            <field name="record_ids"/>
-                            <field name="method" invisible="not method"/>
-                        </group>
-                    </group>
-                    <separator string="Changes"/>
-                    <field name="changes" widget="audit_changes"/>
-                </sheet>
-            </form>
-        </field>
-    </record>
-    <record id="view_audit_search" model="ir.ui.view">
-        <field name="name">audit.log.search</field>
-        <field name="model">audit.log</field>
-        <field name="arch" type="xml">
-            <search string="Audit log">
-                <field name="user_id"/>
-                <field name="model"/>
-                <field name="method"/>
-                <filter name="created" string="Created" domain='[["operation", "=", "create"]]'/>
-                <filter name="updated" string="Updated" domain='[["operation", "=", "write"]]'/>
-                <filter name="deleted" string="Deleted" domain='[["operation", "=", "unlink"]]'/>
-                <group>
-                    <filter name="group_user" string="User" group_by="user_id"/>
-                    <filter name="group_model" string="Model" group_by="model"/>
-                    <filter name="group_day" string="Day" group_by="create_date:day"/>
-                </group>
-            </search>
-        </field>
-    </record>
     <record id="view_module_filter" model="ir.ui.view">
         <field name="name">ir.module.module.list.select</field>
         <field name="model">ir.module.module</field>

@@ -1698,17 +1698,8 @@ msgstr "Región de Auckland"
 
 #. module: base
 #: model:ir.model,name:base.model_audit_log
-#: model_terms:ir.ui.view,arch_db:base.view_audit_form
 msgid "Audit entry"
 msgstr "Registro de auditoría"
-
-#. module: base
-#: model:ir.actions.act_window,name:base.action_audit
-#: model:ir.ui.menu,name:base.menu_audit
-#: model_terms:ir.ui.view,arch_db:base.view_audit_list
-#: model_terms:ir.ui.view,arch_db:base.view_audit_search
-msgid "Audit log"
-msgstr "Auditoría"
 
 #. module: base
 #: model:crisol.grant,name:base.grant_audit_system
@@ -3543,7 +3534,6 @@ msgstr "Modificar los registros"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__changes
-#: model_terms:ir.ui.view,arch_db:base.view_audit_form
 msgid "Changes"
 msgstr "Cambios"
 
@@ -4556,7 +4546,6 @@ msgstr "Crear, modificar y eliminar contactos"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__create
-#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 msgid "Created"
 msgstr "Creado"
 
@@ -5125,11 +5114,6 @@ msgid "Davao del Sur"
 msgstr ""
 
 #. module: base
-#: model_terms:ir.ui.view,arch_db:base.view_audit_search
-msgid "Day"
-msgstr "Día"
-
-#. module: base
 #: model_terms:ir.ui.view,arch_db:base.sequence_view
 msgid "Day of the Week (0:Monday): %(weekday)s"
 msgstr "Día de la semana (0: lunes): %(weekday)s"
@@ -5262,7 +5246,6 @@ msgstr "Eliminar los registros"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__unlink
-#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 msgid "Deleted"
 msgstr "Eliminado"
 
@@ -11597,7 +11580,6 @@ msgstr "Móvil"
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__model
 #: model_terms:ir.ui.view,arch_db:base.ir_cron_view_search
 #: model_terms:ir.ui.view,arch_db:base.ir_filters_view_search
-#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 #: model_terms:ir.ui.view,arch_db:base.view_field_access_search
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_data_search
@@ -19094,7 +19076,6 @@ msgstr "Actualícela si está comprometida."
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__write
-#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 msgid "Updated"
 msgstr "Actualizado"
 
@@ -19184,7 +19165,6 @@ msgstr "Se usa para ordenar las compañías en el selector de compañías"
 #: model_terms:ir.ui.view,arch_db:base.ir_cron_view_search
 #: model_terms:ir.ui.view,arch_db:base.ir_default_search_view
 #: model_terms:ir.ui.view,arch_db:base.res_device_view_search
-#: model_terms:ir.ui.view,arch_db:base.view_audit_search
 #: model_terms:ir.ui.view,arch_db:base.view_field_access_search
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_users_search
