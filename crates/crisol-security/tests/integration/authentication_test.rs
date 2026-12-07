@@ -1,8 +1,12 @@
 //! Sessions, passwords and their limits.
 
 use crate::support::PermissionFixture;
+use crisol_core::FieldValues;
 use crisol_orm::Environment;
-use crisol_security::{AttemptKind, AttemptLimiter, Authenticator, SecurityError, SessionToken};
+use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_security::{
+    ApiKeyAuthenticator, AttemptKind, AttemptLimiter, Authenticator, SecurityError, SessionToken,
+};
 
 /// An internal user whose password is `<login>-password`.
 async fn internal_user(fixture: &PermissionFixture, login: &str) -> i64 {
@@ -99,4 +103,90 @@ fn the_attempt_limiter_counts_per_kind_and_key() {
         limiter.attempt(reset, "ana").unwrap();
     }
     assert!(limiter.attempt(reset, "ana").is_err());
+}
+
+/// Moves every session into the past, as if their time had run out.
+async fn expire_sessions(fixture: &PermissionFixture) {
+    let mut environment = fixture.superuser().await;
+    environment
+        .execute(SqlStatement::new(
+            "UPDATE auth_session SET expires_at = now() - interval '1 minute'".to_owned(),
+            SqlParameters::new(),
+        ))
+        .await
+        .unwrap();
+    environment.commit().await.unwrap();
+}
+
+#[tokio::test]
+async fn expired_sessions_open_nothing() {
+    let fixture = PermissionFixture::create("authentication_expired").await;
+    let bob = internal_user(&fixture, "bob").await;
+    let session = log_in(&fixture, "bob", "bob-password").await;
+    let mut environment = fixture.superuser().await;
+    let pending = Authenticator::open_pending_session(&mut environment, bob)
+        .await
+        .unwrap();
+    environment.commit().await.unwrap();
+    let mut environment = fixture.superuser().await;
+    assert!(
+        Authenticator::pending(&mut environment, &pending)
+            .await
+            .is_ok()
+    );
+    drop(environment);
+    assert!(is_open(&fixture, &session).await);
+
+    expire_sessions(&fixture).await;
+    assert!(
+        !is_open(&fixture, &session).await,
+        "a session ends when it expires"
+    );
+    let mut environment = fixture.superuser().await;
+    assert!(
+        matches!(
+            Authenticator::pending(&mut environment, &pending).await,
+            Err(SecurityError::NotAuthenticated)
+        ),
+        "a second factor cannot be given after the pending session expired"
+    );
+}
+
+#[tokio::test]
+async fn archived_users_lose_their_sessions_and_keys() {
+    let fixture = PermissionFixture::create("authentication_archived").await;
+    let bob = internal_user(&fixture, "bob").await;
+    let session = log_in(&fixture, "bob", "bob-password").await;
+    let mut environment = fixture.superuser().await;
+    let key = ApiKeyAuthenticator::generate(&mut environment, bob, "Script", None, None)
+        .await
+        .unwrap();
+    environment.commit().await.unwrap();
+    let mut environment = fixture.superuser().await;
+    assert!(
+        ApiKeyAuthenticator::resolve(&mut environment, &key)
+            .await
+            .is_ok()
+    );
+    environment
+        .browse("res.users", vec![bob])
+        .write(&mut environment, FieldValues::new().with("active", false))
+        .await
+        .unwrap();
+    environment.commit().await.unwrap();
+    assert!(
+        !is_open(&fixture, &session).await,
+        "an archived user's session opens nothing"
+    );
+    let mut environment = fixture.superuser().await;
+    assert!(
+        ApiKeyAuthenticator::resolve(&mut environment, &key)
+            .await
+            .is_err(),
+        "nor does their API key"
+    );
+    assert!(matches!(
+        Authenticator::verify_credentials(&mut environment, "bob", "bob-password").await,
+        Err(SecurityError::InvalidCredentials)
+    ));
 }

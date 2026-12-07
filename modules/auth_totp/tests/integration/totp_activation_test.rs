@@ -5,6 +5,7 @@ use crisol_module_auth_totp::services::{Base32, Totp, TrustedDevices};
 use crisol_module_base::BaseModule;
 use crisol_module_base::services::XmlReferences;
 use crisol_orm::Environment;
+use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_security::Authenticator;
 use crisol_testkit::TestDatabase;
 use serde_json::{Value as Json, json};
@@ -376,5 +377,53 @@ async fn concurrent_code_checks_cannot_pass_the_limit() {
     assert_eq!(
         checked, 5,
         "only five codes are checked, however many arrive at once"
+    );
+}
+
+#[tokio::test]
+async fn the_code_limit_lifts_after_an_hour() {
+    let (database, ann, session) = database("totp_rate_limit_window").await;
+    let mut environment = as_user(&database, ann, session).await;
+    enable(&mut environment, ann).await;
+    for _ in 0..5 {
+        call(
+            &mut environment,
+            ann,
+            "mfa_check",
+            json!({"code": "000000"}),
+        )
+        .await;
+    }
+    let blocked = call(
+        &mut environment,
+        ann,
+        "mfa_check",
+        json!({"code": "000000"}),
+    )
+    .await;
+    assert!(
+        blocked["error"]
+            .as_str()
+            .unwrap()
+            .contains("reached the limit")
+    );
+    environment
+        .execute(SqlStatement::new(
+            "UPDATE auth_totp_rate_limit_log SET create_date = create_date - interval '61 minutes'"
+                .to_owned(),
+            SqlParameters::new(),
+        ))
+        .await
+        .unwrap();
+    let again = call(
+        &mut environment,
+        ann,
+        "mfa_check",
+        json!({"code": "000000"}),
+    )
+    .await;
+    assert!(
+        again["error"].as_str().unwrap().contains("double-check"),
+        "attempts older than an hour no longer count: {again}"
     );
 }
