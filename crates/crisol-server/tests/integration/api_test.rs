@@ -2054,6 +2054,15 @@ async fn the_audit_log_never_keeps_passwords_or_secrets() {
         )
         .await;
 
+    let (status, secret_rows, _) = server
+        .call(
+            "POST",
+            &format!("{models}/ir.config_parameter/import"),
+            Some(&cookie),
+            json!({ "rows": [{ "key": "l10n_pe.lookup_api_key", "value": "imported-secret" }] }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{secret_rows}");
     let (_, audit, _) = server
         .call(
             "POST",
@@ -2064,6 +2073,7 @@ async fn the_audit_log_never_keeps_passwords_or_secrets() {
         .await;
     let logged = audit["records"].to_string();
     for secret in [
+        "imported-secret",
         "admin-password",
         "new-secret-1",
         "smtp-secret-1",

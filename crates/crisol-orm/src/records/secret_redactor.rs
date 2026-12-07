@@ -43,12 +43,21 @@ impl SecretRedactor {
     }
 
     /// The change without credentials. `schema` is the changed model, whose
-    /// fields are the keys of the top level; `secret_value` redacts the
+    /// fields are the keys of the top level (of each row, for imports);
+    /// `secret_value` redacts the
     /// value of a key/value record whose key (read by the caller) names a
     /// credential.
     pub fn redact(schema: Option<&ModelSchema>, changes: &Json, secret_value: bool) -> Json {
-        let Json::Object(entries) = changes else {
-            return Self::redact_nested(changes);
+        let entries = match changes {
+            Json::Object(entries) => entries,
+            Json::Array(rows) => {
+                return Json::Array(
+                    rows.iter()
+                        .map(|row| Self::redact(schema, row, secret_value))
+                        .collect(),
+                );
+            }
+            other => return Self::redact_nested(other),
         };
         let secret_value = secret_value
             || entries
