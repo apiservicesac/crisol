@@ -47,26 +47,27 @@ impl RecordGuard {
         if ids.is_empty() {
             return Ok(());
         }
-        let denied = Self::outside(environment, model, ids, rules, true).await?;
+        let denied = Self::outside(environment, model, ids, rules).await?;
         if denied.is_empty() {
             return Ok(());
         }
         Err(Self::refuse(model, rules, denied))
     }
 
-    /// After a create or a write: fails unless the records still meet the
-    /// rules (the company rule was checked before). No query when the rules
-    /// hold for every record.
+    /// After a create or a write by a user: fails unless the records still
+    /// meet the rules and the company rule, so nobody creates or moves a
+    /// record into a company they are not in. No query when neither
+    /// restricts records.
     pub async fn ensure_after(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
         rules: &[Arc<AccessRule>],
     ) -> Result<(), OrmError> {
-        if ids.is_empty() || rules.iter().all(|rule| rule.record_predicate().is_none()) {
+        if ids.is_empty() || !environment.enforces_access() {
             return Ok(());
         }
-        let denied = Self::outside(environment, model, ids, rules, false).await?;
+        let denied = Self::outside(environment, model, ids, rules).await?;
         if denied.is_empty() {
             return Ok(());
         }
@@ -79,20 +80,17 @@ impl RecordGuard {
         model: &str,
         ids: &[i64],
         rules: &[Arc<AccessRule>],
-        with_company_rule: bool,
     ) -> Result<Vec<i64>, OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         let mut parameters = SqlParameters::new();
         let mut conditions = Vec::new();
-        if with_company_rule
-            && let Some(company) = CompanyRule::condition(
-                schema,
-                Self::ALIAS,
-                environment.company_ids(),
-                &mut parameters,
-            )?
-        {
+        if let Some(company) = CompanyRule::condition(
+            schema,
+            Self::ALIAS,
+            environment.company_ids(),
+            &mut parameters,
+        )? {
             conditions.push(company);
         }
         for rule in rules {

@@ -415,3 +415,144 @@ async fn children_written_with_their_parent_need_their_own_create_access() {
         .await
         .expect("writing their own preferences stays allowed");
 }
+
+/// A second company with one contact, and bob, an internal user who
+/// manages contacts in the first company only.
+async fn two_companies(fixture: &PermissionFixture) -> (i64, i64, i64) {
+    let mut admin = fixture.superuser().await;
+    let internal = fixture.reference(&mut admin, "base.group_user").await;
+    let contacts = fixture
+        .reference(&mut admin, "base.group_partner_manager")
+        .await;
+    let bob = fixture
+        .user(&mut admin, "bob", vec![internal, contacts])
+        .await;
+    let second = admin
+        .create(
+            "res.company",
+            vec![FieldValues::new().with("name", "Second Co")],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let foreign = admin
+        .create(
+            "res.partner",
+            vec![
+                FieldValues::new()
+                    .with("name", "Foreign client")
+                    .with("city", "Quito")
+                    .with("company_id", second),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    admin.commit().await.unwrap();
+    (bob, second, foreign)
+}
+
+#[tokio::test]
+async fn records_of_another_company_stay_out_of_every_path() {
+    let fixture = PermissionFixture::create("negative_companies").await;
+    let (bob, second, foreign) = two_companies(&fixture).await;
+    let mut environment = fixture.as_user(bob).await;
+    let by_city = DomainParser::parse(&json!([["city", "=", "Quito"]])).unwrap();
+    assert!(
+        environment
+            .search("res.partner", &by_city, &SearchOptions::new())
+            .await
+            .unwrap()
+            .is_empty()
+    );
+    let groups = environment
+        .read_group("res.partner", &by_city, "city", &[])
+        .await
+        .unwrap();
+    assert!(groups.is_empty(), "groupings count visible records only");
+    assert!(matches!(
+        environment
+            .browse("res.partner", vec![foreign])
+            .read(&mut environment, &["name"])
+            .await,
+        Err(OrmError::AccessDenied { .. })
+    ));
+    assert!(matches!(
+        environment
+            .browse("res.partner", vec![foreign])
+            .write(&mut environment, FieldValues::new().with("city", "Lima"))
+            .await,
+        Err(OrmError::AccessDenied { .. })
+    ));
+    let through_company =
+        DomainParser::parse(&json!([["company_id.name", "=", "Second Co"]])).unwrap();
+    assert!(
+        environment
+            .search("res.partner", &through_company, &SearchOptions::new())
+            .await
+            .unwrap()
+            .is_empty()
+    );
+    let moved = environment
+        .create(
+            "res.partner",
+            vec![
+                FieldValues::new()
+                    .with("name", "Planted")
+                    .with("company_id", second),
+            ],
+        )
+        .await;
+    assert!(
+        matches!(moved, Err(OrmError::AccessDenied { .. })),
+        "a record cannot be created in a company the user is not in: {moved:?}"
+    );
+}
+
+#[tokio::test]
+async fn hidden_fields_cannot_be_grouped_ordered_or_summed() {
+    let fixture = PermissionFixture::create("negative_hidden_grouping").await;
+    let bob = internal_user(&fixture, "bob").await;
+    let mut admin = fixture.superuser().await;
+    admin
+        .create(
+            "crisol.field.access",
+            vec![
+                FieldValues::new()
+                    .with("model", "res.partner")
+                    .with("field", "city")
+                    .with("level", "hidden"),
+            ],
+        )
+        .await
+        .unwrap();
+    admin.commit().await.unwrap();
+    let mut environment = fixture.as_user(bob).await;
+    assert_field_denied(
+        environment
+            .read_group("res.partner", &Domain::all(), "city", &[])
+            .await,
+        "city",
+    );
+    assert_field_denied(
+        environment
+            .search(
+                "res.partner",
+                &Domain::all(),
+                &SearchOptions::new().order("city desc"),
+            )
+            .await,
+        "city",
+    );
+    assert_field_denied(
+        environment
+            .read_group(
+                "res.partner",
+                &Domain::condition("city", DomainOperator::Equal, json!("Lima")),
+                "name",
+                &[],
+            )
+            .await,
+        "city",
+    );
+}
