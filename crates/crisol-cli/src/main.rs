@@ -12,6 +12,7 @@ use std::time::Duration;
 
 use clap::Parser;
 
+use bench::BenchOptions;
 use cli_arguments::{CliArguments, CliCommand};
 use filestore_location::FilestoreLocation;
 use module_catalog::ModuleCatalog;
@@ -90,8 +91,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             commands::AttachmentGcCommand::run(database_url, &catalog, &filestore, grace_minutes)
                 .await?
         }
-        CliCommand::Bench { records } => {
-            commands::BenchCommand::run(database_url, &catalog, records).await?
+        CliCommand::Bench {
+            records,
+            modules,
+            user,
+            check,
+        } => {
+            let options = BenchOptions {
+                records,
+                modules,
+                user,
+                reference: check,
+            };
+            commands::BenchCommand::run(database_url, &catalog, options).await?
         }
     }
     Ok(())

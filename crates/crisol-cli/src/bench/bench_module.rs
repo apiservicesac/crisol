@@ -11,9 +11,13 @@ use super::line_subtotal::LineSubtotal;
 /// shape of the sales workload, for `crisol bench`.
 pub struct BenchModule;
 
+impl BenchModule {
+    pub const NAME: &'static str = "bench";
+}
+
 impl Module for BenchModule {
     fn manifest(&self) -> ModuleManifest {
-        ModuleManifest::new("bench", "0.1.0", "Benchmark models").depends(&["base"])
+        ModuleManifest::new(Self::NAME, "0.1.0", "Benchmark models").depends(&["base"])
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {

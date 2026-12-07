@@ -52,6 +52,10 @@ jobs:
         run: make lint
       - name: Test
         run: make test
+      # Statement budgets of the benchmark (bench/reference.json): a step
+      # that starts running SQL per record fails, whatever the runner's speed.
+      - name: Benchmark query budgets
+        run: make bench RECORDS=10000 ARGS="--modules mail --user admin --check bench/reference.json"
 
   web:
     name: Web client checks

@@ -1,0 +1,17 @@
+{
+  "records": 10000,
+  "modules": ["mail"],
+  "queries": {
+    "create contacts (one call)": 32,
+    "list view: ilike search + count": 4,
+    "list view: ordered page + limited count": 4,
+    "read one page (80 records)": 3,
+    "group contacts by city": 3,
+    "write one field on 10% of contacts": 8,
+    "write the email (tracked) on 1% of contacts": 24,
+    "create orders with lines + totals": 8,
+    "edit lines: recompute subtotals + totals": 7,
+    "read all order totals": 3,
+    "delete all orders (lines cascade)": 4
+  }
+}

@@ -146,5 +146,15 @@ pub enum CliCommand {
     Bench {
         #[arg(long, default_value_t = 100_000)]
         records: usize,
+        /// Modules to install besides the benchmark's own (`base`, `mail`).
+        #[arg(long, value_delimiter = ',', default_value = "base")]
+        modules: Vec<String>,
+        /// Run the contact steps as this login, with their permissions.
+        #[arg(long)]
+        user: Option<String>,
+        /// Check the statements of each step against this reference
+        /// (`bench/reference.json`); fails over a budget.
+        #[arg(long)]
+        check: Option<PathBuf>,
     },
 }

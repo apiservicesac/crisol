@@ -45,8 +45,9 @@ fmt:
 deny:
 	$(DOCKER_RUN:$(RUST_IMAGE)=$(DENY_IMAGE)) sh -c "cargo deny --version 2>/dev/null | grep -q ' $(CARGO_DENY_VERSION)$$' || cargo install --locked --quiet --force cargo-deny --version $(CARGO_DENY_VERSION); cargo deny --locked check"
 
+# make bench RECORDS=10000 ARGS="--modules mail --user admin --check bench/reference.json"
 bench:
-	$(DOCKER_RUN) cargo run --release -p crisol-cli -- bench --records $(or $(RECORDS),1000000)
+	$(DOCKER_RUN) cargo run --release -p crisol-cli -- bench --records $(or $(RECORDS),1000000) $(ARGS)
 
 # Pass any cargo command: make cargo ARGS="add -p crisol-core serde"
 cargo:
