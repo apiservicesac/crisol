@@ -1,6 +1,6 @@
-use crisol_core::FieldValues;
+use crisol_core::{FieldValues, Value};
 use crisol_module_base::services::QwebRendering;
-use crisol_orm::sql::{JsonValueReader, SqlIdentifier, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{Environment, OrmError};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue};
 use serde_json::Value as Json;
@@ -38,7 +38,7 @@ impl DocumentLayoutPreview {
             if let Some(json) = record.get(field_name) {
                 values.insert(
                     field_name,
-                    JsonValueReader::read(&schema.field(field_name)?.kind, json)?,
+                    Value::from_json(&schema.field(field_name)?.kind, json)?,
                 );
             }
         }

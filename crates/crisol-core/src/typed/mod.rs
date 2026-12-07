@@ -1,4 +1,5 @@
 mod binary;
+mod content_hash;
 mod field_reader;
 mod from_field_value;
 mod html;
@@ -12,6 +13,7 @@ mod typed_model;
 mod value_mismatch;
 
 pub use binary::Binary;
+pub use content_hash::ContentHash;
 pub use field_reader::FieldReader;
 pub use from_field_value::FromFieldValue;
 pub use html::Html;

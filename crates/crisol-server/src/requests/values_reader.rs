@@ -1,6 +1,5 @@
-use crisol_core::{FieldKind, FieldValues};
+use crisol_core::{FieldKind, FieldValues, Value};
 use crisol_orm::ModelSchema;
-use crisol_orm::sql::JsonValueReader;
 use serde_json::{Map, Value as Json};
 
 use crate::ApiError;
@@ -28,7 +27,7 @@ impl ValuesReader {
                     "`{field_name}` lines are edited on their own model"
                 )));
             }
-            typed.insert(field_name, JsonValueReader::read(&field.kind, json)?);
+            typed.insert(field_name, Value::from_json(&field.kind, json)?);
         }
         Ok(typed)
     }
@@ -49,7 +48,7 @@ impl ValuesReader {
                 || matches!(field.kind, FieldKind::One2many { .. })
                 || field.kind.is_binary();
             if !skipped {
-                typed.insert(field_name, JsonValueReader::read(&field.kind, json)?);
+                typed.insert(field_name, Value::from_json(&field.kind, json)?);
             }
         }
         Ok(typed)

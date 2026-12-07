@@ -4,7 +4,7 @@ use crisol_core::{
 };
 use serde_json::Value as Json;
 
-use super::{ColumnValues, JsonValueReader, SqlIdentifier, SqlParameters, TranslatedText};
+use super::{ColumnValues, SqlIdentifier, SqlParameters, TranslatedText};
 use crate::access::ReadAccess;
 use crate::{FieldAttachments, ModelSchema, OrmError, Registry};
 
@@ -250,7 +250,7 @@ impl<'a> DomainCompiler<'a> {
         Self::check_operator(field, operator, operand)?;
         Ok(match operator {
             DomainOperator::Equal | DomainOperator::NotEqual => {
-                let value = JsonValueReader::read(kind, operand)?;
+                let value = Value::from_json(kind, operand)?;
                 let equal = operator == DomainOperator::Equal;
                 match (&value, equal) {
                     (Value::Null, true) => format!("{column} IS NULL"),
@@ -272,7 +272,7 @@ impl<'a> DomainCompiler<'a> {
             | DomainOperator::LessOrEqual
             | DomainOperator::Greater
             | DomainOperator::GreaterOrEqual => {
-                let value = JsonValueReader::read(kind, operand)?;
+                let value = Value::from_json(kind, operand)?;
                 if value.is_null() {
                     return Ok("FALSE".to_owned());
                 }
@@ -342,7 +342,7 @@ impl<'a> DomainCompiler<'a> {
         positive: bool,
         operand: &Json,
     ) -> Result<String, OrmError> {
-        let values = JsonValueReader::read_list(kind, operand)?;
+        let values = Value::list_from_json(kind, operand)?;
         let includes_null = values.iter().any(Value::is_null);
         let mut array = ColumnValues::for_kind(kind)?;
         for value in values.iter().filter(|value| !value.is_null()) {

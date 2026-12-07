@@ -1,6 +1,5 @@
 use crisol_core::{CrisolError, FieldDefinition, FieldKind, Value};
 use crisol_orm::Environment;
-use crisol_orm::sql::JsonValueReader;
 use crisol_views::{DataValue, XmlDocumentWriter};
 
 use crate::{ExternalIdentifier, ExternalIdentifierStore, LoaderError};
@@ -67,8 +66,7 @@ impl DataValueConverter {
                 Value::Json(serde_json::from_str(text).ok()?)
             }
             FieldKind::Binary | FieldKind::Image { .. } => {
-                JsonValueReader::read(kind, &serde_json::Value::String(text.trim().to_owned()))
-                    .ok()?
+                Value::from_json(kind, &serde_json::Value::String(text.trim().to_owned())).ok()?
             }
             FieldKind::Many2one { .. }
             | FieldKind::One2many { .. }

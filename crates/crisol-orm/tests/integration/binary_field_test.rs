@@ -3,13 +3,12 @@ use std::time::Duration;
 
 use crate::support::TestDatabase;
 use crisol_core::{
-    CrisolError, Domain, DomainParser, FieldDefinition, FieldValues, ModelDefinition,
+    ContentHash, CrisolError, Domain, DomainParser, FieldDefinition, FieldValues, ModelDefinition,
     ModuleManifest, Value,
 };
-use crisol_orm::sql::JsonValueReader;
 use crisol_orm::{
-    AttachmentGarbageCollector, AttachmentStore, ContentHash, DiskAttachmentStore, Module,
-    OrmError, RegistryBuilder, SearchOptions,
+    AttachmentGarbageCollector, AttachmentStore, DiskAttachmentStore, Module, OrmError,
+    RegistryBuilder, SearchOptions,
 };
 use serde_json::json;
 
@@ -333,12 +332,12 @@ async fn without_a_store_binary_writes_fail() {
 fn api_json_takes_base64_or_a_reference() {
     let kind = crisol_core::FieldKind::Binary;
     assert_eq!(
-        JsonValueReader::read(&kind, &json!("aGVsbG8=")).unwrap(),
+        Value::from_json(&kind, &json!("aGVsbG8=")).unwrap(),
         Value::Bytes(b"hello".to_vec())
     );
     let reference = ContentHash::of(b"hello");
     assert_eq!(
-        JsonValueReader::read(&kind, &json!(reference)).unwrap(),
+        Value::from_json(&kind, &json!(reference)).unwrap(),
         Value::Text(reference)
     );
     assert_eq!(Value::Bytes(b"hello".to_vec()).to_json(), json!("aGVsbG8="));

@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crisol_core::{CrisolError, FieldDefinition, FieldKind, FieldValues, Value};
+use crisol_core::{ContentHash, CrisolError, FieldDefinition, FieldKind, FieldValues, Value};
 use crisol_transport::{ImageProcessor, MimeSniffer};
 
 use super::HtmlSanitizer;
-use crate::{AttachmentStore, ContentHash, Environment, ModelSchema, OrmError, StoredContent};
+use crate::{AttachmentStore, Environment, ModelSchema, OrmError, StoredContent};
 
 /// Rewrites written values into their stored form before they reach SQL:
 /// HTML is sanitized and binary content goes to the attachment store, leaving

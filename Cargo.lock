@@ -598,6 +598,7 @@ dependencies = [
  "chrono",
  "rust_decimal",
  "serde_json",
+ "sha2",
  "thiserror",
 ]
 
@@ -828,7 +829,6 @@ name = "crisol-orm"
 version = "0.1.0"
 dependencies = [
  "ammonia",
- "base64 0.23.1",
  "chrono",
  "crisol-core",
  "crisol-testkit",
@@ -836,7 +836,6 @@ dependencies = [
  "image",
  "rust_decimal",
  "serde_json",
- "sha2",
  "sqlx",
  "thiserror",
  "tokio",

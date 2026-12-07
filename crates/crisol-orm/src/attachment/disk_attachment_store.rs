@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use crisol_core::{BoxFuture, CrisolError};
+use crisol_core::{BoxFuture, ContentHash, CrisolError};
 
-use super::{AttachmentStore, ContentHash};
+use super::AttachmentStore;
 use crate::OrmError;
 
 /// Stores contents as files named by their SHA-256 under a directory,

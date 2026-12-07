@@ -3,7 +3,6 @@ use crisol_core::{
     Value,
 };
 
-use crate::sql::JsonValueReader;
 use crate::{ComputeArguments, Environment, ModelSchema, OrmError, RecordSet};
 
 /// Runs the computer and the inverse of a computed field, whatever their
@@ -56,7 +55,7 @@ impl ComputeRunner {
                     })?;
                 values
                     .iter()
-                    .map(|value| JsonValueReader::read(&field.kind, value).map_err(OrmError::from))
+                    .map(|value| Value::from_json(&field.kind, value).map_err(OrmError::from))
                     .collect()
             }
         }
@@ -86,7 +85,7 @@ impl ComputeRunner {
                 let mut produced = FieldValues::new();
                 for (field_name, value) in object {
                     let field = schema.field(field_name)?;
-                    produced.insert(field_name, JsonValueReader::read(&field.kind, value)?);
+                    produced.insert(field_name, Value::from_json(&field.kind, value)?);
                 }
                 Ok(produced)
             }

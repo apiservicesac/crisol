@@ -6,7 +6,7 @@ use axum::http::HeaderMap;
 use chrono::{DateTime, Utc};
 use crisol_core::{FieldKind, Value};
 use crisol_orm::Operation;
-use crisol_orm::sql::{JsonValueReader, SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlParameters, SqlStatement};
 use serde_json::{Value as JsonValue, json};
 use sqlx::Row;
 
@@ -75,8 +75,8 @@ impl HistoryEndpoints {
                     {
                         continue;
                     }
-                    let old = JsonValueReader::read(&field.kind, old).unwrap_or(Value::Null);
-                    let new = JsonValueReader::read(&field.kind, new).unwrap_or(Value::Null);
+                    let old = Value::from_json(&field.kind, old).unwrap_or(Value::Null);
+                    let new = Value::from_json(&field.kind, new).unwrap_or(Value::Null);
                     if let FieldKind::Many2one { comodel, .. } = &field.kind {
                         related
                             .entry(comodel.clone())

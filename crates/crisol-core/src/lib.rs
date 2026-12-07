@@ -24,6 +24,7 @@ pub use model::{
 };
 pub use module::{CodeTerm, ModuleGraph, ModuleManifest};
 pub use typed::{
-    Binary, FromFieldValue, Html, Image, Many2many, Many2one, ModelName, One2many, TypedModel,
+    Binary, ContentHash, FromFieldValue, Html, Image, Many2many, Many2one, ModelName, One2many,
+    TypedModel,
 };
 pub use value::{FieldValues, Value};

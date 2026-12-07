@@ -3,7 +3,6 @@ use crisol_core::typed::{FromFieldValue, Properties};
 use crisol_core::{
     DomainParser, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value,
 };
-use crisol_orm::sql::JsonValueReader;
 use crisol_orm::{Module, RegistryBuilder, SearchOptions};
 use serde_json::json;
 
@@ -77,10 +76,7 @@ async fn properties_store_a_json_object() {
 #[test]
 fn api_json_must_be_an_object() {
     let kind = crisol_core::FieldKind::Properties;
-    assert!(JsonValueReader::read(&kind, &json!({"a": 1})).is_ok());
-    assert_eq!(
-        JsonValueReader::read(&kind, &json!(false)).unwrap(),
-        Value::Null
-    );
-    assert!(JsonValueReader::read(&kind, &json!("text")).is_err());
+    assert!(Value::from_json(&kind, &json!({"a": 1})).is_ok());
+    assert_eq!(Value::from_json(&kind, &json!(false)).unwrap(), Value::Null);
+    assert!(Value::from_json(&kind, &json!("text")).is_err());
 }

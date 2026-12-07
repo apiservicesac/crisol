@@ -1,8 +1,8 @@
 use axum::extract::{Path, Query, State};
 use axum::http::HeaderMap;
 use axum::response::Response;
-use crisol_core::{FieldDefinition, FieldKind, Value};
-use crisol_orm::{ContentHash, ModelSchema, OrmError};
+use crisol_core::{ContentHash, FieldDefinition, FieldKind, Value};
+use crisol_orm::{ModelSchema, OrmError};
 use crisol_transport::ImageProcessor;
 
 use crate::content::{AvatarPlaceholder, ContentResponse, RecordFieldContent};

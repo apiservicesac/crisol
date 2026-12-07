@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use crisol_core::{BoxFuture, CrisolError, Domain, DomainOperator, FieldKind, FieldValues, Value};
-use crisol_orm::sql::{JsonValueReader, SqlIdentifier, SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{DefaultsProvider, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 use sqlx::Row;
@@ -32,7 +32,7 @@ impl DefaultValues {
             .model(model)
             .and_then(|schema| schema.field(field_name).cloned())
             .map_err(|_| invalid_field())?;
-        JsonValueReader::read(&field.kind, value).map_err(|_| {
+        Value::from_json(&field.kind, value).map_err(|_| {
             CrisolError::Validation(format!("Invalid value for {model}.{field_name}: {value}"))
         })?;
         environment.enter_sudo();
@@ -196,7 +196,7 @@ impl DefaultValues {
                 continue;
             };
             let settable = field.has_column() || matches!(field.kind, FieldKind::Many2many { .. });
-            if let (true, Ok(value)) = (settable, JsonValueReader::read(&field.kind, &json)) {
+            if let (true, Ok(value)) = (settable, Value::from_json(&field.kind, &json)) {
                 values.insert(&field_name, value);
             }
         }

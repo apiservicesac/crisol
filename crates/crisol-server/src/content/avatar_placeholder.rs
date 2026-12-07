@@ -1,4 +1,4 @@
-use crisol_orm::ContentHash;
+use crisol_core::ContentHash;
 
 /// The image of a record without one, as Odoo's `_avatar_generate_svg`: the
 /// first letter of its name, white on a colour derived from the name and the
