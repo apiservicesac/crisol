@@ -221,7 +221,8 @@ async fn jobs_of_dead_workers_are_recovered_after_their_lease() {
     );
     recovery.commit().await.unwrap();
 
-    drop(living_worker);
+    // The worker dies: its transaction ends and releases the row (a dropped one is rolled back later, in the background).
+    living_worker.rollback().await.unwrap();
     let mut recovery = fixture.environment().await;
     assert_eq!(
         JobRecovery::recover(&mut recovery).await.unwrap(),
