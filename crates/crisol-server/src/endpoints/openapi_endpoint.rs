@@ -25,7 +25,9 @@ impl OpenApiEndpoint {
             }})
         };
         let mut paths = serde_json::Map::new();
-        paths.insert("/api/v1/session/login".into(), json!({ "post": { "summary": "Log in and receive the session cookie", "responses": { "200": { "description": "Session" }, "401": { "description": "Wrong credentials" } } } }));
+        paths.insert("/api/v1/session/login".into(), json!({ "post": { "summary": "Log in and receive the session cookie", "responses": { "200": { "description": "Session, or {\"mfa\": kind} when a second factor is due" }, "401": { "description": "Wrong credentials" } } } }));
+        paths.insert("/api/v1/session/mfa".into(), json!({ "post": { "summary": "Give the second factor of a pending login (code, remember this browser)", "responses": { "200": { "description": "Session" }, "401": { "description": "No pending login" }, "422": { "description": "Wrong code" } } } }));
+        paths.insert("/api/v1/session/mfa/resend".into(), json!({ "post": { "summary": "Send the second factor's email again", "responses": { "204": { "description": "Sent" }, "401": { "description": "No pending login" } } } }));
         paths.insert("/api/v1/session/logout".into(), json!({ "post": { "summary": "Log out", "responses": { "204": { "description": "Logged out" } } } }));
         paths.insert("/api/v1/session".into(), json!({ "get": { "summary": "Current session", "responses": { "200": { "description": "Session" } } } }));
         let developer_mode_parameter = json!({ "name": "X-Crisol-Debug", "in": "header", "required": false, "description": "1 in developer mode: menus and view elements of Technical Features (base.group_no_one) show to internal users", "schema": { "type": "string", "enum": ["1"] } });

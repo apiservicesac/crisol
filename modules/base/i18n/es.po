@@ -15757,6 +15757,11 @@ msgid "Second color of the printed documents"
 msgstr "Segundo color de los documentos impresos"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_auth_session__second_factor_pending
+msgid "Second factor pending"
+msgstr "Segundo factor pendiente"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_company__street2
 #: model:ir.model.fields,help:base.field_res_partner__street2
 #: model:ir.model.fields,help:base.field_res_users__street2
@@ -17727,6 +17732,15 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_change_password_own__new_password
 msgid "The password the user logs in with from now on"
 msgstr "La contraseña con la que el usuario inicia sesión desde ahora"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_auth_session__second_factor_pending
+msgid ""
+"The password was checked and the session waits for the second factor (Odoo's"
+" pre-authenticated session); it opens nothing until then"
+msgstr ""
+"La contraseña se comprobó y la sesión espera el segundo factor (la sesión "
+"preautenticada de Odoo); no abre nada hasta entonces"
 
 #. module: base
 #. odoo-python

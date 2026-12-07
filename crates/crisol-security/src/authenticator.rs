@@ -12,12 +12,24 @@ pub struct Authenticator;
 impl Authenticator {
     pub const SESSION_MODEL: &'static str = "auth.session";
     pub const SESSION_DAYS: i64 = 14;
+    /// How long a session waits for its second factor.
+    pub const PENDING_MINUTES: i64 = 15;
 
     pub async fn login(
         environment: &mut Environment,
         login: &str,
         password: &str,
     ) -> Result<(SessionToken, UserContext), SecurityError> {
+        let user_id = Self::verify_credentials(environment, login, password).await?;
+        Self::open_session(environment, user_id).await
+    }
+
+    /// The active user whose login and password these are.
+    pub async fn verify_credentials(
+        environment: &mut Environment,
+        login: &str,
+        password: &str,
+    ) -> Result<i64, SecurityError> {
         let domain = Domain::condition("login", DomainOperator::Equal, json!(login)).and(
             Domain::condition("active", DomainOperator::Equal, json!(true)),
         );
@@ -37,10 +49,16 @@ impl Authenticator {
         if stored_hash.is_empty() || !PasswordDigest::verify(password, stored_hash) {
             return Err(SecurityError::InvalidCredentials);
         }
-        let user_id = user
-            .get("id")
+        user.get("id")
             .and_then(Value::as_integer)
-            .ok_or(SecurityError::InvalidCredentials)?;
+            .ok_or(SecurityError::InvalidCredentials)
+    }
+
+    /// A session of the user, logged in the login log.
+    pub async fn open_session(
+        environment: &mut Environment,
+        user_id: i64,
+    ) -> Result<(SessionToken, UserContext), SecurityError> {
         let token = SessionToken::generate()?;
         let session = FieldValues::new()
             .with("token_hash", token.digest())
@@ -56,6 +74,88 @@ impl Authenticator {
         let mut context = UserContextLoader::load(environment, user_id).await?;
         context.session_id = session.ids().first().copied();
         Ok((token, context))
+    }
+
+    /// A session waiting for the user's second factor (Odoo's `pre_uid`):
+    /// it opens nothing and expires after `PENDING_MINUTES`.
+    pub async fn open_pending_session(
+        environment: &mut Environment,
+        user_id: i64,
+    ) -> Result<SessionToken, SecurityError> {
+        let token = SessionToken::generate()?;
+        let session = FieldValues::new()
+            .with("token_hash", token.digest())
+            .with("user_id", user_id)
+            .with("second_factor_pending", true)
+            .with(
+                "expires_at",
+                Value::DateTime(Utc::now() + Duration::minutes(Self::PENDING_MINUTES)),
+            );
+        environment
+            .create(Self::SESSION_MODEL, vec![session])
+            .await?;
+        Ok(token)
+    }
+
+    /// The session and user of a session still waiting for its second factor.
+    pub async fn pending(
+        environment: &mut Environment,
+        token: &SessionToken,
+    ) -> Result<(i64, i64), SecurityError> {
+        let domain = Domain::condition("token_hash", DomainOperator::Equal, json!(token.digest()))
+            .and(Domain::condition(
+                "second_factor_pending",
+                DomainOperator::Equal,
+                json!(true),
+            ))
+            .and(Domain::condition(
+                "expires_at",
+                DomainOperator::Greater,
+                json!(Utc::now().to_rfc3339()),
+            ));
+        let sessions = environment
+            .search_read(
+                Self::SESSION_MODEL,
+                &domain,
+                &["user_id"],
+                &SearchOptions::new().limit(1),
+            )
+            .await?;
+        let session = sessions.first().ok_or(SecurityError::NotAuthenticated)?;
+        let session_id = session
+            .get("id")
+            .and_then(Value::as_integer)
+            .ok_or(SecurityError::NotAuthenticated)?;
+        let user_id = session
+            .get("user_id")
+            .and_then(Value::as_integer)
+            .ok_or(SecurityError::NotAuthenticated)?;
+        Ok((session_id, user_id))
+    }
+
+    /// The second factor was given: the pending session opens for
+    /// `SESSION_DAYS` and the login is logged.
+    pub async fn complete_pending(
+        environment: &mut Environment,
+        session_id: i64,
+        user_id: i64,
+    ) -> Result<UserContext, SecurityError> {
+        environment
+            .browse(Self::SESSION_MODEL, vec![session_id])
+            .write(
+                environment,
+                FieldValues::new()
+                    .with("second_factor_pending", false)
+                    .with(
+                        "expires_at",
+                        Value::DateTime(Utc::now() + Duration::days(Self::SESSION_DAYS)),
+                    ),
+            )
+            .await?;
+        Self::record_login(environment, user_id).await?;
+        let mut context = UserContextLoader::load(environment, user_id).await?;
+        context.session_id = Some(session_id);
+        Ok(context)
     }
 
     /// The login log (`res.users.log`, created by the user who logged in)
@@ -86,6 +186,11 @@ impl Authenticator {
                 "expires_at",
                 DomainOperator::Greater,
                 json!(Utc::now().to_rfc3339()),
+            ))
+            .and(Domain::condition(
+                "second_factor_pending",
+                DomainOperator::NotEqual,
+                json!(true),
             ));
         let sessions = environment
             .search_read(

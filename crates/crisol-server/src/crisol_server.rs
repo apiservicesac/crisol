@@ -24,6 +24,11 @@ impl CrisolServer {
         let upload_limit = state.max_upload_bytes + Self::MULTIPART_OVERHEAD;
         let api = Router::new()
             .route("/session/login", post(SessionEndpoints::login))
+            .route("/session/mfa", post(SessionEndpoints::second_factor))
+            .route(
+                "/session/mfa/resend",
+                post(SessionEndpoints::resend_second_factor),
+            )
             .route("/session/logout", post(SessionEndpoints::logout))
             .route("/session", get(SessionEndpoints::current))
             .route(

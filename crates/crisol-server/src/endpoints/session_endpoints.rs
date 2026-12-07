@@ -10,7 +10,8 @@ use serde_json::{Value as JsonValue, json};
 use crate::base_url_recorder::BaseUrlRecorder;
 use crate::request_client::RequestClient;
 use crate::request_scope::RequestScope;
-use crate::requests::LoginRequest;
+use crate::requests::{LoginRequest, SecondFactorRequest};
+use crate::second_factor::SecondFactor;
 use crate::serialization::DisplayNames;
 use crate::session_cookie::SessionCookie;
 use crate::{ApiError, ServerState};
@@ -25,14 +26,92 @@ impl SessionEndpoints {
     pub const DEFAULT_DATE_FORMAT: &'static str = "%m/%d/%Y";
     pub const DEFAULT_TIME_FORMAT: &'static str = "%H:%M:%S";
 
+    /// Checks the password; a user with a second factor (and no trusted
+    /// browser) gets a pending session and `{"mfa": "<kind>"}`, the others
+    /// their session.
     pub async fn login(
         State(state): State<ServerState>,
         headers: HeaderMap,
         Json(request): Json<LoginRequest>,
     ) -> Result<Response, ApiError> {
-        let mut environment = Environment::begin(state.registry.current(), &state.pool).await?;
-        let (token, user) =
-            Authenticator::login(&mut environment, request.login.trim(), &request.password).await?;
+        let mut environment = Self::environment(&state).await?;
+        let user_id = Authenticator::verify_credentials(
+            &mut environment,
+            request.login.trim(),
+            &request.password,
+        )
+        .await?;
+        if let Some(kind) = SecondFactor::required(&mut environment, user_id, &headers).await? {
+            let token = Authenticator::open_pending_session(&mut environment, user_id).await?;
+            SecondFactor::prepare(&mut environment, user_id, &headers).await?;
+            environment.commit().await?;
+            let mut response = Json(json!({ "mfa": kind })).into_response();
+            response.headers_mut().insert(
+                header::SET_COOKIE,
+                SessionCookie::set(&token, state.secure_cookie),
+            );
+            return Ok(response);
+        }
+        let (token, user) = Authenticator::open_session(&mut environment, user_id).await?;
+        Self::opened(state, environment, headers, token, user, None).await
+    }
+
+    /// `POST /session/mfa`: the second factor of a pending session. A wrong
+    /// code is refused (and counted by the module) without ending it.
+    pub async fn second_factor(
+        State(state): State<ServerState>,
+        headers: HeaderMap,
+        Json(request): Json<SecondFactorRequest>,
+    ) -> Result<Response, ApiError> {
+        let token = SessionCookie::read(&headers).ok_or_else(ApiError::not_authenticated)?;
+        let mut environment = Self::environment(&state).await?;
+        let (session_id, user_id) = Authenticator::pending(&mut environment, &token).await?;
+        if let Some(reason) =
+            SecondFactor::check(&mut environment, user_id, request.code.trim(), &headers).await?
+        {
+            environment.commit().await?;
+            return Err(ApiError::validation(reason));
+        }
+        let trusted = if request.remember {
+            SecondFactor::trust_device(&mut environment, user_id, &headers, state.secure_cookie)
+                .await?
+        } else {
+            None
+        };
+        let user = Authenticator::complete_pending(&mut environment, session_id, user_id).await?;
+        Self::opened(state, environment, headers, token, user, trusted).await
+    }
+
+    /// `POST /session/mfa/resend`: sends the second factor's email again.
+    pub async fn resend_second_factor(
+        State(state): State<ServerState>,
+        headers: HeaderMap,
+    ) -> Result<StatusCode, ApiError> {
+        let token = SessionCookie::read(&headers).ok_or_else(ApiError::not_authenticated)?;
+        let mut environment = Self::environment(&state).await?;
+        let (_, user_id) = Authenticator::pending(&mut environment, &token).await?;
+        SecondFactor::prepare(&mut environment, user_id, &headers).await?;
+        environment.commit().await?;
+        Ok(StatusCode::NO_CONTENT)
+    }
+
+    async fn environment(state: &ServerState) -> Result<Environment, ApiError> {
+        Ok(Environment::begin(state.registry.current(), &state.pool)
+            .await?
+            .with_attachment_store(state.attachment_store.clone())
+            .with_translator(state.translations.clone()))
+    }
+
+    /// A session just opened: its device, the base URL an administrator
+    /// reached, the session cookie (and the trusted browser's).
+    async fn opened(
+        state: ServerState,
+        mut environment: Environment,
+        headers: HeaderMap,
+        token: crisol_security::SessionToken,
+        user: UserContext,
+        trusted_device: Option<axum::http::HeaderValue>,
+    ) -> Result<Response, ApiError> {
         DeviceTracker::register(
             &mut environment,
             user.user_id,
@@ -50,6 +129,9 @@ impl SessionEndpoints {
             header::SET_COOKIE,
             SessionCookie::set(&token, state.secure_cookie),
         );
+        if let Some(cookie) = trusted_device {
+            response.headers_mut().append(header::SET_COOKIE, cookie);
+        }
         Ok(response)
     }
 

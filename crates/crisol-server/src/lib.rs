@@ -13,6 +13,7 @@ mod module_operations;
 mod request_client;
 mod request_scope;
 mod requests;
+mod second_factor;
 mod serialization;
 mod server_messages;
 mod server_state;

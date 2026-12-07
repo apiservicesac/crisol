@@ -1,0 +1,249 @@
+use std::sync::Arc;
+
+use axum::Router;
+use axum::body::Body;
+use axum::http::{Request, StatusCode, header};
+use crisol_core::ModuleManifest;
+use crisol_loader::{ModuleInstaller, TranslationCatalog};
+use crisol_module_base::BaseModule;
+use crisol_orm::{
+    DiskAttachmentStore, Environment, MethodDefinition, MethodExposure, MethodFuture,
+    MethodHandler, Module, NextMethod, RecordSet, RegistryBuilder, RegistryHandle,
+};
+use crisol_security::{Authenticator, PermissionEngine};
+use crisol_server::{CrisolServer, ServerState};
+use crisol_testkit::{DatabaseTemplate, TestDatabase};
+use http_body_util::BodyExt;
+use serde_json::{Value, json};
+use tower::ServiceExt;
+
+/// A second factor that wants the code 123456 and trusts the browser
+/// holding `trusted-key`, as `auth_totp` declares its methods.
+struct FakeSecondFactor {
+    answer: fn(&Value) -> Value,
+}
+
+impl MethodHandler for FakeSecondFactor {
+    fn call<'a>(
+        &'a self,
+        _environment: &'a mut Environment,
+        _records: RecordSet,
+        arguments: Value,
+        _next: NextMethod,
+    ) -> MethodFuture<'a> {
+        let answer = (self.answer)(&arguments);
+        Box::pin(async move { Ok(answer) })
+    }
+}
+
+struct FakeSecondFactorModule;
+
+impl FakeSecondFactorModule {
+    const NAME: &'static str = "fake_second_factor";
+
+    fn method(registry: &mut RegistryBuilder, name: &str, answer: fn(&Value) -> Value) {
+        registry.method(
+            "res.users",
+            name,
+            MethodDefinition::new(
+                Arc::new(FakeSecondFactor { answer }),
+                MethodExposure::Private,
+                name,
+            ),
+        );
+    }
+}
+
+impl Module for FakeSecondFactorModule {
+    fn manifest(&self) -> ModuleManifest {
+        ModuleManifest::new(Self::NAME, "1.0.0", "A second factor for tests").depends(&["base"])
+    }
+
+    fn register(&self, registry: &mut RegistryBuilder) {
+        Self::method(registry, "mfa_type", |_| json!("totp"));
+        Self::method(registry, "mfa_trusted_device", |arguments| {
+            json!(arguments["key"] == "trusted-key")
+        });
+        Self::method(registry, "mfa_prepare", |_| json!(true));
+        Self::method(registry, "mfa_check", |arguments| {
+            if arguments["code"] == "123456" {
+                json!({"ok": true})
+            } else {
+                json!({"error": "Verification failed, please double-check the 6-digit code"})
+            }
+        });
+        Self::method(
+            registry,
+            "mfa_trust_device",
+            |_| json!({"key": "trusted-key", "max_age": 7_776_000}),
+        );
+    }
+}
+
+async fn router(name: &str) -> (Router, TestDatabase) {
+    let modules: Vec<&dyn Module> = vec![&BaseModule, &FakeSecondFactorModule];
+    let requested = [BaseModule::NAME, FakeSecondFactorModule::NAME];
+    let template =
+        DatabaseTemplate::prepare("server_second_factor", async |pool: &sqlx::PgPool| {
+            let registry = TestDatabase::registry_of(&modules, &requested);
+            let mut environment = Environment::begin(registry, pool).await.unwrap();
+            ModuleInstaller::install(&mut environment, &modules)
+                .await
+                .unwrap();
+            Authenticator::set_password(&mut environment, "admin", "admin-password")
+                .await
+                .unwrap();
+            environment.commit().await.unwrap();
+        })
+        .await;
+    let database = TestDatabase::from_template(&template, name, &modules, &requested).await;
+    let state = ServerState {
+        registry: RegistryHandle::new(database.registry.clone()),
+        modules: Arc::new(vec![Arc::new(BaseModule), Arc::new(FakeSecondFactorModule)]),
+        pool: database.pool.clone(),
+        translations: Arc::new(TranslationCatalog::from_modules(&modules).unwrap()),
+        permissions: PermissionEngine::new(),
+        secure_cookie: false,
+        attachment_store: Arc::new(DiskAttachmentStore::new(
+            std::env::temp_dir().join(format!("crisol_{}", database.name())),
+        )),
+        max_upload_bytes: 1024 * 1024,
+    };
+    (CrisolServer::router(state, None), database)
+}
+
+/// Status, body and the cookies set, `name=value` each.
+async fn post(
+    router: &Router,
+    path: &str,
+    cookies: &[&str],
+    body: Value,
+) -> (StatusCode, Value, Vec<String>) {
+    let mut request = Request::builder()
+        .method("POST")
+        .uri(path)
+        .header(header::CONTENT_TYPE, "application/json");
+    if !cookies.is_empty() {
+        request = request.header(header::COOKIE, cookies.join("; "));
+    }
+    let response = router
+        .clone()
+        .oneshot(request.body(Body::from(body.to_string())).unwrap())
+        .await
+        .unwrap();
+    let status = response.status();
+    let set_cookies = response
+        .headers()
+        .get_all(header::SET_COOKIE)
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .filter_map(|value| value.split(';').next())
+        .map(str::to_owned)
+        .collect();
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    (
+        status,
+        serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+        set_cookies,
+    )
+}
+
+async fn get_session(router: &Router, cookie: &str) -> StatusCode {
+    let request = Request::builder()
+        .uri("/api/v1/session")
+        .header(header::COOKIE, cookie)
+        .body(Body::empty())
+        .unwrap();
+    router.clone().oneshot(request).await.unwrap().status()
+}
+
+#[tokio::test]
+async fn a_second_factor_holds_the_session_until_the_code_is_right() {
+    let (router, _database) = router("second_factor_code").await;
+    let credentials = json!({"login": "admin", "password": "admin-password"});
+    let (status, body, cookies) = post(&router, "/api/v1/session/login", &[], credentials).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, json!({"mfa": "totp"}));
+    let pending = cookies[0].clone();
+    assert!(pending.starts_with("crisol_session="));
+    assert_eq!(
+        get_session(&router, &pending).await,
+        StatusCode::UNAUTHORIZED
+    );
+
+    let (status, body, _) = post(
+        &router,
+        "/api/v1/session/mfa",
+        &[&pending],
+        json!({"code": "000000"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(
+        body["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("6-digit code")
+    );
+    assert_eq!(
+        get_session(&router, &pending).await,
+        StatusCode::UNAUTHORIZED
+    );
+
+    let (status, body, cookies) = post(
+        &router,
+        "/api/v1/session/mfa",
+        &[&pending],
+        json!({"code": "123456", "remember": true}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["user"]["login"], "admin");
+    assert!(cookies.contains(&"td_id=trusted-key".to_owned()));
+    assert_eq!(get_session(&router, &pending).await, StatusCode::OK);
+
+    let (status, _, _) = post(
+        &router,
+        "/api/v1/session/mfa",
+        &[&pending],
+        json!({"code": "123456"}),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::UNAUTHORIZED,
+        "the session is not pending any more"
+    );
+}
+
+#[tokio::test]
+async fn a_trusted_browser_skips_the_second_factor() {
+    let (router, _database) = router("second_factor_trusted").await;
+    let credentials = json!({"login": "admin", "password": "admin-password"});
+    let (status, body, cookies) = post(
+        &router,
+        "/api/v1/session/login",
+        &["td_id=trusted-key"],
+        credentials.clone(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["user"]["login"], "admin");
+    assert_eq!(get_session(&router, &cookies[0]).await, StatusCode::OK);
+    let (_, body, _) = post(
+        &router,
+        "/api/v1/session/login",
+        &["td_id=forged"],
+        credentials,
+    )
+    .await;
+    assert_eq!(body, json!({"mfa": "totp"}));
+    let (status, _, _) = post(
+        &router,
+        "/api/v1/session/mfa",
+        &[],
+        json!({"code": "123456"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+}

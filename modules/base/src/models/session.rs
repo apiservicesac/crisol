@@ -38,4 +38,9 @@ pub struct Session {
         help = "When the user last confirmed their password in this session"
     )]
     pub identity_checked_at: Option<DateTime<Utc>>,
+    #[field(
+        string = "Second factor pending",
+        help = "The password was checked and the session waits for the second factor (Odoo's pre-authenticated session); it opens nothing until then"
+    )]
+    pub second_factor_pending: bool,
 }

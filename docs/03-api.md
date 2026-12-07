@@ -26,6 +26,13 @@ Constraint messages that modules declare as code terms come in the user's langua
 
 `POST /api/v1/session/login` with `{ "login": "admin", "password": "..." }` → 200 + cookie, body = session info (below). Wrong credentials → 401.
 
+When an installed module asks for a second factor (`auth_totp`, `docs/12-phone-sms-and-sign-in.md`) and the browser is not a trusted one (its `td_id` cookie), login answers `200` with `{ "mfa": "totp" }` (or `"totp_mail"`) and a pending session cookie instead: that session opens nothing (every other endpoint answers 401) and expires after 15 minutes. Then:
+
+- `POST /api/v1/session/mfa` `{ "code": "123456", "remember": true }` → 200 + session info: the session opens (and the login is logged); with `remember`, a `td_id` cookie trusts the browser for `auth_totp.trusted_device_age` days. A wrong code → 422 with the reason; the session stays pending. Without a pending session → 401.
+- `POST /api/v1/session/mfa/resend` → 204: sends the code again (by email for `totp_mail`).
+
+The server only calls private methods modules declare on `res.users` (`mfa_type`, `mfa_trusted_device`, `mfa_prepare`, `mfa_check`, `mfa_trust_device`, described on `SecondFactor`), so without such a module login is one step.
+
 `POST /api/v1/session/logout` → 204, cookie cleared.
 
 Each login is written to `res.users.log` and the user's `login_date`, and registers a device (`res.device`, with its `res.device.log`): platform, browser, computer or mobile, and the address a reverse proxy forwards (`X-Forwarded-For`, else `X-Real-IP`). Requests refresh it at most once an hour, or when the address changes. Calling `revoke` on a device (`/api/v1/models/res.device/call/revoke`, the user's own devices, every one for administrators) deletes its session.

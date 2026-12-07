@@ -4,3 +4,4 @@
 pub mod api_test;
 pub mod attachment_api_test;
 pub mod module_settings_test;
+pub mod second_factor_test;
