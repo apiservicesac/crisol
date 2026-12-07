@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="sms_tsms_view_form" model="ir.ui.view">
+        <field name="name">sms.sms.view.form</field>
+        <field name="model">sms.sms</field>
+        <field name="arch" type="xml">
+            <form string="SMS">
+                <header>
+                    <field name="to_delete" invisible="1"/>
+                    <button name="send" string="Send Now" type="object" invisible="state != 'outgoing' or to_delete" class="oe_highlight"/>
+                    <button name="action_set_outgoing" string="Retry" type="object" invisible="state not in ('error', 'canceled')"/>
+                    <button name="action_set_canceled" string="Cancel" type="object" invisible="state not in ('error', 'outgoing')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="outgoing,pending,error,canceled"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id" string="Contact"/>
+                            <field name="mail_message_id" readonly="1" invisible="not mail_message_id"/>
+                        </group>
+                        <group>
+                            <field name="number" required="1"/>
+                            <field name="failure_type" readonly="1" invisible="not failure_type"/>
+                            <field name="retry_count" invisible="not retry_count"/>
+                            <field name="scheduled_date" invisible="not scheduled_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="body" string="Message" required="1" readonly="state in ('process', 'sent')"/>
+                        <field name="failure_reason" invisible="not failure_reason"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="sms_sms_view_tree" model="ir.ui.view">
+        <field name="name">sms.sms.view.list</field>
+        <field name="model">sms.sms</field>
+        <field name="arch" type="xml">
+            <list string="SMS Templates">
+                <field name="number"/>
+                <field name="partner_id"/>
+                <field name="failure_type"/>
+                <field name="state" widget="badge"/>
+                <button name="send" string="Send Now" type="object" icon="fa-paper-plane" invisible="state != 'outgoing'"/>
+                <button name="action_set_outgoing" string="Retry" type="object" icon="fa-repeat" invisible="state not in ('error', 'canceled')"/>
+                <button name="action_set_canceled" string="Cancel" type="object" icon="fa-times-circle" invisible="state not in ('error', 'outgoing')"/>
+            </list>
+        </field>
+    </record>
+    <record id="sms_sms_view_search" model="ir.ui.view">
+        <field name="name">sms.sms.view.search</field>
+        <field name="model">sms.sms</field>
+        <field name="arch" type="xml">
+            <search string="Search SMS Templates">
+                <field name="number"/>
+                <field name="partner_id"/>
+                <separator/>
+                <filter name="outgoing" string="In Queue" domain='[["state", "=", "outgoing"]]'/>
+                <filter name="error" string="Error" domain='[["state", "=", "error"]]'/>
+            </search>
+        </field>
+    </record>
+    <record id="sms_sms_action" model="ir.actions.act_window">
+        <field name="name">SMS</field>
+        <field name="path">sms</field>
+        <field name="res_model">sms.sms</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[["to_delete", "!=", true]]</field>
+    </record>
+    <record id="sms_sms_menu" model="ir.ui.menu">
+        <field name="name">SMS</field>
+        <field name="parent_id" ref="phone_validation.phone_menu_main"/>
+        <field name="action_id" ref="sms_sms_action"/>
+        <field name="sequence" type="int">1</field>
+    </record>
+</crisol>

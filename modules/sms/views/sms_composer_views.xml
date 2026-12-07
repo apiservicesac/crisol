@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="sms_composer_view_form" model="ir.ui.view">
+        <field name="name">sms.composer.view.form</field>
+        <field name="model">sms.composer</field>
+        <field name="arch" type="xml">
+            <form string="Send an SMS">
+                <div class="alert alert-danger text-center" role="alert"
+                    invisible="composition_mode != 'comment' or recipient_single_valid">
+                    <p class="my-0">
+                        <strong>Invalid number:</strong>
+                        <span> make sure to set a country on the </span>
+                        <span>document</span>
+                        <span> or to specify the country code.</span>
+                    </p>
+                </div>
+                <sheet>
+                    <group>
+                        <field name="composition_mode" invisible="1"/>
+                        <field name="res_id" invisible="1"/>
+                        <field name="res_model" invisible="1"/>
+                        <field name="recipient_single_valid" invisible="1"/>
+                        <field name="number_field_name" invisible="1"/>
+                        <field name="recipient_single_description" string="To" invisible="composition_mode != 'comment'" readonly="1"/>
+                        <field name="recipient_single_number_itf" string="Number" invisible="composition_mode != 'comment'" placeholder="e.g. +1 415 555 0100"/>
+                        <field name="numbers" invisible="composition_mode != 'numbers'" placeholder="e.g. +1 415 555 0100, +51 987 654 321"/>
+                        <field name="template_id" options="{'no_create': True}"/>
+                    </group>
+                    <field name="body" placeholder="Write a message..."/>
+                </sheet>
+                <footer>
+                    <button string="Send" type="object" class="oe_highlight" name="action_send_sms" data-hotkey="q"/>
+                    <button string="Discard" class="btn btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="sms_composer_action_form" model="ir.actions.act_window">
+        <field name="name">Send SMS</field>
+        <field name="path">send-sms</field>
+        <field name="res_model">sms.composer</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{"default_composition_mode": "numbers"}</field>
+    </record>
+</crisol>

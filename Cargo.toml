@@ -16,6 +16,7 @@ members = [
     "modules/mail",
     "modules/auth_signup",
     "modules/phone_validation",
+    "modules/sms",
 ]
 
 [workspace.package]

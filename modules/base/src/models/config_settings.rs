@@ -33,6 +33,8 @@ pub struct ConfigSettings {
     pub company_name: Option<String>,
     #[field(string = "Company Informations", text, readonly)]
     pub company_informations: Option<String>,
+    #[field(string = "SMS")]
+    pub module_sms: bool,
 }
 
 #[methods]

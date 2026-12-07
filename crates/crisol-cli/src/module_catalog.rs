@@ -7,6 +7,7 @@ use crisol_module_base::BaseModule;
 use crisol_module_l10n_pe::PeruLocalizationModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
+use crisol_module_sms::SmsModule;
 use crisol_orm::Module;
 
 /// Modules available to this binary: the compiled ones plus the XML-only
@@ -31,6 +32,7 @@ impl ModuleCatalog {
             &MailModule,
             &AuthSignupModule,
             &PhoneValidationModule,
+            &SmsModule,
         ];
         modules.extend(self.declarative.iter().map(|module| module as &dyn Module));
         modules
@@ -44,6 +46,7 @@ impl ModuleCatalog {
             Arc::new(MailModule),
             Arc::new(AuthSignupModule),
             Arc::new(PhoneValidationModule),
+            Arc::new(SmsModule),
         ];
         modules.extend(
             self.declarative

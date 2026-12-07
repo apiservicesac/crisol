@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="res_partner_view_form" model="ir.ui.view">
+        <field name="name">res.partner.view.form.inherit.sms</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">10</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='phone']" position="attributes">
+                <attribute name="options">{'enable_sms': True}</attribute>
+            </xpath>
+        </field>
+    </record>
+</crisol>

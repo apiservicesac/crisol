@@ -1,0 +1,10 @@
+name = "sms"
+version = "0.1.0"
+summary = "SMS Text Messaging"
+shortdesc = "SMS gateway"
+author = "Crisol"
+category = "Hidden/Tools"
+license = "Other OSI approved licence"
+icon = "message-square-text"
+depends = ["base", "mail", "phone_validation"]
+auto_install = true

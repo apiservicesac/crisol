@@ -4051,6 +4051,7 @@ msgstr ""
 #: model:ir.actions.act_window,name:base.action_partners
 #: model:ir.ui.menu,name:base.menu_contacts
 #: model:ir.ui.menu,name:base.res_partner_menu_contacts
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_list
 msgid "Contacts"
@@ -14613,6 +14614,11 @@ msgid "SHA-256 of the session token"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_config_settings__module_sms
+msgid "SMS"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_mail_server__smtp_port
 msgid "SMTP Port"
 msgstr ""
@@ -15297,6 +15303,16 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__allow_out_payment
 msgid "Send Money"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid "Send SMS"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid "Send texts to your contacts"
 msgstr ""
 
 #. module: base

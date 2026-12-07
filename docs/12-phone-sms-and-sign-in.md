@@ -24,3 +24,41 @@ A number that is too long or not valid and was typed with `00` or without `+` is
 When a contact form changes `phone` or `country_id`, the onchange method `onchange_phone_validation` writes the phone in the international format of its country (Odoo's `_onchange_phone_validation`); a number that cannot be read stays as typed. The `phone` widget (like `email` and `url`) asks the onchange when the input loses the focus, so the number is formatted once it is complete.
 
 Odoo's phone blacklist (`phone.blacklist`, its mixin fields and wizard) is left out, as the email blacklist was in phase 2.6.
+
+## SMS (`sms`)
+
+`sms` depends on `base`, `mail` and `phone_validation` and installs itself with them, as Odoo's. Odoo sends SMS through its paid IAP service; Crisol sends them through a gateway configured in General Settings ▸ Contacts ▸ Send SMS (Odoo's setting, whose `module_sms` checkbox also installs the module):
+
+| Setting | Parameter | |
+|---|---|---|
+| SMS Provider | `sms.provider` | empty: messages fail with "Unregistered Account"; `log`: each message is a line of the server log and counts as sent (to try it out); `http`: the generic HTTP gateway |
+| Gateway URL | `sms.http.url` | where each message is sent; `{{to}}` and `{{text}}` in it are replaced URL-encoded |
+| Method | `sms.http.method` | `POST` (default) or `GET` |
+| Authentication Header | `sms.http.auth_header` | one header line, `Authorization: Bearer <token>` or `X-Api-Key: <key>`; shown hidden |
+| Body Template | `sms.http.body` | the JSON body of a POST, `{"to": "{{to}}", "text": "{{text}}"}` by default; the placeholders are replaced JSON-escaped |
+
+A 2xx answer means the gateway took the message; 429, 5xx, timeouts and connection failures are temporary; any other answer fails the message with the gateway's reply as its reason. The gateway is an interface (`SmsGateway`) with two implementations, `LogSmsGateway` and `HttpSmsGateway`; no vendor SDK is used. Requests go through base's `HttpClient`, a small HTTP/1.1 client (TLS checked against the Mozilla roots of `webpki-roots`, 15 s timeout, 1 MiB answers) shared with the lookups of `l10n_pe`.
+
+### Models
+
+| Model | Holds |
+|---|---|
+| `sms.sms` | An outgoing SMS: `number` (E.164 when it could be read), `body`, `partner_id`, `mail_message_id`, `state` (Odoo's: `outgoing` In Queue, `pending` Sent, `error`, `canceled`; `process` and `sent` Delivered belong to delivery reports, which a generic gateway has not), `failure_type` (Odoo's: Missing Number, Wrong Number Format, Server Error, Unregistered Account…), Crisol's `failure_reason`, `retry_count` and `scheduled_date`, `to_delete`. |
+| `sms.template` | A message written once for a model: `name`, `model_id`, `body` (translatable, with `{{ object.field }}` placeholders rendered by `mail.template`'s renderer), `lang`. |
+| `sms.composer` | The Send SMS dialog: on a record (`comment`) it sends to the number of a field of the record (`phone`), shown and editable, with the record's contact as recipient; with numbers (`numbers`) it only sends. Choosing a template renders its body for the record. Odoo's mass mode (SMS marketing) is left out. |
+| `mail.message`, `mail.notification` | The `sms` message type and notification type, with the notification's `sms_number` and `sms_id_int`, as Odoo's. |
+
+### Sending
+
+```
+Send SMS (phone field, contact form) ──▶ sms.composer ──▶ SMS note in the chatter + sms.sms (outgoing) + SMS notification
+                                                     └─▶ ir.cron.trigger ──▶ sms.process_queue job ──▶ gateway
+                                                                                └─▶ Sent / retry / Error
+```
+
+- The phone widget of a contact has an SMS button (`options="{'enable_sms': True}"`, which `sms` adds to the contact form): it saves the record and calls `action_send_sms` (`{"number_field_name": "phone"}`, a method `sms` gives every `mail.thread` model), whose answer opens the dialog.
+- Send (`action_send_sms` of the composer) needs write access to the record, as posting a message does. A number changed in the dialog is written back on the record, as in Odoo. The message is logged as an SMS note (`message_type = sms`, Note subtype) whose body is the text; the contact gets an SMS notification instead of an email, and one `sms.sms` is queued (in error with "Missing Number" when there is none). Nothing leaves the server inside the request: creating SMS triggers "SMS: SMS Queue Manager" (`sms.ir_cron_sms_scheduler_action`, daily otherwise, Odoo's name), so the worker sends them within a second of the commit.
+- `SmsQueue::process` sends the due queued messages (100 per run). Success: Sent, marked for deletion (`to_delete`, as Odoo's `unlink_sent`), notification Sent. A temporary failure keeps it queued with `retry_count` + 1 and `scheduled_date` 5, 10… minutes later, up to `SmsQueue::MAX_RETRIES` (3) attempts; then, or for any other failure, it is in error with its reason and its notification in exception.
+- Retry (`action_set_outgoing`), Cancel (`action_set_canceled`) and Send Now (`send`) are Odoo's buttons of the SMS list and form. Base's daily auto-vacuum deletes the SMS marked for deletion (`sms.sms_gc`, Odoo's `_gc_device`); their notifications stay.
+
+Administrators manage SMS and templates; internal users read templates and send SMS from their own dialogs.

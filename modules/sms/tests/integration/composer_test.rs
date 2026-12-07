@@ -1,0 +1,158 @@
+use crisol_core::{FieldValues, Value};
+use crisol_module_base::services::{ConfigParameters, XmlReferences};
+use crisol_module_sms::services::SmsQueue;
+use serde_json::json;
+
+use crate::support::SmsFixture;
+
+#[tokio::test]
+async fn the_composer_fills_the_number_and_renders_the_template_for_the_record() {
+    let (_fixture, mut environment) = SmsFixture::create("sms_composer").await;
+    let partner_id = SmsFixture::contact(&mut environment, "Ana", Some("987654321")).await;
+    let model_id = XmlReferences::record_id(&mut environment, "base.model_res_partner")
+        .await
+        .unwrap();
+    let template_id = environment
+        .create(
+            "sms.template",
+            vec![
+                FieldValues::new()
+                    .with("name", "Greeting")
+                    .with("model_id", model_id)
+                    .with("body", "Hello {{ object.name }}!"),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let form = FieldValues::new()
+        .with("composition_mode", "comment")
+        .with("res_model", "res.partner")
+        .with("res_id", partner_id)
+        .with("number_field_name", "phone");
+    let new_form = environment
+        .onchange("sms.composer", form.clone(), None)
+        .await
+        .unwrap();
+    assert_eq!(
+        new_form.get("recipient_single_number_itf"),
+        Some(&Value::from("987654321"))
+    );
+    assert_eq!(
+        new_form.get("recipient_single_description"),
+        Some(&Value::from("Ana"))
+    );
+    assert_eq!(
+        new_form.get("recipient_single_valid"),
+        Some(&Value::Boolean(true))
+    );
+    let changed = environment
+        .onchange(
+            "sms.composer",
+            form.with("template_id", template_id),
+            Some("template_id"),
+        )
+        .await
+        .unwrap();
+    assert_eq!(changed.get("body"), Some(&Value::from("Hello Ana!")));
+}
+
+#[tokio::test]
+async fn a_number_changed_in_the_dialog_is_written_on_the_record() {
+    let (_fixture, mut environment) = SmsFixture::create("sms_composer_number").await;
+    ConfigParameters::set_str(&mut environment, "sms.provider", Some("log"))
+        .await
+        .unwrap();
+    let partner_id = SmsFixture::contact(&mut environment, "Ana", Some("12")).await;
+    let composer_id = SmsFixture::composer(&mut environment, partner_id, "Hi").await;
+    environment
+        .browse("sms.composer", vec![composer_id])
+        .write(
+            &mut environment,
+            FieldValues::new().with("recipient_single_number_itf", "+51 912 345 678"),
+        )
+        .await
+        .unwrap();
+    environment
+        .browse("sms.composer", vec![composer_id])
+        .call(&mut environment, "action_send_sms", json!({}))
+        .await
+        .unwrap();
+    let phone = environment
+        .browse("res.partner", vec![partner_id])
+        .read(&mut environment, &["phone"])
+        .await
+        .unwrap()[0]
+        .get("phone")
+        .cloned();
+    assert_eq!(phone, Some(Value::from("+51 912 345 678")));
+    let messages = SmsFixture::messages(&mut environment).await;
+    assert_eq!(
+        messages[0].get("number"),
+        Some(&Value::from("+51912345678"))
+    );
+}
+
+#[tokio::test]
+async fn numbers_mode_sends_without_logging_and_needs_a_number() {
+    let (_fixture, mut environment) = SmsFixture::create("sms_composer_numbers").await;
+    let composer_id = environment
+        .create(
+            "sms.composer",
+            vec![
+                FieldValues::new()
+                    .with("composition_mode", "numbers")
+                    .with("numbers", "987654321, +32 485 11 22 33")
+                    .with("body", "Promo"),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    environment
+        .browse("sms.composer", vec![composer_id])
+        .call(&mut environment, "action_send_sms", json!({}))
+        .await
+        .unwrap();
+    let messages = SmsFixture::messages(&mut environment).await;
+    let numbers: Vec<_> = messages
+        .iter()
+        .map(|message| {
+            message
+                .get("number")
+                .and_then(Value::as_text)
+                .unwrap_or_default()
+                .to_owned()
+        })
+        .collect();
+    assert_eq!(numbers, vec!["+51987654321", "+32485112233"]);
+    assert!(
+        messages
+            .iter()
+            .all(|message| message.get("mail_message_id").is_none_or(Value::is_null))
+    );
+    assert!(
+        messages.iter().all(
+            |message| message.get("state").and_then(Value::as_text) == Some(SmsQueue::OUTGOING)
+        )
+    );
+
+    let empty = environment
+        .create(
+            "sms.composer",
+            vec![
+                FieldValues::new()
+                    .with("composition_mode", "numbers")
+                    .with("body", "Promo"),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let error = environment
+        .browse("sms.composer", vec![empty])
+        .call(&mut environment, "action_send_sms", json!({}))
+        .await
+        .unwrap_err();
+    assert!(error.to_string().contains("no number"));
+}

@@ -17,6 +17,7 @@ crisol-module-l10n-pe = { version = "0.1.0", path = "../../modules/l10n_pe" }
 crisol-module-mail = { version = "0.1.0", path = "../../modules/mail" }
 crisol-module-auth-signup = { version = "0.1.0", path = "../../modules/auth_signup" }
 crisol-module-phone-validation = { version = "0.1.0", path = "../../modules/phone_validation" }
+crisol-module-sms = { version = "0.1.0", path = "../../modules/sms" }
 crisol-orm = { version = "0.1.0", path = "../crisol-orm" }
 crisol-security = { version = "0.1.0", path = "../crisol-security" }
 crisol-server = { version = "0.1.0", path = "../crisol-server" }
