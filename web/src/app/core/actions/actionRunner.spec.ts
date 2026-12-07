@@ -1,12 +1,11 @@
-import { Dialog } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { of } from 'rxjs';
 import { ComponentTesting } from '../../../testing/componentTesting';
-import type { WindowAction } from '../../core/api/types/menuItem';
-import { SimulationStore } from '../../core/session/simulationStore';
-import { ToastStore } from '../../core/feedback/toastStore';
+import type { WindowAction } from '../api/types/menuItem';
+import { SimulationStore } from '../session/simulationStore';
+import { ToastStore } from '../feedback/toastStore';
 import { ActionRunner } from './actionRunner';
+import { FormDialogOpener } from './formDialogOpener';
 import type { FormDialogRequest } from './formDialogRequest';
 
 describe('ActionRunner', () => {
@@ -14,19 +13,14 @@ describe('ActionRunner', () => {
   let dialogAnswers: unknown[];
   let toasts: string[];
 
-  // The dialog is a lazy chunk; loading it once keeps the first dialog test within its time.
-  beforeAll(async () => {
-    await import('./formDialog');
-  }, 30_000);
-
   beforeEach(() => {
     opened = [];
     dialogAnswers = [];
     toasts = [];
-    const dialog = {
-      open: (_component: unknown, config: { data: FormDialogRequest }) => {
-        opened.push(config.data);
-        return { closed: of(dialogAnswers.shift()) };
+    const formDialog: FormDialogOpener = {
+      open: (request: FormDialogRequest) => {
+        opened.push(request);
+        return Promise.resolve(dialogAnswers.shift() ?? null);
       },
     };
     const toastStore: Pick<ToastStore, 'show'> = {
@@ -35,7 +29,7 @@ describe('ActionRunner', () => {
       },
     };
     ComponentTesting.configure([
-      { provide: Dialog, useValue: dialog },
+      { provide: FormDialogOpener, useValue: formDialog },
       { provide: ToastStore, useValue: toastStore },
     ]);
   });

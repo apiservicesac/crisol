@@ -4,6 +4,7 @@ import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
 import { ApiError } from './core/api/apiError';
 import { provideI18n } from './core/i18n/provideI18n';
 import { appRoutes } from './appRoutes';
+import { provideViews } from './views/provideViews';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -23,5 +24,6 @@ export const appConfig: ApplicationConfig = {
         }),
     ),
     provideI18n(),
+    provideViews(),
   ],
 };

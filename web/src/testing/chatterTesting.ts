@@ -1,17 +1,10 @@
-import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
+import type { ComponentFixture } from '@angular/core/testing';
 import type { ThreadData } from '../app/core/api/types/threadData';
-
-/** A request the fake server received: its path under `/api/v1` and its JSON body. */
-export interface ReceivedRequest {
-  path: string;
-  body: unknown;
-}
+import { ComponentTesting } from './componentTesting';
+import { FakeServer, type FakeRoute, type ReceivedRequest } from './fakeServer';
 
 /** Answers of the fake server by path under `/api/v1`; a missing path answers 404. */
-export type FakeRoutes = Record<string, (body: unknown) => unknown>;
+export type FakeRoutes = Record<string, FakeRoute>;
 
 /** The thread data of a contact with one tracked change, one note and one planned activity. */
 export function sampleThread(): ThreadData {
@@ -70,24 +63,9 @@ export function sampleThread(): ThreadData {
 
 /** Configures the test bed with a fake server answering `routes`; answers the requests it gets. */
 export function configureChatter(routes: FakeRoutes): ReceivedRequest[] {
-  const received: ReceivedRequest[] = [];
-  globalThis.fetch = (input: RequestInfo | URL, init: RequestInit = {}) => {
-    const url = input instanceof Request ? input.url : String(input);
-    const path = url.replace('/api/v1', '').split('?')[0] ?? '';
-    const body: unknown = typeof init.body === 'string' ? JSON.parse(init.body) : null;
-    received.push({ path, body });
-    const answer = routes[path];
-    return Promise.resolve(
-      answer
-        ? new Response(JSON.stringify(answer(body)), { status: 200 })
-        : new Response(JSON.stringify({ error: { code: 'not_found', message: 'not found' } }), { status: 404 }),
-    );
-  };
-  TestBed.configureTestingModule({
-    imports: [TranslocoTestingModule.forRoot({ langs: { es: {} }, translocoConfig: { defaultLang: 'es' } })],
-    providers: [provideRouter([]), provideTanStackQuery(() => new QueryClient())],
-  });
-  return received;
+  const server = new FakeServer(routes).install();
+  ComponentTesting.configure();
+  return server.received;
 }
 
 /** Waits for the fake server's answers and the renders they cause. */

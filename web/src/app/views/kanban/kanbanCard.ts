@@ -6,7 +6,7 @@ import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
 import { ToastStore } from '../../core/feedback/toastStore';
-import { ActionRunner } from '../dialogs/actionRunner';
+import { ActionRunner } from '../../core/actions/actionRunner';
 import { ContentUrls } from '../../core/api/contentUrls';
 import { relationIds } from '../../core/api/narrow';
 import type { FieldDescription } from '../../core/api/types/fieldDescription';

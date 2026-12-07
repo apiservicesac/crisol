@@ -5,7 +5,7 @@ import { ListSkeleton } from '../../views/list/listSkeleton';
 import { FormView } from '../../views/form/formView';
 import type { LeaveConfirmation } from '../../views/form/host/unsavedChangesGuard';
 import { SettingsFormView } from '../../views/settings/settingsFormView';
-import { ActionRunner } from '../../views/dialogs/actionRunner';
+import { ActionRunner } from '../../core/actions/actionRunner';
 import { DialogActionPage } from '../dialogAction/dialogActionPage';
 import { AppShell } from '../../shell/appShell';
 import { MenuStore } from '../../shell/menuStore';

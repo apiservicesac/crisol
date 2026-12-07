@@ -8,7 +8,7 @@ import type { Many2oneValue } from '../../../../core/api/types/recordValues';
 import { Button } from '../../../../design/button/button';
 import { IconButton } from '../../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../../design/skeleton/skeleton';
-import { ActionRunner } from '../../../dialogs/actionRunner';
+import { ActionRunner } from '../../../../core/actions/actionRunner';
 import { buildCardFields } from '../../../kanban/cardFields';
 import { KanbanCard } from '../../../kanban/kanbanCard';
 import { buildListColumns } from '../../../list/listColumn';

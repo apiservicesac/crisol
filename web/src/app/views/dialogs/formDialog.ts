@@ -16,7 +16,7 @@ import { FormSkeleton } from '../form/formSkeleton';
 import { FormNode } from '../form/nodes/formNode';
 import { RecordEditor } from '../form/host/recordEditor';
 import { childElements } from '../../core/arch/archQueries';
-import type { FormDialogRequest } from './formDialogRequest';
+import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
 
 /**
  * A form in a dialog, Odoo's `target: new` window actions (wizards, My Preferences): the sheet of the form view and

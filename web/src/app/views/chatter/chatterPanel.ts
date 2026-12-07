@@ -7,7 +7,7 @@ import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { Skeleton } from '../../design/skeleton/skeleton';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
-import { ActionRunner } from '../dialogs/actionRunner';
+import { ActionRunner } from '../../core/actions/actionRunner';
 import { AttachmentsButton } from './attachmentsButton';
 import { ChatterComposer } from './chatterComposer';
 import { groupByDay } from './chatterDay';

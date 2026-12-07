@@ -12,7 +12,7 @@ import { MenuItem } from '../design/menu/menuItem';
 import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
 import { ToastStore } from '../core/feedback/toastStore';
-import { ActionRunner } from '../views/dialogs/actionRunner';
+import { ActionRunner } from '../core/actions/actionRunner';
 import { ActivityMenu } from './activityMenu';
 import { InboxButton } from './inboxButton';
 import { MenuStore } from './menuStore';

@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, afterNextRender, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
-import { ActionRunner } from '../../views/dialogs/actionRunner';
+import { ActionRunner } from '../../core/actions/actionRunner';
 
 /**
  * The URL of an action that opens in a dialog (`target: new`, a wizard such as Explain Access): as Odoo, the dialog

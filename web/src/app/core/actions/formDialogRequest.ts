@@ -1,4 +1,4 @@
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../api/types/viewArch';
 
 /** A form opened in a dialog (a window action with `target: new`): an existing record or a new one with defaults. */
 export interface FormDialogRequest {

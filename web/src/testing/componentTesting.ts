@@ -3,6 +3,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter, type Routes } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
+import { provideViews } from '../app/views/provideViews';
 
 /** The test bed of a component or service that talks to the (fake) server, and what a component renders. */
 export class ComponentTesting<Component> {
@@ -28,6 +29,7 @@ export class ComponentTesting<Component> {
       providers: [
         provideRouter(routes),
         provideTanStackQuery(() => new QueryClient({ defaultOptions: { queries: { retry: false } } })),
+        provideViews(),
         ...providers,
       ],
     });

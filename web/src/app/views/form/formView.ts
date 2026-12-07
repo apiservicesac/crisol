@@ -20,7 +20,7 @@ import type { RecordReference } from '../../core/router/actionStackEntry';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { ChatterPanel } from '../chatter/chatterPanel';
 import { Breadcrumbs } from '../controlPanel/breadcrumbs';
-import { ActionRunner } from '../dialogs/actionRunner';
+import { ActionRunner } from '../../core/actions/actionRunner';
 import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
 import { CollectionStateStore } from '../search/collectionStateStore';
 import { ControlPanel } from '../controlPanel/controlPanel';

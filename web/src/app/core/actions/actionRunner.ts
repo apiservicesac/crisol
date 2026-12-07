@@ -1,13 +1,12 @@
-import { Dialog } from '@angular/cdk/dialog';
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { QueryClient } from '@tanstack/angular-query';
-import { firstValueFrom } from 'rxjs';
-import { isRecordObject, trustServerJson } from '../../core/api/narrow';
-import type { WindowAction } from '../../core/api/types/menuItem';
-import type { ClientActionResult, MethodAction, WindowActionResult } from '../../core/api/types/methodAction';
-import { SimulationStore } from '../../core/session/simulationStore';
-import { ToastStore } from '../../core/feedback/toastStore';
+import { isRecordObject, trustServerJson } from '../api/narrow';
+import type { WindowAction } from '../api/types/menuItem';
+import type { ClientActionResult, MethodAction, WindowActionResult } from '../api/types/methodAction';
+import { SimulationStore } from '../session/simulationStore';
+import { ToastStore } from '../feedback/toastStore';
+import { FormDialogOpener } from './formDialogOpener';
 import type { FormDialogRequest } from './formDialogRequest';
 
 /** Opens a window action in the main area: its model and record. */
@@ -28,7 +27,7 @@ export class ActionRunner {
   /** Context key naming the field of a bound action's wizard that receives the record it was opened from. */
   static readonly activeIdField = 'active_id_field';
 
-  private readonly dialog = inject(Dialog);
+  private readonly formDialog = inject(FormDialogOpener);
   private readonly simulation = inject(SimulationStore);
   private readonly queryClient = inject(QueryClient);
   private readonly router = inject(Router);
@@ -114,15 +113,7 @@ export class ActionRunner {
   }
 
   /** Opens a form in a dialog (a one2many line, a wizard); resolves to what it closed with, null when dismissed. */
-  async openFormDialog(request: FormDialogRequest, keepOnNavigation = false): Promise<unknown> {
-    // Loaded on demand: the dialog renders forms, whose widgets run actions through this service.
-    const { FormDialog } = await import('./formDialog');
-    const dialogRef = this.dialog.open<unknown, FormDialogRequest>(FormDialog, {
-      data: request,
-      ariaLabel: request.title,
-      backdropClass: 'bg-overlay',
-      closeOnNavigation: !keepOnNavigation,
-    });
-    return (await firstValueFrom(dialogRef.closed)) ?? null;
+  openFormDialog(request: FormDialogRequest, keepOnNavigation = false): Promise<unknown> {
+    return this.formDialog.open(request, keepOnNavigation);
   }
 }

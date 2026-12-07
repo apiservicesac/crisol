@@ -6,7 +6,7 @@ import { Button } from '../../../design/button/button';
 import type { IconName } from '../../../design/icon/iconSet';
 import { IconButton } from '../../../design/iconButton/iconButton';
 import { ActionResolver } from '../../../core/router/actionResolver';
-import { ActionRunner } from '../../dialogs/actionRunner';
+import { ActionRunner } from '../../../core/actions/actionRunner';
 import { FormContext } from '../host/formContext';
 
 /**

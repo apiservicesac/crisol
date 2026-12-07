@@ -13,7 +13,7 @@ import { Button } from '../../../../design/button/button';
 import { IconButton } from '../../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../../design/skeleton/skeleton';
 import { ToastStore } from '../../../../core/feedback/toastStore';
-import { ActionRunner } from '../../../dialogs/actionRunner';
+import { ActionRunner } from '../../../../core/actions/actionRunner';
 import { buildCardButtons, buildCardFields } from '../../../kanban/cardFields';
 import { KanbanCard, type CardField } from '../../../kanban/kanbanCard';
 import { buildListColumns } from '../../../list/listColumn';
