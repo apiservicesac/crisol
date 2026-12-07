@@ -2,7 +2,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use crisol_jobs::{JobRuntime, JobWorkerPool, Shutdown, WorkerSettings};
-use crisol_loader::TranslationCatalog;
+use crisol_loader::{CatalogLanguageLoader, TranslationCatalog};
 use crisol_orm::{
     DiskAttachmentStore, EnvironmentServices, PdfEngine, RegistryBuilder, RegistryHandle,
 };
@@ -64,6 +64,9 @@ impl ServeCommand {
                     attachment_store: Some(attachment_store.clone()),
                     pdf_engine: pdf_engine.clone(),
                     translator: Some(translations.clone()),
+                    language_loader: Some(Arc::new(CatalogLanguageLoader::new(
+                        translations.clone(),
+                    ))),
                 },
             };
             let mut settings = WorkerSettings::new(&Self::worker_name());

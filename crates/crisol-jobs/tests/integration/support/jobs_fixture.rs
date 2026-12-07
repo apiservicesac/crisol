@@ -42,6 +42,7 @@ impl JobsFixture {
                 attachment_store: None,
                 pdf_engine: None,
                 translator: None,
+                language_loader: None,
             },
         };
         let fixture = Self { database, runtime };

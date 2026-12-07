@@ -14,7 +14,7 @@ mod views;
 
 pub use audit::{AuditObserver, AuditTrail};
 pub use currencies::{CompanyRates, CurrencyFormat};
-pub use languages::{LanguageFormats, TimezoneOffset, Timezones};
+pub use languages::{LanguageActivation, LanguageFormats, TimezoneOffset, Timezones};
 pub use mail_servers::MailServerSettings;
 pub use modules::ModuleChanges;
 pub use partners::{AddressLayout, PartnerAddress, PartnerDuplicates};

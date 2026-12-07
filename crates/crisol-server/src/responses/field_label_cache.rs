@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, Weak};
 
-use crisol_loader::ModelReflector;
+use crisol_loader::{LanguageInstaller, ModelReflector};
 use crisol_orm::{Environment, ModelSchema, Registry};
 
 use super::FieldLabels;
@@ -22,8 +22,13 @@ pub struct FieldLabelCache {
 
 impl FieldLabelCache {
     /// Models whose changes alter labels.
-    pub const SOURCE_MODELS: [&'static str; 2] =
-        [ModelReflector::FIELD_MODEL, ModelReflector::SELECTION_MODEL];
+    /// Labels come from fields and selections, translated in the active
+    /// languages: a write on any of them clears the cache.
+    pub const SOURCE_MODELS: [&'static str; 3] = [
+        ModelReflector::FIELD_MODEL,
+        ModelReflector::SELECTION_MODEL,
+        LanguageInstaller::LANGUAGE_MODEL,
+    ];
 
     pub async fn labels(
         &self,

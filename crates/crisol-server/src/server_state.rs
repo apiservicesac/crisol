@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_loader::TranslationCatalog;
+use crisol_loader::{CatalogLanguageLoader, TranslationCatalog};
 use crisol_orm::{AttachmentStore, EnvironmentServices, Module, PdfEngine, RegistryHandle};
 use crisol_security::{AttemptLimiter, PermissionEngine};
 use ipnet::IpNet;
@@ -47,6 +47,9 @@ impl ServerState {
             attachment_store: Some(self.attachment_store.clone()),
             pdf_engine: self.pdf_engine.clone(),
             translator: Some(self.translations.clone()),
+            language_loader: Some(Arc::new(CatalogLanguageLoader::new(
+                self.translations.clone(),
+            ))),
         }
     }
 }

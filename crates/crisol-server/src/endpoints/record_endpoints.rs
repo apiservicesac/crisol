@@ -5,7 +5,6 @@ use crisol_core::DomainParser;
 use crisol_orm::{MethodExposure, Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
 
-use crate::language_activation::LanguageActivation;
 use crate::request_scope::RequestScope;
 use crate::requests::ValuesReader;
 use crate::requests::{
@@ -124,18 +123,14 @@ impl RecordEndpoints {
         let registry = state.registry.current();
         let values = ValuesReader::read(registry.model(&model)?, &request.values)?;
         let records = scope.environment.browse(&model, request.ids.clone());
-        let activated =
-            LanguageActivation::activated_by(&mut scope.environment, &model, &request.ids, &values)
-                .await?;
         records
             .write(&mut scope.environment, values.clone())
             .await
             .map_err(|error| {
                 ApiError::from(error).localized(&state.translations, &scope.user.language)
             })?;
-        LanguageActivation::load_terms(&mut scope.environment, &state, &activated).await?;
         scope.commit().await?;
-        if !activated.is_empty() || FieldLabelCache::SOURCE_MODELS.contains(&model.as_str()) {
+        if FieldLabelCache::SOURCE_MODELS.contains(&model.as_str()) {
             state.field_labels.clear();
         }
         Ok(Json(json!({ "ok": true })))

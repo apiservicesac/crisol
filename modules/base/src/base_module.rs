@@ -25,7 +25,8 @@ use crate::models::{
 
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, AuditObserver, DefaultValues, FieldAccessLink,
-    IdentityCheck, NewUserGroups, PermissionGeneration, ReportRenderer, VatLabelProcessor,
+    IdentityCheck, LanguageActivation, NewUserGroups, PermissionGeneration, ReportRenderer,
+    VatLabelProcessor,
 };
 
 /// Registers the base models, methods, data, views, menus and translations.
@@ -114,6 +115,7 @@ impl Module for BaseModule {
         registry.defaults_provider(Arc::new(NewUserGroups));
         registry.defaults_provider(Arc::new(DefaultValues));
         registry.record_observer(Arc::new(AuditObserver));
+        registry.record_observer(Arc::new(LanguageActivation));
         registry.view_processor(Arc::new(AddressFormatProcessor));
         registry.view_processor(Arc::new(VatLabelProcessor));
         registry.job(Autovacuum);

@@ -5,7 +5,9 @@ use crisol_core::{BoxFuture, CodeTerm, CrisolError, Domain, FieldValues};
 use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
-use super::{EnvironmentServices, ExternalReference, MessageTranslator, SearchOptions};
+use super::{
+    EnvironmentServices, ExternalReference, LanguageLoader, MessageTranslator, SearchOptions,
+};
 use crate::access::{
     AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, Operation, RecordGuard,
 };
@@ -31,6 +33,7 @@ pub struct Environment {
     pdf_engine: Option<Arc<dyn PdfEngine>>,
     access_policy: Option<Arc<dyn AccessPolicy>>,
     translator: Option<Arc<dyn MessageTranslator>>,
+    language_loader: Option<Arc<dyn LanguageLoader>>,
     sudo_depth: u32,
     active_test: bool,
     installing: bool,
@@ -55,6 +58,7 @@ impl Environment {
             pdf_engine: None,
             access_policy: None,
             translator: None,
+            language_loader: None,
             sudo_depth: 0,
             active_test: true,
             installing: false,
@@ -73,6 +77,7 @@ impl Environment {
         environment.attachment_store = services.attachment_store.clone();
         environment.pdf_engine = services.pdf_engine.clone();
         environment.translator = services.translator.clone();
+        environment.language_loader = services.language_loader.clone();
         Ok(environment)
     }
 
@@ -152,6 +157,11 @@ impl Environment {
 
     /// Where binary and image fields keep their content.
     /// Translates the messages modules write, see `MessageTranslator`.
+    /// What loads the terms of languages turned on, when the process has one.
+    pub fn language_loader(&self) -> Option<Arc<dyn LanguageLoader>> {
+        self.language_loader.clone()
+    }
+
     pub fn with_translator(mut self, translator: Arc<dyn MessageTranslator>) -> Self {
         self.translator = Some(translator);
         self

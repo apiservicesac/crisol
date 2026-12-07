@@ -227,6 +227,7 @@ async fn run_manually_queues_the_job_a_worker_runs() {
             attachment_store: None,
             pdf_engine: None,
             translator: None,
+            language_loader: None,
         },
     };
     let mut claiming = database.environment().await;

@@ -8,7 +8,6 @@ mod crisol_server;
 mod endpoints;
 mod http;
 mod interface_groups;
-mod language_activation;
 mod module_operations;
 mod request_scope;
 mod requests;

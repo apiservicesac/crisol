@@ -1,3 +1,4 @@
+mod catalog_language_loader;
 mod exported_record;
 mod language_installer;
 mod module_translations;
@@ -18,6 +19,7 @@ mod translation_importer;
 mod translation_lookup;
 mod translation_overwrite;
 
+pub use catalog_language_loader::CatalogLanguageLoader;
 pub use exported_record::ExportedRecord;
 pub use language_installer::LanguageInstaller;
 pub use module_translations::ModuleTranslations;

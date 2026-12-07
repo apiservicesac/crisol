@@ -25,9 +25,9 @@ pub use odoo_import::{
     OdooPermissionSource, PermissionImportReport,
 };
 pub use translations::{
-    ExportedRecord, LanguageInstaller, ModuleTranslations, PoEntry, PoFile, PoReader, PoReference,
-    PoString, PoWriter, RecordTranslationWriter, TermDictionary, TermTranslationWriter,
-    TranslationCatalog, TranslationExporter, TranslationFileChain, TranslationImporter,
-    TranslationLookup, TranslationOverwrite,
+    CatalogLanguageLoader, ExportedRecord, LanguageInstaller, ModuleTranslations, PoEntry, PoFile,
+    PoReader, PoReference, PoString, PoWriter, RecordTranslationWriter, TermDictionary,
+    TermTranslationWriter, TranslationCatalog, TranslationExporter, TranslationFileChain,
+    TranslationImporter, TranslationLookup, TranslationOverwrite,
 };
 pub use views::ViewArchService;
