@@ -186,3 +186,41 @@ async fn devices_follow_sessions_and_revoking_logs_them_out() {
         .unwrap();
     assert_eq!(revoked[0].get("revoked"), Some(&Value::Boolean(true)));
 }
+
+#[tokio::test]
+async fn users_are_created_from_their_email_to_invite_them() {
+    let database = crisol_testkit::TestDatabase::with_base("base_users_invite").await;
+    let mut environment = database
+        .environment()
+        .await
+        .with_companies(vec![1])
+        .with_company(1);
+    let created = environment
+        .browse("res.users", Vec::new())
+        .call(
+            &mut environment,
+            "web_create_users",
+            serde_json::json!({"emails": [" Ana@Example.com", "", "luis@example.com", "ana@example.com"]}),
+        )
+        .await
+        .unwrap();
+    let ids: Vec<i64> = serde_json::from_value(created).unwrap();
+    assert_eq!(ids.len(), 2);
+    let users = environment
+        .browse("res.users", ids)
+        .read(&mut environment, &["login", "email", "name"])
+        .await
+        .unwrap();
+    assert_eq!(
+        users[0].get("login"),
+        Some(&crisol_core::Value::from("ana@example.com"))
+    );
+    assert_eq!(
+        users[0].get("email"),
+        Some(&crisol_core::Value::from("ana@example.com"))
+    );
+    assert_eq!(
+        users[1].get("name"),
+        Some(&crisol_core::Value::from("luis@example.com"))
+    );
+}

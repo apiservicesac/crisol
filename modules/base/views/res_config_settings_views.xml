@@ -19,6 +19,9 @@
 
                     <div id="invite_users">
                         <block title="Users" name="users_setting_container">
+                            <setting id="invite_users_setting">
+                                <widget name="res_config_invite_users"/>
+                            </setting>
                             <setting id="active_user_setting">
                                 <field name="active_user_count" class="w-auto ps-3 fw-bold"/>
                                 <span class="o_form_label" invisible="active_user_count &gt; 1">Active User</span>

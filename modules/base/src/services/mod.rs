@@ -25,6 +25,7 @@ mod smtp_delivery;
 mod smtp_settings;
 mod timezone_offset;
 mod timezones;
+mod user_invitations;
 mod xml_references;
 
 pub use address_layout::AddressLayout;
@@ -54,4 +55,5 @@ pub use smtp_delivery::SmtpDelivery;
 pub use smtp_settings::SmtpSettings;
 pub use timezone_offset::TimezoneOffset;
 pub use timezones::Timezones;
+pub use user_invitations::UserInvitations;
 pub use xml_references::XmlReferences;

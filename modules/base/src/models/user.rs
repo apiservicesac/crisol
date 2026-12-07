@@ -6,7 +6,7 @@ use crisol_orm::{Environment, Operation, OrmError, RecordSet};
 use serde_json::{Value as JsonValue, json};
 
 use super::{ApiKey, ApiKeyDescription, Company, Device, Group, OwnPasswordChange, Partner};
-use crate::services::{DeviceRevocation, IdentityCheck};
+use crate::services::{DeviceRevocation, IdentityCheck, UserInvitations};
 
 /// `res.users`: people who log in. Like Odoo, a user is a contact
 /// (delegation to `res.partner`): name, email, language, timezone and
@@ -176,6 +176,19 @@ impl User {
             "target": "new",
             "views": [[false, "form"]],
         }))
+    }
+
+    /// Invite New Users of General Settings (`{"emails": [..]}`): creates a
+    /// user per address and answers their ids (Odoo's `web_create_users`).
+    #[api(write)]
+    async fn web_create_users(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        let _ = records;
+        let emails = UserInvitations::emails(&arguments);
+        Ok(json!(UserInvitations::create(environment, &emails).await?))
     }
 
     /// Log out from all devices: after the identity check, every session of
