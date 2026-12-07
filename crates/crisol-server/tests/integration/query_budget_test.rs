@@ -68,7 +68,7 @@ async fn logging_in_and_reading_the_session_cost_a_few_statements() {
     let session = server
         .measured("GET", "/api/v1/session", Some(&ana), json!(null))
         .await;
-    QueryBudget::constant(13).assert_within("GET /session", 1, session);
+    QueryBudget::constant(7).assert_within("GET /session", 1, session);
 }
 
 #[tokio::test]
@@ -89,7 +89,7 @@ async fn the_list_and_the_form_cost_the_same_for_any_page() {
             }),
         )
         .await;
-    QueryBudget::constant(16).assert_within("list of 80 contacts", 80, list);
+    QueryBudget::constant(10).assert_within("list of 80 contacts", 80, list);
     let (_, limited, _) = server
         .call(
             "POST",
@@ -127,7 +127,7 @@ async fn the_list_and_the_form_cost_the_same_for_any_page() {
             }),
         )
         .await;
-    QueryBudget::constant(12).assert_within("form of a contact", 1, form);
+    QueryBudget::constant(6).assert_within("form of a contact", 1, form);
 }
 
 #[tokio::test]
@@ -144,5 +144,5 @@ async fn writing_many_records_with_their_audit_is_set_based() {
             json!({ "ids": ids, "values": { "email": "changed@example.com", "phone": "+51 999 000 111" } }),
         )
         .await;
-    QueryBudget::constant(20).assert_within("POST /write with audit", RECORDS as u64, written);
+    QueryBudget::constant(9).assert_within("POST /write with audit", RECORDS as u64, written);
 }

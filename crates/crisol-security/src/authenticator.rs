@@ -4,7 +4,9 @@ use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
-use crate::{PasswordDigest, SecurityError, SessionToken, UserContext, UserContextLoader};
+use crate::{
+    PasswordDigest, SecurityError, SessionLoader, SessionToken, UserContext, UserContextLoader,
+};
 
 /// Logs users in and out and resolves session tokens.
 pub struct Authenticator;
@@ -184,37 +186,12 @@ impl Authenticator {
         Ok(())
     }
 
+    /// The user of a live session (`SessionLoader`, one statement).
     pub async fn resolve(
         environment: &mut Environment,
         token: &SessionToken,
     ) -> Result<UserContext, SecurityError> {
-        let domain = Domain::condition("token_hash", DomainOperator::Equal, json!(token.digest()))
-            .and(Domain::condition(
-                "expires_at",
-                DomainOperator::Greater,
-                json!(Utc::now().to_rfc3339()),
-            ))
-            .and(Domain::condition(
-                "second_factor_pending",
-                DomainOperator::NotEqual,
-                json!(true),
-            ));
-        let sessions = environment
-            .search_read(
-                Self::SESSION_MODEL,
-                &domain,
-                &["user_id"],
-                &SearchOptions::new().limit(1),
-            )
-            .await?;
-        let session = sessions.first().ok_or(SecurityError::NotAuthenticated)?;
-        let user_id = session
-            .get("user_id")
-            .and_then(Value::as_integer)
-            .ok_or(SecurityError::NotAuthenticated)?;
-        let mut context = UserContextLoader::load(environment, user_id).await?;
-        context.session_id = session.get("id").and_then(Value::as_integer);
-        Ok(context)
+        Ok(SessionLoader::load(environment, token).await?.user)
     }
 
     /// Fails unless `password` is the password of the user, for actions that

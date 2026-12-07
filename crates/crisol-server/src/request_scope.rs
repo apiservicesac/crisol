@@ -3,7 +3,7 @@ use std::sync::Arc;
 use axum::http::{HeaderMap, StatusCode, header};
 use crisol_orm::{Environment, Operation, OrmError};
 use crisol_security::{
-    ApiKeyAuthenticator, Authenticator, DeviceTracker, PermissionPolicy, UserContext,
+    ApiKeyAuthenticator, DeviceTracker, PermissionPolicy, SessionLoader, UserContext,
     UserContextLoader,
 };
 
@@ -41,17 +41,20 @@ impl RequestScope {
 
     pub async fn open(state: &ServerState, headers: &HeaderMap) -> Result<Self, ApiError> {
         let mut environment = Environment::begin(state.registry.current(), &state.pool).await?;
-        let mut user = match Self::bearer_key(headers) {
-            Some(key) => ApiKeyAuthenticator::resolve(&mut environment, key).await?,
+        let (mut user, mut policy) = match Self::bearer_key(headers) {
+            Some(key) => {
+                let user = ApiKeyAuthenticator::resolve(&mut environment, key).await?;
+                let policy = state.permissions.policy(&mut environment, &user).await?;
+                (user, policy)
+            }
             None => {
                 let token = SessionCookie::read(headers).ok_or_else(ApiError::not_authenticated)?;
-                let user = Authenticator::resolve(&mut environment, &token).await?;
+                let session = SessionLoader::load(&mut environment, &token).await?;
                 DeviceTracker::touch(&mut environment, &token, &RequestClient::describe(headers))
                     .await?;
-                user
+                (session.user, state.permissions.policy_of(session.subject))
             }
         };
-        let mut policy = state.permissions.policy(&mut environment, &user).await?;
         let simulated = headers
             .get(Self::SIMULATE_HEADER)
             .and_then(|value| value.to_str().ok())

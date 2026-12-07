@@ -19,6 +19,20 @@ pub struct UserContext {
 }
 
 impl UserContext {
+    /// The current company and the allowed ones: the default company joins
+    /// a user without companies, and a default company the user may not
+    /// see gives way to the first allowed one.
+    pub fn settled_companies(company_id: i64, mut company_ids: Vec<i64>) -> (i64, Vec<i64>) {
+        match company_ids.first() {
+            None => {
+                company_ids.push(company_id);
+                (company_id, company_ids)
+            }
+            Some(first) if !company_ids.contains(&company_id) => (*first, company_ids),
+            Some(_) => (company_id, company_ids),
+        }
+    }
+
     pub fn has_group(&self, xml_id: &str) -> bool {
         self.group_xml_ids.iter().any(|group| group == xml_id)
     }
