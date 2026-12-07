@@ -3,7 +3,9 @@ import { Router } from '@angular/router';
 import { DeveloperModeStore } from '../preferences/developerModeStore';
 import { SimulationStore } from '../session/simulationStore';
 import { ApiError } from './apiError';
+import { contentDispositionName } from './contentDispositionName';
 import { isRecordObject, trustServerJson } from './narrow';
+import type { FileResponse } from './types/fileResponse';
 
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
@@ -24,6 +26,19 @@ export class ApiClient {
     return this.send<Result>('POST', path, {}, form);
   }
 
+  /** A file (a printed report): its content and name, or the body of a `202 Accepted`. */
+  async getFile(path: string, fallbackName: string): Promise<FileResponse> {
+    const response = await this.perform('GET', path, {});
+    if (response.status === 202) {
+      return { kind: 'accepted', body: await response.json() };
+    }
+    return {
+      kind: 'file',
+      blob: await response.blob(),
+      filename: contentDispositionName(response.headers.get('Content-Disposition'), fallbackName),
+    };
+  }
+
   private request<Result>(method: string, path: string, body?: unknown): Promise<Result> {
     return body === undefined
       ? this.send<Result>(method, path, {})
@@ -36,6 +51,17 @@ export class ApiClient {
     headers: Record<string, string>,
     body?: BodyInit,
   ): Promise<Result> {
+    const response = await this.perform(method, path, headers, body);
+    return trustServerJson<Result>(response.status === 204 ? undefined : await response.json());
+  }
+
+  /** The response of a successful request; an `ApiError` otherwise (a 401 leads to the login). */
+  private async perform(
+    method: string,
+    path: string,
+    headers: Record<string, string>,
+    body?: BodyInit,
+  ): Promise<Response> {
     let response: Response;
     const simulated = this.simulation.user();
     if (simulated) {
@@ -55,7 +81,7 @@ export class ApiClient {
       throw new ApiError(0, 'network', 'network');
     }
     if (response.ok) {
-      return trustServerJson<Result>(response.status === 204 ? undefined : await response.json());
+      return response;
     }
     const error = await this.readError(response);
     if (error.isUnauthorized && !path.startsWith('/session')) {
