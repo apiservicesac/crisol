@@ -1,26 +1,29 @@
-use crisol_orm::Environment;
+use crisol_core::BoxFuture;
+use crisol_orm::{Environment, OrmError, ViewProcessor};
 use crisol_views::{XmlElement, XmlNode};
 
 use super::CompanyCountry;
-use crate::ApiError;
 
 /// Labels the tax ID of contact and company forms as the current company's
 /// country calls it (`vat_label`: RUC, NIF, EIN...), Odoo's
 /// `format.vat.label.mixin`: `<field name="vat">` and `<label for="vat">`
 /// take it as their `string`.
-pub(crate) struct VatLabelApplier;
+pub struct VatLabelProcessor;
 
-impl VatLabelApplier {
-    pub(crate) const MODELS: [&'static str; 2] = ["res.partner", "res.company"];
-    pub(crate) const VAT_FIELD: &'static str = "vat";
-    pub(crate) const LABEL_FIELD: &'static str = "vat_label";
+impl VatLabelProcessor {
+    pub const MODELS: [&'static str; 2] = ["res.partner", "res.company"];
+    pub const VAT_FIELD: &'static str = "vat";
+    pub const LABEL_FIELD: &'static str = "vat_label";
 
-    pub(crate) async fn apply(
+    pub const FORM: &'static str = "form";
+
+    async fn apply(
         environment: &mut Environment,
         model: &str,
+        view_type: &str,
         arch: &mut XmlElement,
-    ) -> Result<(), ApiError> {
-        if !Self::MODELS.contains(&model) {
+    ) -> Result<(), OrmError> {
+        if view_type != Self::FORM || !Self::MODELS.contains(&model) {
             return Ok(());
         }
         let label = CompanyCountry::read(environment, Self::LABEL_FIELD)
@@ -47,5 +50,17 @@ impl VatLabelApplier {
         {
             Self::relabel(child, label);
         }
+    }
+}
+
+impl ViewProcessor for VatLabelProcessor {
+    fn process<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        model: &'a str,
+        view_type: &'a str,
+        arch: &'a mut XmlElement,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
+        Box::pin(Self::apply(environment, model, view_type, arch))
     }
 }

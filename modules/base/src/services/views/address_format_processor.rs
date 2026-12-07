@@ -1,27 +1,30 @@
-use crisol_orm::Environment;
+use crisol_core::BoxFuture;
+use crisol_orm::{Environment, OrmError, ViewProcessor};
 use crisol_views::{XmlElement, XmlNode};
 
 use super::CompanyCountry;
-use crate::ApiError;
 
 /// Orders the zip, city and state fields of the address blocks of a form
 /// (`<div class="o_address_format">`) as the address format of the current
 /// company's country writes them, Odoo's `_view_get_address`: the first of
 /// them in the format's city line stays where it is, the others of that line
 /// follow it in the format's order, and those the line lacks come after.
-pub(crate) struct AddressFormatArranger;
+pub struct AddressFormatProcessor;
 
-impl AddressFormatArranger {
-    pub(crate) const ADDRESS_CLASS: &'static str = "o_address_format";
-    pub(crate) const ARRANGED_FIELDS: [&'static str; 3] = ["zip", "city", "state_id"];
-    pub(crate) const CITY_PLACEHOLDER: &'static str = "%(city)s";
-    pub(crate) const FORMAT_FIELD: &'static str = "address_format";
+impl AddressFormatProcessor {
+    pub const ADDRESS_CLASS: &'static str = "o_address_format";
+    pub const ARRANGED_FIELDS: [&'static str; 3] = ["zip", "city", "state_id"];
+    pub const CITY_PLACEHOLDER: &'static str = "%(city)s";
+    pub const FORMAT_FIELD: &'static str = "address_format";
 
-    pub(crate) async fn apply(
+    pub const FORM: &'static str = "form";
+
+    async fn apply(
         environment: &mut Environment,
+        view_type: &str,
         arch: &mut XmlElement,
-    ) -> Result<(), ApiError> {
-        if !Self::has_address(arch) {
+    ) -> Result<(), OrmError> {
+        if view_type != Self::FORM || !Self::has_address(arch) {
             return Ok(());
         }
         let Some(format) = Self::company_format(environment).await? else {
@@ -36,7 +39,7 @@ impl AddressFormatArranger {
 
     /// The fields of the format's city line, in its order (`state_code` and
     /// `state_name` are the state field).
-    pub(crate) fn city_line_order(format: &str) -> Vec<&'static str> {
+    pub fn city_line_order(format: &str) -> Vec<&'static str> {
         let Some(line) = format
             .lines()
             .find(|line| line.contains(Self::CITY_PLACEHOLDER))
@@ -63,7 +66,7 @@ impl AddressFormatArranger {
     }
 
     /// Reorders the address blocks of an arch for a city line order.
-    pub(crate) fn arrange(element: &mut XmlElement, order: &[&str]) {
+    pub fn arrange(element: &mut XmlElement, order: &[&str]) {
         if Self::is_address_block(element) {
             Self::arrange_block(element, order);
         }
@@ -122,9 +125,22 @@ impl AddressFormatArranger {
     }
 
     /// The address format of the current company's country.
-    async fn company_format(environment: &mut Environment) -> Result<Option<String>, ApiError> {
+    async fn company_format(environment: &mut Environment) -> Result<Option<String>, OrmError> {
         Ok(CompanyCountry::read(environment, Self::FORMAT_FIELD)
             .await?
             .and_then(|value| value.as_text().map(str::to_owned)))
+    }
+}
+
+impl ViewProcessor for AddressFormatProcessor {
+    fn process<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        model: &'a str,
+        view_type: &'a str,
+        arch: &'a mut XmlElement,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
+        let _ = model;
+        Box::pin(Self::apply(environment, view_type, arch))
     }
 }

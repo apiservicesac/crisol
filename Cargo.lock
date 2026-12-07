@@ -835,6 +835,7 @@ dependencies = [
  "crisol-test-fixtures",
  "crisol-testkit",
  "crisol-transport",
+ "crisol-views",
  "image",
  "rust_decimal",
  "serde_json",

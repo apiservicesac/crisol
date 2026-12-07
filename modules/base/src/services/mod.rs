@@ -9,6 +9,7 @@ mod reports;
 mod sequences;
 mod settings;
 mod users;
+mod views;
 
 pub use currencies::{CompanyRates, CurrencyFormat};
 pub use languages::{LanguageFormats, TimezoneOffset, Timezones};
@@ -32,3 +33,4 @@ pub use users::{
     ApiKeyDuration, DeviceRevocation, GroupImplication, IdentityCheck, NewUserGroups,
     UserInvitations,
 };
+pub use views::{AddressFormatProcessor, CompanyCountry, VatLabelProcessor};

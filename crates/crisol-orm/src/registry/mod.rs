@@ -13,6 +13,7 @@ mod registry_builder;
 mod registry_handle;
 mod related_resolver;
 mod related_trigger;
+mod view_processor;
 
 pub use aggregate_trigger::AggregateTrigger;
 pub use change_observer::ChangeObserver;
@@ -28,3 +29,4 @@ pub use registry_builder::RegistryBuilder;
 pub use registry_handle::RegistryHandle;
 pub(crate) use related_resolver::RelatedResolver;
 pub use related_trigger::RelatedTrigger;
+pub use view_processor::ViewProcessor;

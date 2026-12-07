@@ -12,6 +12,7 @@ ammonia.workspace = true
 chrono.workspace = true
 crisol-core.workspace = true
 crisol-transport.workspace = true
+crisol-views.workspace = true
 rust_decimal.workspace = true
 serde_json.workspace = true
 sqlx = { workspace = true, features = ["postgres", "runtime-tokio", "rust_decimal", "chrono", "json"] }

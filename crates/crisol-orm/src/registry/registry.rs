@@ -5,7 +5,7 @@ use crisol_core::{CrisolError, ModuleManifest};
 
 use super::{
     AggregateTrigger, ChangeObserver, DefaultsProvider, JobHandler, ModelSchema, RecordObserver,
-    RelatedTrigger,
+    RelatedTrigger, ViewProcessor,
 };
 use crate::MethodChain;
 
@@ -22,6 +22,7 @@ pub struct Registry {
     pub(crate) defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
     pub(crate) change_observers: Vec<Arc<dyn ChangeObserver>>,
     pub(crate) record_observers: Vec<Arc<dyn RecordObserver>>,
+    pub(crate) view_processors: Vec<Arc<dyn ViewProcessor>>,
     /// Job handlers by name (`base.autovacuum`).
     pub(crate) job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
     pub(crate) module_order: Vec<String>,
@@ -95,6 +96,11 @@ impl Registry {
             .filter(|observer| observer.observes(schema))
             .cloned()
             .collect()
+    }
+
+    /// The view processors, in module order.
+    pub fn view_processors(&self) -> &[Arc<dyn ViewProcessor>] {
+        &self.view_processors
     }
 
     pub fn defaults_providers(&self) -> &[Arc<dyn DefaultsProvider>] {

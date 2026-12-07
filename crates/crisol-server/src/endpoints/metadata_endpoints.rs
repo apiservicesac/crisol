@@ -13,8 +13,7 @@ use crate::request_scope::RequestScope;
 use crate::requests::ViewQuery;
 use crate::responses::FieldMetadata;
 use crate::views::{
-    ActionReferences, AddressFormatArranger, ArchAccessFilter, ArchJsonConverter,
-    DefaultViewBuilder, VatLabelApplier, ViewLocator,
+    ActionReferences, ArchAccessFilter, ArchJsonConverter, DefaultViewBuilder, ViewLocator,
 };
 use crate::{ApiError, ServerState};
 
@@ -22,8 +21,6 @@ use crate::{ApiError, ServerState};
 pub(crate) struct MetadataEndpoints;
 
 impl MetadataEndpoints {
-    pub(crate) const FORM: &'static str = "form";
-
     pub(crate) async fn fields(
         State(state): State<ServerState>,
         Path(model): Path<String>,
@@ -105,9 +102,10 @@ impl MetadataEndpoints {
             ),
         };
         ArchAccessFilter::apply(&mut scope, &model, &mut arch).await?;
-        if view_type == Self::FORM {
-            AddressFormatArranger::apply(&mut scope.environment, &mut arch).await?;
-            VatLabelApplier::apply(&mut scope.environment, &model, &mut arch).await?;
+        for processor in registry.view_processors() {
+            processor
+                .process(&mut scope.environment, &model, &view_type, &mut arch)
+                .await?;
         }
         ActionReferences::resolve(&mut scope, &mut arch).await?;
         let body = json!({ "xml_id": xml_id, "arch": ArchJsonConverter::convert(&arch) });
