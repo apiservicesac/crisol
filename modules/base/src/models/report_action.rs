@@ -1,7 +1,12 @@
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
 use crisol_core::typed::{Many2many, Many2one};
-use crisol_macros::model;
+use crisol_macros::{methods, model};
+use crisol_orm::{Environment, OrmError, RecordSet};
+use serde_json::{Value as Json, json};
 
 use super::{Group, PaperFormat, ReflectedModel};
+use crate::services::ReportRenderer;
 
 /// `ir.actions.report`: prints records of a model with a QWeb template
 /// (`report_name`), as HTML or as PDF. Bound to a model
@@ -93,4 +98,33 @@ pub struct ReportAction {
         required
     )]
     pub binding_type: String,
+}
+
+#[methods]
+impl ReportAction {
+    /// Prints records (`{"report", "converter": "pdf" | "html", "ids"}`):
+    /// answers the file as `{"content" (base64), "mimetype", "filename"}`.
+    /// The server's report download calls it.
+    #[api(private)]
+    async fn render_report(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
+        let _ = records;
+        let report = arguments["report"].as_str().unwrap_or_default();
+        let converter = arguments["converter"].as_str().unwrap_or_default();
+        let ids: Vec<i64> = arguments["ids"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Json::as_i64)
+            .collect();
+        let output = ReportRenderer::render(environment, report, &ids, converter).await?;
+        Ok(json!({
+            "content": STANDARD.encode(&output.content),
+            "mimetype": output.mimetype,
+            "filename": output.filename,
+        }))
+    }
 }

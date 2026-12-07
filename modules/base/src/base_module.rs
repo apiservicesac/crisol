@@ -124,6 +124,7 @@ impl Module for BaseModule {
         Job::register_methods(registry);
         MailServer::register_methods(registry);
         PaperFormat::register_methods(registry);
+        ReportAction::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));

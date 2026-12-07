@@ -1,0 +1,176 @@
+use std::sync::Arc;
+
+use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_loader::{DataFileLoader, LoadedIdentifiers};
+use crisol_orm::{DiskAttachmentStore, Environment, ModuleDataFile, SearchOptions};
+use crisol_testkit::TestDatabase;
+use serde_json::{Value as Json, json};
+
+use crate::support::RecordingPdfEngine;
+
+async fn print(
+    environment: &mut Environment,
+    converter: &str,
+    ids: &[i64],
+) -> Result<Json, String> {
+    environment
+        .browse("ir.actions.report", Vec::new())
+        .call(
+            environment,
+            "render_report",
+            json!({"report": "base.test_contact_card", "converter": converter, "ids": ids}),
+        )
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tokio::test]
+async fn reports_print_html_and_pdf_with_attachments() {
+    let database = TestDatabase::with_base("base_report_rendering").await;
+    let filestore = std::env::temp_dir().join(format!("crisol-report-test-{}", std::process::id()));
+    let engine = Arc::new(RecordingPdfEngine::default());
+    let mut environment = database
+        .environment()
+        .await
+        .with_companies(vec![1])
+        .with_company(1)
+        .with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore)))
+        .with_pdf_engine(engine.clone());
+    let file = ModuleDataFile::new(
+        "views/test_report.xml",
+        r#"<odoo>
+            <template id="test_contact_card_template">
+                <html><head><style>h1 { color: red; }</style></head><body>
+                <t t-foreach="docs" t-as="doc">
+                    <div class="header"><b t-field="doc.name"/></div>
+                    <div class="article"><h1 t-field="doc.name"/><p t-out="report_type"/></div>
+                    <div class="footer">Page <span class="page"/> / <span class="topage"/></div>
+                </t>
+                </body></html>
+            </template>
+            <record id="test_contact_card" model="ir.actions.report">
+                <field name="name">Contact Card</field>
+                <field name="model">res.partner</field>
+                <field name="report_name">base.test_contact_card_template</field>
+                <field name="print_report_name">'Card %s' % object.name</field>
+                <field name="attachment">'Card-' + object.name + '.pdf'</field>
+                <field name="attachment_use" type="bool">True</field>
+            </record>
+        </odoo>"#,
+    );
+    DataFileLoader::load(
+        &mut environment,
+        "base",
+        &file,
+        &mut LoadedIdentifiers::new(),
+    )
+    .await
+    .unwrap();
+    let ids = environment
+        .create(
+            "res.partner",
+            vec![
+                FieldValues::new().with("name", "Ana"),
+                FieldValues::new().with("name", "Luis"),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()
+        .to_vec();
+
+    let html = print(&mut environment, "html", &ids).await.unwrap();
+    assert_eq!(html["filename"], "Contact Card.html");
+    assert_eq!(html["mimetype"], "text/html");
+
+    let pdf = print(&mut environment, "pdf", &ids).await.unwrap();
+    assert_eq!(pdf["mimetype"], "application/pdf");
+    let rendered = engine.rendered();
+    assert_eq!(rendered.len(), 2);
+    assert!(
+        rendered[0].body.contains("<h1>Ana</h1>"),
+        "{}",
+        rendered[0].body
+    );
+    assert!(rendered[0].body.contains("<p>pdf</p>"));
+    assert!(rendered[0].body.contains("h1 { color: red; }"));
+    assert!(
+        rendered[1]
+            .header
+            .as_deref()
+            .unwrap()
+            .contains("<b>Luis</b>")
+    );
+    assert!(
+        rendered[1]
+            .footer
+            .as_deref()
+            .unwrap()
+            .contains("class=\"topage\"")
+    );
+    assert_eq!(rendered[0].paper.width, 210.0);
+    assert_eq!(rendered[0].paper.margin_top, 52.0);
+
+    let content = base64_decode(pdf["content"].as_str().unwrap());
+    let merged = lopdf::Document::load_mem(&content).unwrap();
+    assert_eq!(merged.get_pages().len(), 2);
+
+    let attachments = environment
+        .search_read(
+            "ir.attachment",
+            &Domain::condition("res_model", DomainOperator::Equal, json!("res.partner")),
+            &["name", "res_id", "mimetype"],
+            &SearchOptions::new().order("id"),
+        )
+        .await
+        .unwrap();
+    let names: Vec<&str> = attachments
+        .iter()
+        .filter_map(|attachment| attachment.get("name").and_then(Value::as_text))
+        .collect();
+    assert_eq!(names, ["Card-Ana.pdf", "Card-Luis.pdf"]);
+
+    let again = print(&mut environment, "pdf", &ids[..1]).await.unwrap();
+    assert_eq!(again["filename"], "Card Ana.pdf");
+    assert_eq!(engine.rendered().len(), 2, "the attachment is reloaded");
+    std::fs::remove_dir_all(&filestore).ok();
+}
+
+#[tokio::test]
+async fn pdf_reports_need_an_engine() {
+    let database = TestDatabase::with_base("base_report_without_engine").await;
+    let mut environment = database.environment().await;
+    let file = ModuleDataFile::new(
+        "views/test_report.xml",
+        r#"<odoo>
+            <template id="test_contact_card_template"><p>Card</p></template>
+            <record id="test_contact_card" model="ir.actions.report">
+                <field name="name">Contact Card</field>
+                <field name="model">res.partner</field>
+                <field name="report_name">base.test_contact_card_template</field>
+            </record>
+        </odoo>"#,
+    );
+    DataFileLoader::load(
+        &mut environment,
+        "base",
+        &file,
+        &mut LoadedIdentifiers::new(),
+    )
+    .await
+    .unwrap();
+    let error = print(&mut environment, "pdf", &[1]).await.unwrap_err();
+    assert!(error.contains("No PDF engine is configured"), "{error}");
+    let html = print(&mut environment, "html", &[1]).await.unwrap();
+    assert_eq!(
+        base64_decode(html["content"].as_str().unwrap()),
+        b"<p>Card</p>"
+    );
+}
+
+fn base64_decode(text: &str) -> Vec<u8> {
+    use base64::Engine;
+    base64::engine::general_purpose::STANDARD
+        .decode(text)
+        .unwrap()
+}

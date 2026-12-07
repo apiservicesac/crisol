@@ -1,7 +1,8 @@
 use crisol_core::CrisolError;
 use crisol_orm::{Environment, OrmError};
 use crisol_qweb::{
-    InlineTemplate, QwebError, QwebRecords, QwebRenderer, QwebScope, QwebValue, ValueMethods,
+    ExpressionEvaluator, ExpressionParser, InlineTemplate, QwebError, QwebRecords, QwebRenderer,
+    QwebScope, QwebValue, ValueMethods,
 };
 
 use super::RecordQwebContext;
@@ -42,6 +43,19 @@ impl QwebRendering {
         let scope = Self::with_globals(environment, scope);
         let mut context = RecordQwebContext::new(environment);
         let result = template.render(&scope, &mut context).await;
+        Self::finish(result, &mut context)
+    }
+
+    /// The value of a Python expression (`print_report_name`, `attachment`).
+    pub async fn evaluate(
+        environment: &mut Environment,
+        expression: &str,
+        scope: QwebScope,
+    ) -> Result<QwebValue, OrmError> {
+        let expression = ExpressionParser::parse(expression).map_err(Self::invalid)?;
+        let scope = Self::with_globals(environment, scope);
+        let mut context = RecordQwebContext::new(environment);
+        let result = ExpressionEvaluator::evaluate(&expression, &scope, &mut context).await;
         Self::finish(result, &mut context)
     }
 
