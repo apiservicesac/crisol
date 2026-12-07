@@ -78,15 +78,4 @@ impl DomainOperator {
             DomainOperator::ParentOf => "parent_of",
         }
     }
-
-    pub fn is_negative(self) -> bool {
-        matches!(
-            self,
-            DomainOperator::NotEqual
-                | DomainOperator::NotIn
-                | DomainOperator::NotLike
-                | DomainOperator::NotInsensitiveLike
-                | DomainOperator::NotAny
-        )
-    }
 }

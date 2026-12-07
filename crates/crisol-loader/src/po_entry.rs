@@ -27,8 +27,6 @@ pub struct PoEntry {
 impl PoEntry {
     /// Code messages used by the server (Rust code in Crisol, Python in Odoo).
     pub const SERVER_CODE_COMMENT: &'static str = "odoo-python";
-    /// Code messages used by the web client.
-    pub const WEB_CODE_COMMENT: &'static str = "odoo-javascript";
 
     pub fn new(source: &str, translation: &str) -> Self {
         Self {

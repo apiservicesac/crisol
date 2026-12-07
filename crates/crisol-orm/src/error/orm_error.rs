@@ -29,15 +29,3 @@ pub enum OrmError {
     #[error("`{model}.{method}` has no parent implementation to call")]
     NoParentMethod { model: String, method: String },
 }
-
-impl OrmError {
-    /// Whether the error is an access refusal of any kind.
-    pub fn is_access_error(&self) -> bool {
-        matches!(
-            self,
-            OrmError::OperationDenied { .. }
-                | OrmError::AccessDenied { .. }
-                | OrmError::FieldAccessDenied { .. }
-        )
-    }
-}

@@ -37,12 +37,6 @@ impl ImageProcessor {
     pub const MAX_CONCURRENT_PER_CORE: usize = 1;
     /// Quality of scaled JPEG images, as Odoo's default.
     pub const JPEG_QUALITY: u8 = 95;
-    pub const ACCEPTED_MIMETYPES: [&'static str; 4] = [
-        MimeSniffer::PNG,
-        MimeSniffer::JPEG,
-        MimeSniffer::GIF,
-        MimeSniffer::WEBP,
-    ];
 
     pub const NOT_AN_IMAGE: CodeTerm = CodeTerm::new(
         "base",

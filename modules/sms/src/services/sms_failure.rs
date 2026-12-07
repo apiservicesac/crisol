@@ -10,7 +10,6 @@ pub struct SmsFailure {
 impl SmsFailure {
     pub const SERVER: &'static str = "sms_server";
     pub const ACCOUNT: &'static str = "sms_acc";
-    pub const NUMBER_FORMAT: &'static str = "sms_number_format";
     pub const NUMBER_MISSING: &'static str = "sms_number_missing";
 
     /// The gateway or the connection failed; `temporary` failures are retried.
