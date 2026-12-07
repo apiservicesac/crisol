@@ -1,0 +1,329 @@
+use std::net::SocketAddr;
+
+use crate::support::TestServer;
+use axum::body::Body;
+use axum::extract::ConnectInfo;
+use axum::http::{Request, StatusCode, header};
+use crisol_core::{Domain, DomainOperator};
+use crisol_orm::SearchOptions;
+use crisol_security::{ApiKeyAuthenticator, AttemptKind};
+use http_body_util::BodyExt;
+use serde_json::{Value, json};
+use tower::ServiceExt;
+
+#[tokio::test]
+async fn login_session_and_logout() {
+    let server = TestServer::start("api_session").await;
+    let (status, body, _) = server
+        .call("GET", "/api/v1/session", None, json!(null))
+        .await;
+    assert_eq!(
+        (status, body["error"]["code"].as_str()),
+        (StatusCode::UNAUTHORIZED, Some("not_authenticated"))
+    );
+    let (status, _, _) = server
+        .call(
+            "POST",
+            "/api/v1/session/login",
+            None,
+            json!({ "login": "admin", "password": "wrong-password" }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+    let cookie = server.login("admin", "admin-password").await;
+    let (status, body, _) = server
+        .call("GET", "/api/v1/session", Some(&cookie), json!(null))
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["user"]["login"], "admin");
+    assert_eq!(
+        body["lang_parameters"]["date_format"], "%d/%m/%Y",
+        "dates follow the user's language"
+    );
+    assert!(
+        body["groups"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("base.group_system"))
+    );
+
+    let (status, _, _) = server
+        .call("POST", "/api/v1/session/logout", Some(&cookie), json!({}))
+        .await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (status, _, _) = server
+        .call("GET", "/api/v1/session", Some(&cookie), json!(null))
+        .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn api_keys_authenticate_as_bearer_tokens() {
+    let server = TestServer::start("api_bearer").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let (status, _, _) = server
+        .call(
+            "POST",
+            "/api/v1/models/res.users.apikeys/call/generate",
+            Some(&cookie),
+            json!({ "ids": [], "arguments": { "name": "Integration" } }),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::NOT_FOUND,
+        "keys are only made through the identity check"
+    );
+    let admin = server.reference("base.user_admin").await;
+    let mut environment = server.database.environment().await;
+    let key = ApiKeyAuthenticator::generate(&mut environment, admin, "Integration", None, None)
+        .await
+        .unwrap();
+    environment.commit().await.unwrap();
+    let session = |authorization: String| {
+        Request::builder()
+            .method("GET")
+            .uri("/api/v1/session")
+            .header(header::AUTHORIZATION, authorization)
+            .body(Body::empty())
+            .unwrap()
+    };
+    let response = server
+        .router
+        .clone()
+        .oneshot(session(format!("Bearer {key}")))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    let body: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(body["user"]["login"], "admin");
+    let refused = server
+        .router
+        .clone()
+        .oneshot(session("Bearer not-a-key".to_owned()))
+        .await
+        .unwrap();
+    assert_eq!(refused.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn my_preferences_change_the_password_and_log_out_the_other_devices() {
+    let server = TestServer::start("api_preferences_security").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let other_device = server.login("admin", "admin-password").await;
+    let (_, session, _) = server
+        .call("GET", "/api/v1/session", Some(&cookie), json!(null))
+        .await;
+    let admin = session["user"]["id"].as_i64().unwrap();
+    let models = "/api/v1/models";
+    let (status, asked, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/call/preference_change_password"),
+            Some(&cookie),
+            json!({ "ids": [admin], "arguments": {} }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(asked["result"]["res_model"], "res.users.identitycheck");
+    let (status, wrong, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users.identitycheck/call/run_check"),
+            Some(&cookie),
+            json!({ "ids": [asked["result"]["res_id"]], "arguments": { "password": "wrong" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{wrong}");
+    let (_, dialog, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users.identitycheck/call/run_check"),
+            Some(&cookie),
+            json!({ "ids": [asked["result"]["res_id"]], "arguments": { "password": "admin-password" } }),
+        )
+        .await;
+    assert_eq!(dialog["result"]["res_model"], "change.password.own");
+    let (_, wizard, _) = server
+        .call(
+            "POST",
+            &format!("{models}/change.password.own/create"),
+            Some(&cookie),
+            json!({ "values": {} }),
+        )
+        .await;
+    let (status, changed, _) = server
+        .call(
+            "POST",
+            &format!("{models}/change.password.own/call/change_password"),
+            Some(&cookie),
+            json!({
+                "ids": [wizard["id"]],
+                "arguments": { "new_password": "new-secret", "confirm_password": "new-secret" }
+            }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(changed["result"]["tag"], "reload");
+    let (status, _, _) = server
+        .call(
+            "POST",
+            "/api/v1/session/login",
+            None,
+            json!({ "login": "admin", "password": "admin-password" }),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::UNAUTHORIZED,
+        "the old password no longer works"
+    );
+    let (status, _, _) = server
+        .call("GET", "/api/v1/session", Some(&other_device), json!(null))
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::UNAUTHORIZED,
+        "changing the password logs the other devices out"
+    );
+    let newest_device = server.login("admin", "new-secret").await;
+
+    let (status, logged_out, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/call/action_revoke_all_devices"),
+            Some(&cookie),
+            json!({ "ids": [admin], "arguments": {} }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        logged_out["result"]["tag"], "reload",
+        "the identity was checked a moment ago"
+    );
+    for (device, expected) in [
+        (&cookie, StatusCode::OK),
+        (&other_device, StatusCode::UNAUTHORIZED),
+        (&newest_device, StatusCode::UNAUTHORIZED),
+    ] {
+        let (status, _, _) = server
+            .call("GET", "/api/v1/session", Some(device), json!(null))
+            .await;
+        assert_eq!(status, expected, "only this device stays logged in");
+    }
+}
+
+#[tokio::test]
+async fn administrators_logging_in_save_the_base_url_and_signup_needs_its_module() {
+    let server = TestServer::start("server_base_url").await;
+    let request = Request::builder()
+        .method("POST")
+        .uri("/api/v1/session/login")
+        .header(header::CONTENT_TYPE, "application/json")
+        .header(header::HOST, "erp.example.com")
+        .header("x-forwarded-proto", "https")
+        .extension(ConnectInfo(SocketAddr::from(([127, 0, 0, 1], 40000))))
+        .body(Body::from(
+            json!({"login": "admin", "password": "admin-password"}).to_string(),
+        ))
+        .unwrap();
+    let response = server.router.clone().oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let mut environment = server.database.environment().await;
+    let rows = environment
+        .search_read(
+            "ir.config_parameter",
+            &Domain::condition("key", DomainOperator::Equal, json!("web.base.url")),
+            &["value"],
+            &SearchOptions::new(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        rows[0].get("value"),
+        Some(&crisol_core::Value::from("https://erp.example.com"))
+    );
+
+    let (status, _, _) = server
+        .call("GET", "/api/v1/auth/signup?token=abc", None, Value::Null)
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "without auth_signup");
+}
+
+#[tokio::test]
+async fn wrong_passwords_lock_the_login_for_a_while() {
+    let server = TestServer::start("api_login_attempts").await;
+    let wrong = json!({ "login": "admin", "password": "wrong-password" });
+    for _ in 0..AttemptKind::FailedLoginByLogin.limit() {
+        let (status, _, _) = server
+            .call("POST", "/api/v1/session/login", None, wrong.clone())
+            .await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+    }
+    let (status, body, _) = server
+        .call(
+            "POST",
+            "/api/v1/session/login",
+            None,
+            json!({ "login": "Admin ", "password": "admin-password" }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "{body}");
+    assert_eq!(body["error"]["code"], "too_many_requests");
+    for _ in 0..AttemptKind::PasswordResetByLogin.limit() {
+        let (status, _, _) = server
+            .call(
+                "POST",
+                "/api/v1/auth/reset_password",
+                None,
+                json!({ "login": "nobody" }),
+            )
+            .await;
+        assert_ne!(status, StatusCode::TOO_MANY_REQUESTS);
+    }
+    let (status, _, _) = server
+        .call(
+            "POST",
+            "/api/v1/auth/reset_password",
+            None,
+            json!({ "login": "nobody" }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+}
+
+#[tokio::test]
+async fn requests_run_in_the_user_timezone() {
+    let server = TestServer::start("api_timezone").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let models = "/api/v1/models";
+    let (status, _, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/write"),
+            Some(&cookie),
+            json!({ "ids": [1], "values": { "tz": "America/Lima" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, created, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Acme" } }),
+        )
+        .await;
+    let (_, read, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/read"),
+            Some(&cookie),
+            json!({ "ids": [created["id"]], "fields": ["tz", "lang"] }),
+        )
+        .await;
+    assert_eq!(read["records"][0]["tz"], "America/Lima");
+    assert_eq!(read["records"][0]["lang"], "es_PE");
+}

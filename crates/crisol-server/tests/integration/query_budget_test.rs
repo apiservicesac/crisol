@@ -2,7 +2,7 @@ use axum::http::StatusCode;
 use crisol_testkit::QueryBudget;
 use serde_json::{Value, json};
 
-use crate::api_test::TestServer;
+use crate::support::TestServer;
 
 /// Contacts the list and write budgets are checked with.
 const RECORDS: usize = 100;

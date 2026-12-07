@@ -1,9 +1,8 @@
 use std::io::Cursor;
 use std::sync::Arc;
 
-use axum::Router;
 use axum::body::Body;
-use axum::http::{HeaderMap, Request, StatusCode, header};
+use axum::http::{Request, StatusCode, header};
 use crisol_core::{Domain, DomainParser, FieldValues};
 use crisol_loader::{ModuleInstaller, TranslationCatalog};
 use crisol_module_base::BaseModule;
@@ -11,39 +10,20 @@ use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryHandle, Searc
 use crisol_security::{AttemptLimiter, Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, FieldLabelCache, RequestStatistics, ServerState};
 use crisol_testkit::{DatabaseTemplate, TestDatabase};
-use http_body_util::BodyExt;
 use image::{DynamicImage, ImageFormat, RgbImage};
 use serde_json::{Value, json};
-use tower::ServiceExt;
+
+use crate::support::{ApiAnswer, ApiTestClient};
 
 /// A server on a fresh database with base, the administrator and `demo`,
 /// an internal user who may manage contacts.
-struct TestServer {
-    router: Router,
+/// The server of the attachment tests: `base` with a demo internal user.
+struct AttachmentTestServer {
+    client: ApiTestClient,
     _database: TestDatabase,
 }
 
-/// A response: status, headers and body bytes.
-struct Answer {
-    status: StatusCode,
-    headers: HeaderMap,
-    body: Vec<u8>,
-}
-
-impl Answer {
-    fn json(&self) -> Value {
-        serde_json::from_slice(&self.body).unwrap_or(Value::Null)
-    }
-
-    fn header(&self, name: header::HeaderName) -> &str {
-        self.headers
-            .get(name)
-            .and_then(|value| value.to_str().ok())
-            .unwrap_or_default()
-    }
-}
-
-impl TestServer {
+impl AttachmentTestServer {
     const MAX_UPLOAD: usize = 64 * 1024;
     const BOUNDARY: &'static str = "crisol-test-boundary";
     /// `base` installed with a demo internal user, both users with passwords.
@@ -124,30 +104,16 @@ impl TestServer {
             field_labels: Arc::new(FieldLabelCache::default()),
         };
         Self {
-            router: CrisolServer::router(state, None),
+            client: ApiTestClient::new(CrisolServer::router(state, None)),
             _database: database,
         }
     }
 
-    async fn send(&self, request: Request<Body>) -> Answer {
-        let response = self.router.clone().oneshot(request).await.unwrap();
-        let status = response.status();
-        let headers = response.headers().clone();
-        let body = response
-            .into_body()
-            .collect()
-            .await
-            .unwrap()
-            .to_bytes()
-            .to_vec();
-        Answer {
-            status,
-            headers,
-            body,
-        }
+    async fn send(&self, request: Request<Body>) -> ApiAnswer {
+        self.client.send(request).await
     }
 
-    async fn json(&self, path: &str, cookie: &str, body: Value) -> Answer {
+    async fn json(&self, path: &str, cookie: &str, body: Value) -> ApiAnswer {
         let request = Request::builder()
             .method("POST")
             .uri(path)
@@ -158,7 +124,12 @@ impl TestServer {
         self.send(request).await
     }
 
-    async fn get(&self, path: &str, cookie: Option<&str>, if_none_match: Option<&str>) -> Answer {
+    async fn get(
+        &self,
+        path: &str,
+        cookie: Option<&str>,
+        if_none_match: Option<&str>,
+    ) -> ApiAnswer {
         let mut request = Request::builder().method("GET").uri(path);
         if let Some(cookie) = cookie {
             request = request.header(header::COOKIE, cookie);
@@ -176,7 +147,7 @@ impl TestServer {
         cookie: &str,
         fields: &[(&str, &str)],
         files: &[(&str, &[u8])],
-    ) -> Answer {
+    ) -> ApiAnswer {
         let mut body = Vec::new();
         for (name, value) in fields {
             body.extend_from_slice(
@@ -214,22 +185,7 @@ impl TestServer {
     }
 
     async fn login(&self, login: &str, password: &str) -> String {
-        let request = Request::builder()
-            .method("POST")
-            .uri("/api/v1/session/login")
-            .header(header::CONTENT_TYPE, "application/json")
-            .body(Body::from(
-                json!({ "login": login, "password": password }).to_string(),
-            ))
-            .unwrap();
-        let answer = self.send(request).await;
-        assert_eq!(answer.status, StatusCode::OK);
-        answer
-            .header(header::SET_COOKIE)
-            .split(';')
-            .next()
-            .unwrap()
-            .to_owned()
+        self.client.login(login, password).await
     }
 
     async fn create(&self, cookie: &str, model: &str, values: Value) -> i64 {
@@ -254,7 +210,7 @@ fn png(width: u32, height: u32) -> Vec<u8> {
 
 #[tokio::test]
 async fn uploads_are_stored_sniffed_and_served_with_caching() {
-    let server = TestServer::start("api_attachment_upload").await;
+    let server = AttachmentTestServer::start("api_attachment_upload").await;
     let admin = server.login("admin", "admin-password").await;
     let demo = server.login("demo", "demo-password").await;
     let partner = server
@@ -306,7 +262,7 @@ async fn uploads_are_stored_sniffed_and_served_with_caching() {
     );
     assert!(download.header(header::CACHE_CONTROL).contains("immutable"));
 
-    let too_large = vec![b'a'; TestServer::MAX_UPLOAD + 1];
+    let too_large = vec![b'a'; AttachmentTestServer::MAX_UPLOAD + 1];
     let refused = server
         .upload(
             "/api/v1/attachments",
@@ -329,7 +285,7 @@ async fn uploads_are_stored_sniffed_and_served_with_caching() {
 
 #[tokio::test]
 async fn attachments_follow_the_access_of_their_record() {
-    let server = TestServer::start("api_attachment_access").await;
+    let server = AttachmentTestServer::start("api_attachment_access").await;
     let admin = server.login("admin", "admin-password").await;
     let demo = server.login("demo", "demo-password").await;
     let private = server
@@ -472,7 +428,7 @@ async fn attachments_follow_the_access_of_their_record() {
 
 #[tokio::test]
 async fn images_are_uploaded_resized_and_served_by_size() {
-    let server = TestServer::start("api_attachment_images").await;
+    let server = AttachmentTestServer::start("api_attachment_images").await;
     let admin = server.login("admin", "admin-password").await;
     let partner = server
         .create(&admin, "res.partner", json!({ "name": "Zoe" }))
