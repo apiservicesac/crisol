@@ -85,7 +85,7 @@ Odoo's incoming mail (fetchmail, mail gateway, aliases), bounce handling, blackl
 
 ## Templates
 
-`mail.template.send_mail` renders the subject, body, sender, recipients and language for the record and queues a `mail.mail` of type `email_outgoing`. Every template goes through the `TemplateRenderer` interface (`TemplateMailer::renderer()`), which gives `QwebTemplateRenderer` (`docs/13-reports.md`), as Odoo's `mail.render.mixin`: the body is QWeb (`<p>Dear <t t-out="object.name"/></p>`, `<a t-att-href="ctx.get('signup_url')">`), the other texts are inline templates (`{{ object.partner_id.email }}`, `{{ object.email || 'default' }}`). Templates see `object` (the record), `ctx` (a dict of what the caller gives), `user`, `res_company`, `lang` and `time`. The body is kept as written, directives included; the email it renders is sanitized. `lang` (`{{ object.lang }}`) picks the language the template's translatable texts are read in.
+`mail.template.send_mail` renders the subject, body, sender, recipients and language for the record and queues a `mail.mail` of type `email_outgoing`. Every template goes through `QwebTemplateRenderer::render` (`docs/13-reports.md`), as Odoo's `mail.render.mixin`: the body is QWeb (`<p>Dear <t t-out="object.name"/></p>`, `<a t-att-href="ctx.get('signup_url')">`), the other texts are inline templates (`{{ object.partner_id.email }}`, `{{ object.email || 'default' }}`). Templates see `object` (the record), `ctx` (a dict of what the caller gives), `user`, `res_company`, `lang` and `time`. The body is kept as written, directives included; the email it renders is sanitized. `lang` (`{{ object.lang }}`) picks the language the template's translatable texts are read in.
 
 ## Invitations and password resets (`auth_signup`)
 

@@ -29,7 +29,7 @@ msgstr "Ciudad"
 
 #. module: base
 #. odoo-python
-#: code:crates/crisol-server/src/serialization/value_labeler.rs:0
+#: code:crates/crisol-server/src/responses/value_labeler.rs:0
 msgid "None"
 msgstr "Sin valor"
 ```

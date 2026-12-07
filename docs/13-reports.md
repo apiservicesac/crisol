@@ -120,7 +120,7 @@ The Print menu (printer icon) of a form lists the model's reports for the record
 
 ## Email templates
 
-`mail.template` renders through `QwebTemplateRenderer` (`TemplateMailer::renderer()`, `docs/11-messaging.md`), as Odoo's `mail.render.mixin`: the body is QWeb (`<t t-out="object.name"/>`, `t-att-href="ctx.get('signup_url')"`), the subject and the other texts are inline templates (`{{ object.name }}`, `{{ object.email || 'default' }}`); templates see `object`, `ctx`, `user`, `res_company`, `lang` and `time`. The body is kept as written, directives included, and the email it renders is sanitized. Odoo's restricted mode is not needed yet: only administrators may edit templates.
+`mail.template` renders through `QwebTemplateRenderer::render` (`docs/11-messaging.md`), as Odoo's `mail.render.mixin`: the body is QWeb (`<t t-out="object.name"/>`, `t-att-href="ctx.get('signup_url')"`), the subject and the other texts are inline templates (`{{ object.name }}`, `{{ object.email || 'default' }}`); templates see `object`, `ctx`, `user`, `res_company`, `lang` and `time`. The body is kept as written, directives included, and the email it renders is sanitized. Odoo's restricted mode is not needed yet: only administrators may edit templates.
 
 ## Differences from Odoo
 
