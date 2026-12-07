@@ -1,6 +1,7 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
 import { SessionApi } from '../api/sessionApi';
+import type { SecondFactorKind } from '../api/types/secondFactorChallenge';
 import type { SessionInfo } from '../api/types/sessionInfo';
 
 @Injectable({ providedIn: 'root' })
@@ -23,8 +24,21 @@ export class SessionStore {
     }
   }
 
-  async login(login: string, password: string): Promise<void> {
-    const session = await this.sessionApi.login(login, password);
+  /** Logs in; resolves to the second factor still due, null once the session is open. */
+  async login(login: string, password: string): Promise<SecondFactorKind | null> {
+    const outcome = await this.sessionApi.login(login, password);
+    if ('mfa' in outcome) {
+      return outcome.mfa;
+    }
+    this.opened(outcome);
+    return null;
+  }
+
+  async verifySecondFactor(code: string, remember: boolean): Promise<void> {
+    this.opened(await this.sessionApi.verifySecondFactor(code, remember));
+  }
+
+  private opened(session: SessionInfo): void {
     this.forgetOtherQueries();
     this.queryClient.setQueryData(SessionApi.queryKey, session);
   }

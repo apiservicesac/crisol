@@ -20,7 +20,20 @@
     "submit": "Sign in",
     "submitting": "Signing in…",
     "wrongCredentials": "Wrong login or password.",
-    "resetPassword": "Reset Password"
+    "resetPassword": "Reset Password",
+    "secondFactor": {
+      "title": "Two-factor Authentication",
+      "appHelp": "To login, enter below the six-digit authentication code provided by your Authenticator app.",
+      "emailHelp": "To login, enter below the six-digit authentication code just sent via email.",
+      "code": "Authentication Code",
+      "placeholder": "e.g. 123456",
+      "remember": "Don't ask again on this device",
+      "recommendApp": "We strongly recommend enabling the two-factor authentication using an authenticator app to help secure your account.",
+      "submit": "Log in",
+      "resend": "Re-send email",
+      "resent": "A new code was sent by email.",
+      "cancel": "Cancel"
+    }
   },
   "shell": {
     "home": "Home",

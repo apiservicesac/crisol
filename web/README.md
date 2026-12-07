@@ -37,7 +37,7 @@ The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is
 
 | Screen                                                                     | URL                                                      |
 | -------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Login                                                                      | `/login`                                                 |
+| Login (and its second step when a second factor is due)                    | `/login`                                                 |
 | Home (apps)                                                                | `/crisol` (`/` redirects to it)                          |
 | An action's list or kanban                                                 | `/crisol/contacts`                                       |
 | A record                                                                   | `/crisol/contacts/5`                                     |

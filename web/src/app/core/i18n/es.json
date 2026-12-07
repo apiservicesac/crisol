@@ -20,7 +20,20 @@
     "submit": "Ingresar",
     "submitting": "Ingresando…",
     "wrongCredentials": "Usuario o contraseña incorrectos.",
-    "resetPassword": "Restablecer contraseña"
+    "resetPassword": "Restablecer contraseña",
+    "secondFactor": {
+      "title": "Autenticación de dos factores",
+      "appHelp": "Para iniciar sesión, ingrese el código de autenticación de seis dígitos que aparece en la aplicación de autentificación.",
+      "emailHelp": "Para iniciar sesión ingrese el código de verificación de seis dígitos que se le envió al correo.",
+      "code": "Código de autenticación",
+      "placeholder": "p. ej. 123456",
+      "remember": "No volver a preguntar en este dispositivo",
+      "recommendApp": "Le recomendamos activar la autenticación de dos factores con la aplicación de verificación para mantener su cuenta segura.",
+      "submit": "Iniciar sesión",
+      "resend": "Reenviar correo electrónico",
+      "resent": "Le enviamos un nuevo código por correo.",
+      "cancel": "Cancelar"
+    }
   },
   "shell": {
     "home": "Inicio",

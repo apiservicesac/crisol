@@ -1,0 +1,57 @@
+<form (submit)="submit($event)">
+  <h1 class="mb-4.5 text-2xl font-semibold md:mb-1 md:text-3xl">{{ 'login.secondFactor.title' | transloco }}</h1>
+  <p class="mb-6 flex items-start gap-2 text-muted">
+    @if (kind() === 'totp_mail') {
+      <crisol-icon name="mail" [size]="16" class="mt-1" />{{ 'login.secondFactor.emailHelp' | transloco }}
+    } @else {
+      {{ 'login.secondFactor.appHelp' | transloco }}
+    }
+  </p>
+
+  @if (errorMessage(); as message) {
+    <p class="mb-4 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-danger" role="alert">
+      <crisol-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
+    </p>
+  }
+  @if (resent()) {
+    <p class="mb-4 rounded-lg bg-sunken px-3 py-2 text-sm" role="status">
+      {{ 'login.secondFactor.resent' | transloco }}
+    </p>
+  }
+
+  <label class="mb-1.5 block text-md font-medium" for="totp_token">{{ 'login.secondFactor.code' | transloco }}</label>
+  <input
+    crisolInput
+    id="totp_token"
+    name="totp_token"
+    autocomplete="one-time-code"
+    inputmode="numeric"
+    maxlength="7"
+    class="mb-4 h-11.5! md:h-10!"
+    required
+    [placeholder]="'login.secondFactor.placeholder' | transloco"
+    [value]="code()"
+    [invalid]="errorMessage() !== null"
+    (input)="codeTyped($event)"
+  />
+  <label class="mb-4 flex items-center gap-2 text-sm text-muted">
+    <input type="checkbox" class="size-4 accent-accent" [checked]="remember()" (change)="rememberToggled($event)" />
+    {{ 'login.secondFactor.remember' | transloco }}
+  </label>
+  @if (kind() === 'totp_mail') {
+    <p class="mb-4 text-sm text-muted">{{ 'login.secondFactor.recommendApp' | transloco }}</p>
+  }
+  <button crisol-button type="submit" variant="primary" size="lg" class="w-full" [disabled]="submitting()">
+    {{ 'login.secondFactor.submit' | transloco }}
+  </button>
+  <div class="mt-4 flex justify-center gap-4 text-sm">
+    @if (kind() === 'totp_mail') {
+      <button type="button" class="text-accent hover:underline" (click)="resend()">
+        {{ 'login.secondFactor.resend' | transloco }}
+      </button>
+    }
+    <button type="button" class="text-accent hover:underline" (click)="cancel()">
+      {{ 'login.secondFactor.cancel' | transloco }}
+    </button>
+  </div>
+</form>
