@@ -2,7 +2,7 @@ use crisol_core::{CrisolError, FieldValues, Value};
 use crisol_orm::{Environment, OrmError};
 use serde_json::Value as Json;
 
-use super::{CurrentPartner, QwebTemplateRenderer, TemplateRenderer};
+use super::{CurrentPartner, QwebTemplateRenderer};
 
 /// Queues the email of a `mail.template` for one record (Odoo's
 /// `send_mail`): its texts rendered for the record in the language the
@@ -21,11 +21,6 @@ impl TemplateMailer {
         "reply_to",
         "partner_to",
     ];
-
-    /// The renderer of every template: QWeb, as Odoo's `mail.render.mixin`.
-    pub fn renderer() -> &'static dyn TemplateRenderer {
-        &QwebTemplateRenderer
-    }
 
     pub async fn send_mail(
         environment: &mut Environment,
@@ -107,9 +102,7 @@ impl TemplateMailer {
         context: &Json,
         escape: bool,
     ) -> Result<String, OrmError> {
-        Self::renderer()
-            .render(environment, text, model, res_id, context, escape)
-            .await
+        QwebTemplateRenderer::render(environment, text, model, res_id, context, escape).await
     }
 
     /// The template's fields, in a language when given.

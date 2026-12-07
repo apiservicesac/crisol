@@ -1,5 +1,5 @@
 use crisol_core::{CodeTerm, CrisolError, Value};
-use crisol_module_mail::services::TemplateMailer;
+use crisol_module_mail::services::QwebTemplateRenderer;
 use crisol_module_phone_validation::services::PhoneCountries;
 use crisol_orm::{Environment, Operation, OrmError};
 use serde_json::{Value as Json, json};
@@ -48,9 +48,9 @@ impl SmsComposition {
         let Some((model, res_id)) = SmsRecipients::document(composer) else {
             return Ok(Json::String(template));
         };
-        let rendered = TemplateMailer::renderer()
-            .render(environment, &template, &model, res_id, &json!({}), false)
-            .await?;
+        let rendered =
+            QwebTemplateRenderer::render(environment, &template, &model, res_id, &json!({}), false)
+                .await?;
         Ok(Json::String(rendered))
     }
 
