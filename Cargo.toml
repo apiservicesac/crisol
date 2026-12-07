@@ -5,6 +5,7 @@ members = [
     "crates/crisol-orm",
     "crates/crisol-views",
     "crates/crisol-qweb",
+    "crates/crisol-pdf",
     "crates/crisol-macros",
     "crates/crisol-loader",
     "crates/crisol-security",
