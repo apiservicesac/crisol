@@ -99,6 +99,11 @@ impl CrisolServer {
             )
             .route("/reports", get(ReportEndpoints::list))
             .route("/report/{converter}/{report}", get(ReportEndpoints::print))
+            .route("/report/jobs/{id}", get(ReportEndpoints::job))
+            .route(
+                "/report/jobs/{id}/content",
+                get(ReportEndpoints::job_content),
+            )
             .route("/image/{model}/{id}/{field}", get(ImageEndpoint::original))
             .route(
                 "/image/{model}/{id}/{field}/{size}",

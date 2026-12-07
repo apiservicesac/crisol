@@ -6,8 +6,8 @@ use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, 
 
 use crate::jobs::{
     AttachmentFilesCleanup, Autovacuum, CronTriggerCleanup, DeviceLogCleanup,
-    ExpiredApiKeysCleanup, ExpiredSessionsCleanup, FinishedJobsCleanup, TransientRecordsCleanup,
-    UserLogCleanup,
+    ExpiredApiKeysCleanup, ExpiredSessionsCleanup, FinishedJobsCleanup, ReportBatch,
+    TransientRecordsCleanup, UserLogCleanup,
 };
 use crate::models::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
@@ -147,6 +147,7 @@ impl Module for BaseModule {
         registry.job_handler(ExpiredApiKeysCleanup::NAME, Arc::new(ExpiredApiKeysCleanup));
         registry.job_handler(CronTriggerCleanup::NAME, Arc::new(CronTriggerCleanup));
         registry.job_handler(FinishedJobsCleanup::NAME, Arc::new(FinishedJobsCleanup));
+        registry.job_handler(ReportBatch::NAME, Arc::new(ReportBatch));
     }
 
     fn data_files(&self) -> Vec<ModuleDataFile> {

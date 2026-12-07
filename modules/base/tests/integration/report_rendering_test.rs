@@ -2,7 +2,10 @@ use std::sync::Arc;
 
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
-use crisol_orm::{DiskAttachmentStore, Environment, ModuleDataFile, SearchOptions};
+use crisol_module_base::jobs::ReportBatch;
+use crisol_orm::{
+    DiskAttachmentStore, Environment, JobHandler, JobRun, ModuleDataFile, SearchOptions,
+};
 use crisol_testkit::TestDatabase;
 use serde_json::{Value as Json, json};
 
@@ -173,4 +176,81 @@ fn base64_decode(text: &str) -> Vec<u8> {
     base64::engine::general_purpose::STANDARD
         .decode(text)
         .unwrap()
+}
+
+#[tokio::test]
+async fn many_records_print_through_a_job() {
+    let database = TestDatabase::with_base("base_report_batch").await;
+    let filestore =
+        std::env::temp_dir().join(format!("crisol-report-batch-test-{}", std::process::id()));
+    let engine = Arc::new(RecordingPdfEngine::default());
+    let mut environment = database
+        .environment()
+        .await
+        .with_companies(vec![1])
+        .with_company(1)
+        .with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore)))
+        .with_pdf_engine(engine.clone());
+    let file = ModuleDataFile::new(
+        "views/test_report.xml",
+        r#"<odoo>
+            <template id="test_contact_card_template"><p t-foreach="docs" t-as="doc" t-out="doc.name"/></template>
+            <record id="test_contact_card" model="ir.actions.report">
+                <field name="name">Contact Card</field>
+                <field name="model">res.partner</field>
+                <field name="report_name">base.test_contact_card_template</field>
+            </record>
+        </odoo>"#,
+    );
+    DataFileLoader::load(
+        &mut environment,
+        "base",
+        &file,
+        &mut LoadedIdentifiers::new(),
+    )
+    .await
+    .unwrap();
+    let ids = environment
+        .create(
+            "res.partner",
+            (0..21)
+                .map(|number| FieldValues::new().with("name", format!("Contact {number}")))
+                .collect(),
+        )
+        .await
+        .unwrap()
+        .ids()
+        .to_vec();
+    let queued = print(&mut environment, "pdf", &ids).await.unwrap();
+    let job_id = queued["job_id"].as_i64().expect("a job prints them");
+    assert!(engine.rendered().is_empty());
+    let run = JobRun {
+        job_id,
+        arguments: environment
+            .browse("crisol.job", vec![job_id])
+            .read(&mut environment, &["arguments"])
+            .await
+            .unwrap()[0]
+            .get("arguments")
+            .map(Value::to_json)
+            .unwrap(),
+        attempt: 1,
+        cron_id: None,
+        last_call: None,
+    };
+    ReportBatch.run(&mut environment, &run).await.unwrap();
+    assert_eq!(engine.rendered().len(), 21);
+    let files = environment
+        .search_read(
+            "ir.attachment",
+            &Domain::condition("res_model", DomainOperator::Equal, json!("crisol.job")).and(
+                Domain::condition("res_id", DomainOperator::Equal, json!(job_id)),
+            ),
+            &["name", "mimetype"],
+            &SearchOptions::new(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(files[0].get("name"), Some(&Value::from("Contact Card.pdf")));
+    std::fs::remove_dir_all(&filestore).ok();
 }

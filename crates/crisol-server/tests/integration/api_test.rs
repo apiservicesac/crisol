@@ -1880,4 +1880,55 @@ async fn reports_list_for_their_model_and_print_records() {
         error.to_string().contains("No PDF engine is configured"),
         "{error}"
     );
+
+    let many: Vec<i64> = {
+        let mut environment = server.database.environment().await;
+        let ids = environment
+            .create(
+                "res.partner",
+                (0..21)
+                    .map(|number| FieldValues::new().with("name", format!("Contact {number}")))
+                    .collect(),
+            )
+            .await
+            .unwrap()
+            .ids()
+            .to_vec();
+        environment.commit().await.unwrap();
+        ids
+    };
+    let ids: Vec<String> = many.iter().map(i64::to_string).collect();
+    let (status, queued, _) = server
+        .call(
+            "GET",
+            &format!(
+                "/api/v1/report/pdf/base.test_contact_card?ids={}",
+                ids.join(",")
+            ),
+            Some(&cookie),
+            Value::Null,
+        )
+        .await;
+    assert_eq!(status, StatusCode::ACCEPTED);
+    let job_id = queued["job_id"].as_i64().unwrap();
+    let (status, job, _) = server
+        .call(
+            "GET",
+            &format!("/api/v1/report/jobs/{job_id}"),
+            Some(&cookie),
+            Value::Null,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(job["state"], "pending");
+    assert_eq!(job["ready"], false);
+    let (status, _, _) = server
+        .call(
+            "GET",
+            &format!("/api/v1/report/jobs/{job_id}/content"),
+            Some(&cookie),
+            Value::Null,
+        )
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
 }

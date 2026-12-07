@@ -5,9 +5,9 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use crisol_core::{Domain, DomainOperator, DomainParser, Value};
+use crisol_core::{Domain, DomainOperator, DomainParser, FieldValues, Value};
 use crisol_loader::ExternalIdentifierStore;
-use crisol_orm::SearchOptions;
+use crisol_orm::{Environment, SearchOptions};
 use serde_json::{Value as JsonValue, json};
 
 use crate::content::{ContentDisposition, ContentResponse};
@@ -18,7 +18,10 @@ use crate::{ApiError, ServerState};
 /// The Print menu and its files (Odoo's `/report/<converter>/<name>`):
 /// `GET /api/v1/reports?model=&ids=` lists the reports bound to a model that
 /// the user may print, `GET /api/v1/report/{pdf|html}/{report}?ids=` prints
-/// records with one, found by external identifier or `report_name`.
+/// records with one, found by external identifier or `report_name`. Many
+/// records print in a job: the answer is then `202 {"job_id"}`, and
+/// `GET /api/v1/report/jobs/{id}` tells when the file of
+/// `GET /api/v1/report/jobs/{id}/content` is ready, to the user who asked.
 pub struct ReportEndpoints;
 
 impl ReportEndpoints {
@@ -26,6 +29,8 @@ impl ReportEndpoints {
     pub const MODEL_MODEL: &'static str = "ir.model";
     pub const RENDER_METHOD: &'static str = "render_report";
     pub const PRINT: &'static str = "print";
+    pub const JOB_MODEL: &'static str = "crisol.job";
+    pub const ATTACHMENT_MODEL: &'static str = "ir.attachment";
 
     pub async fn list(
         State(state): State<ServerState>,
@@ -114,12 +119,102 @@ impl ReportEndpoints {
             )
             .await?;
         scope.commit().await?;
+        if let Some(job_id) = printed["job_id"].as_i64() {
+            return Ok((StatusCode::ACCEPTED, Json(json!({"job_id": job_id}))).into_response());
+        }
         let content = STANDARD
             .decode(printed["content"].as_str().unwrap_or_default())
             .map_err(|error| ApiError::internal(error.to_string()))?;
         let mimetype = printed["mimetype"].as_str().unwrap_or("application/pdf");
         let filename = printed["filename"].as_str().unwrap_or("report");
-        let disposition = if query.download {
+        Ok(Self::file(content, mimetype, filename, query.download))
+    }
+
+    /// The state of a print job: `{"state", "error", "ready"}`.
+    pub async fn job(
+        State(state): State<ServerState>,
+        Path(job_id): Path<i64>,
+        headers: HeaderMap,
+    ) -> Result<Json<JsonValue>, ApiError> {
+        let mut scope = RequestScope::open(&state, &headers).await?;
+        let (job, file) = Self::job_file(&mut scope, job_id).await?;
+        scope.commit().await?;
+        Ok(Json(json!({
+            "state": job.get("state").map(Value::to_json),
+            "error": job.get("error").map(Value::to_json),
+            "ready": file.is_some(),
+        })))
+    }
+
+    /// The file a print job made.
+    pub async fn job_content(
+        State(state): State<ServerState>,
+        Path(job_id): Path<i64>,
+        headers: HeaderMap,
+    ) -> Result<Response, ApiError> {
+        let mut scope = RequestScope::open(&state, &headers).await?;
+        let (_, file) = Self::job_file(&mut scope, job_id).await?;
+        scope.commit().await?;
+        let file =
+            file.ok_or_else(|| ApiError::not_found("The file is not ready yet".to_owned()))?;
+        let text = |field: &str| {
+            file.get(field)
+                .and_then(Value::as_text)
+                .unwrap_or_default()
+                .to_owned()
+        };
+        let content = state.attachment_store.load(&text("checksum")).await?;
+        Ok(Self::file(content, &text("mimetype"), &text("name"), true))
+    }
+
+    /// The job (only to the user it prints for) and its file once it is there.
+    async fn job_file(
+        scope: &mut RequestScope,
+        job_id: i64,
+    ) -> Result<(FieldValues, Option<FieldValues>), ApiError> {
+        let user_id = scope.user.user_id;
+        let environment = &mut scope.environment;
+        environment.enter_sudo();
+        let found = Self::read_job(environment, job_id).await;
+        environment.leave_sudo();
+        let (job, file) = found?;
+        if job.get("user_id").and_then(Value::as_integer) != Some(user_id) {
+            return Err(ApiError::not_found(format!("No print job {job_id}")));
+        }
+        Ok((job, file))
+    }
+
+    async fn read_job(
+        environment: &mut Environment,
+        job_id: i64,
+    ) -> Result<(FieldValues, Option<FieldValues>), ApiError> {
+        let job = environment
+            .browse(Self::JOB_MODEL, vec![job_id])
+            .read(environment, &["state", "error", "user_id", "handler"])
+            .await
+            .map_err(|_| ApiError::not_found(format!("No print job {job_id}")))?
+            .into_iter()
+            .next()
+            .ok_or_else(|| ApiError::not_found(format!("No print job {job_id}")))?;
+        let domain =
+            Domain::condition("res_model", DomainOperator::Equal, json!(Self::JOB_MODEL)).and(
+                Domain::condition("res_id", DomainOperator::Equal, json!(job_id)),
+            );
+        let file = environment
+            .search_read(
+                Self::ATTACHMENT_MODEL,
+                &domain,
+                &["name", "mimetype", "checksum"],
+                &SearchOptions::new().limit(1),
+            )
+            .await?
+            .into_iter()
+            .next();
+        Ok((job, file))
+    }
+
+    fn file(content: Vec<u8>, mimetype: &str, filename: &str, download: bool) -> Response {
+        let disposition = if download {
             ContentDisposition::ATTACHMENT
         } else {
             ContentDisposition::INLINE
@@ -143,13 +238,13 @@ impl ReportEndpoints {
                 response_headers.insert(name, value);
             }
         }
-        Ok(response)
+        response
     }
 
     async fn bound_reports(
-        environment: &mut crisol_orm::Environment,
+        environment: &mut Environment,
         model: &str,
-    ) -> Result<Vec<crisol_core::FieldValues>, ApiError> {
+    ) -> Result<Vec<FieldValues>, ApiError> {
         let models = environment
             .search(
                 Self::MODEL_MODEL,

@@ -6,6 +6,7 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
 use super::{Group, PaperFormat, ReflectedModel};
+use crate::jobs::ReportBatch;
 use crate::services::ReportRenderer;
 
 /// `ir.actions.report`: prints records of a model with a QWeb template
@@ -103,8 +104,9 @@ pub struct ReportAction {
 #[methods]
 impl ReportAction {
     /// Prints records (`{"report", "converter": "pdf" | "html", "ids"}`):
-    /// answers the file as `{"content" (base64), "mimetype", "filename"}`.
-    /// The server's report download calls it.
+    /// answers the file as `{"content" (base64), "mimetype", "filename"}`,
+    /// or `{"job_id"}` when so many records print as PDF that a job prints
+    /// them (`ReportBatch`). The server's report download calls it.
     #[api(private)]
     async fn render_report(
         environment: &mut Environment,
@@ -120,6 +122,10 @@ impl ReportAction {
             .flatten()
             .filter_map(Json::as_i64)
             .collect();
+        if ReportBatch::is_batch(converter, &ids) {
+            let job_id = ReportBatch::queue(environment, report, converter, &ids).await?;
+            return Ok(json!({"job_id": job_id}));
+        }
         let output = ReportRenderer::render(environment, report, &ids, converter).await?;
         Ok(json!({
             "content": STANDARD.encode(&output.content),
