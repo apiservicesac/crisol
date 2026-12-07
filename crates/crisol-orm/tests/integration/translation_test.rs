@@ -60,6 +60,20 @@ fn the_fallback_chain_goes_to_the_base_language_then_english() {
     );
 }
 
+/// The terms of `es_PE` come from `es.po`, `es_419.po` then `es_PE.po`
+/// (`TranslationFileChain`), but a stored value in `es_419` is not read in
+/// `es_PE`: the two chains disagree.
+#[test]
+fn stored_values_of_peruvian_spanish_skip_latin_american_spanish() {
+    assert_eq!(
+        TranslatedText::pick(
+            Some(json!({"es_419": "Bandeja de entrada", "en_US": "Inbox"})),
+            "es_PE"
+        ),
+        Value::from("Inbox")
+    );
+}
+
 #[tokio::test]
 async fn translatable_fields_read_write_search_and_order_by_language() {
     let database =
