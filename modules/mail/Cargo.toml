@@ -10,14 +10,12 @@ workspace = true
 [dependencies]
 chrono = "0.4.45"
 crisol-core = { version = "0.1.0", path = "../../crates/crisol-core" }
-crisol-jobs = { version = "0.1.0", path = "../../crates/crisol-jobs" }
 crisol-macros = { version = "0.1.0", path = "../../crates/crisol-macros" }
 crisol-module-base = { version = "0.1.0", path = "../base" }
 crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
 crisol-qweb = { version = "0.1.0", path = "../../crates/crisol-qweb" }
 serde_json = "1.0.157"
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "chrono"] }
-tracing = "0.1.44"
 
 [dev-dependencies]
 crisol-testkit = { path = "../../crates/crisol-testkit" }

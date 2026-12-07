@@ -586,7 +586,6 @@ dependencies = [
  "serde_json",
  "sqlx",
  "tokio",
- "tracing",
  "tracing-subscriber",
 ]
 
@@ -597,7 +596,6 @@ dependencies = [
  "base64 0.22.1",
  "chrono",
  "rust_decimal",
- "serde",
  "serde_json",
  "thiserror",
 ]
@@ -650,7 +648,6 @@ dependencies = [
  "quote",
  "rust_decimal",
  "serde_json",
- "sqlx",
  "syn 3.0.10",
  "tokio",
 ]
@@ -689,7 +686,6 @@ dependencies = [
  "qrcode",
  "serde_json",
  "sha1",
- "sha2",
  "tokio",
 ]
 
@@ -711,7 +707,6 @@ dependencies = [
  "serde_json",
  "sha2",
  "tokio",
- "tracing",
 ]
 
 [[package]]
@@ -762,7 +757,6 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "crisol-core",
- "crisol-jobs",
  "crisol-macros",
  "crisol-module-base",
  "crisol-orm",
@@ -772,7 +766,6 @@ dependencies = [
  "serde_json",
  "sqlx",
  "tokio",
- "tracing",
 ]
 
 [[package]]
@@ -875,7 +868,6 @@ dependencies = [
  "argon2",
  "chrono",
  "crisol-core",
- "crisol-loader",
  "crisol-module-base",
  "crisol-orm",
  "crisol-testkit",
@@ -909,7 +901,6 @@ dependencies = [
  "serde_json",
  "sqlx",
  "subtle",
- "thiserror",
  "tokio",
  "tower",
  "tower-http 0.7.1",

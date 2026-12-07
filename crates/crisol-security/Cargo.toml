@@ -21,7 +21,6 @@ thiserror = "2.0.21"
 tokio = { version = "1.54.1", features = ["rt", "sync"] }
 
 [dev-dependencies]
-crisol-loader = { path = "../crisol-loader" }
 crisol-module-base = { path = "../../modules/base" }
 crisol-testkit = { path = "../crisol-testkit" }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
