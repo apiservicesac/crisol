@@ -1,5 +1,5 @@
 use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
-use crisol_core::{FieldDefinition, FieldKind, Value};
+use crisol_core::{FieldDefinition, FieldKind, ServerDateFormat, Value};
 use rust_decimal::Decimal;
 use sqlx::Arguments;
 use sqlx::postgres::PgArguments;
@@ -105,7 +105,7 @@ impl ColumnValues {
                 let moment = DateTime::parse_from_rfc3339(text)
                     .map(|moment| moment.with_timezone(&Utc))
                     .or_else(|_| {
-                        NaiveDateTime::parse_from_str(text, "%Y-%m-%d %H:%M:%S")
+                        NaiveDateTime::parse_from_str(text, ServerDateFormat::DATETIME)
                             .map(|moment| moment.and_utc())
                     })
                     .map_err(|_| mismatch())?;

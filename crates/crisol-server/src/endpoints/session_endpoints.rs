@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use crisol_core::{BaseGroups, Domain, DomainOperator, Value};
+use crisol_core::{BaseGroups, Domain, DomainOperator, ServerDateFormat, Value};
 use crisol_orm::{Environment, SearchOptions};
 use crisol_security::{AttemptKind, Authenticator, DeviceTracker, SecurityError, UserContext};
 use serde_json::{Value as JsonValue, json};
@@ -22,9 +22,6 @@ pub(crate) struct SessionEndpoints;
 impl SessionEndpoints {
     pub(crate) const COMPANY_MODEL: &'static str = "res.company";
     pub(crate) const LANGUAGE_MODEL: &'static str = "res.lang";
-    /// Odoo's formats of `en_US`, for a language without its own.
-    pub(crate) const DEFAULT_DATE_FORMAT: &'static str = "%m/%d/%Y";
-    pub(crate) const DEFAULT_TIME_FORMAT: &'static str = "%H:%M:%S";
 
     /// Checks the password; a user with a second factor (and no trusted
     /// browser) gets a pending session and `{"mfa": "<kind>"}` (with
@@ -287,8 +284,8 @@ impl SessionEndpoints {
                 .to_owned()
         };
         Ok(json!({
-            "date_format": format("date_format", Self::DEFAULT_DATE_FORMAT),
-            "time_format": format("time_format", Self::DEFAULT_TIME_FORMAT),
+            "date_format": format("date_format", ServerDateFormat::LANGUAGE_DATE),
+            "time_format": format("time_format", ServerDateFormat::LANGUAGE_TIME),
         }))
     }
 }

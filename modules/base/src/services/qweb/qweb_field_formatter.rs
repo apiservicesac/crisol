@@ -1,5 +1,5 @@
 use chrono::{DateTime, NaiveDateTime, Utc};
-use crisol_core::{FieldDefinition, FieldKind, Value};
+use crisol_core::{FieldDefinition, FieldKind, ServerDateFormat, Value};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_qweb::{HtmlEscaper, QwebRecords, QwebValue, ValueArithmetic, ValueDisplay};
@@ -184,7 +184,7 @@ impl QwebFieldFormatter {
             .first()
             .map(|row| row.try_get::<String, _>(0))
             .transpose()?
-            .and_then(|text| NaiveDateTime::parse_from_str(&text, "%Y-%m-%d %H:%M:%S").ok());
+            .and_then(|text| NaiveDateTime::parse_from_str(&text, ServerDateFormat::DATETIME).ok());
         Ok(local.unwrap_or_else(|| moment.naive_utc()))
     }
 

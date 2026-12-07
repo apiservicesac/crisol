@@ -1,5 +1,5 @@
 use chrono::Utc;
-use crisol_core::{BoxFuture, CodeTerm, FieldValues, Value};
+use crisol_core::{BoxFuture, CodeTerm, FieldValues, ServerDateFormat, Value};
 use crisol_module_mail::services::TemplateMailer;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 use serde_json::json;
@@ -53,7 +53,7 @@ impl SecurityUpdateNotifier {
         let context = json!({
             "subject": environment.translate(&subject),
             "content": environment.translate(&content),
-            "date": Utc::now().format("%Y-%m-%d %H:%M:%S UTC").to_string(),
+            "date": format!("{} UTC", Utc::now().format(ServerDateFormat::DATETIME)),
         });
 
         environment

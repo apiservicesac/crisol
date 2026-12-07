@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use chrono::NaiveDate;
-use crisol_core::{DomainParser, Value};
+use crisol_core::{DomainParser, ServerDateFormat, Value};
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -88,7 +88,7 @@ impl ActivitySummary {
     }
 
     fn iso(date: NaiveDate) -> String {
-        date.format("%Y-%m-%d").to_string()
+        date.format(ServerDateFormat::DATE).to_string()
     }
 
     fn json(value: Option<&Value>) -> Json {

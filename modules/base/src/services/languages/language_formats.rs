@@ -1,5 +1,5 @@
 use chrono::{NaiveDate, NaiveDateTime};
-use crisol_core::{Domain, DomainOperator, Value};
+use crisol_core::{Domain, DomainOperator, ServerDateFormat, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use rust_decimal::Decimal;
 use serde_json::json;
@@ -54,8 +54,8 @@ impl LanguageFormats {
                 .to_owned()
         };
         Ok(Self {
-            date_format: text("date_format", "%m/%d/%Y"),
-            time_format: text("time_format", "%H:%M:%S"),
+            date_format: text("date_format", ServerDateFormat::LANGUAGE_DATE),
+            time_format: text("time_format", ServerDateFormat::LANGUAGE_TIME),
             decimal_point: text("decimal_point", "."),
             thousands_separator: text("thousands_sep", ""),
             grouping: Self::parse_grouping(&text("grouping", "[]")),
@@ -142,8 +142,8 @@ impl Default for LanguageFormats {
     /// English (`en_US`).
     fn default() -> Self {
         Self {
-            date_format: "%m/%d/%Y".to_owned(),
-            time_format: "%H:%M:%S".to_owned(),
+            date_format: ServerDateFormat::LANGUAGE_DATE.to_owned(),
+            time_format: ServerDateFormat::LANGUAGE_TIME.to_owned(),
             decimal_point: ".".to_owned(),
             thousands_separator: ",".to_owned(),
             grouping: vec![3, 0],

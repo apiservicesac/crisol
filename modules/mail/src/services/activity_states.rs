@@ -1,4 +1,5 @@
 use chrono::NaiveDate;
+use crisol_core::ServerDateFormat;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{ComputeArguments, Environment, OrmError};
 use serde_json::Value as Json;
@@ -53,7 +54,9 @@ impl ActivityStates {
                     record
                         .get("date_deadline")
                         .and_then(Json::as_str)
-                        .and_then(|text| NaiveDate::parse_from_str(text, "%Y-%m-%d").ok())
+                        .and_then(|text| {
+                            NaiveDate::parse_from_str(text, ServerDateFormat::DATE).ok()
+                        })
                         .map_or(Json::Bool(false), |deadline| {
                             Json::from(Self::state_of(deadline, today))
                         })

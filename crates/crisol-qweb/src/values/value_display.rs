@@ -1,12 +1,11 @@
+use crisol_core::ServerDateFormat;
+
 use crate::{HtmlEscaper, QwebValue};
 
 /// Python's `str()` and `repr()` of values, and the HTML `t-out` writes.
 pub struct ValueDisplay;
 
 impl ValueDisplay {
-    pub const DATE_FORMAT: &'static str = "%Y-%m-%d";
-    pub const DATETIME_FORMAT: &'static str = "%Y-%m-%d %H:%M:%S";
-
     /// `str(value)`.
     pub fn text(value: &QwebValue) -> String {
         match value {
@@ -17,8 +16,8 @@ impl ValueDisplay {
             QwebValue::Float(number) => Self::float(*number),
             QwebValue::Decimal(number) => number.to_string(),
             QwebValue::Text(text) | QwebValue::Markup(text) => text.to_string(),
-            QwebValue::Date(date) => date.format(Self::DATE_FORMAT).to_string(),
-            QwebValue::DateTime(moment) => moment.format(Self::DATETIME_FORMAT).to_string(),
+            QwebValue::Date(date) => date.format(ServerDateFormat::DATE).to_string(),
+            QwebValue::DateTime(moment) => moment.format(ServerDateFormat::DATETIME).to_string(),
             QwebValue::List(items) => format!(
                 "[{}]",
                 items.iter().map(Self::repr).collect::<Vec<_>>().join(", ")

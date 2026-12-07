@@ -4,7 +4,7 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use chrono::{Months, NaiveDate};
-use crisol_core::{DomainParser, FieldKind, Value};
+use crisol_core::{DomainParser, FieldKind, ServerDateFormat, Value};
 use serde_json::{Map, Value as JsonValue, json};
 
 use crate::request_scope::RequestScope;
@@ -129,15 +129,16 @@ impl GroupEndpoints {
     fn bucket_range(bucket: &str, granularity: &str) -> Option<(String, String)> {
         let (start, months) = match granularity {
             "year" => (
-                NaiveDate::parse_from_str(&format!("{bucket}-01-01"), "%Y-%m-%d").ok()?,
+                NaiveDate::parse_from_str(&format!("{bucket}-01-01"), ServerDateFormat::DATE)
+                    .ok()?,
                 12,
             ),
             "day" => {
-                let day = NaiveDate::parse_from_str(bucket, "%Y-%m-%d").ok()?;
+                let day = NaiveDate::parse_from_str(bucket, ServerDateFormat::DATE).ok()?;
                 return Some((day.to_string(), day.succ_opt()?.to_string()));
             }
             _ => (
-                NaiveDate::parse_from_str(&format!("{bucket}-01"), "%Y-%m-%d").ok()?,
+                NaiveDate::parse_from_str(&format!("{bucket}-01"), ServerDateFormat::DATE).ok()?,
                 1,
             ),
         };
