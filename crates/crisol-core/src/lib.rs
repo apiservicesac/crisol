@@ -7,6 +7,7 @@ pub mod error;
 pub mod field;
 pub mod format;
 pub mod future;
+pub mod i18n;
 pub mod model;
 pub mod module;
 pub mod typed;
@@ -22,6 +23,7 @@ pub use field::{
 };
 pub use format::ServerDateFormat;
 pub use future::BoxFuture;
+pub use i18n::LanguageChain;
 pub use model::{
     CheckConstraint, ConstraintDefinition, Delegation, ModelConstraint, ModelDefinition,
     ModelExtension, OnchangeMethod,

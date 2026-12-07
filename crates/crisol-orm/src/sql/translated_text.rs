@@ -1,27 +1,20 @@
-use crisol_core::Value;
+use crisol_core::{LanguageChain, Value};
 use serde_json::{Map, Value as Json};
 
 use super::SqlParameters;
 
 /// Values of translatable fields, stored as a `jsonb` object by language
-/// code. Reads fall back from the requested language to its base language,
-/// then to `en_US`, then to any stored value.
+/// code. Reads fall back along the language's chain (`es_PE`, `es_419`,
+/// `es`, then `en_US`, as its translation files), then to any stored value.
 pub struct TranslatedText;
 
 impl TranslatedText {
     /// The language every translatable value has: the source of translations.
-    pub const SOURCE_LANGUAGE: &'static str = "en_US";
+    pub const SOURCE_LANGUAGE: &'static str = LanguageChain::SOURCE_LANGUAGE;
 
-    /// `es_PE` → `["es_PE", "es", "en_US"]`.
+    /// `es_PE` → `["es_PE", "es_419", "es", "en_US"]`.
     pub fn fallback_chain(language: &str) -> Vec<String> {
-        let mut chain = vec![language.to_owned()];
-        if let Some((base, _)) = language.split_once('_') {
-            chain.push(base.to_owned());
-        }
-        if !chain.iter().any(|code| code == Self::SOURCE_LANGUAGE) {
-            chain.push(Self::SOURCE_LANGUAGE.to_owned());
-        }
-        chain
+        LanguageChain::of(language).lookup_order()
     }
 
     /// The text for a language out of the stored translations.

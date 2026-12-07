@@ -42,10 +42,10 @@ async fn arch(environment: &mut Environment, view: &crisol_orm::RecordSet) -> Op
 }
 
 #[test]
-fn the_fallback_chain_goes_to_the_base_language_then_english() {
+fn the_fallback_chain_goes_to_the_regional_and_base_languages_then_english() {
     assert_eq!(
         TranslatedText::fallback_chain("es_PE"),
-        ["es_PE", "es", "en_US"]
+        ["es_PE", "es_419", "es", "en_US"]
     );
     assert_eq!(TranslatedText::fallback_chain("en_US"), ["en_US", "en"]);
     assert_eq!(TranslatedText::fallback_chain("fr"), ["fr", "en_US"]);
@@ -60,17 +60,16 @@ fn the_fallback_chain_goes_to_the_base_language_then_english() {
     );
 }
 
-/// The terms of `es_PE` come from `es.po`, `es_419.po` then `es_PE.po`
-/// (`TranslationFileChain`), but a stored value in `es_419` is not read in
-/// `es_PE`: the two chains disagree.
+/// The terms of `es_PE` come from `es.po`, `es_419.po` then `es_PE.po`,
+/// and a stored value falls back the same way: `es_419` before `es`.
 #[test]
-fn stored_values_of_peruvian_spanish_skip_latin_american_spanish() {
+fn stored_values_of_peruvian_spanish_fall_back_to_latin_american_spanish() {
     assert_eq!(
         TranslatedText::pick(
             Some(json!({"es_419": "Bandeja de entrada", "en_US": "Inbox"})),
             "es_PE"
         ),
-        Value::from("Inbox")
+        Value::from("Bandeja de entrada")
     );
 }
 
