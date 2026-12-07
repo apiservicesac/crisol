@@ -36,11 +36,17 @@ impl SignupInvitations {
         "You cannot perform this action on an archived user.",
         "modules/auth_signup/src/services/signup_invitations.rs",
     );
-    pub const MESSAGES: [CodeTerm; 4] = [
+    pub const DELIVERY_FAILED: CodeTerm = CodeTerm::new(
+        "auth_signup",
+        "There was an error when trying to deliver your Email, please check your configuration: %s",
+        "modules/auth_signup/src/services/signup_invitations.rs",
+    );
+    pub const MESSAGES: [CodeTerm; 5] = [
         Self::RESET_SENT,
         Self::SIGNUP_SENT,
         Self::NO_EMAIL,
         Self::ARCHIVED,
+        Self::DELIVERY_FAILED,
     ];
 
     /// Sends each user their link; answers Odoo's notification.
@@ -96,6 +102,12 @@ impl SignupInvitations {
             )
             .await?;
             MailQueue::send(environment, &[mail_id]).await?;
+            if let Some(reason) = MailQueue::failure(environment, mail_id).await? {
+                return Err(CrisolError::Validation(
+                    Self::DELIVERY_FAILED.source.replace("%s", &reason),
+                )
+                .into());
+            }
         }
         Ok(json!({
             "type": "ir.actions.client",

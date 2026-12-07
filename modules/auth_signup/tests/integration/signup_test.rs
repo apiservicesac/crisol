@@ -149,6 +149,18 @@ async fn invited_users_set_their_password_with_the_link_once() {
             .browse("res.users", Vec::new())
             .call(
                 &mut environment,
+                "web_create_users",
+                json!({"emails": [SmtpCatcher::REFUSED_RECIPIENT]}),
+            )
+            .await
+            .is_err(),
+        "an invitation the server refuses fails the invitation"
+    );
+    assert!(
+        environment
+            .browse("res.users", Vec::new())
+            .call(
+                &mut environment,
                 "signup",
                 json!({"token": token, "password": "another secret"})
             )

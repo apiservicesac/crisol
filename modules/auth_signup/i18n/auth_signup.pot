@@ -144,6 +144,14 @@ msgid "Status"
 msgstr ""
 
 #. module: auth_signup
+#. odoo-python
+#: code:modules/auth_signup/src/services/signup_invitations.rs:0
+msgid ""
+"There was an error when trying to deliver your Email, please check your "
+"configuration: %s"
+msgstr ""
+
+#. module: auth_signup
 #: model:ir.model,name:auth_signup.model_res_users
 msgid "User"
 msgstr ""
