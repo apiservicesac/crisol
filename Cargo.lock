@@ -730,6 +730,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "crisol-qweb"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "crisol-views",
+ "rust_decimal",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "crisol-security"
 version = "0.1.0"
 dependencies = [
