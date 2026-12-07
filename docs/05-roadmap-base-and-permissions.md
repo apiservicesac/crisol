@@ -78,7 +78,7 @@ Approvals, conditions, delegations, validity windows, teams and shared records w
 
 - [x] Computes and inverses that read other records (model methods, `docs/06-orm-reference.md`), and with them Odoo 19's `active_lang_count`, `tz_offset` (timezone mismatch widget), duplicate tax ID and company registry warnings on contacts, company rates editable both ways and the current rate of currencies; `active_test` in action contexts (Currencies shows inactive ones); Log out from all devices and Add a language in My Preferences; one2many kanbans with Add and line dialogs, colored tags and many2many lists; Learn More, Module Info and Show All in Apps; named operations in Explain Access.
 
-Left for later: translation import, export and Application Terms in the interface (the `crisol i18n-export` command covers export), document layout (reports), import settings (once an import module exists).
+Left for later: translation import, export and Application Terms in the interface (the `crisol i18n-export` command covers export), import settings (once an import module exists). The document layout came with the reports (phase 2.8).
 
 ## Phase 2.5 · Jobs and scheduled actions
 
@@ -113,3 +113,18 @@ Described in `docs/12-phone-sms-and-sign-in.md`.
 - [x] Contact enrichment from SUNAT/RENIEC instead of Odoo's paid IAP services: Look up RUC/DNI on the contact form, from the company's query service set in General Settings ▸ Peru (`l10n_pe`).
 
 Odoo-only paid services (IAP partner autocomplete, Snailmail, Odoo SMS credits) are replaced by the equivalents above; they cannot be reproduced as such.
+
+## Phase 2.8 · Reports
+
+Described in `docs/13-reports.md`.
+
+- [x] `crisol-qweb`: a QWeb engine compatible with Odoo 20 (directives, Python expressions evaluated by Crisol, Markup escaping, `t-call` with its content, `t-lang`, errors naming the template and the element) and Odoo's inline templates; `<template>` in data files and `ir.ui.view` of type `qweb`, extended by `xpath`, compiled once per change of the views.
+- [x] Templates over records with Odoo's prefetching, `ir.qweb.field` formats (numbers, amounts, dates in the user's timezone, contacts, images) and helpers (`format_date`, `format_amount`, `image_data_uri`...).
+- [x] `ir.actions.report` (`qweb-html`, `qweb-pdf`, `qweb-pdf-<engine>`, `print_report_name`, `attachment`/`attachment_use`, groups, Odoo 20's `domain`) and `report.paperformat` with Odoo's formats; the Print menu of forms and lists; reports of more than 20 records printed by a job.
+- [x] A swappable `PdfEngine`, Odoo 20's way, and Chromium over the DevTools protocol as an optional `crisol-pdf` service (`make pdf-up`), chosen after measuring five engines.
+- [x] `web`: `web.external_layout` with Odoo 19's Light, Boxed, Bold and Striped designs, the company's fonts, colors and background; Configure Document Layout with a live preview in General Settings ▸ Companies.
+- [x] Email templates rendered with QWeb (body) and inline templates (subject, recipients) through `TemplateMailer::renderer()`.
+- [x] Settings ▸ Technical ▸ Actions ▸ Reports and Reporting ▸ Paper Format, in Spanish from Odoo 19's wording.
+
+Left for later: `qweb-text` reports, Edit Layout and Preview Document, logo colors in the wizard, Odoo 20's layouts and table designs.
+

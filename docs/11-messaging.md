@@ -16,7 +16,7 @@ The `mail` module brings Odoo 19's chatter to Crisol: messages, notes, followers
 | `mail.activity.type` | To-Do, Call, Email, Meeting, Document (upload) and Exception, with Odoo's icons, delays, categories and decorations. |
 | `mail.activity` | Something to do on a record by a user: `res_model`, `res_id`, `res_name`, `activity_type_id`, `summary`, `note`, `date_deadline`, `user_id`, `state` (overdue, today, planned, done, in the user's timezone), `date_done`, `feedback`, `active`. |
 | `mail.mail` | An outgoing email: a message (delegation to `mail.message`) with `body_html`, `email_to`, `email_cc`, `recipient_ids`, `state` (outgoing, sent, received, exception, cancel), `failure_type`, `failure_reason`, `scheduled_date`, `auto_delete`, `is_notification` and Crisol's `retry_count`. |
-| `mail.template` | An email written once for a model: `subject`, `body_html`, `email_from`, `email_to`, `partner_to`, `email_cc`, `reply_to`, `lang`, `mail_server_id`, `auto_delete`. |
+| `mail.template` | An email written once for a model: `subject`, `body_html` (QWeb), `email_from`, `email_to`, `partner_to`, `email_cc`, `reply_to`, `lang`, `mail_server_id`, `auto_delete`. |
 | `ir.mail_server` (base) | SMTP host and port, encryption (Odoo's none, STARTTLS and SSL/TLS, each with or without certificate validation), user and password, `from_filter`, `sequence`, Test Connection. |
 | `res.users.notification_type` | By Emails (`email`, default) or In Crisol (`inbox`), in the user form and My Preferences. |
 
@@ -85,7 +85,7 @@ Odoo's incoming mail (fetchmail, mail gateway, aliases), bounce handling, blackl
 
 ## Templates
 
-`mail.template.send_mail` renders the subject, body, sender, recipients and language for the record and queues a `mail.mail` of type `email_outgoing`. Every template goes through the `TemplateRenderer` interface (`TemplateMailer::renderer()`); this phase's `PlaceholderRenderer` only knows `{{ object.field.path }}` (through many2one fields, a many2one showing its name) and `{{ ctx.key }}` (values the caller gives), escaped in the body, and refuses anything else. The QWeb engine of the reports phase (2.8) replaces it in that one place. `lang` (`{{ object.lang }}`) picks the language the template's translatable texts are read in.
+`mail.template.send_mail` renders the subject, body, sender, recipients and language for the record and queues a `mail.mail` of type `email_outgoing`. Every template goes through the `TemplateRenderer` interface (`TemplateMailer::renderer()`), which gives `QwebTemplateRenderer` (`docs/13-reports.md`), as Odoo's `mail.render.mixin`: the body is QWeb (`<p>Dear <t t-out="object.name"/></p>`, `<a t-att-href="ctx.get('signup_url')">`), the other texts are inline templates (`{{ object.partner_id.email }}`, `{{ object.email || 'default' }}`). Templates see `object` (the record), `ctx` (a dict of what the caller gives), `user`, `res_company`, `lang` and `time`. The body is kept as written, directives included; the email it renders is sanitized. `lang` (`{{ object.lang }}`) picks the language the template's translatable texts are read in.
 
 ## Invitations and password resets (`auth_signup`)
 

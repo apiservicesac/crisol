@@ -249,6 +249,14 @@ Contents live in the attachment store; `ir.attachment` rows link them to records
 /api/v1/image/res.users/2/image_128
 ```
 
+## Reports
+
+The Print menu and its files (`docs/13-reports.md`):
+
+- `GET /api/v1/reports?model=res.partner&ids=5` → the reports bound to the model (`binding_model_id`) that the user may print: none without `print` on the model, only those of the user's groups when the report has some, and only those whose `domain` the records match: `[{ "id": 3, "xml_id": "sale.action_report_saleorder", "name": "Quotation / Order", "report_name": "sale.report_saleorder", "report_type": "qweb-pdf", "multi": false }]`.
+- `GET /api/v1/report/{pdf|html}/{report}?ids=5,6[&download=true]` — prints the records with the report (its external identifier or its `report_name`): the file, `inline` unless `download`, named after the report's `print_report_name`, with `Cache-Control: no-store` and the sandboxing policy of files. More than 20 records as PDF answer `202 { "job_id": 41 }`: a job prints them. Without a PDF engine (`crisol serve --pdf-engine-url`), PDFs answer `422`.
+- `GET /api/v1/report/jobs/{id}` → `{ "state": "done", "error": false, "ready": true }` and `GET /api/v1/report/jobs/{id}/content` → the file, only to the user the job prints for.
+
 ## Access
 
 Permissions are `crisol.grant` records (`docs/08-permissions.md`) enforced by the ORM on every endpoint, plus the multi-company rule. Refusals answer `403 access_denied`. Fields hidden to the user are left out of `fields`, views, reads and exports; read-only ones come with `"readonly": true`. Every create, write, unlink, export, import and method call through the API is written to `audit.log`.

@@ -13,7 +13,7 @@
 | Serialization | `serde`, `serde_json`, `toml` | |
 | Logs and traces | `tracing` + optional OpenTelemetry | Every SQL query is recorded in a span with its duration |
 | Passwords | `argon2` | |
-| PDF reports | Embedded Typst (`typst` as a library) | Fast, no browser or wkhtmltopdf, readable templates |
+| Reports | QWeb templates (`crisol-qweb`), printed by headless Chromium over the DevTools protocol (`crisol-pdf`, an optional service behind `PdfEngine`) | Odoo's templates, inheritance and layouts; no wkhtmltopdf; the engine can be swapped (`docs/13-reports.md`) |
 | Translations | `.po` files (gettext) in Odoo's format | Odoo translators and their files work unchanged (`docs/07-translations.md`) |
 | Web client | React + Vite + TypeScript + TanStack Query + Tailwind + Radix | Stack proven in production; attracts more contributors than a Rust/WASM frontend |
 
@@ -76,7 +76,7 @@ PostgreSQL `LISTEN/NOTIFY` → the HTTP process → Server-Sent Events to the br
 
 ## Reports
 
-Typst templates live in each module (`reports/sale_order.typ`) and receive data as JSON. The PDF is generated in-process, without a browser. Report inheritance is done with named blocks (see doc 02).
+QWeb templates live in each module (`views/report_templates.xml`), as `ir.ui.view` records extended by `xpath` like any view, and render records to HTML inside the company's layout; `ir.actions.report` binds them to the Print menu. PDFs come from an optional `crisol-pdf` service (Chromium without a window) behind the `PdfEngine` interface, so the server stays one binary; many records print in a job. See `docs/13-reports.md`.
 
 ## Repository structure
 
@@ -91,10 +91,13 @@ crisol/
 │   ├── crisol-macros/          # #[model], #[extend], #[methods], #[api], #[override_of]
 │   ├── crisol-loader/          # XML-only modules, ir.model.data, installation, resolved views
 │   ├── crisol-jobs/            # job queue, workers, cron scheduler (docs/10-jobs.md)
+│   ├── crisol-qweb/            # QWeb template engine (docs/13-reports.md)
+│   ├── crisol-pdf/             # Chromium PDF engine over the DevTools protocol
 │   ├── crisol-testkit/         # tests only: a database per test, cloned from template databases
 │   └── crisol-cli/             # `crisol` binary: module-install, view, db-sync, inspect, bench
 ├── modules/
-│   ├── base/                  # res.company, res.partner, ir.module.module, ir.model.data, ir.ui.view, ir.mail_server
+│   ├── base/                  # res.company, res.partner, ir.module.module, ir.model.data, ir.ui.view, ir.mail_server, ir.actions.report
+│   ├── web/                   # report layouts and the Document Layout wizard (docs/13-reports.md)
 │   ├── mail/                  # chatter: messages, followers, activities, mail queue (docs/11-messaging.md)
 │   ├── auth_signup/           # invitations and password resets by email
 │   ├── phone_validation/      # phone numbers per country, mail.thread.phone (docs/12-phone-sms-and-sign-in.md)
@@ -105,7 +108,7 @@ crisol/
 └── docs/
 ```
 
-`crisol-security` holds users, groups and permissions, `crisol-jobs` the job queue, the workers and the cron scheduler (`docs/10-jobs.md`), `crisol-server` the HTTP API. Planned for the next phases: `crisol-report` (Typst), SSE and MCP in the server.
+`crisol-security` holds users, groups and permissions, `crisol-jobs` the job queue, the workers and the cron scheduler (`docs/10-jobs.md`), `crisol-qweb` the QWeb engine and `crisol-pdf` the Chromium PDF engine (`docs/13-reports.md`), `crisol-server` the HTTP API. Planned for the next phases: SSE and MCP in the server.
 
 ### Structure of a module
 
@@ -123,7 +126,7 @@ modules/sale/
 ├── views/sale_order.xml
 ├── security/access.csv
 ├── data/sequences.csv
-├── reports/sale_order.typ
+├── views/report_templates.xml # QWeb templates of the module's reports
 ├── i18n/                    # sale.pot, es.po, es_419.po... (docs/07-translations.md)
 └── migrations/
     └── 1.1.0/pre.sql
@@ -143,7 +146,7 @@ demo = ["demo/sale_order.csv"]
 ## Deployment
 
 - Distroless Docker image with the static binary and the web client assets embedded (`rust-embed`). Goal: an image under 40 MB and under 80 MB of RAM at idle with the v1 modules.
-- `docker compose up` with two services: `crisol` and `postgres`.
+- `docker compose up` with two services, `crisol` and `postgres`, and a third for PDF reports, `crisol-pdf` (`docker/crisol-pdf`), kept off the Internet.
 - Configuration through environment variables or `crisol.toml`.
 
 ## Compilation and third-party modules
