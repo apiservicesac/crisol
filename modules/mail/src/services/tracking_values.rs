@@ -16,7 +16,9 @@ impl TrackingValues {
         let mut fields: Vec<&FieldDefinition> = schema
             .fields()
             .iter()
-            .filter(|field| field.tracking.is_some() && !field.is_delegated())
+            .filter(|field| {
+                field.tracking.is_some() && !field.is_delegated() && !field.is_confidential()
+            })
             .collect();
         fields.sort_by_key(|field| field.tracking);
         fields

@@ -43,7 +43,8 @@ pub struct MailServer {
     pub smtp_user: Option<String>,
     #[field(
         string = "Password",
-        help = "Optional password for SMTP authentication"
+        help = "Optional password for SMTP authentication",
+        secret
     )]
     pub smtp_pass: Option<String>,
     #[field(

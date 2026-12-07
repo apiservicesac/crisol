@@ -1929,3 +1929,111 @@ async fn reports_list_for_their_model_and_print_records() {
         .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn the_audit_log_never_keeps_passwords_or_secrets() {
+    let server = TestServer::start("api_audit_secrets").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let (_, session, _) = server
+        .call("GET", "/api/v1/session", Some(&cookie), json!(null))
+        .await;
+    let admin = session["user"]["id"].as_i64().unwrap();
+    let models = "/api/v1/models";
+    let (_, asked, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/call/preference_change_password"),
+            Some(&cookie),
+            json!({ "ids": [admin], "arguments": {} }),
+        )
+        .await;
+    server
+        .call(
+            "POST",
+            &format!("{models}/res.users.identitycheck/call/run_check"),
+            Some(&cookie),
+            json!({ "ids": [asked["result"]["res_id"]], "arguments": { "password": "admin-password" } }),
+        )
+        .await;
+    let (_, wizard, _) = server
+        .call(
+            "POST",
+            &format!("{models}/change.password.own/create"),
+            Some(&cookie),
+            json!({ "values": {} }),
+        )
+        .await;
+    let (status, _, _) = server
+        .call(
+            "POST",
+            &format!("{models}/change.password.own/call/change_password"),
+            Some(&cookie),
+            json!({
+                "ids": [wizard["id"]],
+                "arguments": { "new_password": "new-secret-1", "confirm_password": "new-secret-1" }
+            }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, server_record, _) = server
+        .call(
+            "POST",
+            &format!("{models}/ir.mail_server/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Relay", "smtp_host": "smtp.example.com", "smtp_user": "relay", "smtp_pass": "smtp-secret-1" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{server_record}");
+    server
+        .call(
+            "POST",
+            &format!("{models}/ir.mail_server/write"),
+            Some(&cookie),
+            json!({ "ids": [server_record["id"]], "values": { "smtp_pass": "smtp-secret-2" } }),
+        )
+        .await;
+    let (status, parameter, _) = server
+        .call(
+            "POST",
+            &format!("{models}/ir.config_parameter/create"),
+            Some(&cookie),
+            json!({ "values": { "key": "sms.http.auth_header", "value": "Bearer gateway-secret-1" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{parameter}");
+    server
+        .call(
+            "POST",
+            &format!("{models}/ir.config_parameter/write"),
+            Some(&cookie),
+            json!({ "ids": [parameter["id"]], "values": { "value": "Bearer gateway-secret-2" } }),
+        )
+        .await;
+
+    let (_, audit, _) = server
+        .call(
+            "POST",
+            &format!("{models}/audit.log/search_read"),
+            Some(&cookie),
+            json!({ "fields": ["model", "method", "changes"] }),
+        )
+        .await;
+    let logged = audit["records"].to_string();
+    for secret in [
+        "admin-password",
+        "new-secret-1",
+        "smtp-secret-1",
+        "smtp-secret-2",
+        "gateway-secret-1",
+        "gateway-secret-2",
+    ] {
+        assert!(
+            !logged.contains(secret),
+            "`{secret}` is in the audit log: {logged}"
+        );
+    }
+    assert!(
+        logged.contains("change_password") && logged.contains("smtp.example.com"),
+        "the entries themselves are kept: {logged}"
+    );
+}

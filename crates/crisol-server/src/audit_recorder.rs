@@ -1,10 +1,11 @@
 use crisol_core::{FieldValues, Value};
-use crisol_orm::Environment;
+use crisol_orm::{Environment, SecretRedactor};
 use serde_json::Value as Json;
 
 use crate::ApiError;
 
-/// Writes one `audit.log` entry per API change.
+/// Writes one `audit.log` entry per API change, without credentials
+/// (`SecretRedactor`).
 pub struct AuditRecorder;
 
 impl AuditRecorder {
@@ -18,6 +19,19 @@ impl AuditRecorder {
         method: Option<&str>,
         changes: Json,
     ) -> Result<(), ApiError> {
+        let registry = environment.registry().clone();
+        let schema = registry.model(model).ok();
+        let secret_value = match schema {
+            Some(schema)
+                if SecretRedactor::is_key_value(schema)
+                    && changes.get(SecretRedactor::VALUE_FIELD).is_some()
+                    && changes.get(SecretRedactor::KEY_FIELD).is_none() =>
+            {
+                Self::keys_name_credential(environment, model, record_ids).await?
+            }
+            _ => false,
+        };
+        let changes = SecretRedactor::redact(schema, &changes, secret_value);
         let mut entry = FieldValues::new()
             .with("model", model)
             .with("record_ids", Value::Json(Json::from(record_ids.to_vec())))
@@ -34,6 +48,25 @@ impl AuditRecorder {
         environment.leave_sudo();
         created?;
         Ok(())
+    }
+
+    /// Whether one of the key/value records has a key naming a credential.
+    async fn keys_name_credential(
+        environment: &mut Environment,
+        model: &str,
+        record_ids: &[i64],
+    ) -> Result<bool, ApiError> {
+        environment.enter_sudo();
+        let rows = environment
+            .browse(model, record_ids.to_vec())
+            .read(environment, &[SecretRedactor::KEY_FIELD])
+            .await;
+        environment.leave_sudo();
+        Ok(rows?.iter().any(|row| {
+            row.get(SecretRedactor::KEY_FIELD)
+                .and_then(Value::as_text)
+                .is_some_and(SecretRedactor::names_credential)
+        }))
     }
 
     /// One entry per record with `{ field: { "old": ..., "new": ... } }` for

@@ -71,6 +71,9 @@ impl ModelField {
         if options.sensitive {
             calls.push(quote!(.sensitive()));
         }
+        if options.secret {
+            calls.push(quote!(.secret()));
+        }
         if let Some(model_field) = &options.model_field {
             calls.push(quote!(.model_field(#model_field)));
         }

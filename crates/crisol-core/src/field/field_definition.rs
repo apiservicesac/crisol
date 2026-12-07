@@ -20,6 +20,10 @@ pub struct FieldDefinition {
     pub index: FieldIndex,
     /// Never sent to AI agents nor exported.
     pub sensitive: bool,
+    /// A credential the server keeps in clear to use it (an SMTP password,
+    /// a gateway key): written like any field, never written to logs
+    /// (`audit.log`, tracking values).
+    pub secret: bool,
     /// One value per language, stored as `jsonb` (`{"en_US": .., "es_PE": ..}`).
     pub translate: bool,
     /// Translated term by term (texts and labels of an XML value), like
@@ -69,6 +73,7 @@ impl FieldDefinition {
             readonly: false,
             index,
             sensitive: false,
+            secret: false,
             translate: false,
             translate_terms: false,
             default: None,
@@ -254,6 +259,16 @@ impl FieldDefinition {
     pub fn sensitive(mut self) -> Self {
         self.sensitive = true;
         self
+    }
+
+    pub fn secret(mut self) -> Self {
+        self.secret = true;
+        self
+    }
+
+    /// Sensitive or secret: its values never reach logs.
+    pub fn is_confidential(&self) -> bool {
+        self.sensitive || self.secret
     }
 
     /// Keeps one value per language (char, text and html fields): reads and

@@ -27,7 +27,7 @@ Every field kind and model option of the Crisol ORM, with the builder API (`cris
 
 An integer field with `.model_field("res_model")` (macro `model_field = "res_model"`) is Odoo's `Many2oneReference`: the id of a record of the model its char field names (`ir.attachment.res_id`, `mail.message.res_id`); the permission engine's `related` scope follows it (`docs/08-permissions.md`).
 
-Wrap any type in `Option<..>` when the field may be empty. Common options: `.string("Label")`, `.help("..")`, `.required()`, `.readonly()`, `.index(true)`, `.trigram_index()`, `.sensitive()`, `.on_delete(OnDelete::Cascade)` (macro: `string`, `help`, `required`, `readonly`, `index`, `index = "trigram"`, `sensitive`, `on_delete = "cascade"`).
+Wrap any type in `Option<..>` when the field may be empty. Common options: `.string("Label")`, `.help("..")`, `.required()`, `.readonly()`, `.index(true)`, `.trigram_index()`, `.sensitive()`, `.secret()`, `.on_delete(OnDelete::Cascade)` (macro: `string`, `help`, `required`, `readonly`, `index`, `index = "trigram"`, `sensitive`, `secret`, `on_delete = "cascade"`). A `sensitive` field (password hashes, token digests) is hidden from every user and only code in `enter_sudo` reads or writes it; a `secret` field (a credential the server needs in clear, such as `ir.mail_server.smtp_pass`) is written like any field but never logged: `audit.log` redacts both and neither is tracked.
 
 ### html
 

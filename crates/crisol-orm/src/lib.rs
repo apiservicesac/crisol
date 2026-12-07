@@ -28,7 +28,8 @@ pub use method::{
 pub use module::{Module, ModuleDataFile, ModuleTranslationFile};
 pub use pdf::{PdfDocument, PdfEngine, PdfFuture, PdfPaper};
 pub use records::{
-    DateGranularity, GroupRow, HtmlSanitizer, RecordSet, SelectionResolver, TransientVacuum,
+    DateGranularity, GroupRow, HtmlSanitizer, RecordSet, SecretRedactor, SelectionResolver,
+    TransientVacuum,
 };
 pub use registry::{
     AggregateTrigger, ChangeFuture, ChangeObserver, DefaultsFuture, DefaultsProvider,
