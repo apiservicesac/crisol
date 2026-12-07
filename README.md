@@ -35,6 +35,8 @@ make web-install && make web-build   # web client in web/dist
 make serve                           # API + client at http://127.0.0.1:8090, with the job workers (--role all)
 ```
 
+GitHub Actions (`.github/workflows/ci.yml`) runs the same targets on every push to `main` and every pull request: `make lint` and `make test` against PostgreSQL 17 and the `crisol-pdf` service, `make web-check`, `make deny` and `make web-audit`.
+
 Code, identifiers and commit messages are in English.
 
 ## License

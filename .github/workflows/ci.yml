@@ -1,0 +1,87 @@
+# Every push to main and every pull request runs what the Makefile runs by
+# hand, in the same Docker images: lint and tests against PostgreSQL 17 and
+# the crisol-pdf service, the web client's checks, and the dependency audits.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Rust lint and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: crisol
+          POSTGRES_PASSWORD: crisol
+          POSTGRES_DB: crisol
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U crisol"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # The Chromium test fails in CI without it (crates/crisol-pdf).
+      CRISOL_TEST_PDF_ENGINE_URL: http://127.0.0.1:9222
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .cargo-home/registry
+            target
+          key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: rust-${{ runner.os }}-
+      - name: Start the PDF engine
+        run: make pdf-up
+      - name: Lint
+        run: make lint
+      - name: Test
+        run: make test
+
+  web:
+    name: Web client checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: web/.home
+          key: web-${{ runner.os }}-${{ hashFiles('web/pnpm-lock.yaml') }}
+          restore-keys: web-${{ runner.os }}-
+      - name: Install
+        run: make web-install
+      - name: Format, lint, type check, unit tests and build
+        run: make web-check
+
+  dependencies:
+    name: Dependency audits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cargo-home/bin
+          key: cargo-deny-${{ runner.os }}-${{ hashFiles('Makefile') }}
+      - name: RustSec advisories, licenses and sources (cargo-deny)
+        run: make deny
+      - name: Install the web client
+        run: make web-install
+      - name: Known vulnerabilities of the web client's packages
+        run: make web-audit
