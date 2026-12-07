@@ -100,6 +100,28 @@ impl TestServer {
         environment.commit().await.unwrap();
     }
 
+    /// A route with its parameters unnamed (`/models/{}/read`), to compare
+    /// the router with the OpenAPI document.
+    fn route_shape(path: &str) -> String {
+        let mut shape = String::new();
+        let mut in_parameter = false;
+        for character in path.chars() {
+            match character {
+                '{' => {
+                    in_parameter = true;
+                    shape.push('{');
+                }
+                '}' => {
+                    in_parameter = false;
+                    shape.push('}');
+                }
+                _ if in_parameter => {}
+                other => shape.push(other),
+            }
+        }
+        shape
+    }
+
     /// The id of a record by external identifier (`base.group_user`).
     async fn reference(&self, xml_id: &str) -> i64 {
         let mut environment = self.database.environment().await;
@@ -2390,5 +2412,166 @@ async fn seeing_as_another_user_is_logged_read_only_and_bounded() {
         status,
         StatusCode::FORBIDDEN,
         "only permission readers see as others"
+    );
+}
+
+#[tokio::test]
+async fn unlink_import_and_database_constraints_answer_over_http() {
+    let server = TestServer::start("api_unlink_import").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let models = "/api/v1/models";
+    let (status, imported, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/import"),
+            Some(&cookie),
+            json!({ "rows": [{ "name": "Imported A" }, { "name": "Imported B" }] }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{imported}");
+    let ids = imported["ids"].as_array().unwrap().clone();
+    assert_eq!(ids.len(), 2);
+    let (status, _, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/unlink"),
+            Some(&cookie),
+            json!({ "ids": [ids[0]] }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, remaining, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/search_read"),
+            Some(&cookie),
+            json!({ "domain": [["name", "like", "Imported"]], "fields": ["name"] }),
+        )
+        .await;
+    assert_eq!(remaining["records"][0]["id"], ids[1]);
+    assert_eq!(remaining["total"], 1);
+
+    let (_, audit, _) = server
+        .call(
+            "POST",
+            &format!("{models}/audit.log/search_read"),
+            Some(&cookie),
+            json!({ "fields": ["operation", "method", "changes"] }),
+        )
+        .await;
+    let logged = audit["records"].to_string();
+    assert!(
+        logged.contains("\"unlink\"") && logged.contains("Imported A"),
+        "{logged}"
+    );
+
+    let (status, duplicated, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Second admin", "login": "admin" } }),
+        )
+        .await;
+    assert_eq!(
+        (status, duplicated["error"]["code"].as_str()),
+        (StatusCode::UNPROCESSABLE_ENTITY, Some("validation")),
+        "a unique violation (23505) is a validation error: {duplicated}"
+    );
+    let (_, country, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.country/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Testland", "code": "XZ" } }),
+        )
+        .await;
+    assert!(country["id"].is_i64(), "{country}");
+    server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Testlander", "country_id": country["id"] } }),
+        )
+        .await;
+    let (status, used, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.country/unlink"),
+            Some(&cookie),
+            json!({ "ids": [country["id"]] }),
+        )
+        .await;
+    assert_eq!(
+        (status, used["error"]["code"].as_str()),
+        (StatusCode::UNPROCESSABLE_ENTITY, Some("validation")),
+        "a foreign key violation (23503) is a validation error: {used}"
+    );
+
+    let (_, tag, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner.category/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "VIP" } }),
+        )
+        .await;
+    let (status, tagged, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/write"),
+            Some(&cookie),
+            json!({ "ids": [ids[1]], "values": { "category_id": [tag["id"], tag["id"]] } }),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::OK,
+        "repeated many2many ids link once: {tagged}"
+    );
+    let (_, read, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/read"),
+            Some(&cookie),
+            json!({ "ids": [ids[1]], "fields": ["category_id"] }),
+        )
+        .await;
+    assert_eq!(read["records"][0]["category_id"], json!([tag["id"]]));
+}
+
+#[tokio::test]
+async fn the_openapi_document_lists_every_route() {
+    let server = TestServer::start("api_openapi").await;
+    let (status, document, _) = server
+        .call("GET", "/api/openapi.json", None, Value::Null)
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let documented: Vec<String> = document["paths"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(|path| TestServer::route_shape(path))
+        .collect();
+    let router = include_str!("../../src/crisol_server.rs");
+    let mut missing = Vec::new();
+    for line in router.lines().map(str::trim) {
+        let Some(rest) = line.strip_prefix(".route(\"") else {
+            continue;
+        };
+        let path = rest.split('"').next().unwrap();
+        let full = if path.starts_with("/api/") {
+            path.to_owned()
+        } else {
+            format!("/api/v1{path}")
+        };
+        if full != "/api/openapi.json" && !documented.contains(&TestServer::route_shape(&full)) {
+            missing.push(full);
+        }
+    }
+    assert!(
+        missing.is_empty(),
+        "routes missing from openapi.json: {missing:?}"
     );
 }

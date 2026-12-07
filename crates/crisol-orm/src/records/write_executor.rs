@@ -320,6 +320,8 @@ impl WriteExecutor {
                 },
                 Value::Ids(linked),
             ) => {
+                let mut seen = BTreeSet::new();
+                let linked: Vec<i64> = linked.into_iter().filter(|id| seen.insert(*id)).collect();
                 let relation = SqlIdentifier::quote(relation)?;
                 let column = SqlIdentifier::quote(column)?;
                 let comodel_column = SqlIdentifier::quote(comodel_column)?;
