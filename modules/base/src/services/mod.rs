@@ -1,83 +1,36 @@
-mod address_layout;
-mod api_key_duration;
-mod company_rates;
-mod config_parameters;
-mod currency_format;
-mod default_values;
-mod device_revocation;
-mod field_access_link;
-mod general_settings;
-mod group_implication;
-mod html_fragment;
-mod identity_check;
-mod language_formats;
-mod mail_server_settings;
-mod module_changes;
-mod new_user_groups;
-mod partner_address;
-mod partner_duplicates;
-mod permission_generation;
-mod qweb_field_formatter;
-mod qweb_rendering;
-mod qweb_template_cache;
-mod qweb_template_store;
-mod qweb_value_converter;
-mod record_qweb_context;
-mod report_attachments;
-mod report_definition;
-mod report_html_parts;
-mod report_output;
-mod report_paper;
-mod report_renderer;
-mod sequence_affix;
-mod sequence_number;
-mod sequence_settings;
-mod setting_kind;
-mod settings_field;
-mod settings_values;
-mod timezone_offset;
-mod timezones;
-mod user_invitations;
+mod currencies;
+mod languages;
+mod mail_servers;
+mod modules;
+mod partners;
+mod permissions;
+mod qweb;
+mod reports;
+mod sequences;
+mod settings;
+mod users;
 mod xml_references;
 
-pub use address_layout::AddressLayout;
-pub use api_key_duration::ApiKeyDuration;
-pub use company_rates::CompanyRates;
-pub use config_parameters::ConfigParameters;
-pub use currency_format::CurrencyFormat;
-pub use default_values::DefaultValues;
-pub use device_revocation::DeviceRevocation;
-pub use field_access_link::FieldAccessLink;
-pub use general_settings::GeneralSettings;
-pub use group_implication::GroupImplication;
-pub use html_fragment::HtmlFragment;
-pub use identity_check::IdentityCheck;
-pub use language_formats::LanguageFormats;
-pub use mail_server_settings::MailServerSettings;
-pub use module_changes::ModuleChanges;
-pub use new_user_groups::NewUserGroups;
-pub use partner_address::PartnerAddress;
-pub use partner_duplicates::PartnerDuplicates;
-pub use permission_generation::PermissionGeneration;
-pub use qweb_field_formatter::QwebFieldFormatter;
-pub use qweb_rendering::QwebRendering;
-pub use qweb_template_cache::QwebTemplateCache;
-pub use qweb_template_store::QwebTemplateStore;
-pub use qweb_value_converter::QwebValueConverter;
-pub use record_qweb_context::RecordQwebContext;
-pub use report_attachments::ReportAttachments;
-pub use report_definition::ReportDefinition;
-pub use report_html_parts::ReportHtmlParts;
-pub use report_output::ReportOutput;
-pub use report_paper::ReportPaper;
-pub use report_renderer::ReportRenderer;
-pub use sequence_affix::SequenceAffix;
-pub use sequence_number::SequenceNumber;
-use sequence_settings::SequenceSettings;
-pub use setting_kind::SettingKind;
-pub use settings_field::SettingsField;
-pub use settings_values::SettingsValues;
-pub use timezone_offset::TimezoneOffset;
-pub use timezones::Timezones;
-pub use user_invitations::UserInvitations;
+pub use currencies::{CompanyRates, CurrencyFormat};
+pub use languages::{LanguageFormats, TimezoneOffset, Timezones};
+pub use mail_servers::MailServerSettings;
+pub use modules::ModuleChanges;
+pub use partners::{AddressLayout, PartnerAddress, PartnerDuplicates};
+pub use permissions::{FieldAccessLink, PermissionGeneration};
+pub use qweb::{
+    HtmlFragment, QwebFieldFormatter, QwebRendering, QwebTemplateCache, QwebTemplateStore,
+    QwebValueConverter, RecordQwebContext,
+};
+pub use reports::{
+    ReportAttachments, ReportDefinition, ReportHtmlParts, ReportOutput, ReportPaper, ReportRenderer,
+};
+use sequences::SequenceSettings;
+pub use sequences::{SequenceAffix, SequenceNumber};
+pub use settings::{
+    ConfigParameters, DefaultValues, GeneralSettings, SettingKind, SettingsField, SettingsValues,
+};
+pub use users::{
+    ApiKeyDuration, DeviceRevocation, GroupImplication, IdentityCheck, NewUserGroups,
+    UserInvitations,
+};
 pub use xml_references::XmlReferences;
