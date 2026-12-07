@@ -1,7 +1,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crisol_core::{CrisolError, Domain, DomainOperator, Value};
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
+use crisol_core::{CrisolError, Domain, DomainOperator, FieldKind, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_qweb::{
     CompiledTemplate, QwebContext, QwebError, QwebFuture, QwebRecords, QwebValue, ValueDisplay,
@@ -19,6 +21,7 @@ pub struct RecordQwebContext<'e> {
     environment: &'e mut Environment,
     known_ids: HashMap<String, Vec<i64>>,
     values: HashMap<(String, i64, String), QwebValue>,
+    contents: HashMap<(String, i64, String), QwebValue>,
     formats: HashMap<String, LanguageFormats>,
     user: Option<UserContext>,
     failure: Option<OrmError>,
@@ -36,6 +39,7 @@ impl<'e> RecordQwebContext<'e> {
             environment,
             known_ids: HashMap::new(),
             values: HashMap::new(),
+            contents: HashMap::new(),
             formats: HashMap::new(),
             user: None,
             failure: None,
@@ -111,49 +115,76 @@ impl<'e> RecordQwebContext<'e> {
         };
         let model = records.model.to_string();
         let key = (model.clone(), id, name.to_owned());
-        if let Some(value) = self.values.get(&key) {
-            return Ok(value.clone());
-        }
-        let mut ids: Vec<i64> = self
-            .known_ids
-            .get(&model)
-            .filter(|known| known.contains(&id))
-            .map(|known| {
-                known
-                    .iter()
-                    .filter(|other| {
-                        !self
-                            .values
-                            .contains_key(&(model.clone(), **other, name.to_owned()))
-                    })
-                    .take(Self::PREFETCH_LIMIT)
-                    .copied()
-                    .collect()
-            })
-            .unwrap_or_default();
-        if !ids.contains(&id) {
-            ids.push(id);
-        }
-        let rows = self
-            .environment
-            .browse(&model, ids)
-            .read(self.environment, &[name])
-            .await?;
-        for row in rows {
-            let Some(row_id) = row.get("id").and_then(Value::as_integer) else {
-                continue;
-            };
-            let value =
-                QwebValueConverter::convert(field, row.get(name).cloned().unwrap_or(Value::Null));
-            if let QwebValue::Records(linked) = &value {
-                self.remember(linked);
+        if !self.values.contains_key(&key) {
+            let mut ids: Vec<i64> = self
+                .known_ids
+                .get(&model)
+                .filter(|known| known.contains(&id))
+                .map(|known| {
+                    known
+                        .iter()
+                        .filter(|other| {
+                            !self
+                                .values
+                                .contains_key(&(model.clone(), **other, name.to_owned()))
+                        })
+                        .take(Self::PREFETCH_LIMIT)
+                        .copied()
+                        .collect()
+                })
+                .unwrap_or_default();
+            if !ids.contains(&id) {
+                ids.push(id);
             }
-            self.values
-                .insert((model.clone(), row_id, name.to_owned()), value);
+            let rows = self
+                .environment
+                .browse(&model, ids)
+                .read(self.environment, &[name])
+                .await?;
+            for row in rows {
+                let Some(row_id) = row.get("id").and_then(Value::as_integer) else {
+                    continue;
+                };
+                let value = QwebValueConverter::convert(
+                    field,
+                    row.get(name).cloned().unwrap_or(Value::Null),
+                );
+                if let QwebValue::Records(linked) = &value {
+                    self.remember(linked);
+                }
+                self.values
+                    .insert((model.clone(), row_id, name.to_owned()), value);
+            }
         }
-        self.values.get(&key).cloned().ok_or_else(|| {
-            CrisolError::Validation(format!("Record {model}({id}) does not exist.")).into()
-        })
+        let value = self.values.get(&key).cloned().ok_or_else(|| {
+            OrmError::from(CrisolError::Validation(format!(
+                "Record {model}({id}) does not exist."
+            )))
+        })?;
+        match (&field.kind, value) {
+            (FieldKind::Binary | FieldKind::Image { .. }, QwebValue::Text(reference)) => {
+                self.content(&key, &reference).await
+            }
+            (_, value) => Ok(value),
+        }
+    }
+
+    /// A binary or image field's content in base64, as Odoo gives it to
+    /// templates (`image_data_uri(company.logo)`); reads give its reference.
+    async fn content(
+        &mut self,
+        key: &(String, i64, String),
+        reference: &str,
+    ) -> Result<QwebValue, OrmError> {
+        if let Some(content) = self.contents.get(key) {
+            return Ok(content.clone());
+        }
+        let Some(store) = self.environment.attachment_store().cloned() else {
+            return Ok(QwebValue::Boolean(false));
+        };
+        let content = QwebValue::from(STANDARD.encode(store.load(reference).await?));
+        self.contents.insert(key.clone(), content.clone());
+        Ok(content)
     }
 
     async fn formats(&mut self) -> Result<LanguageFormats, OrmError> {

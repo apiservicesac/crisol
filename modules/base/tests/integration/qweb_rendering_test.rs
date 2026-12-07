@@ -142,3 +142,44 @@ async fn errors_name_the_template_and_unknown_templates_are_refused() {
         "HTML that is not XML"
     );
 }
+
+#[tokio::test]
+async fn binary_fields_give_their_content_to_templates() {
+    use base64::Engine;
+    let database = TestDatabase::with_base("base_qweb_binary").await;
+    let filestore = std::env::temp_dir().join(format!("crisol-qweb-binary-{}", std::process::id()));
+    let mut environment = database
+        .environment()
+        .await
+        .with_attachment_store(std::sync::Arc::new(crisol_orm::DiskAttachmentStore::new(
+            &filestore,
+        )));
+    let pixel = base64::engine::general_purpose::STANDARD
+        .decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=")
+        .unwrap();
+    environment
+        .browse("res.company", vec![1])
+        .write(
+            &mut environment,
+            FieldValues::new().with("logo", crisol_core::Value::Bytes(pixel)),
+        )
+        .await
+        .unwrap();
+    load(
+        &mut environment,
+        r#"<odoo><template id="test_logo"><img t-if="company.logo" t-att-src="image_data_uri(company.logo)"/></template></odoo>"#,
+    )
+    .await;
+    let scope = QwebScope::new().with(
+        "company",
+        QwebValue::Records(QwebRecords::new("res.company", vec![1])),
+    );
+    let html = QwebRendering::render(&mut environment, "base.test_logo", scope, &[])
+        .await
+        .unwrap();
+    assert!(
+        html.starts_with("<img src=\"data:image/png;base64,iVBO"),
+        "{html}"
+    );
+    std::fs::remove_dir_all(&filestore).ok();
+}
