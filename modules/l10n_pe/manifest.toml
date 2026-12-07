@@ -2,8 +2,16 @@ name = "l10n_pe"
 version = "0.1.0"
 summary = "Peru: INEI ubigeo codes, Spanish (Peru), the Peruvian sol and RUC/DNI lookups"
 shortdesc = "Peru - Localization"
+description = "Peruvian departments with their INEI ubigeo codes, Spanish (Peru) and the Peruvian sol."
 author = "Crisol"
 category = "Localization"
 license = "Other OSI approved licence"
 icon = "flag"
 depends = ["base"]
+data = [
+    "data/res_country_state_data.xml",
+    "data/l10n_pe_data.xml",
+    "views/res_country_state_views.xml",
+    "views/res_partner_views.xml",
+    "views/res_config_settings_views.xml",
+]

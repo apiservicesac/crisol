@@ -2,9 +2,14 @@ name = "phone_validation"
 version = "0.1.0"
 summary = "Validate and format phone numbers"
 shortdesc = "Phone Numbers Validation"
+description = "Validate and format phone numbers according to their country, and search them however they were typed."
 author = "Crisol"
 category = "Hidden"
 license = "Other OSI approved licence"
 icon = "phone"
 depends = ["base", "mail"]
 auto_install = true
+data = [
+    "views/res_partner_views.xml",
+    "views/phone_menus.xml",
+]

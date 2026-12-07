@@ -2,9 +2,16 @@ name = "web"
 version = "0.1.0"
 summary = "Document layouts of the printed reports"
 shortdesc = "Web"
+description = "The layouts of printed documents and the Configure Document Layout wizard."
 author = "Crisol"
 category = "Hidden"
 license = "Other OSI approved licence"
 icon = "printer"
 depends = ["base"]
 auto_install = true
+data = [
+    "security/web_security.xml",
+    "views/report_templates.xml",
+    "data/report_layout_data.xml",
+    "views/base_document_layout_views.xml",
+]

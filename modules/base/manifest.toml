@@ -1,10 +1,41 @@
 name = "base"
 version = "0.1.0"
-summary = "Companies, contacts and the core of every Crisol database"
+summary = "Companies, contacts, users, access rights and system models"
 shortdesc = "Base"
+description = "The kernel of Crisol, needed by every installation."
 author = "Crisol"
 category = "Hidden/Core"
 license = "Other OSI approved licence"
 icon = "box"
 application = true
 depends = []
+renamed_identifiers = ["migrations/renamed_identifiers.csv"]
+data = [
+    "data/res_currency_data.xml",
+    "data/res_country_data.xml",
+    "data/res_country_state_data.xml",
+    "data/res_country_group_data.xml",
+    "data/res_lang_data.xml",
+    "security/base_groups.xml",
+    "data/report_paperformat_data.xml",
+    "data/base_data.xml",
+    "data/ir_cron_data.xml",
+    "data/res_partner_data.xml",
+    "security/base_security.xml",
+    "views/partner_views.xml",
+    "views/bank_views.xml",
+    "views/localization_views.xml",
+    "views/settings_views.xml",
+    "views/security_views.xml",
+    "views/attachment_views.xml",
+    "views/device_views.xml",
+    "views/technical_views.xml",
+    "views/ir_cron_views.xml",
+    "views/ir_mail_server_views.xml",
+    "views/config_parameter_views.xml",
+    "views/default_value_views.xml",
+    "views/ir_actions_report_views.xml",
+    "views/report_paperformat_views.xml",
+    "views/res_config_settings_views.xml",
+    "data/menus.xml",
+]

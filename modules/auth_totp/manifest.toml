@@ -2,8 +2,14 @@ name = "auth_totp"
 version = "0.1.0"
 summary = "Add two-factor authentication"
 shortdesc = "Two-Factor Authentication (TOTP)"
+description = "Two-factor authentication with an authenticator app: a code that changes every 30 seconds after the password."
 author = "Crisol"
 category = "Hidden/Tools"
 license = "Other OSI approved licence"
 icon = "shield-check"
 depends = ["base"]
+data = [
+    "security/auth_totp_security.xml",
+    "views/auth_totp_wizard_views.xml",
+    "views/res_users_views.xml",
+]

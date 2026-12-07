@@ -2,8 +2,21 @@ name = "mail"
 version = "0.1.0"
 summary = "Messages, followers, activities and outgoing emails"
 shortdesc = "Discuss"
+description = "The chatter of records: messages, notes, followers, activities and tracked changes, with the inbox and the outgoing mail queue."
 author = "Crisol"
 category = "Productivity/Discuss"
 license = "Other OSI approved licence"
 icon = "message-square"
 depends = ["base"]
+data = [
+    "data/mail_message_subtype_data.xml",
+    "data/mail_activity_type_data.xml",
+    "data/ir_cron_data.xml",
+    "security/mail_security.xml",
+    "views/mail_message_views.xml",
+    "views/mail_activity_views.xml",
+    "views/mail_mail_views.xml",
+    "views/mail_template_views.xml",
+    "views/res_users_views.xml",
+    "views/mail_menus.xml",
+]

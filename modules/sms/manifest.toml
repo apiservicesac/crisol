@@ -2,9 +2,19 @@ name = "sms"
 version = "0.1.0"
 summary = "SMS Text Messaging"
 shortdesc = "SMS gateway"
+description = "Send text messages to contacts through the SMS gateway configured in the settings, and log them in the chatter."
 author = "Crisol"
 category = "Hidden/Tools"
 license = "Other OSI approved licence"
 icon = "message-square-text"
 depends = ["base", "mail", "phone_validation"]
 auto_install = true
+data = [
+    "data/ir_cron_data.xml",
+    "security/sms_security.xml",
+    "views/sms_composer_views.xml",
+    "views/sms_sms_views.xml",
+    "views/sms_template_views.xml",
+    "views/res_partner_views.xml",
+    "views/res_config_settings_views.xml",
+]
