@@ -208,7 +208,10 @@ async fn users_are_created_from_their_email_to_invite_them() {
     assert_eq!(ids.len(), 2);
     let users = environment
         .browse("res.users", ids)
-        .read(&mut environment, &["login", "email", "name"])
+        .read(
+            &mut environment,
+            &["login", "email", "name", "company_id", "company_ids"],
+        )
         .await
         .unwrap();
     assert_eq!(
