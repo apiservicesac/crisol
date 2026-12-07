@@ -3,6 +3,7 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 use crisol_jobs::WorkerSettings;
+use ipnet::IpNet;
 
 use crate::server_role::ServerRole;
 
@@ -56,6 +57,16 @@ pub enum CliCommand {
         /// `Secure`, as behind HTTPS.
         #[arg(long)]
         insecure_cookie: bool,
+        /// Reverse proxies (addresses or CIDR networks, comma-separated)
+        /// whose X-Forwarded-For, -Host and -Proto headers are believed;
+        /// from any other peer they are ignored.
+        #[arg(
+            long,
+            env = "CRISOL_TRUSTED_PROXIES",
+            value_delimiter = ',',
+            default_value = "127.0.0.1/32,::1/128"
+        )]
+        trusted_proxies: Vec<IpNet>,
         /// Largest uploaded file, in bytes (Odoo's web.max_file_upload_size: 128 MiB).
         #[arg(long, env = "CRISOL_MAX_UPLOAD_SIZE", default_value_t = 128 * 1024 * 1024)]
         max_upload_size: usize,

@@ -3,7 +3,7 @@ use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
-use crate::ApiError;
+use crate::{ApiError, ForwardedHeaders};
 
 /// Saves the address administrators reach the server at as `web.base.url`
 /// when they log in, as Odoo does, unless `web.base.url.freeze` is set: the
@@ -15,8 +15,6 @@ impl BaseUrlRecorder {
     pub const PARAMETER: &'static str = "web.base.url";
     pub const FREEZE_PARAMETER: &'static str = "web.base.url.freeze";
     pub const SYSTEM_GROUP: &'static str = "base.group_system";
-    pub const FORWARDED_PROTOCOL: &'static str = "x-forwarded-proto";
-    pub const FORWARDED_HOST: &'static str = "x-forwarded-host";
 
     pub async fn record(
         environment: &mut Environment,
@@ -54,7 +52,7 @@ impl BaseUrlRecorder {
         Ok(())
     }
 
-    /// `scheme://host` of the request, through a reverse proxy's headers.
+    /// `scheme://host` of the request, through a trusted reverse proxy's headers.
     fn url(headers: &HeaderMap) -> Option<String> {
         let header = |name: &str| {
             headers
@@ -70,8 +68,9 @@ impl BaseUrlRecorder {
                 })
                 .filter(|value| !value.is_empty())
         };
-        let host = header(Self::FORWARDED_HOST).or_else(|| header("host"))?;
-        let scheme = header(Self::FORWARDED_PROTOCOL).unwrap_or_else(|| "http".to_owned());
+        let host = header(ForwardedHeaders::FORWARDED_HOST).or_else(|| header("host"))?;
+        let scheme =
+            header(ForwardedHeaders::FORWARDED_PROTOCOL).unwrap_or_else(|| "http".to_owned());
         Some(format!("{scheme}://{host}"))
     }
 

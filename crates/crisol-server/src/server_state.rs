@@ -3,6 +3,7 @@ use std::sync::Arc;
 use crisol_loader::TranslationCatalog;
 use crisol_orm::{AttachmentStore, Module, PdfEngine, RegistryHandle};
 use crisol_security::{AttemptLimiter, PermissionEngine};
+use ipnet::IpNet;
 use sqlx::PgPool;
 
 /// What every request shares: the registry, the pool, the translation files,
@@ -28,4 +29,7 @@ pub struct ServerState {
     pub max_upload_bytes: usize,
     /// The sign-in limits (wrong passwords, reset links, second factor codes).
     pub attempts: Arc<AttemptLimiter>,
+    /// Reverse proxies whose `X-Forwarded-*` headers are believed
+    /// (`ForwardedHeaders`).
+    pub trusted_proxies: Arc<Vec<IpNet>>,
 }

@@ -1,7 +1,9 @@
+use std::net::SocketAddr;
 use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Body;
+use axum::extract::ConnectInfo;
 use axum::http::{Request, StatusCode, header};
 use crisol_core::{Domain, DomainOperator, FieldValues};
 use crisol_loader::{
@@ -30,6 +32,8 @@ impl TestServer {
     /// `base` installed, Spanish (Peru) active and the administrator's
     /// password set, in Spanish.
     const TEMPLATE: &'static str = "server_api";
+    /// The reverse proxy the server believes.
+    const PROXY: &'static str = "127.0.0.1/32";
 
     async fn start(name: &str) -> Self {
         let modules: Vec<&dyn Module> = vec![&BaseModule];
@@ -79,6 +83,7 @@ impl TestServer {
             pdf_engine: None,
             max_upload_bytes: 1024 * 1024,
             attempts: Arc::new(AttemptLimiter::new()),
+            trusted_proxies: Arc::new(vec![TestServer::PROXY.parse().unwrap()]),
         };
         Self {
             router: CrisolServer::router(state, None),
@@ -1779,6 +1784,7 @@ async fn administrators_logging_in_save_the_base_url_and_signup_needs_its_module
         .header(header::CONTENT_TYPE, "application/json")
         .header(header::HOST, "erp.example.com")
         .header("x-forwarded-proto", "https")
+        .extension(ConnectInfo(SocketAddr::from(([127, 0, 0, 1], 40000))))
         .body(Body::from(
             json!({"login": "admin", "password": "admin-password"}).to_string(),
         ))
@@ -2190,5 +2196,55 @@ async fn changes_from_another_site_are_refused() {
         read.status(),
         StatusCode::OK,
         "reads are left to SameSite and CORS"
+    );
+}
+
+#[tokio::test]
+async fn forwarded_addresses_are_only_believed_from_trusted_proxies() {
+    let server = TestServer::start("api_forwarded_headers").await;
+    let login = |peer: [u8; 4], forwarded_for: &str| {
+        Request::builder()
+            .method("POST")
+            .uri("/api/v1/session/login")
+            .header(header::CONTENT_TYPE, "application/json")
+            .header("x-forwarded-for", forwarded_for)
+            .header("x-real-ip", "10.9.9.9")
+            .extension(ConnectInfo(SocketAddr::from((peer, 40000))))
+            .body(Body::from(
+                json!({"login": "admin", "password": "admin-password"}).to_string(),
+            ))
+            .unwrap()
+    };
+    for (peer, forwarded_for) in [
+        ([203, 0, 113, 7], "10.9.9.9"),
+        ([127, 0, 0, 1], "10.9.9.9, 198.51.100.1, 127.0.0.1"),
+    ] {
+        let response = server
+            .router
+            .clone()
+            .oneshot(login(peer, forwarded_for))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+    }
+    let mut environment = server.database.environment().await;
+    let mut addresses: Vec<String> = environment
+        .search_read(
+            "res.device",
+            &Domain::all(),
+            &["ip_address"],
+            &SearchOptions::new(),
+        )
+        .await
+        .unwrap()
+        .iter()
+        .filter_map(|row| row.get("ip_address").and_then(crisol_core::Value::as_text))
+        .map(str::to_owned)
+        .collect();
+    addresses.sort();
+    assert_eq!(
+        addresses,
+        vec!["198.51.100.1".to_owned(), "203.0.113.7".to_owned()],
+        "an untrusted peer is itself the client; a trusted proxy names the client it saw"
     );
 }

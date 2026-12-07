@@ -2,6 +2,8 @@ use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::time::Duration;
 
+use ipnet::IpNet;
+
 use crate::server_role::ServerRole;
 
 /// The options of `crisol serve`.
@@ -10,6 +12,7 @@ pub struct ServeOptions {
     pub listen: SocketAddr,
     pub web_directory: Option<PathBuf>,
     pub secure_cookie: bool,
+    pub trusted_proxies: Vec<IpNet>,
     pub filestore: PathBuf,
     pub max_upload_bytes: usize,
     pub job_workers: usize,

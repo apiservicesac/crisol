@@ -138,6 +138,7 @@ async fn router(name: &str) -> (Router, TestDatabase) {
         pdf_engine: None,
         max_upload_bytes: 1024 * 1024,
         attempts: Arc::new(AttemptLimiter::new()),
+        trusted_proxies: Arc::new(Vec::new()),
     };
     (CrisolServer::router(state, None), database)
 }

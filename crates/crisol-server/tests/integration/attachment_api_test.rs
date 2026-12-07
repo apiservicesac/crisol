@@ -119,6 +119,7 @@ impl TestServer {
             pdf_engine: None,
             max_upload_bytes: Self::MAX_UPLOAD,
             attempts: Arc::new(AttemptLimiter::new()),
+            trusted_proxies: Arc::new(Vec::new()),
         };
         Self {
             router: CrisolServer::router(state, None),

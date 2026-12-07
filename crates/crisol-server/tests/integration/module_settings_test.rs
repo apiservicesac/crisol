@@ -172,6 +172,7 @@ async fn settings_install_and_uninstall_modules_while_the_server_runs() {
         pdf_engine: None,
         max_upload_bytes: 1024 * 1024,
         attempts: Arc::new(AttemptLimiter::new()),
+        trusted_proxies: Arc::new(Vec::new()),
     };
     let router = CrisolServer::router(state, None);
     let (_, _, cookie) = request(

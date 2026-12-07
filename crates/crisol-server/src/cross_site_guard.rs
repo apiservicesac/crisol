@@ -3,7 +3,7 @@ use axum::http::{HeaderMap, Method, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 
-use crate::ApiError;
+use crate::{ApiError, ForwardedHeaders};
 
 /// Defense against cross-site request forgery beyond `SameSite=Lax`
 /// cookies: requests that change something (any method but GET, HEAD and
@@ -17,7 +17,6 @@ pub struct CrossSiteGuard;
 
 impl CrossSiteGuard {
     pub const FETCH_SITE: &'static str = "sec-fetch-site";
-    pub const FORWARDED_HOST: &'static str = "x-forwarded-host";
     pub const ALLOWED_SITES: [&'static str; 2] = ["same-origin", "none"];
     /// GET endpoints (under `/api/v1`) that create something: print jobs
     /// and report attachments.
@@ -57,9 +56,12 @@ impl CrossSiteGuard {
             .split_once("://")
             .map_or(origin, |(_, rest)| rest)
             .trim_end_matches('/');
-        [text(header::HOST.as_str()), text(Self::FORWARDED_HOST)]
-            .into_iter()
-            .flatten()
-            .any(|host| host.trim().eq_ignore_ascii_case(origin_host))
+        [
+            text(header::HOST.as_str()),
+            text(ForwardedHeaders::FORWARDED_HOST),
+        ]
+        .into_iter()
+        .flatten()
+        .any(|host| host.trim().eq_ignore_ascii_case(origin_host))
     }
 }

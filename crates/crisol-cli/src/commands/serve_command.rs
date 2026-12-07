@@ -74,6 +74,7 @@ impl ServeCommand {
                 pdf_engine,
                 max_upload_bytes: options.max_upload_bytes,
                 attempts: Arc::new(AttemptLimiter::new()),
+                trusted_proxies: Arc::new(options.trusted_proxies),
             };
             let router = CrisolServer::router(state, options.web_directory.as_deref());
             let mut stopping = shutdown;

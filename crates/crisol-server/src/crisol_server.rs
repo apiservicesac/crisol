@@ -12,7 +12,7 @@ use crate::endpoints::{
     ImageEndpoint, MenuEndpoints, MetadataEndpoints, OpenApiEndpoint, PermissionEndpoints,
     RecordEndpoints, ReportEndpoints, SessionEndpoints, SignupEndpoints,
 };
-use crate::{ApiError, CrossSiteGuard, SecurityHeaders, ServerState};
+use crate::{ApiError, CrossSiteGuard, ForwardedHeaders, SecurityHeaders, ServerState};
 
 /// Builds the router and serves it.
 pub struct CrisolServer;
@@ -112,7 +112,9 @@ impl CrisolServer {
             )
             .fallback(|| async { ApiError::not_found("unknown endpoint") });
         let secure = state.secure_cookie;
-        let api = api.layer(middleware::from_fn(CrossSiteGuard::check));
+        let api = api.layer(middleware::from_fn(CrossSiteGuard::check)).layer(
+            middleware::from_fn_with_state(state.clone(), ForwardedHeaders::normalize),
+        );
         let router = Router::new()
             .nest("/api/v1", api)
             .route("/api/openapi.json", get(OpenApiEndpoint::document))
@@ -139,8 +141,11 @@ impl CrisolServer {
     {
         let listener = tokio::net::TcpListener::bind(address).await?;
         tracing::info!(%address, "crisol is listening");
-        axum::serve(listener, router)
-            .with_graceful_shutdown(shutdown)
-            .await
+        axum::serve(
+            listener,
+            router.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .with_graceful_shutdown(shutdown)
+        .await
     }
 }
