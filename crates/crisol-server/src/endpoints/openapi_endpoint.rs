@@ -151,6 +151,41 @@ impl OpenApiEndpoint {
                 "responses": file_responses
             }}),
         );
+        let ids_parameter = json!({ "name": "ids", "in": "query", "required": true, "schema": { "type": "string" }, "description": "Record ids, comma separated: 1,2,3" });
+        paths.insert("/api/v1/reports".into(), json!({ "get": {
+            "summary": "The reports of a model's Print menu the user may print, for some records",
+            "parameters": [
+                { "name": "model", "in": "query", "required": true, "schema": { "type": "string" } },
+                { "name": "ids", "in": "query", "schema": { "type": "string" } }
+            ],
+            "responses": { "200": { "description": "[{id, xml_id, name, report_name, report_type, multi}]" } }
+        }}));
+        paths.insert("/api/v1/report/{converter}/{report}".into(), json!({ "get": {
+            "summary": "Print records with a report (external identifier or report_name) as pdf or html",
+            "parameters": [
+                { "name": "converter", "in": "path", "required": true, "schema": { "type": "string", "enum": ["pdf", "html"] } },
+                { "name": "report", "in": "path", "required": true, "schema": { "type": "string" } },
+                ids_parameter,
+                { "name": "download", "in": "query", "schema": { "type": "boolean" } }
+            ],
+            "responses": {
+                "200": { "description": "The file" },
+                "202": { "description": "{job_id}: a job prints the records" },
+                "403": { "description": "Access denied" },
+                "422": { "description": "No PDF engine, or the template failed" }
+            }
+        }}));
+        let job_parameter = json!([{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }]);
+        paths.insert("/api/v1/report/jobs/{id}".into(), json!({ "get": {
+            "summary": "The state of a print job of the user: {state, error, ready}",
+            "parameters": job_parameter.clone(),
+            "responses": { "200": { "description": "The job" }, "404": { "description": "No such job of the user" } }
+        }}));
+        paths.insert("/api/v1/report/jobs/{id}/content".into(), json!({ "get": {
+            "summary": "The file a print job made",
+            "parameters": job_parameter,
+            "responses": { "200": { "description": "The file" }, "404": { "description": "Not ready, or no such job of the user" } }
+        }}));
         Json(json!({
             "openapi": "3.1.0",
             "info": { "title": "Crisol API", "version": env!("CARGO_PKG_VERSION") },
