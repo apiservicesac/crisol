@@ -260,16 +260,18 @@ impl SessionEndpoints {
         environment: &mut Environment,
         lang: &str,
     ) -> Result<JsonValue, ApiError> {
-        environment.enter_sudo();
         let rows = environment
-            .search_read(
-                Self::LANGUAGE_MODEL,
-                &Domain::condition("code", DomainOperator::Equal, json!(lang)),
-                &["date_format", "time_format"],
-                &SearchOptions::new().limit(1),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        Self::LANGUAGE_MODEL,
+                        &Domain::condition("code", DomainOperator::Equal, json!(lang)),
+                        &["date_format", "time_format"],
+                        &SearchOptions::new().limit(1),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let row = rows?.into_iter().next().unwrap_or_default();
         let format = |field_name: &str, fallback: &str| {
             row.get(field_name)

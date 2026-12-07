@@ -16,16 +16,18 @@ impl XmlReferences {
         let domain = Domain::condition("module", DomainOperator::Equal, json!(module)).and(
             Domain::condition("name", DomainOperator::Equal, json!(name)),
         );
-        environment.enter_sudo();
         let rows = environment
-            .search_read(
-                ExternalIdentifier::NAME,
-                &domain,
-                &["res_id"],
-                &SearchOptions::new().limit(1),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        ExternalIdentifier::NAME,
+                        &domain,
+                        &["res_id"],
+                        &SearchOptions::new().limit(1),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         rows?
             .first()
             .and_then(|row| row.get("res_id").and_then(Value::as_integer))

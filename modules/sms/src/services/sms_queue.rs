@@ -36,15 +36,17 @@ impl SmsQueue {
             ["scheduled_date", "=", false],
             ["scheduled_date", "<=", Utc::now().to_rfc3339()]
         ]))?;
-        environment.enter_sudo();
         let due = environment
-            .search(
-                Self::MODEL,
-                &domain,
-                &SearchOptions::new().order("id").limit(Self::BATCH_SIZE),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search(
+                        Self::MODEL,
+                        &domain,
+                        &SearchOptions::new().order("id").limit(Self::BATCH_SIZE),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let due = due?;
         Self::send(environment, due.ids()).await?;
         Ok(due.len())
@@ -52,10 +54,9 @@ impl SmsQueue {
 
     /// Sends the given messages that are still queued.
     pub async fn send(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
-        environment.enter_sudo();
-        let sent = Self::send_as_superuser(environment, ids).await;
-        environment.leave_sudo();
-        sent
+        environment
+            .as_superuser(async |environment| Self::send_as_superuser(environment, ids).await)
+            .await
     }
 
     async fn send_as_superuser(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
@@ -226,9 +227,11 @@ impl SmsQueue {
         }
         let moved = messages.ids().to_vec();
         messages.write(environment, sms_values).await?;
-        environment.enter_sudo();
-        let written = Self::write_notifications(environment, &moved, notification_values).await;
-        environment.leave_sudo();
-        written
+
+        environment
+            .as_superuser(async |environment| {
+                Self::write_notifications(environment, &moved, notification_values).await
+            })
+            .await
     }
 }

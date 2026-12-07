@@ -39,28 +39,27 @@ impl TotpRateLimit {
             ["create_date", ">=", since.to_rfc3339()]
         ]))?;
         Self::serialize(environment, user_id, limit_type).await?;
-        environment.enter_sudo();
-        let result = async {
-            if environment.search_count(Self::MODEL, &domain).await? >= Self::LIMIT {
-                let term = if limit_type == Self::SEND_EMAIL {
-                    Self::SEND_EMAIL_REACHED
-                } else {
-                    Self::CODE_CHECK_REACHED
-                };
-                return Ok(Some(environment.translate(&term)));
-            }
-            let mut values = FieldValues::new()
-                .with("user_id", user_id)
-                .with("limit_type", limit_type);
-            if let Some(ip) = ip {
-                values.insert("ip", Value::from(ip));
-            }
-            environment.create(Self::MODEL, vec![values]).await?;
-            Ok(None)
-        }
-        .await;
-        environment.leave_sudo();
-        result
+
+        environment
+            .as_superuser(async |environment| {
+                if environment.search_count(Self::MODEL, &domain).await? >= Self::LIMIT {
+                    let term = if limit_type == Self::SEND_EMAIL {
+                        Self::SEND_EMAIL_REACHED
+                    } else {
+                        Self::CODE_CHECK_REACHED
+                    };
+                    return Ok(Some(environment.translate(&term)));
+                }
+                let mut values = FieldValues::new()
+                    .with("user_id", user_id)
+                    .with("limit_type", limit_type);
+                if let Some(ip) = ip {
+                    values.insert("ip", Value::from(ip));
+                }
+                environment.create(Self::MODEL, vec![values]).await?;
+                Ok(None)
+            })
+            .await
     }
 
     /// Makes the attempts of one user and kind wait for each other until
@@ -93,15 +92,14 @@ impl TotpRateLimit {
             ["user_id", "=", user_id],
             ["limit_type", "=", limit_type]
         ]))?;
-        environment.enter_sudo();
-        let purged = async {
-            let attempts = environment
-                .search(Self::MODEL, &domain, &SearchOptions::new())
-                .await?;
-            attempts.unlink(environment).await
-        }
-        .await;
-        environment.leave_sudo();
-        purged
+
+        environment
+            .as_superuser(async |environment| {
+                let attempts = environment
+                    .search(Self::MODEL, &domain, &SearchOptions::new())
+                    .await?;
+                attempts.unlink(environment).await
+            })
+            .await
     }
 }

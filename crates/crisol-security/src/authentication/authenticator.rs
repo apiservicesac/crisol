@@ -201,12 +201,14 @@ impl Authenticator {
         user_id: i64,
         password: &str,
     ) -> Result<(), SecurityError> {
-        environment.enter_sudo();
         let users = environment
-            .browse(UserContextLoader::USER_MODEL, vec![user_id])
-            .read(environment, &["password_hash"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(UserContextLoader::USER_MODEL, vec![user_id])
+                    .read(environment, &["password_hash"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let users = users?;
         let stored_hash = users
             .first()
@@ -271,15 +273,15 @@ impl Authenticator {
                 json!(current),
             ));
         }
-        environment.enter_sudo();
-        let closed = match environment
-            .search(Self::SESSION_MODEL, &domain, &SearchOptions::new())
-            .await
-        {
-            Ok(sessions) => sessions.unlink(environment).await,
-            Err(error) => Err(error),
-        };
-        environment.leave_sudo();
-        Ok(closed?)
+        environment
+            .as_superuser(async |environment| {
+                environment
+                    .search(Self::SESSION_MODEL, &domain, &SearchOptions::new())
+                    .await?
+                    .unlink(environment)
+                    .await
+            })
+            .await?;
+        Ok(())
     }
 }

@@ -88,9 +88,11 @@ impl TemplateMailer {
         {
             mail.insert("record_name", Value::Text(name));
         }
-        environment.enter_sudo();
-        let created = environment.create(Self::MAIL_MODEL, vec![mail]).await;
-        environment.leave_sudo();
+        let created = environment
+            .as_superuser(async |environment| {
+                environment.create(Self::MAIL_MODEL, vec![mail]).await
+            })
+            .await;
         Ok(created?.ids()[0])
     }
 
@@ -115,27 +117,29 @@ impl TemplateMailer {
         if let Some(language) = language {
             environment.set_language(language);
         }
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::MODEL, vec![template_id])
-            .read(
-                environment,
-                &[
-                    "model",
-                    "lang",
-                    "subject",
-                    "body_html",
-                    "email_from",
-                    "email_to",
-                    "email_cc",
-                    "reply_to",
-                    "partner_to",
-                    "auto_delete",
-                    "mail_server_id",
-                ],
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::MODEL, vec![template_id])
+                    .read(
+                        environment,
+                        &[
+                            "model",
+                            "lang",
+                            "subject",
+                            "body_html",
+                            "email_from",
+                            "email_to",
+                            "email_cc",
+                            "reply_to",
+                            "partner_to",
+                            "auto_delete",
+                            "mail_server_id",
+                        ],
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         environment.set_language(&previous);
         rows?.into_iter().next().ok_or_else(|| {
             CrisolError::Validation(format!("Template {template_id} not found.")).into()

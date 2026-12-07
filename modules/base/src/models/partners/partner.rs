@@ -348,9 +348,11 @@ impl Partner {
     ) -> Result<serde_json::Value, OrmError> {
         let _ = records;
         let domain = Domain::condition("active", DomainOperator::Equal, true.into());
-        environment.enter_sudo();
-        let count = environment.search_count(Language::NAME, &domain).await;
-        environment.leave_sudo();
+        let count = environment
+            .as_superuser(async |environment| {
+                environment.search_count(Language::NAME, &domain).await
+            })
+            .await;
         Ok(ComputeArguments::same_for_all(&arguments, count?.into()))
     }
 

@@ -20,10 +20,12 @@ impl CompanyCountry {
         let Some(company_id) = environment.company_id() else {
             return Ok(None);
         };
-        environment.enter_sudo();
-        let value = Self::read_unchecked(environment, company_id, field_name).await;
-        environment.leave_sudo();
-        value
+
+        environment
+            .as_superuser(async |environment| {
+                Self::read_unchecked(environment, company_id, field_name).await
+            })
+            .await
     }
 
     async fn read_unchecked(

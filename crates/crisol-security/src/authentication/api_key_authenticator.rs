@@ -40,9 +40,11 @@ impl ApiKeyAuthenticator {
             )
             .with("index", &key.value()[..Self::INDEX_LENGTH])
             .with("key", key.digest());
-        environment.enter_sudo();
-        let created = environment.create(Self::API_KEY_MODEL, vec![values]).await;
-        environment.leave_sudo();
+        let created = environment
+            .as_superuser(async |environment| {
+                environment.create(Self::API_KEY_MODEL, vec![values]).await
+            })
+            .await;
         created?;
         Ok(key.value().to_owned())
     }

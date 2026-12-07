@@ -191,19 +191,21 @@ impl SequenceNumber {
         let date_to = next_start
             .and_then(|start| start.checked_sub_days(Days::new(1)))
             .unwrap_or(year_end);
-        environment.enter_sudo();
         let created = environment
-            .create(
-                Self::DATE_RANGE_MODEL,
-                vec![
-                    FieldValues::new()
-                        .with("sequence_id", sequence_id)
-                        .with("date_from", Value::Date(date_from))
-                        .with("date_to", Value::Date(date_to)),
-                ],
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .create(
+                        Self::DATE_RANGE_MODEL,
+                        vec![
+                            FieldValues::new()
+                                .with("sequence_id", sequence_id)
+                                .with("date_from", Value::Date(date_from))
+                                .with("date_to", Value::Date(date_to)),
+                        ],
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok((created?.ids()[0], date_from))
     }
 }

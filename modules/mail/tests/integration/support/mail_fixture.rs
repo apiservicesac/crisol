@@ -118,18 +118,19 @@ impl MailFixture {
         domain: Json,
         fields: &[&str],
     ) -> Vec<FieldValues> {
-        environment.enter_sudo();
-        let rows = environment
-            .search_read(
-                model,
-                &DomainParser::parse(&domain).unwrap(),
-                fields,
-                &SearchOptions::new().order("id"),
-            )
+        environment
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        model,
+                        &DomainParser::parse(&domain).unwrap(),
+                        fields,
+                        &SearchOptions::new().order("id"),
+                    )
+                    .await
+                    .unwrap()
+            })
             .await
-            .unwrap();
-        environment.leave_sudo();
-        rows
     }
 
     /// The messages of a record, oldest first.

@@ -68,9 +68,9 @@ impl AuditRecorder {
         if entries.is_empty() {
             return Ok(());
         }
-        environment.enter_sudo();
-        let created = environment.create(Self::MODEL, entries).await;
-        environment.leave_sudo();
+        let created = environment
+            .as_superuser(async |environment| environment.create(Self::MODEL, entries).await)
+            .await;
         created?;
         Ok(())
     }
@@ -81,12 +81,14 @@ impl AuditRecorder {
         model: &str,
         record_ids: &[i64],
     ) -> Result<bool, ApiError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(model, record_ids.to_vec())
-            .read(environment, &[SecretRedactor::KEY_FIELD])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(model, record_ids.to_vec())
+                    .read(environment, &[SecretRedactor::KEY_FIELD])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?.iter().any(|row| {
             row.get(SecretRedactor::KEY_FIELD)
                 .and_then(Value::as_text)

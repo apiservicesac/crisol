@@ -52,10 +52,10 @@ impl ApiKeyDuration {
     /// The longest duration in days, `None` for administrators (no limit).
     pub async fn max_days(environment: &mut Environment) -> Result<Option<f64>, OrmError> {
         let user_id = environment.user_id().unwrap_or_default();
-        environment.enter_sudo();
-        let limit = Self::read_limit(environment, user_id).await;
-        environment.leave_sudo();
-        limit
+
+        environment
+            .as_superuser(async |environment| Self::read_limit(environment, user_id).await)
+            .await
     }
 
     /// The durations the user may choose, `[[days, label], ...]`.

@@ -54,9 +54,9 @@ impl IdentityCheckWizard {
             .and_then(Json::as_str)
             .unwrap_or_default();
         IdentityCheck::confirm(environment, password).await?;
-        environment.enter_sudo();
-        let requests = records.read(environment, &["request"]).await;
-        environment.leave_sudo();
+        let requests = environment
+            .as_superuser(async |environment| records.read(environment, &["request"]).await)
+            .await;
         let request: Json = requests?
             .first()
             .and_then(|record| record.get("request"))

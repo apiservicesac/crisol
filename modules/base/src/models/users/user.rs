@@ -163,9 +163,11 @@ impl User {
         if let Some(user_id) = environment.user_id() {
             entry.insert("user_id", Value::Integer(user_id));
         }
-        environment.enter_sudo();
-        let logged = environment.create(AuditEntry::NAME, vec![entry]).await;
-        environment.leave_sudo();
+        let logged = environment
+            .as_superuser(async |environment| {
+                environment.create(AuditEntry::NAME, vec![entry]).await
+            })
+            .await;
         logged?;
         let user = records
             .read(environment, &["name"])
@@ -251,9 +253,11 @@ impl User {
         {
             return Ok(check);
         }
-        environment.enter_sudo();
-        let revoked = DeviceRevocation::revoke_others(environment, records.ids()).await;
-        environment.leave_sudo();
+        let revoked = environment
+            .as_superuser(async |environment| {
+                DeviceRevocation::revoke_others(environment, records.ids()).await
+            })
+            .await;
         revoked?;
         Ok(json!({ "type": "ir.actions.client", "tag": "reload" }))
     }

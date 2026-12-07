@@ -103,9 +103,9 @@ impl ApiKeyDescription {
 
 impl ApiKeyDescription {
     async fn ensure_internal(environment: &mut Environment, user_id: i64) -> Result<(), OrmError> {
-        environment.enter_sudo();
-        let context = UserContextLoader::load(environment, user_id).await;
-        environment.leave_sudo();
+        let context = environment
+            .as_superuser(async |environment| UserContextLoader::load(environment, user_id).await)
+            .await;
         let internal = context.is_ok_and(|context| context.has_group(Self::INTERNAL_GROUP));
         if internal {
             Ok(())

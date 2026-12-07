@@ -103,18 +103,20 @@ async fn an_access_policy_filters_searches_and_guards_every_operation() {
         "display names are read as the superuser"
     );
 
-    scoped.enter_sudo();
-    let everything = scoped
-        .search("res.partner", &Domain::all(), &SearchOptions::new())
-        .await
-        .unwrap();
-    assert_eq!(everything.len(), 3);
     scoped
-        .browse("res.partner", vec![cusco])
-        .write(&mut scoped, FieldValues::new().with("city", "Lima"))
-        .await
-        .unwrap();
-    scoped.leave_sudo();
+        .as_superuser(async |environment| {
+            let everything = environment
+                .search("res.partner", &Domain::all(), &SearchOptions::new())
+                .await
+                .unwrap();
+            assert_eq!(everything.len(), 3);
+            environment
+                .browse("res.partner", vec![cusco])
+                .write(environment, FieldValues::new().with("city", "Lima"))
+                .await
+                .unwrap();
+        })
+        .await;
     let records = scoped
         .browse("res.partner", vec![cusco])
         .read(&mut scoped, &["city"])

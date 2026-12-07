@@ -189,16 +189,18 @@ impl TrackingValues {
     ) -> Result<HashMap<String, i64>, OrmError> {
         let names: Vec<&str> = fields.iter().map(|field| field.name.as_str()).collect();
         let domain = DomainParser::parse(&json!([["model", "=", model], ["name", "in", names]]))?;
-        environment.enter_sudo();
         let rows = environment
-            .search_read(
-                Self::FIELD_MODEL,
-                &domain,
-                &["id", "name"],
-                &SearchOptions::new(),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        Self::FIELD_MODEL,
+                        &domain,
+                        &["id", "name"],
+                        &SearchOptions::new(),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?
             .iter()
             .filter_map(|row| {

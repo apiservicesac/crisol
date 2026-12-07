@@ -140,12 +140,14 @@ impl CompanyRates {
         environment: &mut Environment,
         company: i64,
     ) -> Result<Option<i64>, OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(Company::NAME, vec![company])
-            .read(environment, &["currency_id"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Company::NAME, vec![company])
+                    .read(environment, &["currency_id"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?
             .first()
             .and_then(|row| row.get("currency_id").and_then(Value::as_integer)))
@@ -195,16 +197,18 @@ impl CompanyRates {
                 Json::from(until.to_string()),
             ));
         }
-        environment.enter_sudo();
         let rates = environment
-            .search_read(
-                CurrencyRate::NAME,
-                &domain,
-                &["currency_id", "rate"],
-                &SearchOptions::new().order("name desc, id desc"),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        CurrencyRate::NAME,
+                        &domain,
+                        &["currency_id", "rate"],
+                        &SearchOptions::new().order("name desc, id desc"),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let mut latest = HashMap::new();
         for rate in rates? {
             let currency = rate.get("currency_id").and_then(Value::as_integer);

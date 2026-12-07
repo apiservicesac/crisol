@@ -22,10 +22,12 @@ impl ThreadCounters {
         let Some(partner_id) = CurrentPartner::of(environment).await? else {
             return Ok(ComputeArguments::same_for_all(arguments, Json::Bool(false)));
         };
-        environment.enter_sudo();
-        let followers =
-            FollowerSubscriptions::followers(environment, model, &ids, Some(&[partner_id])).await;
-        environment.leave_sudo();
+        let followers = environment
+            .as_superuser(async |environment| {
+                FollowerSubscriptions::followers(environment, model, &ids, Some(&[partner_id]))
+                    .await
+            })
+            .await;
         let followed: Vec<i64> = followers?.iter().map(|(_, res_id, _)| *res_id).collect();
         Ok(Json::Array(
             ids.iter()
@@ -45,16 +47,18 @@ impl ThreadCounters {
             ["res_id", "in", ids],
             ["res_field", "=", false]
         ]))?;
-        environment.enter_sudo();
         let rows = environment
-            .search_read(
-                Self::ATTACHMENT_MODEL,
-                &domain,
-                &["res_id"],
-                &SearchOptions::new(),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        Self::ATTACHMENT_MODEL,
+                        &domain,
+                        &["res_id"],
+                        &SearchOptions::new(),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let mut counts: HashMap<i64, i64> = HashMap::new();
         for row in rows? {
             if let Some(res_id) = row.get("res_id").and_then(Value::as_integer) {

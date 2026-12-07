@@ -19,12 +19,14 @@ impl CurrencyFormat {
     pub const NO_BREAK_SPACE: char = '\u{a0}';
 
     pub async fn load(environment: &mut Environment, currency_id: i64) -> Result<Self, OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::CURRENCY_MODEL, vec![currency_id])
-            .read(environment, &["symbol", "position", "decimal_places"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::CURRENCY_MODEL, vec![currency_id])
+                    .read(environment, &["symbol", "position", "decimal_places"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let row = rows?.into_iter().next().unwrap_or_default();
         Ok(Self {
             symbol: row

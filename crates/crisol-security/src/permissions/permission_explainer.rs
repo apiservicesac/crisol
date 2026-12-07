@@ -27,12 +27,12 @@ impl PermissionExplainer {
         operation: &str,
         record_id: Option<i64>,
     ) -> Result<AccessExplanation, SecurityError> {
-        environment.enter_sudo();
-        let explained =
-            Self::explain_unchecked(environment, engine, user_id, model, operation, record_id)
-                .await;
-        environment.leave_sudo();
-        explained
+        environment
+            .as_superuser(async |environment| {
+                Self::explain_unchecked(environment, engine, user_id, model, operation, record_id)
+                    .await
+            })
+            .await
     }
 
     async fn explain_unchecked(

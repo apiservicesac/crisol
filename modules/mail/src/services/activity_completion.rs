@@ -33,23 +33,25 @@ impl ActivityCompletion {
         ids: &[i64],
         feedback: Option<String>,
     ) -> Result<(), OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::MODEL, ids.to_vec())
-            .read(
-                environment,
-                &[
-                    "id",
-                    "res_model",
-                    "res_id",
-                    "activity_type_id",
-                    "summary",
-                    "note",
-                    "active",
-                ],
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::MODEL, ids.to_vec())
+                    .read(
+                        environment,
+                        &[
+                            "id",
+                            "res_model",
+                            "res_id",
+                            "activity_type_id",
+                            "summary",
+                            "note",
+                            "active",
+                        ],
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let today = ActivityStates::today(environment).await?;
         for row in rows? {
             if row.get("active") == Some(&Value::Boolean(false)) {
@@ -77,19 +79,21 @@ impl ActivityCompletion {
             if let Some(feedback) = &feedback {
                 values.insert("feedback", Value::Text(feedback.clone()));
             }
-            environment.enter_sudo();
             let archived = environment
-                .browse(
-                    Self::MODEL,
-                    vec![
-                        row.get("id")
-                            .and_then(Value::as_integer)
-                            .unwrap_or_default(),
-                    ],
-                )
-                .write(environment, values)
+                .as_superuser(async |environment| {
+                    environment
+                        .browse(
+                            Self::MODEL,
+                            vec![
+                                row.get("id")
+                                    .and_then(Value::as_integer)
+                                    .unwrap_or_default(),
+                            ],
+                        )
+                        .write(environment, values)
+                        .await
+                })
                 .await;
-            environment.leave_sudo();
             archived?;
         }
         Ok(())

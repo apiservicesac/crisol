@@ -24,9 +24,9 @@ impl UnlinkExecutor {
         for observer in registry.record_observers(model) {
             observer.unlinking(environment, model, ids).await?;
         }
-        environment.enter_sudo();
-        let deleted = Self::unlink_unguarded(environment, model, ids).await;
-        environment.leave_sudo();
+        let deleted = environment
+            .as_superuser(async |environment| Self::unlink_unguarded(environment, model, ids).await)
+            .await;
         deleted?;
         environment.records_changed(model).await
     }

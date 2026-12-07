@@ -11,10 +11,9 @@ pub struct GeneralSettings;
 
 impl GeneralSettings {
     pub async fn values(environment: &mut Environment) -> Result<Map<String, Json>, OrmError> {
-        environment.enter_sudo();
-        let values = Self::read(environment).await;
-        environment.leave_sudo();
-        values
+        environment
+            .as_superuser(async |environment| Self::read(environment).await)
+            .await
     }
 
     async fn read(environment: &mut Environment) -> Result<Map<String, Json>, OrmError> {

@@ -48,22 +48,24 @@ impl ReportBatch {
             CrisolError::Validation("No attachment store is configured.".to_owned())
         })?;
         let checksum = store.store(&output.content).await?;
-        environment.enter_sudo();
         let created = environment
-            .create(
-                ReportAttachments::ATTACHMENT_MODEL,
-                vec![
-                    FieldValues::new()
-                        .with("name", output.filename.as_str())
-                        .with("res_model", Self::JOB_MODEL)
-                        .with("res_id", job.job_id)
-                        .with("checksum", checksum)
-                        .with("file_size", output.content.len() as i64)
-                        .with("mimetype", output.mimetype.as_str()),
-                ],
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .create(
+                        ReportAttachments::ATTACHMENT_MODEL,
+                        vec![
+                            FieldValues::new()
+                                .with("name", output.filename.as_str())
+                                .with("res_model", Self::JOB_MODEL)
+                                .with("res_id", job.job_id)
+                                .with("checksum", checksum)
+                                .with("file_size", output.content.len() as i64)
+                                .with("mimetype", output.mimetype.as_str()),
+                        ],
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         created.map(|_| ())
     }
 }

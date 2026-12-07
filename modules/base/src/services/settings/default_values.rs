@@ -35,10 +35,12 @@ impl DefaultValues {
         Value::from_json(&field.kind, value).map_err(|_| {
             CrisolError::Validation(format!("Invalid value for {model}.{field_name}: {value}"))
         })?;
-        environment.enter_sudo();
-        let saved = Self::save(environment, model, field_name, value, user_id, company_id).await;
-        environment.leave_sudo();
-        saved
+
+        environment
+            .as_superuser(async |environment| {
+                Self::save(environment, model, field_name, value, user_id, company_id).await
+            })
+            .await
     }
 
     /// The default of `model.field` for exactly this scope, as API JSON.
@@ -49,9 +51,11 @@ impl DefaultValues {
         user_id: Option<i64>,
         company_id: Option<i64>,
     ) -> Result<Option<Json>, OrmError> {
-        environment.enter_sudo();
-        let found = Self::find(environment, model, field_name, user_id, company_id).await;
-        environment.leave_sudo();
+        let found = environment
+            .as_superuser(async |environment| {
+                Self::find(environment, model, field_name, user_id, company_id).await
+            })
+            .await;
         Ok(found?.and_then(|(_, json_value)| serde_json::from_str(&json_value).ok()))
     }
 

@@ -43,9 +43,11 @@ impl SmsSendingLimit {
             ["create_uid", "=", user_id],
             ["create_date", ">=", since.to_rfc3339()]
         ]))?;
-        environment.enter_sudo();
-        let sent = environment.search_count(SmsQueue::MODEL, &domain).await;
-        environment.leave_sudo();
+        let sent = environment
+            .as_superuser(async |environment| {
+                environment.search_count(SmsQueue::MODEL, &domain).await
+            })
+            .await;
         let wanted = i64::try_from(count).unwrap_or(i64::MAX);
         if sent?.saturating_add(wanted) > limit {
             return Err(CrisolError::Validation(environment.translate(&Self::REACHED)).into());

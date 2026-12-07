@@ -35,9 +35,9 @@ impl IdentityCheck {
         arguments: &Json,
     ) -> Result<Option<Json>, OrmError> {
         let session_id = Self::session(environment)?;
-        environment.enter_sudo();
-        let checked = Self::checked_recently(environment, session_id).await;
-        environment.leave_sudo();
+        let checked = environment
+            .as_superuser(async |environment| Self::checked_recently(environment, session_id).await)
+            .await;
         if checked? {
             return Ok(None);
         }
@@ -47,14 +47,16 @@ impl IdentityCheck {
             "method": method,
             "arguments": arguments,
         });
-        environment.enter_sudo();
         let wizard = environment
-            .create(
-                IdentityCheckWizard::NAME,
-                vec![FieldValues::new().with("request", request.to_string())],
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .create(
+                        IdentityCheckWizard::NAME,
+                        vec![FieldValues::new().with("request", request.to_string())],
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(Some(json!({
             "type": "ir.actions.act_window",
             "res_model": IdentityCheckWizard::NAME,
@@ -72,16 +74,18 @@ impl IdentityCheck {
         Authenticator::verify_password(environment, user_id, password)
             .await
             .map_err(|_| Self::refused(Self::WRONG_PASSWORD))?;
-        environment.enter_sudo();
-        let marked = environment
-            .browse(Session::NAME, vec![session_id])
-            .write(
-                environment,
-                FieldValues::new().with("identity_checked_at", Value::DateTime(Utc::now())),
-            )
-            .await;
-        environment.leave_sudo();
-        marked
+
+        environment
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Session::NAME, vec![session_id])
+                    .write(
+                        environment,
+                        FieldValues::new().with("identity_checked_at", Value::DateTime(Utc::now())),
+                    )
+                    .await
+            })
+            .await
     }
 
     fn session(environment: &Environment) -> Result<i64, OrmError> {

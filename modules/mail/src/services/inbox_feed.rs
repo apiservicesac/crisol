@@ -43,8 +43,8 @@ impl InboxFeed {
             conditions.push(json!(["is_read", "=", false]));
         }
         let domain = DomainParser::parse(&Json::Array(conditions))?;
-        environment.enter_sudo();
-        let feed = async {
+
+        environment.as_superuser(async |environment| {
             let unread = environment
                 .search_count(Self::NOTIFICATION_MODEL, &unread_domain)
                 .await?;
@@ -71,10 +71,7 @@ impl InboxFeed {
                     })
                     .collect::<Vec<_>>(),
             }))
-        }
-        .await;
-        environment.leave_sudo();
-        feed
+        }).await
     }
 
     async fn messages(

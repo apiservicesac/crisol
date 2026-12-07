@@ -7,7 +7,7 @@ use crate::{Environment, OrmError};
 
 /// Decides what the user of an environment may do. The ORM asks it before
 /// every search, read, write, create, unlink and method call made through
-/// its public API; an environment without a policy (or inside `enter_sudo`)
+/// its public API; an environment without a policy (or inside `as_superuser`)
 /// acts as the superuser. `crisol-security` implements it.
 pub trait AccessPolicy: Send + Sync {
     /// The user the policy decides for.

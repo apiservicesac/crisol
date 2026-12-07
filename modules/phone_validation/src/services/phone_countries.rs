@@ -23,12 +23,14 @@ impl PhoneCountries {
         if country_ids.is_empty() {
             return Ok(HashMap::new());
         }
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::COUNTRY_MODEL, country_ids.to_vec())
-            .read(environment, &["id", "code", "phone_code"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::COUNTRY_MODEL, country_ids.to_vec())
+                    .read(environment, &["id", "code", "phone_code"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?.iter().filter_map(Self::country).collect())
     }
 
@@ -39,12 +41,14 @@ impl PhoneCountries {
         let Some(company_id) = environment.company_id() else {
             return Ok(None);
         };
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::COMPANY_MODEL, vec![company_id])
-            .read(environment, &["country_id"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::COMPANY_MODEL, vec![company_id])
+                    .read(environment, &["country_id"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let country_id = rows?
             .first()
             .and_then(|row| row.get("country_id"))

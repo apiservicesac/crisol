@@ -39,34 +39,34 @@ impl TotpInvitations {
             "inviter": inviter,
         });
         let template_id = XmlReferences::record_id(environment, Self::TEMPLATE).await?;
-        environment.enter_sudo();
-        let invited = async {
-            let users = environment
-                .browse(Self::USER_MODEL, user_ids.to_vec())
-                .read(environment, &["id", "name", "totp_enabled"])
-                .await?;
-            let mut names = Vec::new();
-            for user in users {
-                if user.get("totp_enabled") == Some(&Value::Boolean(true)) {
-                    continue;
+        let invited = environment
+            .as_superuser(async |environment| {
+                let users = environment
+                    .browse(Self::USER_MODEL, user_ids.to_vec())
+                    .read(environment, &["id", "name", "totp_enabled"])
+                    .await?;
+                let mut names = Vec::new();
+                for user in users {
+                    if user.get("totp_enabled") == Some(&Value::Boolean(true)) {
+                        continue;
+                    }
+                    let Some(user_id) = user.get("id").and_then(Value::as_integer) else {
+                        continue;
+                    };
+                    let mail_id =
+                        TemplateMailer::send_mail(environment, template_id, user_id, &context)
+                            .await?;
+                    MailQueue::send(environment, &[mail_id]).await?;
+                    names.push(
+                        user.get("name")
+                            .and_then(Value::as_text)
+                            .unwrap_or_default()
+                            .to_owned(),
+                    );
                 }
-                let Some(user_id) = user.get("id").and_then(Value::as_integer) else {
-                    continue;
-                };
-                let mail_id =
-                    TemplateMailer::send_mail(environment, template_id, user_id, &context).await?;
-                MailQueue::send(environment, &[mail_id]).await?;
-                names.push(
-                    user.get("name")
-                        .and_then(Value::as_text)
-                        .unwrap_or_default()
-                        .to_owned(),
-                );
-            }
-            Ok::<_, OrmError>(names)
-        }
-        .await;
-        environment.leave_sudo();
+                Ok::<_, OrmError>(names)
+            })
+            .await;
         let names = invited?;
         Ok(json!({
             "type": "ir.actions.client",

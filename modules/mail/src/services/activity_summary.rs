@@ -31,22 +31,24 @@ impl ActivitySummary {
         }
         let domain =
             DomainParser::parse(&json!([["res_model", "=", model], ["res_id", "in", ids]]))?;
-        environment.enter_sudo();
         let rows = environment
-            .search_read(
-                Self::MODEL,
-                &domain,
-                &[
-                    "res_id",
-                    "date_deadline",
-                    "user_id",
-                    "activity_type_id",
-                    "summary",
-                ],
-                &SearchOptions::new().order("date_deadline, id"),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        Self::MODEL,
+                        &domain,
+                        &[
+                            "res_id",
+                            "date_deadline",
+                            "user_id",
+                            "activity_type_id",
+                            "summary",
+                        ],
+                        &SearchOptions::new().order("date_deadline, id"),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let mut next = HashMap::new();
         for row in rows? {
             if let Some(res_id) = row.get("res_id").and_then(Value::as_integer) {

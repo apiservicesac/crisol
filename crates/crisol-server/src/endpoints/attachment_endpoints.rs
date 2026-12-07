@@ -93,9 +93,10 @@ impl AttachmentEndpoints {
         }
         // The content fields are read-only for users: the server sets them,
         // after checking above that the user may attach to the record.
-        scope.environment.enter_sudo();
-        let created = scope.environment.create(Self::MODEL, rows).await;
-        scope.environment.leave_sudo();
+        let created = scope
+            .environment
+            .as_superuser(async |environment| environment.create(Self::MODEL, rows).await)
+            .await;
         let created = created?;
         let names: Vec<&str> = form.files.iter().map(|file| file.name.as_str()).collect();
         AuditRecorder::record(
@@ -131,9 +132,10 @@ impl AttachmentEndpoints {
         let (environment, attachment, logged_in) = match RequestScope::open(&state, &headers).await
         {
             Ok(mut scope) => {
-                scope.environment.enter_sudo();
-                let attachment = Self::attachment(&mut scope.environment, id).await;
-                scope.environment.leave_sudo();
+                let attachment = scope
+                    .environment
+                    .as_superuser(async |environment| Self::attachment(environment, id).await)
+                    .await;
                 let attachment = attachment?;
                 if !Self::token_matches(&attachment, &query) {
                     scope
@@ -213,12 +215,14 @@ impl AttachmentEndpoints {
         if !registry.model(model)?.has_field(ModelSchema::COMPANY_ID) {
             return Ok(None);
         }
-        environment.enter_sudo();
         let rows = environment
-            .browse(model, vec![id])
-            .read(environment, &[ModelSchema::COMPANY_ID])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(model, vec![id])
+                    .read(environment, &[ModelSchema::COMPANY_ID])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let rows = rows?;
         Ok(rows
             .first()

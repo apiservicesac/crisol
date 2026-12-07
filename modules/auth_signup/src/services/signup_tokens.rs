@@ -37,21 +37,23 @@ impl SignupTokens {
             .unwrap_or(default);
         let token = SessionToken::generate()
             .map_err(|error| crisol_core::CrisolError::Validation(error.to_string()))?;
-        environment.enter_sudo();
         let written = environment
-            .browse(Self::PARTNER_MODEL, vec![partner_id])
-            .write(
-                environment,
-                FieldValues::new()
-                    .with("signup_token", token.digest())
-                    .with("signup_type", signup_type)
-                    .with(
-                        "signup_expiration",
-                        Value::DateTime(Utc::now() + Duration::hours(hours)),
-                    ),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::PARTNER_MODEL, vec![partner_id])
+                    .write(
+                        environment,
+                        FieldValues::new()
+                            .with("signup_token", token.digest())
+                            .with("signup_type", signup_type)
+                            .with(
+                                "signup_expiration",
+                                Value::DateTime(Utc::now() + Duration::hours(hours)),
+                            ),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         written?;
         Ok(token.value().to_owned())
     }
@@ -69,28 +71,31 @@ impl SignupTokens {
             ["signup_token", "=", digest],
             ["signup_expiration", ">", Utc::now().to_rfc3339()]
         ]))?;
-        environment.enter_sudo();
         let found = environment
-            .search(Self::PARTNER_MODEL, &domain, &SearchOptions::new().limit(1))
+            .as_superuser(async |environment| {
+                environment
+                    .search(Self::PARTNER_MODEL, &domain, &SearchOptions::new().limit(1))
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(found?.ids().first().copied())
     }
 
     /// Spends the token of a contact.
     pub async fn clear(environment: &mut Environment, partner_id: i64) -> Result<(), OrmError> {
-        environment.enter_sudo();
-        let cleared = environment
-            .browse(Self::PARTNER_MODEL, vec![partner_id])
-            .write(
-                environment,
-                FieldValues::new()
-                    .with("signup_token", Value::Null)
-                    .with("signup_type", Value::Null)
-                    .with("signup_expiration", Value::Null),
-            )
-            .await;
-        environment.leave_sudo();
-        cleared
+        environment
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::PARTNER_MODEL, vec![partner_id])
+                    .write(
+                        environment,
+                        FieldValues::new()
+                            .with("signup_token", Value::Null)
+                            .with("signup_type", Value::Null)
+                            .with("signup_expiration", Value::Null),
+                    )
+                    .await
+            })
+            .await
     }
 }

@@ -20,12 +20,14 @@ impl MailServerSettings {
         environment: &mut Environment,
         server_id: i64,
     ) -> Result<SmtpSettings, OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::MODEL, vec![server_id])
-            .read(environment, &Self::FIELDS)
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::MODEL, vec![server_id])
+                    .read(environment, &Self::FIELDS)
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let row = rows?
             .into_iter()
             .next()

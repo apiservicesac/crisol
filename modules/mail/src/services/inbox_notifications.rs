@@ -27,22 +27,21 @@ impl InboxNotifications {
             conditions.push(json!(["id", "in", ids]));
         }
         let domain = DomainParser::parse(&serde_json::Value::Array(conditions))?;
-        environment.enter_sudo();
-        let marked = async {
-            let unread = environment
-                .search(Self::MODEL, &domain, &SearchOptions::new())
-                .await?;
-            unread
-                .write(
-                    environment,
-                    FieldValues::new()
-                        .with("is_read", true)
-                        .with("read_date", Value::DateTime(Utc::now())),
-                )
-                .await
-        }
-        .await;
-        environment.leave_sudo();
-        marked
+
+        environment
+            .as_superuser(async |environment| {
+                let unread = environment
+                    .search(Self::MODEL, &domain, &SearchOptions::new())
+                    .await?;
+                unread
+                    .write(
+                        environment,
+                        FieldValues::new()
+                            .with("is_read", true)
+                            .with("read_date", Value::DateTime(Utc::now())),
+                    )
+                    .await
+            })
+            .await
     }
 }

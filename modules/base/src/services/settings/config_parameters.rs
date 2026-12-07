@@ -101,26 +101,26 @@ impl ConfigParameters {
         value: Option<String>,
     ) -> Result<(), OrmError> {
         let stored = value.clone().map_or(Value::Null, Value::Text);
-        environment.enter_sudo();
-        let result = match Self::find(environment, key).await {
-            Ok(Some((_, current))) if current == value => Ok(()),
-            Ok(Some((id, _))) => {
-                environment
-                    .browse(ConfigParameter::NAME, vec![id])
-                    .write(environment, FieldValues::new().with("value", stored))
-                    .await
-            }
-            Ok(None) => environment
-                .create(
-                    ConfigParameter::NAME,
-                    vec![FieldValues::new().with("key", key).with("value", stored)],
-                )
-                .await
-                .map(|_| ()),
-            Err(error) => Err(error),
-        };
-        environment.leave_sudo();
-        result
+        environment
+            .as_superuser(
+                async |environment| match Self::find(environment, key).await? {
+                    Some((_, current)) if current == value => Ok(()),
+                    Some((id, _)) => {
+                        environment
+                            .browse(ConfigParameter::NAME, vec![id])
+                            .write(environment, FieldValues::new().with("value", stored))
+                            .await
+                    }
+                    None => environment
+                        .create(
+                            ConfigParameter::NAME,
+                            vec![FieldValues::new().with("key", key).with("value", stored)],
+                        )
+                        .await
+                        .map(|_| ()),
+                },
+            )
+            .await
     }
 
     /// The id and value of a parameter, read as the superuser.
@@ -128,16 +128,18 @@ impl ConfigParameters {
         environment: &mut Environment,
         key: &str,
     ) -> Result<Option<(i64, Option<String>)>, OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .search_read(
-                ConfigParameter::NAME,
-                &Domain::condition("key", DomainOperator::Equal, json!(key)),
-                &["value"],
-                &SearchOptions::new().limit(1),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        ConfigParameter::NAME,
+                        &Domain::condition("key", DomainOperator::Equal, json!(key)),
+                        &["value"],
+                        &SearchOptions::new().limit(1),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?.first().and_then(|row| {
             let id = row.get("id").and_then(Value::as_integer)?;
             let value = row.get("value").and_then(Value::as_text).map(str::to_owned);

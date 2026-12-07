@@ -27,25 +27,27 @@ impl MenuEndpoints {
         headers: HeaderMap,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        scope.environment.enter_sudo();
         let menus = scope
             .environment
-            .search_read(
-                Self::MENU_MODEL,
-                &Domain::all(),
-                &[
-                    "name",
-                    "parent_id",
-                    "sequence",
-                    "action_id",
-                    "group_ids",
-                    "web_icon",
-                    "web_icon_color",
-                ],
-                &SearchOptions::new(),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        Self::MENU_MODEL,
+                        &Domain::all(),
+                        &[
+                            "name",
+                            "parent_id",
+                            "sequence",
+                            "action_id",
+                            "group_ids",
+                            "web_icon",
+                            "web_icon_color",
+                        ],
+                        &SearchOptions::new(),
+                    )
+                    .await
+            })
             .await;
-        scope.environment.leave_sudo();
         let menus = menus?;
         let actions = WindowActionReader::readable(&mut scope).await?;
         let group_ids = InterfaceGroups::ids(&mut scope).await?;

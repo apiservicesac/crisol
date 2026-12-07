@@ -51,15 +51,17 @@ impl SignupInvitations {
 
     /// Sends each user their link; answers Odoo's notification.
     pub async fn send(environment: &mut Environment, user_ids: &[i64]) -> Result<Json, OrmError> {
-        environment.enter_sudo();
         let users = environment
-            .browse(Self::USER_MODEL, user_ids.to_vec())
-            .read(
-                environment,
-                &["id", "name", "email", "partner_id", "login_date", "active"],
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::USER_MODEL, user_ids.to_vec())
+                    .read(
+                        environment,
+                        &["id", "name", "email", "partner_id", "login_date", "active"],
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let mut message = Self::SIGNUP_SENT;
         for user in users? {
             let name = user

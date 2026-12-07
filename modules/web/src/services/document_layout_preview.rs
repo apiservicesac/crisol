@@ -54,12 +54,14 @@ impl DocumentLayoutPreview {
         company_id: i64,
         values: FieldValues,
     ) -> Result<String, OrmError> {
-        environment.enter_sudo();
         let written = environment
-            .browse(Self::COMPANY_MODEL, vec![company_id])
-            .write(environment, values)
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::COMPANY_MODEL, vec![company_id])
+                    .write(environment, values)
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         written?;
         let company = QwebRecords::new(Self::COMPANY_MODEL, vec![company_id]);
         let scope = QwebScope::new()

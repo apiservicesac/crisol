@@ -90,10 +90,12 @@ impl ModuleChanges {
         uninstall: &[String],
     ) -> Result<(), OrmError> {
         let (to_install, to_uninstall) = Self::plan(environment, install, uninstall)?;
-        environment.enter_sudo();
-        let marked = Self::mark_all(environment, &to_install, &to_uninstall).await;
-        environment.leave_sudo();
-        marked
+
+        environment
+            .as_superuser(async |environment| {
+                Self::mark_all(environment, &to_install, &to_uninstall).await
+            })
+            .await
     }
 
     async fn mark_all(

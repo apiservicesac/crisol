@@ -66,11 +66,13 @@ impl PartnerEnrichment {
             ["country_id", "=", peru],
             ["l10n_pe_ubigeo", "=", department]
         ]))?;
-        environment.enter_sudo();
         let found = environment
-            .search(Self::STATE_MODEL, &domain, &SearchOptions::new().limit(1))
+            .as_superuser(async |environment| {
+                environment
+                    .search(Self::STATE_MODEL, &domain, &SearchOptions::new().limit(1))
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         match found?.ids().first() {
             Some(state_id) => Ok(Some(
                 Self::link(environment, Self::STATE_MODEL, *state_id).await?,
@@ -81,9 +83,9 @@ impl PartnerEnrichment {
 
     /// A many2one value as the API reads it: `[id, "name"]`.
     async fn link(environment: &mut Environment, model: &str, id: i64) -> Result<Json, OrmError> {
-        environment.enter_sudo();
-        let names = environment.display_names(model, &[id]).await;
-        environment.leave_sudo();
+        let names = environment
+            .as_superuser(async |environment| environment.display_names(model, &[id]).await)
+            .await;
         let name = names?.remove(&id).unwrap_or_default();
         Ok(json!([id, name]))
     }

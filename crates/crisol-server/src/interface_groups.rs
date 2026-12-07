@@ -58,17 +58,19 @@ impl InterfaceGroups {
             DomainOperator::Equal,
             json!(Self::GROUP_MODEL),
         ));
-        scope.environment.enter_sudo();
         let rows = scope
             .environment
-            .search_read(
-                Self::IDENTIFIER_MODEL,
-                &domain,
-                &["res_id"],
-                &SearchOptions::new(),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        Self::IDENTIFIER_MODEL,
+                        &domain,
+                        &["res_id"],
+                        &SearchOptions::new(),
+                    )
+                    .await
+            })
             .await;
-        scope.environment.leave_sudo();
         Ok(rows?
             .first()
             .and_then(|row| row.get("res_id"))

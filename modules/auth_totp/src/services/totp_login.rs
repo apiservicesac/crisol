@@ -32,12 +32,14 @@ impl TotpLogin {
         environment: &mut Environment,
         user_id: i64,
     ) -> Result<(Option<String>, Option<i64>), OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::USER_MODEL, vec![user_id])
-            .read(environment, &["totp_secret", "totp_last_counter"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::USER_MODEL, vec![user_id])
+                    .read(environment, &["totp_secret", "totp_last_counter"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let row = rows?.into_iter().next().unwrap_or_default();
         Ok((
             row.get("totp_secret")
@@ -91,15 +93,17 @@ impl TotpLogin {
         if last_counter.is_some_and(|last| counter <= last) {
             return Ok(Self::error(environment, Self::REUSED_CODE));
         }
-        environment.enter_sudo();
         let written = environment
-            .browse(Self::USER_MODEL, vec![user_id])
-            .write(
-                environment,
-                FieldValues::new().with("totp_last_counter", counter),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::USER_MODEL, vec![user_id])
+                    .write(
+                        environment,
+                        FieldValues::new().with("totp_last_counter", counter),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         written?;
         TotpRateLimit::purge(environment, user_id, TotpRateLimit::CODE_CHECK).await?;
         Ok(json!({ "ok": true }))

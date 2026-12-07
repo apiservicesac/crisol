@@ -44,26 +44,25 @@ impl ChatterData {
             .and_then(Json::as_i64)
             .unwrap_or(Self::DEFAULT_LIMIT);
         let partner_id = CurrentPartner::of(environment).await?;
-        environment.enter_sudo();
-        let data = async {
-            let messages = Self::messages(environment, &model, res_id, limit).await?;
-            let followers = Self::followers(environment, &model, res_id).await?;
-            let activities = Self::activities(environment, &model, res_id).await?;
-            let is_follower = followers
-                .iter()
-                .any(|follower| follower["partner_id"] == json!(partner_id));
-            Ok::<Json, OrmError>(json!({
-                "can_write": can_write,
-                "is_follower": is_follower,
-                "partner_id": partner_id,
-                "messages": messages,
-                "followers": followers,
-                "activities": activities,
-            }))
-        }
-        .await;
-        environment.leave_sudo();
-        data
+
+        environment
+            .as_superuser(async |environment| {
+                let messages = Self::messages(environment, &model, res_id, limit).await?;
+                let followers = Self::followers(environment, &model, res_id).await?;
+                let activities = Self::activities(environment, &model, res_id).await?;
+                let is_follower = followers
+                    .iter()
+                    .any(|follower| follower["partner_id"] == json!(partner_id));
+                Ok::<Json, OrmError>(json!({
+                    "can_write": can_write,
+                    "is_follower": is_follower,
+                    "partner_id": partner_id,
+                    "messages": messages,
+                    "followers": followers,
+                    "activities": activities,
+                }))
+            })
+            .await
     }
 
     async fn messages(

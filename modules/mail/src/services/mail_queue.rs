@@ -45,15 +45,17 @@ impl MailQueue {
             ["scheduled_date", "=", false],
             ["scheduled_date", "<=", Utc::now().to_rfc3339()]
         ]))?;
-        environment.enter_sudo();
         let due = environment
-            .search(
-                Self::MODEL,
-                &domain,
-                &SearchOptions::new().order("id").limit(Self::BATCH_SIZE),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search(
+                        Self::MODEL,
+                        &domain,
+                        &SearchOptions::new().order("id").limit(Self::BATCH_SIZE),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let due = due?;
         Self::send(environment, due.ids()).await?;
         Ok(due.len())
@@ -69,16 +71,18 @@ impl MailQueue {
             ["id", "=", mail_id],
             ["state", "=", Self::EXCEPTION]
         ]))?;
-        environment.enter_sudo();
         let rows = environment
-            .search_read(
-                Self::MODEL,
-                &domain,
-                &["failure_reason"],
-                &SearchOptions::new(),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        Self::MODEL,
+                        &domain,
+                        &["failure_reason"],
+                        &SearchOptions::new(),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?.first().map(|row| {
             row.get("failure_reason")
                 .and_then(Value::as_text)
@@ -89,10 +93,9 @@ impl MailQueue {
 
     /// Sends the given emails that are still outgoing.
     pub async fn send(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
-        environment.enter_sudo();
-        let sent = Self::send_as_superuser(environment, ids).await;
-        environment.leave_sudo();
-        sent
+        environment
+            .as_superuser(async |environment| Self::send_as_superuser(environment, ids).await)
+            .await
     }
 
     async fn send_as_superuser(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
@@ -394,23 +397,22 @@ impl MailQueue {
         to: &str,
     ) -> Result<(), OrmError> {
         let domain = DomainParser::parse(&json!([["id", "in", ids], ["state", "in", from]]))?;
-        environment.enter_sudo();
-        let moved = async {
-            let mails = environment
-                .search(Self::MODEL, &domain, &SearchOptions::new())
-                .await?;
-            mails
-                .write(
-                    environment,
-                    FieldValues::new()
-                        .with("state", to)
-                        .with("retry_count", 0_i64)
-                        .with("scheduled_date", Value::Null),
-                )
-                .await
-        }
-        .await;
-        environment.leave_sudo();
-        moved
+
+        environment
+            .as_superuser(async |environment| {
+                let mails = environment
+                    .search(Self::MODEL, &domain, &SearchOptions::new())
+                    .await?;
+                mails
+                    .write(
+                        environment,
+                        FieldValues::new()
+                            .with("state", to)
+                            .with("retry_count", 0_i64)
+                            .with("scheduled_date", Value::Null),
+                    )
+                    .await
+            })
+            .await
     }
 }

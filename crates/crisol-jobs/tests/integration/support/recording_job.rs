@@ -12,10 +12,9 @@ impl RecordingJob {
         environment: &mut Environment,
         job: &JobRun,
     ) -> Result<(), OrmError> {
-        environment.enter_sudo();
-        let recorded = Self::create(environment, job).await;
-        environment.leave_sudo();
-        recorded
+        environment
+            .as_superuser(async |environment| Self::create(environment, job).await)
+            .await
     }
 
     /// The row, with the environment's permissions.

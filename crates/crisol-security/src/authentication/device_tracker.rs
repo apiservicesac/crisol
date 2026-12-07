@@ -41,19 +41,17 @@ impl DeviceTracker {
             .with("device_type", client.device_type())
             .with("first_activity", now.clone())
             .with("last_activity", now);
-        environment.enter_sudo();
-        let created = environment
-            .create(Self::DEVICE_MODEL, vec![values.clone()])
-            .await;
-        let logged = match created {
-            Ok(_) => environment
-                .create(Self::DEVICE_LOG_MODEL, vec![values])
-                .await
-                .map(|_| ()),
-            Err(error) => Err(error),
-        };
-        environment.leave_sudo();
-        logged
+        environment
+            .as_superuser(async |environment| {
+                environment
+                    .create(Self::DEVICE_MODEL, vec![values.clone()])
+                    .await?;
+                environment
+                    .create(Self::DEVICE_LOG_MODEL, vec![values])
+                    .await?;
+                Ok(())
+            })
+            .await
     }
 
     /// A request of a session: refreshes its device when the last activity is

@@ -173,19 +173,19 @@ impl Environment {
     }
 
     /// Whether operations are checked now: a policy is set and no
-    /// `enter_sudo` is open.
+    /// `as_superuser` runs.
     pub fn enforces_access(&self) -> bool {
         self.access_policy.is_some() && self.sudo_depth == 0
     }
 
-    /// Runs the following operations as the superuser until `leave_sudo`
-    /// (Odoo's `sudo()`). Calls nest; the ORM uses it for its own work.
-    pub fn enter_sudo(&mut self) {
+    /// Runs `operation` as the superuser (Odoo's `sudo()`): access is not
+    /// enforced inside it, whatever it answers or fails with. Calls nest;
+    /// it is the only place that raises and lowers the superuser depth.
+    pub async fn as_superuser<T>(&mut self, operation: impl AsyncFnOnce(&mut Self) -> T) -> T {
         self.sudo_depth += 1;
-    }
-
-    pub fn leave_sudo(&mut self) {
+        let result = operation(self).await;
         self.sudo_depth = self.sudo_depth.saturating_sub(1);
+        result
     }
 
     /// The rule of an operation, `None` when access is not enforced.
@@ -206,7 +206,7 @@ impl Environment {
     /// Hidden and read-only fields, `None` when access is not enforced.
     /// Sensitive fields (password hashes, secrets, tokens) are hidden from
     /// everyone: no read, search, order, grouping or write reaches them
-    /// outside `enter_sudo`. Fields delegated from an `_inherits` parent
+    /// outside `as_superuser`. Fields delegated from an `_inherits` parent
     /// carry the parent's access as well.
     pub fn field_access<'a>(
         &'a mut self,
@@ -401,10 +401,10 @@ impl Environment {
         model: &str,
         ids: &[i64],
     ) -> Result<HashMap<i64, String>, OrmError> {
-        self.enter_sudo();
-        let names = DisplayNameResolver::resolve(self, model, ids).await;
-        self.leave_sudo();
-        names
+        self.as_superuser(async |environment| {
+            DisplayNameResolver::resolve(environment, model, ids).await
+        })
+        .await
     }
 
     /// Records whose `rec_name` contains `query`, as `(id, display name)` pairs.

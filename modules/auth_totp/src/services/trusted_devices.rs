@@ -29,23 +29,25 @@ impl TrustedDevices {
         let key = SessionToken::generate().map_err(|error| {
             OrmError::Core(crisol_core::CrisolError::Validation(error.to_string()))
         })?;
-        environment.enter_sudo();
         let created = environment
-            .create(
-                Self::MODEL,
-                vec![
-                    FieldValues::new()
-                        .with("name", name)
-                        .with("user_id", user_id)
-                        .with("key", key.digest())
-                        .with(
-                            "expiration_date",
-                            Value::DateTime(Utc::now() + Duration::days(days)),
-                        ),
-                ],
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .create(
+                        Self::MODEL,
+                        vec![
+                            FieldValues::new()
+                                .with("name", name)
+                                .with("user_id", user_id)
+                                .with("key", key.digest())
+                                .with(
+                                    "expiration_date",
+                                    Value::DateTime(Utc::now() + Duration::days(days)),
+                                ),
+                        ],
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         created?;
         Ok(json!({ "key": key.value(), "max_age": days * 24 * 3600 }))
     }
@@ -66,24 +68,23 @@ impl TrustedDevices {
             ["expiration_date", "=", false],
             ["expiration_date", ">", Utc::now().to_rfc3339()]
         ]))?;
-        environment.enter_sudo();
-        let count = environment.search_count(Self::MODEL, &domain).await;
-        environment.leave_sudo();
+        let count = environment
+            .as_superuser(async |environment| environment.search_count(Self::MODEL, &domain).await)
+            .await;
         Ok(count? > 0)
     }
 
     /// Forgets every trusted browser of the users (Odoo's `_revoke_all_devices`).
     pub async fn revoke(environment: &mut Environment, user_ids: &[i64]) -> Result<(), OrmError> {
         let domain = DomainParser::parse(&json!([["user_id", "in", user_ids]]))?;
-        environment.enter_sudo();
-        let revoked = async {
-            let devices = environment
-                .search(Self::MODEL, &domain, &SearchOptions::new())
-                .await?;
-            devices.unlink(environment).await
-        }
-        .await;
-        environment.leave_sudo();
-        revoked
+
+        environment
+            .as_superuser(async |environment| {
+                let devices = environment
+                    .search(Self::MODEL, &domain, &SearchOptions::new())
+                    .await?;
+                devices.unlink(environment).await
+            })
+            .await
     }
 }

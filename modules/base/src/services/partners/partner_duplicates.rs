@@ -96,15 +96,17 @@ impl PartnerDuplicates {
                 ));
             }
         }
-        environment.enter_sudo();
         let found = environment
-            .search(
-                Partner::NAME,
-                &domain,
-                &SearchOptions::new().limit(1).include_archived(),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search(
+                        Partner::NAME,
+                        &domain,
+                        &SearchOptions::new().limit(1).include_archived(),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(found?
             .ids()
             .first()

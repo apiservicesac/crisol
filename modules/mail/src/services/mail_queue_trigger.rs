@@ -35,18 +35,20 @@ impl RecordObserver for MailQueueTrigger {
             let Ok(cron_id) = XmlReferences::record_id(environment, Self::CRON).await else {
                 return Ok(());
             };
-            environment.enter_sudo();
             let created = environment
-                .create(
-                    Self::TRIGGER_MODEL,
-                    vec![
-                        FieldValues::new()
-                            .with("cron_id", cron_id)
-                            .with("call_at", Value::DateTime(Utc::now())),
-                    ],
-                )
+                .as_superuser(async |environment| {
+                    environment
+                        .create(
+                            Self::TRIGGER_MODEL,
+                            vec![
+                                FieldValues::new()
+                                    .with("cron_id", cron_id)
+                                    .with("call_at", Value::DateTime(Utc::now())),
+                            ],
+                        )
+                        .await
+                })
                 .await;
-            environment.leave_sudo();
             created.map(|_| ())
         })
     }

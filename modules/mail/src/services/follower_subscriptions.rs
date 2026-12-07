@@ -28,12 +28,13 @@ impl FollowerSubscriptions {
         if res_ids.is_empty() || partner_ids.is_empty() {
             return Ok(());
         }
-        environment.enter_sudo();
-        let done =
-            Self::subscribe_as_superuser(environment, model, res_ids, partner_ids, subtype_ids)
-                .await;
-        environment.leave_sudo();
-        done
+
+        environment
+            .as_superuser(async |environment| {
+                Self::subscribe_as_superuser(environment, model, res_ids, partner_ids, subtype_ids)
+                    .await
+            })
+            .await
     }
 
     async fn subscribe_as_superuser(
@@ -88,18 +89,17 @@ impl FollowerSubscriptions {
         res_ids: &[i64],
         partner_ids: &[i64],
     ) -> Result<(), OrmError> {
-        environment.enter_sudo();
-        let removed = async {
-            let existing = Self::followers(environment, model, res_ids, Some(partner_ids)).await?;
-            let ids = existing.iter().map(|(id, _, _)| *id).collect();
-            environment
-                .browse(Self::MODEL, ids)
-                .unlink(environment)
-                .await
-        }
-        .await;
-        environment.leave_sudo();
-        removed
+        environment
+            .as_superuser(async |environment| {
+                let existing =
+                    Self::followers(environment, model, res_ids, Some(partner_ids)).await?;
+                let ids = existing.iter().map(|(id, _, _)| *id).collect();
+                environment
+                    .browse(Self::MODEL, ids)
+                    .unlink(environment)
+                    .await
+            })
+            .await
     }
 
     /// `(follower id, res_id, partner id)` of the records' followers.
@@ -228,10 +228,12 @@ impl FollowerSubscriptions {
             .get("follower_id")
             .and_then(Json::as_i64)
             .unwrap_or_default();
-        environment.enter_sudo();
-        let choices = Self::choices_as_superuser(environment, records, follower_id).await;
-        environment.leave_sudo();
-        choices
+
+        environment
+            .as_superuser(async |environment| {
+                Self::choices_as_superuser(environment, records, follower_id).await
+            })
+            .await
     }
 
     async fn choices_as_superuser(

@@ -34,9 +34,9 @@ impl FieldLabelCache {
         if let Some(found) = self.cached(environment.registry(), &key) {
             return Ok(found);
         }
-        environment.enter_sudo();
-        let loaded = FieldLabels::load(environment, schema).await;
-        environment.leave_sudo();
+        let loaded = environment
+            .as_superuser(async |environment| FieldLabels::load(environment, schema).await)
+            .await;
         let labels = Arc::new(loaded?);
         self.store(environment.registry(), key, labels.clone());
         Ok(labels)

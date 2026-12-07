@@ -34,10 +34,11 @@ impl RecipientNotifier {
         messages: &[(i64, i64, i64, &PostedMessage)],
         author_id: Option<i64>,
     ) -> Result<(), OrmError> {
-        environment.enter_sudo();
-        let notified = Self::notify_as_superuser(environment, model, messages, author_id).await;
-        environment.leave_sudo();
-        notified
+        environment
+            .as_superuser(async |environment| {
+                Self::notify_as_superuser(environment, model, messages, author_id).await
+            })
+            .await
     }
 
     async fn notify_as_superuser(

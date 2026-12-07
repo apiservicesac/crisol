@@ -61,9 +61,11 @@ impl SignupAccounts {
             .and_then(Value::as_text)
             .unwrap_or_default()
             .to_owned();
-        environment.enter_sudo();
-        let changed = Authenticator::set_password(environment, &login, password).await;
-        environment.leave_sudo();
+        let changed = environment
+            .as_superuser(async |environment| {
+                Authenticator::set_password(environment, &login, password).await
+            })
+            .await;
         changed.map_err(|error| CrisolError::Validation(error.to_string()))?;
         if let Some(partner_id) = user.get("partner_id").and_then(Value::as_integer) {
             SignupTokens::clear(environment, partner_id).await?;
@@ -91,11 +93,13 @@ impl SignupAccounts {
             ["login", "=", login],
             ["email", "=ilike", pattern]
         ]))?;
-        environment.enter_sudo();
         let users = environment
-            .search(Self::USER_MODEL, &domain, &SearchOptions::new().limit(2))
+            .as_superuser(async |environment| {
+                environment
+                    .search(Self::USER_MODEL, &domain, &SearchOptions::new().limit(2))
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let users = users?;
         if users.len() != 1 {
             return Ok(());
@@ -114,16 +118,18 @@ impl SignupAccounts {
             return Ok(None);
         };
         let domain = DomainParser::parse(&json!([["partner_id", "=", partner_id]]))?;
-        environment.enter_sudo();
         let users = environment
-            .search_read(
-                Self::USER_MODEL,
-                &domain,
-                &["name", "login", "partner_id"],
-                &SearchOptions::new().limit(1),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        Self::USER_MODEL,
+                        &domain,
+                        &["name", "login", "partner_id"],
+                        &SearchOptions::new().limit(1),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(users?.into_iter().next())
     }
 }

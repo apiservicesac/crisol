@@ -21,9 +21,10 @@ impl ActionReferences {
     ) -> Result<(), ApiError> {
         let mut references = Vec::new();
         Self::collect(arch, &mut references);
-        scope.environment.enter_sudo();
-        let resolved = Self::lookup_all(&mut scope.environment, references).await;
-        scope.environment.leave_sudo();
+        let resolved = scope
+            .environment
+            .as_superuser(async |environment| Self::lookup_all(environment, references).await)
+            .await;
         let resolved = resolved?;
         Self::replace(arch, &resolved);
         Ok(())

@@ -40,11 +40,13 @@ impl GroupImplication {
         let mut pending = vec![group_id];
         while !pending.is_empty() {
             let domain = Domain::condition("implied_ids", DomainOperator::In, json!(pending));
-            environment.enter_sudo();
             let implying = environment
-                .search(Group::NAME, &domain, &SearchOptions::new())
+                .as_superuser(async |environment| {
+                    environment
+                        .search(Group::NAME, &domain, &SearchOptions::new())
+                        .await
+                })
                 .await;
-            environment.leave_sudo();
             pending = implying?
                 .ids()
                 .iter()
@@ -102,12 +104,14 @@ impl GroupImplication {
         environment: &mut Environment,
         group_ids: &[i64],
     ) -> Result<Vec<(i64, Vec<i64>)>, OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(Group::NAME, group_ids.to_vec())
-            .read(environment, &["implied_ids"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Group::NAME, group_ids.to_vec())
+                    .read(environment, &["implied_ids"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?
             .iter()
             .filter_map(|row| {
@@ -126,15 +130,16 @@ impl GroupImplication {
         group_id: i64,
         implied: Vec<i64>,
     ) -> Result<(), OrmError> {
-        environment.enter_sudo();
-        let written = environment
-            .browse(Group::NAME, vec![group_id])
-            .write(
-                environment,
-                FieldValues::new().with("implied_ids", Value::Ids(implied)),
-            )
-            .await;
-        environment.leave_sudo();
-        written
+        environment
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Group::NAME, vec![group_id])
+                    .write(
+                        environment,
+                        FieldValues::new().with("implied_ids", Value::Ids(implied)),
+                    )
+                    .await
+            })
+            .await
     }
 }

@@ -5,7 +5,7 @@ use crisol_loader::ViewArchService;
 use std::collections::HashMap;
 
 use crisol_core::SelectionOption;
-use crisol_orm::{ModelSchema, Operation, SelectionResolver};
+use crisol_orm::{Environment, ModelSchema, Operation, SelectionResolver};
 use crisol_views::XmlElement;
 use serde_json::{Value as JsonValue, json};
 
@@ -38,9 +38,13 @@ impl MetadataEndpoints {
             .field_labels
             .labels(&mut scope.environment, schema)
             .await?;
-        scope.environment.enter_sudo();
-        let dynamic = Self::dynamic_selections(&mut scope, &state, schema).await;
-        scope.environment.leave_sudo();
+        let language = scope.user.language.clone();
+        let dynamic = scope
+            .environment
+            .as_superuser(async |environment| {
+                Self::dynamic_selections(environment, &language, &state, schema).await
+            })
+            .await;
         let body = FieldMetadata::describe(schema, &labels, &dynamic?, field_access.as_deref());
         scope.commit().await?;
         Ok(Json(body))
@@ -50,7 +54,8 @@ impl MetadataEndpoints {
     /// label a module declares as a server message comes in the user's
     /// language.
     async fn dynamic_selections(
-        scope: &mut RequestScope,
+        environment: &mut Environment,
+        language: &str,
         state: &ServerState,
         schema: &ModelSchema,
     ) -> Result<HashMap<String, Vec<SelectionOption>>, ApiError> {
@@ -62,14 +67,12 @@ impl MetadataEndpoints {
             .filter(|field| field.selection_method.is_some())
         {
             let resolved = resolver
-                .options(&mut scope.environment, &schema.name, &field.name)
+                .options(environment, &schema.name, &field.name)
                 .await?;
             let translated = resolved
                 .into_iter()
                 .map(|option| SelectionOption {
-                    label: state
-                        .translations
-                        .message(&option.label, &scope.user.language),
+                    label: state.translations.message(&option.label, language),
                     ..option
                 })
                 .collect();
@@ -88,9 +91,12 @@ impl MetadataEndpoints {
         scope.ensure(&model, Operation::READ).await?;
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
-        scope.environment.enter_sudo();
-        let located = Self::locate(&mut scope, &model, &view_type, query.view.as_deref()).await;
-        scope.environment.leave_sudo();
+        let located = scope
+            .environment
+            .as_superuser(async |environment| {
+                Self::locate(environment, &model, &view_type, query.view.as_deref()).await
+            })
+            .await;
         let (xml_id, mut arch) = match located? {
             Some((xml_id, arch)) => (JsonValue::String(xml_id), arch),
             None => (
@@ -113,22 +119,22 @@ impl MetadataEndpoints {
     /// read as the superuser. A name that is not a primary view of the
     /// model and type is not found.
     async fn locate(
-        scope: &mut RequestScope,
+        environment: &mut Environment,
         model: &str,
         view_type: &str,
         named: Option<&str>,
     ) -> Result<Option<(String, XmlElement)>, ApiError> {
         let xml_id = match named {
             Some(xml_id) => Some(
-                ViewLocator::named(&mut scope.environment, model, view_type, xml_id)
+                ViewLocator::named(environment, model, view_type, xml_id)
                     .await?
                     .ok_or_else(|| ApiError::not_found(format!("unknown view `{xml_id}`")))?,
             ),
-            None => ViewLocator::primary(&mut scope.environment, model, view_type).await?,
+            None => ViewLocator::primary(environment, model, view_type).await?,
         };
         match xml_id {
             Some(xml_id) => {
-                let arch = ViewArchService::resolve(&mut scope.environment, &xml_id).await?;
+                let arch = ViewArchService::resolve(environment, &xml_id).await?;
                 Ok(Some((xml_id, arch)))
             }
             None => Ok(None),

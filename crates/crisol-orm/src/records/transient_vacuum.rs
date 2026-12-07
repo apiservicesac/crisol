@@ -49,12 +49,14 @@ impl TransientVacuum {
         if ids.is_empty() {
             return Ok(0);
         }
-        environment.enter_sudo();
         let deleted = environment
-            .browse(&schema.name, ids.clone())
-            .unlink(environment)
+            .as_superuser(async |environment| {
+                environment
+                    .browse(&schema.name, ids.clone())
+                    .unlink(environment)
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         deleted?;
         Ok(ids.len())
     }

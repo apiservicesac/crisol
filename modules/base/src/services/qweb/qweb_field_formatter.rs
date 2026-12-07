@@ -381,12 +381,14 @@ impl QwebFieldFormatter {
         environment: &mut Environment,
         company_id: i64,
     ) -> Result<Option<i64>, OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::COMPANY_MODEL, vec![company_id])
-            .read(environment, &["currency_id"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::COMPANY_MODEL, vec![company_id])
+                    .read(environment, &["currency_id"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?
             .first()
             .and_then(|row| row.get("currency_id").and_then(Value::as_integer)))

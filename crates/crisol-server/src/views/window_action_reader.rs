@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
-use crisol_orm::{Operation, SearchOptions};
+use crisol_orm::{Environment, Operation, SearchOptions};
 use serde_json::{Value as Json, json};
 
 use crate::ApiError;
@@ -22,9 +22,10 @@ impl WindowActionReader {
     pub(crate) async fn readable(
         scope: &mut RequestScope,
     ) -> Result<BTreeMap<i64, Json>, ApiError> {
-        scope.environment.enter_sudo();
-        let loaded = Self::load(scope).await;
-        scope.environment.leave_sudo();
+        let loaded = scope
+            .environment
+            .as_superuser(async |environment| Self::load(environment).await)
+            .await;
         let (rows, xml_ids, binding_models) = loaded?;
         let mut actions = BTreeMap::new();
         for row in rows {
@@ -68,10 +69,9 @@ impl WindowActionReader {
     /// models actions are bound to, read as the superuser.
     #[allow(clippy::type_complexity)]
     async fn load(
-        scope: &mut RequestScope,
+        environment: &mut Environment,
     ) -> Result<(Vec<FieldValues>, HashMap<i64, String>, HashMap<i64, String>), ApiError> {
-        let rows = scope
-            .environment
+        let rows = environment
             .search_read(
                 Self::ACTION_MODEL,
                 &Domain::all(),
@@ -89,14 +89,14 @@ impl WindowActionReader {
                 &SearchOptions::new(),
             )
             .await?;
-        let xml_ids = Self::xml_ids(scope).await?;
-        let binding_models = Self::binding_models(scope, &rows).await?;
+        let xml_ids = Self::xml_ids(environment).await?;
+        let binding_models = Self::binding_models(environment, &rows).await?;
         Ok((rows, xml_ids, binding_models))
     }
 
     /// `model` of each `ir.model` an action is bound to (Odoo's `binding_model_id`), by id.
     async fn binding_models(
-        scope: &mut RequestScope,
+        environment: &mut Environment,
         rows: &[FieldValues],
     ) -> Result<HashMap<i64, String>, ApiError> {
         let model_ids: Vec<i64> = rows
@@ -106,8 +106,7 @@ impl WindowActionReader {
         if model_ids.is_empty() {
             return Ok(HashMap::new());
         }
-        let models = scope
-            .environment
+        let models = environment
             .search_read(
                 Self::MODEL_MODEL,
                 &Domain::condition("id", DomainOperator::In, json!(model_ids)),
@@ -126,10 +125,9 @@ impl WindowActionReader {
     }
 
     /// `module.name` of every action loaded from a data file, by action id.
-    async fn xml_ids(scope: &mut RequestScope) -> Result<HashMap<i64, String>, ApiError> {
+    async fn xml_ids(environment: &mut Environment) -> Result<HashMap<i64, String>, ApiError> {
         let domain = Domain::condition("model", DomainOperator::Equal, json!(Self::ACTION_MODEL));
-        let rows = scope
-            .environment
+        let rows = environment
             .search_read(
                 Self::IDENTIFIER_MODEL,
                 &domain,

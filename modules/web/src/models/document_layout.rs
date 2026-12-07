@@ -127,16 +127,18 @@ impl DocumentLayout {
         arguments: Json,
     ) -> Result<Json, OrmError> {
         let _ = records;
-        environment.enter_sudo();
         let layouts = environment
-            .search_read(
-                Self::LAYOUT_MODEL,
-                &Domain::all(),
-                &["view_id"],
-                &SearchOptions::new().order("sequence, id"),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        Self::LAYOUT_MODEL,
+                        &Domain::all(),
+                        &["view_id"],
+                        &SearchOptions::new().order("sequence, id"),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let layouts = layouts?;
         let id_of = |layout: &FieldValues| layout.get("id").and_then(Value::as_integer);
         Ok(Json::Array(
@@ -167,12 +169,14 @@ impl DocumentLayout {
         let Some(layout_id) = values.get("report_layout_id").and_then(Json::as_i64) else {
             return Ok(json!({}));
         };
-        environment.enter_sudo();
         let layouts = environment
-            .browse(Self::LAYOUT_MODEL, vec![layout_id])
-            .read(environment, &["view_id"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::LAYOUT_MODEL, vec![layout_id])
+                    .read(environment, &["view_id"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let view_id = layouts?
             .first()
             .and_then(|layout| layout.get("view_id").and_then(Value::as_integer));

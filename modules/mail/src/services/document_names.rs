@@ -29,16 +29,18 @@ impl DocumentNames {
         models: &[String],
     ) -> Result<HashMap<String, (i64, String)>, OrmError> {
         let domain = DomainParser::parse(&json!([["model", "in", models]]))?;
-        environment.enter_sudo();
         let rows = environment
-            .search_read(
-                Self::MODEL_MODEL,
-                &domain,
-                &["id", "model", "name"],
-                &SearchOptions::new(),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        Self::MODEL_MODEL,
+                        &domain,
+                        &["id", "model", "name"],
+                        &SearchOptions::new(),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?
             .iter()
             .filter_map(|row| {

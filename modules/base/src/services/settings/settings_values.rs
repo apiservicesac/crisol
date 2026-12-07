@@ -176,11 +176,13 @@ impl SettingsValues {
         let domain = Domain::condition("name", DomainOperator::Equal, json!(module)).and(
             Domain::condition("state", DomainOperator::In, json!(Self::INSTALLED_STATES)),
         );
-        environment.enter_sudo();
         let count = environment
-            .search_count(InstalledModule::NAME, &domain)
+            .as_superuser(async |environment| {
+                environment
+                    .search_count(InstalledModule::NAME, &domain)
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(count? > 0)
     }
 
@@ -228,11 +230,13 @@ impl SettingsValues {
         id: i64,
     ) -> Result<Option<i64>, OrmError> {
         let domain = Domain::condition("id", DomainOperator::Equal, json!(id));
-        environment.enter_sudo();
         let count = environment
-            .search_count_with(model, &domain, &SearchOptions::new().include_archived())
+            .as_superuser(async |environment| {
+                environment
+                    .search_count_with(model, &domain, &SearchOptions::new().include_archived())
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok((count? > 0).then_some(id))
     }
 

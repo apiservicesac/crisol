@@ -66,12 +66,14 @@ impl ThreadObserver {
                 .map(String::as_str)
                 .chain(["id"])
                 .collect();
-            environment.enter_sudo();
             let rows = environment
-                .browse(model, ids.to_vec())
-                .read(environment, &names)
+                .as_superuser(async |environment| {
+                    environment
+                        .browse(model, ids.to_vec())
+                        .read(environment, &names)
+                        .await
+                })
                 .await;
-            environment.leave_sudo();
             Self::follow_users(environment, model, &rows?, &user_fields).await?;
         }
         Ok(())
@@ -99,12 +101,14 @@ impl ThreadObserver {
             return Ok(());
         }
         let names: Vec<&str> = tracked.iter().map(String::as_str).chain(["id"]).collect();
-        environment.enter_sudo();
         let current = environment
-            .browse(model, ids)
-            .read(environment, &names)
+            .as_superuser(async |environment| {
+                environment
+                    .browse(model, ids)
+                    .read(environment, &names)
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let current = current?;
         let previous_by_id: HashMap<i64, &FieldValues> = previous
             .iter()
@@ -149,29 +153,27 @@ impl ThreadObserver {
         model: &str,
         ids: &[i64],
     ) -> Result<(), OrmError> {
-        environment.enter_sudo();
-        let deleted = async {
-            for (target, model_field) in [
-                (Self::MESSAGE_MODEL, "model"),
-                (FollowerSubscriptions::MODEL, "res_model"),
-                (Self::ACTIVITY_MODEL, "res_model"),
-            ] {
-                let domain = crisol_core::DomainParser::parse(&json!([
-                    [model_field, "=", model],
-                    ["res_id", "in", ids]
-                ]))?;
-                let mut options = crisol_orm::SearchOptions::new();
-                if target == Self::ACTIVITY_MODEL {
-                    options = options.include_archived();
+        environment
+            .as_superuser(async |environment| {
+                for (target, model_field) in [
+                    (Self::MESSAGE_MODEL, "model"),
+                    (FollowerSubscriptions::MODEL, "res_model"),
+                    (Self::ACTIVITY_MODEL, "res_model"),
+                ] {
+                    let domain = crisol_core::DomainParser::parse(&json!([
+                        [model_field, "=", model],
+                        ["res_id", "in", ids]
+                    ]))?;
+                    let mut options = crisol_orm::SearchOptions::new();
+                    if target == Self::ACTIVITY_MODEL {
+                        options = options.include_archived();
+                    }
+                    let found = environment.search(target, &domain, &options).await?;
+                    found.unlink(environment).await?;
                 }
-                let found = environment.search(target, &domain, &options).await?;
-                found.unlink(environment).await?;
-            }
-            Ok::<(), OrmError>(())
-        }
-        .await;
-        environment.leave_sudo();
-        deleted
+                Ok::<(), OrmError>(())
+            })
+            .await
     }
 
     /// Tracked many2one fields to users: their users follow the record

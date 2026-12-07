@@ -75,9 +75,11 @@ impl OwnPasswordChange {
             return Ok(check);
         }
         let user_id = environment.user_id().unwrap_or_default();
-        environment.enter_sudo();
-        let changed = Self::set_password(environment, user_id, new_password).await;
-        environment.leave_sudo();
+        let changed = environment
+            .as_superuser(async |environment| {
+                Self::set_password(environment, user_id, new_password).await
+            })
+            .await;
         changed?;
         records.unlink(environment).await?;
         Ok(json!({ "type": "ir.actions.client", "tag": InstalledModule::RELOAD }))

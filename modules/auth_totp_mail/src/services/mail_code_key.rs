@@ -17,12 +17,14 @@ impl MailCodeKey {
 
     pub async fn of(environment: &mut Environment, user_id: i64) -> Result<Vec<u8>, OrmError> {
         let secret = Self::database_secret(environment).await?;
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::USER_MODEL, vec![user_id])
-            .read(environment, &["login", "login_date"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::USER_MODEL, vec![user_id])
+                    .read(environment, &["login", "login_date"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let user = rows?.into_iter().next().unwrap_or_default();
         let login = user
             .get("login")
@@ -41,23 +43,22 @@ impl MailCodeKey {
 
     /// `database.secret`, created at first use (Odoo creates it with the database).
     async fn database_secret(environment: &mut Environment) -> Result<String, OrmError> {
-        environment.enter_sudo();
-        let secret = async {
-            if let Some(secret) =
-                ConfigParameters::get_str(environment, Self::SECRET_PARAMETER).await?
-            {
-                return Ok(secret);
-            }
-            let mut bytes = [0u8; Self::SECRET_BYTES];
-            getrandom::fill(&mut bytes).map_err(|error| {
-                OrmError::Core(crisol_core::CrisolError::Validation(error.to_string()))
-            })?;
-            let secret: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
-            ConfigParameters::set_str(environment, Self::SECRET_PARAMETER, Some(&secret)).await?;
-            Ok(secret)
-        }
-        .await;
-        environment.leave_sudo();
-        secret
+        environment
+            .as_superuser(async |environment| {
+                if let Some(secret) =
+                    ConfigParameters::get_str(environment, Self::SECRET_PARAMETER).await?
+                {
+                    return Ok(secret);
+                }
+                let mut bytes = [0u8; Self::SECRET_BYTES];
+                getrandom::fill(&mut bytes).map_err(|error| {
+                    OrmError::Core(crisol_core::CrisolError::Validation(error.to_string()))
+                })?;
+                let secret: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+                ConfigParameters::set_str(environment, Self::SECRET_PARAMETER, Some(&secret))
+                    .await?;
+                Ok(secret)
+            })
+            .await
     }
 }

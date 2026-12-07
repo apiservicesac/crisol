@@ -22,25 +22,28 @@ impl LanguageFormats {
     /// The formats of a language code (`es_PE`); English's when it is unknown.
     pub async fn load(environment: &mut Environment, code: &str) -> Result<Self, OrmError> {
         let domain = Domain::condition("code", DomainOperator::Equal, json!(code));
-        environment.enter_sudo();
-        let active_test = environment.active_test();
-        environment.set_active_test(false);
         let rows = environment
-            .search_read(
-                Self::LANGUAGE_MODEL,
-                &domain,
-                &[
-                    "date_format",
-                    "time_format",
-                    "decimal_point",
-                    "thousands_sep",
-                    "grouping",
-                ],
-                &SearchOptions::new().limit(1),
-            )
+            .as_superuser(async |environment| {
+                let active_test = environment.active_test();
+                environment.set_active_test(false);
+                let rows = environment
+                    .search_read(
+                        Self::LANGUAGE_MODEL,
+                        &domain,
+                        &[
+                            "date_format",
+                            "time_format",
+                            "decimal_point",
+                            "thousands_sep",
+                            "grouping",
+                        ],
+                        &SearchOptions::new().limit(1),
+                    )
+                    .await;
+                environment.set_active_test(active_test);
+                rows
+            })
             .await;
-        environment.set_active_test(active_test);
-        environment.leave_sudo();
         let Some(row) = rows?.into_iter().next() else {
             return Ok(Self::default());
         };

@@ -114,9 +114,11 @@ impl MessagePoster {
             }
             rows.push(values);
         }
-        environment.enter_sudo();
-        let created = Self::create(environment, model, rows, &attached).await;
-        environment.leave_sudo();
+        let created = environment
+            .as_superuser(async |environment| {
+                Self::create(environment, model, rows, &attached).await
+            })
+            .await;
         let message_ids = created?;
         if let Some(author_id) = author_id {
             let commented: Vec<i64> = messages
@@ -189,15 +191,17 @@ impl MessagePoster {
             .enforces_access()
             .then(|| environment.user_id())
             .flatten();
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::ATTACHMENT_MODEL, attachment_ids.to_vec())
-            .read(
-                environment,
-                &["id", "res_model", "res_id", "res_field", "create_uid"],
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::ATTACHMENT_MODEL, attachment_ids.to_vec())
+                    .read(
+                        environment,
+                        &["id", "res_model", "res_id", "res_field", "create_uid"],
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?
             .iter()
             .filter(|row| {
@@ -218,12 +222,14 @@ impl MessagePoster {
         environment: &mut Environment,
         partner_id: i64,
     ) -> Result<Option<String>, OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::PARTNER_MODEL, vec![partner_id])
-            .read(environment, &["name", "email"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::PARTNER_MODEL, vec![partner_id])
+                    .read(environment, &["name", "email"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let rows = rows?;
         let Some(row) = rows.first() else {
             return Ok(None);

@@ -20,25 +20,27 @@ impl ActivityGroups {
             return Ok(json!([]));
         };
         let domain = DomainParser::parse(&json!([["user_id", "=", user_id]]))?;
-        environment.enter_sudo();
         let rows = environment
-            .search_read(
-                Self::MODEL,
-                &domain,
-                &[
-                    "id",
-                    "res_model",
-                    "res_id",
-                    "res_name",
-                    "summary",
-                    "activity_type_id",
-                    "icon",
-                    "date_deadline",
-                ],
-                &SearchOptions::new().order("date_deadline, id"),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        Self::MODEL,
+                        &domain,
+                        &[
+                            "id",
+                            "res_model",
+                            "res_id",
+                            "res_name",
+                            "summary",
+                            "activity_type_id",
+                            "icon",
+                            "date_deadline",
+                        ],
+                        &SearchOptions::new().order("date_deadline, id"),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let rows = rows?;
         let today = ActivityStates::today(environment).await?;
         let type_ids: Vec<i64> = rows

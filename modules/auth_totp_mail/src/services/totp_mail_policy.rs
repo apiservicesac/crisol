@@ -19,9 +19,11 @@ impl TotpMailPolicy {
         match policy.as_deref() {
             Some(Self::ALL_USERS) => Ok(true),
             Some(Self::EMPLOYEES) => {
-                environment.enter_sudo();
-                let context = UserContextLoader::load(environment, user_id).await;
-                environment.leave_sudo();
+                let context = environment
+                    .as_superuser(async |environment| {
+                        UserContextLoader::load(environment, user_id).await
+                    })
+                    .await;
                 Ok(context.is_ok_and(|context| context.has_group(Self::INTERNAL_GROUP)))
             }
             _ => Ok(false),

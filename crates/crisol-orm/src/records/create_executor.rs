@@ -42,9 +42,11 @@ impl CreateExecutor {
             for row in &rows {
                 NestedWriteGuard::check(environment, model, row).await?;
             }
-            environment.enter_sudo();
-            let created = Self::create_unguarded(environment, model, rows).await;
-            environment.leave_sudo();
+            let created = environment
+                .as_superuser(async |environment| {
+                    Self::create_unguarded(environment, model, rows).await
+                })
+                .await;
             let ids = created?;
             RecordGuard::ensure_after(environment, model, &ids, &rules).await?;
             environment.records_changed(model).await?;

@@ -48,9 +48,9 @@ impl ReportEndpoints {
             return Ok(Json(json!([])));
         }
         let environment = &mut scope.environment;
-        environment.enter_sudo();
-        let reports = Self::bound_reports(environment, &model).await;
-        environment.leave_sudo();
+        let reports = environment
+            .as_superuser(async |environment| Self::bound_reports(environment, &model).await)
+            .await;
         let reports = reports?;
         let report_ids: Vec<i64> = reports
             .iter()
@@ -174,9 +174,9 @@ impl ReportEndpoints {
     ) -> Result<(FieldValues, Option<FieldValues>), ApiError> {
         let user_id = scope.user.user_id;
         let environment = &mut scope.environment;
-        environment.enter_sudo();
-        let found = Self::read_job(environment, job_id).await;
-        environment.leave_sudo();
+        let found = environment
+            .as_superuser(async |environment| Self::read_job(environment, job_id).await)
+            .await;
         let (job, file) = found?;
         if job.get("user_id").and_then(Value::as_integer) != Some(user_id) {
             return Err(ApiError::not_found(format!("No print job {job_id}")));

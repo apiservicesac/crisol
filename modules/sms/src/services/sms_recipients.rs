@@ -49,9 +49,11 @@ impl SmsRecipients {
             Some(partner_id) => (Self::PARTNER_MODEL.to_owned(), partner_id),
             None => (model, res_id),
         };
-        environment.enter_sudo();
-        let names = environment.display_names(&name_model, &[name_id]).await;
-        environment.leave_sudo();
+        let names = environment
+            .as_superuser(async |environment| {
+                environment.display_names(&name_model, &[name_id]).await
+            })
+            .await;
         Ok(names?
             .remove(&name_id)
             .map_or(Json::Bool(false), Json::String))
@@ -138,12 +140,14 @@ impl SmsRecipients {
         res_id: i64,
         fields: &[&str],
     ) -> Result<crisol_core::FieldValues, OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(model, vec![res_id])
-            .read(environment, fields)
+            .as_superuser(async |environment| {
+                environment
+                    .browse(model, vec![res_id])
+                    .read(environment, fields)
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?.into_iter().next().unwrap_or_default())
     }
 }

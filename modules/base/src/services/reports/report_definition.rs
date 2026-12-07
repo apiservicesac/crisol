@@ -35,9 +35,9 @@ impl ReportDefinition {
     pub const PDF_TYPE: &'static str = "qweb-pdf";
 
     pub async fn load(environment: &mut Environment, reference: &str) -> Result<Self, OrmError> {
-        environment.enter_sudo();
-        let rows = Self::search(environment, reference).await;
-        environment.leave_sudo();
+        let rows = environment
+            .as_superuser(async |environment| Self::search(environment, reference).await)
+            .await;
         let row = rows?.into_iter().next().ok_or_else(|| {
             CrisolError::Validation(format!("The report {reference} does not exist."))
         })?;

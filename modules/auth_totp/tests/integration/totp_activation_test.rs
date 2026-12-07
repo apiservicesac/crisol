@@ -127,14 +127,15 @@ async fn enable(environment: &mut Environment, ann: i64) -> String {
 }
 
 async fn call(environment: &mut Environment, user: i64, method: &str, arguments: Json) -> Json {
-    environment.enter_sudo();
-    let answer = environment
-        .browse("res.users", vec![user])
-        .call(environment, method, arguments)
+    environment
+        .as_superuser(async |environment| {
+            environment
+                .browse("res.users", vec![user])
+                .call(environment, method, arguments)
+                .await
+                .unwrap()
+        })
         .await
-        .unwrap();
-    environment.leave_sudo();
-    answer
 }
 
 #[tokio::test]
@@ -261,11 +262,13 @@ async fn trusted_browsers_skip_the_code_until_the_password_changes() {
         .await,
         json!(false)
     );
-    environment.enter_sudo();
-    Authenticator::set_password(&mut environment, "ann", "new-password")
-        .await
-        .unwrap();
-    environment.leave_sudo();
+    environment
+        .as_superuser(async |environment| {
+            Authenticator::set_password(environment, "ann", "new-password")
+                .await
+                .unwrap();
+        })
+        .await;
     assert_eq!(
         call(
             &mut environment,

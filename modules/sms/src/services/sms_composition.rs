@@ -33,12 +33,14 @@ impl SmsComposition {
         let Some(template_id) = composer.get("template_id").and_then(Json::as_i64) else {
             return Ok(composer.get("body").cloned().unwrap_or(Json::Bool(false)));
         };
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::TEMPLATE_MODEL, vec![template_id])
-            .read(environment, &["body"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::TEMPLATE_MODEL, vec![template_id])
+                    .read(environment, &["body"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let template = rows?
             .first()
             .and_then(|row| row.get("body"))

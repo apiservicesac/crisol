@@ -56,28 +56,28 @@ impl SecurityUpdateNotifier {
             "content": environment.translate(&content),
             "date": Utc::now().format("%Y-%m-%d %H:%M:%S UTC").to_string(),
         });
-        environment.enter_sudo();
-        let notified = async {
-            let users = environment
-                .browse(Self::MODEL, user_ids.to_vec())
-                .read(environment, &["id", "email"])
-                .await?;
-            for user in users {
-                let has_email = user
-                    .get("email")
-                    .and_then(Value::as_text)
-                    .is_some_and(|email| !email.trim().is_empty());
-                if let (true, Some(user_id)) =
-                    (has_email, user.get("id").and_then(Value::as_integer))
-                {
-                    TemplateMailer::send_mail(environment, template_id, user_id, &context).await?;
+
+        environment
+            .as_superuser(async |environment| {
+                let users = environment
+                    .browse(Self::MODEL, user_ids.to_vec())
+                    .read(environment, &["id", "email"])
+                    .await?;
+                for user in users {
+                    let has_email = user
+                        .get("email")
+                        .and_then(Value::as_text)
+                        .is_some_and(|email| !email.trim().is_empty());
+                    if let (true, Some(user_id)) =
+                        (has_email, user.get("id").and_then(Value::as_integer))
+                    {
+                        TemplateMailer::send_mail(environment, template_id, user_id, &context)
+                            .await?;
+                    }
                 }
-            }
-            Ok(())
-        }
-        .await;
-        environment.leave_sudo();
-        notified
+                Ok(())
+            })
+            .await
     }
 }
 

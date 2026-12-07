@@ -117,12 +117,14 @@ impl TotpActivation {
         ) else {
             return Ok(None);
         };
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::USER_MODEL, vec![user_id])
-            .read(environment, &["login", "company_id"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::USER_MODEL, vec![user_id])
+                    .read(environment, &["login", "company_id"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let user = rows?.into_iter().next().unwrap_or_default();
         let login = user
             .get("login")
@@ -156,9 +158,11 @@ impl TotpActivation {
         let Some(code) = TotpLogin::parse_code(code) else {
             return Err(Self::refused(environment, Self::NUMBERS_ONLY));
         };
-        environment.enter_sudo();
-        let wizards = records.read(environment, &["user_id", "secret"]).await;
-        environment.leave_sudo();
+        let wizards = environment
+            .as_superuser(async |environment| {
+                records.read(environment, &["user_id", "secret"]).await
+            })
+            .await;
         let wizard = wizards?.into_iter().next().unwrap_or_default();
         let user_id = wizard
             .get("user_id")
@@ -181,20 +185,22 @@ impl TotpActivation {
         let Some(counter) = counter else {
             return Err(Self::refused(environment, TotpLogin::WRONG_CODE));
         };
-        environment.enter_sudo();
         let written = environment
-            .browse(Self::USER_MODEL, vec![user_id])
-            .write(
-                environment,
-                FieldValues::new()
-                    .with("totp_secret", secret.as_str())
-                    .with(
-                        "totp_last_counter",
-                        i64::try_from(counter).unwrap_or(i64::MAX),
-                    ),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::USER_MODEL, vec![user_id])
+                    .write(
+                        environment,
+                        FieldValues::new()
+                            .with("totp_secret", secret.as_str())
+                            .with(
+                                "totp_last_counter",
+                                i64::try_from(counter).unwrap_or(i64::MAX),
+                            ),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         written?;
         records.unlink(environment).await?;
         Ok(json!({
@@ -222,21 +228,22 @@ impl TotpActivation {
             return Err(Self::refused(environment, Self::NOT_ALLOWED));
         }
         TrustedDevices::revoke(environment, records.ids()).await?;
-        environment.enter_sudo();
-        let written = records
-            .write(
-                environment,
-                FieldValues::new()
-                    .with("totp_secret", Value::Null)
-                    .with("totp_last_counter", Value::Null),
-            )
-            .await;
         let names = environment
-            .display_names(Self::USER_MODEL, records.ids())
-            .await;
-        environment.leave_sudo();
-        written?;
-        let names: Vec<String> = names?.into_values().collect();
+            .as_superuser(async |environment| {
+                records
+                    .write(
+                        environment,
+                        FieldValues::new()
+                            .with("totp_secret", Value::Null)
+                            .with("totp_last_counter", Value::Null),
+                    )
+                    .await?;
+                environment
+                    .display_names(Self::USER_MODEL, records.ids())
+                    .await
+            })
+            .await?;
+        let names: Vec<String> = names.into_values().collect();
         Ok(json!({
             "type": "ir.actions.client",
             "tag": "display_notification",
@@ -249,9 +256,9 @@ impl TotpActivation {
     }
 
     async fn is_admin(environment: &mut Environment, user_id: i64) -> Result<bool, OrmError> {
-        environment.enter_sudo();
-        let context = UserContextLoader::load(environment, user_id).await;
-        environment.leave_sudo();
+        let context = environment
+            .as_superuser(async |environment| UserContextLoader::load(environment, user_id).await)
+            .await;
         Ok(context.is_ok_and(|context| context.has_group(Self::ADMIN_GROUP)))
     }
 

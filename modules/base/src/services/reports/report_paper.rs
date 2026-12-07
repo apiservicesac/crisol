@@ -14,10 +14,9 @@ impl ReportPaper {
         environment: &mut Environment,
         paperformat_id: Option<i64>,
     ) -> Result<PdfPaper, OrmError> {
-        environment.enter_sudo();
-        let paper = Self::read(environment, paperformat_id).await;
-        environment.leave_sudo();
-        paper
+        environment
+            .as_superuser(async |environment| Self::read(environment, paperformat_id).await)
+            .await
     }
 
     async fn read(

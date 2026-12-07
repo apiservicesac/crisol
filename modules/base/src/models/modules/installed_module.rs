@@ -145,9 +145,9 @@ impl InstalledModule {
         let installed = Domain::condition("id", DomainOperator::In, json!(records.ids())).and(
             Domain::condition("state", DomainOperator::Equal, json!(Self::INSTALLED)),
         );
-        environment.enter_sudo();
-        let marked = Self::mark_upgrade(environment, &installed).await;
-        environment.leave_sudo();
+        let marked = environment
+            .as_superuser(async |environment| Self::mark_upgrade(environment, &installed).await)
+            .await;
         marked?;
         Ok(Self::reload())
     }

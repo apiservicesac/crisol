@@ -63,15 +63,14 @@ impl TotpMailLogin {
             "ip": detail("ip"),
         });
         let template_id = XmlReferences::record_id(environment, Self::TEMPLATE).await?;
-        environment.enter_sudo();
-        let sent = async {
-            let mail_id =
-                TemplateMailer::send_mail(environment, template_id, user_id, &context).await?;
-            MailQueue::send(environment, &[mail_id]).await?;
-            MailQueue::failure(environment, mail_id).await
-        }
-        .await;
-        environment.leave_sudo();
+        let sent = environment
+            .as_superuser(async |environment| {
+                let mail_id =
+                    TemplateMailer::send_mail(environment, template_id, user_id, &context).await?;
+                MailQueue::send(environment, &[mail_id]).await?;
+                MailQueue::failure(environment, mail_id).await
+            })
+            .await;
         Ok(match sent? {
             Some(reason) => json!({
                 "error": environment.translate(&Self::DELIVERY_FAILED).replace("%s", &reason)

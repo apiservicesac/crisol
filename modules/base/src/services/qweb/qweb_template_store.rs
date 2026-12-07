@@ -39,9 +39,9 @@ impl QwebTemplateStore {
         }
         let previous = environment.language().to_owned();
         environment.set_language(language);
-        environment.enter_sudo();
-        let compiled = Self::compile(environment, name, view_id).await;
-        environment.leave_sudo();
+        let compiled = environment
+            .as_superuser(async |environment| Self::compile(environment, name, view_id).await)
+            .await;
         environment.set_language(&previous);
         let template = Arc::new(compiled?);
         QwebTemplateCache::put(key, stamp, template.clone());

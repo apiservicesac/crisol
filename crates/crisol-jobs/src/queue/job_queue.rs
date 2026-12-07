@@ -25,9 +25,9 @@ impl JobQueue {
         {
             values = values.with("user_id", user_id);
         }
-        environment.enter_sudo();
-        let created = environment.create(Self::MODEL, vec![values]).await;
-        environment.leave_sudo();
+        let created = environment
+            .as_superuser(async |environment| environment.create(Self::MODEL, vec![values]).await)
+            .await;
         created?
             .ids()
             .first()

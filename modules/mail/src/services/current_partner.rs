@@ -21,12 +21,14 @@ impl CurrentPartner {
         environment: &mut Environment,
         user_id: i64,
     ) -> Result<Option<i64>, OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::USER_MODEL, vec![user_id])
-            .read(environment, &["partner_id"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::USER_MODEL, vec![user_id])
+                    .read(environment, &["partner_id"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?
             .first()
             .and_then(|row| row.get("partner_id"))
@@ -38,12 +40,14 @@ impl CurrentPartner {
         environment: &mut Environment,
         user_ids: &[i64],
     ) -> Result<HashMap<i64, i64>, OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::USER_MODEL, user_ids.to_vec())
-            .read(environment, &["id", "partner_id"])
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::USER_MODEL, user_ids.to_vec())
+                    .read(environment, &["id", "partner_id"])
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         Ok(rows?
             .iter()
             .filter_map(|row| {

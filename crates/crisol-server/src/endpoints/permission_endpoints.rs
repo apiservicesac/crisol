@@ -81,9 +81,11 @@ impl PermissionEndpoints {
         let mut scope = RequestScope::open(&state, &headers).await?;
         scope.ensure(Self::GRANT_MODEL, Operation::READ).await?;
         let environment = &mut scope.environment;
-        environment.enter_sudo();
-        let user = UserContextLoader::load(environment, request.user_id).await;
-        environment.leave_sudo();
+        let user = environment
+            .as_superuser(async |environment| {
+                UserContextLoader::load(environment, request.user_id).await
+            })
+            .await;
         let policy = state.permissions.policy(environment, &user?).await?;
         let registry = state.registry.current();
         let mut models: Vec<String> = if request.models.is_empty() {
@@ -144,9 +146,9 @@ impl PermissionEndpoints {
         let mut scope = RequestScope::open(&state, &headers).await?;
         scope.ensure(Self::GRANT_MODEL, Operation::READ).await?;
         let environment = &mut scope.environment;
-        environment.enter_sudo();
-        let grants = GrantLoader::active(environment).await;
-        environment.leave_sudo();
+        let grants = environment
+            .as_superuser(async |environment| GrantLoader::active(environment).await)
+            .await;
         let grant = grants?
             .into_iter()
             .find(|grant| grant.id == grant_id)
@@ -217,9 +219,9 @@ impl PermissionEndpoints {
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
         let environment = &mut scope.environment;
-        environment.enter_sudo();
-        let loaded = Self::load_privileges(environment).await;
-        environment.leave_sudo();
+        let loaded = environment
+            .as_superuser(async |environment| Self::load_privileges(environment).await)
+            .await;
         let body = loaded?;
         scope.commit().await?;
         Ok(Json(body))

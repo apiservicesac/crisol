@@ -34,17 +34,19 @@ impl SmsPoster {
             .first()
             .and_then(|row| row.get("author_id"))
             .and_then(Value::as_integer);
-        environment.enter_sudo();
-        let queued = Self::queue(
-            environment,
-            message_id,
-            author_id,
-            text,
-            recipients,
-            country,
-        )
-        .await;
-        environment.leave_sudo();
+        let queued = environment
+            .as_superuser(async |environment| {
+                Self::queue(
+                    environment,
+                    message_id,
+                    author_id,
+                    text,
+                    recipients,
+                    country,
+                )
+                .await
+            })
+            .await;
         queued?;
         Ok(message_id)
     }
@@ -60,9 +62,9 @@ impl SmsPoster {
             .iter()
             .map(|number| Self::sms_values(text, None, Some(number), country, None))
             .collect();
-        environment.enter_sudo();
-        let created = environment.create(SmsQueue::MODEL, rows).await;
-        environment.leave_sudo();
+        let created = environment
+            .as_superuser(async |environment| environment.create(SmsQueue::MODEL, rows).await)
+            .await;
         Ok(created?.ids().to_vec())
     }
 

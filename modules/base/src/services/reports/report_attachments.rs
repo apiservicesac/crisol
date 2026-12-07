@@ -54,16 +54,18 @@ impl ReportAttachments {
                 DomainOperator::Equal,
                 json!(name),
             ));
-        environment.enter_sudo();
         let rows = environment
-            .search_read(
-                Self::ATTACHMENT_MODEL,
-                &domain,
-                &["checksum"],
-                &SearchOptions::new().limit(1),
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .search_read(
+                        Self::ATTACHMENT_MODEL,
+                        &domain,
+                        &["checksum"],
+                        &SearchOptions::new().limit(1),
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let Some(checksum) = rows?
             .first()
             .and_then(|row| row.get("checksum").and_then(Value::as_text))
@@ -84,22 +86,24 @@ impl ReportAttachments {
     ) -> Result<(), OrmError> {
         let store = Self::store(environment)?;
         let checksum = store.store(content).await?;
-        environment.enter_sudo();
         let created = environment
-            .create(
-                Self::ATTACHMENT_MODEL,
-                vec![
-                    FieldValues::new()
-                        .with("name", name)
-                        .with("res_model", model)
-                        .with("res_id", record_id)
-                        .with("checksum", checksum)
-                        .with("file_size", content.len() as i64)
-                        .with("mimetype", Self::PDF_MIMETYPE),
-                ],
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .create(
+                        Self::ATTACHMENT_MODEL,
+                        vec![
+                            FieldValues::new()
+                                .with("name", name)
+                                .with("res_model", model)
+                                .with("res_id", record_id)
+                                .with("checksum", checksum)
+                                .with("file_size", content.len() as i64)
+                                .with("mimetype", Self::PDF_MIMETYPE),
+                        ],
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         created.map(|_| ())
     }
 

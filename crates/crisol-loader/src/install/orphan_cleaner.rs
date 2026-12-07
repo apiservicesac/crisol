@@ -154,12 +154,14 @@ impl OrphanCleaner {
         record_id: i64,
     ) -> Result<Result<(), String>, LoaderError> {
         Self::savepoint(environment, "SAVEPOINT").await?;
-        environment.enter_sudo();
         let deleted = environment
-            .browse(model, vec![record_id])
-            .unlink(environment)
+            .as_superuser(async |environment| {
+                environment
+                    .browse(model, vec![record_id])
+                    .unlink(environment)
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         match deleted {
             Ok(()) => {
                 Self::savepoint(environment, "RELEASE SAVEPOINT").await?;

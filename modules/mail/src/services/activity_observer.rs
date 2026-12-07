@@ -17,21 +17,23 @@ impl ActivityObserver {
     );
 
     async fn assigned(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
-        environment.enter_sudo();
         let rows = environment
-            .browse(Self::MODEL, ids.to_vec())
-            .read(
-                environment,
-                &[
-                    "res_model",
-                    "res_id",
-                    "user_id",
-                    "summary",
-                    "activity_type_id",
-                ],
-            )
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Self::MODEL, ids.to_vec())
+                    .read(
+                        environment,
+                        &[
+                            "res_model",
+                            "res_id",
+                            "user_id",
+                            "summary",
+                            "activity_type_id",
+                        ],
+                    )
+                    .await
+            })
             .await;
-        environment.leave_sudo();
         let current_user = environment.user_id();
         for row in rows? {
             let (Some(model), Some(res_id), Some(user_id)) = (
