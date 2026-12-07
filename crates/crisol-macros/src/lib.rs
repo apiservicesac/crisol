@@ -5,6 +5,8 @@
 //! - `#[methods]` turns `#[api(...)]`, `#[override_of(...)]` and
 //!   `#[constraint(...)]` functions of an `impl` block into model methods,
 //!   overrides and constraints.
+//! - `#[module(manifest = "manifest.toml")]` declares a module's manifest,
+//!   data and translation files from its `manifest.toml`.
 
 mod aggregate_expression;
 mod api_arguments;
@@ -26,6 +28,9 @@ mod model_delegation;
 mod model_expansion;
 mod model_field;
 mod model_struct;
+mod module_arguments;
+mod module_expansion;
+mod module_files;
 mod override_arguments;
 mod override_method;
 mod string_list;
@@ -35,6 +40,7 @@ use proc_macro::TokenStream;
 use extend_expansion::ExtendExpansion;
 use methods_expansion::MethodsExpansion;
 use model_expansion::ModelExpansion;
+use module_expansion::ModuleExpansion;
 
 /// Declares a new model: `#[model(name = "sale.order", description = "Sales order", order = "id desc")]`.
 ///
@@ -126,4 +132,15 @@ pub fn extend(arguments: TokenStream, item: TokenStream) -> TokenStream {
 #[proc_macro_attribute]
 pub fn methods(arguments: TokenStream, item: TokenStream) -> TokenStream {
     MethodsExpansion::expand(arguments.into(), item.into()).into()
+}
+
+/// Completes a module's `impl Module` from its manifest:
+/// `#[module(manifest = "manifest.toml")] impl Module for SaleModule { fn register(..) }`.
+/// `manifest()`, `data_files()`, `renamed_identifiers()` and
+/// `translation_files()` (every `.po`/`.pot` of `i18n/` and `i18n_extra/`)
+/// are generated, the files embedded with `include_str!`, and the module
+/// type gets `NAME`. A missing file is a compile error.
+#[proc_macro_attribute]
+pub fn module(arguments: TokenStream, item: TokenStream) -> TokenStream {
+    ModuleExpansion::expand(arguments.into(), item.into()).into()
 }
