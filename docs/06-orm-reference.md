@@ -338,7 +338,11 @@ Odoo's `tracking=`: the field's changes are logged in the chatter of models inhe
 
 ### Record observers
 
-`RecordObserver` (`RegistryBuilder::record_observer`) is told about the records of the models it `observes` as the public API creates (`created`, after the rows exist), writes (`written`, with each record's values of its `previous_fields` that the write gave, read before the write as the superuser) and deletes them (`unlinking`, before the rows go). It runs after the access checks, in the caller's environment, inside the same transaction: Odoo's overrides of `create`, `write` and `unlink` in a mixin. Writes and creations the ORM does on its own (delegated parents, one2many children, recomputations) are not observed.
+`RecordObserver` (`RegistryBuilder::record_observer`) is told about the records of the models it `observes` as the public API creates (`created`, after the rows exist, with the values they were created with), writes (`written`, with each record's values of its `previous_fields` that the write gave, read before the write as the superuser) and deletes them (`unlinking`, before the rows go), and after a method that changes data (`#[api(write)]`) ran on them or they were exported (`called`, with the method's name, `export` for `RecordSet::export`, and its arguments). It runs after the access checks, in the caller's environment, inside the same transaction, whoever calls (the API, a job, another module): Odoo's overrides of `create`, `write` and `unlink` in a mixin. Writes and creations the ORM does on its own (delegated parents, one2many children, recomputations) are not observed. `mail` uses it for the chatter and `base` for the audit log (`AuditObserver`).
+
+### Audit log
+
+Every change goes to `audit.log`, by whatever path it comes: created, written (old and new values) and deleted records, the calls of methods that change data, and exports, with their user. Credentials are redacted (`SecretRedactor`) and file contents left out. Models whose records are a log or bookkeeping themselves are declared `unaudited` (`#[model(.., unaudited)]`, builder `.unaudited()`): `audit.log`, sessions, devices, user logs, jobs and cron triggers, the chatter's messages, tracking values, followers, notifications and mails. Records created by installing modules (`Environment::as_installer`, Odoo's `install_mode`) are not audited.
 
 ### Settings parameters
 
@@ -347,6 +351,29 @@ Odoo's `tracking=`: the field's changes are logged in the chatter of models inhe
 ### Other options
 
 `order = "name, id desc"` (default order), `unique = "company_id, code"` (unique index, may repeat), `description = ".."`.
+
+A `#[model]` type also carries `NAME` (the model, `"sale.order"`) and `TABLE` (`"sale_order"`): code names models through `SaleOrder::NAME` instead of spelling them, and the few SQL statements a crate writes on its own tables quote `SaleOrder::TABLE` with `SqlIdentifier`.
+
+## Environment
+
+- **Superuser.** `environment.as_superuser(async |environment| { .. }).await` runs a block as the superuser (Odoo's `sudo()`); it is the only way in and out, so a `?` inside cannot leave the environment in sudo.
+- **External identifiers.** `environment.reference("base.group_user")` is Odoo's `env.ref`: the record id, read as the superuser, or an error; `reference_optional` answers `None` instead, and `reference_in(model, xml_id)` only a record of that model.
+- **Services.** The server and the job workers begin environments with `Environment::begin_with(registry, pool, &services)`: `EnvironmentServices` holds the attachment store, the PDF engine, the message translator and the language loader of the process.
+- **Domains in Rust.** Fixed domains use the typed constructors, `Domain::equal("state", json!("draft")).and(Domain::is_in("id", json!(ids)))`, `.or(..)` and `Domain::condition(path, DomainOperator::X, value)`; JSON domains (`DomainParser`) are for the API and data files.
+- **JSON values.** `Value::from_json(kind, json)` reads API and data JSON into a value of a field kind.
+
+## Extension points
+
+What a module registers in `register(&self, registry)` besides models, extensions and methods:
+
+| Registration | What it is for |
+|---|---|
+| `registry.record_observer(Arc::new(X))` | react to created, written, deleted records and data-changing calls (chatter, audit, language activation) |
+| `registry.change_observer(Arc::new(X))` | be told a model changed, whoever changed it (permission caches) |
+| `registry.defaults_provider(Arc::new(X))` | defaults stored as data (`ir.default`) |
+| `registry.job(X)` | a background job handler, under `X::name()` (`docs/10-jobs.md`) |
+| `registry.view_processor(Arc::new(X))` | change the arch of views before the client gets them (Odoo's `_get_view`): base labels the tax ID and orders address fields |
+| `registry.sign_in_observer(Arc::new(X))` | be told a user signed in, with the request's base URL (base saves `web.base.url`) |
 
 ## Macro checks
 

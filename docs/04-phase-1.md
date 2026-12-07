@@ -11,7 +11,7 @@
 | Translations | `crisol-loader` | `.po` per module (compiled and XML-only), `crisol i18n-export <module>` generates the `.pot`, the user's language translates labels, options, menus and view texts (since phase 2, Odoo-format files stored as translated records: `docs/07-translations.md`) |
 | ORM | `crisol-orm` | Searches hide archived records (`active = false`) unless the domain mentions `active`, like Odoo's `active_test` |
 | XML data | `crisol-views`, `crisol-loader` | Odoo-style CSV files (`model.csv`, `field:id` columns) and `refs="a,b"` for many2many |
-| Web client | `web/` | React + Vite + TypeScript + Tailwind + TanStack Query: login, menu, list, kanban, form with widgets by type, `invisible`/`readonly`/`required` expressions, search, pagination |
+| Web client | `web/` | Angular + TypeScript + Tailwind + Transloco: login, menu, list, kanban, form with widgets by type, `invisible`/`readonly`/`required` expressions, search, pagination |
 
 ## Try it
 

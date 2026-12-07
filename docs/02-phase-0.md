@@ -115,4 +115,4 @@ crisol --addons-path /srv/crisol/addons view base.view_partner_form --modules my
 
 ## Next: phase 1
 
-Users, groups and model permissions (`access.csv`), sessions, the generic JSON API with OpenAPI, and the React web client that renders the resolved views.
+Users, groups and model permissions (`access.csv`), sessions, the generic JSON API with OpenAPI, and the web client (Angular) that renders the resolved views.

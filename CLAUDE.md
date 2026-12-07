@@ -15,6 +15,9 @@ Crisol ERP is an open source ERP in Rust: modular and inheritable like Odoo, wit
 
 - Everything in English: code, comments, messages, docs inside crates. Spanish goes to `.po` files.
 - Object oriented: one type (struct, enum or trait) per file, file named after the type in snake_case. `mod.rs`/`lib.rs` only declare and re-export.
+- Folders group the files of one concern (`crates/crisol-loader/src/translations/`, `modules/base/src/models/partners/`); a crate's API is re-exported from its root and items it keeps to itself are `pub(crate)`. The crate map and the dependency rules are in `docs/01-architecture.md`: the kernel never depends on a module, `base` holds no infrastructure (`crisol-transport`), the server only transports.
+- A module is declared in its `manifest.toml` (`#[module(manifest = "manifest.toml")]`): data files, dependencies and texts are never repeated in Rust. Models are named through their type (`User::NAME`, `Job::TABLE`), never spelled.
+- Superuser code goes through `environment.as_superuser(async |environment| ..)`; external identifiers through `environment.reference(..)`; fixed domains through the typed `Domain` constructors.
 - Behaviour lives in `impl` blocks; no free functions outside `main.rs` and tests.
 - Descriptive names: `context`, `record`, `field_name`, never `ctx`, `r`, `k`, `v`, `fn`.
 - Constants are associated constants of the type that owns them, never loose module constants.
