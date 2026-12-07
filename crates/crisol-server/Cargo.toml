@@ -8,27 +8,27 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-axum = { version = "0.8.9", features = ["multipart"] }
-base64 = "0.22.1"
-chrono = "0.4.45"
-crisol-core = { version = "0.1.0", path = "../crisol-core" }
-crisol-loader = { version = "0.1.0", path = "../crisol-loader" }
-crisol-orm = { version = "0.1.0", path = "../crisol-orm" }
-crisol-security = { version = "0.1.0", path = "../crisol-security" }
-crisol-views = { version = "0.1.0", path = "../crisol-views" }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.157"
-sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net"] }
-ipnet = "2.12.3"
-subtle = "2.6.1"
-tower-http = { version = "0.7.1", features = ["fs", "set-header"] }
-tracing = "0.1.44"
+axum = { workspace = true, features = ["multipart"] }
+base64.workspace = true
+chrono.workspace = true
+crisol-core.workspace = true
+crisol-loader.workspace = true
+crisol-orm.workspace = true
+crisol-security.workspace = true
+crisol-views.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sqlx = { workspace = true, features = ["postgres", "runtime-tokio"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net"] }
+ipnet.workspace = true
+subtle.workspace = true
+tower-http = { workspace = true, features = ["fs", "set-header"] }
+tracing.workspace = true
 
 [dev-dependencies]
-crisol-module-base = { path = "../../modules/base" }
-crisol-testkit = { path = "../crisol-testkit" }
-http-body-util = "0.1.5"
-image = { version = "0.25.10", default-features = false, features = ["png"] }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
-tower = { version = "0.5.3", features = ["util"] }
+crisol-module-base.workspace = true
+crisol-testkit.workspace = true
+http-body-util.workspace = true
+image = { workspace = true, features = ["png"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+tower = { workspace = true, features = ["util"] }

@@ -8,12 +8,12 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-crisol-core = { version = "0.1.0", path = "../../crates/crisol-core" }
-crisol-macros = { version = "0.1.0", path = "../../crates/crisol-macros" }
-crisol-module-base = { version = "0.1.0", path = "../base" }
-crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
-serde_json = "1.0.157"
+crisol-core.workspace = true
+crisol-macros.workspace = true
+crisol-module-base.workspace = true
+crisol-orm.workspace = true
+serde_json.workspace = true
 
 [dev-dependencies]
-crisol-testkit = { path = "../../crates/crisol-testkit" }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util"] }
+crisol-testkit.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "io-util"] }

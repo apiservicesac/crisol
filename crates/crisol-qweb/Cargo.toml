@@ -8,11 +8,11 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-chrono = "0.4.45"
-crisol-views = { version = "0.1.0", path = "../crisol-views" }
-rust_decimal = "1.43.0"
-thiserror = "2.0.21"
-tracing = "0.1.44"
+chrono.workspace = true
+crisol-views.workspace = true
+rust_decimal.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
 
 [dev-dependencies]
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

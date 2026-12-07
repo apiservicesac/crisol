@@ -8,16 +8,16 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-chrono = "0.4.45"
-crisol-core = { version = "0.1.0", path = "../../crates/crisol-core" }
-crisol-macros = { version = "0.1.0", path = "../../crates/crisol-macros" }
-crisol-module-base = { version = "0.1.0", path = "../base" }
-crisol-module-mail = { version = "0.1.0", path = "../mail" }
-crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
-crisol-security = { version = "0.1.0", path = "../../crates/crisol-security" }
-serde_json = "1.0.157"
-tracing = "0.1.44"
+chrono.workspace = true
+crisol-core.workspace = true
+crisol-macros.workspace = true
+crisol-module-base.workspace = true
+crisol-module-mail.workspace = true
+crisol-orm.workspace = true
+crisol-security.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
 
 [dev-dependencies]
-crisol-testkit = { path = "../../crates/crisol-testkit" }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+crisol-testkit.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

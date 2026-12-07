@@ -8,19 +8,19 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-ammonia = "4.2.6"
-base64 = "0.22.1"
-chrono = "0.4.45"
-crisol-core = { version = "0.1.0", path = "../crisol-core" }
-image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
-rust_decimal = "1.43.0"
-serde_json = "1.0.157"
-sha2 = "0.11.3"
-sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "rust_decimal", "chrono", "json"] }
-thiserror = "2.0.21"
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "fs"] }
-tracing = "0.1.44"
+ammonia.workspace = true
+base64.workspace = true
+chrono.workspace = true
+crisol-core.workspace = true
+image = { workspace = true, features = ["png", "jpeg", "gif", "webp"] }
+rust_decimal.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx = { workspace = true, features = ["postgres", "runtime-tokio", "rust_decimal", "chrono", "json"] }
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "fs"] }
+tracing.workspace = true
 
 [dev-dependencies]
-crisol-testkit = { path = "../crisol-testkit" }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "fs"] }
+crisol-testkit.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "fs"] }

@@ -8,30 +8,30 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-clap = { version = "4.6.10", features = ["derive", "env"] }
-ipnet = "2.12.3"
-crisol-core = { version = "0.1.0", path = "../crisol-core" }
-crisol-jobs = { version = "0.1.0", path = "../crisol-jobs" }
-crisol-loader = { version = "0.1.0", path = "../crisol-loader" }
-crisol-module-base = { version = "0.1.0", path = "../../modules/base" }
-crisol-module-l10n-pe = { version = "0.1.0", path = "../../modules/l10n_pe" }
-crisol-module-mail = { version = "0.1.0", path = "../../modules/mail" }
-crisol-module-auth-signup = { version = "0.1.0", path = "../../modules/auth_signup" }
-crisol-module-phone-validation = { version = "0.1.0", path = "../../modules/phone_validation" }
-crisol-module-sms = { version = "0.1.0", path = "../../modules/sms" }
-crisol-module-web = { version = "0.1.0", path = "../../modules/web" }
-crisol-module-auth-totp = { version = "0.1.0", path = "../../modules/auth_totp" }
-crisol-module-auth-totp-mail = { version = "0.1.0", path = "../../modules/auth_totp_mail" }
-crisol-orm = { version = "0.1.0", path = "../crisol-orm" }
-crisol-pdf = { version = "0.1.0", path = "../crisol-pdf" }
-crisol-security = { version = "0.1.0", path = "../crisol-security" }
-crisol-server = { version = "0.1.0", path = "../crisol-server" }
-crisol-views = { version = "0.1.0", path = "../crisol-views" }
-rust_decimal = "1.43.0"
-serde_json = "1.0.157"
-sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "signal"] }
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+clap = { workspace = true, features = ["derive", "env"] }
+ipnet.workspace = true
+crisol-core.workspace = true
+crisol-jobs.workspace = true
+crisol-loader.workspace = true
+crisol-module-base.workspace = true
+crisol-module-l10n-pe.workspace = true
+crisol-module-mail.workspace = true
+crisol-module-auth-signup.workspace = true
+crisol-module-phone-validation.workspace = true
+crisol-module-sms.workspace = true
+crisol-module-web.workspace = true
+crisol-module-auth-totp.workspace = true
+crisol-module-auth-totp-mail.workspace = true
+crisol-orm.workspace = true
+crisol-pdf.workspace = true
+crisol-security.workspace = true
+crisol-server.workspace = true
+crisol-views.workspace = true
+rust_decimal.workspace = true
+serde_json.workspace = true
+sqlx = { workspace = true, features = ["postgres", "runtime-tokio"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal"] }
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
 
 [[bin]]
 name = "crisol"

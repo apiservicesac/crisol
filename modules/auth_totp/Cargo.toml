@@ -8,19 +8,19 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-base64 = "0.22.1"
-chrono = "0.4.45"
-crisol-core = { version = "0.1.0", path = "../../crates/crisol-core" }
-crisol-macros = { version = "0.1.0", path = "../../crates/crisol-macros" }
-crisol-module-base = { version = "0.1.0", path = "../base" }
-crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
-crisol-security = { version = "0.1.0", path = "../../crates/crisol-security" }
-getrandom = "0.4.3"
-hmac = "0.13.0"
-qrcode = { version = "0.15.0", default-features = false, features = ["std", "svg"] }
-serde_json = "1.0.157"
-sha1 = "0.11.0"
+base64.workspace = true
+chrono.workspace = true
+crisol-core.workspace = true
+crisol-macros.workspace = true
+crisol-module-base.workspace = true
+crisol-orm.workspace = true
+crisol-security.workspace = true
+getrandom.workspace = true
+hmac.workspace = true
+qrcode = { workspace = true, features = ["std", "svg"] }
+serde_json.workspace = true
+sha1.workspace = true
 
 [dev-dependencies]
-crisol-testkit = { path = "../../crates/crisol-testkit" }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+crisol-testkit.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

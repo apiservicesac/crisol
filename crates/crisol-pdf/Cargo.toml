@@ -8,10 +8,10 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-crisol-orm = { version = "0.1.0", path = "../crisol-orm" }
-httparse = "1.10.1"
-tokio = { version = "1.54.1", features = ["rt", "sync", "time", "process", "io-util"] }
+crisol-orm.workspace = true
+httparse.workspace = true
+tokio = { workspace = true, features = ["rt", "sync", "time", "process", "io-util"] }
 
 [dev-dependencies]
-lopdf = { version = "0.48.0", default-features = false }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+lopdf.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

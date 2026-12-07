@@ -8,30 +8,30 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-base64 = "0.22.1"
-chrono = "0.4.45"
-crisol-core = { version = "0.1.0", path = "../../crates/crisol-core" }
-crisol-jobs = { version = "0.1.0", path = "../../crates/crisol-jobs" }
-crisol-macros = { version = "0.1.0", path = "../../crates/crisol-macros" }
-crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
-crisol-qweb = { version = "0.1.0", path = "../../crates/crisol-qweb" }
-crisol-security = { version = "0.1.0", path = "../../crates/crisol-security" }
-crisol-views = { version = "0.1.0", path = "../../crates/crisol-views" }
-lettre = { version = "0.11.25", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls-tls"] }
-lopdf = { version = "0.48.0", default-features = false }
-reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider"] }
-rust_decimal = "1.43.0"
-rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
-scraper = { version = "0.29.0", default-features = false }
-serde_json = "1.0.157"
-sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
-tokio = { version = "1.54.1", features = ["net", "io-util", "time"] }
-tracing = "0.1.44"
-url = "2.5.9"
-webpki-roots = "1.0.12"
+base64.workspace = true
+chrono.workspace = true
+crisol-core.workspace = true
+crisol-jobs.workspace = true
+crisol-macros.workspace = true
+crisol-orm.workspace = true
+crisol-qweb.workspace = true
+crisol-security.workspace = true
+crisol-views.workspace = true
+lettre = { workspace = true, features = ["builder", "smtp-transport", "tokio1-rustls-tls"] }
+lopdf.workspace = true
+reqwest = { workspace = true, features = ["rustls-no-provider"] }
+rust_decimal.workspace = true
+rustls = { workspace = true, features = ["ring", "std", "tls12"] }
+scraper.workspace = true
+serde_json.workspace = true
+sqlx = { workspace = true, features = ["postgres", "runtime-tokio"] }
+tokio = { workspace = true, features = ["net", "io-util", "time"] }
+tracing.workspace = true
+url.workspace = true
+webpki-roots.workspace = true
 
 [dev-dependencies]
-crisol-testkit = { path = "../../crates/crisol-testkit" }
-crisol-loader = { path = "../../crates/crisol-loader" }
-crisol-qweb = { path = "../../crates/crisol-qweb" }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+crisol-testkit.workspace = true
+crisol-loader.workspace = true
+crisol-qweb.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

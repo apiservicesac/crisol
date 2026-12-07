@@ -8,18 +8,18 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-csv = "1.4.0"
-crisol-core = { version = "0.1.0", path = "../crisol-core" }
-crisol-orm = { version = "0.1.0", path = "../crisol-orm" }
-crisol-views = { version = "0.1.0", path = "../crisol-views" }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.157"
-sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
-thiserror = "2.0.21"
-toml = "1.2.3"
+csv.workspace = true
+crisol-core.workspace = true
+crisol-orm.workspace = true
+crisol-views.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sqlx = { workspace = true, features = ["postgres", "runtime-tokio"] }
+thiserror.workspace = true
+toml.workspace = true
 
 [dev-dependencies]
-crisol-module-base = { path = "../../modules/base" }
-crisol-module-l10n-pe = { path = "../../modules/l10n_pe" }
-crisol-testkit = { path = "../crisol-testkit" }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+crisol-module-base.workspace = true
+crisol-module-l10n-pe.workspace = true
+crisol-testkit.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

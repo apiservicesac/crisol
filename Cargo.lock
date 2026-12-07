@@ -593,7 +593,7 @@ dependencies = [
 name = "crisol-core"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "rust_decimal",
  "serde_json",
@@ -673,7 +673,7 @@ dependencies = [
 name = "crisol-module-auth-totp"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "crisol-core",
  "crisol-macros",
@@ -713,7 +713,7 @@ dependencies = [
 name = "crisol-module-base"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "crisol-core",
  "crisol-jobs",
@@ -806,7 +806,7 @@ dependencies = [
 name = "crisol-module-web"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "crisol-core",
  "crisol-loader",
  "crisol-macros",
@@ -825,7 +825,7 @@ name = "crisol-orm"
 version = "0.1.0"
 dependencies = [
  "ammonia",
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "crisol-core",
  "crisol-testkit",
@@ -885,7 +885,7 @@ name = "crisol-server"
 version = "0.1.0"
 dependencies = [
  "axum",
- "base64 0.22.1",
+ "base64 0.23.1",
  "chrono",
  "crisol-core",
  "crisol-loader",

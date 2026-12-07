@@ -29,6 +29,69 @@ version = "0.1.0"
 edition = "2024"
 license = "MPL-2.0"
 
+[workspace.dependencies]
+crisol-core = { version = "0.1.0", path = "crates/crisol-core" }
+crisol-jobs = { version = "0.1.0", path = "crates/crisol-jobs" }
+crisol-loader = { version = "0.1.0", path = "crates/crisol-loader" }
+crisol-macros = { version = "0.1.0", path = "crates/crisol-macros" }
+crisol-module-auth-signup = { version = "0.1.0", path = "modules/auth_signup" }
+crisol-module-auth-totp = { version = "0.1.0", path = "modules/auth_totp" }
+crisol-module-auth-totp-mail = { version = "0.1.0", path = "modules/auth_totp_mail" }
+crisol-module-base = { version = "0.1.0", path = "modules/base" }
+crisol-module-l10n-pe = { version = "0.1.0", path = "modules/l10n_pe" }
+crisol-module-mail = { version = "0.1.0", path = "modules/mail" }
+crisol-module-phone-validation = { version = "0.1.0", path = "modules/phone_validation" }
+crisol-module-sms = { version = "0.1.0", path = "modules/sms" }
+crisol-module-web = { version = "0.1.0", path = "modules/web" }
+crisol-orm = { version = "0.1.0", path = "crates/crisol-orm" }
+crisol-pdf = { version = "0.1.0", path = "crates/crisol-pdf" }
+crisol-qweb = { version = "0.1.0", path = "crates/crisol-qweb" }
+crisol-security = { version = "0.1.0", path = "crates/crisol-security" }
+crisol-server = { version = "0.1.0", path = "crates/crisol-server" }
+crisol-testkit = { version = "0.1.0", path = "crates/crisol-testkit" }
+crisol-views = { version = "0.1.0", path = "crates/crisol-views" }
+
+ammonia = "4.2.6"
+argon2 = "0.6.0"
+axum = "0.8.9"
+base64 = "0.23.1"
+chrono = "0.4.45"
+clap = "4.6.10"
+csv = "1.4.0"
+getrandom = "0.4.3"
+hmac = "0.13.0"
+http-body-util = "0.1.5"
+httparse = "1.10.1"
+image = { version = "0.25.10", default-features = false }
+ipnet = "2.12.3"
+lettre = { version = "0.11.25", default-features = false }
+lopdf = { version = "0.48.0", default-features = false }
+phonenumber = "0.3.10"
+proc-macro2 = "1.0.107"
+qrcode = { version = "0.15.0", default-features = false }
+quick-xml = "0.42.0"
+quote = "1.0.47"
+reqwest = { version = "0.13.5", default-features = false }
+rust_decimal = "1.43.0"
+rustls = { version = "0.23.48", default-features = false }
+scraper = { version = "0.29.0", default-features = false }
+serde = "1.0.229"
+serde_json = "1.0.157"
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+sqlx = { version = "0.9.1", default-features = false }
+subtle = "2.6.1"
+syn = "3.0.10"
+thiserror = "2.0.21"
+tokio = "1.54.1"
+toml = "1.2.3"
+tower = "0.5.3"
+tower-http = "0.7.1"
+tracing = "0.1.44"
+tracing-subscriber = "0.3.23"
+url = "2.5.9"
+webpki-roots = "1.0.12"
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 

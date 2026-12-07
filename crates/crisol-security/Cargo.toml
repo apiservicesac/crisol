@@ -8,19 +8,19 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-argon2 = "0.6.0"
-chrono = "0.4.45"
-crisol-core = { version = "0.1.0", path = "../crisol-core" }
-crisol-orm = { version = "0.1.0", path = "../crisol-orm" }
-getrandom = "0.4.3"
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.157"
-sha2 = "0.11.3"
-sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "chrono"] }
-thiserror = "2.0.21"
-tokio = { version = "1.54.1", features = ["rt", "sync"] }
+argon2.workspace = true
+chrono.workspace = true
+crisol-core.workspace = true
+crisol-orm.workspace = true
+getrandom.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sha2.workspace = true
+sqlx = { workspace = true, features = ["postgres", "runtime-tokio", "chrono"] }
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt", "sync"] }
 
 [dev-dependencies]
-crisol-module-base = { path = "../../modules/base" }
-crisol-testkit = { path = "../crisol-testkit" }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+crisol-module-base.workspace = true
+crisol-testkit.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
