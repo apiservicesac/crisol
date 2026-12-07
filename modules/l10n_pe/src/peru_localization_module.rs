@@ -1,9 +1,11 @@
-use crisol_core::ModuleManifest;
+use crisol_core::{CodeTerm, ModuleManifest};
 use crisol_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
-use crate::models::CountryStateUbigeo;
+use crate::models::{CountryStateUbigeo, LookupSettings, PartnerTaxpayer};
+use crate::services::TaxpayerLookup;
 
-/// Registers the Peruvian extensions, data, views and translations.
+/// Registers the Peruvian extensions, data, views and translations, and the
+/// RUC/DNI lookup of contacts.
 pub struct PeruLocalizationModule;
 
 impl PeruLocalizationModule {
@@ -16,7 +18,7 @@ impl Module for PeruLocalizationModule {
         ModuleManifest::new(
             Self::NAME,
             env!("CARGO_PKG_VERSION"),
-            "Peru: INEI ubigeo codes, Spanish (Peru) and the Peruvian sol",
+            "Peru: INEI ubigeo codes, Spanish (Peru), the Peruvian sol and RUC/DNI lookups",
         )
         .depends(&Self::DEPENDS)
         .shortdesc("Peru - Localization")
@@ -29,6 +31,9 @@ impl Module for PeruLocalizationModule {
 
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.extend(CountryStateUbigeo::extension());
+        registry.extend(PartnerTaxpayer::extension());
+        registry.extend(LookupSettings::extension());
+        PartnerTaxpayer::register_methods(registry);
     }
 
     fn data_files(&self) -> Vec<ModuleDataFile> {
@@ -45,6 +50,14 @@ impl Module for PeruLocalizationModule {
                 "views/res_country_state_views.xml",
                 include_str!("../views/res_country_state_views.xml"),
             ),
+            ModuleDataFile::new(
+                "views/res_partner_views.xml",
+                include_str!("../views/res_partner_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/res_config_settings_views.xml",
+                include_str!("../views/res_config_settings_views.xml"),
+            ),
         ]
     }
 
@@ -54,5 +67,9 @@ impl Module for PeruLocalizationModule {
             ModuleTranslationFile::new("i18n/es_PE.po", include_str!("../i18n/es_PE.po")),
             ModuleTranslationFile::new("i18n/l10n_pe.pot", include_str!("../i18n/l10n_pe.pot")),
         ]
+    }
+
+    fn code_terms(&self) -> Vec<CodeTerm> {
+        TaxpayerLookup::MESSAGES.to_vec()
     }
 }

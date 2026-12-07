@@ -110,6 +110,6 @@ Described in `docs/12-phone-sms-and-sign-in.md`.
 - [x] SMS through a provider-agnostic gateway: `sms.sms` queue sent by a scheduled action with retries, `sms.template`, the Send SMS dialog logging in the chatter, SMS notifications, a generic HTTP provider and a log only provider set in General Settings ▸ Contacts.
 - [x] Two-factor authentication (TOTP): `auth_totp` (activation with a QR code, login's second step, trusted browsers for 90 days, rate limits, disabled by administrators) and `auth_totp_mail` (enforcing policy with codes by email, security update emails, invitations).
 - [ ] Passkeys (`auth_passkey`): pending, see `docs/12-phone-sms-and-sign-in.md`.
-- [ ] Contact enrichment from SUNAT/RENIEC instead of Odoo's paid IAP services.
+- [x] Contact enrichment from SUNAT/RENIEC instead of Odoo's paid IAP services: Look up RUC/DNI on the contact form, from the company's query service set in General Settings ▸ Peru (`l10n_pe`).
 
 Odoo-only paid services (IAP partner autocomplete, Snailmail, Odoo SMS credits) are replaced by the equivalents above; they cannot be reproduced as such.

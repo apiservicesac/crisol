@@ -1,6 +1,6 @@
 name = "l10n_pe"
 version = "0.1.0"
-summary = "Peru: INEI ubigeo codes, Spanish (Peru) and the Peruvian sol"
+summary = "Peru: INEI ubigeo codes, Spanish (Peru), the Peruvian sol and RUC/DNI lookups"
 shortdesc = "Peru - Localization"
 author = "Crisol"
 category = "Localization"

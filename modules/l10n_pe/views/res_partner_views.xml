@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="view_partner_form_taxpayer" model="ir.ui.view">
+        <field name="name">res.partner.form.l10n_pe.taxpayer</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <field name="vat" position="attributes">
+                <attribute name="widget">char_lookup</attribute>
+                <attribute name="title">Look up RUC/DNI</attribute>
+                <attribute name="options">{'method': 'l10n_pe_lookup', 'enabled_field': 'l10n_pe_lookup_enabled'}</attribute>
+            </field>
+            <field name="vat" position="after">
+                <field name="l10n_pe_lookup_enabled" invisible="1"/>
+                <field name="l10n_pe_taxpayer_state" invisible="not l10n_pe_taxpayer_state"/>
+                <field name="l10n_pe_domicile_condition" invisible="not l10n_pe_domicile_condition"/>
+            </field>
+        </field>
+    </record>
+</crisol>

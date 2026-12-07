@@ -14,6 +14,18 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: l10n_pe
+#: model:ir.model.fields,field_description:l10n_pe.field_res_config_settings__l10n_pe_lookup_api_key
+msgid "API Key"
+msgstr ""
+
+#. module: l10n_pe
+#: model:ir.model.fields,help:l10n_pe.field_res_config_settings__l10n_pe_lookup_url
+msgid ""
+"Address of the SUNAT/RENIEC query service, e.g. "
+"https://api-sunat.example.com. Leave it empty to turn the lookup off."
+msgstr ""
+
+#. module: l10n_pe
 #: model:res.country.state,name:base.state_pe_01
 msgid "Amazonas"
 msgstr ""
@@ -49,6 +61,25 @@ msgid "Centimos"
 msgstr ""
 
 #. module: l10n_pe
+#: model:ir.model.fields,help:l10n_pe.field_res_company__l10n_pe_domicile_condition
+#: model:ir.model.fields,help:l10n_pe.field_res_partner__l10n_pe_domicile_condition
+#: model:ir.model.fields,help:l10n_pe.field_res_users__l10n_pe_domicile_condition
+msgid ""
+"Condition of the fiscal address in SUNAT's registry (HABIDO, NO HABIDO…), "
+"filled by the RUC lookup"
+msgstr ""
+
+#. module: l10n_pe
+#: model:ir.model,name:l10n_pe.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: l10n_pe
+#: model:ir.model,name:l10n_pe.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: l10n_pe
 #: model:ir.model,name:l10n_pe.model_res_country_state
 msgid "Country state"
 msgstr ""
@@ -56,6 +87,18 @@ msgstr ""
 #. module: l10n_pe
 #: model:res.country.state,name:base.state_pe_08
 msgid "Cusco"
+msgstr ""
+
+#. module: l10n_pe
+#: model:ir.model.fields,field_description:l10n_pe.field_res_company__l10n_pe_domicile_condition
+#: model:ir.model.fields,field_description:l10n_pe.field_res_partner__l10n_pe_domicile_condition
+#: model:ir.model.fields,field_description:l10n_pe.field_res_users__l10n_pe_domicile_condition
+msgid "Domicile Condition"
+msgstr ""
+
+#. module: l10n_pe
+#: model_terms:ir.ui.view,arch_db:l10n_pe.res_config_settings_view_form
+msgid "Fill contacts from SUNAT and RENIEC with the company's query service"
 msgstr ""
 
 #. module: l10n_pe
@@ -84,6 +127,11 @@ msgid "Junin"
 msgstr ""
 
 #. module: l10n_pe
+#: model:ir.model.fields,help:l10n_pe.field_res_config_settings__l10n_pe_lookup_api_key
+msgid "Key the service expects in its X-API-Key header."
+msgstr ""
+
+#. module: l10n_pe
 #: model:res.country.state,name:base.state_pe_13
 msgid "La Libertad"
 msgstr ""
@@ -96,6 +144,11 @@ msgstr ""
 #. module: l10n_pe
 #: model:res.country.state,name:base.state_pe_15
 msgid "Lima"
+msgstr ""
+
+#. module: l10n_pe
+#: model_terms:ir.ui.view,arch_db:l10n_pe.view_partner_form_taxpayer
+msgid "Look up RUC/DNI"
 msgstr ""
 
 #. module: l10n_pe
@@ -114,8 +167,19 @@ msgid "Moquegua"
 msgstr ""
 
 #. module: l10n_pe
+#. odoo-python
+#: code:modules/l10n_pe/src/services/taxpayer_lookup.rs:0
+msgid "No taxpayer was found for %s."
+msgstr ""
+
+#. module: l10n_pe
 #: model:res.country.state,name:base.state_pe_19
 msgid "Pasco"
+msgstr ""
+
+#. module: l10n_pe
+#: model_terms:ir.ui.view,arch_db:l10n_pe.res_config_settings_view_form
+msgid "Peru"
 msgstr ""
 
 #. module: l10n_pe
@@ -134,8 +198,38 @@ msgid "Puno"
 msgstr ""
 
 #. module: l10n_pe
+#: model_terms:ir.ui.view,arch_db:l10n_pe.res_config_settings_view_form
+msgid "RUC/DNI Lookup"
+msgstr ""
+
+#. module: l10n_pe
+#: model:ir.model.fields,field_description:l10n_pe.field_res_company__l10n_pe_lookup_enabled
+#: model:ir.model.fields,field_description:l10n_pe.field_res_partner__l10n_pe_lookup_enabled
+#: model:ir.model.fields,field_description:l10n_pe.field_res_users__l10n_pe_lookup_enabled
+msgid "RUC/DNI Lookup Enabled"
+msgstr ""
+
+#. module: l10n_pe
+#: model:ir.model.fields,field_description:l10n_pe.field_res_config_settings__l10n_pe_lookup_url
+msgid "RUC/DNI Lookup Service"
+msgstr ""
+
+#. module: l10n_pe
+#: model:ir.model.fields,field_description:l10n_pe.field_res_company__l10n_pe_taxpayer_state
+#: model:ir.model.fields,field_description:l10n_pe.field_res_partner__l10n_pe_taxpayer_state
+#: model:ir.model.fields,field_description:l10n_pe.field_res_users__l10n_pe_taxpayer_state
+msgid "SUNAT Status"
+msgstr ""
+
+#. module: l10n_pe
 #: model:res.country.state,name:base.state_pe_22
 msgid "San Martín"
+msgstr ""
+
+#. module: l10n_pe
+#. odoo-python
+#: code:modules/l10n_pe/src/services/taxpayer_lookup.rs:0
+msgid "Set the RUC/DNI lookup service in Settings > General Settings > Peru."
 msgstr ""
 
 #. module: l10n_pe
@@ -149,8 +243,29 @@ msgid "Tacna"
 msgstr ""
 
 #. module: l10n_pe
+#: model:ir.model.fields,help:l10n_pe.field_res_company__l10n_pe_taxpayer_state
+#: model:ir.model.fields,help:l10n_pe.field_res_partner__l10n_pe_taxpayer_state
+#: model:ir.model.fields,help:l10n_pe.field_res_users__l10n_pe_taxpayer_state
+msgid ""
+"Taxpayer status in SUNAT's registry (ACTIVO, BAJA DEFINITIVA…), filled by "
+"the RUC lookup"
+msgstr ""
+
+#. module: l10n_pe
+#. odoo-python
+#: code:modules/l10n_pe/src/services/taxpayer_lookup.rs:0
+msgid "The RUC/DNI lookup service could not answer: %s"
+msgstr ""
+
+#. module: l10n_pe
 #: model:res.country.state,name:base.state_pe_24
 msgid "Tumbes"
+msgstr ""
+
+#. module: l10n_pe
+#. odoo-python
+#: code:modules/l10n_pe/src/services/taxpayer_lookup.rs:0
+msgid "Type a RUC of 11 digits or a DNI of 8 digits."
 msgstr ""
 
 #. module: l10n_pe
@@ -161,6 +276,11 @@ msgstr ""
 #. module: l10n_pe
 #: model:res.country.state,name:base.state_pe_25
 msgid "Ucayali"
+msgstr ""
+
+#. module: l10n_pe
+#: model_terms:ir.ui.view,arch_db:l10n_pe.res_config_settings_view_form
+msgid "e.g. https://api-sunat.example.com"
 msgstr ""
 
 #. module: l10n_pe

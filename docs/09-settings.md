@@ -112,6 +112,7 @@ Base carries Odoo's `base_setup` view (`base.res_config_settings_view_form_gener
 | Companies | Current company: name, address, country and tax id, Update Info; companies count, Manage Companies |
 | Contacts | Send SMS (`module_sms`), where `sms` adds its provider (`docs/12-phone-sms-and-sign-in.md`) |
 | Permissions | Default Access Rights, API Keys (administrators), Enforce two-factor authentication (`auth_totp_mail`) |
+| Peru | RUC/DNI Lookup (`l10n_pe`): the SUNAT/RENIEC query service of the contact form |
 | Developer Tools, About | the two widgets |
 
 Not there yet: document layout (with reports), inter-company rules (with accounting), import and export (no import module). Odoo's partner autocomplete, integrations (OAuth, LDAP, Unsplash, reCAPTCHA, Turnstile, geolocation), profiling and PWA blocks are left out.

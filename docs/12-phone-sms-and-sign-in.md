@@ -90,3 +90,39 @@ The methods the login calls are private methods of `res.users` (`mfa_type`, `mfa
 - **Invite to use 2FA** on the user form of a user without it, for Access Rights administrators (`action_totp_invite`): "Settings: 2Fa Invitation" (`auth_totp_mail.mail_template_totp_invite`, sent at once) links to the web client, where My Preferences ▸ Security has Enable 2FA. Odoo also binds the invitation and Disable to the users list as server actions, which Crisol does not have.
 
 Odoo's alert of a new connection to an account with 2FA from an untrusted device is left out.
+
+## Passkeys (`auth_passkey`): pending
+
+Odoo 19's `auth_passkey` (WebAuthn passkeys registered in My Preferences ▸ Security and a "Log in with a passkey" button) is not in this phase. The reference Rust implementation, [`webauthn-rs`](https://crates.io/crates/webauthn-rs) 0.6.2 (kanidm, MPL-2.0, maintained, no RustSec advisory), now builds on `crypto-glue` (2024, two maintainers) and through it on some forty RustCrypto crates, among them a release candidate of `rsa` (`0.10.0-rc`) and a second major version of `argon2` and `base64`: too much code and risk in the sign-in path for a feature the login already secures with TOTP. Passkeys wait for that stack to settle (a stable `rsa` 0.10) or for a smaller vetted verifier; the login's second step (`SecondFactor`) and the identity check are where they will plug in.
+
+## Contact enrichment from SUNAT/RENIEC (`l10n_pe`)
+
+Odoo fills contacts through its paid IAP partner autocomplete. In Peru, `l10n_pe` asks the company's own SUNAT/RENIEC query service instead, configured in General Settings ▸ Peru ▸ RUC/DNI Lookup:
+
+| Setting | Parameter | |
+|---|---|---|
+| RUC/DNI Lookup Service | `l10n_pe.lookup_url` | the service's address, e.g. `https://api-sunat.example.com`; empty: the lookup is off and its button hidden |
+| API Key | `l10n_pe.lookup_api_key` | sent in `X-API-Key`; shown hidden |
+
+The contract is the one of the SUNAT Query API the company runs (its OpenAPI document): `POST {url}/api/v1/ruc` `{"ruc": "20100070970"}` and `POST {url}/api/v1/dni` `{"dni": "71858088"}`, answering `{"status": "success", "message", "data": {..}}`. The RUC's `data` is SUNAT's taxpayer registry (`desRazonSocial`, `desDireccion`, `ubigeo.codUbigeo`, `codEstado`, `codDomHabido`, also under `datosContribuyente` as `/api/v1/ruc-full` answers); the DNI's is `fullName`, `firstName`, `paternalSurname`, `maternalSurname`, `address`. `TaxpayerRecord` reads it tolerantly: plain names (`name`, `address`, `ubigeo` as text, `state`, `condition`) work too, `-` counts as empty, and SUNAT's status and condition codes become their names (`00` ACTIVO, HABIDO…). A 404, `"status"` other than `success` or a `data` without a name or address is "No taxpayer was found for …"; any other failure shows the service's reason.
+
+On the contact form, the Tax ID (RUC) field gets **Look up RUC/DNI** (the `char_lookup` widget calling `res.partner.l10n_pe_lookup` with `{"number"}`), shown while `l10n_pe_lookup_enabled` (a service is configured) holds. A RUC of 11 digits fills a company: name, tax ID, street, ZIP (the ubigeo, as SUNAT's electronic invoices use it), Peru, the department whose INEI code begins the ubigeo, SUNAT Status (`l10n_pe_taxpayer_state`) and Domicile Condition (`l10n_pe_domicile_condition`); a DNI of 8 digits fills a person's name and address. Nothing is saved until the user saves the form. Province and district wait for the Peru districts of phase 2.2. Tests answer from a local stand-in of the service; they never query SUNAT.
+
+## Screens
+
+| Screen | URL | Menu |
+|---|---|---|
+| SMS (Send Now, Retry, Cancel) | `/crisol/sms` | Settings ▸ Technical ▸ Phone / SMS ▸ SMS |
+| SMS Templates | `/crisol/sms-templates` | Settings ▸ Technical ▸ Phone / SMS ▸ SMS Templates |
+| Send SMS to numbers | `/crisol/send-sms` (a dialog) | |
+| SMS provider | `/crisol/settings` | General Settings ▸ Contacts ▸ Send SMS |
+| Two-factor authentication | My Preferences ▸ Security (the user menu), the user form's Security tab | |
+| Enforce two-factor authentication | `/crisol/settings` | General Settings ▸ Permissions |
+| RUC/DNI lookup service | `/crisol/settings` | General Settings ▸ Peru |
+| Login's second step | `/login` | |
+
+Like the rest of Technical, the SMS menus show in developer mode.
+
+## Tests
+
+`modules/phone_validation/tests/integration` (formats, Odoo's errors, crafted inputs, sanitized numbers per country, the onchange, the search), `modules/sms/tests/integration` (the gateway's requests, the composer and templates, the queue against a local stand-in gateway with retries, refusals, no provider and the log provider), `modules/auth_totp/tests/integration` (RFC 4226 and 6238 vectors, base32, the provisioning URL and QR code, activation, reused codes, rate limits, trusted browsers, disabling), `modules/auth_totp_mail/tests/integration` (the policy, the email code against an SMTP catcher, its limit, the security emails, the invitation, the setting's onchange), `crates/crisol-server/tests/integration/second_factor_test.rs` (the two-step login over HTTP with a test module), `modules/l10n_pe/tests/integration` (RUC and DNI against a local stand-in service), `modules/base/tests/integration/http_client_test.rs`, and the Vitest specs of the login's second step and the `phone`, `image_url` and `char_lookup` widgets.

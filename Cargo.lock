@@ -651,7 +651,11 @@ version = "0.1.0"
 dependencies = [
  "crisol-core",
  "crisol-macros",
+ "crisol-module-base",
  "crisol-orm",
+ "crisol-testkit",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]
