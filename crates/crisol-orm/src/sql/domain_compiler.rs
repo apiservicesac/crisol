@@ -194,7 +194,13 @@ impl<'a> DomainCompiler<'a> {
                     SqlIdentifier::qualified(&relation_alias, column)?,
                 )
             }
-            _ => unreachable!("comodel() is only set for relational kinds"),
+            _ => {
+                return Err(CrisolError::InvalidDomain(format!(
+                    "`{}` is not a relational field",
+                    field.name
+                ))
+                .into());
+            }
         };
         Ok(if negate {
             format!("NOT ({positive})")
@@ -292,7 +298,12 @@ impl<'a> DomainCompiler<'a> {
             | DomainOperator::RawInsensitiveLike => {
                 self.pattern(column, field, operator, operand)?
             }
-            DomainOperator::Any | DomainOperator::NotAny => unreachable!("handled as relations"),
+            DomainOperator::Any | DomainOperator::NotAny => {
+                return Err(CrisolError::InvalidDomain(format!(
+                    "`{operator:?}` applies to relational fields only"
+                ))
+                .into());
+            }
             DomainOperator::ChildOf | DomainOperator::ParentOf => {
                 return Err(CrisolError::InvalidDomain(format!(
                     "`{}` on `{}` must be resolved before compiling (searches do it)",
