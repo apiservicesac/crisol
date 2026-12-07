@@ -102,3 +102,20 @@ Statements counted with `pg_stat_statements`, `BEGIN` and `COMMIT` included; the
 | Edit lines: subtotals and totals | 1,000 | 29 ms | 5 |
 
 `make bench RECORDS=1000000` (`base`, superuser) creates the million contacts in 52.2 s (19,200 per second, 102 statements; 12,000 per second before), with the trigram indexes on `name` and `complete_name` and the btree of `complete_name`. Phase 0's 83,000 per second were measured with the schema only and fewer indexed and stored fields; they no longer describe the installed system.
+
+## December 7, 2026 (PDF reports with Paper Muncher)
+
+Paper Muncher 0.10.0 (the toolchain image's package) driven by `PaperMuncherPdfEngine` from a release build, as the server runs it: one sandboxed process per document, body, header and footer served over its pipe. Warm medians of 30 prints, a batch timed twice. The samples are those of the phase 2.8 proposal (`capturas-rediseno/crisol-reportes`): a 3-page invoice of 64 lines and 100 one-page invoices, both with Lato inside the HTML (`@font-face` with a data URI in the body, header and footer) and again without it; and the 60-line test invoice of `modules/web/tests` in the Light layout (4 pages, no embedded font). Memory is the maximum resident size of one process (GNU `time`).
+
+| Document | Time | PDF | Memory |
+|---|---:|---:|---:|
+| Proposal's invoice, 3 pages, with Lato | 348 ms | 46 KB | 17.8 MB |
+| Proposal's invoice, 3 pages, without the font | 32 ms | 35 KB | 16.8 MB |
+| Light test invoice, 4 pages | 39 ms | 24 KB | 16.6 MB |
+
+| 100 one-page invoices | One after another (as a report prints its records) | 16 at a time (one per processor) |
+|---|---:|---:|
+| With Lato | 34.4 s (344 ms each) | 5.9 s |
+| Without the font | 2.5 s (25 ms each) | 0.41 s |
+
+Fonts are what costs: a document that embeds Lato spends about 110 ms per part (body, header, footer) loading it, and served once over the pipe instead of inlined it still takes about 150 ms; read from a file, as in the proposal (30 ms), it costs almost nothing, but the sandbox forbids files. Without embedded fonts a page costs 8–25 ms, below the proposal's Chromium (about 200 ms for the invoice, 1.2 s for the batch in one browser), with 17 MB per process instead of a 300 MB browser. Paper Muncher's package installs 44 MB in `/opt/paper-muncher` (an 11.7 MB binary, its fonts and Unicode data) and adds 61 MB to the toolchain image with its libraries.
