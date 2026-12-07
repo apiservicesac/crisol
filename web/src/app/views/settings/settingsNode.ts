@@ -17,8 +17,8 @@ import { SettingsContext } from './settingsContext';
 
 /**
  * Renders one node of a settings app and recurses: blocks, settings, fields (read-only ones as text, like the
- * counts of General Settings), action and object buttons, the settings widgets, and plain markup whose texts the
- * search highlights.
+ * counts of General Settings) with their `<label for>`, action and object buttons, the settings widgets, and plain
+ * markup whose texts the search highlights.
  */
 @Component({
   selector: 'crisol-settings-node',
@@ -78,6 +78,11 @@ import { SettingsContext } from './settingsContext';
                 <crisol-invite-users-widget />
               }
             }
+          }
+          @case ('label') {
+            <label class="block pt-1 text-sm text-muted" [attr.for]="labelFor()">
+              <crisol-highlight-text [text]="labelText()" />
+            </label>
           }
           @case ('br') {
             <br />
@@ -146,6 +151,12 @@ export class SettingsNode {
       .join(' ');
   });
   protected readonly label = computed(() => this.element()?.attrs['string'] ?? this.element()?.attrs['name'] ?? '');
+  /** `<label for="field"/>`: its `string`, else the field's label, as Odoo's settings rows. */
+  protected readonly labelText = computed(() => {
+    const element = this.element();
+    return element?.attrs['string'] ?? this.form.fields()[element?.attrs['for'] ?? '']?.string ?? '';
+  });
+  protected readonly labelFor = computed(() => `${this.form.idPrefix()}${this.element()?.attrs['for'] ?? ''}`);
   protected readonly isLink = computed(() => {
     const classes = this.element()?.attrs['class'] ?? '';
     return /\b(btn-link|oe_link)\b/.test(classes);
