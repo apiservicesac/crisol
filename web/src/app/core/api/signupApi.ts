@@ -1,5 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from './apiClient';
+import type { SecondFactorChallenge } from './types/secondFactorChallenge';
+import type { SessionInfo } from './types/sessionInfo';
 
 /** Whose account a signup link opens. */
 export interface SignupInfo {
@@ -17,9 +19,9 @@ export class SignupApi {
     return this.client.get<SignupInfo>(`/auth/signup?token=${encodeURIComponent(token)}`);
   }
 
-  /** Sets the password and logs the user in. */
-  async signup(token: string, password: string): Promise<void> {
-    await this.client.post<undefined>('/auth/signup', { token, password });
+  /** Sets the password and logs the user in: the session, or the second factor still due. */
+  signup(token: string, password: string): Promise<SessionInfo | SecondFactorChallenge> {
+    return this.client.post<SessionInfo | SecondFactorChallenge>('/auth/signup', { token, password });
   }
 
   /** Emails a reset link to the user of a login or an email, if there is one. */

@@ -16,6 +16,9 @@ describe('SessionStore', () => {
   beforeEach(() => {
     globalThis.fetch = (input: RequestInfo | URL) => {
       const url = input instanceof Request ? input.url : String(input);
+      if (url.endsWith('/auth/signup')) {
+        return Promise.resolve(new Response(JSON.stringify({ mfa: 'totp' }), { status: 200 }));
+      }
       return Promise.resolve(
         url.endsWith('/session/login')
           ? new Response(JSON.stringify(ana), { status: 200 })
@@ -50,5 +53,12 @@ describe('SessionStore', () => {
     queryClient.setQueryData(['records', 'res.partner'], [1, 2]);
     await store.login('ana', 'secret');
     expect(queryClient.getQueryData(['records', 'res.partner'])).toBeUndefined();
+  });
+
+  it('opens no session when a signup link still needs the second factor', async () => {
+    const store = TestBed.inject(SessionStore);
+    expect(await store.signup('token', 'new-password')).toEqual({ mfa: 'totp' });
+    TestBed.tick();
+    expect(store.user()).toBeNull();
   });
 });

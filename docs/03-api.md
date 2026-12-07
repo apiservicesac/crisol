@@ -48,7 +48,7 @@ Administrators logging in save the address they reached the server at as `web.ba
 Without a session; 404 when `auth_signup` is not installed (`docs/11-messaging.md`):
 
 - `GET /api/v1/auth/signup?token=…` → `{ "token", "name", "login" }` of a valid invitation or reset link, 404 for an invalid, expired or spent one.
-- `POST /api/v1/auth/signup` `{ "token", "password" }` → 204: sets the password, spends the link and logs the user in (session cookie).
+- `POST /api/v1/auth/signup` `{ "token", "password" }`: sets the password, spends the link and answers like `POST /api/v1/session/login`: the session (cookie and session body), or `{ "mfa": "<kind>" }` with a pending session when the user has a second factor, which `POST /api/v1/session/mfa` completes. A link never skips the second factor.
 - `POST /api/v1/auth/reset_password` `{ "login" }` → 204: emails a reset link to the user of that login or email, if there is one.
 
 `GET /api/v1/session` → session info:

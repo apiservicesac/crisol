@@ -1,12 +1,14 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
 import { SessionApi } from '../api/sessionApi';
+import { SignupApi } from '../api/signupApi';
 import type { SecondFactorChallenge } from '../api/types/secondFactorChallenge';
 import type { SessionInfo } from '../api/types/sessionInfo';
 
 @Injectable({ providedIn: 'root' })
 export class SessionStore {
   private readonly sessionApi = inject(SessionApi);
+  private readonly signupApi = inject(SignupApi);
   private readonly queryClient = inject(QueryClient);
   // Reads what `ensureSession` (the route guard) and `login` put in the cache; it never fetches on its own.
   private readonly session = injectQuery(() => ({ ...this.sessionApi.sessionQuery(), enabled: false }));
@@ -34,6 +36,16 @@ export class SessionStore {
     return null;
   }
 
+  /** Sets the password of a signup link and logs in, like `login`. */
+  async signup(token: string, password: string): Promise<SecondFactorChallenge | null> {
+    const outcome = await this.signupApi.signup(token, password);
+    if ('mfa' in outcome) {
+      return outcome;
+    }
+    this.opened(outcome);
+    return null;
+  }
+
   async verifySecondFactor(code: string, remember: boolean): Promise<void> {
     this.opened(await this.sessionApi.verifySecondFactor(code, remember));
   }
@@ -41,12 +53,6 @@ export class SessionStore {
   private opened(session: SessionInfo): void {
     this.forgetOtherQueries();
     this.queryClient.setQueryData(SessionApi.queryKey, session);
-  }
-
-  /** Reads the session the server just opened (a signup link logs the user in). */
-  async reload(): Promise<void> {
-    this.forgetOtherQueries();
-    await this.queryClient.query({ ...this.sessionApi.sessionQuery(), staleTime: 0 });
   }
 
   async logout(): Promise<void> {

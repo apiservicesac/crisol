@@ -41,6 +41,17 @@ impl SessionEndpoints {
             &request.password,
         )
         .await?;
+        Self::authenticated(state, environment, headers, user_id).await
+    }
+
+    /// The user proved their password (login, signup link): the second
+    /// factor still due, with a pending session, or their session.
+    pub async fn authenticated(
+        state: ServerState,
+        mut environment: Environment,
+        headers: HeaderMap,
+        user_id: i64,
+    ) -> Result<Response, ApiError> {
         SecondFactor::speak_language_of(&mut environment, user_id).await?;
         if let Some(kind) = SecondFactor::required(&mut environment, user_id, &headers).await? {
             let token = Authenticator::open_pending_session(&mut environment, user_id).await?;

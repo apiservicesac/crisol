@@ -20,7 +20,7 @@ use tower::ServiceExt;
 
 /// A second factor that wants the code 123456, trusts the browser holding
 /// `trusted-key` and cannot send its code, as `auth_totp` declares its
-/// methods.
+/// methods; its signup links all open the administrator's account.
 struct FakeSecondFactor {
     answer: fn(&Value, &str) -> Value,
 }
@@ -78,6 +78,7 @@ impl Module for FakeSecondFactorModule {
                 json!({"error": format!("Verification failed, please double-check the 6-digit code ({language})")})
             }
         });
+        Self::method(registry, "signup", |_, _| json!("admin"));
         Self::method(
             registry,
             "mfa_trust_device",
@@ -290,4 +291,34 @@ async fn a_trusted_browser_skips_the_second_factor() {
     )
     .await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn a_signup_link_asks_for_the_second_factor_too() {
+    let (router, _database) = router("second_factor_signup").await;
+    let (status, body, cookies) = post(
+        &router,
+        "/api/v1/auth/signup",
+        &[],
+        json!({"token": "reset-token", "password": "admin-password"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["mfa"], "totp", "{body}");
+    let pending = cookies[0].clone();
+    assert_eq!(
+        get_session(&router, &pending).await,
+        StatusCode::UNAUTHORIZED,
+        "the link alone opens no session"
+    );
+    let (status, body, _) = post(
+        &router,
+        "/api/v1/session/mfa",
+        &[&pending],
+        json!({"code": "123456"}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["user"]["login"], "admin");
+    assert_eq!(get_session(&router, &pending).await, StatusCode::OK);
 }

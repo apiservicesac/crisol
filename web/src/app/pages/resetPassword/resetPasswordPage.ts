@@ -3,20 +3,22 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
 import { SignupApi, type SignupInfo } from '../../core/api/signupApi';
+import type { SecondFactorChallenge } from '../../core/api/types/secondFactorChallenge';
 import { SessionStore } from '../../core/session/sessionStore';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { Input } from '../../design/input/input';
 import { Skeleton } from '../../design/skeleton/skeleton';
+import { SecondFactorForm } from '../login/secondFactorForm';
 
 /**
  * `/reset-password`, Odoo's `/web/reset_password` and `/web/signup`: with the `token` of an invitation or reset link,
- * whose account it opens and the new password twice, which logs the user in; without one, a login or an email to send
- * a reset link to.
+ * whose account it opens and the new password twice, which logs the user in (through their second factor when they
+ * have one); without one, a login or an email to send a reset link to.
  */
 @Component({
   selector: 'crisol-reset-password-page',
-  imports: [Button, Icon, Input, RouterLink, Skeleton, TranslocoPipe],
+  imports: [Button, Icon, Input, RouterLink, SecondFactorForm, Skeleton, TranslocoPipe],
   templateUrl: './resetPasswordPage.html',
   host: { class: 'grid min-h-dvh place-items-center bg-canvas p-4' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +43,8 @@ export class ResetPasswordPage {
   protected readonly submitting = signal(false);
   protected readonly requested = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  /** The second factor the new password still needs, until it is given. */
+  protected readonly secondFactor = signal<SecondFactorChallenge | null>(null);
 
   constructor() {
     effect(() => {
@@ -77,9 +81,12 @@ export class ResetPasswordPage {
     this.submitting.set(true);
     try {
       if (token) {
-        await this.signupApi.signup(token, this.newPassword());
-        await this.sessionStore.reload();
-        await this.router.navigateByUrl('/crisol');
+        const secondFactor = await this.sessionStore.signup(token, this.newPassword());
+        if (secondFactor !== null) {
+          this.secondFactor.set(secondFactor);
+          return;
+        }
+        await this.enter();
       } else {
         await this.signupApi.requestReset(this.loginValue());
         this.requested.set(true);
@@ -89,5 +96,9 @@ export class ResetPasswordPage {
     } finally {
       this.submitting.set(false);
     }
+  }
+
+  protected async enter(): Promise<void> {
+    await this.router.navigateByUrl('/crisol');
   }
 }

@@ -1,14 +1,13 @@
 use axum::Json;
 use axum::extract::{Query, State};
-use axum::http::{HeaderMap, StatusCode, header};
-use axum::response::{IntoResponse, Response};
+use axum::http::{HeaderMap, StatusCode};
+use axum::response::Response;
 use crisol_orm::{Environment, MethodExposure};
-use crisol_security::{Authenticator, DeviceTracker};
+use crisol_security::Authenticator;
 use serde_json::{Value as JsonValue, json};
 
-use crate::request_client::RequestClient;
+use super::SessionEndpoints;
 use crate::requests::{ResetPasswordRequest, SignupQuery, SignupRequest};
-use crate::session_cookie::SessionCookie;
 use crate::{ApiError, ServerState};
 
 /// The pages of signup links, without a session (Odoo's `/web/signup` and
@@ -45,7 +44,8 @@ impl SignupEndpoints {
     }
 
     /// `POST /auth/signup` `{ "token", "password" }`: sets the password,
-    /// spends the link and logs the user in (session cookie).
+    /// spends the link and answers like a login: the session, or the
+    /// second factor still due (a link never skips it).
     pub async fn signup(
         State(state): State<ServerState>,
         headers: HeaderMap,
@@ -59,22 +59,9 @@ impl SignupEndpoints {
         )
         .await?;
         let login = login.as_str().unwrap_or_default().to_owned();
-        let (token, user) =
-            Authenticator::login(&mut environment, &login, &request.password).await?;
-        DeviceTracker::register(
-            &mut environment,
-            user.user_id,
-            &token,
-            &RequestClient::describe(&headers),
-        )
-        .await?;
-        environment.commit().await?;
-        let mut response = StatusCode::NO_CONTENT.into_response();
-        response.headers_mut().insert(
-            header::SET_COOKIE,
-            SessionCookie::set(&token, state.secure_cookie),
-        );
-        Ok(response)
+        let user_id =
+            Authenticator::verify_credentials(&mut environment, &login, &request.password).await?;
+        SessionEndpoints::authenticated(state, environment, headers, user_id).await
     }
 
     /// `POST /auth/reset_password` `{ "login" }`: emails a reset link to the
