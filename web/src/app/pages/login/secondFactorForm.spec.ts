@@ -75,6 +75,13 @@ describe('SecondFactorForm', () => {
     expect(element(fixture).textContent).not.toContain('login.secondFactor.resend');
   });
 
+  it('shows why the email could not be sent when the login asked for it', async () => {
+    const fixture = await create('totp_mail', true);
+    fixture.componentRef.setInput('initialError', 'No outgoing mail server is configured.');
+    await fixture.whenStable();
+    expect(element(fixture).querySelector('[role=alert]')?.textContent).toContain('No outgoing mail server');
+  });
+
   it('shows why a code is refused and resends the email of totp_mail', async () => {
     const fixture = await create('totp_mail', false);
     await type(fixture, '000000', false);

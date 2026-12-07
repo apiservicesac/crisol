@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ApiError } from '../../core/api/apiError';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
-import type { SecondFactorKind } from '../../core/api/types/secondFactorChallenge';
+import type { SecondFactorChallenge } from '../../core/api/types/secondFactorChallenge';
 import { SessionStore } from '../../core/session/sessionStore';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
@@ -31,7 +31,7 @@ export class LoginPage {
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   /** The second factor the password step asked for, until it is given. */
-  protected readonly secondFactor = signal<SecondFactorKind | null>(null);
+  protected readonly secondFactor = signal<SecondFactorChallenge | null>(null);
 
   protected inputValue(event: Event): string {
     return event.target instanceof HTMLInputElement ? event.target.value : '';

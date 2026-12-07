@@ -3,4 +3,6 @@ export type SecondFactorKind = 'totp' | 'totp_mail';
 
 export interface SecondFactorChallenge {
   mfa: SecondFactorKind;
+  /** Why the code could not be sent (`totp_mail`), when it could not. */
+  error?: string;
 }

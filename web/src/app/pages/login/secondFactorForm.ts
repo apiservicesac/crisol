@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
 import { SessionApi } from '../../core/api/sessionApi';
@@ -25,6 +25,8 @@ export class SecondFactorForm {
   private readonly errorDescriber = inject(ErrorDescriber);
 
   readonly kind = input.required<SecondFactorKind>();
+  /** Why the code could not be sent when the password step asked for it. */
+  readonly initialError = input<string | null>(null);
   readonly verified = output();
   readonly cancelled = output();
 
@@ -32,7 +34,7 @@ export class SecondFactorForm {
   protected readonly remember = signal(false);
   protected readonly submitting = signal(false);
   protected readonly resent = signal(false);
-  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly errorMessage = linkedSignal(() => this.initialError());
 
   protected codeTyped(event: Event): void {
     this.code.set(event.target instanceof HTMLInputElement ? event.target.value : '');
