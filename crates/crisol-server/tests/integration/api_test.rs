@@ -1708,6 +1708,14 @@ async fn my_preferences_change_the_password_and_log_out_the_other_devices() {
         StatusCode::UNAUTHORIZED,
         "the old password no longer works"
     );
+    let (status, _, _) = server
+        .call("GET", "/api/v1/session", Some(&other_device), json!(null))
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::UNAUTHORIZED,
+        "changing the password logs the other devices out"
+    );
     let newest_device = server.login("admin", "new-secret").await;
 
     let (status, logged_out, _) = server

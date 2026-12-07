@@ -247,6 +247,7 @@ impl Authenticator {
         Ok(())
     }
 
+    /// Sets the password of the user of `login` and closes their other sessions.
     pub async fn set_password(
         environment: &mut Environment,
         login: &str,
@@ -269,6 +270,32 @@ impl Authenticator {
                 FieldValues::new().with("password_hash", PasswordDigest::hash(password)?),
             )
             .await?;
-        Ok(())
+        Self::close_other_sessions(environment, users.ids()).await
+    }
+
+    /// After a password change or reset: every session of the users but
+    /// the environment's own ends, so a stolen session does not outlive it.
+    async fn close_other_sessions(
+        environment: &mut Environment,
+        user_ids: &[i64],
+    ) -> Result<(), SecurityError> {
+        let mut domain = Domain::condition("user_id", DomainOperator::In, json!(user_ids));
+        if let Some(current) = environment.session_id() {
+            domain = domain.and(Domain::condition(
+                "id",
+                DomainOperator::NotEqual,
+                json!(current),
+            ));
+        }
+        environment.enter_sudo();
+        let closed = match environment
+            .search(Self::SESSION_MODEL, &domain, &SearchOptions::new())
+            .await
+        {
+            Ok(sessions) => sessions.unlink(environment).await,
+            Err(error) => Err(error),
+        };
+        environment.leave_sudo();
+        Ok(closed?)
     }
 }
