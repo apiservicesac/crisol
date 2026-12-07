@@ -84,6 +84,11 @@ async fn reports_print_html_and_pdf_with_attachments() {
 
     let html = print(&mut environment, "html", &ids).await.unwrap();
     assert_eq!(html["filename"], "Contact Card.html");
+    assert!(
+        String::from_utf8(base64_decode(html["content"].as_str().unwrap()))
+            .unwrap()
+            .starts_with("<!DOCTYPE html><html><head>")
+    );
     assert_eq!(html["mimetype"], "text/html");
 
     let pdf = print(&mut environment, "pdf", &ids).await.unwrap();

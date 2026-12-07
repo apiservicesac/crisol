@@ -21,6 +21,8 @@ impl ReportRenderer {
     pub const HTML_MIMETYPE: &'static str = "text/html";
     pub const PDF_MIMETYPE: &'static str = "application/pdf";
     pub const PRINT: &'static str = "print";
+    pub const DOCTYPE: &'static str = "<!DOCTYPE html>";
+    const HTML_ROOT: &'static str = "<html";
 
     pub async fn render(
         environment: &mut Environment,
@@ -32,7 +34,7 @@ impl ReportRenderer {
         Self::check_access(environment, &report, ids).await?;
         let (content, mimetype) = match converter {
             Self::HTML => (
-                Self::html(environment, &report, ids).await?.into_bytes(),
+                Self::page(Self::html(environment, &report, ids).await?).into_bytes(),
                 Self::HTML_MIMETYPE,
             ),
             Self::PDF => (
@@ -78,6 +80,15 @@ impl ReportRenderer {
             .with("doc_model", QwebValue::from(report.model.as_str()))
             .with("report_type", QwebValue::from(report_type));
         QwebRendering::render(environment, &report.report_name, scope, &[docs]).await
+    }
+
+    /// A report rendered as a whole page gets its doctype, which templates
+    /// cannot write, so browsers lay it out in standards mode.
+    fn page(html: String) -> String {
+        match html.trim_start().starts_with(Self::HTML_ROOT) {
+            true => format!("{}{}", Self::DOCTYPE, html.trim_start()),
+            false => html,
+        }
     }
 
     /// One PDF per record (reloaded from its attachment when the report
