@@ -18034,6 +18034,12 @@ msgid "The binary or image field whose content this is"
 msgstr "El campo binario o de imagen al que pertenece este contenido"
 
 #. module: base
+#. odoo-python
+#: code:modules/base/src/models/user.rs:0
+msgid "The chosen company is not in the allowed companies for this user"
+msgstr "La compañía elegida no está entre las compañías permitidas para este usuario"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__readonly
 msgid "The client cannot change it"
 msgstr "El cliente no puede cambiarlo"

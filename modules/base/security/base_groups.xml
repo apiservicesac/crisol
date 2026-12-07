@@ -107,6 +107,16 @@
         <field name="field">active</field>
         <field name="level">readonly</field>
     </record>
+    <record id="field_access_users_company" model="crisol.field.access">
+        <field name="model">res.users</field>
+        <field name="field">company_id</field>
+        <field name="level">readonly</field>
+    </record>
+    <record id="field_access_users_partner" model="crisol.field.access">
+        <field name="model">res.users</field>
+        <field name="field">partner_id</field>
+        <field name="level">readonly</field>
+    </record>
     <record id="field_access_users_groups_managers" model="crisol.field.access">
         <field name="model">res.users</field>
         <field name="field">group_ids</field>
@@ -128,6 +138,19 @@
     <record id="field_access_users_active_managers" model="crisol.field.access">
         <field name="model">res.users</field>
         <field name="field">active</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="level">editable</field>
+    </record>
+
+    <record id="field_access_users_company_managers" model="crisol.field.access">
+        <field name="model">res.users</field>
+        <field name="field">company_id</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="level">editable</field>
+    </record>
+    <record id="field_access_users_partner_managers" model="crisol.field.access">
+        <field name="model">res.users</field>
+        <field name="field">partner_id</field>
         <field name="group_id" ref="group_erp_manager"/>
         <field name="level">editable</field>
     </record>

@@ -17452,6 +17452,12 @@ msgid "The binary or image field whose content this is"
 msgstr ""
 
 #. module: base
+#. odoo-python
+#: code:modules/base/src/models/user.rs:0
+msgid "The chosen company is not in the allowed companies for this user"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__readonly
 msgid "The client cannot change it"
 msgstr ""

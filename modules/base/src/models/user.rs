@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
-use crisol_core::Value;
 use crisol_core::typed::{Html, Many2many, Many2one, One2many};
+use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, Operation, OrmError, RecordSet};
 use serde_json::{Value as JsonValue, json};
@@ -16,6 +16,7 @@ use crate::services::{DeviceRevocation, IdentityCheck, UserInvitations};
     description = "User",
     order = "name, login",
     unique = "login",
+    unique = "partner_id",
     owner = "id",
     inherits = "res.partner:partner_id"
 )]
@@ -94,6 +95,33 @@ impl User {
     pub const SEE_AS_TAG: &'static str = "see_as_user";
     /// Who may see as another user: readers of permissions.
     pub const GRANT_MODEL: &'static str = "crisol.grant";
+    pub const COMPANY_NOT_ALLOWED: CodeTerm = CodeTerm::new(
+        "base",
+        "The chosen company is not in the allowed companies for this user",
+        file!(),
+    );
+    pub const MESSAGES: [CodeTerm; 1] = [Self::COMPANY_NOT_ALLOWED];
+
+    /// Odoo's `_check_company`: the current company is one of the user's
+    /// allowed companies (users without any keep their single company).
+    #[constraint(fields = ["company_id", "company_ids"])]
+    fn check_company(records: &[FieldValues]) -> Result<(), CrisolError> {
+        let outside = records.iter().any(|record| {
+            let company_id = record.get("company_id").and_then(Value::as_integer);
+            match (company_id, record.get("company_ids")) {
+                (Some(company_id), Some(Value::Ids(allowed))) => {
+                    !allowed.is_empty() && !allowed.contains(&company_id)
+                }
+                _ => false,
+            }
+        });
+        if outside {
+            return Err(CrisolError::Validation(
+                Self::COMPANY_NOT_ALLOWED.source.to_owned(),
+            ));
+        }
+        Ok(())
+    }
 
     /// My Preferences: the current user's preferences in a dialog (Odoo's
     /// `action_get`, which reads `base.action_res_users_my`)

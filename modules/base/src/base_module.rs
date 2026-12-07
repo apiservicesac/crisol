@@ -282,6 +282,7 @@ impl Module for BaseModule {
         terms.extend(ApiKeyDuration::MESSAGES);
         terms.extend(ApiKeyDescription::MESSAGES);
         terms.extend(OwnPasswordChange::MESSAGES);
+        terms.extend(User::MESSAGES);
         terms.extend(CronScheduler::MESSAGES);
         terms.extend(PaperFormat::MESSAGES);
         terms.extend(ReportRenderer::MESSAGES);

@@ -41,7 +41,7 @@ impl UserContextLoader {
                 .unwrap_or_default()
                 .to_owned()
         };
-        let company_id = user
+        let mut company_id = user
             .get("company_id")
             .and_then(Value::as_integer)
             .unwrap_or_default();
@@ -49,8 +49,10 @@ impl UserContextLoader {
             Some(Value::Ids(ids)) => ids.clone(),
             _ => Vec::new(),
         };
-        if !company_ids.contains(&company_id) {
-            company_ids.push(company_id);
+        match company_ids.first() {
+            None => company_ids.push(company_id),
+            Some(first) if !company_ids.contains(&company_id) => company_id = *first,
+            Some(_) => {}
         }
         let (group_ids, group_xml_ids) = Self::groups(environment, user_id).await?;
         Ok(UserContext {
