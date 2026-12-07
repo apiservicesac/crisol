@@ -119,4 +119,26 @@ async fn errors_name_the_template_and_unknown_templates_are_refused() {
     .await
     .unwrap();
     assert_eq!(subject, "Hello nobody from ");
+    let scope = QwebScope::new().with("name", QwebValue::from("Ana & Co"));
+    let xml = QwebRendering::render_fragment(
+        &mut environment,
+        "body",
+        "<p>Hi <t t-out=\"name\"/>,</p><p t-if=\"name\">bye</p>",
+        scope.clone(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(xml, "<p>Hi Ana &amp; Co,</p><p>bye</p>");
+    let html = QwebRendering::render_fragment(
+        &mut environment,
+        "body",
+        "<p>Hi <t t-out=\"name\"></t><br>see you</p>",
+        scope,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        html, "<p>Hi Ana &amp; Co<br/>see you</p>",
+        "HTML that is not XML"
+    );
 }

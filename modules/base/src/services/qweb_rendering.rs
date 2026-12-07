@@ -2,10 +2,10 @@ use crisol_core::CrisolError;
 use crisol_orm::{Environment, OrmError};
 use crisol_qweb::{
     ExpressionEvaluator, ExpressionParser, InlineTemplate, QwebError, QwebRecords, QwebRenderer,
-    QwebScope, QwebValue, ValueMethods,
+    QwebScope, QwebValue, TemplateCompiler, ValueMethods,
 };
 
-use super::RecordQwebContext;
+use super::{HtmlFragment, RecordQwebContext};
 
 /// Renders QWeb templates and inline templates over the database, with the
 /// variables Odoo gives every template: `user`, `res_company`, `lang` and
@@ -30,6 +30,22 @@ impl QwebRendering {
             context.remember(records);
         }
         let result = QwebRenderer::render_named(template, scope, &mut context).await;
+        Self::finish(result, &mut context)
+    }
+
+    /// An HTML fragment written in QWeb (an email template's body), compiled
+    /// each time: it is no view.
+    pub async fn render_fragment(
+        environment: &mut Environment,
+        name: &str,
+        html: &str,
+        scope: QwebScope,
+    ) -> Result<String, OrmError> {
+        let template =
+            TemplateCompiler::compile(name, &HtmlFragment::parse(html)).map_err(Self::invalid)?;
+        let scope = Self::with_globals(environment, scope);
+        let mut context = RecordQwebContext::new(environment);
+        let result = QwebRenderer::render(&template, scope, &mut context).await;
         Self::finish(result, &mut context)
     }
 
