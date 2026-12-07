@@ -101,4 +101,14 @@ impl XmlElement {
         }
         paths
     }
+
+    /// Drops whitespace-only text from this element and all its descendants.
+    pub fn strip_blank_text(&mut self) {
+        self.children.retain(|node| !node.is_blank_text());
+        for child in &mut self.children {
+            if let XmlNode::Element(element) = child {
+                element.strip_blank_text();
+            }
+        }
+    }
 }

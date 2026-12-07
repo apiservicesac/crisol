@@ -248,3 +248,83 @@ fn noupdate_comes_from_the_root_or_a_data_element() {
             .expect("valid data file");
     assert!(all.records[0].noupdate);
 }
+
+#[test]
+fn templates_become_qweb_views_keeping_their_whitespace() {
+    let data_file = DataFileParser::parse(
+        r#"<odoo>
+            <template id="report_partner" name="Partner Report" priority="20">
+                <div class="page">
+                    <span t-field="doc.name"/> <span t-field="doc.city"/>
+                </div>
+            </template>
+            <record id="report_partner_record" model="ir.ui.view">
+                <field name="name">Partner Record</field>
+                <field name="arch" type="xml">
+                    <t t-name="report_partner_record"><b>a</b> <i>b</i></t>
+                </field>
+            </record>
+        </odoo>"#,
+    )
+    .expect("valid data file");
+    let template = &data_file.records[0];
+    assert_eq!(template.model, "ir.ui.view");
+    assert_eq!(
+        template.field("name"),
+        Some(&DataValue::Text("Partner Report".into()))
+    );
+    assert_eq!(template.field("priority"), Some(&DataValue::Integer(20)));
+    let Some(DataValue::Xml(arch)) = template.field("arch") else {
+        panic!("arch must be xml");
+    };
+    let written = XmlDocumentWriter::write(arch);
+    assert!(
+        written.starts_with(r#"<t t-name="report_partner">"#),
+        "{written}"
+    );
+    assert!(
+        written.contains(r#"<span t-field="doc.name"/> <span t-field="doc.city"/>"#),
+        "{written}"
+    );
+    let Some(DataValue::Xml(arch)) = data_file.records[1].field("arch") else {
+        panic!("arch must be xml");
+    };
+    assert_eq!(
+        XmlDocumentWriter::write(arch),
+        r#"<t t-name="report_partner_record"><b>a</b> <i>b</i></t>"#
+    );
+}
+
+#[test]
+fn template_extensions_keep_their_specs_in_data() {
+    let data_file = DataFileParser::parse(
+        r#"<odoo>
+            <template id="report_partner_extra" inherit_id="base.report_partner" active="False">
+                <xpath expr="//div[hasclass('page')]" position="inside">
+                    <p>Extra</p>
+                </xpath>
+            </template>
+        </odoo>"#,
+    )
+    .expect("valid data file");
+    let template = &data_file.records[0];
+    assert_eq!(
+        template.field("inherit_id"),
+        Some(&DataValue::Reference("base.report_partner".into()))
+    );
+    assert_eq!(template.field("active"), Some(&DataValue::Boolean(false)));
+    let Some(DataValue::Xml(arch)) = template.field("arch") else {
+        panic!("arch must be xml");
+    };
+    assert_eq!(arch.name, "data");
+    assert_eq!(arch.child_elements().count(), 1);
+}
+
+#[test]
+fn unknown_template_attributes_are_refused() {
+    let error = DataFileParser::parse(
+        r#"<odoo><template id="t" customize_show="True"><div/></template></odoo>"#,
+    )
+    .unwrap_err();
+    assert!(matches!(error, ViewError::InvalidDataFile(_)), "{error}");
+}

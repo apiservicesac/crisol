@@ -5,11 +5,22 @@ use quick_xml::{Reader, XmlVersion};
 use crate::{ViewError, XmlAttribute, XmlElement, XmlNode};
 
 /// Reads an XML document into an [`XmlElement`] tree. Comments and processing
-/// instructions are dropped, as is whitespace-only text between elements.
+/// instructions are dropped, as is whitespace-only text between elements
+/// unless the document is a QWeb template, where it is part of the output.
 pub struct XmlDocumentParser;
 
 impl XmlDocumentParser {
     pub fn parse(source: &str) -> Result<XmlElement, ViewError> {
+        Self::parse_with(source, false)
+    }
+
+    /// Keeps whitespace-only text between elements, as QWeb templates need:
+    /// `<b>a</b> <i>b</i>` renders with its space.
+    pub fn parse_keeping_whitespace(source: &str) -> Result<XmlElement, ViewError> {
+        Self::parse_with(source, true)
+    }
+
+    fn parse_with(source: &str, keep_blank_text: bool) -> Result<XmlElement, ViewError> {
         let mut reader = Reader::from_str(source);
         let mut open_elements: Vec<XmlElement> = Vec::new();
         let mut root: Option<XmlElement> = None;
@@ -17,13 +28,18 @@ impl XmlDocumentParser {
             match reader.read_event()? {
                 Event::Start(start) => open_elements.push(Self::element(&start)?),
                 Event::Empty(start) => {
-                    Self::close(Self::element(&start)?, &mut open_elements, &mut root)?;
+                    Self::close(
+                        Self::element(&start)?,
+                        &mut open_elements,
+                        &mut root,
+                        keep_blank_text,
+                    )?;
                 }
                 Event::End(_) => {
                     let element = open_elements
                         .pop()
                         .ok_or_else(|| ViewError::InvalidXml("unexpected closing tag".into()))?;
-                    Self::close(element, &mut open_elements, &mut root)?;
+                    Self::close(element, &mut open_elements, &mut root, keep_blank_text)?;
                 }
                 Event::Text(text) => Self::append_text(&mut open_elements, &text.xml10_content())?,
                 Event::CData(data) => Self::append_text(&mut open_elements, &data.xml10_content())?,
@@ -59,8 +75,11 @@ impl XmlDocumentParser {
         mut element: XmlElement,
         open_elements: &mut [XmlElement],
         root: &mut Option<XmlElement>,
+        keep_blank_text: bool,
     ) -> Result<(), ViewError> {
-        element.children.retain(|node| !node.is_blank_text());
+        if !keep_blank_text {
+            element.children.retain(|node| !node.is_blank_text());
+        }
         match open_elements.last_mut() {
             Some(parent) => parent.children.push(XmlNode::Element(element)),
             None if root.is_some() => {
