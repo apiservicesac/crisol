@@ -106,3 +106,21 @@ fn crc32(bytes: &[u8]) -> u32 {
     }
     !crc
 }
+
+#[tokio::test]
+async fn images_are_processed_on_the_blocking_pool_one_per_core() {
+    let wide = encoded(400, 200, ImageFormat::Png);
+    let processed: Vec<_> = (0..8)
+        .map(|_| ImageProcessor::fit_many(wide.clone(), vec![(100, 100), (0, 0)]))
+        .collect();
+    for result in processed {
+        let (mimetype, copies) = result.await.unwrap();
+        assert_eq!(mimetype, "image/png");
+        assert_eq!(dimensions(&copies[0]), (100, 50));
+        assert_eq!(copies[1], wide, "an image that fits is kept as it is");
+    }
+    assert!(matches!(
+        ImageProcessor::fit_many(b"not an image".to_vec(), Vec::new()).await,
+        Err(OrmError::Core(CrisolError::Validation(_)))
+    ));
+}

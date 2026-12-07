@@ -109,16 +109,18 @@ impl ImageEndpoint {
         };
         scope.commit().await?;
         let original = state.attachment_store.load(&reference).await?;
-        let image = ImageProcessor::open(&original)?;
-        let (content, etag) = match size.filter(|_| stored.is_none()) {
-            Some(size) => (image.fit(size, size)?, format!("{reference}-{size}")),
-            None => (original, reference),
+        let resize = size.filter(|_| stored.is_none());
+        let bounds = resize.map(|size| vec![(size, size)]).unwrap_or_default();
+        let (mimetype, mut copies) = ImageProcessor::fit_many(original.clone(), bounds).await?;
+        let (content, etag) = match (resize, copies.pop()) {
+            (Some(size), Some(copy)) => (copy, format!("{reference}-{size}")),
+            _ => (original, reference),
         };
         Ok(ContentResponse {
             content,
-            mimetype: image.mimetype().to_owned(),
+            mimetype: mimetype.to_owned(),
             etag,
-            file_name: format!("{field_name}.{}", Self::extension(image.mimetype())),
+            file_name: format!("{field_name}.{}", Self::extension(mimetype)),
             download: query.download,
             immutable: query.unique.is_some(),
         }

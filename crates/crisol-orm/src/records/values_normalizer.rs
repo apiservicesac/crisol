@@ -122,17 +122,16 @@ impl ValuesNormalizer {
         content: &[u8],
         values: &mut FieldValues,
     ) -> Result<Value, OrmError> {
-        let image = ImageProcessor::open(content)?;
         let FieldKind::Image {
             max_width,
             max_height,
             ..
         } = field.kind
         else {
+            ImageProcessor::fit_many(content.to_vec(), Vec::new()).await?;
             return Ok(Value::Null);
         };
-        let kept = image.fit(max_width, max_height)?;
-        let reference = self.keep(store, &kept, Some(image.mimetype())).await?;
+        let mut targets = vec![(None, (max_width, max_height))];
         for resized in Self::resized_fields(schema, field) {
             if let FieldKind::Image {
                 max_width,
@@ -140,9 +139,17 @@ impl ValuesNormalizer {
                 ..
             } = resized.kind
             {
-                let copy = image.fit(max_width, max_height)?;
-                let copy_reference = self.keep(store, &copy, Some(image.mimetype())).await?;
-                values.insert(&resized.name, copy_reference);
+                targets.push((Some(resized.name.clone()), (max_width, max_height)));
+            }
+        }
+        let bounds = targets.iter().map(|(_, bounds)| *bounds).collect();
+        let (mimetype, copies) = ImageProcessor::fit_many(content.to_vec(), bounds).await?;
+        let mut reference = Value::Null;
+        for ((resized, _), copy) in targets.into_iter().zip(copies) {
+            let kept = self.keep(store, &copy, Some(mimetype)).await?;
+            match resized {
+                Some(resized) => values.insert(&resized, kept),
+                None => reference = kept,
             }
         }
         Ok(reference)

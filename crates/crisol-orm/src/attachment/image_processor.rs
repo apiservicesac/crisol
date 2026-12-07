@@ -1,9 +1,13 @@
 use std::io::Cursor;
+use std::sync::OnceLock;
 
 use crisol_core::{CodeTerm, CrisolError};
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::FilterType;
-use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, metadata::Orientation};
+use image::{
+    DynamicImage, ImageDecoder, ImageError, ImageFormat, ImageReader, Limits, metadata::Orientation,
+};
+use tokio::sync::Semaphore;
 
 use super::MimeSniffer;
 use crate::OrmError;
@@ -12,7 +16,10 @@ use crate::OrmError;
 /// JPEG, GIF and WebP are accepted (recognized from the content), images
 /// above `MAX_PIXELS` are refused before being decoded, and the EXIF
 /// orientation is applied. Scaling keeps the aspect ratio, never enlarges,
-/// and returns the original bytes when nothing has to change.
+/// and returns the original bytes when nothing has to change. Decoding
+/// allocates at most `MAX_DECODE_BYTES` (8 bits per channel at the largest
+/// size), and requests process images with `fit_many`, on the blocking
+/// pool and one per core at a time, never on the async workers.
 pub struct ImageProcessor {
     original: Vec<u8>,
     format: ImageFormat,
@@ -23,6 +30,11 @@ pub struct ImageProcessor {
 impl ImageProcessor {
     /// Odoo's `IMAGE_MAX_RESOLUTION`: 50 megapixels.
     pub const MAX_PIXELS: u64 = 50_000_000;
+    /// What decoding may allocate: `MAX_PIXELS` in RGBA with 8 bits per
+    /// channel (deeper images of that size are refused as too large).
+    pub const MAX_DECODE_BYTES: u64 = Self::MAX_PIXELS * 4;
+    /// Images processed at the same time, per core.
+    pub const MAX_CONCURRENT_PER_CORE: usize = 1;
     /// Quality of scaled JPEG images, as Odoo's default.
     pub const JPEG_QUALITY: u8 = 95;
     pub const ACCEPTED_MIMETYPES: [&'static str; 4] = [
@@ -61,18 +73,50 @@ impl ImageProcessor {
         if u64::from(width) * u64::from(height) > Self::MAX_PIXELS {
             return Err(Self::refusal(Self::TOO_MANY_PIXELS));
         }
-        let mut decoder = ImageReader::with_format(Cursor::new(content), format)
-            .into_decoder()
-            .map_err(|_| Self::refusal(Self::NOT_AN_IMAGE))?;
+        let mut reader = ImageReader::with_format(Cursor::new(content), format);
+        let mut limits = Limits::default();
+        limits.max_alloc = Some(Self::MAX_DECODE_BYTES);
+        reader.limits(limits);
+        let mut decoder = reader.into_decoder().map_err(Self::decoding_refusal)?;
         let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-        let mut image =
-            DynamicImage::from_decoder(decoder).map_err(|_| Self::refusal(Self::NOT_AN_IMAGE))?;
+        let mut image = DynamicImage::from_decoder(decoder).map_err(Self::decoding_refusal)?;
         image.apply_orientation(orientation);
         Ok(Self {
             original: content.to_vec(),
             format,
             image,
             reoriented: orientation != Orientation::NoTransforms,
+        })
+    }
+
+    /// Opens the image and scales it to each `(max_width, max_height)`
+    /// bound, on the blocking pool once a permit is free; answers its MIME
+    /// type and one copy per bound.
+    pub async fn fit_many(
+        content: Vec<u8>,
+        bounds: Vec<(u32, u32)>,
+    ) -> Result<(&'static str, Vec<Vec<u8>>), OrmError> {
+        let _permit = Self::permits()
+            .acquire()
+            .await
+            .map_err(|error| OrmError::Attachment(error.to_string()))?;
+        tokio::task::spawn_blocking(move || {
+            let image = Self::open(&content)?;
+            let copies = bounds
+                .iter()
+                .map(|(max_width, max_height)| image.fit(*max_width, *max_height))
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok((image.mimetype(), copies))
+        })
+        .await
+        .map_err(|error| OrmError::Attachment(format!("cannot process an image: {error}")))?
+    }
+
+    fn permits() -> &'static Semaphore {
+        static PERMITS: OnceLock<Semaphore> = OnceLock::new();
+        PERMITS.get_or_init(|| {
+            let cores = std::thread::available_parallelism().map_or(1, usize::from);
+            Semaphore::new(cores * Self::MAX_CONCURRENT_PER_CORE)
         })
     }
 
@@ -122,6 +166,13 @@ impl ImageProcessor {
         encoded
             .map_err(|error| OrmError::Attachment(format!("cannot encode an image: {error}")))?;
         Ok(output.into_inner())
+    }
+
+    fn decoding_refusal(error: ImageError) -> OrmError {
+        match error {
+            ImageError::Limits(_) => Self::refusal(Self::TOO_MANY_PIXELS),
+            _ => Self::refusal(Self::NOT_AN_IMAGE),
+        }
     }
 
     fn refusal(term: CodeTerm) -> OrmError {

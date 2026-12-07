@@ -55,7 +55,7 @@ let bytes = environment.attachment_store().unwrap().load(&reference).await?;
 - Deleting records deletes every attachment of theirs, of a field or not, as Odoo's `unlink`.
 - The MIME type is detected from the bytes (`MimeSniffer`: signatures, RIFF/ISO and ZIP containers, text formats), never taken from the client; the file name only refines Office 97 containers and plain text, and never yields a type a browser would run.
 
-Images are checked and scaled when written (`ImageProcessor`, Odoo's `image_process`): only PNG, JPEG, GIF and WebP recognized from the content are accepted (SVG is refused), images above 50 megapixels are refused before decoding, the EXIF orientation is applied, and images larger than `max_width` × `max_height` (0: no bound) are scaled down keeping their aspect ratio, never up, in their own format. `max_bytes` (10 MiB by default) bounds the uploaded size.
+Images are checked and scaled when written (`ImageProcessor`, Odoo's `image_process`): only PNG, JPEG, GIF and WebP recognized from the content are accepted (SVG is refused), images above 50 megapixels are refused before decoding and decoding allocates at most 200 MB (8 bits per channel at that size), the work runs on the blocking pool one image per core at a time, the EXIF orientation is applied, and images larger than `max_width` × `max_height` (0: no bound) are scaled down keeping their aspect ratio, never up, in their own format. `max_bytes` (10 MiB by default) bounds the uploaded size.
 
 Resized copies are Odoo's stored related images: an `Image` field related to another image field of the same record is regenerated from it at each write, from the same decoded image, and cannot be written itself. A copy of an image that already fits shares its file.
 
