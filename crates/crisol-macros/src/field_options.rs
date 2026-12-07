@@ -210,10 +210,11 @@ impl FieldOptions {
         match kind.value().as_str() {
             "btree" => Ok(quote!(.index(true))),
             "trigram" => Ok(quote!(.trigram_index())),
+            "btree_trigram" => Ok(quote!(.btree_and_trigram_index())),
             "none" => Ok(quote!(.index(false))),
             _ => Err(syn::Error::new_spanned(
                 kind,
-                "unknown index; expected \"btree\", \"trigram\" or \"none\"",
+                "unknown index; expected \"btree\", \"trigram\", \"btree_trigram\" or \"none\"",
             )),
         }
     }

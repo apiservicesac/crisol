@@ -10,6 +10,9 @@ pub struct SchemaReport {
     pub foreign_keys_added: usize,
     pub indexes_ensured: usize,
     pub checks_added: usize,
+    /// `model.field` of default orders starting with a column without a
+    /// btree index; a warning, nothing is changed.
+    pub unindexed_orders: Vec<String>,
 }
 
 impl SchemaReport {

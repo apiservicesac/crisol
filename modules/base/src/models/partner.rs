@@ -41,7 +41,7 @@ pub struct Partner {
             "company_name",
             "commercial_company_name"
         ],
-        index = "trigram"
+        index = "btree_trigram"
     )]
     pub complete_name: Option<String>,
     #[field(

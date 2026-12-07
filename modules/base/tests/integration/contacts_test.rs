@@ -1,7 +1,9 @@
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
-use crisol_orm::{Environment, SearchOptions};
+use crisol_orm::sql::SqlStatement;
+use crisol_orm::{Environment, SchemaSynchronizer, SearchOptions};
 use crisol_testkit::TestDatabase;
 use serde_json::json;
+use sqlx::Row;
 
 async fn country(environment: &mut Environment, code: &str) -> i64 {
     let domain = Domain::condition("code", DomainOperator::Equal, json!(code));
@@ -504,5 +506,37 @@ async fn contacts_with_the_same_tax_id_are_flagged_as_duplicates() {
         changes.get("same_vat_partner_id"),
         None,
         "`/` marks a contact without tax ID"
+    );
+}
+
+#[tokio::test]
+async fn the_contact_list_is_ordered_from_an_index_and_searched_by_trigrams() {
+    let database = TestDatabase::with_base("base_contacts_indexes").await;
+    let mut environment = database.environment().await;
+    let rows = environment
+        .fetch_all(SqlStatement::without_parameters(
+            "SELECT indexname::text FROM pg_indexes WHERE tablename = 'res_partner' \
+             AND indexname LIKE 'res_partner__complete_name_%' ORDER BY indexname"
+                .to_owned(),
+        ))
+        .await
+        .unwrap();
+    let names: Vec<String> = rows.iter().map(|row| row.get(0)).collect();
+    assert_eq!(
+        names,
+        [
+            "res_partner__complete_name_index",
+            "res_partner__complete_name_trigram"
+        ]
+    );
+    let report = SchemaSynchronizer::synchronize(&mut environment)
+        .await
+        .unwrap();
+    assert!(
+        !report
+            .unindexed_orders
+            .contains(&"res.partner.complete_name".to_owned()),
+        "{:?}",
+        report.unindexed_orders
     );
 }

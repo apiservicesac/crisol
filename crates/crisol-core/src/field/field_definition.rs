@@ -242,6 +242,13 @@ impl FieldDefinition {
         self
     }
 
+    /// Btree and trigram indexes: for a column ordered by and searched
+    /// with `ilike`.
+    pub fn btree_and_trigram_index(mut self) -> Self {
+        self.index = FieldIndex::BtreeAndTrigram;
+        self
+    }
+
     /// Logs the field's changes in the chatter of models inheriting
     /// `mail.thread`, ordered by `sequence` (Odoo's `tracking=sequence`).
     pub fn tracking(mut self, sequence: u32) -> Self {

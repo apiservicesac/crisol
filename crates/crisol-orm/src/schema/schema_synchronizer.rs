@@ -148,19 +148,30 @@ impl SchemaSynchronizer {
                     _ => {}
                 }
                 if field.has_column() && !field.translate && field.index != FieldIndex::None {
-                    if field.index == FieldIndex::Trigram && !trigram_ready {
+                    if field.index.has_trigram() && !trigram_ready {
                         let sql = Self::TRIGRAM_EXTENSION_SQL.to_owned();
                         environment
                             .execute(SqlStatement::without_parameters(sql))
                             .await?;
                         trigram_ready = true;
                     }
-                    let sql = Self::field_index_sql(&schema.table, field)?;
-                    environment
-                        .execute(SqlStatement::without_parameters(sql))
-                        .await?;
-                    report.indexes_ensured += 1;
+                    for sql in Self::field_index_sql(&schema.table, field)? {
+                        environment
+                            .execute(SqlStatement::without_parameters(sql))
+                            .await?;
+                        report.indexes_ensured += 1;
+                    }
                 }
+            }
+            if let Some(field_name) = Self::unindexed_order(schema) {
+                tracing::debug!(
+                    model = %schema.name,
+                    field = %field_name,
+                    "the default order of the model starts with a column without a btree index"
+                );
+                report
+                    .unindexed_orders
+                    .push(format!("{}.{field_name}", schema.name));
             }
         }
         for schema in registry.models() {
@@ -258,31 +269,60 @@ impl SchemaSynchronizer {
         ))
     }
 
-    fn field_index_sql(table: &str, field: &FieldDefinition) -> Result<String, OrmError> {
-        if field.index == FieldIndex::Prefix {
-            return Ok(format!(
-                "CREATE INDEX IF NOT EXISTS {} ON {} ({} text_pattern_ops)",
-                SqlIdentifier::quote(&ConstraintName::of(
-                    table,
-                    &field.name,
-                    ConstraintName::PREFIX_SUFFIX
-                ))?,
-                SqlIdentifier::quote(table)?,
-                SqlIdentifier::quote(&field.name)?
-            ));
+    /// The first column of the model's default order when no btree index
+    /// starts with it (`id` has its primary key, unique constraints their
+    /// index): every list would sort the whole table.
+    fn unindexed_order(schema: &ModelSchema) -> Option<&str> {
+        let first = schema.order.split(',').next()?.split_whitespace().next()?;
+        let field = schema.field(first).ok()?;
+        let unique = schema
+            .unique_constraints
+            .iter()
+            .any(|columns| columns.first() == Some(&field.name));
+        (field.has_column()
+            && field.name != ModelSchema::ID
+            && !field.translate
+            && !field.index.has_btree()
+            && !unique)
+            .then_some(field.name.as_str())
+    }
+
+    /// The indexes of a field: one, or a btree and a trigram index.
+    fn field_index_sql(table: &str, field: &FieldDefinition) -> Result<Vec<String>, OrmError> {
+        match field.index {
+            FieldIndex::Prefix => Ok(vec![Self::prefix_index_sql(table, &field.name)?]),
+            FieldIndex::Trigram => Ok(vec![Self::trigram_index_sql(table, &field.name)?]),
+            FieldIndex::BtreeAndTrigram => Ok(vec![
+                Self::index_sql(table, &field.name)?,
+                Self::trigram_index_sql(table, &field.name)?,
+            ]),
+            FieldIndex::Btree | FieldIndex::None => Ok(vec![Self::index_sql(table, &field.name)?]),
         }
-        if field.index != FieldIndex::Trigram {
-            return Self::index_sql(table, &field.name);
-        }
+    }
+
+    fn prefix_index_sql(table: &str, column: &str) -> Result<String, OrmError> {
+        Ok(format!(
+            "CREATE INDEX IF NOT EXISTS {} ON {} ({} text_pattern_ops)",
+            SqlIdentifier::quote(&ConstraintName::of(
+                table,
+                column,
+                ConstraintName::PREFIX_SUFFIX
+            ))?,
+            SqlIdentifier::quote(table)?,
+            SqlIdentifier::quote(column)?
+        ))
+    }
+
+    fn trigram_index_sql(table: &str, column: &str) -> Result<String, OrmError> {
         Ok(format!(
             "CREATE INDEX IF NOT EXISTS {} ON {} USING gin ({} gin_trgm_ops)",
             SqlIdentifier::quote(&ConstraintName::of(
                 table,
-                &field.name,
+                column,
                 ConstraintName::TRIGRAM_SUFFIX
             ))?,
             SqlIdentifier::quote(table)?,
-            SqlIdentifier::quote(&field.name)?
+            SqlIdentifier::quote(column)?
         ))
     }
 
