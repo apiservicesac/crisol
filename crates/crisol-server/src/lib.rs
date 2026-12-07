@@ -6,6 +6,7 @@ mod audit_recorder;
 mod base_url_recorder;
 mod content;
 mod crisol_server;
+mod cross_site_guard;
 mod endpoints;
 mod interface_groups;
 mod language_activation;
@@ -22,6 +23,7 @@ mod session_cookie;
 
 pub use api_error::ApiError;
 pub use crisol_server::CrisolServer;
+pub use cross_site_guard::CrossSiteGuard;
 pub use module_operations::ModuleOperations;
 pub use security_headers::SecurityHeaders;
 pub use server_messages::ServerMessages;

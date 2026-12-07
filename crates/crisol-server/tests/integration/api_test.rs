@@ -2125,3 +2125,70 @@ async fn answers_carry_the_security_headers() {
         "no HSTS over plain HTTP"
     );
 }
+
+#[tokio::test]
+async fn changes_from_another_site_are_refused() {
+    let server = TestServer::start("api_cross_site").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let send = |method: &str, path: &str, name: &str, value: &str| {
+        Request::builder()
+            .method(method)
+            .uri(path)
+            .header(header::CONTENT_TYPE, "application/json")
+            .header(header::COOKIE, cookie.as_str())
+            .header(header::HOST, "erp.example.com")
+            .header(name, value)
+            .body(Body::from(
+                json!({ "values": { "name": "Forged" } }).to_string(),
+            ))
+            .unwrap()
+    };
+    let create = "/api/v1/models/res.partner/create";
+    for (name, value, expected) in [
+        ("sec-fetch-site", "cross-site", StatusCode::FORBIDDEN),
+        ("sec-fetch-site", "same-site", StatusCode::FORBIDDEN),
+        ("origin", "https://evil.example.com", StatusCode::FORBIDDEN),
+        ("sec-fetch-site", "same-origin", StatusCode::OK),
+        ("origin", "https://erp.example.com", StatusCode::OK),
+    ] {
+        let response = server
+            .router
+            .clone()
+            .oneshot(send("POST", create, name, value))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), expected, "{name}: {value}");
+    }
+    let report = server
+        .router
+        .clone()
+        .oneshot(send(
+            "GET",
+            "/api/v1/report/pdf/base.anything/1",
+            "sec-fetch-site",
+            "cross-site",
+        ))
+        .await
+        .unwrap();
+    assert_eq!(
+        report.status(),
+        StatusCode::FORBIDDEN,
+        "printing creates jobs"
+    );
+    let read = server
+        .router
+        .clone()
+        .oneshot(send(
+            "GET",
+            "/api/v1/session",
+            "sec-fetch-site",
+            "cross-site",
+        ))
+        .await
+        .unwrap();
+    assert_eq!(
+        read.status(),
+        StatusCode::OK,
+        "reads are left to SameSite and CORS"
+    );
+}

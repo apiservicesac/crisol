@@ -3,6 +3,7 @@ use std::path::Path;
 
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
+use axum::middleware;
 use axum::routing::{get, post};
 use tower_http::services::{ServeDir, ServeFile};
 
@@ -11,7 +12,7 @@ use crate::endpoints::{
     ImageEndpoint, MenuEndpoints, MetadataEndpoints, OpenApiEndpoint, PermissionEndpoints,
     RecordEndpoints, ReportEndpoints, SessionEndpoints, SignupEndpoints,
 };
-use crate::{ApiError, SecurityHeaders, ServerState};
+use crate::{ApiError, CrossSiteGuard, SecurityHeaders, ServerState};
 
 /// Builds the router and serves it.
 pub struct CrisolServer;
@@ -111,6 +112,7 @@ impl CrisolServer {
             )
             .fallback(|| async { ApiError::not_found("unknown endpoint") });
         let secure = state.secure_cookie;
+        let api = api.layer(middleware::from_fn(CrossSiteGuard::check));
         let router = Router::new()
             .nest("/api/v1", api)
             .route("/api/openapi.json", get(OpenApiEndpoint::document))
