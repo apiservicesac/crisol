@@ -1,0 +1,53 @@
+@if (message().author; as author) {
+  <crisol-avatar size="entry" [name]="author[1]" [src]="authorAvatar(author[0])" />
+} @else {
+  <crisol-avatar size="entry" [name]="message().email_from || '—'" />
+}
+<div class="min-w-0">
+  <p class="flex flex-wrap items-baseline gap-x-1.5">
+    <b class="font-semibold">{{ authorName() }}</b>
+    <time class="text-xs text-subtle" [attr.datetime]="message().date" [attr.title]="fullDate()">{{ time() }}</time>
+    @if (isNote()) {
+      <span class="rounded-xs bg-warning-soft px-1 text-2xs font-medium text-warning">{{
+        'mail.note' | transloco
+      }}</span>
+    }
+  </p>
+  @if (message().body; as body) {
+    <div
+      class="mt-0.5 break-words text-ink [&_a]:text-accent [&_a]:underline [&_p]:my-0.5"
+      [class.rounded-lg]="bubble()"
+      [class.bg-sunken]="bubble()"
+      [class.px-2.5]="bubble()"
+      [class.py-1.5]="bubble()"
+      [innerHTML]="body"
+    ></div>
+  }
+  @for (change of message().tracking; track change.id) {
+    <p class="text-muted">
+      <span class="text-subtle">{{ display(change.old_value, change.field_type) || '—' }}</span>
+      <crisol-icon name="arrowRight" [size]="12" class="mx-1 inline align-middle text-subtle" />
+      <span class="font-medium text-ink">{{ display(change.new_value, change.field_type) || '—' }}</span>
+      @if (change.field_label) {
+        <span class="text-subtle"> ({{ change.field_label }})</span>
+      }
+    </p>
+  }
+  @if (message().attachments.length > 0) {
+    <ul class="mt-1.5 flex flex-wrap gap-1.5" [attr.aria-label]="'files.attachments' | transloco">
+      @for (attachment of message().attachments; track attachment.id) {
+        <li>
+          <a
+            class="inline-flex max-w-64 items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1 text-sm hover:bg-sunken"
+            [href]="attachmentUrl(attachment.id)"
+            target="_blank"
+            rel="noopener"
+          >
+            <crisol-icon [name]="fileIcon(attachment.mimetype)" [size]="14" />
+            <span class="truncate">{{ attachment.name }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</div>

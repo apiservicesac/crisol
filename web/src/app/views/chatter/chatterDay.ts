@@ -1,14 +1,16 @@
-import type { HistoryEntry } from '../../core/api/types/historyEntry';
-
-export interface HistoryDay {
+/** Chatter entries of one local day, under its separator. */
+export interface ChatterDay<Entry> {
   key: string;
   label: string;
-  entries: HistoryEntry[];
+  entries: Entry[];
 }
 
 /** Entries arrive newest first; consecutive entries of the same local day share a separator. */
-export function groupHistoryByDay(entries: HistoryEntry[], dayLabel: (date: Date) => string): HistoryDay[] {
-  const days: HistoryDay[] = [];
+export function groupByDay<Entry extends { date: string }>(
+  entries: readonly Entry[],
+  dayLabel: (date: Date) => string,
+): ChatterDay<Entry>[] {
+  const days: ChatterDay<Entry>[] = [];
   for (const entry of entries) {
     const date = new Date(entry.date);
     const key = date.toDateString();

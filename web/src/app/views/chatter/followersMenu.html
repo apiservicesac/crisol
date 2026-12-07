@@ -1,0 +1,69 @@
+<div class="relative">
+  <button
+    type="button"
+    class="inline-flex h-8 items-center gap-1 rounded-md px-2 text-md text-muted hover:bg-sunken hover:text-ink"
+    [attr.aria-label]="'mail.followers' | transloco"
+    [attr.title]="'mail.followers' | transloco"
+    [attr.aria-expanded]="open()"
+    (click)="open.set(!open())"
+  >
+    <crisol-icon name="users" [size]="16" />
+    <span>{{ followers().length }}</span>
+  </button>
+  @if (open()) {
+    <div class="fixed inset-0 z-20" aria-hidden="true" (click)="open.set(false)"></div>
+    <div
+      class="absolute top-full right-0 z-30 mt-1 w-72 rounded-xl border border-line bg-surface p-2 shadow-overlay"
+      role="dialog"
+      [attr.aria-label]="'mail.followers' | transloco"
+    >
+      @if (canWrite()) {
+        <button
+          type="button"
+          class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.75 text-base text-accent hover:bg-sunken"
+          (click)="addFollowers()"
+        >
+          <crisol-icon name="invite" [size]="16" />{{ 'mail.addFollowers' | transloco }}
+        </button>
+        <div class="my-1 h-px bg-line"></div>
+      }
+      @for (follower of followers(); track follower.id) {
+        <div class="flex items-center gap-2 rounded-sm px-2 py-1.5 hover:bg-sunken">
+          <crisol-avatar size="initial" [name]="follower.name || '—'" [src]="avatar(follower.partner_id)" />
+          <span class="min-w-0 flex-1 truncate" [attr.title]="follower.email || ''">{{ follower.name }}</span>
+          @if (canWrite() || follower.partner_id === partnerId()) {
+            <button
+              crisol-icon-button
+              type="button"
+              icon="edit"
+              variant="ghost"
+              size="sm"
+              [iconSize]="14"
+              [label]="'mail.editSubscription' | transloco"
+              (click)="editSubtypes(follower)"
+            ></button>
+            <button
+              crisol-icon-button
+              type="button"
+              icon="close"
+              variant="ghost"
+              size="sm"
+              [iconSize]="14"
+              [label]="'mail.removeFollower' | transloco"
+              (click)="remove(follower.partner_id)"
+            ></button>
+          }
+        </div>
+      } @empty {
+        <p class="px-2.5 py-1.5 text-muted">{{ 'mail.noFollowers' | transloco }}</p>
+      }
+    </div>
+  }
+</div>
+<button crisol-button type="button" variant="ghost" [attr.aria-pressed]="isFollower()" (click)="toggleFollow()">
+  @if (isFollower()) {
+    <crisol-icon name="check" [size]="14" />{{ 'mail.following' | transloco }}
+  } @else {
+    {{ 'mail.follow' | transloco }}
+  }
+</button>

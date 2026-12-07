@@ -1,0 +1,51 @@
+<span class="grid size-8 place-items-center rounded-full" [class]="toneClasses()" aria-hidden="true">
+  <crisol-icon [name]="icon()" [size]="16" />
+</span>
+<div class="min-w-0">
+  <p>
+    <b class="font-semibold" [class]="dueTextClass()">{{ deadline().key | transloco: { count: deadline().count } }}</b>
+    @if (activity().activity_type; as activityType) {
+      <span class="ml-1.5 font-medium">{{ activityType[1] }}</span>
+    }
+    @if (activity().summary; as summary) {
+      <span class="ml-1">“{{ summary }}”</span>
+    }
+    @if (activity().user; as user) {
+      <span class="ml-1 text-muted">{{ 'mail.forUser' | transloco: { user: user[1] } }}</span>
+    }
+  </p>
+  @if (activity().note; as note) {
+    <div class="text-muted [&_p]:my-0.5" [innerHTML]="note"></div>
+  }
+  @if (canWrite()) {
+    <div class="mt-1 flex flex-wrap gap-1">
+      <button crisol-button type="button" variant="ghost" (click)="feedbackOpen.set(!feedbackOpen())">
+        <crisol-icon name="check" [size]="14" />{{ 'mail.markDone' | transloco }}
+      </button>
+      <button crisol-button type="button" variant="ghost" (click)="edit.emit(activity().id)">
+        <crisol-icon name="edit" [size]="14" />{{ 'mail.edit' | transloco }}
+      </button>
+      <button crisol-button type="button" variant="ghost" (click)="cancel()">
+        <crisol-icon name="close" [size]="14" />{{ 'common.cancel' | transloco }}
+      </button>
+    </div>
+  }
+  @if (feedbackOpen()) {
+    <div class="mt-1.5 rounded-lg border border-line bg-surface p-2.5">
+      <textarea
+        #feedback
+        crisolInput
+        rows="2"
+        class="h-auto py-1.5"
+        [placeholder]="'mail.feedbackPlaceholder' | transloco"
+        [attr.aria-label]="'mail.feedback' | transloco"
+      ></textarea>
+      <div class="mt-2 flex gap-1.5">
+        <button crisol-button type="button" variant="primary" [disabled]="busy()" (click)="markDone(feedback.value)">
+          {{ 'mail.done' | transloco }}
+        </button>
+        <button crisol-button type="button" (click)="feedbackOpen.set(false)">{{ 'mail.discard' | transloco }}</button>
+      </div>
+    </div>
+  }
+</div>
