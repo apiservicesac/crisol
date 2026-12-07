@@ -62,7 +62,7 @@ pdf-down:
 
 # Runs the server on SERVER_PORT with the built web client (make web-build first).
 serve:
-	$(DOCKER_RUN) cargo run -p crisol-cli -- serve --listen 0.0.0.0:$(SERVER_PORT) --web-dir web/dist $(ARGS)
+	$(DOCKER_RUN) cargo run -p crisol-cli -- serve --listen 0.0.0.0:$(SERVER_PORT) --web-dir web/dist --insecure-cookie $(ARGS)
 
 NODE_RUN = docker run --rm --network host \
 	-u $(HOST_UID):$(HOST_GID) \

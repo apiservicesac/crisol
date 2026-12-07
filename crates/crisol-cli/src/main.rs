@@ -36,7 +36,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             role,
             listen,
             web_dir,
-            secure_cookie,
+            insecure_cookie,
             max_upload_size,
             job_workers,
             job_timeout,
@@ -46,7 +46,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 role,
                 listen,
                 web_directory: web_dir,
-                secure_cookie,
+                secure_cookie: !insecure_cookie,
                 filestore: FilestoreLocation::resolve(
                     arguments.filestore.as_deref(),
                     database_url,

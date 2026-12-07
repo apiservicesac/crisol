@@ -51,9 +51,11 @@ pub enum CliCommand {
         /// Folder with the built web client (web/dist).
         #[arg(long)]
         web_dir: Option<PathBuf>,
-        /// Mark the session cookie Secure (behind HTTPS).
+        /// Send the session cookies over plain HTTP too and leave out HSTS:
+        /// only for local development (`make serve`). By default they are
+        /// `Secure`, as behind HTTPS.
         #[arg(long)]
-        secure_cookie: bool,
+        insecure_cookie: bool,
         /// Largest uploaded file, in bytes (Odoo's web.max_file_upload_size: 128 MiB).
         #[arg(long, env = "CRISOL_MAX_UPLOAD_SIZE", default_value_t = 128 * 1024 * 1024)]
         max_upload_size: usize,

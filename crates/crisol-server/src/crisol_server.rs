@@ -11,7 +11,7 @@ use crate::endpoints::{
     ImageEndpoint, MenuEndpoints, MetadataEndpoints, OpenApiEndpoint, PermissionEndpoints,
     RecordEndpoints, ReportEndpoints, SessionEndpoints, SignupEndpoints,
 };
-use crate::{ApiError, ServerState};
+use crate::{ApiError, SecurityHeaders, ServerState};
 
 /// Builds the router and serves it.
 pub struct CrisolServer;
@@ -110,17 +110,19 @@ impl CrisolServer {
                 get(ImageEndpoint::sized),
             )
             .fallback(|| async { ApiError::not_found("unknown endpoint") });
+        let secure = state.secure_cookie;
         let router = Router::new()
             .nest("/api/v1", api)
             .route("/api/openapi.json", get(OpenApiEndpoint::document))
             .with_state(state);
-        match web_directory {
+        let router = match web_directory {
             Some(directory) => {
                 let index = ServeFile::new(directory.join("index.html"));
                 router.fallback_service(ServeDir::new(directory).fallback(index))
             }
             None => router,
-        }
+        };
+        SecurityHeaders::apply(router, secure)
     }
 
     /// Serves until `shutdown` completes, then finishes the requests in
