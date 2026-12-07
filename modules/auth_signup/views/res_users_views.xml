@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="res_users_view_form" model="ir.ui.view">
+        <field name="name">res.users.form.signup</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="state" invisible="1"/>
+                <button string="Send Password Reset Instructions" type="object" name="action_reset_password" invisible="state != 'active' or not id"/>
+                <button string="Send an Invitation Email" type="object" name="action_reset_password" invisible="state != 'new' or not id"/>
+            </xpath>
+        </field>
+    </record>
+</crisol>

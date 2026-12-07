@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <data noupdate="1">
+        <record id="set_password_email" model="mail.template">
+            <field name="name">Settings: New User Invite</field>
+            <field name="model_id" ref="base.model_res_users"/>
+            <field name="subject">{{ object.create_uid.name }} from {{ object.company_id.name }} invites you to connect to Crisol</field>
+            <field name="email_from">{{ object.company_id.email }}</field>
+            <field name="email_to">{{ object.email }}</field>
+            <field name="description">Sent to new user after you invited them</field>
+            <field name="lang">{{ object.lang }}</field>
+            <field name="auto_delete">True</field>
+            <field name="body_html"><![CDATA[<div style="font-family: sans-serif; font-size: 14px; color: #1f2937;">
+<p>Dear {{ object.name }},</p>
+<p>You have been invited by {{ object.create_uid.name }} of {{ object.company_id.name }} to connect on Crisol.</p>
+<p><a href="{{ ctx.signup_url }}" style="display: inline-block; padding: 8px 16px; background-color: #0d7680; color: #ffffff; text-decoration: none; border-radius: 6px;">Accept invitation</a></p>
+<p>Your sign in email is: <b>{{ object.login }}</b></p>
+<p>Never heard of Crisol? It is an open source ERP for every part of your business.</p>
+</div>]]></field>
+        </record>
+        <record id="reset_password_email" model="mail.template">
+            <field name="name">Settings: Password Reset</field>
+            <field name="model_id" ref="base.model_res_users"/>
+            <field name="subject">Password reset</field>
+            <field name="email_from">{{ object.company_id.email }}</field>
+            <field name="email_to">{{ object.email }}</field>
+            <field name="description">Sent to a user who asked to reset their password</field>
+            <field name="lang">{{ object.lang }}</field>
+            <field name="auto_delete">True</field>
+            <field name="body_html"><![CDATA[<div style="font-family: sans-serif; font-size: 14px; color: #1f2937;">
+<p>Dear {{ object.name }},</p>
+<p>A password reset was requested for the Crisol account linked to this email. You may change your password by following this link which will remain valid during 4 hours:</p>
+<p><a href="{{ ctx.signup_url }}" style="display: inline-block; padding: 8px 16px; background-color: #0d7680; color: #ffffff; text-decoration: none; border-radius: 6px;">Change password</a></p>
+<p>If you do not expect this, you can safely ignore this email.</p>
+</div>]]></field>
+        </record>
+    </data>
+</crisol>

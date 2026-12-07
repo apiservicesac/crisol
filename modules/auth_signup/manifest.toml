@@ -1,0 +1,10 @@
+name = "auth_signup"
+version = "0.1.0"
+summary = "Invitations and password resets by email"
+shortdesc = "Signup"
+author = "Crisol"
+category = "Hidden/Tools"
+license = "Other OSI approved licence"
+icon = "user-plus"
+depends = ["base", "mail"]
+auto_install = true

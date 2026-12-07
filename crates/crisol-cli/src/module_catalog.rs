@@ -2,6 +2,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use crisol_loader::{AddonsDirectory, DeclarativeModule, LoaderError};
+use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_base::BaseModule;
 use crisol_module_l10n_pe::PeruLocalizationModule;
 use crisol_module_mail::MailModule;
@@ -23,7 +24,12 @@ impl ModuleCatalog {
     }
 
     pub fn modules(&self) -> Vec<&dyn Module> {
-        let mut modules: Vec<&dyn Module> = vec![&BaseModule, &PeruLocalizationModule, &MailModule];
+        let mut modules: Vec<&dyn Module> = vec![
+            &BaseModule,
+            &PeruLocalizationModule,
+            &MailModule,
+            &AuthSignupModule,
+        ];
         modules.extend(self.declarative.iter().map(|module| module as &dyn Module));
         modules
     }
@@ -34,6 +40,7 @@ impl ModuleCatalog {
             Arc::new(BaseModule),
             Arc::new(PeruLocalizationModule),
             Arc::new(MailModule),
+            Arc::new(AuthSignupModule),
         ];
         modules.extend(
             self.declarative

@@ -459,6 +459,7 @@ dependencies = [
  "crisol-core",
  "crisol-jobs",
  "crisol-loader",
+ "crisol-module-auth-signup",
  "crisol-module-base",
  "crisol-module-l10n-pe",
  "crisol-module-mail",
@@ -536,6 +537,22 @@ dependencies = [
  "serde_json",
  "sqlx",
  "syn 3.0.10",
+ "tokio",
+]
+
+[[package]]
+name = "crisol-module-auth-signup"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "crisol-core",
+ "crisol-macros",
+ "crisol-module-base",
+ "crisol-module-mail",
+ "crisol-orm",
+ "crisol-security",
+ "crisol-testkit",
+ "serde_json",
  "tokio",
 ]
 
