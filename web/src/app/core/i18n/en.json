@@ -196,15 +196,9 @@
   "chatter": {
     "sendMessage": "Send message",
     "logNote": "Log note",
-    "history": "History",
     "today": "Today",
     "yesterday": "Yesterday",
-    "empty": "No changes recorded yet.",
-    "newRecord": "History starts once the record is saved.",
-    "created": "Record created",
-    "updated": "Record updated",
-    "deleted": "Record deleted",
-    "called": "Ran “{{method}}”"
+    "newRecord": "History starts once the record is saved."
   },
   "settings": {
     "title": "Settings",

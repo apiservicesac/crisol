@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { keepPreviousData, queryOptions } from '@tanstack/angular-query';
 import { ApiClient } from './apiClient';
 import type { Domain } from './types/domain';
-import type { HistoryEntry } from './types/historyEntry';
 import type { ReadGroupRequest, ReadGroupResult } from './types/readGroup';
 import type {
   NameSearchResult,
@@ -56,17 +55,6 @@ export class RecordApi {
         const result = await this.client.post<SearchReadResult>(`/models/${model}/search_read`, request);
         return result.total;
       },
-    });
-  }
-
-  historyQuery(model: string, id: number) {
-    return queryOptions({
-      queryKey: [...RecordApi.modelKey(model), 'history', id] as const,
-      queryFn: async () => {
-        const result = await this.client.post<{ entries: HistoryEntry[] }>(`/models/${model}/history`, { id });
-        return result.entries;
-      },
-      retry: false,
     });
   }
 

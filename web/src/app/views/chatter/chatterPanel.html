@@ -1,29 +1,27 @@
 <div class="mb-3 flex flex-wrap items-center gap-1.5">
-  @if (mailMode()) {
-    <button
-      crisol-button
-      type="button"
-      [variant]="composer() === 'message' ? 'primary' : 'soft'"
-      [disabled]="recordId() === null"
-      [attr.aria-pressed]="composer() === 'message'"
-      (click)="toggleComposer('message')"
-    >
-      {{ 'chatter.sendMessage' | transloco }}
-    </button>
-    <button
-      crisol-button
-      type="button"
-      [variant]="composer() === 'note' ? 'primary' : 'soft'"
-      [disabled]="recordId() === null"
-      [attr.aria-pressed]="composer() === 'note'"
-      (click)="toggleComposer('note')"
-    >
-      {{ 'chatter.logNote' | transloco }}
-    </button>
-    <button crisol-button type="button" variant="soft" [disabled]="recordId() === null" (click)="scheduleActivity()">
-      <crisol-icon name="activity" [size]="14" />{{ 'mail.activities' | transloco }}
-    </button>
-  }
+  <button
+    crisol-button
+    type="button"
+    [variant]="composer() === 'message' ? 'primary' : 'soft'"
+    [disabled]="recordId() === null"
+    [attr.aria-pressed]="composer() === 'message'"
+    (click)="toggleComposer('message')"
+  >
+    {{ 'chatter.sendMessage' | transloco }}
+  </button>
+  <button
+    crisol-button
+    type="button"
+    [variant]="composer() === 'note' ? 'primary' : 'soft'"
+    [disabled]="recordId() === null"
+    [attr.aria-pressed]="composer() === 'note'"
+    (click)="toggleComposer('note')"
+  >
+    {{ 'chatter.logNote' | transloco }}
+  </button>
+  <button crisol-button type="button" variant="soft" [disabled]="recordId() === null" (click)="scheduleActivity()">
+    <crisol-icon name="activity" [size]="14" />{{ 'mail.activities' | transloco }}
+  </button>
   @if (recordId(); as id) {
     <span class="ml-auto flex items-center gap-1">
       <crisol-attachments-button [trail]="trail()" [model]="model()" [recordId]="id" />
@@ -55,7 +53,7 @@
 }
 @if (recordId() === null) {
   <p class="py-6 text-center text-muted">{{ 'chatter.newRecord' | transloco }}</p>
-} @else if (thread.isPending() || (historyMode() && history.isPending())) {
+} @else if (thread.isPending()) {
   @for (placeholder of [1, 2, 3]; track placeholder) {
     <div class="grid grid-cols-[32px_minmax(0,1fr)] gap-2.5 py-2">
       <crisol-skeleton class="size-8 rounded-lg" />
@@ -112,23 +110,4 @@
       }
     </ol>
   }
-} @else if (historyDays().length === 0) {
-  <p class="py-6 text-center text-muted">{{ 'chatter.empty' | transloco }}</p>
-} @else {
-  <ol [attr.aria-label]="'chatter.history' | transloco">
-    @for (day of historyDays(); track day.key) {
-      <li>
-        <p
-          class="my-2.5 flex items-center gap-2.5 text-xs text-subtle before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line"
-        >
-          {{ day.label }}
-        </p>
-        <ol>
-          @for (entry of day.entries; track entry.id) {
-            <li><crisol-history-entry-item [entry]="entry" /></li>
-          }
-        </ol>
-      </li>
-    }
-  </ol>
 }

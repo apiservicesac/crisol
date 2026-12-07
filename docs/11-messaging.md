@@ -20,7 +20,7 @@ The `mail` module brings Odoo 19's chatter to Crisol: messages, notes, followers
 | `ir.mail_server` (base) | SMTP host and port, encryption (Odoo's none, STARTTLS and SSL/TLS, each with or without certificate validation; STARTTLS with validation by default, where Odoo defaults to none), user and password (a `secret` field: written, never read back nor logged), `from_filter`, `sequence`, Test Connection. |
 | `res.users.notification_type` | By Emails (`email`, default) or In Crisol (`inbox`), in the user form and My Preferences. |
 
-`res.partner` inherits `mail.thread` and `mail.activity.mixin` and tracks `name`, `email`, `phone`, `parent_id` and `vat` (Odoo's `tracking=1..5`; Crisol has no salesperson on contacts yet). `res.users` and `res.company` take no mixin, as in Odoo 19: the company form keeps the audit history in its chatter.
+`res.partner` inherits `mail.thread` and `mail.activity.mixin` and tracks `name`, `email`, `phone`, `parent_id` and `vat` (Odoo's `tracking=1..5`; Crisol has no salesperson on contacts yet). `res.users` and `res.company` take no mixin, as in Odoo 19, and their forms have no chatter.
 
 ## What happens on a record
 
@@ -115,7 +115,7 @@ Like the rest of Technical, those menus show in developer mode; the menus keep O
 
 ## Web client
 
-`views/chatter/chatterPanel.ts` asks `mail_thread_data`; a model without `mail.thread` answers 404 and the panel shows the audit history instead. Odoo 19's layout: Send message, Log note and Activities, the paperclip, the followers (Add Followers, Edit subscription, remove) and Follow / Following; the planned activities (deadline in the color of their state, Mark Done with feedback, Edit and Cancel in the activity's popup form `mail.mail_activity_view_form_popup`); then the messages by day, discussions in a bubble, notes marked, tracked changes as old → new (field). The composer (`chatterComposer.ts`) sends with Ctrl+Enter, attaches files to the record, and suggests contacts after `@` (`mentionQuery.ts`). The systray's activity menu (`shell/activityMenu.ts`) and bell (`shell/inboxButton.ts`) hide without `mail`. `display_notification` answers show as toasts.
+`views/chatter/chatterPanel.ts` asks `mail_thread_data`; the form shows it only for models that inherit `mail.thread` (others have no chatter, as in Odoo). Odoo 19's layout: Send message, Log note and Activities, the paperclip, the followers (Add Followers, Edit subscription, remove) and Follow / Following; the planned activities (deadline in the color of their state, Mark Done with feedback, Edit and Cancel in the activity's popup form `mail.mail_activity_view_form_popup`); then the messages by day, discussions in a bubble, notes marked, tracked changes as old → new (field). The composer (`chatterComposer.ts`) sends with Ctrl+Enter, attaches files to the record, and suggests contacts after `@` (`mentionQuery.ts`). The systray's activity menu (`shell/activityMenu.ts`) and bell (`shell/inboxButton.ts`) hide without `mail`. `display_notification` answers show as toasts.
 
 ## Tests
 

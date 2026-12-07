@@ -196,15 +196,9 @@
   "chatter": {
     "sendMessage": "Enviar mensaje",
     "logNote": "Registrar una nota",
-    "history": "Historial",
     "today": "Hoy",
     "yesterday": "Ayer",
-    "empty": "Todavía no hay cambios registrados.",
-    "newRecord": "El historial empieza cuando guardes el registro.",
-    "created": "Registro creado",
-    "updated": "Registro actualizado",
-    "deleted": "Registro eliminado",
-    "called": "Ejecutó «{{method}}»"
+    "newRecord": "El historial empieza cuando guardes el registro."
   },
   "settings": {
     "title": "Ajustes",

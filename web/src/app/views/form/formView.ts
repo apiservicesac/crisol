@@ -70,6 +70,8 @@ import type { LeaveConfirmation } from './unsavedChangesGuard';
 export class FormView implements LeaveConfirmation {
   /** Gear entries of the actions bound to the model: `action:<id>`. */
   private static readonly boundActionPrefix = 'action:';
+  /** A field every model that inherits `mail.thread` has: only those show the chatter. */
+  private static readonly threadField = 'message_is_follower';
 
   protected readonly form = inject(FormContext);
   private readonly editor = inject(RecordEditor);
@@ -131,6 +133,8 @@ export class FormView implements LeaveConfirmation {
   }));
 
   protected readonly layout = computed(() => describeFormLayout(this.arch()));
+  /** Odoo's `<chatter/>`: shown on records of `mail.thread` models, nothing on the others. */
+  protected readonly showsChatter = computed(() => this.layout().chatter && FormView.threadField in this.fields());
   /** Odoo's `create`, `edit` and `delete` of the form arch: New, editing, archiving and deleting. */
   private readonly capabilities = computed(() => archCapabilities(this.arch()));
   protected readonly canCreate = computed(() => this.capabilities().create);

@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
-import { ApiError } from '../../core/api/apiError';
 import { MailApi } from '../../core/api/mailApi';
-import { RecordApi } from '../../core/api/recordApi';
 import { LocaleStore } from '../../core/i18n/localeStore';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
@@ -14,7 +12,6 @@ import { AttachmentsButton } from './attachmentsButton';
 import { ChatterComposer } from './chatterComposer';
 import { groupByDay } from './chatterDay';
 import { FollowersMenu } from './followersMenu';
-import { HistoryEntryItem } from './historyEntryItem';
 import { ThreadActivityItem } from './threadActivityItem';
 import { ThreadMessageItem } from './threadMessageItem';
 
@@ -23,8 +20,7 @@ export type ComposerKind = 'message' | 'note';
 /**
  * Odoo 19's chatter. On a record of a model that inherits `mail.thread` (the `mail` module): Send message, Log note
  * and Activities, the attachments' paperclip, the followers and Follow, the planned activities and the messages with
- * their tracked changes, refreshed by polling (`MailApi`). On any other model: the record's history from the audit
- * trail under the same header.
+ * their tracked changes, refreshed by polling (`MailApi`).
  */
 @Component({
   selector: 'crisol-chatter-panel',
@@ -33,7 +29,6 @@ export type ComposerKind = 'message' | 'note';
     Button,
     ChatterComposer,
     FollowersMenu,
-    HistoryEntryItem,
     Icon,
     Skeleton,
     ThreadActivityItem,
@@ -48,7 +43,6 @@ export class ChatterPanel {
   static readonly activityModel = 'mail.activity';
   static readonly activityForm = 'mail.mail_activity_view_form_popup';
 
-  private readonly recordApi = inject(RecordApi);
   private readonly mailApi = inject(MailApi);
   private readonly actionRunner = inject(ActionRunner);
   private readonly localeStore = inject(LocaleStore);
@@ -65,22 +59,8 @@ export class ChatterPanel {
     ...this.mailApi.threadQuery(this.model(), this.recordId() ?? 0),
     enabled: this.recordId() !== null,
   }));
-  /** Models without `mail.thread` answer 404 for `mail_thread_data`: they show their history. */
-  protected readonly historyMode = computed(() => {
-    const error = this.thread.error();
-    return error instanceof ApiError && error.isNotFound;
-  });
-  /** The mail buttons show until the record proves to have no chatter; a new record keeps them disabled. */
-  protected readonly mailMode = computed(() => !this.historyMode());
-  protected readonly history = injectQuery(() => ({
-    ...this.recordApi.historyQuery(this.model(), this.recordId() ?? 0),
-    enabled: this.recordId() !== null && this.historyMode(),
-  }));
   protected readonly messageDays = computed(() =>
     groupByDay(this.thread.data()?.messages ?? [], (date) => this.dayLabel(date)),
-  );
-  protected readonly historyDays = computed(() =>
-    groupByDay(this.history.isError() ? [] : (this.history.data() ?? []), (date) => this.dayLabel(date)),
   );
 
   protected toggleComposer(kind: ComposerKind): void {
