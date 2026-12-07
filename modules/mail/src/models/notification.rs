@@ -12,6 +12,7 @@ use crate::services::{InboxFeed, InboxNotifications};
 /// or by email, with its reading or sending state.
 #[model(
     name = "mail.notification",
+    unaudited,
     description = "Message Notifications",
     order = "id desc",
     rec_name = "res_partner_id"

@@ -2,7 +2,6 @@
 //! and the web client files.
 
 mod api_error;
-mod audit_recorder;
 mod base_url_recorder;
 mod content;
 mod crisol_server;

@@ -8,7 +8,6 @@ use crisol_transport::MimeSniffer;
 use serde_json::{Value as JsonValue, json};
 use subtle::ConstantTimeEq;
 
-use crate::audit_recorder::AuditRecorder;
 use crate::content::{ContentResponse, UploadForm};
 use crate::request_scope::RequestScope;
 use crate::requests::ContentQuery;
@@ -97,16 +96,6 @@ impl AttachmentEndpoints {
             .as_superuser(async |environment| environment.create(Self::MODEL, rows).await)
             .await;
         let created = created?;
-        let names: Vec<&str> = form.files.iter().map(|file| file.name.as_str()).collect();
-        AuditRecorder::record(
-            &mut scope.environment,
-            Self::MODEL,
-            created.ids(),
-            "create",
-            None,
-            json!({ "uploaded": names }),
-        )
-        .await?;
         let records = created
             .read(&mut scope.environment, &Self::UPLOAD_FIELDS)
             .await?;

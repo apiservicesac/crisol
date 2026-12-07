@@ -8,6 +8,7 @@ use super::MessageSubtype;
 /// the subtypes it chose.
 #[model(
     name = "mail.followers",
+    unaudited,
     description = "Document Followers",
     rec_name = "partner_id",
     unique = "res_model, res_id, partner_id"

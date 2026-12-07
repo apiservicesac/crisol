@@ -10,6 +10,7 @@ use crate::services::DeviceRevocation;
 /// with its last address and activity. Revoking it logs the session out.
 #[model(
     name = "res.device",
+    unaudited,
     description = "Devices",
     order = "last_activity desc, id desc",
     unique = "session_identifier"

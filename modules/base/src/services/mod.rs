@@ -1,3 +1,4 @@
+mod audit;
 mod currencies;
 mod languages;
 mod mail_servers;
@@ -11,6 +12,7 @@ mod settings;
 mod users;
 mod views;
 
+pub use audit::{AuditObserver, AuditTrail};
 pub use currencies::{CompanyRates, CurrencyFormat};
 pub use languages::{LanguageFormats, TimezoneOffset, Timezones};
 pub use mail_servers::MailServerSettings;

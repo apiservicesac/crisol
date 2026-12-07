@@ -4,7 +4,12 @@ use crisol_macros::model;
 use crate::models::User;
 
 /// `audit.log`: who changed what through the API, and when (`create_date`).
-#[model(name = "audit.log", description = "Audit entry", order = "id desc")]
+#[model(
+    name = "audit.log",
+    description = "Audit entry",
+    order = "id desc",
+    unaudited
+)]
 pub struct AuditEntry {
     pub id: i64,
     #[field(help = "Model of the changed records", required, index)]

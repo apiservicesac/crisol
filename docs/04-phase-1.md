@@ -29,4 +29,4 @@ Open http://127.0.0.1:8090 and log in with `admin`.
 
 - Model permissions are checked at the API boundary. Inside the server, module code works as `sudo`, except for the company rule, which the ORM always applies in searches, reads and writes.
 - The password hash and the session token are `sensitive` fields: they are not returned by the API and cannot be written through it.
-- Every `create`, `write`, `unlink` and write method call leaves an entry in `audit.log` with the user, model, ids and submitted values.
+- Every `create`, `write`, `unlink` and write method call leaves an entry in `audit.log` with the user, model, ids and values, whatever makes it (the API, a job, another module): see `docs/06-orm-reference.md`, Audit log.

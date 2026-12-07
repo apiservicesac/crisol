@@ -5,7 +5,6 @@ use crisol_core::DomainParser;
 use crisol_orm::{MethodExposure, Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
 
-use crate::audit_recorder::AuditRecorder;
 use crate::language_activation::LanguageActivation;
 use crate::request_scope::RequestScope;
 use crate::requests::ValuesReader;
@@ -111,15 +110,6 @@ impl RecordEndpoints {
             .map_err(|error| {
                 ApiError::from(error).localized(&state.translations, &scope.user.language)
             })?;
-        AuditRecorder::record(
-            &mut scope.environment,
-            &model,
-            created.ids(),
-            "create",
-            None,
-            JsonValue::Object(request.values),
-        )
-        .await?;
         scope.commit().await?;
         Ok(Json(json!({ "id": created.ids()[0] })))
     }
@@ -133,11 +123,7 @@ impl RecordEndpoints {
         let mut scope = RequestScope::open(&state, &headers).await?;
         let registry = state.registry.current();
         let values = ValuesReader::read(registry.model(&model)?, &request.values)?;
-        let written_fields: Vec<&str> = values.field_names().collect();
         let records = scope.environment.browse(&model, request.ids.clone());
-        let previous = records
-            .read(&mut scope.environment, &written_fields)
-            .await?;
         let activated =
             LanguageActivation::activated_by(&mut scope.environment, &model, &request.ids, &values)
                 .await?;
@@ -148,7 +134,6 @@ impl RecordEndpoints {
                 ApiError::from(error).localized(&state.translations, &scope.user.language)
             })?;
         LanguageActivation::load_terms(&mut scope.environment, &state, &activated).await?;
-        AuditRecorder::record_changes(&mut scope.environment, &model, &previous, &values).await?;
         scope.commit().await?;
         if !activated.is_empty() || FieldLabelCache::SOURCE_MODELS.contains(&model.as_str()) {
             state.field_labels.clear();
@@ -192,15 +177,6 @@ impl RecordEndpoints {
         let mut scope = RequestScope::open(&state, &headers).await?;
         let records = scope.environment.browse(&model, request.ids.clone());
         records.unlink(&mut scope.environment).await?;
-        AuditRecorder::record(
-            &mut scope.environment,
-            &model,
-            &request.ids,
-            "unlink",
-            None,
-            JsonValue::Null,
-        )
-        .await?;
         scope.commit().await?;
         Ok(Json(json!({ "ok": true })))
     }
@@ -216,26 +192,13 @@ impl RecordEndpoints {
         let mut scope = RequestScope::open(&state, &headers).await?;
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
-        scope
-            .environment
-            .ensure_operation(&model, Operation::EXPORT, &request.ids)
-            .await?;
         let fields: Vec<&str> = request.fields.iter().map(String::as_str).collect();
         let records = scope
             .environment
             .browse(&model, request.ids.clone())
-            .read(&mut scope.environment, &fields)
+            .export(&mut scope.environment, &fields)
             .await?;
         let records = RecordSerializer::serialize(&mut scope.environment, schema, &records).await?;
-        AuditRecorder::record(
-            &mut scope.environment,
-            &model,
-            &request.ids,
-            "call",
-            Some(Operation::EXPORT),
-            json!({ "fields": request.fields }),
-        )
-        .await?;
         scope.commit().await?;
         Ok(Json(json!({ "records": records })))
     }
@@ -263,15 +226,6 @@ impl RecordEndpoints {
             .map_err(|error| {
                 ApiError::from(error).localized(&state.translations, &scope.user.language)
             })?;
-        AuditRecorder::record(
-            &mut scope.environment,
-            &model,
-            created.ids(),
-            "create",
-            Some(Operation::IMPORT),
-            JsonValue::Array(request.rows.into_iter().map(JsonValue::Object).collect()),
-        )
-        .await?;
         scope.commit().await?;
         Ok(Json(json!({ "ids": created.ids() })))
     }
@@ -329,17 +283,7 @@ impl RecordEndpoints {
             .map_err(|error| {
                 ApiError::from(error).localized(&state.translations, &scope.user.language)
             })?;
-        if changes {
-            AuditRecorder::record(
-                &mut scope.environment,
-                &model,
-                &request.ids,
-                "call",
-                Some(&method),
-                request.arguments,
-            )
-            .await?;
-        }
+
         let simulating = scope.simulating;
         scope.commit().await?;
         if changes && !simulating {

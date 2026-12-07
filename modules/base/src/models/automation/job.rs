@@ -10,7 +10,7 @@ use crate::models::{Cron, User};
 /// in the transaction that queues it, so it exists only if that transaction
 /// commits; workers claim pending jobs with `FOR UPDATE SKIP LOCKED`, run
 /// their handler and retry failures later (`crisol-jobs`, `docs/10-jobs.md`).
-#[model(name = "crisol.job", description = "Job", order = "id desc")]
+#[model(name = "crisol.job", description = "Job", order = "id desc", unaudited)]
 pub struct Job {
     pub id: i64,
     #[field(string = "Name", required)]

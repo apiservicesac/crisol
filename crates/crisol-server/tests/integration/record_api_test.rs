@@ -69,10 +69,17 @@ async fn crud_with_audit_translations_and_hidden_secrets() {
             "POST",
             &format!("{models}/audit.log/search_read"),
             Some(&cookie),
-            json!({ "fields": ["operation", "model"] }),
+            json!({ "domain": [["model", "=", "res.partner"]], "fields": ["operation", "record_ids"] }),
         )
         .await;
-    assert_eq!(audit["total"], 2);
+    let operations: Vec<&str> = audit["records"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|entry| entry["record_ids"] == json!([id]))
+        .filter_map(|entry| entry["operation"].as_str())
+        .collect();
+    assert_eq!(operations, ["write", "create"], "{audit}");
 
     let (_, users, _) = server
         .call(

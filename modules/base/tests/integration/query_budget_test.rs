@@ -38,7 +38,8 @@ async fn creating_contacts_is_set_based() {
     let before = environment.query_count();
     let created = environment.create("res.partner", contacts).await.unwrap();
     let queries = environment.query_count() - before;
-    QueryBudget::constant(7).assert_within("create contacts", RECORDS as u64, queries);
+    // 2 of them write the audit log entry of the creation.
+    QueryBudget::constant(9).assert_within("create contacts", RECORDS as u64, queries);
     assert_eq!(
         updated_partners(&mut environment).await,
         updated_before,

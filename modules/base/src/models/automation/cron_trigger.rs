@@ -9,6 +9,7 @@ use crate::models::Cron;
 /// The worker deletes the triggers it serves.
 #[model(
     name = "ir.cron.trigger",
+    unaudited,
     description = "Triggered actions",
     order = "call_at, id",
     rec_name = "cron_id"
