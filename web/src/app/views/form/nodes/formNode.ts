@@ -126,7 +126,11 @@ export class FormNode {
     const forField = node.attrs['for'];
     return node.attrs['string'] ?? (this.text() || (forField ? (this.form.fields()[forField]?.string ?? '') : ''));
   });
+  /** An invisible element takes no room: its box (an alert's background) goes too. */
   protected readonly hostClasses = computed(() => {
+    if (this.invisible()) {
+      return 'hidden';
+    }
     const node = this.node();
     const classes = (node.attrs['class'] ?? '').split(/\s+/);
     const styled = Object.entries(FormNode.classStyles).find(([name]) => classes.includes(name));
