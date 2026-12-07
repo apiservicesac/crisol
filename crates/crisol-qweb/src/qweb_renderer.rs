@@ -6,8 +6,9 @@ use crate::{
 };
 
 /// Renders compiled templates to HTML. Every value is escaped unless it is
-/// Markup; `t-call` copies the caller's variables and gives the called
-/// template its content as `0`.
+/// Markup; `t-call` copies the caller's variables, renders its content
+/// first (its `t-set` become variables of the called template, as reports
+/// set `address` for `web.external_layout`) and gives it as `0`.
 pub struct QwebRenderer;
 
 impl QwebRenderer {
@@ -298,19 +299,18 @@ impl QwebRenderer {
         }
         let name = Self::format(&call.template, scope, context).await?;
         let mut body = String::new();
+        let mut call_scope = scope.clone();
         if !element.children.is_empty() {
-            let mut body_scope = scope.clone();
             Self::nodes(
                 &element.children,
                 template,
-                &mut body_scope,
+                &mut call_scope,
                 context,
                 &mut body,
                 depth,
             )
             .await?;
         }
-        let mut call_scope = scope.clone();
         for (variable, value) in &call.arguments {
             let value = Self::dynamic_value(value, scope, context).await?;
             call_scope.set(variable, value);

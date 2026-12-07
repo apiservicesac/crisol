@@ -92,16 +92,16 @@ async fn calls_pass_content_as_zero_and_arguments() {
     let mut context = FakeContext::new()
         .template(
             "test.layout",
-            r#"<t t-name="test.layout"><div class="header" t-out="title"/><main><t t-out="0"/></main><t t-set="leaked" t-value="1"/></t>"#,
+            r#"<t t-name="test.layout"><div class="header" t-out="title"/><address t-out="address"/><main><t t-out="0"/></main><t t-set="leaked" t-value="1"/></t>"#,
         )
         .template(
             "test.page",
-            r#"<t t-name="test.page"><t t-call="test.layout" title="'Invoice ' + number"><p>Body <t t-out="number"/></p></t><t t-out="leaked">not leaked</t></t>"#,
+            r#"<t t-name="test.page"><t t-call="test.layout" title="'Invoice ' + number"><t t-set="address">Lima</t><p>Body <t t-out="number"/></p></t><t t-out="leaked">not leaked</t><t t-out="address">not set here</t></t>"#,
         );
     let scope = QwebScope::new().with("number", QwebValue::from("F001"));
     assert_eq!(
         render(&mut context, "test.page", scope).await,
-        r#"<div class="header">Invoice F001</div><main><p>Body F001</p></main>not leaked"#
+        r#"<div class="header">Invoice F001</div><address>Lima</address><main><p>Body F001</p></main>not leakednot set here"#
     );
 }
 
