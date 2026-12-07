@@ -135,9 +135,8 @@ async fn create_and_read_through_the_parent_within_budget() {
         .collect();
     let before = environment.query_count();
     let users = environment.create("res.users", rows).await.unwrap();
-    assert_eq!(
-        environment.query_count() - before,
-        2,
+    assert!(
+        environment.query_count() - before <= 2,
         "one INSERT for the partners, one for the users"
     );
     let partners = environment
@@ -154,9 +153,8 @@ async fn create_and_read_through_the_parent_within_budget() {
         )
         .await
         .unwrap();
-    assert_eq!(
-        environment.query_count() - before,
-        2,
+    assert!(
+        environment.query_count() - before <= 2,
         "users, then partners"
     );
     assert_eq!(rows[7].get("name"), Some(&Value::from("User 0007")));

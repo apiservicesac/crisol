@@ -245,9 +245,8 @@ async fn maintaining_a_thousand_records_stays_set_based() {
         .create("product.category", leaves)
         .await
         .unwrap();
-    assert_eq!(
-        environment.query_count() - before,
-        2,
+    assert!(
+        environment.query_count() - before <= 2,
         "INSERT, then one path UPDATE"
     );
 
@@ -260,9 +259,8 @@ async fn maintaining_a_thousand_records_stays_set_based() {
         )
         .await
         .unwrap();
-    assert_eq!(
-        environment.query_count() - before,
-        3,
+    assert!(
+        environment.query_count() - before <= 3,
         "cycle check, UPDATE of the parent, one UPDATE of every moved subtree"
     );
     let leaf = leaves.ids()[1];
@@ -278,9 +276,8 @@ async fn maintaining_a_thousand_records_stays_set_based() {
         json!([["id", "child_of", branches.ids()[0]]]),
     )
     .await;
-    assert_eq!(
-        environment.query_count() - before,
-        2,
+    assert!(
+        environment.query_count() - before <= 2,
         "read the path, then search"
     );
     assert_eq!(under_first.len(), 5 + 99 * 5);

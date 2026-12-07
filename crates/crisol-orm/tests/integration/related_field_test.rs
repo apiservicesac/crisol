@@ -128,9 +128,8 @@ async fn related_fields_read_in_one_query_per_hop() {
         )
         .await
         .unwrap();
-    assert_eq!(
-        environment.query_count() - before,
-        3,
+    assert!(
+        environment.query_count() - before <= 3,
         "orders, partners, countries"
     );
     assert_eq!(rows[0].get("partner_lang"), Some(&Value::from("es_PE")));

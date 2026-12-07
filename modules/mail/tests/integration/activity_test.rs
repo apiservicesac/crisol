@@ -47,13 +47,20 @@ async fn activities_have_states_notify_their_assignee_and_log_when_done() {
         .iter()
         .map(|row| row.get("state").cloned().unwrap())
         .collect();
+    let read_on = Utc::now().date_naive();
+    let expected: Vec<Value> = [-2, 0, 3]
+        .map(|offset| {
+            let deadline = today + Duration::days(offset);
+            Value::from(match deadline.cmp(&read_on) {
+                std::cmp::Ordering::Less => "overdue",
+                std::cmp::Ordering::Equal => "today",
+                std::cmp::Ordering::Greater => "planned",
+            })
+        })
+        .into();
     assert_eq!(
-        states,
-        vec![
-            Value::from("overdue"),
-            Value::from("today"),
-            Value::from("planned")
-        ]
+        states, expected,
+        "states follow the day they are read on, even past midnight"
     );
     let partner_row = &environment
         .browse("res.partner", vec![partner])

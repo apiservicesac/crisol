@@ -129,9 +129,10 @@ async fn dynamic_defaults_come_from_the_environment() {
         .unwrap();
     assert_eq!(rows[0].get("user_id"), Some(&Value::Integer(user)));
     assert_eq!(rows[0].get("company_id"), Some(&Value::Integer(company)));
-    assert_eq!(
-        rows[0].get("date_start"),
-        Some(&Value::Date(Utc::now().date_naive()))
+    let created_on = [before.date_naive(), Utc::now().date_naive()];
+    assert!(
+        matches!(rows[0].get("date_start"), Some(Value::Date(day)) if created_on.contains(day)),
+        "today when the task was created, whichever side of midnight"
     );
     let Some(Value::DateTime(assigned_at)) = rows[0].get("assigned_at") else {
         panic!("assigned_at is set");
@@ -177,6 +178,7 @@ async fn today_follows_the_user_timezone() {
     let database =
         TestDatabase::synchronized("orm2_defaults_timezone", &[&ProjectModule], &["project"]).await;
     for timezone in ["Pacific/Kiritimati", "Pacific/Pago_Pago"] {
+        let before = Utc::now();
         let mut environment = database.environment().await.with_timezone(timezone);
         let tasks = environment
             .create(
@@ -191,11 +193,11 @@ async fn today_follows_the_user_timezone() {
         } else {
             -11
         };
-        let expected = (Utc::now() + chrono::Duration::hours(offset_hours)).date_naive();
-        assert_eq!(
-            row.get("date_start"),
-            Some(&Value::Date(expected)),
-            "{timezone}"
+        let expected = [before, Utc::now()]
+            .map(|moment| (moment + chrono::Duration::hours(offset_hours)).date_naive());
+        assert!(
+            matches!(row.get("date_start"), Some(Value::Date(day)) if expected.contains(day)),
+            "{timezone}: today there when the task was created"
         );
     }
 }

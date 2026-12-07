@@ -171,11 +171,21 @@ async fn a_user_enables_totp_and_the_login_asks_for_a_fresh_code() {
     )
     .await;
     assert!(wrong["error"].as_str().unwrap().contains("double-check"));
+    let spent = environment
+        .browse("res.users", vec![ann])
+        .read(&mut environment, &["totp_last_counter"])
+        .await
+        .unwrap()[0]
+        .get("totp_last_counter")
+        .and_then(Value::as_integer)
+        .unwrap();
+    let spent_code =
+        Totp::new(Base32::decode(&secret).unwrap()).code(u64::try_from(spent).unwrap());
     let reused = call(
         &mut environment,
         ann,
         "mfa_check",
-        json!({"code": current_code(&secret)}),
+        json!({"code": spent_code}),
     )
     .await;
     assert!(
