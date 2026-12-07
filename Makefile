@@ -40,9 +40,10 @@ fmt:
 	$(DOCKER_RUN) sh -c "rustup component add rustfmt >/dev/null 2>&1; cargo fmt --all"
 
 # Advisories (RustSec), licenses, sources and duplicates of the dependency
-# tree with cargo-deny (deny.toml), built once into .cargo-home.
+# tree with cargo-deny (deny.toml), built into .cargo-home only when that
+# version is missing (a restored cache may already hold it).
 deny:
-	$(DOCKER_RUN:$(RUST_IMAGE)=$(DENY_IMAGE)) sh -c "cargo install --locked --quiet cargo-deny --version $(CARGO_DENY_VERSION) && cargo deny --locked check"
+	$(DOCKER_RUN:$(RUST_IMAGE)=$(DENY_IMAGE)) sh -c "cargo deny --version 2>/dev/null | grep -q ' $(CARGO_DENY_VERSION)$$' || cargo install --locked --quiet --force cargo-deny --version $(CARGO_DENY_VERSION); cargo deny --locked check"
 
 bench:
 	$(DOCKER_RUN) cargo run --release -p crisol-cli -- bench --records $(or $(RECORDS),1000000)
