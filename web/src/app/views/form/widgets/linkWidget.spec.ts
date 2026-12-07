@@ -1,4 +1,5 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { RecordApi } from '../../../core/api/recordApi';
 import type { RecordValues } from '../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../core/api/types/viewArch';
@@ -6,32 +7,51 @@ import { FormContext } from '../formContext';
 import { LinkWidget } from './linkWidget';
 
 describe('LinkWidget', () => {
-  it('asks the onchange once the phone is typed, not at every key', async () => {
+  const field = { type: 'char', string: 'Phone', onchange: true } as const;
+
+  function configure(record: RecordValues): { form: FormContext; calls: string[] } {
     const calls: string[] = [];
     const recordApi: Pick<RecordApi, 'onchange'> = {
-      onchange: (_model: string, _values: RecordValues, field: string | null): Promise<RecordValues> => {
-        calls.push(field ?? '');
+      onchange: (_model: string, _values: RecordValues, changed: string | null): Promise<RecordValues> => {
+        calls.push(changed ?? '');
         return Promise.resolve({ phone: '+51 987 654 321' });
       },
     };
-    TestBed.configureTestingModule({ providers: [FormContext, { provide: RecordApi, useValue: recordApi }] });
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule.forRoot({ langs: { es: {} }, translocoConfig: { defaultLang: 'es' } })],
+      providers: [FormContext, { provide: RecordApi, useValue: recordApi }],
+    });
     const form = TestBed.inject(FormContext);
     form.model.set('res.partner');
-    form.fields.set({ phone: { type: 'char', string: 'Phone', onchange: true } });
-    form.state.record.set({ id: 5, phone: false });
+    form.fields.set({ phone: field });
+    form.state.record.set({ id: 5, ...record });
+    return { form, calls };
+  }
+
+  async function create(attrs: Record<string, string>): Promise<ComponentFixture<LinkWidget>> {
     const fixture = TestBed.createComponent(LinkWidget);
-    const node: ArchElement = { tag: 'field', attrs: { name: 'phone', widget: 'phone' }, children: [] };
+    const node: ArchElement = { tag: 'field', attrs: { name: 'phone', widget: 'phone', ...attrs }, children: [] };
     fixture.componentRef.setInput('fieldName', 'phone');
-    fixture.componentRef.setInput('field', { type: 'char', string: 'Phone', onchange: true });
+    fixture.componentRef.setInput('field', field);
     fixture.componentRef.setInput('node', node);
     fixture.componentRef.setInput('readonly', false);
     fixture.componentRef.setInput('invalid', false);
     fixture.componentRef.setInput('inputId', 'field-phone');
     fixture.componentRef.setInput('display', 'block');
     await fixture.whenStable();
+    return fixture;
+  }
+
+  function query(fixture: ComponentFixture<LinkWidget>, selector: string): HTMLElement | null {
     const element: unknown = fixture.nativeElement;
-    const input = element instanceof HTMLElement ? element.querySelector('input') : null;
-    if (!input) {
+    return element instanceof HTMLElement ? element.querySelector<HTMLElement>(selector) : null;
+  }
+
+  it('asks the onchange once the phone is typed, not at every key', async () => {
+    const { form, calls } = configure({ phone: false });
+    const fixture = await create({});
+    const input = query(fixture, 'input');
+    if (!(input instanceof HTMLInputElement)) {
       throw new Error('the widget has no input');
     }
     input.value = '987654321';
@@ -42,5 +62,19 @@ describe('LinkWidget', () => {
     await fixture.whenStable();
     expect(calls).toEqual(['phone']);
     expect(form.state.values()['phone']).toBe('+51 987 654 321');
+  });
+
+  it('opens the Send SMS dialog of the field when the sms module enables it', async () => {
+    const { form } = configure({ phone: '+51 987 654 321' });
+    const buttons: { method: string; arguments: object | undefined }[] = [];
+    form.runObjectButton = (method: string, methodArguments?: object): Promise<void> => {
+      buttons.push({ method, arguments: methodArguments });
+      return Promise.resolve();
+    };
+    const plain = await create({});
+    expect(query(plain, 'button')).toBeNull();
+    const fixture = await create({ options: "{'enable_sms': True}" });
+    query(fixture, 'button')?.click();
+    expect(buttons).toEqual([{ method: 'action_send_sms', arguments: { number_field_name: 'phone' } }]);
   });
 });
