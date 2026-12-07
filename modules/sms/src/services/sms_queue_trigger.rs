@@ -1,6 +1,6 @@
 use chrono::Utc;
 use crisol_core::{BoxFuture, FieldValues, Value};
-use crisol_module_base::models::CronTrigger;
+use crisol_jobs::CronTrigger;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 use crate::models::Sms;

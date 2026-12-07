@@ -1,6 +1,6 @@
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 use crisol_core::{FieldValues, Value};
-use crisol_jobs::{CronInterval, CronScheduler, IntervalUnit, JobQueue, JobState};
+use crisol_jobs::{Cron, CronInterval, CronScheduler, IntervalUnit, Job, JobState};
 
 use crate::support::{JobsFixture, JobsTestModule};
 
@@ -60,7 +60,7 @@ async fn create_cron(fixture: &JobsFixture, values: FieldValues) -> i64 {
         record.insert(field_name, value.clone());
     }
     let cron = environment
-        .create(CronScheduler::MODEL, vec![record])
+        .create(Cron::NAME, vec![record])
         .await
         .unwrap()
         .ids()[0];
@@ -77,7 +77,7 @@ async fn enqueue_due(fixture: &JobsFixture) -> Vec<i64> {
 
 async fn nextcall(fixture: &JobsFixture, cron: i64) -> DateTime<Utc> {
     match fixture
-        .read(CronScheduler::MODEL, cron, &["nextcall"])
+        .read(Cron::NAME, cron, &["nextcall"])
         .await
         .get("nextcall")
     {
@@ -96,7 +96,7 @@ async fn due_crons_queue_one_job_and_move_their_next_call() {
     assert_eq!(jobs.len(), 1);
     let job = fixture
         .read(
-            JobQueue::MODEL,
+            Job::NAME,
             jobs[0],
             &[
                 "name",

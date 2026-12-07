@@ -18,7 +18,7 @@ mod users;
 
 pub use attachments::Attachment;
 pub use audit::AuditEntry;
-pub use automation::{Cron, CronTrigger, Job};
+pub use automation::{CronUser, JobUser};
 pub use companies::Company;
 pub use countries::{Country, CountryGroup, CountryState};
 pub use currencies::{Currency, CurrencyInverseRate, CurrencyRate, InverseRate};

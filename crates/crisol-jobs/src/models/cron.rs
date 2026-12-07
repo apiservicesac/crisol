@@ -1,16 +1,16 @@
 use chrono::{DateTime, Utc};
-use crisol_core::typed::Many2one;
-use crisol_jobs::CronScheduler;
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
-use crate::models::{ReflectedModel, User};
+use crate::CronScheduler;
 
 /// `ir.cron`: a scheduled action. Where Odoo runs Python code, it names a
 /// job handler registered by a module and its JSON arguments; when it is
 /// due, a worker queues a `crisol.job` that runs the handler as its user,
-/// then plans the next call (`crisol-jobs`, `docs/10-jobs.md`).
+/// then plans the next call (`docs/10-jobs.md`). The workers' SQL reads
+/// this table, so its fields are declared here; base adds the user and
+/// the model (`CronUser`) and registers it.
 #[model(
     name = "ir.cron",
     description = "Scheduled Actions",
@@ -26,12 +26,6 @@ pub struct Cron {
     #[field(string = "Action Name", required, translate)]
     pub name: String,
     #[field(
-        string = "Model",
-        help = "Model the handler works on.",
-        on_delete = "cascade"
-    )]
-    pub model_id: Many2one<ReflectedModel>,
-    #[field(
         string = "Handler",
         help = "The job handler the action runs, registered by a module (base.autovacuum).",
         selection = "handler_get",
@@ -40,13 +34,6 @@ pub struct Cron {
     pub handler: String,
     #[field(string = "Arguments", help = "JSON arguments given to the handler.")]
     pub arguments: Option<serde_json::Value>,
-    #[field(
-        string = "Scheduler User",
-        required,
-        default = user(),
-        on_delete = "restrict"
-    )]
-    pub user_id: Many2one<User>,
     #[field(string = "Active", default = true)]
     pub active: bool,
     #[field(

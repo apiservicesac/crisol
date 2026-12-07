@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use chrono::{TimeDelta, Utc};
 use crisol_core::{FieldValues, Value};
-use crisol_jobs::{CronScheduler, JobQueue, JobState, JobWorkerPool, NewJob, Shutdown};
+use crisol_jobs::{Cron, Job, JobState, JobWorkerPool, NewJob, Shutdown};
 
 use crate::support::{FailingJob, JobsFixture, JobsTestModule};
 
@@ -35,7 +35,7 @@ async fn a_successful_run_commits_its_work_with_the_job() {
     assert_eq!(fixture.runs(job).await, 1);
     let record = fixture
         .read(
-            JobQueue::MODEL,
+            Job::NAME,
             job,
             &["state", "date_done", "lease_expiration_date"],
         )
@@ -58,7 +58,7 @@ async fn a_failed_run_rolls_back_its_work_and_waits_for_its_retry() {
         .unwrap();
     assert_eq!(state, JobState::Pending);
     assert_eq!(fixture.runs(job).await, 0, "the run was rolled back");
-    let error = fixture.read(JobQueue::MODEL, job, &["error"]).await;
+    let error = fixture.read(Job::NAME, job, &["error"]).await;
     assert!(
         error
             .get("error")
@@ -92,7 +92,7 @@ async fn jobs_run_as_their_user_with_their_permissions() {
         JobState::Failed,
         "the administrator has no permission on the test model"
     );
-    let error = fixture.read(JobQueue::MODEL, job, &["error"]).await;
+    let error = fixture.read(Job::NAME, job, &["error"]).await;
     assert!(
         error
             .get("error")
@@ -124,7 +124,7 @@ async fn a_run_longer_than_the_timeout_is_stopped_and_retried() {
     );
     assert_eq!(state, JobState::Pending);
     assert_eq!(fixture.runs(job).await, 0);
-    let error = fixture.read(JobQueue::MODEL, job, &["error"]).await;
+    let error = fixture.read(Job::NAME, job, &["error"]).await;
     assert!(
         error
             .get("error")
@@ -216,7 +216,7 @@ async fn crons_run_through_the_workers_and_record_their_outcome() {
     let mut environment = fixture.environment().await;
     let crons = environment
         .create(
-            CronScheduler::MODEL,
+            Cron::NAME,
             vec![
                 FieldValues::new()
                     .with("name", "Fails, for a week now")
@@ -271,9 +271,7 @@ async fn crons_run_through_the_workers_and_record_their_outcome() {
     pool.await.unwrap();
 
     let fields = ["active", "failure_count", "first_failure_date", "lastcall"];
-    let record = fixture
-        .read(CronScheduler::MODEL, *deactivated, &fields)
-        .await;
+    let record = fixture.read(Cron::NAME, *deactivated, &fields).await;
     assert_eq!(
         record.get("active"),
         Some(&Value::Boolean(false)),
@@ -282,7 +280,7 @@ async fn crons_run_through_the_workers_and_record_their_outcome() {
     assert_eq!(record.get("failure_count"), Some(&Value::Integer(0)));
     assert_eq!(record.get("first_failure_date"), Some(&Value::Null));
 
-    let record = fixture.read(CronScheduler::MODEL, *failing, &fields).await;
+    let record = fixture.read(Cron::NAME, *failing, &fields).await;
     assert_eq!(
         record.get("active"),
         Some(&Value::Boolean(true)),
@@ -290,9 +288,7 @@ async fn crons_run_through_the_workers_and_record_their_outcome() {
     );
     assert_eq!(record.get("failure_count"), Some(&Value::Integer(5)));
 
-    let record = fixture
-        .read(CronScheduler::MODEL, *succeeding, &fields)
-        .await;
+    let record = fixture.read(Cron::NAME, *succeeding, &fields).await;
     assert_eq!(record.get("failure_count"), Some(&Value::Integer(0)));
     assert_eq!(record.get("first_failure_date"), Some(&Value::Null));
     assert!(matches!(record.get("lastcall"), Some(Value::DateTime(_))));

@@ -1,15 +1,17 @@
 use chrono::{DateTime, Utc};
 use crisol_core::typed::Many2one;
-use crisol_jobs::JobQueue;
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 
-use crate::models::{Cron, User};
+use super::Cron;
+use crate::JobQueue;
 
 /// `crisol.job`: work queued for the background workers. A job is inserted
 /// in the transaction that queues it, so it exists only if that transaction
 /// commits; workers claim pending jobs with `FOR UPDATE SKIP LOCKED`, run
-/// their handler and retry failures later (`crisol-jobs`, `docs/10-jobs.md`).
+/// their handler and retry failures later (`docs/10-jobs.md`). Declared
+/// here with the SQL that runs the queue; base adds the user (`JobUser`)
+/// and registers it.
 #[model(name = "crisol.job", description = "Job", order = "id desc", unaudited)]
 pub struct Job {
     pub id: i64,
@@ -80,12 +82,6 @@ pub struct Job {
         on_delete = "set_null"
     )]
     pub cron_id: Many2one<Cron>,
-    #[field(
-        string = "User",
-        help = "The job runs as this user, with their access rights; without one, as the superuser.",
-        on_delete = "set_null"
-    )]
-    pub user_id: Many2one<User>,
 }
 
 #[methods]

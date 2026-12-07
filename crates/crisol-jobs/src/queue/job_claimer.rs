@@ -2,10 +2,10 @@ use std::time::Duration;
 
 use crisol_core::{FieldKind, Value};
 use crisol_orm::Environment;
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use sqlx::Row;
 
-use crate::{ClaimedJob, JobState, JobsError};
+use crate::{ClaimedJob, Cron, Job, JobState, JobsError};
 
 /// Takes the next pending job whose date has come, most urgent first. The
 /// row is chosen with `FOR UPDATE SKIP LOCKED`, so workers claiming at the
@@ -25,19 +25,21 @@ impl JobClaimer {
         let running = parameters.push_text(JobState::Running.as_str());
         let worker = parameters.push_text(worker);
         let lease = parameters.push_value(&FieldKind::Float, &Value::Float(lease.as_secs_f64()))?;
+        let job_table = SqlIdentifier::quote(Job::TABLE)?;
+        let cron_table = SqlIdentifier::quote(Cron::TABLE)?;
         let sql = format!(
-            "UPDATE \"crisol_job\" AS \"job\" SET \"state\" = {running}, \
+            "UPDATE {job_table} AS \"job\" SET \"state\" = {running}, \
                  \"attempts\" = \"job\".\"attempts\" + 1, \"date_started\" = clock_timestamp(), \
                  \"date_done\" = NULL, \"worker\" = {worker}, \"write_date\" = now(), \
                  \"lease_expiration_date\" = clock_timestamp() + make_interval(secs => {lease}) \
              WHERE \"job\".\"id\" = ( \
-                 SELECT \"id\" FROM \"crisol_job\" \
+                 SELECT \"id\" FROM {job_table} \
                  WHERE \"state\" = {pending} AND \"date_scheduled\" <= clock_timestamp() \
                  ORDER BY \"priority\", \"date_scheduled\", \"id\" \
                  LIMIT 1 FOR UPDATE SKIP LOCKED) \
              RETURNING \"job\".\"id\", \"job\".\"name\", \"job\".\"handler\", \"job\".\"arguments\", \
                  \"job\".\"attempts\", \"job\".\"max_attempts\", \"job\".\"cron_id\", \"job\".\"user_id\", \
-                 (SELECT \"lastcall\" FROM \"ir_cron\" WHERE \"ir_cron\".\"id\" = \"job\".\"cron_id\")"
+                 (SELECT \"lastcall\" FROM {cron_table} WHERE {cron_table}.\"id\" = \"job\".\"cron_id\")"
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))

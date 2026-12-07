@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use crisol_core::CodeTerm;
 use crisol_jobs::CronScheduler;
+use crisol_jobs::{Cron, CronTrigger, Job};
 use crisol_macros::module;
 use crisol_orm::{Module, RegistryBuilder};
 use crisol_transport::ImageProcessor;
@@ -14,15 +15,14 @@ use crate::jobs::{
 use crate::models::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
     ApiKeyDescription, ApiKeyShow, Attachment, AuditEntry, Bank, Company, ConfigParameter,
-    ConfigSettings, Country, CountryGroup, CountryState, Cron, CronTrigger, Currency, CurrencyRate,
+    ConfigSettings, Country, CountryGroup, CountryState, CronUser, Currency, CurrencyRate,
     DefaultValue, Device, DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group,
-    GroupPrivilege, IdentityCheckWizard, InstalledModule, Job, Language, MailServer, Menu,
+    GroupPrivilege, IdentityCheckWizard, InstalledModule, JobUser, Language, MailServer, Menu,
     ModuleCategory, ModuleDependency, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner,
     PartnerBank, PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
     ReflectedSelection, ReportAction, Sequence, SequenceDateRange, Session, User, UserLog, View,
     WindowAction,
 };
-
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, AuditObserver, BaseUrlRecorder, DefaultValues,
     FieldAccessLink, IdentityCheck, LanguageActivation, NewUserGroups, PermissionGeneration,
@@ -87,6 +87,8 @@ impl Module for BaseModule {
         registry.model(Cron::definition());
         registry.model(CronTrigger::definition());
         registry.model(Job::definition());
+        registry.extend(CronUser::extension());
+        registry.extend(JobUser::extension());
         registry.model(MailServer::definition());
         registry.model(PaperFormat::definition());
         registry.model(ReportAction::definition());

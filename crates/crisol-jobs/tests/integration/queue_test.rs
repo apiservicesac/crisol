@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use crisol_core::Value;
 use crisol_jobs::{
-    ClaimedJob, JobClaimer, JobOutcome, JobQueue, JobRecovery, JobState, NewJob, RetryBackoff,
+    ClaimedJob, Job, JobClaimer, JobOutcome, JobQueue, JobRecovery, JobState, NewJob, RetryBackoff,
 };
 use crisol_orm::Environment;
 
@@ -161,11 +161,7 @@ async fn failed_runs_are_retried_later_until_the_last_attempt() {
         }
     }
     let record = fixture
-        .read(
-            JobQueue::MODEL,
-            job,
-            &["state", "attempts", "error", "date_done"],
-        )
+        .read(Job::NAME, job, &["state", "attempts", "error", "date_done"])
         .await;
     assert_eq!(record.get("state").and_then(Value::as_text), Some("failed"));
     assert_eq!(record.get("attempts"), Some(&Value::Integer(3)));

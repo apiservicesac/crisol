@@ -1,8 +1,8 @@
 use crisol_orm::Environment;
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use sqlx::Row;
 
-use crate::{CronOutcome, JobState, JobsError};
+use crate::{CronOutcome, Job, JobState, JobsError};
 
 /// Takes back the jobs of workers that died: `running` jobs past their
 /// lease whose row no transaction holds (a live worker keeps its job's row
@@ -20,13 +20,14 @@ impl JobRecovery {
         let pending = parameters.push_text(JobState::Pending.as_str());
         let failed = parameters.push_text(JobState::Failed.as_str());
         let message = parameters.push_text(Self::MESSAGE);
+        let job_table = SqlIdentifier::quote(Job::TABLE)?;
         let sql = format!(
-            "UPDATE \"crisol_job\" SET \
+            "UPDATE {job_table} SET \
                  \"state\" = CASE WHEN \"attempts\" >= \"max_attempts\" THEN {failed} ELSE {pending} END, \
                  \"date_done\" = CASE WHEN \"attempts\" >= \"max_attempts\" THEN clock_timestamp() END, \
                  \"error\" = {message}, \"lease_expiration_date\" = NULL, \"write_date\" = now() \
              WHERE \"id\" IN ( \
-                 SELECT \"id\" FROM \"crisol_job\" \
+                 SELECT \"id\" FROM {job_table} \
                  WHERE \"state\" = {running} AND \"lease_expiration_date\" < clock_timestamp() \
                  FOR UPDATE SKIP LOCKED) \
              RETURNING \"id\", \"state\", \"cron_id\""

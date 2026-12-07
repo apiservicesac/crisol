@@ -1,9 +1,9 @@
 use crisol_core::{BoxFuture, CrisolError, FieldValues};
-use crisol_jobs::{JobQueue, NewJob};
+use crisol_jobs::{Job, JobQueue, NewJob};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 use serde_json::json;
 
-use crate::models::{Attachment, Job};
+use crate::models::Attachment;
 use crate::services::ReportRenderer;
 
 /// `base.report_render_batch`: prints many records at once outside the

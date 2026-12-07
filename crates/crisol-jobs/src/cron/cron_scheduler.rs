@@ -1,10 +1,12 @@
 use chrono::{DateTime, Utc};
 use crisol_core::{CodeTerm, FieldKind, FieldValues, Value};
 use crisol_orm::Environment;
-use crisol_orm::sql::{SqlParameters, SqlStatement, TranslatedText};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use sqlx::Row;
 
-use crate::{CronInterval, IntervalUnit, JobQueue, JobState, JobsError, NewJob};
+use crate::{
+    Cron, CronInterval, CronTrigger, IntervalUnit, Job, JobQueue, JobState, JobsError, NewJob,
+};
 
 /// Turns scheduled actions into jobs. A cron is due when it is active and
 /// its next call or one of its triggers has come, and it has no job pending
@@ -16,7 +18,6 @@ use crate::{CronInterval, IntervalUnit, JobQueue, JobState, JobsError, NewJob};
 pub struct CronScheduler;
 
 impl CronScheduler {
-    pub const MODEL: &'static str = "ir.cron";
     /// What a cron's job is given; `lastcall` reaches the handler from the cron.
     pub const FIELDS: [&'static str; 8] = [
         "name",
@@ -45,14 +46,17 @@ impl CronScheduler {
         let mut parameters = SqlParameters::new();
         let pending = parameters.push_text(JobState::Pending.as_str());
         let running = parameters.push_text(JobState::Running.as_str());
+        let trigger_table = SqlIdentifier::quote(CronTrigger::TABLE)?;
+        let job_table = SqlIdentifier::quote(Job::TABLE)?;
+        let cron_table = SqlIdentifier::quote(Cron::TABLE)?;
         let sql = format!(
-            "SELECT \"cron\".\"id\", now() FROM \"ir_cron\" AS \"cron\" \
+            "SELECT \"cron\".\"id\", now() FROM {cron_table} AS \"cron\" \
              WHERE \"cron\".\"active\" \
                AND (\"cron\".\"nextcall\" <= now() OR EXISTS ( \
-                   SELECT 1 FROM \"ir_cron_trigger\" AS \"trigger\" \
+                   SELECT 1 FROM {trigger_table} AS \"trigger\" \
                    WHERE \"trigger\".\"cron_id\" = \"cron\".\"id\" AND \"trigger\".\"call_at\" <= now())) \
                AND NOT EXISTS ( \
-                   SELECT 1 FROM \"crisol_job\" AS \"job\" \
+                   SELECT 1 FROM {job_table} AS \"job\" \
                    WHERE \"job\".\"cron_id\" = \"cron\".\"id\" AND \"job\".\"state\" IN ({pending}, {running})) \
              ORDER BY \"cron\".\"failure_count\", \"cron\".\"priority\", \"cron\".\"id\" \
              FOR NO KEY UPDATE SKIP LOCKED"
@@ -79,11 +83,13 @@ impl CronScheduler {
         let cron = parameters.push_value(&FieldKind::Integer, &Value::Integer(cron_id))?;
         let pending = parameters.push_text(JobState::Pending.as_str());
         let running = parameters.push_text(JobState::Running.as_str());
+        let job_table = SqlIdentifier::quote(Job::TABLE)?;
+        let cron_table = SqlIdentifier::quote(Cron::TABLE)?;
         let sql = format!(
             "SELECT now(), EXISTS ( \
-                 SELECT 1 FROM \"crisol_job\" \
-                 WHERE \"cron_id\" = \"ir_cron\".\"id\" AND \"state\" IN ({pending}, {running})) \
-             FROM \"ir_cron\" WHERE \"id\" = {cron} FOR NO KEY UPDATE NOWAIT"
+                 SELECT 1 FROM {job_table} \
+                 WHERE \"cron_id\" = {cron_table}.\"id\" AND \"state\" IN ({pending}, {running})) \
+             FROM {cron_table} WHERE \"id\" = {cron} FOR NO KEY UPDATE NOWAIT"
         );
         let rows = match environment
             .fetch_all(SqlStatement::new(sql, parameters))
@@ -97,7 +103,7 @@ impl CronScheduler {
         };
         let Some(row) = rows.first() else {
             return Err(JobsError::Orm(crisol_orm::OrmError::MissingRecords {
-                model: Self::MODEL.to_owned(),
+                model: Cron::NAME.to_owned(),
                 ids: vec![cron_id],
             }));
         };
@@ -122,14 +128,14 @@ impl CronScheduler {
         let language = environment.language().to_owned();
         environment.set_language(TranslatedText::SOURCE_LANGUAGE);
         let crons = environment
-            .browse(Self::MODEL, vec![cron_id])
+            .browse(Cron::NAME, vec![cron_id])
             .read(environment, &Self::FIELDS)
             .await;
         environment.set_language(&language);
         let crons = crons?;
         let Some(cron) = crons.first() else {
             return Err(JobsError::Orm(crisol_orm::OrmError::MissingRecords {
-                model: Self::MODEL.to_owned(),
+                model: Cron::NAME.to_owned(),
                 ids: vec![cron_id],
             }));
         };
@@ -149,7 +155,7 @@ impl CronScheduler {
         {
             let next = interval.next_call(*nextcall, now);
             environment
-                .browse(Self::MODEL, vec![cron_id])
+                .browse(Cron::NAME, vec![cron_id])
                 .write(
                     environment,
                     FieldValues::new().with("nextcall", Value::DateTime(next)),
@@ -159,10 +165,11 @@ impl CronScheduler {
         let mut parameters = SqlParameters::new();
         let cron = parameters.push_value(&FieldKind::Integer, &Value::Integer(cron_id))?;
         let moment = parameters.push_value(&FieldKind::DateTime, &Value::DateTime(now))?;
+        let trigger_table = SqlIdentifier::quote(CronTrigger::TABLE)?;
         environment
             .execute(SqlStatement::new(
                 format!(
-                    "DELETE FROM \"ir_cron_trigger\" WHERE \"cron_id\" = {cron} AND \"call_at\" <= {moment}"
+                    "DELETE FROM {trigger_table} WHERE \"cron_id\" = {cron} AND \"call_at\" <= {moment}"
                 ),
                 parameters,
             ))

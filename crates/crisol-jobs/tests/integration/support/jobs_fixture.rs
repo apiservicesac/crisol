@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use crisol_core::{FieldValues, Value};
 use crisol_jobs::{
-    ClaimedJob, JobClaimer, JobExecutor, JobQueue, JobRuntime, NewJob, WorkerSettings,
+    ClaimedJob, Job, JobClaimer, JobExecutor, JobQueue, JobRuntime, NewJob, WorkerSettings,
 };
 use crisol_module_base::BaseModule;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
@@ -97,7 +97,7 @@ impl JobsFixture {
     }
 
     pub(crate) async fn job_state(&self, id: i64) -> String {
-        let job = self.read(JobQueue::MODEL, id, &["state"]).await;
+        let job = self.read(Job::NAME, id, &["state"]).await;
         job.get("state")
             .and_then(Value::as_text)
             .unwrap()

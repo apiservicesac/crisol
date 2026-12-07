@@ -2,7 +2,7 @@ use chrono::{DateTime, Utc};
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
 
-use crate::models::Cron;
+use super::Cron;
 
 /// `ir.cron.trigger`: runs a scheduled action at a moment besides its next
 /// call (Odoo's `_trigger`): as soon as possible when the moment has passed.

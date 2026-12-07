@@ -1,9 +1,9 @@
 use crisol_core::{FieldKind, Value};
 use crisol_orm::Environment;
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use sqlx::Row;
 
-use crate::JobsError;
+use crate::{Cron, JobsError};
 
 /// Keeps a scheduled action's record of its runs, as Odoo 19's
 /// `_update_failure_count`: a success sets `lastcall` and clears the
@@ -19,8 +19,9 @@ impl CronOutcome {
     pub async fn succeeded(environment: &mut Environment, cron_id: i64) -> Result<(), JobsError> {
         let mut parameters = SqlParameters::new();
         let cron = parameters.push_value(&FieldKind::Integer, &Value::Integer(cron_id))?;
+        let cron_table = SqlIdentifier::quote(Cron::TABLE)?;
         let sql = format!(
-            "UPDATE \"ir_cron\" SET \"lastcall\" = now(), \"failure_count\" = 0, \
+            "UPDATE {cron_table} SET \"lastcall\" = now(), \"failure_count\" = 0, \
                  \"first_failure_date\" = NULL \
              WHERE \"id\" = {cron}"
         );
@@ -42,19 +43,20 @@ impl CronOutcome {
             &FieldKind::Integer,
             &Value::Integer(Self::MIN_DAYS_BEFORE_DEACTIVATION),
         )?;
+        let cron_table = SqlIdentifier::quote(Cron::TABLE)?;
         let sql = format!(
             "WITH \"previous\" AS ( \
                  SELECT \"id\", \"failure_count\" + 1 >= {count} \
                      AND COALESCE(\"first_failure_date\", now()) + make_interval(days => {days}::int) \
                          < now() AS \"exhausted\" \
-                 FROM \"ir_cron\" WHERE \"id\" = {cron}) \
-             UPDATE \"ir_cron\" SET \"lastcall\" = now(), \
-                 \"active\" = \"ir_cron\".\"active\" AND NOT \"previous\".\"exhausted\", \
+                 FROM {cron_table} WHERE \"id\" = {cron}) \
+             UPDATE {cron_table} SET \"lastcall\" = now(), \
+                 \"active\" = {cron_table}.\"active\" AND NOT \"previous\".\"exhausted\", \
                  \"failure_count\" = CASE WHEN \"previous\".\"exhausted\" THEN 0 \
-                     ELSE \"ir_cron\".\"failure_count\" + 1 END, \
+                     ELSE {cron_table}.\"failure_count\" + 1 END, \
                  \"first_failure_date\" = CASE WHEN \"previous\".\"exhausted\" THEN NULL \
-                     ELSE COALESCE(\"ir_cron\".\"first_failure_date\", date_trunc('second', now())) END \
-             FROM \"previous\" WHERE \"ir_cron\".\"id\" = \"previous\".\"id\" \
+                     ELSE COALESCE({cron_table}.\"first_failure_date\", date_trunc('second', now())) END \
+             FROM \"previous\" WHERE {cron_table}.\"id\" = \"previous\".\"id\" \
              RETURNING \"previous\".\"exhausted\""
         );
         let rows = environment

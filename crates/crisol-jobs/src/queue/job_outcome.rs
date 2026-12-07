@@ -1,9 +1,9 @@
 use crisol_core::{FieldKind, Value};
 use crisol_orm::Environment;
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use sqlx::Row;
 
-use crate::{ClaimedJob, CronOutcome, JobState, JobsError, RetryBackoff};
+use crate::{ClaimedJob, CronOutcome, Job, JobState, JobsError, RetryBackoff};
 
 /// Writes how a claimed job's run ended. Every update is fenced by the
 /// claim (`running` under the same attempt), so a worker whose job was
@@ -17,7 +17,8 @@ impl JobOutcome {
     pub async fn lock(environment: &mut Environment, job: &ClaimedJob) -> Result<bool, JobsError> {
         let mut parameters = SqlParameters::new();
         let fence = Self::fence(&mut parameters, job)?;
-        let sql = format!("SELECT 1 FROM \"crisol_job\" WHERE {fence} FOR UPDATE");
+        let job_table = SqlIdentifier::quote(Job::TABLE)?;
+        let sql = format!("SELECT 1 FROM {job_table} WHERE {fence} FOR UPDATE");
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
             .await?;
@@ -29,8 +30,9 @@ impl JobOutcome {
         let mut parameters = SqlParameters::new();
         let done = parameters.push_text(JobState::Done.as_str());
         let fence = Self::fence(&mut parameters, job)?;
+        let job_table = SqlIdentifier::quote(Job::TABLE)?;
         let sql = format!(
-            "UPDATE \"crisol_job\" SET \"state\" = {done}, \"date_done\" = clock_timestamp(), \
+            "UPDATE {job_table} SET \"state\" = {done}, \"date_done\" = clock_timestamp(), \
                  \"error\" = NULL, \"lease_expiration_date\" = NULL, \"write_date\" = now() \
              WHERE {fence}"
         );
@@ -60,8 +62,9 @@ impl JobOutcome {
             &Value::Float(RetryBackoff::delay(job.attempt).as_secs_f64()),
         )?;
         let fence = Self::fence(&mut parameters, job)?;
+        let job_table = SqlIdentifier::quote(Job::TABLE)?;
         let sql = format!(
-            "UPDATE \"crisol_job\" SET \
+            "UPDATE {job_table} SET \
                  \"state\" = CASE WHEN \"attempts\" >= \"max_attempts\" THEN {failed} ELSE {pending} END, \
                  \"date_scheduled\" = CASE WHEN \"attempts\" >= \"max_attempts\" THEN \"date_scheduled\" \
                      ELSE clock_timestamp() + make_interval(secs => {delay}) END, \

@@ -1,5 +1,5 @@
 use crisol_core::Value;
-use crisol_jobs::{JobQueue, NewJob};
+use crisol_jobs::{Job, JobQueue, NewJob};
 use crisol_module_base::BaseModule;
 use crisol_module_base::jobs::Autovacuum;
 use crisol_orm::Environment;
@@ -9,7 +9,7 @@ use sqlx::Row;
 
 async fn state(environment: &mut Environment, job: i64) -> String {
     let jobs = environment
-        .browse(JobQueue::MODEL, vec![job])
+        .browse(Job::NAME, vec![job])
         .read(environment, &["state"])
         .await
         .unwrap();
@@ -39,7 +39,7 @@ async fn pending_jobs_can_be_cancelled_and_finished_ones_requeued() {
         .unwrap();
 
     environment
-        .browse(JobQueue::MODEL, vec![pending, running])
+        .browse(Job::NAME, vec![pending, running])
         .call(&mut environment, "action_cancel", serde_json::json!({}))
         .await
         .unwrap();
@@ -51,7 +51,7 @@ async fn pending_jobs_can_be_cancelled_and_finished_ones_requeued() {
     );
 
     environment
-        .browse(JobQueue::MODEL, vec![pending, running])
+        .browse(Job::NAME, vec![pending, running])
         .call(&mut environment, "action_requeue", serde_json::json!({}))
         .await
         .unwrap();

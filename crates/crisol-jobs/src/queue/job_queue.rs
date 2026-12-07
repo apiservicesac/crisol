@@ -1,7 +1,7 @@
 use crisol_orm::Environment;
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 
-use crate::{JobState, JobsError, NewJob};
+use crate::{Job, JobState, JobsError, NewJob};
 
 /// Queues jobs inside the caller's transaction (the outbox pattern): the
 /// job row commits or rolls back with the work that queued it, so workers
@@ -10,9 +10,6 @@ use crate::{JobState, JobsError, NewJob};
 pub struct JobQueue;
 
 impl JobQueue {
-    pub const MODEL: &'static str = "crisol.job";
-    pub const TABLE: &'static str = "crisol_job";
-
     /// Inserts the job (as the superuser: anyone may queue work) and returns
     /// its id. Its handler must be registered by an installed module.
     pub async fn enqueue(environment: &mut Environment, job: NewJob) -> Result<i64, JobsError> {
@@ -26,7 +23,7 @@ impl JobQueue {
             values = values.with("user_id", user_id);
         }
         let created = environment
-            .as_superuser(async |environment| environment.create(Self::MODEL, vec![values]).await)
+            .as_superuser(async |environment| environment.create(Job::NAME, vec![values]).await)
             .await;
         created?
             .ids()
@@ -42,8 +39,9 @@ impl JobQueue {
         let cancelled = parameters.push_text(JobState::Cancelled.as_str());
         let pending = parameters.push_text(JobState::Pending.as_str());
         let ids = parameters.push_ids(ids);
+        let job_table = SqlIdentifier::quote(Job::TABLE)?;
         let sql = format!(
-            "UPDATE \"crisol_job\" SET \"state\" = {cancelled}, \"date_done\" = clock_timestamp(), \
+            "UPDATE {job_table} SET \"state\" = {cancelled}, \"date_done\" = clock_timestamp(), \
                  \"write_date\" = now() \
              WHERE \"id\" = ANY({ids}) AND \"state\" = {pending}"
         );
@@ -60,8 +58,9 @@ impl JobQueue {
         let failed = parameters.push_text(JobState::Failed.as_str());
         let cancelled = parameters.push_text(JobState::Cancelled.as_str());
         let ids = parameters.push_ids(ids);
+        let job_table = SqlIdentifier::quote(Job::TABLE)?;
         let sql = format!(
-            "UPDATE \"crisol_job\" SET \"state\" = {pending}, \"attempts\" = 0, \
+            "UPDATE {job_table} SET \"state\" = {pending}, \"attempts\" = 0, \
                  \"date_scheduled\" = clock_timestamp(), \"date_started\" = NULL, \
                  \"date_done\" = NULL, \"error\" = NULL, \"write_date\" = now() \
              WHERE \"id\" = ANY({ids}) AND \"state\" IN ({failed}, {cancelled})"
