@@ -15,7 +15,7 @@ crisol-module-base = { version = "0.1.0", path = "../base" }
 crisol-module-mail = { version = "0.1.0", path = "../mail" }
 crisol-module-phone-validation = { version = "0.1.0", path = "../phone_validation" }
 crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 tracing = "0.1.44"
 url = "2.5.9"
 

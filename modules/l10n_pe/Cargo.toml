@@ -12,7 +12,7 @@ crisol-core = { version = "0.1.0", path = "../../crates/crisol-core" }
 crisol-macros = { version = "0.1.0", path = "../../crates/crisol-macros" }
 crisol-module-base = { version = "0.1.0", path = "../base" }
 crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 
 [dev-dependencies]
 crisol-testkit = { path = "../../crates/crisol-testkit" }

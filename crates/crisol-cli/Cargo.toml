@@ -28,7 +28,7 @@ crisol-security = { version = "0.1.0", path = "../crisol-security" }
 crisol-server = { version = "0.1.0", path = "../crisol-server" }
 crisol-views = { version = "0.1.0", path = "../crisol-views" }
 rust_decimal = "1.43.0"
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "signal"] }
 tracing = "0.1.44"
