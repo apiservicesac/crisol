@@ -25,4 +25,15 @@
         <field name="operations">read,write,create</field>
         <field name="scope">own</field>
     </record>
+    <record id="field_access_composer_numbers" model="crisol.field.access">
+        <field name="model">sms.composer</field>
+        <field name="field">numbers</field>
+        <field name="level">readonly</field>
+    </record>
+    <record id="field_access_composer_numbers_system" model="crisol.field.access">
+        <field name="model">sms.composer</field>
+        <field name="field">numbers</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="level">editable</field>
+    </record>
 </crisol>

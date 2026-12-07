@@ -615,6 +615,14 @@ msgid "Wrong Number Format"
 msgstr ""
 
 #. module: sms
+#. odoo-python
+#: code:modules/sms/src/services/sms_sending_limit.rs:0
+msgid ""
+"You reached the limit of SMS you can send in an hour, please try again "
+"later."
+msgstr ""
+
+#. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
 msgid "e.g. +1 415 555 0100"
 msgstr ""

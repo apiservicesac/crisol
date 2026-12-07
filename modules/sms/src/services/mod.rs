@@ -10,6 +10,7 @@ mod sms_queue;
 mod sms_queue_trigger;
 mod sms_recipient;
 mod sms_recipients;
+mod sms_sending_limit;
 
 pub use http_sms_gateway::HttpSmsGateway;
 pub use log_sms_gateway::LogSmsGateway;
@@ -23,3 +24,4 @@ pub use sms_queue::SmsQueue;
 pub use sms_queue_trigger::SmsQueueTrigger;
 pub use sms_recipient::SmsRecipient;
 pub use sms_recipients::SmsRecipients;
+pub use sms_sending_limit::SmsSendingLimit;

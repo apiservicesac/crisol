@@ -1,6 +1,8 @@
 use crisol_core::{FieldValues, Value};
 use crisol_module_base::services::{ConfigParameters, XmlReferences};
-use crisol_module_sms::services::SmsQueue;
+use crisol_module_sms::services::{SmsQueue, SmsSendingLimit};
+use crisol_orm::OrmError;
+use crisol_security::{PermissionEngine, UserContextLoader};
 use serde_json::json;
 
 use crate::support::SmsFixture;
@@ -204,4 +206,90 @@ async fn the_gateway_key_is_written_but_never_read_back() {
         Some("Authorization: Bearer gateway-key"),
         "saving the form with the key left blank keeps it"
     );
+}
+
+#[tokio::test]
+async fn users_send_a_limited_number_of_sms_and_only_to_their_records() {
+    let (fixture, mut environment) = SmsFixture::create("sms_sending_limit").await;
+    let internal = XmlReferences::record_id(&mut environment, "base.group_user")
+        .await
+        .unwrap();
+    let contacts = XmlReferences::record_id(&mut environment, "base.group_partner_manager")
+        .await
+        .unwrap();
+    let ana = environment
+        .create(
+            "res.users",
+            vec![
+                FieldValues::new()
+                    .with("name", "Ana")
+                    .with("login", "ana")
+                    .with("company_id", 1)
+                    .with("company_ids", Value::Ids(vec![1]))
+                    .with("group_ids", Value::Ids(vec![internal, contacts])),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let partner_id = SmsFixture::contact(&mut environment, "Luis", Some("987654321")).await;
+    ConfigParameters::set_int(&mut environment, SmsSendingLimit::PARAMETER, Some(1))
+        .await
+        .unwrap();
+    environment.commit().await.unwrap();
+
+    let engine = PermissionEngine::new();
+    let as_ana = async || {
+        let mut environment = fixture.database.environment().await;
+        let user = UserContextLoader::load(&mut environment, ana)
+            .await
+            .unwrap();
+        let policy = engine.policy(&mut environment, &user).await.unwrap();
+        environment
+            .with_user(ana)
+            .with_companies(vec![1])
+            .with_company(1)
+            .with_access_policy(policy)
+    };
+    let mut environment = as_ana().await;
+    let to_numbers = environment
+        .create(
+            "sms.composer",
+            vec![
+                FieldValues::new()
+                    .with("composition_mode", "numbers")
+                    .with("numbers", "987654321")
+                    .with("body", "Promo"),
+            ],
+        )
+        .await;
+    assert!(
+        matches!(to_numbers, Err(OrmError::FieldAccessDenied { ref field, .. }) if field == "numbers"),
+        "only administrators send to any number: {to_numbers:?}"
+    );
+    drop(environment);
+    let on_contact = || {
+        FieldValues::new()
+            .with("composition_mode", "comment")
+            .with("res_model", "res.partner")
+            .with("res_id", partner_id)
+            .with("number_field_name", "phone")
+            .with("body", "Your order is ready")
+    };
+    for expected_ok in [true, false] {
+        let mut environment = as_ana().await;
+        let composer = environment
+            .create("sms.composer", vec![on_contact()])
+            .await
+            .unwrap();
+        let sent = composer
+            .call(&mut environment, "action_send_sms", json!({}))
+            .await;
+        assert_eq!(sent.is_ok(), expected_ok, "{sent:?}");
+        if sent.is_ok() {
+            environment.commit().await.unwrap();
+        } else {
+            assert!(sent.unwrap_err().to_string().contains("limit of SMS"));
+        }
+    }
 }

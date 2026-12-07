@@ -4,7 +4,7 @@ use crisol_module_phone_validation::services::PhoneCountries;
 use crisol_orm::{Environment, Operation, OrmError};
 use serde_json::{Value as Json, json};
 
-use super::{SmsPoster, SmsRecipient, SmsRecipients};
+use super::{SmsPoster, SmsRecipient, SmsRecipients, SmsSendingLimit};
 
 /// What the Send SMS dialog does: renders the chosen template for the
 /// record, then sends to the record's contact and logs it (`comment`), or
@@ -135,6 +135,7 @@ impl SmsComposition {
             number,
         };
         let country = SmsRecipients::country(environment, model, res_id).await?;
+        SmsSendingLimit::ensure(environment, 1).await?;
         SmsPoster::post(environment, model, res_id, text, &[recipient], &country).await?;
         Ok(())
     }
@@ -159,6 +160,7 @@ impl SmsComposition {
         let country = PhoneCountries::of_company(environment)
             .await?
             .unwrap_or_default();
+        SmsSendingLimit::ensure(environment, numbers.len()).await?;
         SmsPoster::send_to_numbers(environment, text, &numbers, &country).await?;
         Ok(())
     }

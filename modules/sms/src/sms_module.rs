@@ -7,7 +7,7 @@ use crate::jobs::{SentSmsCleanup, SmsQueueJob};
 use crate::models::{
     MessageSms, NotificationSms, Sms, SmsComposer, SmsSettings, SmsTemplate, ThreadSms,
 };
-use crate::services::{SmsComposition, SmsQueueTrigger};
+use crate::services::{SmsComposition, SmsQueueTrigger, SmsSendingLimit};
 
 /// Registers the SMS queue, templates and composer, the SMS messages and
 /// notifications of the chatter, the gateway settings and their screens.
@@ -90,6 +90,8 @@ impl Module for SmsModule {
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {
-        SmsComposition::MESSAGES.to_vec()
+        let mut terms = SmsComposition::MESSAGES.to_vec();
+        terms.push(SmsSendingLimit::REACHED);
+        terms
     }
 }
