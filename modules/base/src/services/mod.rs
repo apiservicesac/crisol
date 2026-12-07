@@ -29,7 +29,8 @@ pub use reports::{
 use sequences::SequenceSettings;
 pub use sequences::{SequenceAffix, SequenceNumber};
 pub use settings::{
-    ConfigParameters, DefaultValues, GeneralSettings, SettingKind, SettingsField, SettingsValues,
+    BaseUrlRecorder, ConfigParameters, DefaultValues, GeneralSettings, SettingKind, SettingsField,
+    SettingsValues,
 };
 pub use users::{
     ApiKeyDuration, DeviceRevocation, GroupImplication, IdentityCheck, NewUserGroups,

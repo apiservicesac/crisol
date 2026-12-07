@@ -2,14 +2,13 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use crisol_core::{BaseGroups, Domain, ServerDateFormat, Value};
+use crisol_core::{Domain, ServerDateFormat, Value};
 use crisol_orm::{Environment, SearchOptions};
 use crisol_security::{AttemptKind, Authenticator, DeviceTracker, SecurityError, UserContext};
 use serde_json::{Value as JsonValue, json};
 
-use crate::base_url_recorder::BaseUrlRecorder;
-use crate::http::RequestClient;
 use crate::http::SessionCookie;
+use crate::http::{RequestBaseUrl, RequestClient};
 use crate::request_scope::RequestScope;
 use crate::requests::{LoginRequest, SecondFactorRequest};
 use crate::responses::DisplayNames;
@@ -193,8 +192,12 @@ impl SessionEndpoints {
             &RequestClient::describe(&headers),
         )
         .await?;
-        if user.has_group(BaseGroups::SYSTEM) {
-            BaseUrlRecorder::record(&mut environment, &headers).await?;
+        let base_url = RequestBaseUrl::of(&headers);
+        let registry = environment.registry().clone();
+        for observer in registry.sign_in_observers() {
+            observer
+                .signed_in(&mut environment, user.user_id, base_url.as_deref())
+                .await?;
         }
         let body = Self::describe(&mut environment, &user).await?;
         state.statistics.record(environment.query_count());

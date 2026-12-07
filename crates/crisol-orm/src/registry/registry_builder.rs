@@ -9,7 +9,7 @@ use crisol_core::{
 use super::{
     AggregateTrigger, ChangeObserver, DefaultsProvider, DelegationResolver, DependencyPath,
     JobHandler, ModelSchema, RecordObserver, Registry, RelatedResolver, RelatedTrigger,
-    ViewProcessor,
+    SignInObserver, ViewProcessor,
 };
 use crate::access::Operation;
 use crate::sql::{ConstraintName, SqlIdentifier};
@@ -30,6 +30,7 @@ pub struct RegistryBuilder {
     change_observers: Vec<Arc<dyn ChangeObserver>>,
     record_observers: Vec<Arc<dyn RecordObserver>>,
     view_processors: Vec<Arc<dyn ViewProcessor>>,
+    sign_in_observers: Vec<Arc<dyn SignInObserver>>,
     job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
     errors: Vec<CrisolError>,
 }
@@ -117,6 +118,11 @@ impl RegistryBuilder {
         self.record_observers.push(observer);
     }
 
+    /// Registers an observer of users signing in.
+    pub fn sign_in_observer(&mut self, observer: Arc<dyn SignInObserver>) {
+        self.sign_in_observers.push(observer);
+    }
+
     /// Registers a processor of the views sent to the client.
     pub fn view_processor(&mut self, processor: Arc<dyn ViewProcessor>) {
         self.view_processors.push(processor);
@@ -181,6 +187,7 @@ impl RegistryBuilder {
             change_observers: self.change_observers,
             record_observers: self.record_observers,
             view_processors: self.view_processors,
+            sign_in_observers: self.sign_in_observers,
             job_handlers: self.job_handlers,
             module_order: order,
             available_modules: Vec::new(),

@@ -14,7 +14,7 @@ use crate::ServerState;
 /// are dropped and `X-Real-IP` becomes the peer's address. From a trusted
 /// proxy, `X-Forwarded-For` becomes the rightmost address that is not a
 /// trusted proxy itself, so a client cannot choose it by prepending one.
-/// Everything reading the client (`RequestClient`, `BaseUrlRecorder`)
+/// Everything reading the client (`RequestClient`, `RequestBaseUrl`)
 /// then reads headers it can believe.
 pub struct ForwardedHeaders;
 
