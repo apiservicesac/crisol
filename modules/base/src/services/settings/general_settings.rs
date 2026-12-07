@@ -1,9 +1,9 @@
-use crisol_core::{Domain, DomainOperator, Value};
+use crisol_core::{BaseGroups, Domain, DomainOperator, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Map, Value as Json, json};
 
 use crate::models::{Company, Country, CountryState, Group, Language, ReflectedField, User};
-use crate::services::{GroupImplication, NewUserGroups};
+use crate::services::GroupImplication;
 
 /// The values of General Settings (Odoo's `base_setup`): active internal
 /// users, active languages and companies, and the current company's card.
@@ -47,7 +47,7 @@ impl GeneralSettings {
 
     /// Active users who are internal: members of a group that implies Internal User.
     async fn internal_users(environment: &mut Environment) -> Result<i64, OrmError> {
-        let internal = environment.reference(NewUserGroups::INTERNAL_USER).await?;
+        let internal = environment.reference(BaseGroups::INTERNAL_USER).await?;
         let groups = environment
             .search(Group::NAME, &Domain::all(), &SearchOptions::new())
             .await?;

@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use crisol_core::{Domain, DomainOperator, Value};
+use crisol_core::{BaseGroups, Domain, DomainOperator, Value};
 use crisol_orm::{Environment, SearchOptions};
 use crisol_security::{AttemptKind, Authenticator, DeviceTracker, SecurityError, UserContext};
 use serde_json::{Value as JsonValue, json};
@@ -196,7 +196,7 @@ impl SessionEndpoints {
             &RequestClient::describe(&headers),
         )
         .await?;
-        if user.has_group(BaseUrlRecorder::SYSTEM_GROUP) {
+        if user.has_group(BaseGroups::SYSTEM) {
             BaseUrlRecorder::record(&mut environment, &headers).await?;
         }
         let body = Self::describe(&mut environment, &user).await?;

@@ -341,15 +341,7 @@ impl<'e> RecordQwebContext<'e> {
         let Some(user) = &self.user else {
             return Ok(false);
         };
-        let (excluded, required): (Vec<&str>, Vec<&str>) = groups
-            .split(',')
-            .map(str::trim)
-            .filter(|group| !group.is_empty())
-            .partition(|group| group.starts_with('!'));
-        Ok(
-            (required.is_empty() || required.iter().any(|group| user.has_group(group)))
-                && !excluded.iter().any(|group| user.has_group(&group[1..])),
-        )
+        Ok(user.matches_groups(groups))
     }
 }
 

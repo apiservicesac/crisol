@@ -1,4 +1,5 @@
 use super::ArchAccessFilter;
+use crisol_core::GroupExpression;
 use crisol_orm::{FieldAccess, FieldAccessLevel};
 use crisol_views::{XmlElement, XmlNode};
 use std::collections::BTreeSet;
@@ -62,17 +63,9 @@ impl ArchAccess<'_> {
         }
     }
 
-    /// Odoo's `groups="a,b,!c"`: one of the groups without `!` (when there
-    /// are some) and none of those with it.
+    /// Whether the request's interface groups pass `groups="a,b,!c"`.
     pub(crate) fn has_groups(&self, groups: &str) -> bool {
-        let (excluded, required): (Vec<&str>, Vec<&str>) = groups
-            .split(',')
-            .map(str::trim)
-            .filter(|group| !group.is_empty())
-            .partition(|group| group.starts_with('!'));
-        let has = |group: &str| self.group_xml_ids.contains(&group);
-        (required.is_empty() || required.iter().any(|group| has(group)))
-            && !excluded.iter().any(|group| has(&group[1..]))
+        GroupExpression::parse(groups).matches(|group| self.group_xml_ids.contains(&group))
     }
 
     pub(crate) fn hides(&self, field_name: &str) -> bool {

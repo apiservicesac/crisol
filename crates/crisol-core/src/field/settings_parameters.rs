@@ -1,3 +1,5 @@
+use crate::BaseGroups;
+
 /// The parameters Odoo's `res.config.settings` reads on its fields. Each one
 /// tells `execute()` where the value of a setting goes:
 ///
@@ -15,14 +17,11 @@ pub struct SettingsParameters {
 }
 
 impl SettingsParameters {
-    /// The group whose members get an implied group when `group` is unset.
-    pub const DEFAULT_GROUP: &'static str = "base.group_user";
-
     /// The external identifiers of the groups that imply `implied_group`.
     pub fn groups(&self) -> Vec<&str> {
         self.group
             .as_deref()
-            .unwrap_or(Self::DEFAULT_GROUP)
+            .unwrap_or(BaseGroups::INTERNAL_USER)
             .split(',')
             .map(str::trim)
             .filter(|group| !group.is_empty())

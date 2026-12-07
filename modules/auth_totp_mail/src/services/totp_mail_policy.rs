@@ -1,3 +1,4 @@
+use crisol_core::BaseGroups;
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{Environment, OrmError};
 use crisol_security::UserContextLoader;
@@ -11,7 +12,6 @@ impl TotpMailPolicy {
     pub const PARAMETER: &'static str = "auth_totp.policy";
     pub const EMPLOYEES: &'static str = "employee_required";
     pub const ALL_USERS: &'static str = "all_required";
-    pub const INTERNAL_GROUP: &'static str = "base.group_user";
     pub const KIND: &'static str = "totp_mail";
 
     pub async fn requires(environment: &mut Environment, user_id: i64) -> Result<bool, OrmError> {
@@ -24,7 +24,7 @@ impl TotpMailPolicy {
                         UserContextLoader::load(environment, user_id).await
                     })
                     .await;
-                Ok(context.is_ok_and(|context| context.has_group(Self::INTERNAL_GROUP)))
+                Ok(context.is_ok_and(|context| context.has_group(BaseGroups::INTERNAL_USER)))
             }
             _ => Ok(false),
         }

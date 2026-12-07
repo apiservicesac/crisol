@@ -1,3 +1,4 @@
+use crisol_core::GroupExpression;
 use serde::Serialize;
 
 /// Who is calling: the user, their companies and their groups (implied included).
@@ -37,5 +38,10 @@ impl UserContext {
 
     pub fn has_group(&self, xml_id: &str) -> bool {
         self.group_xml_ids.iter().any(|group| group == xml_id)
+    }
+
+    /// Whether the user passes a `groups="a,b,!c"` expression.
+    pub fn matches_groups(&self, expression: &str) -> bool {
+        GroupExpression::parse(expression).matches(|group| self.has_group(group))
     }
 }

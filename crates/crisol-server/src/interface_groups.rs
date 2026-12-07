@@ -1,3 +1,5 @@
+use crisol_core::BaseGroups;
+
 use crate::ApiError;
 use crate::request_scope::RequestScope;
 
@@ -9,7 +11,6 @@ use crate::request_scope::RequestScope;
 pub(crate) struct InterfaceGroups;
 
 impl InterfaceGroups {
-    pub(crate) const TECHNICAL_FEATURES: &'static str = "base.group_no_one";
     pub(crate) const GROUP_MODEL: &'static str = "res.groups";
 
     /// Ids of the groups menus are filtered with.
@@ -30,7 +31,7 @@ impl InterfaceGroups {
             .group_xml_ids
             .iter()
             .map(String::as_str)
-            .filter(|xml_id| scope.developer_mode || *xml_id != Self::TECHNICAL_FEATURES)
+            .filter(|xml_id| scope.developer_mode || *xml_id != BaseGroups::TECHNICAL_FEATURES)
             .collect()
     }
 
@@ -38,7 +39,7 @@ impl InterfaceGroups {
     async fn technical_features_id(scope: &mut RequestScope) -> Result<Option<i64>, ApiError> {
         Ok(scope
             .environment
-            .reference_in(Self::GROUP_MODEL, Self::TECHNICAL_FEATURES)
+            .reference_in(Self::GROUP_MODEL, BaseGroups::TECHNICAL_FEATURES)
             .await?)
     }
 }

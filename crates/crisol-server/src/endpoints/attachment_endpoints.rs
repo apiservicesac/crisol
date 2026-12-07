@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::{Multipart, Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Redirect, Response};
-use crisol_core::{FieldValues, Value};
+use crisol_core::{BaseGroups, FieldValues, Value};
 use crisol_orm::{Environment, FieldAttachments, ModelSchema, Operation};
 use crisol_transport::MimeSniffer;
 use serde_json::{Value as JsonValue, json};
@@ -22,7 +22,6 @@ pub(crate) struct AttachmentEndpoints;
 impl AttachmentEndpoints {
     pub(crate) const MODEL: &'static str = FieldAttachments::MODEL;
     /// Administrators may store HTML, SVG and other active contents as such.
-    pub(crate) const SYSTEM_GROUP: &'static str = "base.group_system";
     /// What an upload answers about each attachment it created.
     pub(crate) const UPLOAD_FIELDS: [&'static str; 7] = [
         "name",
@@ -63,7 +62,7 @@ impl AttachmentEndpoints {
             }
             None => None,
         };
-        let may_serve_active = scope.user.has_group(Self::SYSTEM_GROUP);
+        let may_serve_active = scope.user.has_group(BaseGroups::SYSTEM);
         let mut rows = Vec::with_capacity(form.files.len());
         for file in &form.files {
             let checksum = state.attachment_store.store(&file.content).await?;

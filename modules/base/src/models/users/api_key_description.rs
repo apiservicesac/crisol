@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use crisol_core::{CodeTerm, CrisolError, Value};
+use crisol_core::{BaseGroups, CodeTerm, CrisolError, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::{ApiKeyAuthenticator, UserContextLoader};
@@ -43,7 +43,6 @@ pub struct ApiKeyDescription {
 impl ApiKeyDescription {
     pub const INTERNAL_ONLY: CodeTerm =
         CodeTerm::new("base", "Only internal users can create API keys", file!());
-    pub const INTERNAL_GROUP: &'static str = "base.group_user";
     pub const MESSAGES: [CodeTerm; 1] = [Self::INTERNAL_ONLY];
 
     /// The durations the user may choose (Odoo's `_selection_duration`)
@@ -106,7 +105,7 @@ impl ApiKeyDescription {
         let context = environment
             .as_superuser(async |environment| UserContextLoader::load(environment, user_id).await)
             .await;
-        let internal = context.is_ok_and(|context| context.has_group(Self::INTERNAL_GROUP));
+        let internal = context.is_ok_and(|context| context.has_group(BaseGroups::INTERNAL_USER));
         if internal {
             Ok(())
         } else {

@@ -14,7 +14,6 @@ impl BaseUrlRecorder {
     pub(crate) const MODEL: &'static str = "ir.config_parameter";
     pub(crate) const PARAMETER: &'static str = "web.base.url";
     pub(crate) const FREEZE_PARAMETER: &'static str = "web.base.url.freeze";
-    pub(crate) const SYSTEM_GROUP: &'static str = "base.group_system";
 
     pub(crate) async fn record(
         environment: &mut Environment,

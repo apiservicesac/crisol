@@ -1,6 +1,7 @@
 //! Crisol core: model metadata, values, domains and the module graph.
 //! Nothing here touches the database; execution lives in `crisol-orm`.
 
+pub mod access;
 pub mod domain;
 pub mod error;
 pub mod field;
@@ -10,6 +11,7 @@ pub mod module;
 pub mod typed;
 pub mod value;
 
+pub use access::{BaseGroups, GroupExpression};
 pub use domain::{Domain, DomainCondition, DomainOperator, DomainParser};
 pub use error::CrisolError;
 pub use field::{

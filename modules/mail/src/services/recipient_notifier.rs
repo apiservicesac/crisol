@@ -1,10 +1,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use crisol_core::{FieldValues, Value};
+use crisol_core::{BaseGroups, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
-use crisol_module_base::services::{GroupImplication, NewUserGroups};
+use crisol_module_base::services::GroupImplication;
 
 use super::{EmailLayout, PostedMessage};
 
@@ -211,7 +211,7 @@ impl RecipientNotifier {
         if rows.is_empty() {
             return Ok(BTreeMap::new());
         }
-        let internal = environment.reference(NewUserGroups::INTERNAL_USER).await?;
+        let internal = environment.reference(BaseGroups::INTERNAL_USER).await?;
         let internal_groups = GroupImplication::implying(environment, internal).await?;
         let mut preferences = BTreeMap::new();
         for row in rows {

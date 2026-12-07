@@ -1,4 +1,4 @@
-use crisol_core::{FieldKind, Value};
+use crisol_core::{BaseGroups, FieldKind, Value};
 use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters};
 use crisol_orm::{Environment, FieldAttachments, ModelSchema};
 
@@ -22,7 +22,6 @@ use crate::{
 pub struct AttachmentRule;
 
 impl AttachmentRule {
-    pub const SYSTEM_GROUP: &'static str = "base.group_system";
     pub const RES_MODEL: &'static str = "res_model";
     pub const RES_ID: &'static str = "res_id";
 
@@ -99,7 +98,7 @@ impl AttachmentRule {
         environment: &mut Environment,
         subject: &PermissionSubject,
     ) -> Result<bool, SecurityError> {
-        let system = environment.reference_optional(Self::SYSTEM_GROUP).await?;
+        let system = environment.reference_optional(BaseGroups::SYSTEM).await?;
         Ok(system.is_some_and(|group_id| subject.group_ids.contains(&group_id)))
     }
 }

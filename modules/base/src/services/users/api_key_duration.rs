@@ -1,5 +1,5 @@
 use chrono::{DateTime, Duration, Utc};
-use crisol_core::{CodeTerm, CrisolError, Value};
+use crisol_core::{BaseGroups, CodeTerm, CrisolError, Value};
 use crisol_orm::{Environment, OrmError};
 use crisol_security::UserContextLoader;
 use serde_json::{Value as Json, json};
@@ -13,7 +13,6 @@ use crate::models::Group;
 pub struct ApiKeyDuration;
 
 impl ApiKeyDuration {
-    pub const SYSTEM_GROUP: &'static str = "base.group_system";
     /// Days and label of each duration offered; labels are server messages,
     /// translated when the options are served.
     pub const DURATIONS: [(&'static str, CodeTerm); 6] = [
@@ -104,7 +103,7 @@ impl ApiKeyDuration {
         let context = UserContextLoader::load(environment, user_id)
             .await
             .map_err(|error| OrmError::Core(CrisolError::Validation(error.to_string())))?;
-        if context.has_group(Self::SYSTEM_GROUP) {
+        if context.has_group(BaseGroups::SYSTEM) {
             return Ok(None);
         }
         let groups = environment

@@ -1,5 +1,5 @@
 use chrono::Utc;
-use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
+use crisol_core::{BaseGroups, CodeTerm, CrisolError, FieldValues, Value};
 use crisol_module_base::services::{ConfigParameters, IdentityCheck};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::UserContextLoader;
@@ -15,7 +15,6 @@ pub struct TotpActivation;
 impl TotpActivation {
     pub const USER_MODEL: &'static str = "res.users";
     pub const WIZARD_MODEL: &'static str = "auth_totp.wizard";
-    pub const ADMIN_GROUP: &'static str = "base.group_erp_manager";
     pub const BASE_URL_PARAMETER: &'static str = "web.base.url";
     pub const ONLY_YOURSELF: CodeTerm = CodeTerm::new(
         "auth_totp",
@@ -259,7 +258,7 @@ impl TotpActivation {
         let context = environment
             .as_superuser(async |environment| UserContextLoader::load(environment, user_id).await)
             .await;
-        Ok(context.is_ok_and(|context| context.has_group(Self::ADMIN_GROUP)))
+        Ok(context.is_ok_and(|context| context.has_group(BaseGroups::ACCESS_RIGHTS)))
     }
 
     /// `https://erp.example.com:8069/` → `erp.example.com`.
