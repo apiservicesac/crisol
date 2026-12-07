@@ -1,3 +1,5 @@
+use std::collections::{BTreeMap, BTreeSet};
+
 use crisol_core::{CodeTerm, FieldKind, FieldValues, Value};
 use crisol_module_base::services::XmlReferences;
 use crisol_orm::{ChangeFuture, Environment, ModelSchema, OrmError, RecordObserver};
@@ -54,9 +56,9 @@ impl ThreadObserver {
             EmailLayout::escape(&environment.translate(&Self::CREATED).replace("%s", &label))
         );
         let note = PostedMessage::note(&body).message_type(PostedMessage::NOTIFICATION);
-        for res_id in ids {
-            MessagePoster::post(environment, model, *res_id, &note).await?;
-        }
+        let notes: Vec<(i64, PostedMessage)> =
+            ids.iter().map(|res_id| (*res_id, note.clone())).collect();
+        MessagePoster::post_many(environment, model, &notes).await?;
         let user_fields = Self::user_fields(schema);
         if !user_fields.is_empty() {
             let names: Vec<&str> = user_fields
@@ -70,9 +72,7 @@ impl ThreadObserver {
                 .read(environment, &names)
                 .await;
             environment.leave_sudo();
-            for row in rows? {
-                Self::follow_users(environment, model, &row, &user_fields).await?;
-            }
+            Self::follow_users(environment, model, &rows?, &user_fields).await?;
         }
         Ok(())
     }
@@ -126,7 +126,13 @@ impl ThreadObserver {
                 .filter(|name| before.contains(name))
                 .cloned()
                 .collect();
-            Self::follow_users(environment, model, &row, &changed_users).await?;
+            Self::follow_users(
+                environment,
+                model,
+                std::slice::from_ref(&row),
+                &changed_users,
+            )
+            .await?;
             let note = PostedMessage::note("")
                 .message_type(PostedMessage::NOTIFICATION)
                 .tracking(changes);
@@ -177,24 +183,41 @@ impl ThreadObserver {
             .collect()
     }
 
+    /// The users set in the user fields of the records follow them: one
+    /// read of their contacts and one subscription per contact.
     async fn follow_users(
         environment: &mut Environment,
         model: &str,
-        row: &FieldValues,
+        rows: &[FieldValues],
         user_fields: &[String],
     ) -> Result<(), OrmError> {
-        let Some(res_id) = row.get("id").and_then(Value::as_integer) else {
+        let mut records_by_user: BTreeMap<i64, BTreeSet<i64>> = BTreeMap::new();
+        for row in rows {
+            let Some(res_id) = row.get("id").and_then(Value::as_integer) else {
+                continue;
+            };
+            for field_name in user_fields {
+                if let Some(user_id) = row.get(field_name).and_then(Value::as_integer) {
+                    records_by_user.entry(user_id).or_default().insert(res_id);
+                }
+            }
+        }
+        if records_by_user.is_empty() {
             return Ok(());
-        };
-        for field_name in user_fields {
-            if let Some(user_id) = row.get(field_name).and_then(Value::as_integer)
-                && let Some(partner_id) = CurrentPartner::of_user(environment, user_id).await?
-            {
+        }
+        let partners = CurrentPartner::of_users(
+            environment,
+            &records_by_user.keys().copied().collect::<Vec<i64>>(),
+        )
+        .await?;
+        for (user_id, res_ids) in records_by_user {
+            if let Some(partner_id) = partners.get(&user_id) {
+                let res_ids: Vec<i64> = res_ids.into_iter().collect();
                 FollowerSubscriptions::subscribe(
                     environment,
                     model,
-                    &[res_id],
-                    &[partner_id],
+                    &res_ids,
+                    &[*partner_id],
                     None,
                 )
                 .await?;

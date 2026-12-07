@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use crisol_core::Value;
 use crisol_orm::{Environment, OrmError};
 
@@ -29,5 +31,27 @@ impl CurrentPartner {
             .first()
             .and_then(|row| row.get("partner_id"))
             .and_then(Value::as_integer))
+    }
+
+    /// The contacts of the users, by user id, in one read.
+    pub async fn of_users(
+        environment: &mut Environment,
+        user_ids: &[i64],
+    ) -> Result<HashMap<i64, i64>, OrmError> {
+        environment.enter_sudo();
+        let rows = environment
+            .browse(Self::USER_MODEL, user_ids.to_vec())
+            .read(environment, &["id", "partner_id"])
+            .await;
+        environment.leave_sudo();
+        Ok(rows?
+            .iter()
+            .filter_map(|row| {
+                Some((
+                    row.get("id").and_then(Value::as_integer)?,
+                    row.get("partner_id").and_then(Value::as_integer)?,
+                ))
+            })
+            .collect())
     }
 }

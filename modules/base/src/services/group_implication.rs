@@ -1,7 +1,8 @@
 use std::collections::BTreeSet;
 
-use crisol_core::{FieldValues, Value};
-use crisol_orm::{Environment, OrmError};
+use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_orm::{Environment, OrmError, SearchOptions};
+use serde_json::json;
 
 use crate::models::Group;
 
@@ -22,6 +23,32 @@ impl GroupImplication {
             pending = implied
                 .into_iter()
                 .flat_map(|(_, ids)| ids)
+                .filter(|id| found.insert(*id))
+                .collect();
+        }
+        Ok(found)
+    }
+
+    /// The group and every group implying it, transitively: a user has
+    /// the group when one of their groups is among these. One search per
+    /// level of implication, whatever the number of users checked.
+    pub async fn implying(
+        environment: &mut Environment,
+        group_id: i64,
+    ) -> Result<BTreeSet<i64>, OrmError> {
+        let mut found = BTreeSet::from([group_id]);
+        let mut pending = vec![group_id];
+        while !pending.is_empty() {
+            let domain = Domain::condition("implied_ids", DomainOperator::In, json!(pending));
+            environment.enter_sudo();
+            let implying = environment
+                .search(Group::NAME, &domain, &SearchOptions::new())
+                .await;
+            environment.leave_sudo();
+            pending = implying?
+                .ids()
+                .iter()
+                .copied()
                 .filter(|id| found.insert(*id))
                 .collect();
         }

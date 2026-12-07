@@ -8,12 +8,13 @@ use crisol_module_base::services::{GroupImplication, NewUserGroups, XmlReference
 
 use super::{EmailLayout, PostedMessage};
 
-/// Tells the people a new message concerns (Odoo's `_notify_thread`): the
-/// followers of the record subscribed to its subtype and the partners it
-/// names (mentions), but not its author. Users who chose the inbox get an
-/// inbox notification; everyone else with an email gets it by email, through
-/// one `mail.mail` queued for all of them. Notes and other internal
-/// subtypes only reach internal users.
+/// Tells the people new messages concern (Odoo's `_notify_thread`): the
+/// followers of each record subscribed to the message's subtype and the
+/// partners it names (mentions), but not its author. Users who chose the
+/// inbox get an inbox notification; everyone else with an email gets it by
+/// email, through one `mail.mail` per message queued for all of them.
+/// Notes and other internal subtypes only reach internal users. The
+/// followers, users and addresses of all the messages are read together.
 pub struct RecipientNotifier;
 
 impl RecipientNotifier {
@@ -26,73 +27,88 @@ impl RecipientNotifier {
     pub const INBOX: &'static str = "inbox";
     pub const EMAIL: &'static str = "email";
 
-    pub async fn notify(
+    /// `messages`: `(message id, record id, subtype id, what was posted)`.
+    pub async fn notify_many(
         environment: &mut Environment,
-        message_id: i64,
         model: &str,
-        res_id: i64,
-        subtype_id: i64,
-        posted: &PostedMessage,
+        messages: &[(i64, i64, i64, &PostedMessage)],
         author_id: Option<i64>,
     ) -> Result<(), OrmError> {
         environment.enter_sudo();
-        let notified = Self::notify_as_superuser(
-            environment,
-            message_id,
-            model,
-            res_id,
-            subtype_id,
-            posted,
-            author_id,
-        )
-        .await;
+        let notified = Self::notify_as_superuser(environment, model, messages, author_id).await;
         environment.leave_sudo();
         notified
     }
 
     async fn notify_as_superuser(
         environment: &mut Environment,
-        message_id: i64,
         model: &str,
-        res_id: i64,
-        subtype_id: i64,
-        posted: &PostedMessage,
+        messages: &[(i64, i64, i64, &PostedMessage)],
         author_id: Option<i64>,
     ) -> Result<(), OrmError> {
-        let mut recipients: BTreeSet<i64> = posted.partner_ids.iter().copied().collect();
-        if posted.notify_followers {
-            recipients
-                .extend(Self::subscribed_followers(environment, model, res_id, subtype_id).await?);
-        }
-        if let Some(author_id) = author_id {
-            recipients.remove(&author_id);
-        }
-        if recipients.is_empty() {
+        let followers = Self::subscribed_followers(environment, model, messages).await?;
+        let mut recipients: Vec<BTreeSet<i64>> = messages
+            .iter()
+            .map(|(_, res_id, subtype_id, posted)| {
+                let mut partners: BTreeSet<i64> = posted.partner_ids.iter().copied().collect();
+                if posted.notify_followers {
+                    partners.extend(
+                        followers
+                            .get(&(*res_id, *subtype_id))
+                            .into_iter()
+                            .flatten()
+                            .copied(),
+                    );
+                }
+                if let Some(author_id) = author_id {
+                    partners.remove(&author_id);
+                }
+                partners
+            })
+            .collect();
+        let everyone: BTreeSet<i64> = recipients.iter().flatten().copied().collect();
+        if everyone.is_empty() {
             return Ok(());
         }
-        let users = Self::user_preferences(environment, &recipients).await?;
-        if Self::is_internal(environment, subtype_id).await? {
-            recipients.retain(|partner_id| users.get(partner_id).is_some_and(|user| !user.1));
-        }
-        let mut inbox = Vec::new();
-        let mut by_email = Vec::new();
-        for partner_id in recipients {
-            match users.get(&partner_id) {
-                Some((preference, _)) if preference == Self::INBOX => inbox.push(partner_id),
-                _ => by_email.push(partner_id),
+        let users = Self::user_preferences(environment, &everyone).await?;
+        let subtypes: BTreeSet<i64> = messages.iter().map(|message| message.2).collect();
+        let internal_subtypes = Self::internal_subtypes(environment, &subtypes).await?;
+        for (partners, message) in recipients.iter_mut().zip(messages) {
+            if internal_subtypes.contains(&message.2) {
+                partners.retain(|partner_id| users.get(partner_id).is_some_and(|user| !user.1));
             }
         }
-        let mut notifications: Vec<FieldValues> = inbox
+        let by_email: Vec<i64> = recipients
             .iter()
-            .map(|partner_id| Self::notification(message_id, *partner_id, author_id, Self::INBOX))
+            .flatten()
+            .filter(|partner_id| {
+                !matches!(users.get(partner_id), Some((preference, _)) if preference == Self::INBOX)
+            })
+            .copied()
+            .collect::<BTreeSet<i64>>()
+            .into_iter()
             .collect();
-        let by_email = Self::with_email(environment, &by_email).await?;
-        if !by_email.is_empty() {
+        let with_email = Self::with_email(environment, &by_email).await?;
+        let mut notifications = Vec::new();
+        for (partners, (message_id, res_id, _, posted)) in recipients.iter().zip(messages) {
+            let mut emailed = Vec::new();
+            for partner_id in partners {
+                match users.get(partner_id) {
+                    Some((preference, _)) if preference == Self::INBOX => notifications.push(
+                        Self::notification(*message_id, *partner_id, author_id, Self::INBOX),
+                    ),
+                    _ if with_email.contains(partner_id) => emailed.push(*partner_id),
+                    _ => {}
+                }
+            }
+            if emailed.is_empty() {
+                continue;
+            }
             let mail_id =
-                Self::queue_email(environment, message_id, model, res_id, posted, &by_email)
+                Self::queue_email(environment, *message_id, model, *res_id, posted, &emailed)
                     .await?;
-            notifications.extend(by_email.iter().map(|partner_id| {
-                Self::notification(message_id, *partner_id, author_id, Self::EMAIL)
+            notifications.extend(emailed.iter().map(|partner_id| {
+                Self::notification(*message_id, *partner_id, author_id, Self::EMAIL)
                     .with("mail_mail_id", mail_id)
             }));
         }
@@ -121,31 +137,55 @@ impl RecipientNotifier {
         values
     }
 
-    /// The followers of the record who follow the subtype.
+    /// The active followers of the messages' records, by record and
+    /// subtype they follow, in one search.
     async fn subscribed_followers(
         environment: &mut Environment,
         model: &str,
-        res_id: i64,
-        subtype_id: i64,
-    ) -> Result<Vec<i64>, OrmError> {
+        messages: &[(i64, i64, i64, &PostedMessage)],
+    ) -> Result<BTreeMap<(i64, i64), Vec<i64>>, OrmError> {
+        let notifying: Vec<&(i64, i64, i64, &PostedMessage)> = messages
+            .iter()
+            .filter(|message| message.3.notify_followers)
+            .collect();
+        if notifying.is_empty() {
+            return Ok(BTreeMap::new());
+        }
+        let res_ids: BTreeSet<i64> = notifying.iter().map(|message| message.1).collect();
+        let subtypes: BTreeSet<i64> = notifying.iter().map(|message| message.2).collect();
         let domain = crisol_core::DomainParser::parse(&json!([
             ["res_model", "=", model],
-            ["res_id", "=", res_id],
-            ["subtype_ids", "in", [subtype_id]],
+            ["res_id", "in", res_ids],
+            ["subtype_ids", "in", subtypes],
             ["partner_id.active", "=", true]
         ]))?;
         let rows = environment
             .search_read(
                 Self::FOLLOWER_MODEL,
                 &domain,
-                &["partner_id"],
+                &["res_id", "partner_id", "subtype_ids"],
                 &SearchOptions::new(),
             )
             .await?;
-        Ok(rows
-            .iter()
-            .filter_map(|row| row.get("partner_id").and_then(Value::as_integer))
-            .collect())
+        let mut followers: BTreeMap<(i64, i64), Vec<i64>> = BTreeMap::new();
+        for row in rows {
+            let (Some(res_id), Some(partner_id)) = (
+                row.get("res_id").and_then(Value::as_integer),
+                row.get("partner_id").and_then(Value::as_integer),
+            ) else {
+                continue;
+            };
+            let Some(Value::Ids(followed)) = row.get("subtype_ids") else {
+                continue;
+            };
+            for subtype_id in followed.iter().filter(|id| subtypes.contains(id)) {
+                followers
+                    .entry((res_id, *subtype_id))
+                    .or_default()
+                    .push(partner_id);
+            }
+        }
+        Ok(followers)
     }
 
     /// For each recipient who is an active user: their notification
@@ -167,7 +207,11 @@ impl RecipientNotifier {
                 &SearchOptions::new(),
             )
             .await?;
+        if rows.is_empty() {
+            return Ok(BTreeMap::new());
+        }
         let internal = XmlReferences::record_id(environment, NewUserGroups::INTERNAL_USER).await?;
+        let internal_groups = GroupImplication::implying(environment, internal).await?;
         let mut preferences = BTreeMap::new();
         for row in rows {
             let Some(partner_id) = row.get("partner_id").and_then(Value::as_integer) else {
@@ -178,35 +222,37 @@ impl RecipientNotifier {
                 .and_then(Value::as_text)
                 .unwrap_or(Self::EMAIL)
                 .to_owned();
-            let groups = match row.get("group_ids") {
-                Some(Value::Ids(ids)) => ids.clone(),
-                _ => Vec::new(),
+            let share = match row.get("group_ids") {
+                Some(Value::Ids(ids)) => !ids.iter().any(|id| internal_groups.contains(id)),
+                _ => true,
             };
-            let share = !GroupImplication::all_implied(environment, &groups)
-                .await?
-                .contains(&internal);
             preferences.insert(partner_id, (preference, share));
         }
         Ok(preferences)
     }
 
-    async fn is_internal(environment: &mut Environment, subtype_id: i64) -> Result<bool, OrmError> {
+    /// The subtypes among these that only reach internal users.
+    async fn internal_subtypes(
+        environment: &mut Environment,
+        subtype_ids: &BTreeSet<i64>,
+    ) -> Result<BTreeSet<i64>, OrmError> {
         let rows = environment
-            .browse(Self::SUBTYPE_MODEL, vec![subtype_id])
-            .read(environment, &["internal"])
+            .browse(Self::SUBTYPE_MODEL, subtype_ids.iter().copied().collect())
+            .read(environment, &["id", "internal"])
             .await?;
-        Ok(matches!(
-            rows.first().and_then(|row| row.get("internal")),
-            Some(Value::Boolean(true))
-        ))
+        Ok(rows
+            .iter()
+            .filter(|row| matches!(row.get("internal"), Some(Value::Boolean(true))))
+            .filter_map(|row| row.get("id").and_then(Value::as_integer))
+            .collect())
     }
 
     async fn with_email(
         environment: &mut Environment,
         partner_ids: &[i64],
-    ) -> Result<Vec<i64>, OrmError> {
+    ) -> Result<BTreeSet<i64>, OrmError> {
         if partner_ids.is_empty() {
-            return Ok(Vec::new());
+            return Ok(BTreeSet::new());
         }
         let rows = environment
             .browse(Self::PARTNER_MODEL, partner_ids.to_vec())

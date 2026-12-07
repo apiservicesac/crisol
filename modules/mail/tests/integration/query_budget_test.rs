@@ -30,11 +30,7 @@ async fn creating_contacts_with_chatter_is_set_based() {
         .create("res.partner", contacts("Contact"))
         .await
         .unwrap();
-    QueryBudget {
-        fixed: 30,
-        per_record: 13,
-    }
-    .assert_within(
+    QueryBudget::constant(35).assert_within(
         "create with mail",
         RECORDS as u64,
         environment.query_count() - before,
