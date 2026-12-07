@@ -1,7 +1,8 @@
 use crisol_core::FieldValues;
-use crisol_module_base::services::{EgressPolicy, OutgoingEmail, SmtpDelivery, SmtpSettings};
+use crisol_module_base::services::MailServerSettings;
 use crisol_orm::Environment;
 use crisol_testkit::{SmtpCatcher, TestDatabase};
+use crisol_transport::{EgressPolicy, OutgoingEmail, SmtpDelivery};
 use serde_json::json;
 
 async fn mail_server(environment: &mut Environment, port: u16) -> i64 {
@@ -58,7 +59,7 @@ async fn emails_are_sent_with_html_and_text_and_failures_are_classified() {
     let catcher = SmtpCatcher::start().await;
     EgressPolicy::allow_private_networks();
     let server = mail_server(&mut environment, catcher.port).await;
-    let settings = SmtpSettings::of_server(&mut environment, server)
+    let settings = MailServerSettings::read(&mut environment, server)
         .await
         .unwrap();
     let email = OutgoingEmail {

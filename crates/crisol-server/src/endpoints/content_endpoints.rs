@@ -3,7 +3,7 @@ use axum::extract::{Multipart, Path, Query, State};
 use axum::http::HeaderMap;
 use axum::response::Response;
 use crisol_core::Value;
-use crisol_orm::MimeSniffer;
+use crisol_transport::MimeSniffer;
 use serde_json::{Value as JsonValue, json};
 
 use crate::content::{ContentResponse, RecordFieldContent, UploadForm};

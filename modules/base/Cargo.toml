@@ -14,23 +14,19 @@ crisol-core.workspace = true
 crisol-jobs.workspace = true
 crisol-macros.workspace = true
 crisol-orm.workspace = true
+crisol-transport.workspace = true
 crisol-qweb.workspace = true
 crisol-security.workspace = true
 crisol-views.workspace = true
-lettre = { workspace = true, features = ["builder", "smtp-transport", "tokio1-rustls-tls"] }
-lopdf.workspace = true
-reqwest = { workspace = true, features = ["rustls-no-provider"] }
 rust_decimal.workspace = true
-rustls = { workspace = true, features = ["ring", "std", "tls12"] }
 scraper.workspace = true
 serde_json.workspace = true
 sqlx = { workspace = true, features = ["postgres", "runtime-tokio"] }
-tokio = { workspace = true, features = ["net", "io-util", "time"] }
 tracing.workspace = true
 url.workspace = true
-webpki-roots.workspace = true
 
 [dev-dependencies]
+lopdf.workspace = true
 crisol-testkit.workspace = true
 crisol-loader.workspace = true
 crisol-qweb.workspace = true

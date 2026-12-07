@@ -97,11 +97,7 @@ impl SmsQueue {
         };
         let number = text("number");
         if number.trim().is_empty() {
-            return Err(SmsFailure {
-                failure_type: SmsFailure::NUMBER_MISSING,
-                reason: String::new(),
-                temporary: false,
-            });
+            return Err(SmsFailure::number_missing());
         }
         gateway.send(&number, &text("body")).await
     }
@@ -132,12 +128,12 @@ impl SmsQueue {
                     .with("failure_type", Value::Null)
                     .with("failure_reason", Value::Null),
             ),
-            Err(failure) if failure.temporary && retries + 1 < Self::MAX_RETRIES => {
+            Err(failure) if failure.delivery.temporary && retries + 1 < Self::MAX_RETRIES => {
                 let wait = Self::FIRST_RETRY_MINUTES * (1 << retries);
                 (
                     FieldValues::new()
                         .with("retry_count", retries + 1)
-                        .with("failure_reason", failure.reason.as_str())
+                        .with("failure_reason", failure.delivery.reason.as_str())
                         .with(
                             "scheduled_date",
                             Value::DateTime(Utc::now() + Duration::minutes(wait)),
@@ -148,13 +144,16 @@ impl SmsQueue {
             Err(failure) => (
                 FieldValues::new()
                     .with("state", Self::ERROR)
-                    .with("retry_count", retries + i64::from(failure.temporary))
+                    .with(
+                        "retry_count",
+                        retries + i64::from(failure.delivery.temporary),
+                    )
                     .with("failure_type", failure.failure_type)
-                    .with("failure_reason", failure.reason.as_str()),
+                    .with("failure_reason", failure.delivery.reason.as_str()),
                 FieldValues::new()
                     .with("notification_status", "exception")
                     .with("failure_type", failure.failure_type)
-                    .with("failure_reason", failure.reason.as_str()),
+                    .with("failure_reason", failure.delivery.reason.as_str()),
             ),
         };
         Self::write_notifications(environment, &[sms_id], notification_values).await?;

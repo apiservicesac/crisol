@@ -1,6 +1,6 @@
 use std::sync::{Arc, Mutex};
 
-use crisol_module_base::services::EgressPolicy;
+use crisol_transport::EgressPolicy;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 

@@ -2,7 +2,8 @@ use axum::extract::{Path, Query, State};
 use axum::http::HeaderMap;
 use axum::response::Response;
 use crisol_core::{FieldDefinition, FieldKind, Value};
-use crisol_orm::{ContentHash, ImageProcessor, ModelSchema};
+use crisol_orm::{ContentHash, ModelSchema, OrmError};
+use crisol_transport::ImageProcessor;
 
 use crate::content::{AvatarPlaceholder, ContentResponse, RecordFieldContent};
 use crate::request_scope::RequestScope;
@@ -111,7 +112,9 @@ impl ImageEndpoints {
         let original = state.attachment_store.load(&reference).await?;
         let resize = size.filter(|_| stored.is_none());
         let bounds = resize.map(|size| vec![(size, size)]).unwrap_or_default();
-        let (mimetype, mut copies) = ImageProcessor::fit_many(original.clone(), bounds).await?;
+        let (mimetype, mut copies) = ImageProcessor::fit_many(original.clone(), bounds)
+            .await
+            .map_err(OrmError::from)?;
         let (content, etag) = match (resize, copies.pop()) {
             (Some(size), Some(copy)) => (copy, format!("{reference}-{size}")),
             _ => (original, reference),

@@ -3,10 +3,11 @@ use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
 use crisol_module_auth_totp_mail::services::TotpMailLogin;
 use crisol_module_base::BaseModule;
-use crisol_module_base::services::{ConfigParameters, EgressPolicy, XmlReferences};
+use crisol_module_base::services::{ConfigParameters, XmlReferences};
 use crisol_module_mail::MailModule;
 use crisol_orm::{Environment, SearchOptions};
 use crisol_testkit::{SmtpCatcher, TestDatabase};
+use crisol_transport::EgressPolicy;
 use serde_json::{Value as Json, json};
 
 /// `auth_totp_mail` installed, mail going to a local catcher, and Ann, an

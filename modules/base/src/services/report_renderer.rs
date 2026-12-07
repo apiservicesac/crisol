@@ -3,9 +3,10 @@ use crisol_orm::{Environment, OrmError, PdfDocument};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue, ValueDisplay};
 use crisol_security::UserContextLoader;
 
+use crisol_transport::PdfMerger;
+
 use super::{
-    PdfMerger, QwebRendering, ReportAttachments, ReportDefinition, ReportHtmlParts, ReportOutput,
-    ReportPaper,
+    QwebRendering, ReportAttachments, ReportDefinition, ReportHtmlParts, ReportOutput, ReportPaper,
 };
 
 /// Prints records with a report (Odoo's `_render_qweb_html` and
@@ -151,7 +152,7 @@ impl ReportRenderer {
             }
             documents.push(content);
         }
-        PdfMerger::merge(&documents)
+        Ok(PdfMerger::merge(&documents)?)
     }
 
     /// The downloaded file's name, without extension: `print_report_name`

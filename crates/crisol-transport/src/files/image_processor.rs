@@ -1,7 +1,7 @@
 use std::io::Cursor;
 use std::sync::OnceLock;
 
-use crisol_core::{CodeTerm, CrisolError};
+use crisol_core::CodeTerm;
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::FilterType;
 use image::{
@@ -10,7 +10,7 @@ use image::{
 use tokio::sync::Semaphore;
 
 use super::MimeSniffer;
-use crate::OrmError;
+use crate::TransportError;
 
 /// A decoded image ready to be scaled, like Odoo's `ImageProcess`: only PNG,
 /// JPEG, GIF and WebP are accepted (recognized from the content), images
@@ -51,7 +51,7 @@ impl ImageProcessor {
     pub const MESSAGES: [CodeTerm; 2] = [Self::NOT_AN_IMAGE, Self::TOO_MANY_PIXELS];
 
     /// Decodes the content, refusing anything but an accepted, readable image.
-    pub fn open(content: &[u8]) -> Result<Self, OrmError> {
+    pub fn open(content: &[u8]) -> Result<Self, TransportError> {
         let format = match MimeSniffer::detect(content, None) {
             MimeSniffer::PNG => ImageFormat::Png,
             MimeSniffer::JPEG => ImageFormat::Jpeg,
@@ -89,11 +89,11 @@ impl ImageProcessor {
     pub async fn fit_many(
         content: Vec<u8>,
         bounds: Vec<(u32, u32)>,
-    ) -> Result<(&'static str, Vec<Vec<u8>>), OrmError> {
+    ) -> Result<(&'static str, Vec<Vec<u8>>), TransportError> {
         let _permit = Self::permits()
             .acquire()
             .await
-            .map_err(|error| OrmError::Attachment(error.to_string()))?;
+            .map_err(|error| TransportError::Image(error.to_string()))?;
         tokio::task::spawn_blocking(move || {
             let image = Self::open(&content)?;
             let copies = bounds
@@ -103,7 +103,7 @@ impl ImageProcessor {
             Ok((image.mimetype(), copies))
         })
         .await
-        .map_err(|error| OrmError::Attachment(format!("cannot process an image: {error}")))?
+        .map_err(|error| TransportError::Image(format!("cannot process an image: {error}")))?
     }
 
     fn permits() -> &'static Semaphore {
@@ -129,7 +129,7 @@ impl ImageProcessor {
 
     /// The image scaled down to fit `max_width` × `max_height` (0: no bound),
     /// in its own format; the original bytes when it already fits.
-    pub fn fit(&self, max_width: u32, max_height: u32) -> Result<Vec<u8>, OrmError> {
+    pub fn fit(&self, max_width: u32, max_height: u32) -> Result<Vec<u8>, TransportError> {
         let bound = |limit: u32| if limit == 0 { u32::MAX } else { limit };
         let (max_width, max_height) = (bound(max_width), bound(max_height));
         let fits = self.width() <= max_width && self.height() <= max_height;
@@ -145,7 +145,7 @@ impl ImageProcessor {
         self.encode(&scaled)
     }
 
-    fn encode(&self, image: &DynamicImage) -> Result<Vec<u8>, OrmError> {
+    fn encode(&self, image: &DynamicImage) -> Result<Vec<u8>, TransportError> {
         let mut output = Cursor::new(Vec::new());
         let encoded = match self.format {
             ImageFormat::Jpeg => image
@@ -158,18 +158,18 @@ impl ImageProcessor {
             format => image.write_to(&mut output, format),
         };
         encoded
-            .map_err(|error| OrmError::Attachment(format!("cannot encode an image: {error}")))?;
+            .map_err(|error| TransportError::Image(format!("cannot encode an image: {error}")))?;
         Ok(output.into_inner())
     }
 
-    fn decoding_refusal(error: ImageError) -> OrmError {
+    fn decoding_refusal(error: ImageError) -> TransportError {
         match error {
             ImageError::Limits(_) => Self::refusal(Self::TOO_MANY_PIXELS),
             _ => Self::refusal(Self::NOT_AN_IMAGE),
         }
     }
 
-    fn refusal(term: CodeTerm) -> OrmError {
-        CrisolError::Validation(term.source.to_owned()).into()
+    fn refusal(term: CodeTerm) -> TransportError {
+        TransportError::Refused(term)
     }
 }

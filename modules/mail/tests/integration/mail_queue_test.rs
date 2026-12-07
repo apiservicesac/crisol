@@ -1,8 +1,8 @@
 use crisol_core::{FieldValues, Value};
-use crisol_module_base::services::EgressPolicy;
 use crisol_module_mail::services::MailQueue;
 use crisol_orm::Environment;
 use crisol_testkit::SmtpCatcher;
+use crisol_transport::EgressPolicy;
 use serde_json::json;
 
 use crate::support::MailFixture;

@@ -6,9 +6,9 @@ use crisol_core::{
     CrisolError, Domain, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value,
 };
 use crisol_orm::{
-    AttachmentStore, DiskAttachmentStore, ImageProcessor, Module, OrmError, RegistryBuilder,
-    SearchOptions,
+    AttachmentStore, DiskAttachmentStore, Module, OrmError, RegistryBuilder, SearchOptions,
 };
+use crisol_transport::ImageProcessor;
 use image::{DynamicImage, ImageFormat, RgbImage};
 
 struct GalleryModule;

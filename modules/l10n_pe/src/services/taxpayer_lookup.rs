@@ -1,6 +1,7 @@
 use crisol_core::{CodeTerm, CrisolError};
-use crisol_module_base::services::{ConfigParameters, HttpClient, HttpRequest};
+use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{Environment, OrmError};
+use crisol_transport::{HttpClient, HttpRequest};
 use serde_json::{Value as Json, json};
 
 use super::TaxpayerRecord;

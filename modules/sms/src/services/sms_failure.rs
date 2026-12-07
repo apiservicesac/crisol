@@ -1,10 +1,11 @@
-/// Why the gateway did not take a message: Odoo's failure type, the
-/// reason, and whether trying again later may work.
+use crisol_transport::DeliveryFailure;
+
+/// Why the gateway did not take a message: Odoo's failure type and the
+/// delivery failure (reason, and whether trying again later may work).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SmsFailure {
     pub failure_type: &'static str,
-    pub reason: String,
-    pub temporary: bool,
+    pub delivery: DeliveryFailure,
 }
 
 impl SmsFailure {
@@ -13,11 +14,10 @@ impl SmsFailure {
     pub const NUMBER_MISSING: &'static str = "sms_number_missing";
 
     /// The gateway or the connection failed; `temporary` failures are retried.
-    pub fn server(reason: impl Into<String>, temporary: bool) -> Self {
+    pub fn server(delivery: DeliveryFailure) -> Self {
         Self {
             failure_type: Self::SERVER,
-            reason: reason.into(),
-            temporary,
+            delivery,
         }
     }
 
@@ -25,8 +25,15 @@ impl SmsFailure {
     pub fn account(reason: impl Into<String>) -> Self {
         Self {
             failure_type: Self::ACCOUNT,
-            reason: reason.into(),
-            temporary: false,
+            delivery: DeliveryFailure::permanent(reason),
+        }
+    }
+
+    /// The message has no number to send it to.
+    pub fn number_missing() -> Self {
+        Self {
+            failure_type: Self::NUMBER_MISSING,
+            delivery: DeliveryFailure::permanent(String::new()),
         }
     }
 }

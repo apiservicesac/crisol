@@ -1,4 +1,5 @@
 use crisol_core::CrisolError;
+use crisol_transport::TransportError;
 use thiserror::Error;
 
 /// Errors of the ORM: definition problems, validation, access and database failures.
@@ -28,4 +29,17 @@ pub enum OrmError {
     Pdf(String),
     #[error("`{model}.{method}` has no parent implementation to call")]
     NoParentMethod { model: String, method: String },
+}
+
+impl From<TransportError> for OrmError {
+    /// A refused file is a validation error shown to the user; a file that
+    /// cannot be read or written fails like the attachment store or the
+    /// PDF engine.
+    fn from(error: TransportError) -> Self {
+        match error {
+            TransportError::Refused(term) => CrisolError::Validation(term.source.to_owned()).into(),
+            TransportError::Image(reason) => Self::Attachment(reason),
+            TransportError::Pdf(reason) => Self::Pdf(reason),
+        }
+    }
 }

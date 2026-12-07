@@ -6,7 +6,8 @@ use reqwest::{Client, Method, redirect};
 use rustls::ClientConfig;
 use url::{Host, Url};
 
-use super::{EgressPolicy, EgressResolver, HttpFailure, HttpRequest, HttpResponse};
+use super::{EgressPolicy, EgressResolver, HttpRequest, HttpResponse};
+use crate::DeliveryFailure;
 
 /// The HTTP client of the requests modules send to services they are
 /// configured with (SMS gateways, lookup services), on `reqwest`: TLS
@@ -22,7 +23,7 @@ impl HttpClient {
     pub const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
     pub const USER_AGENT: &'static str = "Crisol";
 
-    pub async fn send(request: &HttpRequest) -> Result<HttpResponse, HttpFailure> {
+    pub async fn send(request: &HttpRequest) -> Result<HttpResponse, DeliveryFailure> {
         Self::send_with(request, Self::TIMEOUT, EgressPolicy::process()).await
     }
 
@@ -30,18 +31,18 @@ impl HttpClient {
         request: &HttpRequest,
         timeout: Duration,
         policy: EgressPolicy,
-    ) -> Result<HttpResponse, HttpFailure> {
+    ) -> Result<HttpResponse, DeliveryFailure> {
         let url = Url::parse(&request.url)
-            .map_err(|error| HttpFailure::permanent(format!("invalid URL: {error}")))?;
+            .map_err(|error| DeliveryFailure::permanent(format!("invalid URL: {error}")))?;
         if !matches!(url.scheme(), "http" | "https") {
-            return Err(HttpFailure::permanent(format!(
+            return Err(DeliveryFailure::permanent(format!(
                 "unsupported URL scheme `{}`",
                 url.scheme()
             )));
         }
         Self::check_literal_host(&url, policy)?;
         let method = Method::from_bytes(request.method.as_bytes()).map_err(|_| {
-            HttpFailure::permanent(format!("invalid HTTP method `{}`", request.method))
+            DeliveryFailure::permanent(format!("invalid HTTP method `{}`", request.method))
         })?;
         let mut builder = Self::client(policy)?
             .request(method, url)
@@ -50,9 +51,9 @@ impl HttpClient {
             .body(request.body.clone());
         for (name, value) in &request.headers {
             let name = HeaderName::from_bytes(name.as_bytes())
-                .map_err(|_| HttpFailure::permanent(format!("invalid header `{name}`")))?;
+                .map_err(|_| DeliveryFailure::permanent(format!("invalid header `{name}`")))?;
             let value = HeaderValue::from_str(value)
-                .map_err(|_| HttpFailure::permanent(format!("invalid header `{name}`")))?;
+                .map_err(|_| DeliveryFailure::permanent(format!("invalid header `{name}`")))?;
             builder = builder.header(name, value);
         }
         let mut response = builder.send().await.map_err(Self::failure)?;
@@ -60,7 +61,7 @@ impl HttpClient {
         let mut body = Vec::new();
         while let Some(chunk) = response.chunk().await.map_err(Self::failure)? {
             if body.len() + chunk.len() > Self::MAX_RESPONSE_BYTES {
-                return Err(HttpFailure::permanent("the answer is too large"));
+                return Err(DeliveryFailure::permanent("the answer is too large"));
             }
             body.extend_from_slice(&chunk);
         }
@@ -68,12 +69,12 @@ impl HttpClient {
     }
 
     /// An address written in the URL is never resolved: check it here.
-    fn check_literal_host(url: &Url, policy: EgressPolicy) -> Result<(), HttpFailure> {
+    fn check_literal_host(url: &Url, policy: EgressPolicy) -> Result<(), DeliveryFailure> {
         let address = match url.host() {
             Some(Host::Ipv4(address)) => address.into(),
             Some(Host::Ipv6(address)) => address.into(),
             Some(Host::Domain(_)) => return Ok(()),
-            None => return Err(HttpFailure::permanent("the URL has no host")),
+            None => return Err(DeliveryFailure::permanent("the URL has no host")),
         };
         if policy.allows(address) {
             Ok(())
@@ -83,7 +84,7 @@ impl HttpClient {
     }
 
     /// One client per policy, built once and shared (connection pool).
-    fn client(policy: EgressPolicy) -> Result<Client, HttpFailure> {
+    fn client(policy: EgressPolicy) -> Result<Client, DeliveryFailure> {
         static PUBLIC_ONLY: OnceLock<Client> = OnceLock::new();
         static ANY: OnceLock<Client> = OnceLock::new();
         let cell = if policy == EgressPolicy::ANY {
@@ -103,7 +104,9 @@ impl HttpClient {
             .no_proxy()
             .dns_resolver(Arc::new(EgressResolver { policy }))
             .build()
-            .map_err(|error| HttpFailure::permanent(format!("cannot build the client: {error}")))?;
+            .map_err(|error| {
+                DeliveryFailure::permanent(format!("cannot build the client: {error}"))
+            })?;
         Ok(cell.get_or_init(|| client).clone())
     }
 
@@ -116,7 +119,7 @@ impl HttpClient {
             .with_no_client_auth()
     }
 
-    fn failure(error: reqwest::Error) -> HttpFailure {
+    fn failure(error: reqwest::Error) -> DeliveryFailure {
         let mut reason = error.to_string();
         let mut source = std::error::Error::source(&error);
         while let Some(cause) = source {
@@ -124,13 +127,13 @@ impl HttpClient {
             source = cause.source();
         }
         if error.is_timeout() {
-            HttpFailure::temporary("the server did not answer in time")
+            DeliveryFailure::temporary("the server did not answer in time")
         } else if reason.contains("private or local address") {
-            HttpFailure::permanent(reason)
+            DeliveryFailure::permanent(reason)
         } else if error.is_connect() || error.is_request() || error.is_body() {
-            HttpFailure::temporary(reason)
+            DeliveryFailure::temporary(reason)
         } else {
-            HttpFailure::permanent(reason)
+            DeliveryFailure::permanent(reason)
         }
     }
 }

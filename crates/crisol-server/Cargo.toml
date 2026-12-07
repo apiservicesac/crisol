@@ -14,6 +14,7 @@ chrono.workspace = true
 crisol-core.workspace = true
 crisol-loader.workspace = true
 crisol-orm.workspace = true
+crisol-transport.workspace = true
 crisol-security.workspace = true
 crisol-views.workspace = true
 serde = { workspace = true, features = ["derive"] }

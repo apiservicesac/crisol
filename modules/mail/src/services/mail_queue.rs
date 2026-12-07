@@ -1,10 +1,10 @@
 use chrono::{Duration, Utc};
 use crisol_core::{DomainParser, FieldValues, Value};
-use crisol_module_base::services::{
-    ConfigParameters, MailDeliveryFailure, OutgoingAttachment, OutgoingEmail, SmtpDelivery,
-    SmtpSettings,
-};
+use crisol_module_base::services::{ConfigParameters, MailServerSettings};
 use crisol_orm::{Environment, OrmError, SearchOptions};
+use crisol_transport::{
+    DeliveryFailure, OutgoingAttachment, OutgoingEmail, SmtpDelivery, SmtpSettings,
+};
 use serde_json::json;
 
 use super::MessagePoster;
@@ -134,21 +134,21 @@ impl MailQueue {
     async fn deliver(
         environment: &mut Environment,
         mail: &FieldValues,
-    ) -> Result<(), MailDeliveryFailure> {
+    ) -> Result<(), DeliveryFailure> {
         let settings = Self::server(
             environment,
             mail.get("mail_server_id").and_then(Value::as_integer),
         )
         .await
-        .map_err(MailDeliveryFailure::from_error)?;
+        .map_err(|error| DeliveryFailure::permanent(error.to_string()))?;
         let base = Self::email(environment, mail)
             .await
-            .map_err(MailDeliveryFailure::from_error)?;
+            .map_err(|error| DeliveryFailure::permanent(error.to_string()))?;
         let recipients = Self::recipients(environment, mail)
             .await
-            .map_err(MailDeliveryFailure::from_error)?;
+            .map_err(|error| DeliveryFailure::permanent(error.to_string()))?;
         if recipients.is_empty() {
-            return Err(MailDeliveryFailure::permanent(
+            return Err(DeliveryFailure::permanent(
                 "Error without exception. Probably due to sending an email without computed recipients.",
             ));
         }
@@ -184,7 +184,7 @@ impl MailQueue {
                     )
                 })?,
         };
-        SmtpSettings::of_server(environment, server_id).await
+        MailServerSettings::read(environment, server_id).await
     }
 
     async fn email(
@@ -298,7 +298,7 @@ impl MailQueue {
     async fn record(
         environment: &mut Environment,
         mail: &FieldValues,
-        outcome: Result<(), MailDeliveryFailure>,
+        outcome: Result<(), DeliveryFailure>,
     ) -> Result<(), OrmError> {
         let mail_id = mail
             .get("id")

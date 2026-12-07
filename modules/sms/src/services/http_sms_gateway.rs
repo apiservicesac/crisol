@@ -1,5 +1,5 @@
 use crisol_core::BoxFuture;
-use crisol_module_base::services::{HttpClient, HttpRequest};
+use crisol_transport::{DeliveryFailure, HttpClient, HttpRequest};
 
 use super::{SmsFailure, SmsGateway};
 
@@ -67,15 +67,17 @@ impl SmsGateway for HttpSmsGateway {
         Box::pin(async move {
             let response = HttpClient::send(&self.request(number, text))
                 .await
-                .map_err(|failure| SmsFailure::server(failure.reason, failure.temporary))?;
+                .map_err(SmsFailure::server)?;
             if response.is_success() {
                 return Ok(());
             }
             let reply: String = response.text().chars().take(Self::REASON_LENGTH).collect();
-            Err(SmsFailure::server(
-                format!("The gateway answered {}: {}", response.status, reply.trim()),
-                response.is_temporary_failure(),
-            ))
+            let reason = format!("The gateway answered {}: {}", response.status, reply.trim());
+            Err(SmsFailure::server(if response.is_temporary_failure() {
+                DeliveryFailure::temporary(reason)
+            } else {
+                DeliveryFailure::permanent(reason)
+            }))
         })
     }
 }

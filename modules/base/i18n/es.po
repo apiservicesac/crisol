@@ -4213,7 +4213,7 @@ msgstr "Encriptación de la conexión"
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/services/smtp_delivery.rs:0
+#: code:modules/base/src/models/mail_server.rs:0
 msgid "Connection Test Successful!"
 msgstr "¡Prueba de conexión exitosa!"
 
@@ -18380,7 +18380,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:crates/crisol-orm/src/attachment/image_processor.rs:0
+#: code:crates/crisol-transport/src/files/image_processor.rs:0
 msgid ""
 "This file is not an image Crisol accepts: use a PNG, JPEG, GIF or WebP "
 "image."
@@ -18390,7 +18390,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:crates/crisol-orm/src/attachment/image_processor.rs:0
+#: code:crates/crisol-transport/src/files/image_processor.rs:0
 msgid "This image is too large (above 50 megapixels): reduce its size."
 msgstr ""
 "Esta imagen es demasiado grande (más de 50 megapíxeles): reduzca su tamaño."

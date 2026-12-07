@@ -2,11 +2,12 @@ use std::sync::{Arc, Mutex};
 
 use crisol_core::FieldValues;
 use crisol_module_base::BaseModule;
-use crisol_module_base::services::{ConfigParameters, EgressPolicy};
+use crisol_module_base::services::ConfigParameters;
 use crisol_module_l10n_pe::L10nPeModule;
 use crisol_module_l10n_pe::services::{TaxpayerLookup, TaxpayerRecord};
 use crisol_orm::Environment;
 use crisol_testkit::TestDatabase;
+use crisol_transport::EgressPolicy;
 use serde_json::{Value as Json, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;

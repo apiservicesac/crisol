@@ -1,0 +1,25 @@
+[package]
+name = "crisol-transport"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+crisol-core.workspace = true
+image = { workspace = true, features = ["png", "jpeg", "gif", "webp"] }
+lettre = { workspace = true, features = ["builder", "smtp-transport", "tokio1-rustls-tls"] }
+lopdf.workspace = true
+reqwest = { workspace = true, features = ["rustls-no-provider"] }
+rustls = { workspace = true, features = ["ring", "std", "tls12"] }
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "rt"] }
+url.workspace = true
+webpki-roots.workspace = true
+
+[dev-dependencies]
+image = { workspace = true, features = ["png", "jpeg"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

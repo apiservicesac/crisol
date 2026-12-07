@@ -1,7 +1,7 @@
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use super::HttpFailure;
+use crate::DeliveryFailure;
 
 /// Where the server's own outgoing connections may go (`HttpClient`,
 /// SMTP): a database administrator configures gateway, lookup and mail
@@ -46,11 +46,11 @@ impl EgressPolicy {
 
     /// The addresses of `host` this policy lets the server connect to;
     /// fails when there are none.
-    pub async fn resolve(self, host: &str, port: u16) -> Result<Vec<SocketAddr>, HttpFailure> {
+    pub async fn resolve(self, host: &str, port: u16) -> Result<Vec<SocketAddr>, DeliveryFailure> {
         let host = host.trim_matches(['[', ']']);
         let addresses: Vec<SocketAddr> = tokio::net::lookup_host((host, port))
             .await
-            .map_err(|error| HttpFailure::temporary(format!("cannot resolve {host}: {error}")))?
+            .map_err(|error| DeliveryFailure::temporary(format!("cannot resolve {host}: {error}")))?
             .collect();
         let allowed: Vec<SocketAddr> = addresses
             .iter()
@@ -63,8 +63,8 @@ impl EgressPolicy {
         Ok(allowed)
     }
 
-    pub fn refusal(host: &str) -> HttpFailure {
-        HttpFailure::permanent(format!(
+    pub fn refusal(host: &str) -> DeliveryFailure {
+        DeliveryFailure::permanent(format!(
             "{host} is a private or local address, which outgoing requests may not reach"
         ))
     }

@@ -23,6 +23,7 @@ crisol-module-web.workspace = true
 crisol-module-auth-totp.workspace = true
 crisol-module-auth-totp-mail.workspace = true
 crisol-orm.workspace = true
+crisol-transport.workspace = true
 crisol-pdf.workspace = true
 crisol-security.workspace = true
 crisol-server.workspace = true

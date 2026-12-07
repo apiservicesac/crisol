@@ -1,13 +1,13 @@
 use std::time::Duration;
 
-use crisol_core::CodeTerm;
 use lettre::message::header::ContentType;
 use lettre::message::{Attachment, Mailbox, MultiPart, SinglePart};
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::transport::smtp::client::{Tls, TlsParameters};
 use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 
-use super::{EgressPolicy, MailDeliveryFailure, OutgoingEmail, SmtpSettings};
+use super::{OutgoingEmail, SmtpSettings};
+use crate::{DeliveryFailure, EgressPolicy};
 
 /// Talks SMTP with `lettre`: Odoo's `ir.mail_server` `connect`, `send_email`
 /// and `test_smtp_connection`. Nothing here touches the database.
@@ -18,18 +18,13 @@ impl SmtpDelivery {
     pub const TIMEOUT: Duration = Duration::from_secs(30);
     /// The name given in `EHLO`.
     pub const HELLO_NAME: &'static str = "crisol";
-    pub const SUCCESSFUL_TEST: CodeTerm = CodeTerm::new(
-        "base",
-        "Connection Test Successful!",
-        "modules/base/src/services/smtp_delivery.rs",
-    );
 
     /// Connects, greets and authenticates, then quits.
-    pub async fn test_connection(settings: &SmtpSettings) -> Result<(), MailDeliveryFailure> {
+    pub async fn test_connection(settings: &SmtpSettings) -> Result<(), DeliveryFailure> {
         let transport = Self::transport(settings).await?;
         match transport.test_connection().await {
             Ok(true) => Ok(()),
-            Ok(false) => Err(MailDeliveryFailure::temporary(format!(
+            Ok(false) => Err(DeliveryFailure::temporary(format!(
                 "Connection Test Failed! The server {}:{} did not answer.",
                 settings.host, settings.port
             ))),
@@ -40,7 +35,7 @@ impl SmtpDelivery {
     pub async fn send(
         settings: &SmtpSettings,
         email: &OutgoingEmail,
-    ) -> Result<(), MailDeliveryFailure> {
+    ) -> Result<(), DeliveryFailure> {
         let message = Self::message(email)?;
         let transport = Self::transport(settings).await?;
         transport
@@ -55,18 +50,18 @@ impl SmtpDelivery {
     /// between), with TLS checked against the configured host name.
     async fn transport(
         settings: &SmtpSettings,
-    ) -> Result<AsyncSmtpTransport<Tokio1Executor>, MailDeliveryFailure> {
+    ) -> Result<AsyncSmtpTransport<Tokio1Executor>, DeliveryFailure> {
         let address = EgressPolicy::process()
             .resolve(&settings.host, settings.port)
             .await
-            .map_err(|failure| MailDeliveryFailure {
+            .map_err(|failure| DeliveryFailure {
                 reason: failure.reason,
                 temporary: failure.temporary,
             })?
             .first()
             .map(|address| address.ip().to_string())
             .ok_or_else(|| {
-                MailDeliveryFailure::temporary(format!("cannot resolve {}", settings.host))
+                DeliveryFailure::temporary(format!("cannot resolve {}", settings.host))
             })?;
         let mut builder = AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(address.as_str())
             .port(settings.port)
@@ -79,7 +74,7 @@ impl SmtpDelivery {
                 .dangerous_accept_invalid_certs(!settings.validates_certificate())
                 .dangerous_accept_invalid_hostnames(!settings.validates_certificate())
                 .build()
-                .map_err(|error| MailDeliveryFailure::permanent(error.to_string()))?;
+                .map_err(|error| DeliveryFailure::permanent(error.to_string()))?;
             let tls = match settings.encryption.as_str() {
                 SmtpSettings::SSL | SmtpSettings::SSL_STRICT => Tls::Wrapper(parameters),
                 _ => Tls::Required(parameters),
@@ -92,10 +87,10 @@ impl SmtpDelivery {
         Ok(builder.build())
     }
 
-    fn message(email: &OutgoingEmail) -> Result<Message, MailDeliveryFailure> {
+    fn message(email: &OutgoingEmail) -> Result<Message, DeliveryFailure> {
         let mailbox = |address: &str| {
             address.parse::<Mailbox>().map_err(|error| {
-                MailDeliveryFailure::permanent(format!("Invalid address \"{address}\": {error}"))
+                DeliveryFailure::permanent(format!("Invalid address \"{address}\": {error}"))
             })
         };
         let mut builder = Message::builder()
@@ -123,7 +118,7 @@ impl SmtpDelivery {
             for attachment in &email.attachments {
                 let content_type = ContentType::parse(&attachment.mimetype).unwrap_or(
                     ContentType::parse("application/octet-stream")
-                        .map_err(|error| MailDeliveryFailure::permanent(error.to_string()))?,
+                        .map_err(|error| DeliveryFailure::permanent(error.to_string()))?,
                 );
                 mixed = mixed.singlepart(
                     Attachment::new(attachment.name.clone())
@@ -134,7 +129,7 @@ impl SmtpDelivery {
         };
         builder
             .multipart(body)
-            .map_err(|error| MailDeliveryFailure::permanent(error.to_string()))
+            .map_err(|error| DeliveryFailure::permanent(error.to_string()))
     }
 
     /// The text of an HTML body: tags dropped, paragraphs and line breaks
@@ -174,12 +169,12 @@ impl SmtpDelivery {
             .to_owned()
     }
 
-    fn failure(error: &lettre::transport::smtp::Error) -> MailDeliveryFailure {
+    fn failure(error: &lettre::transport::smtp::Error) -> DeliveryFailure {
         let reason = error.to_string();
         if error.is_permanent() {
-            MailDeliveryFailure::permanent(reason)
+            DeliveryFailure::permanent(reason)
         } else {
-            MailDeliveryFailure::temporary(reason)
+            DeliveryFailure::temporary(reason)
         }
     }
 }

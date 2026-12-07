@@ -2,7 +2,9 @@ use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
-use crate::services::{SmtpDelivery, SmtpSettings};
+use crate::services::MailServerSettings;
+use crisol_core::{CodeTerm, CrisolError};
+use crisol_transport::SmtpDelivery;
 
 /// `ir.mail_server`: an SMTP server outgoing emails go through (Odoo's,
 /// without certificate and command line authentication). The one with the
@@ -71,6 +73,14 @@ pub struct MailServer {
     pub active: bool,
 }
 
+impl MailServer {
+    pub const SUCCESSFUL_TEST: CodeTerm = CodeTerm::new(
+        "base",
+        "Connection Test Successful!",
+        "modules/base/src/models/mail_server.rs",
+    );
+}
+
 #[methods]
 impl MailServer {
     /// Test Connection: connects, greets and authenticates without sending
@@ -83,16 +93,16 @@ impl MailServer {
     ) -> Result<Json, OrmError> {
         let _ = arguments;
         for server_id in records.ids() {
-            let settings = SmtpSettings::of_server(environment, *server_id).await?;
+            let settings = MailServerSettings::read(environment, *server_id).await?;
             SmtpDelivery::test_connection(&settings)
                 .await
-                .map_err(|failure| failure.into_error())?;
+                .map_err(|failure| CrisolError::Validation(failure.reason))?;
         }
         Ok(json!({
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "message": environment.translate(&SmtpDelivery::SUCCESSFUL_TEST),
+                "message": environment.translate(&Self::SUCCESSFUL_TEST),
                 "type": "success",
                 "sticky": false
             }

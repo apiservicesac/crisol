@@ -15,7 +15,7 @@ pub mod sql;
 pub use access::{AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, Operation};
 pub use attachment::{
     AttachmentGarbageCollector, AttachmentStore, ContentHash, DiskAttachmentStore,
-    FieldAttachments, ImageProcessor, MimeSniffer, StoredContent,
+    FieldAttachments, StoredContent,
 };
 pub use environment::{Environment, MessageTranslator, SearchOptions};
 pub use error::OrmError;

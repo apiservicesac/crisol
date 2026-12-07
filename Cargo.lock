@@ -580,6 +580,7 @@ dependencies = [
  "crisol-pdf",
  "crisol-security",
  "crisol-server",
+ "crisol-transport",
  "crisol-views",
  "ipnet",
  "rust_decimal",
@@ -664,6 +665,7 @@ dependencies = [
  "crisol-orm",
  "crisol-security",
  "crisol-testkit",
+ "crisol-transport",
  "serde_json",
  "tokio",
  "tracing",
@@ -702,6 +704,7 @@ dependencies = [
  "crisol-orm",
  "crisol-security",
  "crisol-testkit",
+ "crisol-transport",
  "getrandom 0.4.3",
  "hmac",
  "serde_json",
@@ -723,19 +726,16 @@ dependencies = [
  "crisol-qweb",
  "crisol-security",
  "crisol-testkit",
+ "crisol-transport",
  "crisol-views",
- "lettre",
  "lopdf",
- "reqwest",
  "rust_decimal",
- "rustls",
  "scraper",
  "serde_json",
  "sqlx",
  "tokio",
  "tracing",
  "url",
- "webpki-roots",
 ]
 
 [[package]]
@@ -747,6 +747,7 @@ dependencies = [
  "crisol-module-base",
  "crisol-orm",
  "crisol-testkit",
+ "crisol-transport",
  "serde_json",
  "tokio",
 ]
@@ -763,6 +764,7 @@ dependencies = [
  "crisol-qweb",
  "crisol-security",
  "crisol-testkit",
+ "crisol-transport",
  "serde_json",
  "sqlx",
  "tokio",
@@ -796,6 +798,7 @@ dependencies = [
  "crisol-orm",
  "crisol-security",
  "crisol-testkit",
+ "crisol-transport",
  "serde_json",
  "tokio",
  "tracing",
@@ -829,6 +832,7 @@ dependencies = [
  "chrono",
  "crisol-core",
  "crisol-testkit",
+ "crisol-transport",
  "image",
  "rust_decimal",
  "serde_json",
@@ -895,6 +899,7 @@ dependencies = [
  "crisol-orm",
  "crisol-security",
  "crisol-testkit",
+ "crisol-transport",
  "crisol-views",
  "http-body-util",
  "image",
@@ -918,6 +923,23 @@ dependencies = [
  "crisol-orm",
  "sqlx",
  "tokio",
+]
+
+[[package]]
+name = "crisol-transport"
+version = "0.1.0"
+dependencies = [
+ "crisol-core",
+ "image",
+ "lettre",
+ "lopdf",
+ "reqwest",
+ "rustls",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "url",
+ "webpki-roots",
 ]
 
 [[package]]

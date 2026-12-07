@@ -3,11 +3,11 @@ use std::time::Duration;
 
 use crisol_jobs::{JobRuntime, JobWorkerPool, Shutdown, WorkerSettings};
 use crisol_loader::TranslationCatalog;
-use crisol_module_base::services::EgressPolicy;
 use crisol_orm::{DiskAttachmentStore, PdfEngine, RegistryBuilder, RegistryHandle};
 use crisol_pdf::{PaperMuncherBinary, PaperMuncherPdfEngine};
 use crisol_security::{AttemptLimiter, PermissionEngine};
 use crisol_server::{CrisolServer, FieldLabelCache, RequestStatistics, ServerState};
+use crisol_transport::EgressPolicy;
 use sqlx::postgres::PgPoolOptions;
 
 use crate::installed_modules::InstalledModules;

@@ -2,7 +2,8 @@ use std::sync::Arc;
 
 use crisol_core::{CodeTerm, ModuleManifest};
 use crisol_jobs::CronScheduler;
-use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
+use crisol_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
+use crisol_transport::ImageProcessor;
 
 use crate::jobs::{
     AttachmentFilesCleanup, Autovacuum, CronTriggerCleanup, DeviceLogCleanup,
@@ -23,7 +24,7 @@ use crate::models::{
 
 use crate::services::{
     ApiKeyDuration, DefaultValues, FieldAccessLink, IdentityCheck, NewUserGroups,
-    PermissionGeneration, ReportRenderer, SmtpDelivery,
+    PermissionGeneration, ReportRenderer,
 };
 
 /// Registers the base models, methods, data, views, menus and translations.
@@ -285,7 +286,7 @@ impl Module for BaseModule {
         terms.extend(CronScheduler::MESSAGES);
         terms.extend(PaperFormat::MESSAGES);
         terms.extend(ReportRenderer::MESSAGES);
-        terms.push(SmtpDelivery::SUCCESSFUL_TEST);
+        terms.push(MailServer::SUCCESSFUL_TEST);
         terms
     }
 }

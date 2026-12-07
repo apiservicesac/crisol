@@ -1,7 +1,6 @@
 use std::io::Cursor;
 
-use crisol_core::CrisolError;
-use crisol_orm::{ImageProcessor, OrmError};
+use crisol_transport::{ImageProcessor, TransportError};
 use image::{DynamicImage, ImageFormat, RgbaImage};
 
 fn encoded(width: u32, height: u32, format: ImageFormat) -> Vec<u8> {
@@ -70,7 +69,7 @@ fn anything_but_an_accepted_image_is_refused() {
     ] {
         let error = ImageProcessor::open(content).err().unwrap();
         assert!(
-            matches!(&error, OrmError::Core(CrisolError::Validation(message)) if message == ImageProcessor::NOT_AN_IMAGE.source),
+            matches!(&error, TransportError::Refused(term) if *term == ImageProcessor::NOT_AN_IMAGE),
             "{error:?}"
         );
     }
@@ -87,7 +86,7 @@ fn huge_images_are_refused_before_decoding() {
     header.extend_from_slice(&crc32(b"IDAT").to_be_bytes());
     let error = ImageProcessor::open(&header).err().unwrap();
     assert!(
-        matches!(&error, OrmError::Core(CrisolError::Validation(message)) if message == ImageProcessor::TOO_MANY_PIXELS.source),
+        matches!(&error, TransportError::Refused(term) if *term == ImageProcessor::TOO_MANY_PIXELS),
         "{error:?}"
     );
 }
@@ -121,6 +120,6 @@ async fn images_are_processed_on_the_blocking_pool_one_per_core() {
     }
     assert!(matches!(
         ImageProcessor::fit_many(b"not an image".to_vec(), Vec::new()).await,
-        Err(OrmError::Core(CrisolError::Validation(_)))
+        Err(TransportError::Refused(_))
     ));
 }

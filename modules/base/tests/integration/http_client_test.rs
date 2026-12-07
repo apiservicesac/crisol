@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crisol_module_base::services::{EgressPolicy, HttpClient, HttpRequest};
+use crisol_transport::{EgressPolicy, HttpClient, HttpRequest};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
@@ -45,7 +45,7 @@ async fn serve_once(answer: &'static [u8]) -> (String, tokio::task::JoinHandle<V
 /// A request to the local test servers, which the default policy refuses.
 async fn local(
     request: &HttpRequest,
-) -> Result<crisol_module_base::services::HttpResponse, crisol_module_base::services::HttpFailure> {
+) -> Result<crisol_transport::HttpResponse, crisol_transport::DeliveryFailure> {
     HttpClient::send_with(request, HttpClient::TIMEOUT, EgressPolicy::ANY).await
 }
 

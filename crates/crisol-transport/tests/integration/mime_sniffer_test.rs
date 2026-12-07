@@ -1,4 +1,4 @@
-use crisol_orm::MimeSniffer;
+use crisol_transport::MimeSniffer;
 
 #[test]
 fn images_are_recognized_by_their_signature() {

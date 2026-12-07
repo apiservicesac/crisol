@@ -3,7 +3,8 @@ use axum::extract::{Multipart, Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Redirect, Response};
 use crisol_core::{FieldValues, Value};
-use crisol_orm::{Environment, FieldAttachments, MimeSniffer, ModelSchema, Operation};
+use crisol_orm::{Environment, FieldAttachments, ModelSchema, Operation};
+use crisol_transport::MimeSniffer;
 use serde_json::{Value as JsonValue, json};
 use subtle::ConstantTimeEq;
 

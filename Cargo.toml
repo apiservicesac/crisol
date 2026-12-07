@@ -13,6 +13,7 @@ members = [
     "crates/crisol-server",
     "crates/crisol-cli",
     "crates/crisol-testkit",
+    "crates/crisol-transport",
     "modules/base",
     "modules/web",
     "modules/l10n_pe",
@@ -49,6 +50,7 @@ crisol-qweb = { version = "0.1.0", path = "crates/crisol-qweb" }
 crisol-security = { version = "0.1.0", path = "crates/crisol-security" }
 crisol-server = { version = "0.1.0", path = "crates/crisol-server" }
 crisol-testkit = { version = "0.1.0", path = "crates/crisol-testkit" }
+crisol-transport = { version = "0.1.0", path = "crates/crisol-transport" }
 crisol-views = { version = "0.1.0", path = "crates/crisol-views" }
 
 ammonia = "4.2.6"

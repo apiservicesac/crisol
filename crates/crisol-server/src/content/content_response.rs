@@ -1,7 +1,7 @@
 use axum::body::Body;
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use crisol_orm::MimeSniffer;
+use crisol_transport::MimeSniffer;
 
 use super::ContentDisposition;
 

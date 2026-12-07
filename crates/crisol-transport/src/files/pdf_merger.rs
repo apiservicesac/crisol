@@ -1,4 +1,4 @@
-use crisol_orm::OrmError;
+use crate::TransportError;
 use lopdf::{Document, Object, ObjectId};
 
 /// Joins PDFs into one, their pages in order, as Odoo does when several
@@ -9,7 +9,7 @@ impl PdfMerger {
     /// Page attributes a page may take from its parent `Pages` node.
     const INHERITED: [&'static [u8]; 4] = [b"Resources", b"MediaBox", b"CropBox", b"Rotate"];
 
-    pub fn merge(documents: &[Vec<u8>]) -> Result<Vec<u8>, OrmError> {
+    pub fn merge(documents: &[Vec<u8>]) -> Result<Vec<u8>, TransportError> {
         match documents {
             [] => return Err(Self::error("there is no document to print")),
             [single] => return Ok(single.clone()),
@@ -61,7 +61,7 @@ impl PdfMerger {
     fn take_inherited_attributes(
         document: &mut Document,
         page_id: ObjectId,
-    ) -> Result<(), OrmError> {
+    ) -> Result<(), TransportError> {
         let page = document
             .get_object(page_id)
             .and_then(Object::as_dict)
@@ -95,11 +95,11 @@ impl PdfMerger {
         Ok(())
     }
 
-    fn lopdf(error: lopdf::Error) -> OrmError {
+    fn lopdf(error: lopdf::Error) -> TransportError {
         Self::error(&error.to_string())
     }
 
-    fn error(reason: &str) -> OrmError {
-        OrmError::Pdf(format!("cannot join the documents: {reason}"))
+    fn error(reason: &str) -> TransportError {
+        TransportError::Pdf(format!("cannot join the documents: {reason}"))
     }
 }
