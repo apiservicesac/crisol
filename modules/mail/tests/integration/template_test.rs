@@ -6,7 +6,10 @@ use crate::support::MailFixture;
 #[tokio::test]
 async fn templates_render_placeholders_for_the_record() {
     let fixture = MailFixture::create("mail_template_render").await;
-    let mut environment = fixture.superuser().await;
+    let mut admin = fixture.superuser().await;
+    let administrator = fixture.reference(&mut admin, "base.user_admin").await;
+    admin.rollback().await.unwrap();
+    let mut environment = fixture.superuser().await.with_user(administrator);
     let partner = environment
         .create(
             "res.partner",
@@ -38,7 +41,7 @@ async fn templates_render_placeholders_for_the_record() {
                 FieldValues::new()
                     .with("name", "Welcome")
                     .with("model_id", model_id)
-                    .with("subject", "Welcome {{ object.name }}")
+                    .with("subject", "Welcome {{ object.name }} from {{ object.create_uid.name }}")
                     .with("body_html", "<p>Hello {{ object.name }} from {{ object.city }}, {{ object.company_id }}</p>")
                     .with("email_to", "{{ object.email }}")
                     .with("partner_to", "{{ object.id }}"),
@@ -71,7 +74,7 @@ async fn templates_render_placeholders_for_the_record() {
         .unwrap()[0];
     assert_eq!(
         mail.get("subject"),
-        Some(&Value::from("Welcome Ana <b>& Co</b>"))
+        Some(&Value::from("Welcome Ana <b>& Co</b> from Administrator"))
     );
     assert_eq!(
         mail.get("body_html"),

@@ -1,5 +1,5 @@
-use crisol_core::{CrisolError, FieldKind, Value};
-use crisol_orm::{Environment, OrmError};
+use crisol_core::{CrisolError, FieldDefinition, FieldKind, Value};
+use crisol_orm::{Environment, ModelSchema, OrmError};
 use serde_json::Value as Json;
 
 use super::{EmailLayout, RenderFuture, TemplateRenderer};
@@ -102,17 +102,17 @@ impl PlaceholderRenderer {
                 .and_then(|mut row| row.remove(field_name))
                 .unwrap_or(Value::Null);
             let last = position + 1 == fields.len();
-            match (&field.kind, value) {
+            match (Self::comodel(field), value) {
                 (_, Value::Null) => return Ok(String::new()),
-                (FieldKind::Many2one { comodel, .. }, Value::Integer(id)) if last => {
+                (Some(comodel), Value::Integer(id)) if last => {
                     return Ok(environment
-                        .display_names(comodel, &[id])
+                        .display_names(&comodel, &[id])
                         .await?
                         .remove(&id)
                         .unwrap_or_default());
                 }
-                (FieldKind::Many2one { comodel, .. }, Value::Integer(id)) => {
-                    current_model = comodel.clone();
+                (Some(comodel), Value::Integer(id)) => {
+                    current_model = comodel;
                     current_id = id;
                 }
                 (_, value) if last => {
@@ -130,6 +130,24 @@ impl PlaceholderRenderer {
             }
         }
         Ok(String::new())
+    }
+}
+
+impl PlaceholderRenderer {
+    /// The model a field points at: a many2one's comodel, or the users of
+    /// `create_uid` and `write_uid`, which Crisol keeps as plain ids.
+    fn comodel(field: &FieldDefinition) -> Option<String> {
+        match &field.kind {
+            FieldKind::Many2one { comodel, .. } => Some(comodel.clone()),
+            _ if matches!(
+                field.name.as_str(),
+                ModelSchema::CREATE_UID | ModelSchema::WRITE_UID
+            ) =>
+            {
+                Some(ModelSchema::USER_MODEL.to_owned())
+            }
+            _ => None,
+        }
     }
 }
 
