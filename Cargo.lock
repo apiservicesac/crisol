@@ -949,6 +949,7 @@ dependencies = [
  "chromiumoxide",
  "crisol-orm",
  "futures",
+ "httparse",
  "lopdf",
  "rustls",
  "tokio",
