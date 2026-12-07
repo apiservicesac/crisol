@@ -13,13 +13,17 @@ import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
 import { ToastStore } from '../design/toast/toastStore';
 import { ActionRunner } from '../views/dialogs/actionRunner';
+import { ActivityMenu } from './activityMenu';
+import { InboxButton } from './inboxButton';
 import { MenuStore } from './menuStore';
 import { ActionResolver } from './router/actionResolver';
 
 @Component({
   selector: 'crisol-systray',
-  imports: [Avatar, Icon, MenuItem, MenuPanel, MenuSeparator, MenuTrigger, TranslocoPipe],
+  imports: [ActivityMenu, Avatar, Icon, InboxButton, MenuItem, MenuPanel, MenuSeparator, MenuTrigger, TranslocoPipe],
   template: `
+    <crisol-activity-menu />
+    <crisol-inbox-button />
     @if (sessionStore.company(); as company) {
       <span class="hidden items-center gap-1.5 font-medium text-ink sm:flex">{{ company.name }}</span>
     }

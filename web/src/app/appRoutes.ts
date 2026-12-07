@@ -11,6 +11,18 @@ export const appRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'crisol' },
   { path: 'crisol', pathMatch: 'full', component: HomePage, canActivate: [sessionGuard], title: 'Crisol' },
   {
+    path: 'crisol/inbox',
+    loadComponent: () => import('./pages/inbox/inboxPage').then((module) => module.InboxPage),
+    canActivate: [sessionGuard],
+    title: 'Crisol',
+  },
+  {
+    path: 'crisol/my-activities',
+    loadComponent: () => import('./pages/myActivities/myActivitiesPage').then((module) => module.MyActivitiesPage),
+    canActivate: [sessionGuard],
+    title: 'Crisol',
+  },
+  {
     matcher: actionStackMatcher,
     loadComponent: () => import('./pages/actionStack/actionStackPage').then((module) => module.ActionStackPage),
     canActivate: [sessionGuard],

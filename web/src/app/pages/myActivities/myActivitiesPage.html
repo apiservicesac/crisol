@@ -1,0 +1,66 @@
+<crisol-app-shell>
+  <div class="mx-auto w-full max-w-3xl flex-1 overflow-auto p-4 md:p-6">
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <h1 class="text-2xl font-semibold">{{ 'mail.myActivities' | transloco }}</h1>
+      @if (model()) {
+        <a crisol-button variant="ghost" routerLink="/crisol/my-activities" class="ml-auto">{{
+          'mail.allModels' | transloco
+        }}</a>
+      }
+    </div>
+    @if (groups.isPending()) {
+      @for (placeholder of [1, 2, 3]; track placeholder) {
+        <crisol-skeleton class="mb-2 h-12 w-full rounded-xl" />
+      }
+    } @else if (shownGroups().length === 0) {
+      <crisol-empty-state
+        icon="activity"
+        [title]="'mail.noActivities' | transloco"
+        [description]="'mail.noActivitiesHint' | transloco"
+      />
+    } @else {
+      @for (group of shownGroups(); track group.model) {
+        <section class="mb-5" [attr.aria-label]="group.name">
+          <h2 class="mb-2 text-lg font-semibold">{{ group.name }}</h2>
+          <ol class="flex flex-col gap-1.5">
+            @for (activity of group.activities; track activity.id) {
+              <li class="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2">
+                <span
+                  class="grid size-8 shrink-0 place-items-center rounded-full"
+                  [class]="tone(activity.state)"
+                  aria-hidden="true"
+                >
+                  <crisol-icon [name]="icon(activity.icon)" [size]="16" />
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate">
+                    @if (recordUrl(group.model, activity.res_id); as url) {
+                      <a class="font-medium text-accent hover:underline" [routerLink]="url">{{ activity.res_name }}</a>
+                    } @else {
+                      <span class="font-medium">{{ activity.res_name }}</span>
+                    }
+                    @if (activity.activity_type; as activityType) {
+                      <span class="ml-1.5 text-muted">{{ activityType[1] }}</span>
+                    }
+                    @if (activity.summary; as summary) {
+                      <span class="ml-1 text-muted">“{{ summary }}”</span>
+                    }
+                  </p>
+                  <p class="text-sm" [class]="dueText(activity.state)">
+                    {{
+                      deadline(activity.date_deadline).key
+                        | transloco: { count: deadline(activity.date_deadline).count }
+                    }}
+                  </p>
+                </div>
+                <button crisol-button type="button" variant="ghost" (click)="markDone(activity.id)">
+                  <crisol-icon name="check" [size]="14" />{{ 'mail.markDone' | transloco }}
+                </button>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    }
+  </div>
+</crisol-app-shell>
