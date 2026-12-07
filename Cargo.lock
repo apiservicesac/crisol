@@ -885,6 +885,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "crisol-module-web"
+version = "0.1.0"
+dependencies = [
+ "crisol-core",
+ "crisol-loader",
+ "crisol-macros",
+ "crisol-module-base",
+ "crisol-orm",
+ "crisol-qweb",
+ "crisol-testkit",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "crisol-orm"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,10 @@
+name = "web"
+version = "0.1.0"
+summary = "Document layouts of the printed reports"
+shortdesc = "Web"
+author = "Crisol"
+category = "Hidden"
+license = "Other OSI approved licence"
+icon = "printer"
+depends = ["base"]
+auto_install = true

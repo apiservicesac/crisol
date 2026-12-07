@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="view_base_document_layout" model="ir.ui.view">
+        <field name="name">Document Layout</field>
+        <field name="model">base.document.layout</field>
+        <field name="arch" type="xml">
+            <form class="o_document_layout">
+                <group>
+                    <group class="o_document_layout_company">
+                        <field name="company_id" invisible="1"/>
+                        <field name="external_report_layout_id" invisible="1"/>
+                        <field name="report_layout_id" string="Layout" widget="selection_badge" required="1"/>
+                        <field name="layout_background" string="Background" required="1"/>
+                        <field name="layout_background_image" invisible="layout_background != 'Custom'" required="layout_background == 'Custom'"/>
+                        <field name="font" string="Text" required="1"/>
+                        <field name="logo" string="Logo" widget="image"/>
+                        <field name="primary_color" widget="color"/>
+                        <field name="secondary_color" widget="color"/>
+                        <field name="company_details" string="Address"/>
+                        <field name="report_header" string="Tagline" placeholder="e.g. Global Business Solutions"/>
+                        <field name="report_footer" string="Footer" placeholder="Write your phone, email, bank account, tax ID, ..."/>
+                        <field name="paperformat_id" required="1"/>
+                    </group>
+                    <group class="o_preview">
+                        <field name="preview" widget="iframe_wrapper" nolabel="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button string="Continue" class="btn-primary" type="object" name="document_layout_save"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_base_document_layout_configurator" model="ir.actions.act_window">
+        <field name="name">Configure your document layout</field>
+        <field name="path">document-layout</field>
+        <field name="res_model">base.document.layout</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{"dialog_size": "extra-large"}</field>
+    </record>
+
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.web</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form_general"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='companies_setting']" position="after">
+                <setting id="document_layout_setting" string="Document Layout" help="Choose the layout of your documents" company_dependent="1">
+                    <div class="content-group">
+                        <div class="mt8">
+                            <button name="%(web.action_base_document_layout_configurator)d" string="Configure Document Layout" type="action" class="btn-link" icon="oi-arrow-right"/>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</crisol>

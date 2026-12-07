@@ -1,0 +1,21 @@
+[package]
+name = "crisol-module-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+crisol-core = { version = "0.1.0", path = "../../crates/crisol-core" }
+crisol-macros = { version = "0.1.0", path = "../../crates/crisol-macros" }
+crisol-module-base = { version = "0.1.0", path = "../base" }
+crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
+crisol-qweb = { version = "0.1.0", path = "../../crates/crisol-qweb" }
+serde_json = "1.0.154"
+
+[dev-dependencies]
+crisol-loader = { path = "../../crates/crisol-loader" }
+crisol-testkit = { path = "../../crates/crisol-testkit" }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }

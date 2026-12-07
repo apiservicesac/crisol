@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="report_layout_standard" model="report.layout">
+        <field name="name">Light</field>
+        <field name="sequence" type="int">2</field>
+        <field name="view_id" ref="web.external_layout_standard"/>
+    </record>
+    <record id="report_layout_boxed" model="report.layout">
+        <field name="name">Boxed</field>
+        <field name="sequence" type="int">3</field>
+        <field name="view_id" ref="web.external_layout_boxed"/>
+    </record>
+    <record id="report_layout_bold" model="report.layout">
+        <field name="name">Bold</field>
+        <field name="sequence" type="int">4</field>
+        <field name="view_id" ref="web.external_layout_bold"/>
+    </record>
+    <record id="report_layout_striped" model="report.layout">
+        <field name="name">Striped</field>
+        <field name="sequence" type="int">5</field>
+        <field name="view_id" ref="web.external_layout_striped"/>
+    </record>
+</crisol>

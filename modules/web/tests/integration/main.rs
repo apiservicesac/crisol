@@ -1,0 +1,6 @@
+//! Every integration test of the crate in one binary, so they all run in
+//! parallel.
+
+pub mod document_layout_test;
+pub mod report_layout_test;
+mod support;
