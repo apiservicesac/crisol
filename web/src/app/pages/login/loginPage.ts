@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ApiError } from '../../core/api/apiError';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
@@ -10,7 +10,7 @@ import { Input } from '../../design/input/input';
 
 @Component({
   selector: 'crisol-login-page',
-  imports: [Button, Icon, Input, TranslocoPipe],
+  imports: [Button, Icon, Input, RouterLink, TranslocoPipe],
   templateUrl: './loginPage.html',
   host: { class: 'grid min-h-dvh bg-surface md:grid-cols-2' },
   changeDetection: ChangeDetectionStrategy.OnPush,

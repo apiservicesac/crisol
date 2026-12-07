@@ -58,5 +58,8 @@
     <button crisol-button type="submit" variant="primary" size="lg" class="w-full" [disabled]="submitting()">
       {{ (submitting() ? 'login.submitting' : 'login.submit') | transloco }}
     </button>
+    <a class="mt-4 block text-center text-sm text-accent hover:underline" routerLink="/reset-password">{{
+      'login.resetPassword' | transloco
+    }}</a>
   </form>
 </section>
