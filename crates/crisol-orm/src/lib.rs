@@ -6,6 +6,7 @@ pub mod environment;
 pub mod error;
 pub mod method;
 pub mod module;
+pub mod pdf;
 pub mod records;
 pub mod registry;
 pub mod schema;
@@ -25,6 +26,7 @@ pub use method::{
     MethodLink, NextMethod,
 };
 pub use module::{Module, ModuleDataFile, ModuleTranslationFile};
+pub use pdf::{PdfDocument, PdfEngine, PdfFuture, PdfPaper};
 pub use records::{
     DateGranularity, GroupRow, HtmlSanitizer, RecordSet, SelectionResolver, TransientVacuum,
 };

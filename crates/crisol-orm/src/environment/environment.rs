@@ -12,7 +12,7 @@ use crate::records::{
     SearchExecutor,
 };
 use crate::sql::{SqlStatement, TranslatedText};
-use crate::{AttachmentStore, GroupRow, OrmError, RecordSet, Registry};
+use crate::{AttachmentStore, GroupRow, OrmError, PdfEngine, RecordSet, Registry};
 
 /// Everything one request works with: the registry, one short database
 /// transaction, the user and the companies they may see.
@@ -26,6 +26,7 @@ pub struct Environment {
     language: String,
     session_id: Option<i64>,
     attachment_store: Option<Arc<dyn AttachmentStore>>,
+    pdf_engine: Option<Arc<dyn PdfEngine>>,
     access_policy: Option<Arc<dyn AccessPolicy>>,
     translator: Option<Arc<dyn MessageTranslator>>,
     sudo_depth: u32,
@@ -48,6 +49,7 @@ impl Environment {
             language: TranslatedText::SOURCE_LANGUAGE.to_owned(),
             session_id: None,
             attachment_store: None,
+            pdf_engine: None,
             access_policy: None,
             translator: None,
             sudo_depth: 0,
@@ -137,6 +139,16 @@ impl Environment {
 
     pub fn attachment_store(&self) -> Option<&Arc<dyn AttachmentStore>> {
         self.attachment_store.as_ref()
+    }
+
+    /// What turns reports into PDF; without one, reports print as HTML only.
+    pub fn with_pdf_engine(mut self, engine: Arc<dyn PdfEngine>) -> Self {
+        self.pdf_engine = Some(engine);
+        self
+    }
+
+    pub fn pdf_engine(&self) -> Option<&Arc<dyn PdfEngine>> {
+        self.pdf_engine.as_ref()
     }
 
     /// Who decides what the user may do. Without a policy the environment

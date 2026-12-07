@@ -24,6 +24,8 @@ pub enum OrmError {
     FieldAccessDenied { model: String, field: String },
     #[error("attachment store error: {0}")]
     Attachment(String),
+    #[error("PDF engine error: {0}")]
+    Pdf(String),
     #[error("`{model}.{method}` has no parent implementation to call")]
     NoParentMethod { model: String, method: String },
 }

@@ -101,7 +101,7 @@ impl From<OrmError> for ApiError {
             OrmError::Core(core) => Self::from_core(core),
             OrmError::Database(database) => Self::from_database(database),
             OrmError::Binding(_) => Self::validation(error.to_string()),
-            OrmError::Attachment(_) => Self::internal(error.to_string()),
+            OrmError::Attachment(_) | OrmError::Pdf(_) => Self::internal(error.to_string()),
             OrmError::MissingRecords { .. } | OrmError::NoParentMethod { .. } => {
                 Self::not_found(error.to_string())
             }
