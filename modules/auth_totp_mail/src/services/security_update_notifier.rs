@@ -95,6 +95,7 @@ impl RecordObserver for SecurityUpdateNotifier {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
+        _values: &'a [FieldValues],
     ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (environment, model, ids);
         Box::pin(async { Ok(()) })

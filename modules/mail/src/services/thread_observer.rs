@@ -246,6 +246,7 @@ impl RecordObserver for ThreadObserver {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
+        _values: &'a [FieldValues],
     ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(Self::on_created(environment, model, ids))
     }

@@ -23,6 +23,15 @@ impl ModuleInstaller {
         environment: &mut Environment,
         available: &[&dyn Module],
     ) -> Result<InstallReport, LoaderError> {
+        environment
+            .as_installer(async |environment| Self::install_modules(environment, available).await)
+            .await
+    }
+
+    async fn install_modules(
+        environment: &mut Environment,
+        available: &[&dyn Module],
+    ) -> Result<InstallReport, LoaderError> {
         let mut report = InstallReport {
             schema: SchemaSynchronizer::synchronize(environment).await?,
             ..InstallReport::default()

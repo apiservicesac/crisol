@@ -33,6 +33,9 @@ pub struct ModelDefinition {
     /// Temporary records (Odoo `TransientModel`): wizards and settings,
     /// deleted once they are older than `TransientVacuum::MAX_AGE_HOURS`.
     pub transient: bool,
+    /// Changes to its records go to the audit log (`false` for records
+    /// that are logs or bookkeeping themselves: messages, sessions...).
+    pub audited: bool,
     /// No table nor records (Odoo `AbstractModel`): a mixin whose fields and
     /// methods models take with `inherit`.
     pub abstract_model: bool,
@@ -62,6 +65,7 @@ impl ModelDefinition {
             constraints: Vec::new(),
             checks: Vec::new(),
             transient: false,
+            audited: true,
             abstract_model: false,
             inherit: Vec::new(),
             onchanges: Vec::new(),
@@ -72,6 +76,13 @@ impl ModelDefinition {
     /// see `OnchangeMethod`.
     pub fn onchange(mut self, fields: &[&str], method: &str) -> Self {
         self.onchanges.push(OnchangeMethod::new(fields, method));
+        self
+    }
+
+    /// Leaves the model's records out of the audit log: they are a log or
+    /// bookkeeping themselves (messages, tracking values, sessions).
+    pub fn unaudited(mut self) -> Self {
+        self.audited = false;
         self
     }
 

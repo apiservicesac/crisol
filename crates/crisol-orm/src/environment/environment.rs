@@ -33,6 +33,7 @@ pub struct Environment {
     translator: Option<Arc<dyn MessageTranslator>>,
     sudo_depth: u32,
     active_test: bool,
+    installing: bool,
     query_count: u64,
 }
 
@@ -56,6 +57,7 @@ impl Environment {
             translator: None,
             sudo_depth: 0,
             active_test: true,
+            installing: false,
             query_count: 0,
         })
     }
@@ -94,6 +96,22 @@ impl Environment {
     /// Odoo's `active_test` context key: while true (the default), searches
     /// whose domain does not mention `active` leave archived records out;
     /// false (an action's `{'active_test': False}`) shows them as well.
+    /// Runs `operation` as module installation (Odoo's `install_mode`):
+    /// the records data files create are the modules' own, so observers
+    /// that log changes (the audit log) leave them out.
+    pub async fn as_installer<T>(&mut self, operation: impl AsyncFnOnce(&mut Self) -> T) -> T {
+        let installing = self.installing;
+        self.installing = true;
+        let result = operation(self).await;
+        self.installing = installing;
+        result
+    }
+
+    /// Whether modules are being installed or updated in this environment.
+    pub fn installing(&self) -> bool {
+        self.installing
+    }
+
     pub fn set_active_test(&mut self, active_test: bool) {
         self.active_test = active_test;
     }

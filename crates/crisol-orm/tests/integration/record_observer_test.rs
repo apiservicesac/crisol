@@ -31,6 +31,7 @@ impl RecordObserver for EventLog {
         _environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
+        _values: &'a [FieldValues],
     ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
             self.events

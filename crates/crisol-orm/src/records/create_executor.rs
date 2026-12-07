@@ -42,6 +42,13 @@ impl CreateExecutor {
             for row in &rows {
                 NestedWriteGuard::check(environment, model, row).await?;
             }
+            let registry = environment.registry().clone();
+            let observers = registry.record_observers(model);
+            let values = if observers.is_empty() {
+                Vec::new()
+            } else {
+                rows.clone()
+            };
             let created = environment
                 .as_superuser(async |environment| {
                     Self::create_unguarded(environment, model, rows).await
@@ -50,9 +57,8 @@ impl CreateExecutor {
             let ids = created?;
             RecordGuard::ensure_after(environment, model, &ids, &rules).await?;
             environment.records_changed(model).await?;
-            let registry = environment.registry().clone();
-            for observer in registry.record_observers(model) {
-                observer.created(environment, model, &ids).await?;
+            for observer in observers {
+                observer.created(environment, model, &ids, &values).await?;
             }
             let schema = registry.model(model)?;
             if schema.transient {
