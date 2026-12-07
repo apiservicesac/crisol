@@ -19,6 +19,7 @@ impl QwebFieldFormatter {
     pub const COMPANY_MODEL: &'static str = "res.company";
     pub const PARTNER_MODEL: &'static str = "res.partner";
     pub const CONTACT_FIELDS: [&'static str; 4] = ["name", "address", "phone", "email"];
+    pub const COMMERCIAL_NAME: &'static str = "commercial_company_name";
 
     /// `t-field` of a record's field; `None` when the field is empty.
     pub async fn field(
@@ -271,11 +272,14 @@ impl QwebFieldFormatter {
                 .collect(),
         };
         let schema = environment.registry().model(&partners.model)?.clone();
-        let readable: Vec<&str> = wanted
+        let mut readable: Vec<&str> = wanted
             .iter()
             .map(String::as_str)
             .filter(|field| *field != "address" && schema.field(field).is_ok())
             .collect();
+        if schema.field(Self::COMMERCIAL_NAME).is_ok() {
+            readable.push(Self::COMMERCIAL_NAME);
+        }
         let records = RecordSet::new(&partners.model, partners.ids.to_vec());
         let rows = records.read(environment, &readable).await?;
         let addresses = match partners.model.as_ref() == Self::PARTNER_MODEL {
@@ -291,9 +295,12 @@ impl QwebFieldFormatter {
             html.push_str("<address class=\"o_contact\">");
             for field in &wanted {
                 let line = match field.as_str() {
-                    "address" => addresses[id.to_string()]
-                        .as_str()
-                        .map(|address| Self::text(address.trim())),
+                    "address" => addresses[id.to_string()].as_str().map(|address| {
+                        Self::text(&Self::without_company(
+                            address.trim(),
+                            row.get(Self::COMMERCIAL_NAME).and_then(Value::as_text),
+                        ))
+                    }),
                     "vat" => row.get("vat").and_then(Value::as_text).map(|vat| {
                         format!(
                             "{}: {}",
@@ -318,6 +325,15 @@ impl QwebFieldFormatter {
             html.push_str("</address>");
         }
         Ok(html)
+    }
+
+    /// The address without its first line when that line is the company's
+    /// name (Odoo's `without_company`): the name has its own line.
+    fn without_company(address: &str, company: Option<&str>) -> String {
+        match (address.split_once('\n'), company) {
+            (Some((first, rest)), Some(company)) if first.trim() == company => rest.to_owned(),
+            _ => address.to_owned(),
+        }
     }
 
     /// The currency of a record: its `currency_id`, else its company's.
