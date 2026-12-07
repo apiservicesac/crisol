@@ -11,7 +11,7 @@ use crisol_orm::{
     DiskAttachmentStore, Environment, MethodDefinition, MethodExposure, MethodFuture,
     MethodHandler, Module, NextMethod, RecordSet, RegistryBuilder, RegistryHandle, SearchOptions,
 };
-use crisol_security::{Authenticator, PermissionEngine};
+use crisol_security::{AttemptLimiter, Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, ServerState};
 use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
@@ -137,6 +137,7 @@ async fn router(name: &str) -> (Router, TestDatabase) {
         )),
         pdf_engine: None,
         max_upload_bytes: 1024 * 1024,
+        attempts: Arc::new(AttemptLimiter::new()),
     };
     (CrisolServer::router(state, None), database)
 }

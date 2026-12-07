@@ -126,6 +126,11 @@ impl From<SecurityError> for ApiError {
                 error.to_string(),
             ),
             SecurityError::NotAuthenticated => Self::not_authenticated(),
+            SecurityError::TooManyAttempts { .. } => Self::new(
+                StatusCode::TOO_MANY_REQUESTS,
+                "too_many_requests",
+                error.to_string(),
+            ),
             SecurityError::Hashing(_) | SecurityError::InvalidPermission(_) => {
                 Self::validation(error.to_string())
             }

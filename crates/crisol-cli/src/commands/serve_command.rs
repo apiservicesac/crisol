@@ -4,7 +4,7 @@ use crisol_jobs::{JobRuntime, JobWorkerPool, Shutdown, WorkerSettings};
 use crisol_loader::TranslationCatalog;
 use crisol_orm::{DiskAttachmentStore, PdfEngine, RegistryBuilder, RegistryHandle};
 use crisol_pdf::ChromiumPdfEngine;
-use crisol_security::PermissionEngine;
+use crisol_security::{AttemptLimiter, PermissionEngine};
 use crisol_server::{CrisolServer, ServerState};
 use sqlx::postgres::PgPoolOptions;
 
@@ -73,6 +73,7 @@ impl ServeCommand {
                 attachment_store,
                 pdf_engine,
                 max_upload_bytes: options.max_upload_bytes,
+                attempts: Arc::new(AttemptLimiter::new()),
             };
             let router = CrisolServer::router(state, options.web_directory.as_deref());
             let mut stopping = shutdown;

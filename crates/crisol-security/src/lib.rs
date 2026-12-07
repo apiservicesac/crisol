@@ -3,6 +3,8 @@
 mod access_explanation;
 mod api_key_authenticator;
 mod attachment_rule;
+mod attempt_kind;
+mod attempt_limiter;
 mod authenticator;
 mod client_description;
 mod device_tracker;
@@ -32,6 +34,8 @@ mod user_context_loader;
 pub use access_explanation::AccessExplanation;
 pub use api_key_authenticator::ApiKeyAuthenticator;
 pub use attachment_rule::AttachmentRule;
+pub use attempt_kind::AttemptKind;
+pub use attempt_limiter::AttemptLimiter;
 pub use authenticator::Authenticator;
 pub use client_description::ClientDescription;
 pub use device_tracker::DeviceTracker;

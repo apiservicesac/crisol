@@ -46,7 +46,7 @@ impl Authenticator {
             .get("password_hash")
             .and_then(Value::as_text)
             .unwrap_or_default();
-        if stored_hash.is_empty() || !PasswordDigest::verify(password, stored_hash) {
+        if stored_hash.is_empty() || !PasswordDigest::verify(password, stored_hash).await {
             return Err(SecurityError::InvalidCredentials);
         }
         user.get("id")
@@ -229,7 +229,7 @@ impl Authenticator {
             .and_then(|user| user.get("password_hash"))
             .and_then(Value::as_text)
             .unwrap_or_default();
-        if stored_hash.is_empty() || !PasswordDigest::verify(password, stored_hash) {
+        if stored_hash.is_empty() || !PasswordDigest::verify(password, stored_hash).await {
             return Err(SecurityError::InvalidCredentials);
         }
         Ok(())
@@ -267,7 +267,7 @@ impl Authenticator {
         users
             .write(
                 environment,
-                FieldValues::new().with("password_hash", PasswordDigest::hash(password)?),
+                FieldValues::new().with("password_hash", PasswordDigest::hash(password).await?),
             )
             .await?;
         Self::close_other_sessions(environment, users.ids()).await

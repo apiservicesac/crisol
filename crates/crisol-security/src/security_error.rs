@@ -14,6 +14,8 @@ pub enum SecurityError {
     Hashing(String),
     #[error("{0}")]
     InvalidPermission(String),
+    #[error("too many attempts, try again in {} minutes", retry_after.as_secs().div_ceil(60).max(1))]
+    TooManyAttempts { retry_after: std::time::Duration },
 }
 
 impl From<CrisolError> for SecurityError {

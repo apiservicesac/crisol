@@ -4,7 +4,7 @@ use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use crisol_core::{Domain, DomainOperator, Value};
 use crisol_orm::{Environment, SearchOptions};
-use crisol_security::{Authenticator, DeviceTracker, UserContext};
+use crisol_security::{AttemptKind, Authenticator, DeviceTracker, SecurityError, UserContext};
 use serde_json::{Value as JsonValue, json};
 
 use crate::base_url_recorder::BaseUrlRecorder;
@@ -35,13 +35,65 @@ impl SessionEndpoints {
         Json(request): Json<LoginRequest>,
     ) -> Result<Response, ApiError> {
         let mut environment = Self::environment(&state).await?;
-        let user_id = Authenticator::verify_credentials(
+        let user_id = Self::verify_limited(
+            &state,
             &mut environment,
+            &headers,
             request.login.trim(),
             &request.password,
         )
         .await?;
         Self::authenticated(state, environment, headers, user_id).await
+    }
+
+    /// Checks the password unless the login or the address had too many
+    /// wrong ones lately (`AttemptLimiter`); a wrong one counts for both,
+    /// the right one forgets the login's.
+    async fn verify_limited(
+        state: &ServerState,
+        environment: &mut Environment,
+        headers: &HeaderMap,
+        login: &str,
+        password: &str,
+    ) -> Result<i64, ApiError> {
+        let address = RequestClient::describe(headers).ip_address;
+        state
+            .attempts
+            .check(AttemptKind::FailedLoginByLogin, login)?;
+        if let Some(address) = &address {
+            state
+                .attempts
+                .check(AttemptKind::FailedLoginByAddress, address)?;
+        }
+        match Authenticator::verify_credentials(environment, login, password).await {
+            Ok(user_id) => {
+                state.attempts.clear(AttemptKind::FailedLoginByLogin, login);
+                Ok(user_id)
+            }
+            Err(error) => {
+                if matches!(error, SecurityError::InvalidCredentials) {
+                    state
+                        .attempts
+                        .record(AttemptKind::FailedLoginByLogin, login);
+                    if let Some(address) = &address {
+                        state
+                            .attempts
+                            .record(AttemptKind::FailedLoginByAddress, address);
+                    }
+                }
+                Err(error.into())
+            }
+        }
+    }
+
+    /// Counts a second factor request of the address, failing past its limit.
+    fn limit_second_factor(state: &ServerState, headers: &HeaderMap) -> Result<(), ApiError> {
+        if let Some(address) = RequestClient::describe(headers).ip_address {
+            state
+                .attempts
+                .attempt(AttemptKind::SecondFactorByAddress, &address)?;
+        }
+        Ok(())
     }
 
     /// The user proved their password (login, signup link): the second
@@ -80,6 +132,7 @@ impl SessionEndpoints {
         Json(request): Json<SecondFactorRequest>,
     ) -> Result<Response, ApiError> {
         let token = SessionCookie::read(&headers).ok_or_else(ApiError::not_authenticated)?;
+        Self::limit_second_factor(&state, &headers)?;
         let mut environment = Self::environment(&state).await?;
         let (session_id, user_id) = Authenticator::pending(&mut environment, &token).await?;
         SecondFactor::speak_language_of(&mut environment, user_id).await?;
@@ -105,6 +158,7 @@ impl SessionEndpoints {
         headers: HeaderMap,
     ) -> Result<StatusCode, ApiError> {
         let token = SessionCookie::read(&headers).ok_or_else(ApiError::not_authenticated)?;
+        Self::limit_second_factor(&state, &headers)?;
         let mut environment = Self::environment(&state).await?;
         let (_, user_id) = Authenticator::pending(&mut environment, &token).await?;
         SecondFactor::speak_language_of(&mut environment, user_id).await?;

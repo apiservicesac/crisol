@@ -9,7 +9,7 @@ use crisol_module_base::BaseModule;
 use crisol_orm::{
     DiskAttachmentStore, Environment, Module, ModuleDataFile, RegistryBuilder, RegistryHandle,
 };
-use crisol_security::{Authenticator, PermissionEngine};
+use crisol_security::{AttemptLimiter, Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, ServerState};
 use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
@@ -171,6 +171,7 @@ async fn settings_install_and_uninstall_modules_while_the_server_runs() {
         )),
         pdf_engine: None,
         max_upload_bytes: 1024 * 1024,
+        attempts: Arc::new(AttemptLimiter::new()),
     };
     let router = CrisolServer::router(state, None);
     let (_, _, cookie) = request(

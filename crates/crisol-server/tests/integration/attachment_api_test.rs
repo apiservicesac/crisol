@@ -8,7 +8,7 @@ use crisol_core::{Domain, DomainParser, FieldValues};
 use crisol_loader::{ModuleInstaller, TranslationCatalog};
 use crisol_module_base::BaseModule;
 use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryHandle, SearchOptions};
-use crisol_security::{Authenticator, PermissionEngine};
+use crisol_security::{AttemptLimiter, Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, ServerState};
 use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
@@ -118,6 +118,7 @@ impl TestServer {
             attachment_store: store,
             pdf_engine: None,
             max_upload_bytes: Self::MAX_UPLOAD,
+            attempts: Arc::new(AttemptLimiter::new()),
         };
         Self {
             router: CrisolServer::router(state, None),

@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crisol_loader::TranslationCatalog;
 use crisol_orm::{AttachmentStore, Module, PdfEngine, RegistryHandle};
-use crisol_security::PermissionEngine;
+use crisol_security::{AttemptLimiter, PermissionEngine};
 use sqlx::PgPool;
 
 /// What every request shares: the registry, the pool, the translation files,
@@ -26,4 +26,6 @@ pub struct ServerState {
     pub pdf_engine: Option<Arc<dyn PdfEngine>>,
     /// Largest file accepted by the upload endpoints, in bytes.
     pub max_upload_bytes: usize,
+    /// The sign-in limits (wrong passwords, reset links, second factor codes).
+    pub attempts: Arc<AttemptLimiter>,
 }

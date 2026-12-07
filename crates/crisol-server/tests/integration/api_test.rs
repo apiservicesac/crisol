@@ -12,7 +12,9 @@ use crisol_module_base::BaseModule;
 use crisol_orm::{
     DiskAttachmentStore, Environment, Module, RegistryBuilder, RegistryHandle, SearchOptions,
 };
-use crisol_security::{ApiKeyAuthenticator, Authenticator, PermissionEngine};
+use crisol_security::{
+    ApiKeyAuthenticator, AttemptKind, AttemptLimiter, Authenticator, PermissionEngine,
+};
 use crisol_server::{CrisolServer, ServerState};
 use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
@@ -76,6 +78,7 @@ impl TestServer {
             )),
             pdf_engine: None,
             max_upload_bytes: 1024 * 1024,
+            attempts: Arc::new(AttemptLimiter::new()),
         };
         Self {
             router: CrisolServer::router(state, None),
@@ -2053,4 +2056,46 @@ async fn the_audit_log_never_keeps_passwords_or_secrets() {
         logged.contains("change_password") && logged.contains("smtp.example.com"),
         "the entries themselves are kept: {logged}"
     );
+}
+
+#[tokio::test]
+async fn wrong_passwords_lock_the_login_for_a_while() {
+    let server = TestServer::start("api_login_attempts").await;
+    let wrong = json!({ "login": "admin", "password": "wrong-password" });
+    for _ in 0..AttemptKind::FailedLoginByLogin.limit() {
+        let (status, _, _) = server
+            .call("POST", "/api/v1/session/login", None, wrong.clone())
+            .await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+    }
+    let (status, body, _) = server
+        .call(
+            "POST",
+            "/api/v1/session/login",
+            None,
+            json!({ "login": "Admin ", "password": "admin-password" }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "{body}");
+    assert_eq!(body["error"]["code"], "too_many_requests");
+    for _ in 0..AttemptKind::PasswordResetByLogin.limit() {
+        let (status, _, _) = server
+            .call(
+                "POST",
+                "/api/v1/auth/reset_password",
+                None,
+                json!({ "login": "nobody" }),
+            )
+            .await;
+        assert_ne!(status, StatusCode::TOO_MANY_REQUESTS);
+    }
+    let (status, _, _) = server
+        .call(
+            "POST",
+            "/api/v1/auth/reset_password",
+            None,
+            json!({ "login": "nobody" }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
 }

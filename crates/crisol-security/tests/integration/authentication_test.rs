@@ -2,7 +2,7 @@
 
 use crate::support::PermissionFixture;
 use crisol_orm::Environment;
-use crisol_security::{Authenticator, SecurityError, SessionToken};
+use crisol_security::{AttemptKind, AttemptLimiter, Authenticator, SecurityError, SessionToken};
 
 /// An internal user whose password is `<login>-password`.
 async fn internal_user(fixture: &PermissionFixture, login: &str) -> i64 {
@@ -74,4 +74,29 @@ async fn changing_the_password_closes_the_other_sessions() {
         !is_open(&fixture, &current).await,
         "a reset without a session closes them all"
     );
+}
+
+#[test]
+fn the_attempt_limiter_counts_per_kind_and_key() {
+    let limiter = AttemptLimiter::new();
+    let kind = AttemptKind::FailedLoginByLogin;
+    for _ in 0..kind.limit() {
+        limiter.check(kind, "Ana").unwrap();
+        limiter.record(kind, "Ana");
+    }
+    assert!(matches!(
+        limiter.check(kind, " ana "),
+        Err(SecurityError::TooManyAttempts { retry_after }) if retry_after <= kind.window()
+    ));
+    limiter.check(kind, "bob").unwrap();
+    limiter
+        .check(AttemptKind::FailedLoginByAddress, "ana")
+        .unwrap();
+    limiter.clear(kind, "ana");
+    limiter.check(kind, "ana").unwrap();
+    let reset = AttemptKind::PasswordResetByLogin;
+    for _ in 0..reset.limit() {
+        limiter.attempt(reset, "ana").unwrap();
+    }
+    assert!(limiter.attempt(reset, "ana").is_err());
 }

@@ -3,10 +3,11 @@ use axum::extract::{Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
 use crisol_orm::{Environment, MethodExposure};
-use crisol_security::Authenticator;
+use crisol_security::{AttemptKind, Authenticator};
 use serde_json::{Value as JsonValue, json};
 
 use super::SessionEndpoints;
+use crate::request_client::RequestClient;
 use crate::requests::{ResetPasswordRequest, SignupQuery, SignupRequest};
 use crate::{ApiError, ServerState};
 
@@ -66,10 +67,20 @@ impl SignupEndpoints {
 
     /// `POST /auth/reset_password` `{ "login" }`: emails a reset link to the
     /// user of that login or email; answers 204 whether one exists or not.
+    /// A login and an address only ask for a few links an hour.
     pub async fn reset_password(
         State(state): State<ServerState>,
+        headers: HeaderMap,
         Json(request): Json<ResetPasswordRequest>,
     ) -> Result<StatusCode, ApiError> {
+        if let Some(address) = RequestClient::describe(&headers).ip_address {
+            state
+                .attempts
+                .attempt(AttemptKind::PasswordResetByAddress, &address)?;
+        }
+        state
+            .attempts
+            .attempt(AttemptKind::PasswordResetByLogin, &request.login)?;
         let mut environment = Self::environment(&state).await?;
         Self::call(
             &mut environment,

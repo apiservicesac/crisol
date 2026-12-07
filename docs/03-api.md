@@ -24,7 +24,7 @@ Constraint messages that modules declare as code terms come in the user's langua
 
 ## Session
 
-`POST /api/v1/session/login` with `{ "login": "admin", "password": "..." }` → 200 + cookie, body = session info (below). Wrong credentials → 401.
+`POST /api/v1/session/login` with `{ "login": "admin", "password": "..." }` → 200 + cookie, body = session info (below). Wrong credentials → 401. Wrong passwords are limited (`AttemptLimiter`, one limiter in the server's memory for every sign-in path): ten for one login or fifty from one address in 15 minutes lock further attempts with 429 `too_many_requests` until the oldest leaves the window, and the right password clears the login's count; reset links take three per login and ten per address an hour, and the second factor (`/session/mfa`, `/session/mfa/resend`) thirty requests per address in 15 minutes. Password hashes (Argon2id) run on the blocking pool, two per core at a time.
 
 When an installed module asks for a second factor (`auth_totp`, `docs/12-phone-sms-and-sign-in.md`) and the browser is not a trusted one (its `td_id` cookie), login answers `200` with `{ "mfa": "totp" }` (or `"totp_mail"`, with `"error"` when the code could not be sent) and a pending session cookie instead: that session opens nothing (every other endpoint answers 401) and expires after 15 minutes. Then:
 
