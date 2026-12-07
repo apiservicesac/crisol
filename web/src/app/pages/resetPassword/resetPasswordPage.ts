@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { QueryClient } from '@tanstack/angular-query';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
 import { SignupApi, type SignupInfo } from '../../core/api/signupApi';
+import { SessionStore } from '../../core/session/sessionStore';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { Input } from '../../design/input/input';
@@ -26,7 +26,7 @@ export class ResetPasswordPage {
 
   private readonly signupApi = inject(SignupApi);
   private readonly router = inject(Router);
-  private readonly queryClient = inject(QueryClient);
+  private readonly sessionStore = inject(SessionStore);
   private readonly transloco = inject(TranslocoService);
   private readonly errorDescriber = inject(ErrorDescriber);
 
@@ -78,7 +78,7 @@ export class ResetPasswordPage {
     try {
       if (token) {
         await this.signupApi.signup(token, this.newPassword());
-        this.queryClient.clear();
+        await this.sessionStore.reload();
         await this.router.navigateByUrl('/crisol');
       } else {
         await this.signupApi.requestReset(this.loginValue());

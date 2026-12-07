@@ -25,12 +25,27 @@ export class SessionStore {
 
   async login(login: string, password: string): Promise<void> {
     const session = await this.sessionApi.login(login, password);
-    this.queryClient.clear();
+    this.forgetOtherQueries();
     this.queryClient.setQueryData(SessionApi.queryKey, session);
+  }
+
+  /** Reads the session the server just opened (a signup link logs the user in). */
+  async reload(): Promise<void> {
+    this.forgetOtherQueries();
+    await this.queryClient.query({ ...this.sessionApi.sessionQuery(), staleTime: 0 });
   }
 
   async logout(): Promise<void> {
     await this.sessionApi.logout().catch(() => undefined);
-    this.queryClient.clear();
+    this.forgetOtherQueries();
+    await this.queryClient.resetQueries({ queryKey: SessionApi.queryKey });
+  }
+
+  /**
+   * Drops every cached answer of the previous user but the session itself, whose query object the stores observing
+   * it stay subscribed to: removing it (`clear()`) would leave them on a dead query until the page reloads.
+   */
+  private forgetOtherQueries(): void {
+    this.queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== SessionApi.queryKey[0] });
   }
 }
