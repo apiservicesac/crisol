@@ -4,6 +4,7 @@
         <field name="name">My Company</field>
         <field name="is_company">True</field>
         <field name="currency_id" ref="USD"/>
+        <field name="paperformat_id" ref="paperformat_euro"/>
     </record>
 
     <record id="partner_admin" model="res.partner">

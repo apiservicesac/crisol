@@ -1,7 +1,7 @@
 use crisol_core::typed::{Binary, Html, Image, Many2many, Many2one, One2many};
 use crisol_macros::model;
 
-use super::{Currency, Partner, User, View};
+use super::{Currency, PaperFormat, Partner, User, View};
 
 /// `res.company`: a legal entity using the database. As in Odoo, a company
 /// is a contact: its name, address, phone, email, website, tax ID and bank
@@ -82,6 +82,12 @@ pub struct Company {
     pub user_ids: Many2many<User>,
     #[field(string = "Document Template", help = "Layout of the printed documents")]
     pub external_report_layout_id: Many2one<View>,
+    #[field(
+        string = "Paper format",
+        help = "Paper the company's documents print on",
+        on_delete = "set_null"
+    )]
+    pub paperformat_id: Many2one<PaperFormat>,
     #[field(
         string = "Font",
         help = "Font of the printed documents",

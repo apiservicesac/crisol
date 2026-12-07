@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <data noupdate="1">
+        <record id="paperformat_euro" model="report.paperformat">
+            <field name="name">A4</field>
+            <field name="default" type="bool">True</field>
+            <field name="format">A4</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top" type="float">52</field>
+            <field name="margin_bottom" type="float">32</field>
+            <field name="margin_left" type="float">0</field>
+            <field name="margin_right" type="float">0</field>
+            <field name="header_spacing" type="int">52</field>
+            <field name="dpi" type="int">90</field>
+            <field name="css_margins" type="bool">True</field>
+        </record>
+        <record id="paperformat_us" model="report.paperformat">
+            <field name="name">US Letter</field>
+            <field name="default" type="bool">True</field>
+            <field name="format">Letter</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top" type="float">52</field>
+            <field name="margin_bottom" type="float">32</field>
+            <field name="margin_left" type="float">0</field>
+            <field name="margin_right" type="float">0</field>
+            <field name="header_spacing" type="int">52</field>
+            <field name="dpi" type="int">90</field>
+            <field name="css_margins" type="bool">True</field>
+        </record>
+        <record id="paperformat_batch_deposit" model="report.paperformat">
+            <field name="name">US Batch Deposit</field>
+            <field name="format">Letter</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top" type="float">15</field>
+            <field name="margin_bottom" type="float">30</field>
+            <field name="margin_left" type="float">10</field>
+            <field name="margin_right" type="float">10</field>
+            <field name="header_spacing" type="int">15</field>
+            <field name="dpi" type="int">90</field>
+        </record>
+    </data>
+</crisol>

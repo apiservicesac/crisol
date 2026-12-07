@@ -15,8 +15,8 @@ use crate::models::{
     ConfigSettings, Country, CountryGroup, CountryState, Cron, CronTrigger, Currency, CurrencyRate,
     DefaultValue, Device, DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group,
     GroupPrivilege, IdentityCheckWizard, InstalledModule, Job, Language, MailServer, Menu,
-    ModuleCategory, ModuleDependency, ModuleUninstall, OwnPasswordChange, Partner, PartnerBank,
-    PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
+    ModuleCategory, ModuleDependency, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner,
+    PartnerBank, PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
     ReflectedSelection, Sequence, SequenceDateRange, Session, User, UserLog, View, WindowAction,
 };
 
@@ -102,6 +102,7 @@ impl Module for BaseModule {
         registry.model(CronTrigger::definition());
         registry.model(Job::definition());
         registry.model(MailServer::definition());
+        registry.model(PaperFormat::definition());
         Partner::register_methods(registry);
         CurrencyRate::register_methods(registry);
         Currency::register_methods(registry);
@@ -120,6 +121,7 @@ impl Module for BaseModule {
         Cron::register_methods(registry);
         Job::register_methods(registry);
         MailServer::register_methods(registry);
+        PaperFormat::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
@@ -169,6 +171,10 @@ impl Module for BaseModule {
             ModuleDataFile::new(
                 "security/base_groups.xml",
                 include_str!("../security/base_groups.xml"),
+            ),
+            ModuleDataFile::new(
+                "data/report_paperformat_data.xml",
+                include_str!("../data/report_paperformat_data.xml"),
             ),
             ModuleDataFile::new("data/base_data.xml", include_str!("../data/base_data.xml")),
             ModuleDataFile::new(
@@ -230,6 +236,10 @@ impl Module for BaseModule {
             ModuleDataFile::new(
                 "views/default_value_views.xml",
                 include_str!("../views/default_value_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/report_paperformat_views.xml",
+                include_str!("../views/report_paperformat_views.xml"),
             ),
             ModuleDataFile::new(
                 "views/res_config_settings_views.xml",

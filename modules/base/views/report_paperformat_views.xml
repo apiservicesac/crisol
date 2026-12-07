@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="paperformat_view_form" model="ir.ui.view">
+        <field name="name">report.paperformat.view.form</field>
+        <field name="model">report.paperformat</field>
+        <field name="arch" type="xml">
+            <form string="Paper format configuration">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="format"/>
+                        <field name="page_height" invisible="format != 'custom'"/>
+                        <field name="page_width" invisible="format != 'custom'"/>
+                        <field name="orientation"/>
+                        <field name="margin_top"/>
+                        <field name="margin_bottom"/>
+                        <field name="margin_left"/>
+                        <field name="margin_right"/>
+                        <field name="header_line"/>
+                        <field name="header_spacing"/>
+                        <field name="dpi"/>
+                        <field name="css_margins"/>
+                        <field name="print_page_width"/>
+                        <field name="print_page_height"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="paperformat_view_tree" model="ir.ui.view">
+        <field name="name">report.paperformat.view.list</field>
+        <field name="model">report.paperformat</field>
+        <field name="arch" type="xml">
+            <list string="Paper format configuration">
+                <field name="name"/>
+                <field name="format"/>
+                <field name="orientation"/>
+                <field name="margin_top"/>
+                <field name="margin_bottom"/>
+            </list>
+        </field>
+    </record>
+</crisol>
