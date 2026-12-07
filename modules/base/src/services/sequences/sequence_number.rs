@@ -4,7 +4,7 @@ use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError};
 use sqlx::Row;
 
-use crate::models::Sequence;
+use crate::models::{Sequence, SequenceDateRange};
 use crate::services::{SequenceAffix, SequenceSettings};
 
 /// Takes the next number of an `ir.sequence` with one UPDATE that locks the
@@ -14,8 +14,6 @@ use crate::services::{SequenceAffix, SequenceSettings};
 pub struct SequenceNumber;
 
 impl SequenceNumber {
-    pub const DATE_RANGE_MODEL: &'static str = "ir.sequence.date_range";
-
     /// The next number of the sequence with this code: the current company's
     /// one first, then a shared one (Odoo's `next_by_code`).
     pub async fn next(environment: &mut Environment, code: &str) -> Result<String, OrmError> {
@@ -195,7 +193,7 @@ impl SequenceNumber {
             .as_superuser(async |environment| {
                 environment
                     .create(
-                        Self::DATE_RANGE_MODEL,
+                        SequenceDateRange::NAME,
                         vec![
                             FieldValues::new()
                                 .with("sequence_id", sequence_id)

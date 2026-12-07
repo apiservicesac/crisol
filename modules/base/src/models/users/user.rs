@@ -6,7 +6,8 @@ use crisol_orm::{Environment, Operation, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
 use crate::models::{
-    ApiKey, ApiKeyDescription, AuditEntry, Company, Device, Group, OwnPasswordChange, Partner,
+    ApiKey, ApiKeyDescription, AuditEntry, Company, Device, Grant, Group, OwnPasswordChange,
+    Partner, WindowAction,
 };
 use crate::services::{DeviceRevocation, IdentityCheck, UserInvitations};
 
@@ -95,8 +96,6 @@ impl User {
     pub const PREFERENCES_VIEW: &'static str = "base.view_users_form_simple_modif";
     /// The client action showing the application as another user.
     pub const SEE_AS_TAG: &'static str = "see_as_user";
-    /// Who may see as another user: readers of permissions.
-    pub const GRANT_MODEL: &'static str = "crisol.grant";
     pub const COMPANY_NOT_ALLOWED: CodeTerm = CodeTerm::new(
         "base",
         "The chosen company is not in the allowed companies for this user",
@@ -135,7 +134,7 @@ impl User {
     ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
         Ok(json!({
-            "type": "ir.actions.act_window",
+            "type": WindowAction::NAME,
             "res_model": Self::NAME,
             "res_id": environment.user_id(),
             "target": "new",
@@ -153,7 +152,7 @@ impl User {
     ) -> Result<Json, OrmError> {
         let _ = arguments;
         environment
-            .ensure_operation(Self::GRANT_MODEL, Operation::READ, &[])
+            .ensure_operation(Grant::NAME, Operation::READ, &[])
             .await?;
         // Who looked as whom stays in the audit log.
         let mut entry = FieldValues::new()
@@ -215,7 +214,7 @@ impl User {
             return Ok(check);
         }
         Ok(json!({
-            "type": "ir.actions.act_window",
+            "type": WindowAction::NAME,
             "res_model": OwnPasswordChange::NAME,
             "target": "new",
             "views": [[false, "form"]],
@@ -275,7 +274,7 @@ impl User {
             return Ok(check);
         }
         Ok(json!({
-            "type": "ir.actions.act_window",
+            "type": WindowAction::NAME,
             "res_model": ApiKeyDescription::NAME,
             "target": "new",
             "views": [[false, "form"]],

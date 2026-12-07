@@ -5,6 +5,7 @@ use crisol_qweb::{
     QwebScope, QwebValue, TemplateCompiler, ValueMethods,
 };
 
+use crate::models::{Company, User};
 use crate::services::{HtmlFragment, RecordQwebContext};
 
 /// Renders QWeb templates and inline templates over the database, with the
@@ -13,9 +14,6 @@ use crate::services::{HtmlFragment, RecordQwebContext};
 pub struct QwebRendering;
 
 impl QwebRendering {
-    pub const USER_MODEL: &'static str = "res.users";
-    pub const COMPANY_MODEL: &'static str = "res.company";
-
     /// The template of an external identifier; the fields of `prefetch`'s
     /// records are read together.
     pub async fn render(
@@ -82,14 +80,14 @@ impl QwebRendering {
             (
                 "user",
                 QwebValue::Records(QwebRecords::new(
-                    Self::USER_MODEL,
+                    User::NAME,
                     environment.user_id().into_iter().collect(),
                 )),
             ),
             (
                 "res_company",
                 QwebValue::Records(QwebRecords::new(
-                    Self::COMPANY_MODEL,
+                    Company::NAME,
                     environment.company_id().into_iter().collect(),
                 )),
             ),

@@ -5,7 +5,7 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::{ApiKeyAuthenticator, UserContextLoader};
 use serde_json::{Value as Json, json};
 
-use crate::models::{ApiKeyExpiration, ApiKeyShow};
+use crate::models::{ApiKeyExpiration, ApiKeyShow, WindowAction};
 use crate::services::{ApiKeyDuration, IdentityCheck};
 
 /// `res.users.apikeys.description`: the New API Key dialog of the user's
@@ -91,7 +91,7 @@ impl ApiKeyDescription {
             .map_err(|error| OrmError::Core(CrisolError::Validation(error.to_string())))?;
         records.unlink(environment).await?;
         Ok(json!({
-            "type": "ir.actions.act_window",
+            "type": WindowAction::NAME,
             "res_model": ApiKeyShow::NAME,
             "target": "new",
             "views": [[false, "form"]],

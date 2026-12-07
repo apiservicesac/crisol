@@ -4,10 +4,12 @@ use std::hash::{BuildHasher, Hasher};
 
 use chrono::Utc;
 use crisol_core::{FieldValues, Value};
+use crisol_module_base::models::{Attachment, Partner};
 use crisol_orm::{Environment, OrmError};
 use serde_json::json;
 
 use super::{CurrentPartner, FollowerSubscriptions, PostedMessage, RecipientNotifier};
+use crate::models::Message;
 
 /// Creates the messages of records' chatters and tells the people they
 /// concern (Odoo's `message_post`, `_message_log` and `_message_log_batch`).
@@ -19,10 +21,6 @@ use super::{CurrentPartner, FollowerSubscriptions, PostedMessage, RecipientNotif
 pub struct MessagePoster;
 
 impl MessagePoster {
-    pub const MODEL: &'static str = "mail.message";
-    pub const ATTACHMENT_MODEL: &'static str = "ir.attachment";
-    pub const PARTNER_MODEL: &'static str = "res.partner";
-
     /// Posts `posted` on the record as the environment's user; answers the
     /// message id.
     pub async fn post(
@@ -150,10 +148,14 @@ impl MessagePoster {
         rows: Vec<FieldValues>,
         attached: &[(i64, Vec<i64>)],
     ) -> Result<Vec<i64>, OrmError> {
-        let message_ids = environment.create(Self::MODEL, rows).await?.ids().to_vec();
+        let message_ids = environment
+            .create(Message::NAME, rows)
+            .await?
+            .ids()
+            .to_vec();
         for (res_id, attachment_ids) in attached {
             environment
-                .browse(Self::ATTACHMENT_MODEL, attachment_ids.clone())
+                .browse(Attachment::NAME, attachment_ids.clone())
                 .write(
                     environment,
                     FieldValues::new()
@@ -192,7 +194,7 @@ impl MessagePoster {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::ATTACHMENT_MODEL, attachment_ids.to_vec())
+                    .browse(Attachment::NAME, attachment_ids.to_vec())
                     .read(
                         environment,
                         &["id", "res_model", "res_id", "res_field", "create_uid"],
@@ -223,7 +225,7 @@ impl MessagePoster {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::PARTNER_MODEL, vec![partner_id])
+                    .browse(Partner::NAME, vec![partner_id])
                     .read(environment, &["name", "email"])
                     .await
             })

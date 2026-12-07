@@ -1,10 +1,11 @@
-use crisol_core::{CrisolError, Domain, DomainOperator, FieldValues, Value};
 use std::sync::Arc;
 
+use crisol_core::{CrisolError, Domain, DomainOperator, FieldValues, Value};
 use crisol_orm::{AttachmentStore, Environment, OrmError, SearchOptions};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue, ValueDisplay};
 use serde_json::json;
 
+use crate::models::Attachment;
 use crate::services::{QwebRendering, ReportDefinition};
 
 /// The PDFs a report keeps as attachments of their records (`attachment`,
@@ -13,7 +14,6 @@ use crate::services::{QwebRendering, ReportDefinition};
 pub struct ReportAttachments;
 
 impl ReportAttachments {
-    pub const ATTACHMENT_MODEL: &'static str = "ir.attachment";
     pub const PDF_MIMETYPE: &'static str = "application/pdf";
 
     /// The attachment's name for a record, when the report keeps them.
@@ -58,7 +58,7 @@ impl ReportAttachments {
             .as_superuser(async |environment| {
                 environment
                     .search_read(
-                        Self::ATTACHMENT_MODEL,
+                        Attachment::NAME,
                         &domain,
                         &["checksum"],
                         &SearchOptions::new().limit(1),
@@ -90,7 +90,7 @@ impl ReportAttachments {
             .as_superuser(async |environment| {
                 environment
                     .create(
-                        Self::ATTACHMENT_MODEL,
+                        Attachment::NAME,
                         vec![
                             FieldValues::new()
                                 .with("name", name)

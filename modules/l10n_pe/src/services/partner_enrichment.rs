@@ -1,3 +1,4 @@
+use crisol_module_base::models::{Country, CountryState};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Map, Value as Json, json};
 
@@ -11,7 +12,6 @@ pub struct PartnerEnrichment;
 
 impl PartnerEnrichment {
     pub const PERU: &'static str = "base.pe";
-    pub const STATE_MODEL: &'static str = "res.country.state";
 
     pub async fn values(environment: &mut Environment, text: &str) -> Result<Json, OrmError> {
         let record = TaxpayerLookup::find(environment, text).await?;
@@ -45,7 +45,7 @@ impl PartnerEnrichment {
         let peru = environment.reference(Self::PERU).await?;
         values.insert(
             "country_id".to_owned(),
-            Self::link(environment, "res.country", peru).await?,
+            Self::link(environment, Country::NAME, peru).await?,
         );
         if let Some(state) = Self::state(environment, &record, peru).await? {
             values.insert("state_id".to_owned(), state);
@@ -68,13 +68,13 @@ impl PartnerEnrichment {
         let found = environment
             .as_superuser(async |environment| {
                 environment
-                    .search(Self::STATE_MODEL, &domain, &SearchOptions::new().limit(1))
+                    .search(CountryState::NAME, &domain, &SearchOptions::new().limit(1))
                     .await
             })
             .await;
         match found?.ids().first() {
             Some(state_id) => Ok(Some(
-                Self::link(environment, Self::STATE_MODEL, *state_id).await?,
+                Self::link(environment, CountryState::NAME, *state_id).await?,
             )),
             None => Ok(None),
         }

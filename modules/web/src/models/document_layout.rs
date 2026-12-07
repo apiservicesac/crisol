@@ -100,7 +100,6 @@ pub struct DocumentLayout {
 impl DocumentLayout {
     pub const ONCHANGE_FIELDS: [&'static str; 1] = ["report_layout_id"];
     pub const ONCHANGE_METHOD: &'static str = "onchange_report_layout_id";
-    pub const LAYOUT_MODEL: &'static str = "report.layout";
 
     /// The sample document of each wizard, with the values being chosen (Odoo's `_compute_preview`).
     #[api(private)]
@@ -131,7 +130,7 @@ impl DocumentLayout {
             .as_superuser(async |environment| {
                 environment
                     .search_read(
-                        Self::LAYOUT_MODEL,
+                        ReportLayout::NAME,
                         &Domain::all(),
                         &["view_id"],
                         &SearchOptions::new().order("sequence, id"),
@@ -172,7 +171,7 @@ impl DocumentLayout {
         let layouts = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::LAYOUT_MODEL, vec![layout_id])
+                    .browse(ReportLayout::NAME, vec![layout_id])
                     .read(environment, &["view_id"])
                     .await
             })

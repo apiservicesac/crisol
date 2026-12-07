@@ -1,4 +1,5 @@
 use crisol_core::{CodeTerm, Value};
+use crisol_module_base::models::User;
 use crisol_module_base::services::ConfigParameters;
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
@@ -9,7 +10,6 @@ use serde_json::{Value as Json, json};
 pub struct TotpInvitations;
 
 impl TotpInvitations {
-    pub const USER_MODEL: &'static str = "res.users";
     pub const TEMPLATE: &'static str = "auth_totp_mail.mail_template_totp_invite";
     /// Where the invitation leads: the web client, whose My Preferences ▸
     /// Security has Enable 2FA.
@@ -24,7 +24,7 @@ impl TotpInvitations {
         let base = ConfigParameters::base_url(environment).await?;
         let inviter = match environment.user_id() {
             Some(user_id) => environment
-                .display_names(Self::USER_MODEL, &[user_id])
+                .display_names(User::NAME, &[user_id])
                 .await?
                 .remove(&user_id)
                 .unwrap_or_default(),
@@ -38,7 +38,7 @@ impl TotpInvitations {
         let invited = environment
             .as_superuser(async |environment| {
                 let users = environment
-                    .browse(Self::USER_MODEL, user_ids.to_vec())
+                    .browse(User::NAME, user_ids.to_vec())
                     .read(environment, &["id", "name", "totp_enabled"])
                     .await?;
                 let mut names = Vec::new();

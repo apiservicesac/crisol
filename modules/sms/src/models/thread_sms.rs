@@ -1,4 +1,5 @@
 use crisol_macros::{extend, methods};
+use crisol_module_base::models::WindowAction;
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
@@ -24,7 +25,7 @@ impl ThreadSms {
             .and_then(Json::as_str)
             .unwrap_or("phone");
         Ok(json!({
-            "type": "ir.actions.act_window",
+            "type": WindowAction::NAME,
             "name": environment.translate(&SmsComposition::DIALOG_TITLE),
             "res_model": SmsComposer::NAME,
             "target": "new",

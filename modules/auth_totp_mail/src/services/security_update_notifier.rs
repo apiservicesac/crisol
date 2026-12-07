@@ -1,5 +1,6 @@
 use chrono::Utc;
 use crisol_core::{BoxFuture, CodeTerm, FieldValues, ServerDateFormat, Value};
+use crisol_module_base::models::User;
 use crisol_module_mail::services::TemplateMailer;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 use serde_json::json;
@@ -10,7 +11,6 @@ use serde_json::json;
 pub struct SecurityUpdateNotifier;
 
 impl SecurityUpdateNotifier {
-    pub const MODEL: &'static str = "res.users";
     pub const SECRET_FIELD: &'static str = "totp_secret";
     pub const TEMPLATE: &'static str = "auth_totp_mail.account_security_alert";
     pub const ACTIVATED_SUBJECT: CodeTerm =
@@ -59,7 +59,7 @@ impl SecurityUpdateNotifier {
         environment
             .as_superuser(async |environment| {
                 let users = environment
-                    .browse(Self::MODEL, user_ids.to_vec())
+                    .browse(User::NAME, user_ids.to_vec())
                     .read(environment, &["id", "email"])
                     .await?;
                 for user in users {
@@ -82,7 +82,7 @@ impl SecurityUpdateNotifier {
 
 impl RecordObserver for SecurityUpdateNotifier {
     fn observes(&self, schema: &ModelSchema) -> bool {
-        schema.name == Self::MODEL
+        schema.name == User::NAME
     }
 
     fn previous_fields(&self, schema: &ModelSchema) -> Vec<String> {

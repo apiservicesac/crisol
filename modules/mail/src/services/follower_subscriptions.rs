@@ -5,6 +5,7 @@ use crisol_orm::{Environment, Operation, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
 
 use super::CurrentPartner;
+use crate::models::{Follower, MessageSubtype};
 
 /// Who follows a record and what they follow (Odoo's `message_subscribe`,
 /// `message_unsubscribe` and `_insert_followers`), written as the superuser
@@ -12,9 +13,6 @@ use super::CurrentPartner;
 pub struct FollowerSubscriptions;
 
 impl FollowerSubscriptions {
-    pub const MODEL: &'static str = "mail.followers";
-    pub const SUBTYPE_MODEL: &'static str = "mail.message.subtype";
-
     /// Makes the partners follow the records: with the given subtypes, or
     /// the default ones of the model for new followers (existing followers
     /// then keep theirs).
@@ -68,12 +66,12 @@ impl FollowerSubscriptions {
             }
         }
         if !created.is_empty() {
-            environment.create(Self::MODEL, created).await?;
+            environment.create(Follower::NAME, created).await?;
         }
         if subtype_ids.is_some() && !existing.is_empty() {
             let ids = existing.iter().map(|(id, _, _)| *id).collect();
             environment
-                .browse(Self::MODEL, ids)
+                .browse(Follower::NAME, ids)
                 .write(
                     environment,
                     FieldValues::new().with("subtype_ids", Value::Ids(subtypes)),
@@ -95,7 +93,7 @@ impl FollowerSubscriptions {
                     Self::followers(environment, model, res_ids, Some(partner_ids)).await?;
                 let ids = existing.iter().map(|(id, _, _)| *id).collect();
                 environment
-                    .browse(Self::MODEL, ids)
+                    .browse(Follower::NAME, ids)
                     .unlink(environment)
                     .await
             })
@@ -119,7 +117,7 @@ impl FollowerSubscriptions {
         let domain = DomainParser::parse(&Json::Array(conditions))?;
         let rows = environment
             .search_read(
-                Self::MODEL,
+                Follower::NAME,
                 &domain,
                 &["id", "res_id", "partner_id"],
                 &SearchOptions::new(),
@@ -150,7 +148,7 @@ impl FollowerSubscriptions {
             ["res_model", "=", model]
         ]))?;
         Ok(environment
-            .search(Self::SUBTYPE_MODEL, &domain, &SearchOptions::new())
+            .search(MessageSubtype::NAME, &domain, &SearchOptions::new())
             .await?
             .ids()
             .to_vec())
@@ -242,7 +240,7 @@ impl FollowerSubscriptions {
         follower_id: i64,
     ) -> Result<Json, OrmError> {
         let followers = environment
-            .browse(Self::MODEL, vec![follower_id])
+            .browse(Follower::NAME, vec![follower_id])
             .read(environment, &["res_model", "res_id", "subtype_ids"])
             .await?;
         let follower = followers.first().filter(|row| {
@@ -264,7 +262,7 @@ impl FollowerSubscriptions {
         ]))?;
         let subtypes = environment
             .search_read(
-                Self::SUBTYPE_MODEL,
+                MessageSubtype::NAME,
                 &domain,
                 &["id", "name", "internal"],
                 &SearchOptions::new(),

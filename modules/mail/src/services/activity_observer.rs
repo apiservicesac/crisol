@@ -1,7 +1,9 @@
 use crisol_core::{BoxFuture, CodeTerm, FieldValues, Value};
+use crisol_module_base::models::User;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 use super::{CurrentPartner, EmailLayout, FollowerSubscriptions, MessagePoster, PostedMessage};
+use crate::models::{Activity, ActivityType};
 
 /// What happens when an activity is planned or given to someone else (Odoo's
 /// `mail.activity` `create` and `write`): the assignee follows the record
@@ -9,7 +11,6 @@ use super::{CurrentPartner, EmailLayout, FollowerSubscriptions, MessagePoster, P
 pub struct ActivityObserver;
 
 impl ActivityObserver {
-    pub const MODEL: &'static str = "mail.activity";
     pub const ASSIGNED: CodeTerm = CodeTerm::new(
         "mail",
         "%(user)s has just assigned you the following activity:",
@@ -20,7 +21,7 @@ impl ActivityObserver {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::MODEL, ids.to_vec())
+                    .browse(Activity::NAME, ids.to_vec())
                     .read(
                         environment,
                         &[
@@ -71,7 +72,7 @@ impl ActivityObserver {
     ) -> Result<String, OrmError> {
         let assigner = match environment.user_id() {
             Some(user_id) => environment
-                .display_names("res.users", &[user_id])
+                .display_names(User::NAME, &[user_id])
                 .await?
                 .remove(&user_id)
                 .unwrap_or_default(),
@@ -79,7 +80,7 @@ impl ActivityObserver {
         };
         let type_name = match activity.get("activity_type_id").and_then(Value::as_integer) {
             Some(type_id) => environment
-                .display_names("mail.activity.type", &[type_id])
+                .display_names(ActivityType::NAME, &[type_id])
                 .await?
                 .remove(&type_id)
                 .unwrap_or_default(),
@@ -107,7 +108,7 @@ impl ActivityObserver {
 
 impl RecordObserver for ActivityObserver {
     fn observes(&self, schema: &ModelSchema) -> bool {
-        schema.name == Self::MODEL
+        schema.name == Activity::NAME
     }
 
     fn previous_fields(&self, schema: &ModelSchema) -> Vec<String> {

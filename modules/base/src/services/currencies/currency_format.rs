@@ -2,6 +2,7 @@ use crisol_core::Value;
 use crisol_orm::{Environment, OrmError};
 use rust_decimal::Decimal;
 
+use crate::models::Currency;
 use crate::services::LanguageFormats;
 
 /// How a currency writes amounts: its symbol before or after the amount
@@ -14,7 +15,6 @@ pub struct CurrencyFormat {
 }
 
 impl CurrencyFormat {
-    pub const CURRENCY_MODEL: &'static str = "res.currency";
     pub const BEFORE: &'static str = "before";
     pub const NO_BREAK_SPACE: char = '\u{a0}';
 
@@ -22,7 +22,7 @@ impl CurrencyFormat {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::CURRENCY_MODEL, vec![currency_id])
+                    .browse(Currency::NAME, vec![currency_id])
                     .read(environment, &["symbol", "position", "decimal_places"])
                     .await
             })

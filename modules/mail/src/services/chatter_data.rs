@@ -1,10 +1,12 @@
 use std::collections::HashMap;
 
 use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_module_base::models::{Attachment, Partner, ReflectedField, User};
 use crisol_orm::{Environment, Operation, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
 
-use super::{CurrentPartner, FollowerSubscriptions};
+use super::CurrentPartner;
+use crate::models::{Activity, ActivityType, Follower, Message, MessageSubtype, TrackingValue};
 
 /// What the chatter of one record shows, in one answer: its messages with
 /// their author, subtype, attachments and tracked changes; its followers;
@@ -14,15 +16,6 @@ use super::{CurrentPartner, FollowerSubscriptions};
 pub struct ChatterData;
 
 impl ChatterData {
-    pub const MESSAGE_MODEL: &'static str = "mail.message";
-    pub const SUBTYPE_MODEL: &'static str = "mail.message.subtype";
-    pub const TRACKING_MODEL: &'static str = "mail.tracking.value";
-    pub const FIELD_MODEL: &'static str = "ir.model.fields";
-    pub const ATTACHMENT_MODEL: &'static str = "ir.attachment";
-    pub const ACTIVITY_MODEL: &'static str = "mail.activity";
-    pub const PARTNER_MODEL: &'static str = "res.partner";
-    pub const USER_MODEL: &'static str = "res.users";
-    pub const ACTIVITY_TYPE_MODEL: &'static str = "mail.activity.type";
     /// Messages answered when the request gives no `limit`.
     pub const DEFAULT_LIMIT: i64 = 100;
 
@@ -78,7 +71,7 @@ impl ChatterData {
         ]))?;
         let rows = environment
             .search_read(
-                Self::MESSAGE_MODEL,
+                Message::NAME,
                 &domain,
                 &[
                     "id",
@@ -97,10 +90,10 @@ impl ChatterData {
                 &SearchOptions::new().order("id desc").limit(limit),
             )
             .await?;
-        let authors = Self::names(environment, Self::PARTNER_MODEL, &rows, "author_id").await?;
+        let authors = Self::names(environment, Partner::NAME, &rows, "author_id").await?;
         let activity_types = Self::names(
             environment,
-            Self::ACTIVITY_TYPE_MODEL,
+            ActivityType::NAME,
             &rows,
             "mail_activity_type_id",
         )
@@ -147,7 +140,7 @@ impl ChatterData {
     ) -> Result<HashMap<i64, Json>, OrmError> {
         let ids = Self::linked_ids(rows, "subtype_id");
         let subtypes = environment
-            .browse(Self::SUBTYPE_MODEL, ids)
+            .browse(MessageSubtype::NAME, ids)
             .read(environment, &["id", "name", "internal"])
             .await?;
         Ok(subtypes
@@ -178,7 +171,7 @@ impl ChatterData {
             return Ok(HashMap::new());
         }
         let attachments = environment
-            .browse(Self::ATTACHMENT_MODEL, ids)
+            .browse(Attachment::NAME, ids)
             .read(
                 environment,
                 &["id", "name", "mimetype", "file_size", "checksum"],
@@ -216,12 +209,12 @@ impl ChatterData {
             return Ok(HashMap::new());
         }
         let values = environment
-            .browse(Self::TRACKING_MODEL, ids)
+            .browse(TrackingValue::NAME, ids)
             .read(environment, &[])
             .await?;
         let field_ids = Self::linked_ids(&values, "field_id");
         let fields = environment
-            .browse(Self::FIELD_MODEL, field_ids)
+            .browse(ReflectedField::NAME, field_ids)
             .read(environment, &["id", "field_description", "ttype"])
             .await?;
         let fields: HashMap<i64, (Json, String)> = fields
@@ -278,7 +271,7 @@ impl ChatterData {
             DomainParser::parse(&json!([["res_model", "=", model], ["res_id", "=", res_id]]))?;
         let rows = environment
             .search_read(
-                FollowerSubscriptions::MODEL,
+                Follower::NAME,
                 &domain,
                 &["id", "partner_id", "name", "email", "is_active"],
                 &SearchOptions::new(),
@@ -307,7 +300,7 @@ impl ChatterData {
             DomainParser::parse(&json!([["res_model", "=", model], ["res_id", "=", res_id]]))?;
         let rows = environment
             .search_read(
-                Self::ACTIVITY_MODEL,
+                Activity::NAME,
                 &domain,
                 &[
                     "id",
@@ -325,15 +318,9 @@ impl ChatterData {
                 &SearchOptions::new().order("date_deadline, id"),
             )
             .await?;
-        let types = Self::names(
-            environment,
-            Self::ACTIVITY_TYPE_MODEL,
-            &rows,
-            "activity_type_id",
-        )
-        .await?;
-        let users = Self::names(environment, Self::USER_MODEL, &rows, "user_id").await?;
-        let creators = Self::names(environment, Self::USER_MODEL, &rows, "create_uid").await?;
+        let types = Self::names(environment, ActivityType::NAME, &rows, "activity_type_id").await?;
+        let users = Self::names(environment, User::NAME, &rows, "user_id").await?;
+        let creators = Self::names(environment, User::NAME, &rows, "create_uid").await?;
         Ok(rows
             .iter()
             .map(|row| {

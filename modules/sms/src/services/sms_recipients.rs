@@ -1,4 +1,5 @@
 use crisol_core::Value;
+use crisol_module_base::models::Partner;
 use crisol_module_phone_validation::services::{PhoneCountries, PhoneCountry, PhoneNumbers};
 use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
@@ -10,7 +11,6 @@ use serde_json::{Value as Json, json};
 pub struct SmsRecipients;
 
 impl SmsRecipients {
-    pub const PARTNER_MODEL: &'static str = "res.partner";
     pub const PARTNER_FIELD: &'static str = "partner_id";
     pub const COUNTRY_FIELD: &'static str = "country_id";
     pub const DEFAULT_NUMBER_FIELD: &'static str = "phone";
@@ -21,7 +21,7 @@ impl SmsRecipients {
         model: &str,
         res_id: i64,
     ) -> Result<Option<i64>, OrmError> {
-        if model == Self::PARTNER_MODEL {
+        if model == Partner::NAME {
             return Ok(Some(res_id));
         }
         let schema = environment.registry().model(model)?.clone();
@@ -29,7 +29,7 @@ impl SmsRecipients {
             .field(Self::PARTNER_FIELD)
             .ok()
             .and_then(|field| field.kind.comodel())
-            == Some(Self::PARTNER_MODEL);
+            == Some(Partner::NAME);
         if !links_partner {
             return Ok(None);
         }
@@ -46,7 +46,7 @@ impl SmsRecipients {
             return Ok(Json::Bool(false));
         };
         let (name_model, name_id) = match Self::partner(environment, &model, res_id).await? {
-            Some(partner_id) => (Self::PARTNER_MODEL.to_owned(), partner_id),
+            Some(partner_id) => (Partner::NAME.to_owned(), partner_id),
             None => (model, res_id),
         };
         let names = environment

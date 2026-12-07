@@ -4,12 +4,13 @@ use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
+use crate::models::RateLimitLog;
+
 /// Odoo's `TOTP_RATE_LIMITS`: five code checks and five code emails an hour
 /// per user. Each attempt is logged; a success clears the user's log.
 pub struct TotpRateLimit;
 
 impl TotpRateLimit {
-    pub const MODEL: &'static str = "auth.totp.rate.limit.log";
     pub const CODE_CHECK: &'static str = "code_check";
     pub const SEND_EMAIL: &'static str = "send_email";
     pub const LIMIT: i64 = 5;
@@ -42,7 +43,11 @@ impl TotpRateLimit {
 
         environment
             .as_superuser(async |environment| {
-                if environment.search_count(Self::MODEL, &domain).await? >= Self::LIMIT {
+                if environment
+                    .search_count(RateLimitLog::NAME, &domain)
+                    .await?
+                    >= Self::LIMIT
+                {
                     let term = if limit_type == Self::SEND_EMAIL {
                         Self::SEND_EMAIL_REACHED
                     } else {
@@ -56,7 +61,7 @@ impl TotpRateLimit {
                 if let Some(ip) = ip {
                     values.insert("ip", Value::from(ip));
                 }
-                environment.create(Self::MODEL, vec![values]).await?;
+                environment.create(RateLimitLog::NAME, vec![values]).await?;
                 Ok(None)
             })
             .await
@@ -71,7 +76,7 @@ impl TotpRateLimit {
         limit_type: &str,
     ) -> Result<(), OrmError> {
         let mut parameters = SqlParameters::new();
-        let kind = parameters.push_text(&format!("{}:{limit_type}", Self::MODEL));
+        let kind = parameters.push_text(&format!("{}:{limit_type}", RateLimitLog::NAME));
         let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(user_id))?;
         environment
             .fetch_all(SqlStatement::new(
@@ -96,7 +101,7 @@ impl TotpRateLimit {
         environment
             .as_superuser(async |environment| {
                 let attempts = environment
-                    .search(Self::MODEL, &domain, &SearchOptions::new())
+                    .search(RateLimitLog::NAME, &domain, &SearchOptions::new())
                     .await?;
                 attempts.unlink(environment).await
             })

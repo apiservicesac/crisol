@@ -1,6 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crisol_core::{BoxFuture, CodeTerm, FieldKind, FieldValues, Value};
+use crisol_module_base::models::User;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 use serde_json::json;
 
@@ -8,6 +9,7 @@ use super::{
     CurrentPartner, DocumentNames, EmailLayout, FollowerSubscriptions, MessagePoster,
     PostedMessage, TrackingValues,
 };
+use crate::models::{Activity, Follower, Message};
 
 /// What `mail.thread` does when its records change (Odoo's overrides of
 /// `create`, `write` and `unlink`): the creator follows a new record and a
@@ -19,9 +21,6 @@ pub struct ThreadObserver;
 
 impl ThreadObserver {
     pub const MIXIN: &'static str = "mail.thread";
-    pub const USER_MODEL: &'static str = "res.users";
-    pub const MESSAGE_MODEL: &'static str = "mail.message";
-    pub const ACTIVITY_MODEL: &'static str = "mail.activity";
     pub const CREATED: CodeTerm = CodeTerm::new(
         "mail",
         "%s created",
@@ -156,16 +155,16 @@ impl ThreadObserver {
         environment
             .as_superuser(async |environment| {
                 for (target, model_field) in [
-                    (Self::MESSAGE_MODEL, "model"),
-                    (FollowerSubscriptions::MODEL, "res_model"),
-                    (Self::ACTIVITY_MODEL, "res_model"),
+                    (Message::NAME, "model"),
+                    (Follower::NAME, "res_model"),
+                    (Activity::NAME, "res_model"),
                 ] {
                     let domain = crisol_core::DomainParser::parse(&json!([
                         [model_field, "=", model],
                         ["res_id", "in", ids]
                     ]))?;
                     let mut options = crisol_orm::SearchOptions::new();
-                    if target == Self::ACTIVITY_MODEL {
+                    if target == Activity::NAME {
                         options = options.include_archived();
                     }
                     let found = environment.search(target, &domain, &options).await?;
@@ -182,7 +181,7 @@ impl ThreadObserver {
         TrackingValues::tracked_fields(schema)
             .into_iter()
             .filter(|field| {
-                matches!(&field.kind, FieldKind::Many2one { comodel, .. } if comodel == Self::USER_MODEL)
+                matches!(&field.kind, FieldKind::Many2one { comodel, .. } if comodel == User::NAME)
             })
             .map(|field| field.name.clone())
             .collect()

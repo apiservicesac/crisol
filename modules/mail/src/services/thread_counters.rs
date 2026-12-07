@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use crisol_core::{DomainParser, Value};
+use crisol_module_base::models::Attachment;
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -11,8 +12,6 @@ use super::{CurrentPartner, FollowerSubscriptions};
 pub struct ThreadCounters;
 
 impl ThreadCounters {
-    pub const ATTACHMENT_MODEL: &'static str = "ir.attachment";
-
     pub async fn is_follower(
         environment: &mut Environment,
         model: &str,
@@ -51,7 +50,7 @@ impl ThreadCounters {
             .as_superuser(async |environment| {
                 environment
                     .search_read(
-                        Self::ATTACHMENT_MODEL,
+                        Attachment::NAME,
                         &domain,
                         &["res_id"],
                         &SearchOptions::new(),

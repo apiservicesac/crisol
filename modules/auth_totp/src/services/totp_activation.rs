@@ -1,11 +1,13 @@
 use chrono::Utc;
 use crisol_core::{BaseGroups, CodeTerm, CrisolError, FieldValues, Value};
+use crisol_module_base::models::{Company, User, WindowAction};
 use crisol_module_base::services::{ConfigParameters, IdentityCheck};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::UserContextLoader;
 use serde_json::{Value as Json, json};
 
 use super::{Base32, Totp, TotpLogin, TotpProvisioning, TotpSecret, TrustedDevices};
+use crate::models::TotpWizard;
 
 /// Turning two-factor authentication on and off (Odoo's
 /// `action_totp_enable_wizard`, `auth_totp.wizard.enable` and
@@ -13,8 +15,6 @@ use super::{Base32, Totp, TotpLogin, TotpProvisioning, TotpSecret, TrustedDevice
 pub struct TotpActivation;
 
 impl TotpActivation {
-    pub const USER_MODEL: &'static str = "res.users";
-    pub const WIZARD_MODEL: &'static str = "auth_totp.wizard";
     pub const ONLY_YOURSELF: CodeTerm = CodeTerm::new(
         "auth_totp",
         "Two-factor authentication can only be enabled for yourself",
@@ -81,7 +81,7 @@ impl TotpActivation {
             .map_err(|error| OrmError::Core(CrisolError::Validation(error)))?;
         let wizard = environment
             .create(
-                Self::WIZARD_MODEL,
+                TotpWizard::NAME,
                 vec![
                     FieldValues::new()
                         .with("user_id", user_id)
@@ -90,9 +90,9 @@ impl TotpActivation {
             )
             .await?;
         Ok(json!({
-            "type": "ir.actions.act_window",
+            "type": WindowAction::NAME,
             "name": environment.translate(&Self::ACTIVATION_TITLE),
-            "res_model": Self::WIZARD_MODEL,
+            "res_model": TotpWizard::NAME,
             "res_id": wizard.ids()[0],
             "target": "new",
             "views": [[false, "form"]],
@@ -118,7 +118,7 @@ impl TotpActivation {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::USER_MODEL, vec![user_id])
+                    .browse(User::NAME, vec![user_id])
                     .read(environment, &["login", "company_id"])
                     .await
             })
@@ -133,7 +133,7 @@ impl TotpActivation {
             Some(base_url) => Self::host(&base_url),
             None => match user.get("company_id").and_then(Value::as_integer) {
                 Some(company_id) => environment
-                    .display_names("res.company", &[company_id])
+                    .display_names(Company::NAME, &[company_id])
                     .await?
                     .remove(&company_id)
                     .unwrap_or_default(),
@@ -186,7 +186,7 @@ impl TotpActivation {
         let written = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::USER_MODEL, vec![user_id])
+                    .browse(User::NAME, vec![user_id])
                     .write(
                         environment,
                         FieldValues::new()
@@ -236,9 +236,7 @@ impl TotpActivation {
                             .with("totp_last_counter", Value::Null),
                     )
                     .await?;
-                environment
-                    .display_names(Self::USER_MODEL, records.ids())
-                    .await
+                environment.display_names(User::NAME, records.ids()).await
             })
             .await?;
         let names: Vec<String> = names.into_values().collect();

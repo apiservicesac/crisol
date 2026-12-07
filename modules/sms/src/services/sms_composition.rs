@@ -5,6 +5,7 @@ use crisol_orm::{Environment, Operation, OrmError};
 use serde_json::{Value as Json, json};
 
 use super::{SmsPoster, SmsRecipient, SmsRecipients, SmsSendingLimit};
+use crate::models::{SmsComposer, SmsTemplate};
 
 /// What the Send SMS dialog does: renders the chosen template for the
 /// record, then sends to the record's contact and logs it (`comment`), or
@@ -12,8 +13,6 @@ use super::{SmsPoster, SmsRecipient, SmsRecipients, SmsSendingLimit};
 pub struct SmsComposition;
 
 impl SmsComposition {
-    pub const MODEL: &'static str = "sms.composer";
-    pub const TEMPLATE_MODEL: &'static str = "sms.template";
     pub const COMMENT: &'static str = "comment";
     pub const EMPTY_BODY: CodeTerm = CodeTerm::new("sms", "The message is empty.", file!());
     pub const NO_RECIPIENT: CodeTerm =
@@ -36,7 +35,7 @@ impl SmsComposition {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::TEMPLATE_MODEL, vec![template_id])
+                    .browse(SmsTemplate::NAME, vec![template_id])
                     .read(environment, &["body"])
                     .await
             })
@@ -59,7 +58,7 @@ impl SmsComposition {
     /// Send: every composer of `ids`.
     pub async fn send(environment: &mut Environment, ids: &[i64]) -> Result<Json, OrmError> {
         let composers = environment
-            .browse(Self::MODEL, ids.to_vec())
+            .browse(SmsComposer::NAME, ids.to_vec())
             .read(
                 environment,
                 &[

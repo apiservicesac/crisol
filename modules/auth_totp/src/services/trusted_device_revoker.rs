@@ -1,4 +1,5 @@
 use crisol_core::{BoxFuture, FieldValues, Value};
+use crisol_module_base::models::User;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 use super::TrustedDevices;
@@ -8,13 +9,12 @@ use super::TrustedDevices;
 pub struct TrustedDeviceRevoker;
 
 impl TrustedDeviceRevoker {
-    pub const MODEL: &'static str = "res.users";
     pub const PASSWORD_FIELD: &'static str = "password_hash";
 }
 
 impl RecordObserver for TrustedDeviceRevoker {
     fn observes(&self, schema: &ModelSchema) -> bool {
-        schema.name == Self::MODEL
+        schema.name == User::NAME
     }
 
     fn previous_fields(&self, schema: &ModelSchema) -> Vec<String> {

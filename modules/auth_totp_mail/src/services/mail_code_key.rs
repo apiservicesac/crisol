@@ -1,4 +1,5 @@
 use crisol_core::Value;
+use crisol_module_base::models::User;
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{Environment, OrmError};
 use hmac::{Hmac, KeyInit, Mac};
@@ -10,7 +11,6 @@ use sha2::Sha256;
 pub struct MailCodeKey;
 
 impl MailCodeKey {
-    pub const USER_MODEL: &'static str = "res.users";
     pub const SECRET_PARAMETER: &'static str = "database.secret";
     pub const SCOPE: &'static str = "auth_totp_mail-code";
     pub const SECRET_BYTES: usize = 32;
@@ -20,7 +20,7 @@ impl MailCodeKey {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::USER_MODEL, vec![user_id])
+                    .browse(User::NAME, vec![user_id])
                     .read(environment, &["login", "login_date"])
                     .await
             })

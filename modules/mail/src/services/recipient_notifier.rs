@@ -1,12 +1,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crisol_core::{BaseGroups, FieldValues, Value};
+use crisol_module_base::models::{Partner, User};
+use crisol_module_base::services::GroupImplication;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
-use crisol_module_base::services::GroupImplication;
-
 use super::{EmailLayout, PostedMessage};
+use crate::models::{Follower, Mail, MessageSubtype, Notification};
 
 /// Tells the people new messages concern (Odoo's `_notify_thread`): the
 /// followers of each record subscribed to the message's subtype and the
@@ -18,12 +19,6 @@ use super::{EmailLayout, PostedMessage};
 pub struct RecipientNotifier;
 
 impl RecipientNotifier {
-    pub const NOTIFICATION_MODEL: &'static str = "mail.notification";
-    pub const FOLLOWER_MODEL: &'static str = "mail.followers";
-    pub const SUBTYPE_MODEL: &'static str = "mail.message.subtype";
-    pub const USER_MODEL: &'static str = "res.users";
-    pub const PARTNER_MODEL: &'static str = "res.partner";
-    pub const MAIL_MODEL: &'static str = "mail.mail";
     pub const INBOX: &'static str = "inbox";
     pub const EMAIL: &'static str = "email";
 
@@ -115,7 +110,7 @@ impl RecipientNotifier {
         }
         if !notifications.is_empty() {
             environment
-                .create(Self::NOTIFICATION_MODEL, notifications)
+                .create(Notification::NAME, notifications)
                 .await?;
         }
         Ok(())
@@ -162,7 +157,7 @@ impl RecipientNotifier {
         ]))?;
         let rows = environment
             .search_read(
-                Self::FOLLOWER_MODEL,
+                Follower::NAME,
                 &domain,
                 &["res_id", "partner_id", "subtype_ids"],
                 &SearchOptions::new(),
@@ -202,7 +197,7 @@ impl RecipientNotifier {
         ]]))?;
         let rows = environment
             .search_read(
-                Self::USER_MODEL,
+                User::NAME,
                 &domain,
                 &["partner_id", "notification_type", "group_ids"],
                 &SearchOptions::new(),
@@ -238,7 +233,7 @@ impl RecipientNotifier {
         subtype_ids: &BTreeSet<i64>,
     ) -> Result<BTreeSet<i64>, OrmError> {
         let rows = environment
-            .browse(Self::SUBTYPE_MODEL, subtype_ids.iter().copied().collect())
+            .browse(MessageSubtype::NAME, subtype_ids.iter().copied().collect())
             .read(environment, &["id", "internal"])
             .await?;
         Ok(rows
@@ -256,7 +251,7 @@ impl RecipientNotifier {
             return Ok(BTreeSet::new());
         }
         let rows = environment
-            .browse(Self::PARTNER_MODEL, partner_ids.to_vec())
+            .browse(Partner::NAME, partner_ids.to_vec())
             .read(environment, &["id", "email"])
             .await?;
         Ok(rows
@@ -294,9 +289,6 @@ impl RecipientNotifier {
             .with("recipient_ids", Value::Ids(partner_ids.to_vec()))
             .with("is_notification", true)
             .with("auto_delete", true);
-        Ok(environment
-            .create(Self::MAIL_MODEL, vec![mail])
-            .await?
-            .ids()[0])
+        Ok(environment.create(Mail::NAME, vec![mail]).await?.ids()[0])
     }
 }

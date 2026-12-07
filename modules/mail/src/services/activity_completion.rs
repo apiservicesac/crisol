@@ -2,6 +2,7 @@ use crisol_core::{CodeTerm, FieldValues, Value};
 use crisol_orm::{Environment, OrmError};
 
 use super::{ActivityStates, EmailLayout, MessagePoster, PostedMessage};
+use crate::models::{Activity, ActivityType};
 
 /// Marks activities done (Odoo's `_action_done`): logs on each record which
 /// activity was done, with its note and the feedback, under the Activities
@@ -10,7 +11,6 @@ use super::{ActivityStates, EmailLayout, MessagePoster, PostedMessage};
 pub struct ActivityCompletion;
 
 impl ActivityCompletion {
-    pub const MODEL: &'static str = "mail.activity";
     pub const DONE: CodeTerm = CodeTerm::new(
         "mail",
         "%s done",
@@ -36,7 +36,7 @@ impl ActivityCompletion {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::MODEL, ids.to_vec())
+                    .browse(Activity::NAME, ids.to_vec())
                     .read(
                         environment,
                         &[
@@ -83,7 +83,7 @@ impl ActivityCompletion {
                 .as_superuser(async |environment| {
                     environment
                         .browse(
-                            Self::MODEL,
+                            Activity::NAME,
                             vec![
                                 row.get("id")
                                     .and_then(Value::as_integer)
@@ -107,7 +107,7 @@ impl ActivityCompletion {
     ) -> Result<String, OrmError> {
         let type_name = match activity_type_id {
             Some(type_id) => environment
-                .display_names("mail.activity.type", &[type_id])
+                .display_names(ActivityType::NAME, &[type_id])
                 .await?
                 .remove(&type_id)
                 .unwrap_or_default(),

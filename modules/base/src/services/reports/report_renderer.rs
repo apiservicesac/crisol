@@ -2,9 +2,9 @@ use crisol_core::{CodeTerm, CrisolError};
 use crisol_orm::{Environment, OrmError, PdfDocument};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue, ValueDisplay};
 use crisol_security::UserContextLoader;
-
 use crisol_transport::PdfMerger;
 
+use crate::models::ReportAction;
 use crate::services::{
     QwebRendering, ReportAttachments, ReportDefinition, ReportHtmlParts, ReportOutput, ReportPaper,
 };
@@ -193,7 +193,7 @@ impl ReportRenderer {
                 .any(|group| user.group_ids.contains(group))
             {
                 return Err(OrmError::OperationDenied {
-                    model: ReportDefinition::MODEL.to_owned(),
+                    model: ReportAction::NAME.to_owned(),
                     operation: Self::PRINT.to_owned(),
                 });
             }

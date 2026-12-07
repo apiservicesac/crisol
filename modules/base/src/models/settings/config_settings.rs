@@ -3,7 +3,7 @@ use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
-use crate::models::{Company, Group};
+use crate::models::{Company, Group, WindowAction};
 use crate::services::{GeneralSettings, ModuleChanges, NewUserGroups, SettingsValues};
 
 /// `res.config.settings`: the settings screen, a transient record whose
@@ -77,7 +77,7 @@ impl ConfigSettings {
     ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
         Ok(json!({
-            "type": "ir.actions.act_window",
+            "type": WindowAction::NAME,
             "name": "My Company",
             "view_mode": "form",
             "res_model": Company::NAME,
@@ -97,7 +97,7 @@ impl ConfigSettings {
         let _ = (records, arguments);
         let group_id = environment.reference(NewUserGroups::DEFAULT_GROUP).await?;
         Ok(json!({
-            "type": "ir.actions.act_window",
+            "type": WindowAction::NAME,
             "name": "Edit new user default group",
             "view_mode": "form",
             "res_model": Group::NAME,

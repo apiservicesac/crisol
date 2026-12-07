@@ -1,4 +1,5 @@
 use crisol_core::{CodeTerm, CrisolError, Value};
+use crisol_module_base::models::User;
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
@@ -12,7 +13,6 @@ use super::{SignupTokens, SignupUrl};
 pub struct SignupInvitations;
 
 impl SignupInvitations {
-    pub const USER_MODEL: &'static str = "res.users";
     pub const INVITATION_TEMPLATE: &'static str = "auth_signup.set_password_email";
     pub const RESET_TEMPLATE: &'static str = "auth_signup.reset_password_email";
     pub const RESET_SENT: CodeTerm = CodeTerm::new(
@@ -53,7 +53,7 @@ impl SignupInvitations {
         let users = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::USER_MODEL, user_ids.to_vec())
+                    .browse(User::NAME, user_ids.to_vec())
                     .read(
                         environment,
                         &["id", "name", "email", "partner_id", "login_date", "active"],

@@ -4,6 +4,8 @@ use crisol_orm::{Environment, OrmError, SearchOptions};
 use rust_decimal::Decimal;
 use serde_json::json;
 
+use crate::models::Language;
+
 /// How a language writes numbers, dates and times (`res.lang`), for
 /// printed documents and emails.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,8 +19,6 @@ pub struct LanguageFormats {
 }
 
 impl LanguageFormats {
-    pub const LANGUAGE_MODEL: &'static str = "res.lang";
-
     /// The formats of a language code (`es_PE`); English's when it is unknown.
     pub async fn load(environment: &mut Environment, code: &str) -> Result<Self, OrmError> {
         let domain = Domain::condition("code", DomainOperator::Equal, json!(code));
@@ -28,7 +28,7 @@ impl LanguageFormats {
                 environment.set_active_test(false);
                 let rows = environment
                     .search_read(
-                        Self::LANGUAGE_MODEL,
+                        Language::NAME,
                         &domain,
                         &[
                             "date_format",

@@ -3,7 +3,8 @@ use crisol_jobs::{JobQueue, NewJob};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 use serde_json::json;
 
-use crate::services::{ReportAttachments, ReportRenderer};
+use crate::models::{Attachment, Job};
+use crate::services::ReportRenderer;
 
 /// `base.report_render_batch`: prints many records at once outside the
 /// request, as the user who asked; the file becomes an attachment of the
@@ -12,7 +13,6 @@ pub struct ReportBatch;
 
 impl ReportBatch {
     pub const NAME: &'static str = "base.report_render_batch";
-    pub const JOB_MODEL: &'static str = "crisol.job";
     /// More PDF records than this print through a job.
     pub const THRESHOLD: usize = 20;
 
@@ -52,11 +52,11 @@ impl ReportBatch {
             .as_superuser(async |environment| {
                 environment
                     .create(
-                        ReportAttachments::ATTACHMENT_MODEL,
+                        Attachment::NAME,
                         vec![
                             FieldValues::new()
                                 .with("name", output.filename.as_str())
-                                .with("res_model", Self::JOB_MODEL)
+                                .with("res_model", Job::NAME)
                                 .with("res_id", job.job_id)
                                 .with("checksum", checksum)
                                 .with("file_size", output.content.len() as i64)

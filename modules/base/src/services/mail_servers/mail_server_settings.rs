@@ -2,12 +2,13 @@ use crisol_core::{CrisolError, FieldValues, Value};
 use crisol_orm::{Environment, OrmError};
 use crisol_transport::SmtpSettings;
 
+use crate::models::MailServer;
+
 /// Reads how to reach an `ir.mail_server` (as the superuser) into the
 /// `SmtpSettings` that `SmtpDelivery` connects with.
 pub struct MailServerSettings;
 
 impl MailServerSettings {
-    pub const MODEL: &'static str = "ir.mail_server";
     pub const FIELDS: [&'static str; 5] = [
         "smtp_host",
         "smtp_port",
@@ -23,7 +24,7 @@ impl MailServerSettings {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::MODEL, vec![server_id])
+                    .browse(MailServer::NAME, vec![server_id])
                     .read(environment, &Self::FIELDS)
                     .await
             })

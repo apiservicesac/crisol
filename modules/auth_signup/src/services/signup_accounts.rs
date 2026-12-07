@@ -1,4 +1,5 @@
 use crisol_core::{CodeTerm, CrisolError, DomainParser, Value};
+use crisol_module_base::models::User;
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use crisol_security::Authenticator;
 use serde_json::{Value as Json, json};
@@ -10,7 +11,6 @@ use super::{SignupInvitations, SignupTokens};
 pub struct SignupAccounts;
 
 impl SignupAccounts {
-    pub const USER_MODEL: &'static str = "res.users";
     pub const NEW: &'static str = "new";
     pub const ACTIVE: &'static str = "active";
     pub const INVALID_TOKEN: CodeTerm = CodeTerm::new(
@@ -96,7 +96,7 @@ impl SignupAccounts {
         let users = environment
             .as_superuser(async |environment| {
                 environment
-                    .search(Self::USER_MODEL, &domain, &SearchOptions::new().limit(2))
+                    .search(User::NAME, &domain, &SearchOptions::new().limit(2))
                     .await
             })
             .await;
@@ -122,7 +122,7 @@ impl SignupAccounts {
             .as_superuser(async |environment| {
                 environment
                     .search_read(
-                        Self::USER_MODEL,
+                        User::NAME,
                         &domain,
                         &["name", "login", "partner_id"],
                         &SearchOptions::new().limit(1),

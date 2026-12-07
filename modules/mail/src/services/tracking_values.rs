@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use chrono::{NaiveTime, TimeZone, Utc};
 use crisol_core::{DomainParser, FieldDefinition, FieldKind, FieldValues, Value};
+use crisol_module_base::models::ReflectedField;
 use crisol_orm::{Environment, ModelSchema, OrmError, SearchOptions};
 use serde_json::json;
 
@@ -11,8 +12,6 @@ use serde_json::json;
 pub struct TrackingValues;
 
 impl TrackingValues {
-    pub const FIELD_MODEL: &'static str = "ir.model.fields";
-
     /// The tracked fields of a model, in tracking order.
     pub fn tracked_fields(schema: &ModelSchema) -> Vec<&FieldDefinition> {
         let mut fields: Vec<&FieldDefinition> = schema
@@ -193,7 +192,7 @@ impl TrackingValues {
             .as_superuser(async |environment| {
                 environment
                     .search_read(
-                        Self::FIELD_MODEL,
+                        ReflectedField::NAME,
                         &domain,
                         &["id", "name"],
                         &SearchOptions::new(),

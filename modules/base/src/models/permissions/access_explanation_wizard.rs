@@ -7,6 +7,7 @@ use serde_json::{Value as Json, json};
 
 use crate::models::{
     AccessExplanationField, AccessExplanationLine, Grant, ReflectedField, ReflectedModel, User,
+    WindowAction,
 };
 
 /// `crisol.access.explain`: Explain Access, the wizard that answers why a
@@ -161,7 +162,7 @@ impl AccessExplanationWizard {
         .await?;
         Self::store(environment, wizard_id, &model, &explanation).await?;
         Ok(json!({
-            "type": "ir.actions.act_window",
+            "type": WindowAction::NAME,
             "res_model": Self::NAME,
             "res_id": wizard_id,
             "target": "new",

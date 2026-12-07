@@ -1,9 +1,11 @@
 use crisol_core::{FieldValues, Value};
+use crisol_module_mail::models::{Message, Notification};
 use crisol_module_mail::services::{EmailLayout, MessagePoster, PostedMessage};
 use crisol_module_phone_validation::services::{PhoneCountry, PhoneNumbers};
 use crisol_orm::{Environment, OrmError};
 
 use super::{SmsFailure, SmsQueue, SmsRecipient};
+use crate::models::Sms;
 
 /// Sends an SMS about a record and logs it in its chatter (Odoo's
 /// `_message_sms` and `_notify_thread_by_sms`): an SMS note, one queued
@@ -28,7 +30,7 @@ impl SmsPoster {
         let posted = PostedMessage::note(&body).message_type(Self::MESSAGE_TYPE);
         let message_id = MessagePoster::post(environment, model, res_id, &posted).await?;
         let author_id = environment
-            .browse(MessagePoster::MODEL, vec![message_id])
+            .browse(Message::NAME, vec![message_id])
             .read(environment, &["author_id"])
             .await?
             .first()
@@ -63,7 +65,7 @@ impl SmsPoster {
             .map(|number| Self::sms_values(text, None, Some(number), country, None))
             .collect();
         let created = environment
-            .as_superuser(async |environment| environment.create(SmsQueue::MODEL, rows).await)
+            .as_superuser(async |environment| environment.create(Sms::NAME, rows).await)
             .await;
         Ok(created?.ids().to_vec())
     }
@@ -86,10 +88,7 @@ impl SmsPoster {
             );
             let number = values.get("number").cloned().unwrap_or(Value::Null);
             let missing = values.get("state").and_then(Value::as_text) == Some(SmsQueue::ERROR);
-            let sms_id = environment
-                .create(SmsQueue::MODEL, vec![values])
-                .await?
-                .ids()[0];
+            let sms_id = environment.create(Sms::NAME, vec![values]).await?.ids()[0];
             let mut notification = FieldValues::new()
                 .with("mail_message_id", message_id)
                 .with("notification_type", Self::NOTIFICATION_TYPE)
@@ -110,7 +109,7 @@ impl SmsPoster {
                 notification.insert("author_id", Value::Integer(author_id));
             }
             environment
-                .create(SmsQueue::NOTIFICATION_MODEL, vec![notification])
+                .create(Notification::NAME, vec![notification])
                 .await?;
         }
         Ok(())

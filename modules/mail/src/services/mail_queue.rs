@@ -1,5 +1,6 @@
 use chrono::{Duration, Utc};
 use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_module_base::models::{Attachment, MailServer};
 use crisol_module_base::services::{ConfigParameters, MailServerSettings};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_transport::{
@@ -8,6 +9,7 @@ use crisol_transport::{
 use serde_json::json;
 
 use super::MessagePoster;
+use crate::models::{Mail, Notification};
 
 /// The outgoing mail queue (Odoo's `mail.mail` `process_email_queue` and
 /// `send`): sends each queued email to every recipient through the mail
@@ -19,11 +21,6 @@ use super::MessagePoster;
 pub struct MailQueue;
 
 impl MailQueue {
-    pub const MODEL: &'static str = "mail.mail";
-    pub const SERVER_MODEL: &'static str = "ir.mail_server";
-    pub const NOTIFICATION_MODEL: &'static str = "mail.notification";
-    pub const PARTNER_MODEL: &'static str = "res.partner";
-    pub const ATTACHMENT_MODEL: &'static str = "ir.attachment";
     pub const OUTGOING: &'static str = "outgoing";
     pub const SENT: &'static str = "sent";
     pub const EXCEPTION: &'static str = "exception";
@@ -49,7 +46,7 @@ impl MailQueue {
             .as_superuser(async |environment| {
                 environment
                     .search(
-                        Self::MODEL,
+                        Mail::NAME,
                         &domain,
                         &SearchOptions::new().order("id").limit(Self::BATCH_SIZE),
                     )
@@ -75,7 +72,7 @@ impl MailQueue {
             .as_superuser(async |environment| {
                 environment
                     .search_read(
-                        Self::MODEL,
+                        Mail::NAME,
                         &domain,
                         &["failure_reason"],
                         &SearchOptions::new(),
@@ -100,7 +97,7 @@ impl MailQueue {
 
     async fn send_as_superuser(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
         let mails = environment
-            .browse(Self::MODEL, ids.to_vec())
+            .browse(Mail::NAME, ids.to_vec())
             .read(
                 environment,
                 &[
@@ -173,7 +170,7 @@ impl MailQueue {
             Some(server_id) => server_id,
             None => environment
                 .search(
-                    Self::SERVER_MODEL,
+                    MailServer::NAME,
                     &crisol_core::Domain::all(),
                     &SearchOptions::new().order("sequence, id").limit(1),
                 )
@@ -263,7 +260,7 @@ impl MailQueue {
             return Ok(Vec::new());
         };
         let rows = environment
-            .browse(Self::ATTACHMENT_MODEL, ids.clone())
+            .browse(Attachment::NAME, ids.clone())
             .read(environment, &["name", "mimetype", "checksum"])
             .await?;
         let mut attachments = Vec::with_capacity(rows.len());
@@ -350,7 +347,7 @@ impl MailQueue {
         };
         let domain = DomainParser::parse(&json!([["mail_mail_id", "=", mail_id]]))?;
         let notifications = environment
-            .search(Self::NOTIFICATION_MODEL, &domain, &SearchOptions::new())
+            .search(Notification::NAME, &domain, &SearchOptions::new())
             .await?;
         notifications
             .write(environment, notification_values)
@@ -358,12 +355,12 @@ impl MailQueue {
         let auto_delete = mail.get("auto_delete") == Some(&Value::Boolean(true));
         if outcome.is_ok() && auto_delete {
             return environment
-                .browse(Self::MODEL, vec![mail_id])
+                .browse(Mail::NAME, vec![mail_id])
                 .unlink(environment)
                 .await;
         }
         environment
-            .browse(Self::MODEL, vec![mail_id])
+            .browse(Mail::NAME, vec![mail_id])
             .write(environment, mail_values)
             .await
     }
@@ -401,7 +398,7 @@ impl MailQueue {
         environment
             .as_superuser(async |environment| {
                 let mails = environment
-                    .search(Self::MODEL, &domain, &SearchOptions::new())
+                    .search(Mail::NAME, &domain, &SearchOptions::new())
                     .await?;
                 mails
                     .write(

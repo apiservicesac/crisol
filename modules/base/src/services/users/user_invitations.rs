@@ -2,6 +2,8 @@ use crisol_core::{FieldValues, Value};
 use crisol_orm::{Environment, OrmError};
 use serde_json::Value as Json;
 
+use crate::models::User;
+
 /// Users created from their email (General Settings' Invite New Users,
 /// Odoo's `web_create_users`): login, email and name are the address, and
 /// they work in the inviting user's current company, as Odoo's signup.
@@ -9,8 +11,6 @@ use serde_json::Value as Json;
 pub struct UserInvitations;
 
 impl UserInvitations {
-    pub const MODEL: &'static str = "res.users";
-
     /// The addresses of the request: `{"emails": [..]}`, trimmed, without
     /// blanks and duplicates.
     pub fn emails(arguments: &Json) -> Vec<String> {
@@ -55,6 +55,6 @@ impl UserInvitations {
                 values
             })
             .collect();
-        Ok(environment.create(Self::MODEL, rows).await?.ids().to_vec())
+        Ok(environment.create(User::NAME, rows).await?.ids().to_vec())
     }
 }

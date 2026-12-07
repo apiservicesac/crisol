@@ -1,6 +1,9 @@
 use chrono::Utc;
 use crisol_core::{BoxFuture, FieldValues, Value};
+use crisol_module_base::models::CronTrigger;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
+
+use crate::models::Mail;
 
 /// Wakes the mail queue up when emails are queued (Odoo's `mail.mail`
 /// `create` calling the queue cron's `_trigger`): a trigger makes its
@@ -8,14 +11,12 @@ use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 pub struct MailQueueTrigger;
 
 impl MailQueueTrigger {
-    pub const MODEL: &'static str = "mail.mail";
     pub const CRON: &'static str = "mail.ir_cron_mail_scheduler_action";
-    pub const TRIGGER_MODEL: &'static str = "ir.cron.trigger";
 }
 
 impl RecordObserver for MailQueueTrigger {
     fn observes(&self, schema: &ModelSchema) -> bool {
-        schema.name == Self::MODEL
+        schema.name == Mail::NAME
     }
 
     fn previous_fields(&self, schema: &ModelSchema) -> Vec<String> {
@@ -38,7 +39,7 @@ impl RecordObserver for MailQueueTrigger {
                 .as_superuser(async |environment| {
                     environment
                         .create(
-                            Self::TRIGGER_MODEL,
+                            CronTrigger::NAME,
                             vec![
                                 FieldValues::new()
                                     .with("cron_id", cron_id)

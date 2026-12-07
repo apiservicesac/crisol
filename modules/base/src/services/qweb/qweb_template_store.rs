@@ -8,6 +8,7 @@ use crisol_views::{ViewDefinition, ViewResolver, XmlDocumentParser};
 use serde_json::json;
 use sqlx::Row;
 
+use crate::models::View;
 use crate::services::QwebTemplateCache;
 
 /// Finds QWeb templates by external identifier (`web.external_layout`) or
@@ -17,8 +18,6 @@ use crate::services::QwebTemplateCache;
 pub struct QwebTemplateStore;
 
 impl QwebTemplateStore {
-    pub const VIEW_MODEL: &'static str = "ir.ui.view";
-
     pub async fn compiled(
         environment: &mut Environment,
         name: &str,
@@ -48,11 +47,7 @@ impl QwebTemplateStore {
 
     /// The database and a stamp of its views that changes with any of them.
     async fn stamp(environment: &mut Environment) -> Result<(String, String), OrmError> {
-        let table = environment
-            .registry()
-            .model(Self::VIEW_MODEL)?
-            .table
-            .clone();
+        let table = environment.registry().model(View::NAME)?.table.clone();
         let sql = format!(
             "SELECT current_database()::text, count(*)::text || ':' || coalesce(max(\"write_date\")::text, '') FROM {}",
             SqlIdentifier::quote(&table)?
@@ -85,7 +80,7 @@ impl QwebTemplateStore {
             let domain = Domain::condition("inherit_id", DomainOperator::In, json!(parents));
             let children = environment
                 .search_read(
-                    Self::VIEW_MODEL,
+                    View::NAME,
                     &domain,
                     &["inherit_id", "priority", "arch_db"],
                     &SearchOptions::new().order("id"),
@@ -128,7 +123,7 @@ impl QwebTemplateStore {
         ids: &[i64],
     ) -> Result<Vec<FieldValues>, OrmError> {
         environment
-            .browse(Self::VIEW_MODEL, ids.to_vec())
+            .browse(View::NAME, ids.to_vec())
             .read(environment, &["inherit_id", "priority", "arch_db"])
             .await
     }

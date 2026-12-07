@@ -5,6 +5,7 @@ use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
 use super::{ActivityStates, DocumentNames};
+use crate::models::{Activity, ActivityType};
 
 /// The user's open activities grouped by model, with how many are
 /// overdue, due today and planned (Odoo's `res.users._get_activity_groups`
@@ -13,8 +14,6 @@ use super::{ActivityStates, DocumentNames};
 pub struct ActivityGroups;
 
 impl ActivityGroups {
-    pub const MODEL: &'static str = "mail.activity";
-
     pub async fn of(environment: &mut Environment) -> Result<Json, OrmError> {
         let Some(user_id) = environment.user_id() else {
             return Ok(json!([]));
@@ -24,7 +23,7 @@ impl ActivityGroups {
             .as_superuser(async |environment| {
                 environment
                     .search_read(
-                        Self::MODEL,
+                        Activity::NAME,
                         &domain,
                         &[
                             "id",
@@ -48,7 +47,7 @@ impl ActivityGroups {
             .filter_map(|row| row.get("activity_type_id").and_then(Value::as_integer))
             .collect();
         let types = environment
-            .display_names("mail.activity.type", &type_ids)
+            .display_names(ActivityType::NAME, &type_ids)
             .await?;
         let mut groups: BTreeMap<String, (Json, Vec<Json>)> = BTreeMap::new();
         for row in &rows {

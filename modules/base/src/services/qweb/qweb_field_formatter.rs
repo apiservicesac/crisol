@@ -6,6 +6,7 @@ use crisol_qweb::{HtmlEscaper, QwebRecords, QwebValue, ValueArithmetic, ValueDis
 use rust_decimal::Decimal;
 use sqlx::Row;
 
+use crate::models::{Company, Currency, Partner};
 use crate::services::{CurrencyFormat, LanguageFormats, PartnerAddress};
 
 /// Formats values as Odoo's `ir.qweb.field.*` converters do for `t-field`
@@ -16,8 +17,6 @@ pub struct QwebFieldFormatter;
 
 impl QwebFieldFormatter {
     pub const DEFAULT_DIGITS: usize = 2;
-    pub const COMPANY_MODEL: &'static str = "res.company";
-    pub const PARTNER_MODEL: &'static str = "res.partner";
     pub const CONTACT_FIELDS: [&'static str; 4] = ["name", "address", "phone", "email"];
     pub const COMMERCIAL_NAME: &'static str = "commercial_company_name";
 
@@ -282,7 +281,7 @@ impl QwebFieldFormatter {
         }
         let records = RecordSet::new(&partners.model, partners.ids.to_vec());
         let rows = records.read(environment, &readable).await?;
-        let addresses = match partners.model.as_ref() == Self::PARTNER_MODEL {
+        let addresses = match partners.model.as_ref() == Partner::NAME {
             true => PartnerAddress::display(environment, &records).await?,
             false => serde_json::Value::Null,
         };
@@ -362,7 +361,7 @@ impl QwebFieldFormatter {
             };
             if let Some(currency_id) = currency_id {
                 return Ok(QwebValue::Records(QwebRecords::new(
-                    CurrencyFormat::CURRENCY_MODEL,
+                    Currency::NAME,
                     vec![currency_id],
                 )));
             }
@@ -384,7 +383,7 @@ impl QwebFieldFormatter {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::COMPANY_MODEL, vec![company_id])
+                    .browse(Company::NAME, vec![company_id])
                     .read(environment, &["currency_id"])
                     .await
             })

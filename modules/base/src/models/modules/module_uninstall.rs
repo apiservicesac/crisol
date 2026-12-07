@@ -4,7 +4,7 @@ use crisol_macros::{methods, model};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
 
-use crate::models::InstalledModule;
+use crate::models::{InstalledModule, WindowAction};
 use crate::services::ModuleChanges;
 
 /// `base.module.uninstall`: the confirmation Odoo shows before uninstalling
@@ -113,7 +113,7 @@ impl ModuleUninstall {
             )
             .await?;
         Ok(json!({
-            "type": "ir.actions.act_window",
+            "type": WindowAction::NAME,
             "res_model": Self::NAME,
             "res_id": wizard.ids()[0],
             "target": "new",

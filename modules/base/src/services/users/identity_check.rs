@@ -4,7 +4,7 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::Authenticator;
 use serde_json::{Value as Json, json};
 
-use crate::models::{IdentityCheckWizard, Session};
+use crate::models::{IdentityCheckWizard, Session, WindowAction};
 
 /// Odoo's `check_identity`: sensitive actions (API keys) ask for the
 /// password again unless it was confirmed in this session in the last ten
@@ -58,7 +58,7 @@ impl IdentityCheck {
             })
             .await;
         Ok(Some(json!({
-            "type": "ir.actions.act_window",
+            "type": WindowAction::NAME,
             "res_model": IdentityCheckWizard::NAME,
             "res_id": wizard?.ids()[0],
             "target": "new",

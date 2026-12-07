@@ -1,10 +1,12 @@
 use std::collections::HashMap;
 
 use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_module_base::models::Partner;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
 use super::CurrentPartner;
+use crate::models::{Message, Notification};
 
 /// The user's inbox (Odoo's Discuss Inbox, as a plain list): their inbox
 /// notifications newest first with the message, its author and record,
@@ -12,9 +14,6 @@ use super::CurrentPartner;
 pub struct InboxFeed;
 
 impl InboxFeed {
-    pub const NOTIFICATION_MODEL: &'static str = "mail.notification";
-    pub const MESSAGE_MODEL: &'static str = "mail.message";
-    pub const PARTNER_MODEL: &'static str = "res.partner";
     pub const DEFAULT_LIMIT: i64 = 50;
 
     /// `{"limit": 50, "unread_only": false}` →
@@ -46,11 +45,11 @@ impl InboxFeed {
 
         environment.as_superuser(async |environment| {
             let unread = environment
-                .search_count(Self::NOTIFICATION_MODEL, &unread_domain)
+                .search_count(Notification::NAME, &unread_domain)
                 .await?;
             let notifications = environment
                 .search_read(
-                    Self::NOTIFICATION_MODEL,
+                    Notification::NAME,
                     &domain,
                     &["id", "is_read", "mail_message_id"],
                     &SearchOptions::new().order("id desc").limit(limit),
@@ -86,7 +85,7 @@ impl InboxFeed {
             return Ok(HashMap::new());
         }
         let rows = environment
-            .browse(Self::MESSAGE_MODEL, ids)
+            .browse(Message::NAME, ids)
             .read(
                 environment,
                 &[
@@ -107,7 +106,7 @@ impl InboxFeed {
             .filter_map(|row| row.get("author_id").and_then(Value::as_integer))
             .collect();
         let authors = environment
-            .display_names(Self::PARTNER_MODEL, &author_ids)
+            .display_names(Partner::NAME, &author_ids)
             .await?;
         let json = |value: Option<&Value>| match value {
             None | Some(Value::Null) => Json::Bool(false),

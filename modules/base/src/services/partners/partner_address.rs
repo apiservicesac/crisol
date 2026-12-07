@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use crisol_core::{FieldValues, Value};
 use crisol_orm::{Environment, OrmError, RecordSet};
 
+use crate::models::{Country, CountryState};
 use crate::services::AddressLayout;
 
 /// Lays out the postal address of contacts as their country writes it
@@ -11,8 +12,6 @@ use crate::services::AddressLayout;
 pub struct PartnerAddress;
 
 impl PartnerAddress {
-    pub const STATE_MODEL: &'static str = "res.country.state";
-    pub const COUNTRY_MODEL: &'static str = "res.country";
     pub const PARTNER_FIELDS: [&'static str; 7] = [
         "street",
         "street2",
@@ -31,7 +30,7 @@ impl PartnerAddress {
         let partners = records.read(environment, &Self::PARTNER_FIELDS).await?;
         let states = Self::linked(
             environment,
-            Self::STATE_MODEL,
+            CountryState::NAME,
             &partners,
             "state_id",
             &["code", "name"],
@@ -39,7 +38,7 @@ impl PartnerAddress {
         .await?;
         let countries = Self::linked(
             environment,
-            Self::COUNTRY_MODEL,
+            Country::NAME,
             &partners,
             "country_id",
             &["code", "name", "address_format"],

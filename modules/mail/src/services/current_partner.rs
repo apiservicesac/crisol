@@ -1,14 +1,13 @@
 use std::collections::HashMap;
 
 use crisol_core::Value;
+use crisol_module_base::models::User;
 use crisol_orm::{Environment, OrmError};
 
 /// The contact of the environment's user, Odoo's `env.user.partner_id`.
 pub struct CurrentPartner;
 
 impl CurrentPartner {
-    pub const USER_MODEL: &'static str = "res.users";
-
     /// None without a user (the superuser of installs and commands).
     pub async fn of(environment: &mut Environment) -> Result<Option<i64>, OrmError> {
         let Some(user_id) = environment.user_id() else {
@@ -24,7 +23,7 @@ impl CurrentPartner {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::USER_MODEL, vec![user_id])
+                    .browse(User::NAME, vec![user_id])
                     .read(environment, &["partner_id"])
                     .await
             })
@@ -43,7 +42,7 @@ impl CurrentPartner {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::USER_MODEL, user_ids.to_vec())
+                    .browse(User::NAME, user_ids.to_vec())
                     .read(environment, &["id", "partner_id"])
                     .await
             })

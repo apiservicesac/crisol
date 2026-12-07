@@ -5,7 +5,7 @@ use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError};
 use serde_json::json;
 
-use super::SmsQueue;
+use crate::models::Sms;
 
 /// How many SMS one user may send in an hour (`sms.hourly_limit_per_user`,
 /// `DEFAULT_PER_HOUR` when unset, `0` for no limit), so a stolen account
@@ -44,9 +44,7 @@ impl SmsSendingLimit {
             ["create_date", ">=", since.to_rfc3339()]
         ]))?;
         let sent = environment
-            .as_superuser(async |environment| {
-                environment.search_count(SmsQueue::MODEL, &domain).await
-            })
+            .as_superuser(async |environment| environment.search_count(Sms::NAME, &domain).await)
             .await;
         let wanted = i64::try_from(count).unwrap_or(i64::MAX);
         if sent?.saturating_add(wanted) > limit {

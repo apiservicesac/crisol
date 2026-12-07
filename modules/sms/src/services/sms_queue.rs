@@ -1,9 +1,11 @@
 use chrono::{Duration, Utc};
 use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_module_mail::models::Notification;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
 use super::{SmsFailure, SmsGateway, SmsGateways};
+use crate::models::Sms;
 
 /// The outgoing SMS queue (Odoo's `sms.sms` `_process_queue` and `send`):
 /// each queued message goes to the configured gateway. A message the
@@ -14,8 +16,6 @@ use super::{SmsFailure, SmsGateway, SmsGateways};
 pub struct SmsQueue;
 
 impl SmsQueue {
-    pub const MODEL: &'static str = "sms.sms";
-    pub const NOTIFICATION_MODEL: &'static str = "mail.notification";
     pub const OUTGOING: &'static str = "outgoing";
     pub const SENT: &'static str = "pending";
     pub const ERROR: &'static str = "error";
@@ -40,7 +40,7 @@ impl SmsQueue {
             .as_superuser(async |environment| {
                 environment
                     .search(
-                        Self::MODEL,
+                        Sms::NAME,
                         &domain,
                         &SearchOptions::new().order("id").limit(Self::BATCH_SIZE),
                     )
@@ -61,7 +61,7 @@ impl SmsQueue {
 
     async fn send_as_superuser(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
         let messages = environment
-            .browse(Self::MODEL, ids.to_vec())
+            .browse(Sms::NAME, ids.to_vec())
             .read(
                 environment,
                 &["id", "state", "to_delete", "number", "body", "retry_count"],
@@ -159,7 +159,7 @@ impl SmsQueue {
         };
         Self::write_notifications(environment, &[sms_id], notification_values).await?;
         environment
-            .browse(Self::MODEL, vec![sms_id])
+            .browse(Sms::NAME, vec![sms_id])
             .write(environment, sms_values)
             .await
     }
@@ -174,7 +174,7 @@ impl SmsQueue {
             ["sms_id_int", "in", sms_ids]
         ]))?;
         let notifications = environment
-            .search(Self::NOTIFICATION_MODEL, &domain, &SearchOptions::new())
+            .search(Notification::NAME, &domain, &SearchOptions::new())
             .await?;
         notifications.write(environment, values).await
     }
@@ -220,7 +220,7 @@ impl SmsQueue {
     ) -> Result<(), OrmError> {
         let domain = DomainParser::parse(&json!([["id", "in", ids], ["state", "in", from]]))?;
         let messages = environment
-            .search(Self::MODEL, &domain, &SearchOptions::new())
+            .search(Sms::NAME, &domain, &SearchOptions::new())
             .await?;
         if messages.is_empty() {
             return Ok(());

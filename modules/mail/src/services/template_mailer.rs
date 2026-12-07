@@ -3,6 +3,7 @@ use crisol_orm::{Environment, OrmError};
 use serde_json::Value as Json;
 
 use super::{CurrentPartner, QwebTemplateRenderer};
+use crate::models::{Mail, MailTemplate};
 
 /// Queues the email of a `mail.template` for one record (Odoo's
 /// `send_mail`): its texts rendered for the record in the language the
@@ -10,8 +11,6 @@ use super::{CurrentPartner, QwebTemplateRenderer};
 pub struct TemplateMailer;
 
 impl TemplateMailer {
-    pub const MODEL: &'static str = "mail.template";
-    pub const MAIL_MODEL: &'static str = "mail.mail";
     pub const OUTGOING_EMAIL: &'static str = "email_outgoing";
     pub const TEXT_FIELDS: [&'static str; 6] = [
         "subject",
@@ -89,9 +88,7 @@ impl TemplateMailer {
             mail.insert("record_name", Value::Text(name));
         }
         let created = environment
-            .as_superuser(async |environment| {
-                environment.create(Self::MAIL_MODEL, vec![mail]).await
-            })
+            .as_superuser(async |environment| environment.create(Mail::NAME, vec![mail]).await)
             .await;
         Ok(created?.ids()[0])
     }
@@ -120,7 +117,7 @@ impl TemplateMailer {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::MODEL, vec![template_id])
+                    .browse(MailTemplate::NAME, vec![template_id])
                     .read(
                         environment,
                         &[

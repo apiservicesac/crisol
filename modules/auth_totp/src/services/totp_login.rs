@@ -1,5 +1,6 @@
 use chrono::Utc;
 use crisol_core::{CodeTerm, FieldValues, Value};
+use crisol_module_base::models::User;
 use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
 
@@ -11,7 +12,6 @@ use super::{Base32, Totp, TotpRateLimit};
 pub struct TotpLogin;
 
 impl TotpLogin {
-    pub const USER_MODEL: &'static str = "res.users";
     pub const KIND: &'static str = "totp";
     pub const WRONG_CODE: CodeTerm = CodeTerm::new(
         "auth_totp",
@@ -35,7 +35,7 @@ impl TotpLogin {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::USER_MODEL, vec![user_id])
+                    .browse(User::NAME, vec![user_id])
                     .read(environment, &["totp_secret", "totp_last_counter"])
                     .await
             })
@@ -96,7 +96,7 @@ impl TotpLogin {
         let written = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::USER_MODEL, vec![user_id])
+                    .browse(User::NAME, vec![user_id])
                     .write(
                         environment,
                         FieldValues::new().with("totp_last_counter", counter),

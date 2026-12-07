@@ -6,6 +6,7 @@ use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
 use super::{ActivityStates, NextActivityField};
+use crate::models::Activity;
 
 /// The computed fields of `mail.activity.mixin`: each record's open
 /// activity with the nearest deadline, read as the superuser (Odoo's
@@ -13,8 +14,6 @@ use super::{ActivityStates, NextActivityField};
 pub struct ActivitySummary;
 
 impl ActivitySummary {
-    pub const MODEL: &'static str = "mail.activity";
-
     pub async fn compute(
         environment: &mut Environment,
         model: &str,
@@ -35,7 +34,7 @@ impl ActivitySummary {
             .as_superuser(async |environment| {
                 environment
                     .search_read(
-                        Self::MODEL,
+                        Activity::NAME,
                         &domain,
                         &[
                             "res_id",

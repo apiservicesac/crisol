@@ -4,14 +4,13 @@ use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
 use super::CurrentPartner;
+use crate::models::Notification;
 
 /// The user's inbox: their unread inbox notifications (Odoo's needaction
 /// messages), marked read one by one or all at once.
 pub struct InboxNotifications;
 
 impl InboxNotifications {
-    pub const MODEL: &'static str = "mail.notification";
-
     /// Marks the given notifications of the user read; all of their unread
     /// inbox notifications when none is given.
     pub async fn mark_as_read(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
@@ -31,7 +30,7 @@ impl InboxNotifications {
         environment
             .as_superuser(async |environment| {
                 let unread = environment
-                    .search(Self::MODEL, &domain, &SearchOptions::new())
+                    .search(Notification::NAME, &domain, &SearchOptions::new())
                     .await?;
                 unread
                     .write(

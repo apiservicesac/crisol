@@ -1,4 +1,5 @@
 use crisol_core::{FieldValues, Value};
+use crisol_module_base::models::Company;
 use crisol_module_base::services::QwebRendering;
 use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{Environment, OrmError};
@@ -13,7 +14,6 @@ pub struct DocumentLayoutPreview;
 
 impl DocumentLayoutPreview {
     pub const TEMPLATE: &'static str = "web.report_invoice_wizard_preview";
-    pub const COMPANY_MODEL: &'static str = "res.company";
     pub const SAVEPOINT: &'static str = "document_layout_preview";
     /// The wizard's fields the preview takes from the form.
     pub const PREVIEWED_FIELDS: [&'static str; 8] = [
@@ -32,7 +32,7 @@ impl DocumentLayoutPreview {
             return Ok(String::new());
         };
         let registry = environment.registry().clone();
-        let schema = registry.model(Self::COMPANY_MODEL)?;
+        let schema = registry.model(Company::NAME)?;
         let mut values = FieldValues::new();
         for field_name in Self::PREVIEWED_FIELDS {
             if let Some(json) = record.get(field_name) {
@@ -57,13 +57,13 @@ impl DocumentLayoutPreview {
         let written = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::COMPANY_MODEL, vec![company_id])
+                    .browse(Company::NAME, vec![company_id])
                     .write(environment, values)
                     .await
             })
             .await;
         written?;
-        let company = QwebRecords::new(Self::COMPANY_MODEL, vec![company_id]);
+        let company = QwebRecords::new(Company::NAME, vec![company_id]);
         let scope = QwebScope::new()
             .with("company", QwebValue::Records(company))
             .with("report_type", QwebValue::from("html"));

@@ -1,4 +1,5 @@
 use crisol_core::Value;
+use crisol_module_base::models::Company;
 use crisol_orm::{Environment, OrmError};
 
 /// The frame of notification emails (Odoo's `mail_notification_layout`,
@@ -6,8 +7,6 @@ use crisol_orm::{Environment, OrmError};
 pub struct EmailLayout;
 
 impl EmailLayout {
-    pub const COMPANY_MODEL: &'static str = "res.company";
-
     pub async fn notification(
         environment: &mut Environment,
         model: &str,
@@ -46,7 +45,7 @@ impl EmailLayout {
             return Ok(String::new());
         };
         let rows = environment
-            .browse(Self::COMPANY_MODEL, vec![company_id])
+            .browse(Company::NAME, vec![company_id])
             .read(environment, &["name"])
             .await?;
         Ok(rows

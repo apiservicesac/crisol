@@ -1,5 +1,6 @@
 use chrono::{Duration, Utc};
 use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_module_base::models::Partner;
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_security::SessionToken;
@@ -12,7 +13,6 @@ use serde_json::json;
 pub struct SignupTokens;
 
 impl SignupTokens {
-    pub const PARTNER_MODEL: &'static str = "res.partner";
     pub const SIGNUP: &'static str = "signup";
     pub const RESET: &'static str = "reset";
     /// Odoo's parameters and defaults for the validity of the links.
@@ -40,7 +40,7 @@ impl SignupTokens {
         let written = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::PARTNER_MODEL, vec![partner_id])
+                    .browse(Partner::NAME, vec![partner_id])
                     .write(
                         environment,
                         FieldValues::new()
@@ -74,7 +74,7 @@ impl SignupTokens {
         let found = environment
             .as_superuser(async |environment| {
                 environment
-                    .search(Self::PARTNER_MODEL, &domain, &SearchOptions::new().limit(1))
+                    .search(Partner::NAME, &domain, &SearchOptions::new().limit(1))
                     .await
             })
             .await;
@@ -86,7 +86,7 @@ impl SignupTokens {
         environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::PARTNER_MODEL, vec![partner_id])
+                    .browse(Partner::NAME, vec![partner_id])
                     .write(
                         environment,
                         FieldValues::new()

@@ -2,6 +2,8 @@ use crisol_core::{CrisolError, Domain, DomainOperator, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
+use crate::models::ReportAction;
+
 /// What printing needs of an `ir.actions.report`, found by its external
 /// identifier or by its `report_name` (Odoo's `_get_report`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -19,7 +21,6 @@ pub struct ReportDefinition {
 }
 
 impl ReportDefinition {
-    pub const MODEL: &'static str = "ir.actions.report";
     pub const FIELDS: [&'static str; 9] = [
         "name",
         "model",
@@ -79,17 +80,19 @@ impl ReportDefinition {
         reference: &str,
     ) -> Result<Vec<FieldValues>, OrmError> {
         if reference.contains('.')
-            && let Some(id) = environment.reference_in(Self::MODEL, reference).await?
+            && let Some(id) = environment
+                .reference_in(ReportAction::NAME, reference)
+                .await?
         {
             return environment
-                .browse(Self::MODEL, vec![id])
+                .browse(ReportAction::NAME, vec![id])
                 .read(environment, &Self::FIELDS)
                 .await;
         }
         let domain = Domain::condition("report_name", DomainOperator::Equal, json!(reference));
         environment
             .search_read(
-                Self::MODEL,
+                ReportAction::NAME,
                 &domain,
                 &Self::FIELDS,
                 &SearchOptions::new().limit(1),

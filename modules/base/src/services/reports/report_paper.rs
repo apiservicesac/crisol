@@ -1,15 +1,12 @@
 use crisol_core::Value;
 use crisol_orm::{Environment, OrmError, PdfPaper};
 
-use crate::models::PaperPageSize;
+use crate::models::{Company, PaperFormat, PaperPageSize};
 
 /// The paper of a report: its own paper format, else its company's, else A4.
 pub struct ReportPaper;
 
 impl ReportPaper {
-    pub const PAPER_MODEL: &'static str = "report.paperformat";
-    pub const COMPANY_MODEL: &'static str = "res.company";
-
     pub async fn of(
         environment: &mut Environment,
         paperformat_id: Option<i64>,
@@ -27,7 +24,7 @@ impl ReportPaper {
             Some(id) => Some(id),
             None => match environment.company_id() {
                 Some(company_id) => environment
-                    .browse(Self::COMPANY_MODEL, vec![company_id])
+                    .browse(Company::NAME, vec![company_id])
                     .read(environment, &["paperformat_id"])
                     .await?
                     .first()
@@ -39,7 +36,7 @@ impl ReportPaper {
             return Ok(PdfPaper::A4);
         };
         let rows = environment
-            .browse(Self::PAPER_MODEL, vec![paperformat_id])
+            .browse(PaperFormat::NAME, vec![paperformat_id])
             .read(
                 environment,
                 &[

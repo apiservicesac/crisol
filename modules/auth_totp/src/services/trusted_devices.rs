@@ -5,13 +5,14 @@ use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_security::SessionToken;
 use serde_json::{Value as Json, json};
 
+use crate::models::TrustedDevice;
+
 /// Browsers that skip the second factor for a while (Odoo's
 /// `auth_totp.device` and `td_id` cookie): `auth_totp.trusted_device_age`
 /// days, 90 by default as in Odoo 19.
 pub struct TrustedDevices;
 
 impl TrustedDevices {
-    pub const MODEL: &'static str = "auth_totp.device";
     pub const AGE_PARAMETER: &'static str = "auth_totp.trusted_device_age";
     pub const DEFAULT_AGE_DAYS: i64 = 90;
 
@@ -33,7 +34,7 @@ impl TrustedDevices {
             .as_superuser(async |environment| {
                 environment
                     .create(
-                        Self::MODEL,
+                        TrustedDevice::NAME,
                         vec![
                             FieldValues::new()
                                 .with("name", name)
@@ -69,7 +70,9 @@ impl TrustedDevices {
             ["expiration_date", ">", Utc::now().to_rfc3339()]
         ]))?;
         let count = environment
-            .as_superuser(async |environment| environment.search_count(Self::MODEL, &domain).await)
+            .as_superuser(async |environment| {
+                environment.search_count(TrustedDevice::NAME, &domain).await
+            })
             .await;
         Ok(count? > 0)
     }
@@ -81,7 +84,7 @@ impl TrustedDevices {
         environment
             .as_superuser(async |environment| {
                 let devices = environment
-                    .search(Self::MODEL, &domain, &SearchOptions::new())
+                    .search(TrustedDevice::NAME, &domain, &SearchOptions::new())
                     .await?;
                 devices.unlink(environment).await
             })

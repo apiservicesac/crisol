@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use crisol_core::{DomainParser, Value};
+use crisol_module_base::models::ReflectedModel;
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -8,8 +9,6 @@ use serde_json::{Value as Json, json};
 pub struct DocumentNames;
 
 impl DocumentNames {
-    pub const MODEL_MODEL: &'static str = "ir.model";
-
     /// The model's label in the environment's language (`ir.model.name`),
     /// its technical name when it is not reflected.
     pub async fn model_label(
@@ -33,7 +32,7 @@ impl DocumentNames {
             .as_superuser(async |environment| {
                 environment
                     .search_read(
-                        Self::MODEL_MODEL,
+                        ReflectedModel::NAME,
                         &domain,
                         &["id", "model", "name"],
                         &SearchOptions::new(),

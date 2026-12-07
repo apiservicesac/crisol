@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use crisol_core::{CodeTerm, ModelExtension, ModuleManifest};
+use crisol_module_base::models::Partner;
 use crisol_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::jobs::MailQueueJob;
@@ -17,12 +18,11 @@ pub struct MailModule;
 impl MailModule {
     pub const NAME: &'static str = "mail";
     pub const DEPENDS: [&'static str; 1] = ["base"];
-    pub const PARTNER_MODEL: &'static str = "res.partner";
 
     /// Contacts get the chatter and activities, and log changes of their
     /// name, email, phone, company and tax ID as in Odoo (Crisol has no salesperson yet).
     fn partner_extension() -> ModelExtension {
-        ModelExtension::new(Self::PARTNER_MODEL)
+        ModelExtension::new(Partner::NAME)
             .inherit(MailThread::NAME)
             .inherit(ActivityMixin::NAME)
             .tracking("name", 1)

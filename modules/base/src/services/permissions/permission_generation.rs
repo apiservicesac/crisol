@@ -2,18 +2,16 @@ use crisol_core::BoxFuture;
 use crisol_orm::sql::SqlStatement;
 use crisol_orm::{ChangeObserver, Environment, OrmError};
 
+use crate::models::{FieldPermission, Grant, Group, User};
+
 /// Grows the generation of `crisol.permission.state` with every change of
 /// groups, users, permissions or field access, in the same
 /// transaction, so every process drops the rules it compiled before.
 pub struct PermissionGeneration;
 
 impl PermissionGeneration {
-    pub const WATCHED_MODELS: [&'static str; 4] = [
-        "res.groups",
-        "res.users",
-        "crisol.grant",
-        "crisol.field.access",
-    ];
+    pub const WATCHED_MODELS: [&'static str; 4] =
+        [Group::NAME, User::NAME, Grant::NAME, FieldPermission::NAME];
 }
 
 impl ChangeObserver for PermissionGeneration {
