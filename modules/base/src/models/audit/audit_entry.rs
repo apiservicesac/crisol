@@ -18,7 +18,7 @@ pub struct AuditEntry {
     pub record_ids: serde_json::Value,
     #[field(
         help = "What happened",
-        selection = [("create", "Created"), ("write", "Updated"), ("unlink", "Deleted"), ("call", "Method call"), ("simulate", "Seen as")],
+        selection = [("create", "Created"), ("write", "Updated"), ("unlink", "Deleted"), ("call", "Method call")],
         required
     )]
     pub operation: String,

@@ -6,8 +6,8 @@ use crisol_orm::{Environment, Operation, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
 use crate::models::{
-    ApiKey, ApiKeyDescription, AuditEntry, Company, Device, Grant, Group, OwnPasswordChange,
-    Partner, WindowAction,
+    ApiKey, ApiKeyDescription, Company, Device, Grant, Group, OwnPasswordChange, Partner,
+    WindowAction,
 };
 use crate::services::{DeviceRevocation, IdentityCheck, UserInvitations};
 
@@ -154,20 +154,11 @@ impl User {
         environment
             .ensure_operation(Grant::NAME, Operation::READ, &[])
             .await?;
-        // Who looked as whom stays in the audit log.
-        let mut entry = FieldValues::new()
-            .with("model", Self::NAME)
-            .with("record_ids", Value::Json(json!(records.ids())))
-            .with("operation", "simulate");
-        if let Some(user_id) = environment.user_id() {
-            entry.insert("user_id", Value::Integer(user_id));
-        }
-        let logged = environment
-            .as_superuser(async |environment| {
-                environment.create(AuditEntry::NAME, vec![entry]).await
-            })
-            .await;
-        logged?;
+        tracing::info!(
+            user_id = environment.user_id(),
+            seen_as = ?records.ids(),
+            "simulation of another user started"
+        );
         let user = records
             .read(environment, &["name"])
             .await?

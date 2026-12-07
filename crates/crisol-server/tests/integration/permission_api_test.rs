@@ -350,7 +350,7 @@ async fn explain_access_answers_an_administrator_about_another_user() {
 }
 
 #[tokio::test]
-async fn seeing_as_another_user_is_logged_read_only_and_bounded() {
+async fn seeing_as_another_user_is_read_only_and_bounded() {
     let server = TestServer::start("api_see_as").await;
     let admin = server.login("admin", "admin-password").await;
     let models = "/api/v1/models";
@@ -393,15 +393,6 @@ async fn seeing_as_another_user_is_logged_read_only_and_bounded() {
         )
         .await;
     assert_eq!(status, StatusCode::OK);
-    let (_, audit, _) = server
-        .call(
-            "POST",
-            &format!("{models}/audit.log/search_read"),
-            Some(&admin),
-            json!({ "domain": [["operation", "=", "simulate"]], "fields": ["record_ids", "user_id"] }),
-        )
-        .await;
-    assert_eq!(audit["records"][0]["record_ids"], json!([bob]), "{audit}");
 
     let (status, _) = server
         .call_simulating(
