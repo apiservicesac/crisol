@@ -135,3 +135,162 @@ async fn the_engine_itself_still_reads_sensitive_fields() {
         1
     );
 }
+
+#[tokio::test]
+async fn relational_paths_follow_the_read_rules_of_the_comodel() {
+    let fixture = PermissionFixture::create("negative_relational_rules").await;
+    let bob = internal_user(&fixture, "bob").await;
+    let mut admin = fixture.superuser().await;
+    let internal = fixture.reference(&mut admin, "base.group_user").await;
+    let carla = fixture.user(&mut admin, "carla", vec![internal]).await;
+    admin
+        .browse("res.users", vec![carla])
+        .write(
+            &mut admin,
+            FieldValues::new()
+                .with("city", "Cusco")
+                .with("comment", "secret plan"),
+        )
+        .await
+        .unwrap();
+    fixture
+        .grant(
+            &mut admin,
+            FieldValues::new()
+                .with("model", "res.partner")
+                .with("effect", "restrict")
+                .with("operations", "read")
+                .with("domain", "[[\"city\", \"!=\", \"Cusco\"]]"),
+        )
+        .await;
+    admin.commit().await.unwrap();
+
+    let mut environment = fixture.as_user(bob).await;
+    assert_eq!(
+        search_users(&mut environment, json!([["login", "=", "carla"]])).await,
+        vec![carla],
+        "the user itself stays readable"
+    );
+    for domain in [
+        json!([["partner_id.city", "=", "Cusco"]]),
+        json!([["partner_id.comment", "ilike", "secret"]]),
+        json!([["partner_id", "any", [["city", "=", "Cusco"]]]]),
+        json!([["city", "=", "Cusco"]]),
+        json!([["comment", "ilike", "secret"]]),
+    ] {
+        assert_eq!(
+            search_users(&mut environment, domain.clone()).await,
+            Vec::<i64>::new(),
+            "{domain} must not see through the partner the user cannot read"
+        );
+    }
+    let negated = search_users(
+        &mut environment,
+        json!([
+            ["login", "=", "carla"],
+            ["partner_id", "not any", [["city", "=", "Cusco"]]]
+        ]),
+    )
+    .await;
+    assert_eq!(
+        negated,
+        vec![carla],
+        "an unreadable partner matches nothing"
+    );
+    drop(environment);
+
+    let mut admin = fixture.superuser().await;
+    assert_eq!(
+        search_users(&mut admin, json!([["partner_id.city", "=", "Cusco"]])).await,
+        vec![carla],
+        "the superuser still searches through every record"
+    );
+}
+
+#[tokio::test]
+async fn delegated_fields_follow_the_field_access_of_their_parent() {
+    let fixture = PermissionFixture::create("negative_delegated_fields").await;
+    let bob = internal_user(&fixture, "bob").await;
+    let mut admin = fixture.superuser().await;
+    let admin_user = search_users(&mut admin, json!([["login", "=", "admin"]])).await[0];
+    admin
+        .browse("res.users", vec![admin_user])
+        .write(
+            &mut admin,
+            FieldValues::new().with("phone", "+51 999 111 222"),
+        )
+        .await
+        .unwrap();
+    admin
+        .create(
+            "crisol.field.access",
+            vec![
+                FieldValues::new()
+                    .with("model", "res.partner")
+                    .with("field", "phone")
+                    .with("level", "hidden"),
+                FieldValues::new()
+                    .with("model", "res.partner")
+                    .with("field", "email")
+                    .with("level", "readonly"),
+            ],
+        )
+        .await
+        .unwrap();
+    admin.commit().await.unwrap();
+
+    let mut environment = fixture.as_user(bob).await;
+    let rows = environment
+        .browse("res.users", vec![admin_user, bob])
+        .read(&mut environment, &["name", "phone"])
+        .await
+        .unwrap();
+    assert!(
+        rows.iter()
+            .all(|row| row.get("name").is_some() && row.get("phone").is_none()),
+        "the delegated field is hidden like the partner's: {rows:?}"
+    );
+    for domain in [
+        json!([["phone", "=like", "+51%"]]),
+        json!([["partner_id.phone", "=like", "+51%"]]),
+    ] {
+        assert_field_denied(
+            environment
+                .search(
+                    "res.users",
+                    &DomainParser::parse(&domain).unwrap(),
+                    &SearchOptions::new(),
+                )
+                .await,
+            "phone",
+        );
+    }
+    assert_field_denied(
+        environment
+            .search(
+                "res.users",
+                &Domain::all(),
+                &SearchOptions::new().order("phone"),
+            )
+            .await,
+        "phone",
+    );
+    assert_field_denied(
+        environment
+            .browse("res.users", vec![bob])
+            .write(
+                &mut environment,
+                FieldValues::new().with("email", "bob@example.com"),
+            )
+            .await,
+        "email",
+    );
+    environment
+        .browse("res.users", vec![bob])
+        .write(
+            &mut environment,
+            FieldValues::new().with("name", "Bob Renamed"),
+        )
+        .await
+        .unwrap();
+}

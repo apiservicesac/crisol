@@ -2,7 +2,7 @@ use crisol_core::{Domain, DomainOperator, FieldKind};
 use sqlx::Row;
 
 use super::{CompanyRule, HierarchyResolver};
-use crate::access::{Operation, RecordGuard, SearchPaths};
+use crate::access::{Operation, ReadAccess, RecordGuard, SearchPaths};
 use crate::sql::{
     DomainCompiler, OrderClause, SqlFragment, SqlIdentifier, SqlParameters, SqlStatement,
 };
@@ -33,7 +33,7 @@ impl SearchExecutor {
             model,
             domain,
             options.include_archived,
-            access.as_ref(),
+            &access,
             &mut parameters,
         )?;
         let language = environment.language().to_owned();
@@ -86,7 +86,7 @@ impl SearchExecutor {
             model,
             domain,
             include_archived,
-            access.as_ref(),
+            &access,
             &mut parameters,
         )?;
         let sql = format!(
@@ -100,33 +100,26 @@ impl SearchExecutor {
         Ok(rows[0].try_get::<i64, _>(0)?)
     }
 
-    /// When access is enforced: fails unless the user may read the model and
-    /// search on the fields used, and returns the read rule's records.
+    /// When access is enforced: fails unless the user may read the model
+    /// and search on the fields used (at any segment of a path, in `any`
+    /// subdomains, behind related fields and in the order, each against
+    /// the model it belongs to), and returns the read rules of the model
+    /// and of the models the domain enters through relations.
     pub(crate) async fn read_access(
         environment: &mut Environment,
         model: &str,
         domain: &Domain,
         order: Option<&str>,
-    ) -> Result<Option<SqlFragment>, OrmError> {
+    ) -> Result<ReadAccess, OrmError> {
         let rules = RecordGuard::rules(environment, model, &[Operation::READ]).await?;
-        Self::ensure_searchable(environment, model, domain, order).await?;
-        Ok(rules
-            .first()
-            .and_then(|rule| rule.record_predicate())
-            .cloned())
-    }
-
-    /// Fails when a condition (at any segment of its path, in `any`
-    /// subdomains or behind a related field) or the order uses a field
-    /// hidden from the user on the model it belongs to.
-    async fn ensure_searchable(
-        environment: &mut Environment,
-        model: &str,
-        domain: &Domain,
-        order: Option<&str>,
-    ) -> Result<(), OrmError> {
+        let mut access = ReadAccess::new(
+            rules
+                .first()
+                .and_then(|rule| rule.record_predicate())
+                .cloned(),
+        );
         if !environment.enforces_access() {
-            return Ok(());
+            return Ok(access);
         }
         let registry = environment.registry().clone();
         let paths = SearchPaths::collect(&registry, model, domain, order);
@@ -137,7 +130,16 @@ impl SearchExecutor {
                 return Err(field_access.denied(field_name));
             }
         }
-        Ok(())
+        for comodel in paths.comodels() {
+            let predicate = match environment.access_rule(comodel, Operation::READ).await? {
+                Some(rule) if !rule.allowed => Some(SqlFragment::constant(false)),
+                Some(rule) => rule.record_predicate().cloned(),
+                None => None,
+            };
+            access.relate(comodel, predicate);
+        }
+        access.enforce(environment.company_ids());
+        Ok(access)
     }
 
     pub(crate) fn condition(
@@ -145,7 +147,7 @@ impl SearchExecutor {
         model: &str,
         domain: &Domain,
         include_archived: bool,
-        access: Option<&SqlFragment>,
+        access: &ReadAccess,
         parameters: &mut SqlParameters,
     ) -> Result<String, OrmError> {
         let registry = environment.registry();
@@ -166,16 +168,17 @@ impl SearchExecutor {
             domain.clone()
         };
         let mut condition = DomainCompiler::new(registry, parameters, environment.language())
+            .with_read_access(access)
             .compile(schema, Self::ALIAS, domain)?;
         if let Some(rule) =
             CompanyRule::condition(schema, Self::ALIAS, environment.company_ids(), parameters)?
         {
             condition = format!("{condition} AND {rule}");
         }
-        if let Some(access) = access {
+        if let Some(predicate) = access.record_predicate() {
             condition = format!(
                 "{condition} AND COALESCE(({}), FALSE)",
-                parameters.append(access, Self::ALIAS)
+                parameters.append(predicate, Self::ALIAS)
             );
         }
         Ok(condition)

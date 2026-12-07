@@ -58,14 +58,8 @@ impl GroupExecutor {
             selected.push(Self::sum_expression(sum_field)?);
         }
         let domain = &HierarchyResolver::resolve(environment, model, domain).await?;
-        let condition = SearchExecutor::condition(
-            environment,
-            model,
-            domain,
-            false,
-            access.as_ref(),
-            &mut parameters,
-        )?;
+        let condition =
+            SearchExecutor::condition(environment, model, domain, false, &access, &mut parameters)?;
         let sql = format!(
             "SELECT {} FROM {} {} WHERE {condition} GROUP BY 1 ORDER BY 1 NULLS LAST",
             selected.join(", "),

@@ -4,11 +4,14 @@ use crate::Registry;
 
 /// Every field a search reads, on the model it belongs to: the fields of
 /// each segment of a condition's path, of `any` subdomains, of the paths
-/// behind non-stored related and delegated fields, and of the order.
-/// Unknown fields are skipped: compiling the domain reports them.
+/// behind non-stored related and delegated fields, and of the order. The
+/// models the search enters through relations are kept too, so their read
+/// rules can join the subqueries. Unknown fields are skipped: compiling
+/// the domain reports them.
 #[derive(Debug, Default)]
 pub struct SearchPaths {
     fields: Vec<(String, String)>,
+    comodels: Vec<String>,
 }
 
 impl SearchPaths {
@@ -26,6 +29,11 @@ impl SearchPaths {
     /// `(model, field)` pairs, in the order they were met, without repeats.
     pub fn fields(&self) -> &[(String, String)] {
         &self.fields
+    }
+
+    /// The models searched through relations, without repeats.
+    pub fn comodels(&self) -> &[String] {
+        &self.comodels
     }
 
     fn domain(&mut self, registry: &Registry, model: &str, domain: &Domain) {
@@ -70,6 +78,7 @@ impl SearchPaths {
             return;
         };
         if path.len() > 1 {
+            self.add_comodel(comodel);
             self.path(registry, comodel, &path[1..], condition);
             return;
         }
@@ -81,7 +90,10 @@ impl SearchPaths {
             DomainOperator::Any | DomainOperator::NotAny
         ) && let Ok(subdomain) = DomainParser::parse(&condition.value)
         {
+            self.add_comodel(comodel);
             self.domain(registry, comodel, &subdomain);
+        } else if !field.has_column() {
+            self.add_comodel(comodel);
         }
     }
 
@@ -92,6 +104,12 @@ impl SearchPaths {
             .any(|(known_model, known_field)| known_model == model && known_field == field_name)
         {
             self.fields.push((model.to_owned(), field_name.to_owned()));
+        }
+    }
+
+    fn add_comodel(&mut self, comodel: &str) {
+        if !self.comodels.iter().any(|known| known == comodel) {
+            self.comodels.push(comodel.to_owned());
         }
     }
 }

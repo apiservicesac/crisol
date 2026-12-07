@@ -24,13 +24,17 @@ impl FieldAccess {
         }
     }
 
-    /// The same access with these fields hidden as well.
-    pub fn hiding<'f>(&self, field_names: impl IntoIterator<Item = &'f str>) -> Self {
+    /// The same access with these levels added; a field keeps its most
+    /// restrictive level.
+    pub fn restricting<'f>(
+        &self,
+        levels: impl IntoIterator<Item = (&'f str, FieldAccessLevel)>,
+    ) -> Self {
         let mut access = self.clone();
-        for field_name in field_names {
-            access
-                .levels
-                .insert(field_name.to_owned(), FieldAccessLevel::Hidden);
+        for (field_name, level) in levels {
+            if level < access.level(field_name) {
+                access.levels.insert(field_name.to_owned(), level);
+            }
         }
         access
     }

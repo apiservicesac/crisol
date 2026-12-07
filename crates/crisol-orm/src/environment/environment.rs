@@ -6,7 +6,9 @@ use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
 use super::{MessageTranslator, SearchOptions};
-use crate::access::{AccessPolicy, AccessRule, FieldAccess, Operation, RecordGuard};
+use crate::access::{
+    AccessFuture, AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, Operation, RecordGuard,
+};
 use crate::records::{
     CreateExecutor, DisplayNameResolver, GroupExecutor, HierarchyResolver, OnchangeExecutor,
     SearchExecutor,
@@ -204,32 +206,53 @@ impl Environment {
     /// Hidden and read-only fields, `None` when access is not enforced.
     /// Sensitive fields (password hashes, secrets, tokens) are hidden from
     /// everyone: no read, search, order, grouping or write reaches them
-    /// outside `enter_sudo`.
-    pub async fn field_access(
-        &mut self,
-        model: &str,
-    ) -> Result<Option<Arc<FieldAccess>>, OrmError> {
-        if !self.enforces_access() {
-            return Ok(None);
-        }
-        let Some(policy) = self.access_policy.clone() else {
-            return Ok(None);
-        };
-        let granted = policy.field_access(self, model).await?;
-        let registry = self.registry.clone();
-        let Ok(schema) = registry.model(model) else {
-            return Ok(Some(granted));
-        };
-        let mut sensitive = schema
-            .fields()
-            .iter()
-            .filter(|field| field.sensitive)
-            .map(|field| field.name.as_str())
-            .peekable();
-        if sensitive.peek().is_none() {
-            return Ok(Some(granted));
-        }
-        Ok(Some(Arc::new(granted.hiding(sensitive))))
+    /// outside `enter_sudo`. Fields delegated from an `_inherits` parent
+    /// carry the parent's access as well.
+    pub fn field_access<'a>(
+        &'a mut self,
+        model: &'a str,
+    ) -> AccessFuture<'a, Option<Arc<FieldAccess>>> {
+        Box::pin(async move {
+            if !self.enforces_access() {
+                return Ok(None);
+            }
+            let Some(policy) = self.access_policy.clone() else {
+                return Ok(None);
+            };
+            let granted = policy.field_access(self, model).await?;
+            let registry = self.registry.clone();
+            let Ok(schema) = registry.model(model) else {
+                return Ok(Some(granted));
+            };
+            let mut restrictions: Vec<(&str, FieldAccessLevel)> = schema
+                .fields()
+                .iter()
+                .filter(|field| field.sensitive)
+                .map(|field| (field.name.as_str(), FieldAccessLevel::Hidden))
+                .collect();
+            let mut parent_accesses = Vec::new();
+            for delegation in &schema.delegations {
+                if let Some(parent_access) = self.field_access(&delegation.parent_model).await? {
+                    parent_accesses.push((delegation.link_field.as_str(), parent_access));
+                }
+            }
+            for (link, parent_access) in &parent_accesses {
+                for (field_name, level) in parent_access.restricted() {
+                    let delegated = schema.field(field_name).is_ok_and(|field| {
+                        field.related.as_ref().is_some_and(|related| {
+                            related.delegated_through.as_deref() == Some(*link)
+                        })
+                    });
+                    if delegated {
+                        restrictions.push((field_name, level));
+                    }
+                }
+            }
+            if restrictions.is_empty() {
+                return Ok(Some(granted));
+            }
+            Ok(Some(Arc::new(granted.restricting(restrictions))))
+        })
     }
 
     /// Fails when the user may not do `operation` on `model` at all.

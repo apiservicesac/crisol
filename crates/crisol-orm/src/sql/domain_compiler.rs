@@ -5,6 +5,7 @@ use crisol_core::{
 use serde_json::Value as Json;
 
 use super::{ColumnValues, JsonValueReader, SqlIdentifier, SqlParameters, TranslatedText};
+use crate::access::ReadAccess;
 use crate::{FieldAttachments, ModelSchema, OrmError, Registry};
 
 /// Compiles a domain into a SQL condition with bound parameters.
@@ -17,6 +18,9 @@ pub struct DomainCompiler<'a> {
     /// Language of translatable fields.
     language: &'a str,
     alias_count: usize,
+    /// The user's read rules for the subqueries on comodels; `None` (grant
+    /// domains, the superuser) compiles relations over every record.
+    read_access: Option<&'a ReadAccess>,
 }
 
 impl<'a> DomainCompiler<'a> {
@@ -30,7 +34,14 @@ impl<'a> DomainCompiler<'a> {
             parameters,
             language,
             alias_count: 0,
+            read_access: None,
         }
+    }
+
+    /// Relations only match the comodel records the user may read.
+    pub fn with_read_access(mut self, read_access: &'a ReadAccess) -> Self {
+        self.read_access = Some(read_access);
+        self
     }
 
     pub fn compile(
@@ -148,7 +159,13 @@ impl<'a> DomainCompiler<'a> {
         })?;
         let target = self.registry.model(comodel)?;
         let sub_alias = self.next_alias();
-        let condition = self.compile(target, &sub_alias, subdomain)?;
+        let mut condition = self.compile(target, &sub_alias, subdomain)?;
+        if let Some(read_access) = self.read_access
+            && let Some(rule) =
+                read_access.relation_condition(target, &sub_alias, self.parameters)?
+        {
+            condition = format!("({condition}) AND {rule}");
+        }
         let table = SqlIdentifier::quote(&target.table)?;
         let own_id = SqlIdentifier::qualified(alias, ModelSchema::ID)?;
         let sub_id = SqlIdentifier::qualified(&sub_alias, ModelSchema::ID)?;
