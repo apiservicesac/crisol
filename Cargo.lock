@@ -479,6 +479,7 @@ dependencies = [
  "crisol-loader",
  "crisol-module-auth-signup",
  "crisol-module-auth-totp",
+ "crisol-module-auth-totp-mail",
  "crisol-module-base",
  "crisol-module-l10n-pe",
  "crisol-module-mail",
@@ -596,6 +597,27 @@ dependencies = [
  "sha1",
  "sha2",
  "tokio",
+]
+
+[[package]]
+name = "crisol-module-auth-totp-mail"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "crisol-core",
+ "crisol-macros",
+ "crisol-module-auth-totp",
+ "crisol-module-base",
+ "crisol-module-mail",
+ "crisol-orm",
+ "crisol-security",
+ "crisol-testkit",
+ "getrandom 0.4.3",
+ "hmac",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

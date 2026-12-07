@@ -99,7 +99,8 @@ crisol/
 │   ├── auth_signup/           # invitations and password resets by email
 │   ├── phone_validation/      # phone numbers per country, mail.thread.phone (docs/12-phone-sms-and-sign-in.md)
 │   ├── sms/                   # SMS queue, templates and composer through a configured gateway
-│   └── auth_totp/             # two-factor authentication with an authenticator app
+│   ├── auth_totp/             # two-factor authentication with an authenticator app
+│   └── auth_totp_mail/        # 2FA by email when enforced, security emails, invitations
 ├── bench/                     # the same benchmark for Odoo (odoo shell)
 └── docs/
 ```

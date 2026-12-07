@@ -1,0 +1,10 @@
+name = "auth_totp_mail"
+version = "0.1.0"
+summary = "2FA Invite mail"
+shortdesc = "2FA Invite mail"
+author = "Crisol"
+category = "Hidden/Tools"
+license = "Other OSI approved licence"
+icon = "mail"
+depends = ["auth_totp", "mail"]
+auto_install = true

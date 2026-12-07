@@ -80,3 +80,13 @@ Administrators manage SMS and templates; internal users read templates and send 
 - A new password forgets the user's trusted browsers (Odoo's `change_password` override).
 
 The methods the login calls are private methods of `res.users` (`mfa_type`, `mfa_trusted_device`, `mfa_prepare`, `mfa_check`, `mfa_trust_device`), overridable like any method: `auth_totp_mail` adds its email code through them.
+
+### By email and enforced (`auth_totp_mail`)
+
+`auth_totp_mail` (Odoo's, installed with `auth_totp` and `mail`) adds:
+
+- **Enforce two-factor authentication** in General Settings ▸ Permissions: Employees only (internal users) or All users (`auth_totp.policy`, Odoo's `employee_required` and `all_required`; ticking the box picks Employees only, an onchange method). Users the policy names who did not enable an authenticator app get a code by email at login (`totp_mail`): "Settings: 2Fa New Login" (`auth_totp_mail.mail_template_totp_mail_code`, sent at once) with the device, browser and address, the code valid for the hour, the login page offering Re-send email. The code is Odoo's: an HOTP of the hour keyed by an HMAC of the database secret (`database.secret`, created at first use) over the user's id, login and last login, so logging in spends it. Five emails and five tries an hour; an authenticator app, once enabled, wins over the email.
+- **Security updates**: enabling or disabling the second factor queues "Security Update: 2FA Activated" or "… Deactivated" to the user (`auth_totp_mail.account_security_alert`, Odoo's security alert).
+- **Invite to use 2FA** on the user form of a user without it, for Access Rights administrators (`action_totp_invite`): "Settings: 2Fa Invitation" (`auth_totp_mail.mail_template_totp_invite`, sent at once) links to the web client, where My Preferences ▸ Security has Enable 2FA. Odoo also binds the invitation and Disable to the users list as server actions, which Crisol does not have.
+
+Odoo's alert of a new connection to an account with 2FA from an untrusted device is left out.

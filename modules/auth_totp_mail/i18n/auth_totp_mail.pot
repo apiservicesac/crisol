@@ -1,0 +1,176 @@
+# Translation of Crisol.
+# This file contains the translation of the following modules:
+# 	* auth_totp_mail
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Crisol\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: auth_totp_mail
+#. odoo-python
+#: code:modules/auth_totp_mail/src/services/totp_mail_login.rs:0
+msgid "1 hour"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:mail.template,body_html:auth_totp_mail.mail_template_totp_mail_code
+msgid ""
+"<div style=\"font-family: sans-serif; font-size: 14px; color: #1f2937;\">\n"
+"<p>Dear {{ object.name }},</p>\n"
+"<p>Someone is trying to log in into your account with a new device.</p>\n"
+"<ul>\n"
+"<li>Location: {{ ctx.location }}</li>\n"
+"<li>Device: {{ ctx.device }}</li>\n"
+"<li>Browser: {{ ctx.browser }}</li>\n"
+"<li>IP address: {{ ctx.ip }}</li>\n"
+"</ul>\n"
+"<p>If this is you, please enter the following code to complete the login:</p>\n"
+"<p style=\"text-align: center;\"><span style=\"display: inline-block; padding: 8px 16px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 24px; letter-spacing: 4px;\">{{ ctx.code }}</span></p>\n"
+"<p><small>Please note that this code expires in {{ ctx.expiration }}.</small></p>\n"
+"<p>If you did NOT initiate this log-in, you should immediately change your password to ensure account security.</p>\n"
+"<p>We also strongly recommend enabling the two-factor authentication using an authenticator app to help secure your account.</p>\n"
+"</div>"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:mail.template,body_html:auth_totp_mail.account_security_alert
+msgid ""
+"<div style=\"font-family: sans-serif; font-size: 14px; color: #1f2937;\">\n"
+"<p>Dear {{ object.name }},</p>\n"
+"<p>{{ ctx.content }}</p>\n"
+"<p>Date: {{ ctx.date }}</p>\n"
+"<p>If you don't recognize it, you should change your password immediately: use Reset Password on the login page.</p>\n"
+"<p>Otherwise, you can safely ignore this email.</p>\n"
+"</div>"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:mail.template,body_html:auth_totp_mail.mail_template_totp_invite
+msgid ""
+"<div style=\"font-family: sans-serif; font-size: 14px; color: #1f2937;\">\n"
+"<p>Dear {{ object.name }},</p>\n"
+"<p>{{ ctx.inviter }} requested you activate two-factor authentication to protect your account.</p>\n"
+"<p>Two-factor Authentication (\"2FA\") is a system of double authentication. The first one is done with your password and the second one with a code you get from a dedicated mobile app. Popular ones include Authy, Google Authenticator or the Microsoft Authenticator.</p>\n"
+"<p><a href=\"{{ ctx.invite_url }}\" style=\"display: inline-block; padding: 8px 16px; background-color: #0d7680; color: #ffffff; text-decoration: none; border-radius: 6px;\">Activate my two-factor Authentication</a></p>\n"
+"<p>Then open My Preferences, Security, and choose Enable 2FA.</p>\n"
+"</div>"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:ir.model.fields.selection,name:auth_totp_mail.selection__res_config_settings__auth_totp_policy__all_required
+msgid "All users"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:ir.model,name:auth_totp_mail.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:ir.model.fields.selection,name:auth_totp_mail.selection__res_config_settings__auth_totp_policy__employee_required
+msgid "Employees only"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model_terms:ir.ui.view,arch_db:auth_totp_mail.res_config_settings_view_form
+msgid ""
+"Enforce the two-factor authentication by email for employees or for all "
+"users (including portal users) if they didn't enable any other two-factor "
+"authentication method."
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:ir.model.fields,field_description:auth_totp_mail.field_res_config_settings__auth_totp_enforce
+msgid "Enforce two-factor authentication"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:mail.template,subject:auth_totp_mail.mail_template_totp_invite
+msgid ""
+"Invitation to activate two-factor authentication on your Crisol account"
+msgstr ""
+
+#. module: auth_totp_mail
+#. odoo-python
+#: code:modules/auth_totp_mail/src/services/totp_invitations.rs:0
+msgid ""
+"Invitation to use two-factor authentication sent for the following user(s): "
+"%s"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model_terms:ir.ui.view,arch_db:auth_totp_mail.view_users_form
+msgid "Invite to use 2FA"
+msgstr ""
+
+#. module: auth_totp_mail
+#. odoo-python
+#: code:modules/auth_totp_mail/src/services/security_update_notifier.rs:0
+msgid "Security Update: 2FA Activated"
+msgstr ""
+
+#. module: auth_totp_mail
+#. odoo-python
+#: code:modules/auth_totp_mail/src/services/security_update_notifier.rs:0
+msgid "Security Update: 2FA Deactivated"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:mail.template,name:auth_totp_mail.mail_template_totp_invite
+msgid "Settings: 2Fa Invitation"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:mail.template,name:auth_totp_mail.mail_template_totp_mail_code
+msgid "Settings: 2Fa New Login"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:mail.template,name:auth_totp_mail.account_security_alert
+msgid "Settings: Security Update"
+msgstr ""
+
+#. module: auth_totp_mail
+#. odoo-python
+#: code:modules/auth_totp_mail/src/services/totp_mail_login.rs:0
+msgid "The code could not be sent by email: %s"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:ir.model.fields,field_description:auth_totp_mail.field_res_config_settings__auth_totp_policy
+msgid "Two-factor authentication enforcing policy"
+msgstr ""
+
+#. module: auth_totp_mail
+#. odoo-python
+#: code:modules/auth_totp_mail/src/services/security_update_notifier.rs:0
+msgid "Two-factor authentication has been activated on your account"
+msgstr ""
+
+#. module: auth_totp_mail
+#. odoo-python
+#: code:modules/auth_totp_mail/src/services/security_update_notifier.rs:0
+msgid "Two-factor authentication has been deactivated on your account"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:ir.model,name:auth_totp_mail.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:mail.template,subject:auth_totp_mail.mail_template_totp_mail_code
+msgid "Your two-factor authentication code"
+msgstr ""
+
+#. module: auth_totp_mail
+#: model:mail.template,subject:auth_totp_mail.account_security_alert
+msgid "{{ ctx.subject }}"
+msgstr ""
