@@ -1,15 +1,17 @@
 //! Crisol ORM: registry, inheritance chains and set-based SQL execution.
 
-pub mod access;
-pub mod attachment;
-pub mod environment;
-pub mod error;
-pub mod method;
-pub mod module;
-pub mod pdf;
-pub mod records;
-pub mod registry;
-pub mod schema;
+mod access;
+mod attachment;
+mod environment;
+mod error;
+mod method;
+mod module;
+mod pdf;
+mod records;
+mod registry;
+mod schema;
+/// Raw SQL for the kernel crates (jobs, security, loader): statements,
+/// parameters and identifier quoting. Modules use the ORM's API.
 pub mod sql;
 
 pub use access::{AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, Operation};

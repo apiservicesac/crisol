@@ -14,6 +14,6 @@ pub use field_access::FieldAccess;
 pub use field_access_level::FieldAccessLevel;
 pub(crate) use nested_write_guard::NestedWriteGuard;
 pub use operation::Operation;
-pub use read_access::ReadAccess;
+pub(crate) use read_access::ReadAccess;
 pub(crate) use record_guard::RecordGuard;
-pub use search_paths::SearchPaths;
+pub(crate) use search_paths::SearchPaths;

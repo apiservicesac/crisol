@@ -9,13 +9,18 @@ use crate::Registry;
 /// rules can join the subqueries. Unknown fields are skipped: compiling
 /// the domain reports them.
 #[derive(Debug, Default)]
-pub struct SearchPaths {
+pub(crate) struct SearchPaths {
     fields: Vec<(String, String)>,
     comodels: Vec<String>,
 }
 
 impl SearchPaths {
-    pub fn collect(registry: &Registry, model: &str, domain: &Domain, order: Option<&str>) -> Self {
+    pub(crate) fn collect(
+        registry: &Registry,
+        model: &str,
+        domain: &Domain,
+        order: Option<&str>,
+    ) -> Self {
         let mut paths = Self::default();
         paths.domain(registry, model, domain);
         for term in order.unwrap_or_default().split(',') {
@@ -27,12 +32,12 @@ impl SearchPaths {
     }
 
     /// `(model, field)` pairs, in the order they were met, without repeats.
-    pub fn fields(&self) -> &[(String, String)] {
+    pub(crate) fn fields(&self) -> &[(String, String)] {
         &self.fields
     }
 
     /// The models searched through relations, without repeats.
-    pub fn comodels(&self) -> &[String] {
+    pub(crate) fn comodels(&self) -> &[String] {
         &self.comodels
     }
 
