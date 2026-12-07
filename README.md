@@ -27,6 +27,8 @@ Everything runs in Docker through the Makefile:
 make db-up                      # development PostgreSQL on 127.0.0.1:55432
 make test                       # tests in parallel, each on its own database cloned on the development server
 make lint                       # rustfmt + clippy without warnings
+make deny                       # RustSec advisories, licenses and sources of the crates (deny.toml)
+make web-audit                  # known vulnerabilities of the web client's packages
 make bench RECORDS=1000000      # ORM benchmark on a disposable database
 make cargo ARGS="run -p crisol-cli -- inspect res.partner"
 make web-install && make web-build   # web client in web/dist

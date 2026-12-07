@@ -1,0 +1,63 @@
+# cargo-deny checks of the dependency tree: `make deny` and the CI run them.
+
+[graph]
+all-features = false
+
+[advisories]
+# Every RustSec advisory, of any crate of the tree, fails the check unless it
+# is listed here with the reason it does not apply.
+unmaintained = "all"
+unsound = "all"
+ignore = [
+    # heapless 0.7 (unsound IndexMap, Deque, SortedLinkedList, treiber stack,
+    # Spsc) and atomic-polyfill (unmaintained) only come in through
+    # phonenumber -> postcard's default `heapless-cas` feature, which decodes
+    # the embedded phone metadata; none of those APIs sees user input there.
+    # Upstream: whisperfish/rust-phonenumber#113 and PR #111 drop postcard's
+    # default features. Remove these entries once a phonenumber release does.
+    { id = "RUSTSEC-2026-0574", reason = "heapless 0.7 via phonenumber/postcard, unused API" },
+    { id = "RUSTSEC-2026-0575", reason = "heapless 0.7 via phonenumber/postcard, unused API" },
+    { id = "RUSTSEC-2026-0576", reason = "heapless 0.7 via phonenumber/postcard, unused API" },
+    { id = "RUSTSEC-2026-0577", reason = "heapless 0.7 via phonenumber/postcard, unused API" },
+    { id = "RUSTSEC-2026-0578", reason = "heapless 0.7 via phonenumber/postcard, unused API" },
+    { id = "RUSTSEC-2026-0579", reason = "heapless 0.7 via phonenumber/postcard, unused API" },
+    { id = "RUSTSEC-2026-0580", reason = "heapless 0.7 via phonenumber/postcard, unused API" },
+    { id = "RUSTSEC-2026-0581", reason = "heapless 0.7 via phonenumber/postcard, unused API" },
+    { id = "RUSTSEC-2026-0582", reason = "heapless 0.7 via phonenumber/postcard, unused API" },
+    { id = "RUSTSEC-2023-0089", reason = "atomic-polyfill unmaintained, via phonenumber/postcard" },
+    # chrono is maintained in a reduced mode; no vulnerability. Moving to jiff
+    # or time is a decision of its own.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained notice, no vulnerability" },
+]
+
+[licenses]
+# Licenses compatible with MPL-2.0 that the tree uses; anything else fails.
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "MPL-2.0",
+    "CDLA-Permissive-2.0",
+    "0BSD",
+    "BSL-1.0",
+    "Unlicense",
+    "CC0-1.0",
+]
+confidence-threshold = 0.9
+
+[bans]
+# Duplicated versions are reported, not refused: most come from crates
+# waiting on their own dependencies.
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

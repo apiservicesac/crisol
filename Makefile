@@ -10,6 +10,9 @@ TEST_DATABASE_PREFIX ?= $(subst -,_,$(notdir $(CURDIR)))_test
 NODE_IMAGE ?= node:24
 SERVER_PORT ?= 8090
 PDF_ENGINE_CONTAINER ?= crisol-pdf
+CARGO_DENY_VERSION ?= 0.22.3
+# cargo-deny fetches the RustSec database with git, which the slim image lacks.
+DENY_IMAGE ?= rust:1-bookworm
 PDF_ENGINE_PORT ?= 9222
 WEB_DEV_PORT ?= 5190
 
@@ -21,7 +24,7 @@ DOCKER_RUN = docker run --rm --network host \
 	-v $(CURDIR):/workspace -w /workspace \
 	$(RUST_IMAGE)
 
-.PHONY: build test lint fmt bench cargo db-up db-down pdf-up pdf-down serve web-install web-dev web-build web-test web-format web-check
+.PHONY: build test lint fmt deny bench cargo db-up db-down pdf-up pdf-down serve web-install web-dev web-build web-test web-format web-check web-audit
 
 build:
 	$(DOCKER_RUN) cargo build --workspace
@@ -34,6 +37,11 @@ lint:
 
 fmt:
 	$(DOCKER_RUN) sh -c "rustup component add rustfmt >/dev/null 2>&1; cargo fmt --all"
+
+# Advisories (RustSec), licenses, sources and duplicates of the dependency
+# tree with cargo-deny (deny.toml), built once into .cargo-home.
+deny:
+	$(DOCKER_RUN:$(RUST_IMAGE)=$(DENY_IMAGE)) sh -c "cargo install --locked --quiet cargo-deny --version $(CARGO_DENY_VERSION) && cargo deny --locked check"
 
 bench:
 	$(DOCKER_RUN) cargo run --release -p crisol-cli -- bench --records $(or $(RECORDS),1000000)
@@ -91,3 +99,7 @@ web-format:
 # Formatting, lint, type check, unit tests and production build, with zero warnings.
 web-check:
 	$(NODE_RUN) sh -c "corepack pnpm check"
+
+# Known vulnerabilities of the web client's packages (the npm advisory database).
+web-audit:
+	$(NODE_RUN) sh -c "corepack pnpm audit"
