@@ -18,6 +18,8 @@ export function isCollectionViewType(mode: string): mode is CollectionViewType {
  */
 export class CollectionState {
   static readonly pageSize = 80;
+  /** Lists count their records up to this many, then show `10000+` (Odoo's `count_limit`). */
+  static readonly countLimit = 10000;
   static readonly searchDefaultPrefix = 'search_default_';
 
   /** null until the user switches views: the action's first view mode applies. */

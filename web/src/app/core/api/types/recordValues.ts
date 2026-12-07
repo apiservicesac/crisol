@@ -17,12 +17,16 @@ export interface SearchReadRequest {
   order?: string;
   limit: number;
   offset: number;
+  /** Count the total up to this many records only. */
+  count_limit?: number;
   context?: SearchContext;
 }
 
 export interface SearchReadResult {
   records: ServerRecord[];
   total: number;
+  /** More records match than `count_limit`: `total` is the limit. */
+  total_limited: boolean;
 }
 
 export type NameSearchResult = Many2oneValue;

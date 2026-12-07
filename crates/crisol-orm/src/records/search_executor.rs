@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldKind};
+use crisol_core::{Domain, DomainOperator, FieldKind, Value};
 use sqlx::Row;
 
 use super::{CompanyRule, HierarchyResolver};
@@ -70,11 +70,15 @@ impl SearchExecutor {
             .collect()
     }
 
+    /// Counts the matching records; with `limit`, stops counting there
+    /// (Odoo's `search_count(limit=)`), so a count over a large table
+    /// costs no more than reading that many ids.
     pub async fn count(
         environment: &mut Environment,
         model: &str,
         domain: &Domain,
         include_archived: bool,
+        limit: Option<i64>,
     ) -> Result<i64, OrmError> {
         let access = Self::read_access(environment, model, domain, None).await?;
         let domain = &HierarchyResolver::resolve(environment, model, domain).await?;
@@ -89,11 +93,20 @@ impl SearchExecutor {
             &access,
             &mut parameters,
         )?;
-        let sql = format!(
-            "SELECT count(*) FROM {} {} WHERE {condition}",
-            SqlIdentifier::quote(&schema.table)?,
-            Self::ALIAS
-        );
+        let table = SqlIdentifier::quote(&schema.table)?;
+        let sql = match limit {
+            Some(limit) => {
+                let limit = parameters.push_value(&FieldKind::Integer, &Value::Integer(limit))?;
+                format!(
+                    "SELECT count(*) FROM (SELECT 1 FROM {table} {} WHERE {condition} LIMIT {limit}) counted",
+                    Self::ALIAS
+                )
+            }
+            None => format!(
+                "SELECT count(*) FROM {table} {} WHERE {condition}",
+                Self::ALIAS
+            ),
+        };
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
             .await?;

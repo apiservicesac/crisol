@@ -6,6 +6,8 @@ pub struct SearchOptions {
     pub offset: Option<i64>,
     /// Also return archived records (`active = false`), Odoo's `active_test=False`.
     pub include_archived: bool,
+    /// Counts stop at this many records (`search_count_with`).
+    pub count_limit: Option<i64>,
 }
 
 impl SearchOptions {
@@ -25,6 +27,11 @@ impl SearchOptions {
 
     pub fn offset(mut self, offset: i64) -> Self {
         self.offset = Some(offset);
+        self
+    }
+
+    pub fn count_limit(mut self, count_limit: i64) -> Self {
+        self.count_limit = Some(count_limit);
         self
     }
 

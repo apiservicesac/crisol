@@ -293,6 +293,7 @@ export class ActionPage {
         ...(order ? { order } : {}),
         limit: CollectionState.pageSize,
         offset: this.state().offset(),
+        count_limit: CollectionState.countLimit,
         context: this.searchContext.context(),
       }),
       enabled: this.ready() && this.ungrouped(),
@@ -302,6 +303,7 @@ export class ActionPage {
   protected readonly records = computed(() => (this.ungrouped() ? (this.recordsQuery.data()?.records ?? []) : []));
   protected readonly recordIds = computed(() => this.records().map((record) => record.id));
   protected readonly total = computed(() => this.recordsQuery.data()?.total ?? 0);
+  protected readonly totalLimited = computed(() => this.recordsQuery.data()?.total_limited ?? false);
   protected readonly setupError = computed(() => this.fieldsQuery.error() ?? this.viewQuery.error());
   protected readonly loading = computed(
     () =>
@@ -329,7 +331,8 @@ export class ActionPage {
     }
     const total = this.total();
     const first = total === 0 ? 0 : this.state().offset() + 1;
-    return `${first}-${Math.min(this.state().offset() + CollectionState.pageSize, total)} / ${total}`;
+    const last = this.state().offset() + CollectionState.pageSize;
+    return this.totalLimited() ? `${first}-${last} / ${total}+` : `${first}-${Math.min(last, total)} / ${total}`;
   });
 
   protected readonly bulkActions = injectBulkActions({

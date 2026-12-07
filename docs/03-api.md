@@ -145,7 +145,9 @@ All record endpoints are `POST` with a JSON body.
 ```json
 { "domain": [["name", "ilike", "acme"]], "fields": ["name", "partner_id"], "order": "name", "limit": 80, "offset": 0 }
 ```
-→ `{ "records": [ { "id": 7, "name": "Acme", "partner_id": [3, "Beta"] } ], "total": 1 }`
+→ `{ "records": [ { "id": 7, "name": "Acme", "partner_id": [3, "Beta"] } ], "total": 1, "total_limited": false }`
+
+`"count_limit": 10000` counts the total up to that many records only, as Odoo's `count_limit`: counting every match of a large table costs as much as reading it. When more records match, `total` is the limit and `total_limited` is `true`; the web client's lists send it and show `1-80 / 10000+`.
 
 Archived records (`active` false) are left out unless the domain mentions `active`. `"context": { "active_test": false }` (Odoo's context key, which the web client takes from the action's `context`, as the Currencies action's) finds them too; `read_group` and `name_search` take the same `context`.
 

@@ -352,7 +352,7 @@ impl Environment {
     }
 
     pub async fn search_count(&mut self, model: &str, domain: &Domain) -> Result<i64, OrmError> {
-        SearchExecutor::count(self, model, domain, false).await
+        SearchExecutor::count(self, model, domain, false, None).await
     }
 
     pub async fn search_read(
@@ -366,14 +366,22 @@ impl Environment {
         records.read(self, field_names).await
     }
 
-    /// Counts like a search with these options (archived records included or not).
+    /// Counts like a search with these options (archived records included
+    /// or not), up to their `count_limit` when they have one.
     pub async fn search_count_with(
         &mut self,
         model: &str,
         domain: &Domain,
         options: &SearchOptions,
     ) -> Result<i64, OrmError> {
-        SearchExecutor::count(self, model, domain, options.include_archived).await
+        SearchExecutor::count(
+            self,
+            model,
+            domain,
+            options.include_archived,
+            options.count_limit,
+        )
+        .await
     }
 
     /// Groups by one field (`city`, `date_order:month`) with counts and sums.

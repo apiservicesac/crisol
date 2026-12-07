@@ -90,6 +90,32 @@ async fn the_list_and_the_form_cost_the_same_for_any_page() {
         )
         .await;
     QueryBudget::constant(16).assert_within("list of 80 contacts", 80, list);
+    let (_, limited, _) = server
+        .call(
+            "POST",
+            "/api/v1/models/res.partner/search_read",
+            Some(&ana),
+            json!({ "domain": [["city", "=", "Lima"]], "fields": ["name"], "limit": 10, "count_limit": 50 }),
+        )
+        .await;
+    assert_eq!(
+        (limited["total"].clone(), limited["total_limited"].clone()),
+        (json!(50), json!(true)),
+        "the count stops at count_limit"
+    );
+    let (_, exact, _) = server
+        .call(
+            "POST",
+            "/api/v1/models/res.partner/search_read",
+            Some(&ana),
+            json!({ "domain": [["city", "=", "Lima"]], "fields": ["name"], "limit": 10, "count_limit": RECORDS }),
+        )
+        .await;
+    assert_eq!(
+        (exact["total"].clone(), exact["total_limited"].clone()),
+        (json!(RECORDS), json!(false)),
+        "as many records as the limit are not more than it"
+    );
     let form = server
         .measured(
             "POST",

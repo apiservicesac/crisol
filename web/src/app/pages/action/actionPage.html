@@ -58,7 +58,7 @@
     <crisol-pager
       [label]="pagerLabel()"
       [hasPrevious]="state().offset() > 0"
-      [hasNext]="!grouping() && state().offset() + pageSize < total()"
+      [hasNext]="!grouping() && (totalLimited() || state().offset() + pageSize < total())"
       (previous)="movePage(-1)"
       (next)="movePage(1)"
     />

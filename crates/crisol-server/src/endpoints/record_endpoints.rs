@@ -48,10 +48,30 @@ impl RecordEndpoints {
             .environment
             .search_read(&model, &domain, &fields, &options)
             .await?;
-        let total = scope.environment.search_count(&model, &domain).await?;
+        let (total, total_limited) = match request.count_limit {
+            Some(count_limit) => {
+                let counted = scope
+                    .environment
+                    .search_count_with(
+                        &model,
+                        &domain,
+                        &SearchOptions::new().count_limit(count_limit.max(0) + 1),
+                    )
+                    .await?;
+                (counted.min(count_limit), counted > count_limit)
+            }
+            None => (
+                scope.environment.search_count(&model, &domain).await?,
+                false,
+            ),
+        };
         let records = RecordSerializer::serialize(&mut scope.environment, schema, &records).await?;
         scope.commit().await?;
-        Ok(Json(json!({ "records": records, "total": total })))
+        Ok(Json(json!({
+            "records": records,
+            "total": total,
+            "total_limited": total_limited,
+        })))
     }
 
     pub async fn read(
