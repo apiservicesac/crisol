@@ -13,7 +13,7 @@ use serde_json::{Value as JsonValue, json};
 use crate::content::{ContentDisposition, ContentResponse};
 use crate::request_scope::RequestScope;
 use crate::requests::ReportQuery;
-use crate::{ApiError, ServerState};
+use crate::{ApiError, ApiResult, ServerState};
 
 /// The Print menu and its files (Odoo's `/report/<converter>/<name>`):
 /// `GET /api/v1/reports?model=&ids=` lists the reports bound to a model that
@@ -33,11 +33,9 @@ impl ReportEndpoints {
     pub(crate) const ATTACHMENT_MODEL: &'static str = "ir.attachment";
 
     pub(crate) async fn list(
-        State(state): State<ServerState>,
+        mut scope: RequestScope,
         Query(query): Query<ReportQuery>,
-        headers: HeaderMap,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let model = query
             .model
             .clone()
@@ -131,12 +129,7 @@ impl ReportEndpoints {
     }
 
     /// The state of a print job: `{"state", "error", "ready"}`.
-    pub(crate) async fn job(
-        State(state): State<ServerState>,
-        Path(job_id): Path<i64>,
-        headers: HeaderMap,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    pub(crate) async fn job(mut scope: RequestScope, Path(job_id): Path<i64>) -> ApiResult {
         let (job, file) = Self::job_file(&mut scope, job_id).await?;
         scope.commit().await?;
         Ok(Json(json!({
@@ -149,10 +142,9 @@ impl ReportEndpoints {
     /// The file a print job made.
     pub(crate) async fn job_content(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(job_id): Path<i64>,
-        headers: HeaderMap,
     ) -> Result<Response, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
         let (_, file) = Self::job_file(&mut scope, job_id).await?;
         scope.commit().await?;
         let file =

@@ -4,12 +4,12 @@ use axum::http::HeaderMap;
 use axum::response::Response;
 use crisol_core::Value;
 use crisol_transport::MimeSniffer;
-use serde_json::{Value as JsonValue, json};
+use serde_json::json;
 
 use crate::content::{ContentResponse, RecordFieldContent, UploadForm};
 use crate::request_scope::RequestScope;
 use crate::requests::ContentQuery;
-use crate::{ApiError, ServerState};
+use crate::{ApiError, ApiResult, ServerState};
 
 /// `POST /api/v1/content` stores a file for a binary or image field and
 /// answers its reference, which a create or write then sets on the field;
@@ -19,10 +19,9 @@ pub(crate) struct ContentEndpoints;
 impl ContentEndpoints {
     pub(crate) async fn upload(
         State(state): State<ServerState>,
-        headers: HeaderMap,
+        scope: RequestScope,
         multipart: Multipart,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let form = UploadForm::read(multipart, state.max_upload_bytes).await?;
         let [file] = form.files.as_slice() else {
             return Err(ApiError::bad_request("send exactly one `file` part"));
@@ -40,11 +39,11 @@ impl ContentEndpoints {
 
     pub(crate) async fn download(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path((model, id, field_name)): Path<(String, i64, String)>,
         Query(query): Query<ContentQuery>,
         headers: HeaderMap,
     ) -> Result<Response, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         let field = RecordFieldContent::field(schema, &field_name)?;

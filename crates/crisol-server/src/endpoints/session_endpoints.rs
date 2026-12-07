@@ -13,7 +13,7 @@ use crate::request_scope::RequestScope;
 use crate::requests::{LoginRequest, SecondFactorRequest};
 use crate::responses::DisplayNames;
 use crate::second_factor::SecondFactor;
-use crate::{ApiError, ServerState};
+use crate::{ApiError, ApiResult, ServerState};
 
 /// Login, logout and the current session.
 pub(crate) struct SessionEndpoints;
@@ -234,11 +234,7 @@ impl SessionEndpoints {
         Ok(response)
     }
 
-    pub(crate) async fn current(
-        State(state): State<ServerState>,
-        headers: HeaderMap,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    pub(crate) async fn current(mut scope: RequestScope) -> ApiResult {
         let body = Self::describe(&mut scope.environment, &scope.user).await?;
         scope.commit().await?;
         Ok(Json(body))

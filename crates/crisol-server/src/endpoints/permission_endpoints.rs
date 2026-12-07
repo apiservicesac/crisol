@@ -1,6 +1,5 @@
 use axum::Json;
 use axum::extract::{Path, State};
-use axum::http::HeaderMap;
 use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Operation, SearchOptions};
@@ -10,7 +9,7 @@ use sqlx::Row;
 
 use crate::request_scope::RequestScope;
 use crate::requests::{ExplainRequest, SimulateRequest};
-use crate::{ApiError, ServerState};
+use crate::{ApiError, ApiResult, ServerState};
 
 /// The permission screens' endpoints: operations of a model, explain,
 /// simulate a user, review a grant's SQL, and the privileges of the user form.
@@ -23,10 +22,9 @@ impl PermissionEndpoints {
     /// `GET /permissions/operations/{model}`: standard and named operations.
     pub(crate) async fn operations(
         State(state): State<ServerState>,
+        scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let registry = state.registry.current();
         registry.model(&model)?;
         let mut operations: Vec<JsonValue> = Operation::STANDARD
@@ -50,10 +48,9 @@ impl PermissionEndpoints {
     /// `POST /permissions/explain`: why a user may or may not do something.
     pub(crate) async fn explain(
         State(state): State<ServerState>,
-        headers: HeaderMap,
+        mut scope: RequestScope,
         Json(request): Json<ExplainRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         scope.ensure(Self::GRANT_MODEL, Operation::READ).await?;
         state.registry.current().model(&request.model)?;
         let explanation = PermissionExplainer::explain(
@@ -75,10 +72,9 @@ impl PermissionEndpoints {
     /// `POST /permissions/simulate`: what a user may do on each model.
     pub(crate) async fn simulate(
         State(state): State<ServerState>,
-        headers: HeaderMap,
+        mut scope: RequestScope,
         Json(request): Json<SimulateRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         scope.ensure(Self::GRANT_MODEL, Operation::READ).await?;
         let environment = &mut scope.environment;
         let user = environment
@@ -140,10 +136,9 @@ impl PermissionEndpoints {
     /// PostgreSQL's plan for it reads the whole table.
     pub(crate) async fn review(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(grant_id): Path<i64>,
-        headers: HeaderMap,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         scope.ensure(Self::GRANT_MODEL, Operation::READ).await?;
         let environment = &mut scope.environment;
         let grants = environment
@@ -213,11 +208,7 @@ impl PermissionEndpoints {
 
     /// `GET /permissions/privileges`: applications, their privileges and
     /// the groups each offers, lowest first, for the user form.
-    pub(crate) async fn privileges(
-        State(state): State<ServerState>,
-        headers: HeaderMap,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    pub(crate) async fn privileges(mut scope: RequestScope) -> ApiResult {
         let environment = &mut scope.environment;
         let loaded = environment
             .as_superuser(async |environment| Self::load_privileges(environment).await)

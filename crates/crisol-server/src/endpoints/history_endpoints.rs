@@ -2,7 +2,6 @@ use std::collections::HashMap;
 
 use axum::Json;
 use axum::extract::{Path, State};
-use axum::http::HeaderMap;
 use chrono::{DateTime, Utc};
 use crisol_core::{FieldKind, Value};
 use crisol_orm::Operation;
@@ -13,7 +12,7 @@ use sqlx::Row;
 use crate::request_scope::RequestScope;
 use crate::requests::HistoryRequest;
 use crate::responses::{DisplayNames, ValueLabeler};
-use crate::{ApiError, ServerState};
+use crate::{ApiResult, ServerState};
 
 /// The audit trail of one record, newest first, with readable old → new values.
 pub(crate) struct HistoryEndpoints;
@@ -24,11 +23,10 @@ impl HistoryEndpoints {
 
     pub(crate) async fn history(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
         Json(request): Json<HistoryRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         scope
             .environment
             .ensure_operation(&model, Operation::READ, &[request.id])

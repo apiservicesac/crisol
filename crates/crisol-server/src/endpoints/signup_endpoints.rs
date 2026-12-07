@@ -9,7 +9,7 @@ use serde_json::{Value as JsonValue, json};
 use super::SessionEndpoints;
 use crate::http::RequestClient;
 use crate::requests::{ResetPasswordRequest, SignupQuery, SignupRequest};
-use crate::{ApiError, ServerState};
+use crate::{ApiError, ApiResult, ServerState};
 
 /// The pages of signup links, without a session (Odoo's `/web/signup` and
 /// `/web/reset_password`): they call the private methods `auth_signup`
@@ -27,7 +27,7 @@ impl SignupEndpoints {
     pub(crate) async fn info(
         State(state): State<ServerState>,
         Query(query): Query<SignupQuery>,
-    ) -> Result<Json<JsonValue>, ApiError> {
+    ) -> ApiResult {
         let mut environment = Self::environment(&state).await?;
         let info = Self::call(
             &mut environment,

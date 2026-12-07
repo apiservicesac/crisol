@@ -1,5 +1,7 @@
 use std::sync::Arc;
 
+use axum::extract::FromRequestParts;
+use axum::http::request::Parts;
 use axum::http::{HeaderMap, StatusCode, header};
 use crisol_orm::{Environment, Operation, OrmError};
 use crisol_security::{
@@ -157,5 +159,17 @@ impl RequestScope {
             return Ok(self.environment.rollback().await?);
         }
         Ok(self.environment.commit().await?)
+    }
+}
+
+impl FromRequestParts<ServerState> for RequestScope {
+    type Rejection = ApiError;
+
+    /// The scope of an authenticated request, as a handler argument.
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &ServerState,
+    ) -> Result<Self, Self::Rejection> {
+        Self::open(state, &parts.headers).await
     }
 }

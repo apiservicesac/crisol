@@ -1,16 +1,14 @@
 use std::collections::BTreeMap;
 
 use axum::Json;
-use axum::extract::State;
-use axum::http::HeaderMap;
 use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::SearchOptions;
 use serde_json::{Value as JsonValue, json};
 
+use crate::ApiResult;
 use crate::interface_groups::InterfaceGroups;
 use crate::request_scope::RequestScope;
 use crate::views::WindowActionReader;
-use crate::{ApiError, ServerState};
 
 /// `GET /menus`: the menu tree the user may see, with the actions it opens;
 /// names are translatable fields read in the user's language. A menu shows
@@ -22,11 +20,7 @@ pub(crate) struct MenuEndpoints;
 impl MenuEndpoints {
     pub(crate) const MENU_MODEL: &'static str = "ir.ui.menu";
 
-    pub(crate) async fn list(
-        State(state): State<ServerState>,
-        headers: HeaderMap,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    pub(crate) async fn list(mut scope: RequestScope) -> ApiResult {
         let menus = scope
             .environment
             .as_superuser(async |environment| {

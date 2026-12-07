@@ -5,14 +5,14 @@ use axum::response::{IntoResponse, Redirect, Response};
 use crisol_core::{BaseGroups, FieldValues, Value};
 use crisol_orm::{Environment, FieldAttachments, ModelSchema, Operation};
 use crisol_transport::MimeSniffer;
-use serde_json::{Value as JsonValue, json};
+use serde_json::json;
 use subtle::ConstantTimeEq;
 
 use crate::content::{ContentResponse, UploadForm};
 use crate::request_scope::RequestScope;
 use crate::requests::ContentQuery;
 use crate::responses::RecordSerializer;
-use crate::{ApiError, ServerState};
+use crate::{ApiError, ApiResult, ServerState};
 
 /// `POST /api/v1/attachments` (multipart upload) and
 /// `GET /api/v1/attachments/{id}/content` (download).
@@ -40,10 +40,9 @@ impl AttachmentEndpoints {
     /// `res_id` when given (the user must be able to write that record).
     pub(crate) async fn upload(
         State(state): State<ServerState>,
-        headers: HeaderMap,
+        mut scope: RequestScope,
         multipart: Multipart,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         scope.ensure(Self::MODEL, Operation::CREATE).await?;
         let form = UploadForm::read(multipart, state.max_upload_bytes).await?;
         if form.files.is_empty() {

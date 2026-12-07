@@ -2,6 +2,7 @@
 //! and the web client files.
 
 mod api_error;
+mod api_result;
 mod content;
 mod crisol_server;
 mod endpoints;
@@ -17,6 +18,7 @@ mod server_state;
 mod views;
 
 pub use api_error::ApiError;
+use api_result::ApiResult;
 pub use crisol_server::CrisolServer;
 pub use http::{CrossSiteGuard, ForwardedHeaders, RequestStatistics, SecurityHeaders};
 pub use module_operations::ModuleOperations;

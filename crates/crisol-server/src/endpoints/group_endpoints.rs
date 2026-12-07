@@ -2,7 +2,6 @@ use std::collections::HashMap;
 
 use axum::Json;
 use axum::extract::{Path, State};
-use axum::http::HeaderMap;
 use chrono::{Months, NaiveDate};
 use crisol_core::{DomainParser, FieldKind, ServerDateFormat, Value};
 use serde_json::{Map, Value as JsonValue, json};
@@ -10,7 +9,7 @@ use serde_json::{Map, Value as JsonValue, json};
 use crate::request_scope::RequestScope;
 use crate::requests::ReadGroupRequest;
 use crate::responses::{DisplayNames, ValueLabeler};
-use crate::{ApiError, ServerState};
+use crate::{ApiResult, ServerState};
 
 /// `read_group`: one group per value of a field, with counts, sums and the
 /// domain that opens each group's records.
@@ -19,11 +18,10 @@ pub(crate) struct GroupEndpoints;
 impl GroupEndpoints {
     pub(crate) async fn read_group(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
         Json(request): Json<ReadGroupRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         let (field_name, granularity) = request

@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, State};
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::StatusCode;
 use crisol_core::DomainParser;
 use crisol_orm::{MethodExposure, Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
@@ -12,7 +12,7 @@ use crate::requests::{
     OnchangeRequest, ReadRequest, SearchReadRequest, WriteRequest,
 };
 use crate::responses::RecordSerializer;
-use crate::{ApiError, FieldLabelCache, ModuleOperations, ServerState};
+use crate::{ApiError, ApiResult, FieldLabelCache, ModuleOperations, ServerState};
 
 /// CRUD, name search and method calls on any model. The ORM enforces the
 /// user's permissions; every change gets an audit entry.
@@ -21,11 +21,10 @@ pub(crate) struct RecordEndpoints;
 impl RecordEndpoints {
     pub(crate) async fn search_read(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
         Json(request): Json<SearchReadRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         let domain = DomainParser::parse(&request.domain)?;
@@ -75,11 +74,10 @@ impl RecordEndpoints {
 
     pub(crate) async fn read(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
         Json(request): Json<ReadRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         let fields: Vec<&str> = request.fields.iter().map(String::as_str).collect();
@@ -95,11 +93,10 @@ impl RecordEndpoints {
 
     pub(crate) async fn create(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
         Json(request): Json<CreateRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let registry = state.registry.current();
         let values = ValuesReader::read(registry.model(&model)?, &request.values)?;
         let created = scope
@@ -115,11 +112,10 @@ impl RecordEndpoints {
 
     pub(crate) async fn write(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
         Json(request): Json<WriteRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let registry = state.registry.current();
         let values = ValuesReader::read(registry.model(&model)?, &request.values)?;
         let records = scope.environment.browse(&model, request.ids.clone());
@@ -140,11 +136,10 @@ impl RecordEndpoints {
     /// without writing (Odoo's `onchange`).
     pub(crate) async fn onchange(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
         Json(request): Json<OnchangeRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         let values = ValuesReader::read_form(schema, &request.values)?;
@@ -164,12 +159,10 @@ impl RecordEndpoints {
     }
 
     pub(crate) async fn unlink(
-        State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
         Json(request): Json<IdsRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let records = scope.environment.browse(&model, request.ids.clone());
         records.unlink(&mut scope.environment).await?;
         scope.commit().await?;
@@ -180,11 +173,10 @@ impl RecordEndpoints {
     /// besides `read`; hidden fields are left out.
     pub(crate) async fn export(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
         Json(request): Json<ExportRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         let fields: Vec<&str> = request.fields.iter().map(String::as_str).collect();
@@ -201,11 +193,10 @@ impl RecordEndpoints {
     /// Creates records from imported rows: the user needs `import` and `create`.
     pub(crate) async fn import(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
         Json(request): Json<ImportRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         scope.ensure(&model, Operation::IMPORT).await?;
@@ -226,12 +217,10 @@ impl RecordEndpoints {
     }
 
     pub(crate) async fn name_search(
-        State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
         Json(request): Json<NameSearchRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let limit = request
             .limit
             .unwrap_or(NameSearchRequest::DEFAULT_LIMIT)
@@ -251,11 +240,10 @@ impl RecordEndpoints {
 
     pub(crate) async fn call(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path((model, method)): Path<(String, String)>,
-        headers: HeaderMap,
         Json(request): Json<CallRequest>,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         let registry = state.registry.current();
         let chain = registry.method(&model, &method)?;
         if chain.exposure == MethodExposure::Private {

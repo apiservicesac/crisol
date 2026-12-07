@@ -1,6 +1,5 @@
 use axum::Json;
 use axum::extract::{Path, Query, State};
-use axum::http::HeaderMap;
 use crisol_loader::ViewArchService;
 use std::collections::HashMap;
 
@@ -15,7 +14,7 @@ use crate::responses::FieldMetadata;
 use crate::views::{
     ActionReferences, ArchAccessFilter, ArchJsonConverter, DefaultViewBuilder, ViewLocator,
 };
-use crate::{ApiError, ServerState};
+use crate::{ApiError, ApiResult, ServerState};
 
 /// Field descriptions and resolved views of a model.
 pub(crate) struct MetadataEndpoints;
@@ -23,10 +22,9 @@ pub(crate) struct MetadataEndpoints;
 impl MetadataEndpoints {
     pub(crate) async fn fields(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path(model): Path<String>,
-        headers: HeaderMap,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         scope.ensure(&model, Operation::READ).await?;
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
@@ -80,11 +78,10 @@ impl MetadataEndpoints {
 
     pub(crate) async fn view(
         State(state): State<ServerState>,
+        mut scope: RequestScope,
         Path((model, view_type)): Path<(String, String)>,
         Query(query): Query<ViewQuery>,
-        headers: HeaderMap,
-    ) -> Result<Json<JsonValue>, ApiError> {
-        let mut scope = RequestScope::open(&state, &headers).await?;
+    ) -> ApiResult {
         scope.ensure(&model, Operation::READ).await?;
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
