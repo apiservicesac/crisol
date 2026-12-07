@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use crisol_core::FieldValues;
 use crisol_module_base::BaseModule;
 use crisol_module_base::services::{ConfigParameters, EgressPolicy};
-use crisol_module_l10n_pe::PeruLocalizationModule;
+use crisol_module_l10n_pe::L10nPeModule;
 use crisol_module_l10n_pe::services::{TaxpayerLookup, TaxpayerRecord};
 use crisol_orm::Environment;
 use crisol_testkit::TestDatabase;
@@ -87,7 +87,7 @@ async fn database(label: &str) -> (TestDatabase, Environment) {
     let database = TestDatabase::installed_from_template(
         "l10n_pe",
         label,
-        &[&BaseModule, &PeruLocalizationModule],
+        &[&BaseModule, &L10nPeModule],
         &["l10n_pe"],
     )
     .await;

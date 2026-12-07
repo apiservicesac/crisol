@@ -3,7 +3,7 @@ use crisol_core::{CrisolError, Domain, DomainOperator, FieldValues, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, Operation, OrmError, RecordSet, SearchOptions};
 use crisol_security::{AccessExplanation, PermissionEngine, PermissionExplainer};
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as Json, json};
 
 use super::{
     AccessExplanationField, AccessExplanationLine, Grant, ReflectedField, ReflectedModel, User,
@@ -94,10 +94,10 @@ impl AccessExplanationWizard {
     async fn permission_get(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
-        Ok(JsonValue::Array(
+        Ok(Json::Array(
             Self::named_permissions(environment)
                 .into_iter()
                 .map(|name| json!([name, name]))
@@ -111,8 +111,8 @@ impl AccessExplanationWizard {
     async fn action_explain(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = arguments;
         environment
             .ensure_operation(Grant::NAME, Operation::READ, &[])

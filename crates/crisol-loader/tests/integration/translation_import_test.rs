@@ -6,7 +6,7 @@ use crisol_loader::{
     TranslationCatalog, TranslationOverwrite, ViewArchService,
 };
 use crisol_module_base::BaseModule;
-use crisol_module_l10n_pe::PeruLocalizationModule;
+use crisol_module_l10n_pe::L10nPeModule;
 use crisol_orm::{Environment, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 use crisol_testkit::DisposableDatabase;
 use crisol_views::XmlDocumentWriter;
@@ -291,7 +291,7 @@ async fn state_name(environment: &mut Environment, xml_id: &str, language: &str)
 async fn peru_turns_on_spanish_with_its_own_department_names() {
     let database = DisposableDatabase::create("loader_l10n_pe_translations").await;
     let pool = database.pool.clone();
-    let modules: Vec<&dyn Module> = vec![&BaseModule, &PeruLocalizationModule];
+    let modules: Vec<&dyn Module> = vec![&BaseModule, &L10nPeModule];
     let registry = Arc::new(RegistryBuilder::build(&modules, &["l10n_pe".to_owned()]).unwrap());
     let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
     ModuleInstaller::install(&mut environment, &modules)

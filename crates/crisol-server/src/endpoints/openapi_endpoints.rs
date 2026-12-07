@@ -2,13 +2,13 @@ use axum::Json;
 use axum::extract::State;
 use serde_json::{Value as JsonValue, json};
 
-use super::ImageEndpoint;
+use super::ImageEndpoints;
 use crate::ServerState;
 
 /// `GET /api/openapi.json`: the generic API, with the installed models listed.
-pub(crate) struct OpenApiEndpoint;
+pub(crate) struct OpenApiEndpoints;
 
-impl OpenApiEndpoint {
+impl OpenApiEndpoints {
     pub(crate) async fn document(State(state): State<ServerState>) -> Json<JsonValue> {
         let registry = state.registry.current();
         let models: Vec<&str> = registry
@@ -141,7 +141,7 @@ impl OpenApiEndpoint {
         );
         let mut sized_parameters = field_parameters(JsonValue::Null);
         if let JsonValue::Array(parameters) = &mut sized_parameters {
-            parameters.push(json!({ "name": "size", "in": "path", "required": true, "schema": { "type": "integer", "enum": ImageEndpoint::SIZES } }));
+            parameters.push(json!({ "name": "size", "in": "path", "required": true, "schema": { "type": "integer", "enum": ImageEndpoints::SIZES } }));
         }
         paths.insert(
             "/api/v1/image/{model}/{id}/{field}/{size}".into(),

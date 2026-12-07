@@ -1,7 +1,7 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as Json, json};
 
 use super::{Company, Group};
 use crate::services::{
@@ -48,15 +48,14 @@ impl ConfigSettings {
     async fn default_get(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = arguments;
         let mut values = SettingsValues::current(environment).await?;
-        if let JsonValue::Object(other) = records.call(environment, "get_values", json!({})).await?
-        {
+        if let Json::Object(other) = records.call(environment, "get_values", json!({})).await? {
             values.extend(other);
         }
-        Ok(JsonValue::Object(values))
+        Ok(Json::Object(values))
     }
 
     /// Values of the fields no convention covers: General Settings' counts
@@ -65,12 +64,10 @@ impl ConfigSettings {
     async fn get_values(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
-        Ok(JsonValue::Object(
-            GeneralSettings::values(environment).await?,
-        ))
+        Ok(Json::Object(GeneralSettings::values(environment).await?))
     }
 
     /// Update Info: the current company in its form.
@@ -78,8 +75,8 @@ impl ConfigSettings {
     async fn open_company(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
         Ok(json!({
             "type": "ir.actions.act_window",
@@ -97,8 +94,8 @@ impl ConfigSettings {
     async fn open_new_user_default_groups(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
         let group_id = XmlReferences::record_id(environment, NewUserGroups::DEFAULT_GROUP).await?;
         Ok(json!({
@@ -117,8 +114,8 @@ impl ConfigSettings {
     async fn set_values(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = arguments;
         let names: Vec<String> = SettingsValues::fields(environment)?
             .into_iter()
@@ -128,7 +125,7 @@ impl ConfigSettings {
         for record in records.read(environment, &names).await? {
             SettingsValues::apply(environment, &record).await?;
         }
-        Ok(JsonValue::Null)
+        Ok(Json::Null)
     }
 
     /// Save: `set_values`, then the modules to install and uninstall are
@@ -137,8 +134,8 @@ impl ConfigSettings {
     async fn execute(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = arguments;
         records.call(environment, "set_values", json!({})).await?;
         let names: Vec<String> = SettingsValues::fields(environment)?
@@ -161,17 +158,17 @@ impl ConfigSettings {
     async fn module_changes(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = records;
         let names = |key: &str| -> Vec<String> {
             arguments
                 .get(key)
-                .and_then(JsonValue::as_array)
+                .and_then(Json::as_array)
                 .map(|names| {
                     names
                         .iter()
-                        .filter_map(JsonValue::as_str)
+                        .filter_map(Json::as_str)
                         .map(str::to_owned)
                         .collect()
                 })

@@ -1,4 +1,4 @@
-use crisol_loader::CodeTerm;
+use crisol_core::CodeTerm;
 
 use crate::serialization::ValueLabeler;
 

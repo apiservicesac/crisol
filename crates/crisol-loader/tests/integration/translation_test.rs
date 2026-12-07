@@ -1,7 +1,8 @@
 use std::path::Path;
 
+use crisol_core::CodeTerm;
 use crisol_loader::{
-    AddonsDirectory, CodeTerm, DeclarativeModule, PoEntry, PoFile, PoReader, PoReference, PoWriter,
+    AddonsDirectory, DeclarativeModule, PoEntry, PoFile, PoReader, PoReference, PoWriter,
     TranslationExporter, TranslationFileChain,
 };
 use crisol_module_base::BaseModule;

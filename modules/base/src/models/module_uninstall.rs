@@ -2,7 +2,7 @@ use crisol_core::typed::Many2many;
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as Json, json};
 
 use super::InstalledModule;
 use crate::services::ModuleChanges;
@@ -51,8 +51,8 @@ impl ModuleUninstall {
     async fn action_uninstall(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = arguments;
         let mut names = Vec::new();
         for record in records.read(environment, &["module_ids"]).await? {
@@ -71,8 +71,8 @@ impl ModuleUninstall {
     async fn compute_impacted_module_ids(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = records;
         let mut answer = Vec::new();
         for record in ComputeArguments::records(&arguments) {
@@ -80,24 +80,21 @@ impl ModuleUninstall {
                 .as_array()
                 .into_iter()
                 .flatten()
-                .filter_map(JsonValue::as_i64)
+                .filter_map(Json::as_i64)
                 .collect();
             let show_all = record["show_all"].as_bool().unwrap_or(false);
             answer.push(json!(
                 Self::impacted(environment, &module_ids, show_all).await?
             ));
         }
-        Ok(JsonValue::Array(answer))
+        Ok(Json::Array(answer))
     }
 }
 
 impl ModuleUninstall {
     /// The wizard for some modules, with the installed modules uninstalling
     /// them takes along.
-    pub async fn open(
-        environment: &mut Environment,
-        module_ids: &[i64],
-    ) -> Result<JsonValue, OrmError> {
+    pub async fn open(environment: &mut Environment, module_ids: &[i64]) -> Result<Json, OrmError> {
         let applications = environment
             .browse(InstalledModule::NAME, module_ids.to_vec())
             .read(environment, &["application"])

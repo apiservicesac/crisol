@@ -8,8 +8,8 @@ use axum::routing::{get, post};
 use tower_http::services::{ServeDir, ServeFile};
 
 use crate::endpoints::{
-    ActionEndpoints, AttachmentEndpoints, ContentEndpoints, GroupEndpoint, HistoryEndpoint,
-    ImageEndpoint, MenuEndpoints, MetadataEndpoints, OpenApiEndpoint, PermissionEndpoints,
+    ActionEndpoints, AttachmentEndpoints, ContentEndpoints, GroupEndpoints, HistoryEndpoints,
+    ImageEndpoints, MenuEndpoints, MetadataEndpoints, OpenApiEndpoints, PermissionEndpoints,
     RecordEndpoints, ReportEndpoints, SessionEndpoints, SignupEndpoints,
 };
 use crate::{ApiError, CrossSiteGuard, ForwardedHeaders, SecurityHeaders, ServerState};
@@ -62,9 +62,9 @@ impl CrisolServer {
             )
             .route(
                 "/models/{model}/read_group",
-                post(GroupEndpoint::read_group),
+                post(GroupEndpoints::read_group),
             )
-            .route("/models/{model}/history", post(HistoryEndpoint::history))
+            .route("/models/{model}/history", post(HistoryEndpoints::history))
             .route("/models/{model}/export", post(RecordEndpoints::export))
             .route("/models/{model}/import", post(RecordEndpoints::import))
             .route(
@@ -105,10 +105,10 @@ impl CrisolServer {
                 "/report/jobs/{id}/content",
                 get(ReportEndpoints::job_content),
             )
-            .route("/image/{model}/{id}/{field}", get(ImageEndpoint::original))
+            .route("/image/{model}/{id}/{field}", get(ImageEndpoints::original))
             .route(
                 "/image/{model}/{id}/{field}/{size}",
-                get(ImageEndpoint::sized),
+                get(ImageEndpoints::sized),
             )
             .fallback(|| async { ApiError::not_found("unknown endpoint") });
         let secure = state.secure_cookie;
@@ -117,7 +117,7 @@ impl CrisolServer {
         );
         let router = Router::new()
             .nest("/api/v1", api)
-            .route("/api/openapi.json", get(OpenApiEndpoint::document))
+            .route("/api/openapi.json", get(OpenApiEndpoints::document))
             .with_state(state);
         let router = match web_directory {
             Some(directory) => {

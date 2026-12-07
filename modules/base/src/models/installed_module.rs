@@ -2,7 +2,7 @@ use crisol_core::typed::{Many2one, One2many};
 use crisol_core::{CodeTerm, CrisolError, Domain, DomainOperator, FieldValues, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet, SearchOptions};
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as Json, json};
 
 use super::{ModuleCategory, ModuleDependency, ModuleUninstall};
 use crate::services::ModuleChanges;
@@ -126,8 +126,8 @@ impl InstalledModule {
     async fn button_immediate_install(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = arguments;
         let names = Self::names(environment, records.ids()).await?;
         ModuleChanges::mark(environment, &names, &[]).await?;
@@ -139,8 +139,8 @@ impl InstalledModule {
     async fn button_immediate_upgrade(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = arguments;
         let installed = Domain::condition("id", DomainOperator::In, json!(records.ids())).and(
             Domain::condition("state", DomainOperator::Equal, json!(Self::INSTALLED)),
@@ -157,8 +157,8 @@ impl InstalledModule {
     async fn button_uninstall_wizard(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = arguments;
         let names = Self::names(environment, records.ids()).await?;
         if names.iter().any(|name| name == Self::BASE) {
@@ -199,7 +199,7 @@ impl InstalledModule {
             .await
     }
 
-    fn reload() -> JsonValue {
+    fn reload() -> Json {
         json!({ "type": "ir.actions.client", "tag": Self::RELOAD })
     }
 }

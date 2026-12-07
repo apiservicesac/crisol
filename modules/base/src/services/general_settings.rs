@@ -1,6 +1,6 @@
 use crisol_core::{Domain, DomainOperator, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
-use serde_json::{Map, Value as JsonValue, json};
+use serde_json::{Map, Value as Json, json};
 
 use super::{GroupImplication, NewUserGroups, XmlReferences};
 use crate::models::{Company, Country, CountryState, Group, Language, ReflectedField, User};
@@ -10,14 +10,14 @@ use crate::models::{Company, Country, CountryState, Group, Language, ReflectedFi
 pub struct GeneralSettings;
 
 impl GeneralSettings {
-    pub async fn values(environment: &mut Environment) -> Result<Map<String, JsonValue>, OrmError> {
+    pub async fn values(environment: &mut Environment) -> Result<Map<String, Json>, OrmError> {
         environment.enter_sudo();
         let values = Self::read(environment).await;
         environment.leave_sudo();
         values
     }
 
-    async fn read(environment: &mut Environment) -> Result<Map<String, JsonValue>, OrmError> {
+    async fn read(environment: &mut Environment) -> Result<Map<String, Json>, OrmError> {
         let mut values = Map::new();
         values.insert(
             "active_user_count".to_owned(),

@@ -6,9 +6,11 @@ pub struct UserContext {
     pub user_id: i64,
     pub name: String,
     pub login: String,
-    pub lang: String,
+    #[serde(rename = "lang")]
+    pub language: String,
     /// The user's IANA timezone (`America/Lima`), when they chose one.
-    pub tz: Option<String>,
+    #[serde(rename = "tz")]
+    pub timezone: Option<String>,
     /// The `auth.session` the user logged in with; none for API keys.
     pub session_id: Option<i64>,
     pub company_id: i64,

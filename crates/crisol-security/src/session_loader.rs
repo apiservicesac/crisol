@@ -53,17 +53,17 @@ impl SessionLoader {
             UserContext::settled_companies(row.try_get(6)?, row.try_get(8)?);
         let lang = row
             .try_get::<Option<String>, _>(4)?
-            .filter(|lang| !lang.is_empty())
+            .filter(|language| !language.is_empty())
             .unwrap_or_else(|| UserContextLoader::DEFAULT_LANGUAGE.to_owned());
         let group_ids: Vec<i64> = row.try_get(9)?;
         let user = UserContext {
             user_id: row.try_get(1)?,
             name: row.try_get::<Option<String>, _>(3)?.unwrap_or_default(),
             login: row.try_get(2)?,
-            lang: lang.clone(),
-            tz: row
+            language: lang.clone(),
+            timezone: row
                 .try_get::<Option<String>, _>(5)?
-                .filter(|tz| !tz.is_empty()),
+                .filter(|timezone| !timezone.is_empty()),
             session_id: Some(row.try_get(0)?),
             company_id,
             company_ids: company_ids.clone(),

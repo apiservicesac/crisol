@@ -48,7 +48,6 @@ mod translation_overwrite;
 mod view_arch_service;
 
 pub use addons_directory::AddonsDirectory;
-pub use crisol_core::CodeTerm;
 pub use csv_data_reader::CsvDataReader;
 pub use data_file_loader::DataFileLoader;
 pub use data_value_converter::DataValueConverter;

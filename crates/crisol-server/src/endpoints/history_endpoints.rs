@@ -16,9 +16,9 @@ use crate::serialization::{DisplayNames, ValueLabeler};
 use crate::{ApiError, ServerState};
 
 /// The audit trail of one record, newest first, with readable old → new values.
-pub(crate) struct HistoryEndpoint;
+pub(crate) struct HistoryEndpoints;
 
-impl HistoryEndpoint {
+impl HistoryEndpoints {
     pub(crate) const LIMIT: i64 = 200;
     pub(crate) const USER_MODEL: &'static str = "res.users";
 
@@ -100,7 +100,7 @@ impl HistoryEndpoint {
             .await?;
         let labeler = ValueLabeler {
             translations: &state.translations,
-            language: &scope.user.lang,
+            language: &scope.user.language,
             labels: &labels,
             names: &names,
         };

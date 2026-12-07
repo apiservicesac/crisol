@@ -108,7 +108,7 @@ impl RecordEndpoints {
             .create(&model, vec![values])
             .await
             .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.lang)
+                ApiError::from(error).localized(&state.translations, &scope.user.language)
             })?;
         AuditRecorder::record(
             &mut scope.environment,
@@ -144,7 +144,7 @@ impl RecordEndpoints {
             .write(&mut scope.environment, values.clone())
             .await
             .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.lang)
+                ApiError::from(error).localized(&state.translations, &scope.user.language)
             })?;
         LanguageActivation::load_terms(&mut scope.environment, &state, &activated).await?;
         AuditRecorder::record_changes(&mut scope.environment, &model, &previous, &values).await?;
@@ -172,7 +172,7 @@ impl RecordEndpoints {
             .onchange(&model, values, request.field.as_deref())
             .await
             .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.lang)
+                ApiError::from(error).localized(&state.translations, &scope.user.language)
             })?;
         let mut serialized =
             RecordSerializer::serialize(&mut scope.environment, schema, &[changed]).await?;
@@ -260,7 +260,7 @@ impl RecordEndpoints {
             .create(&model, rows)
             .await
             .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.lang)
+                ApiError::from(error).localized(&state.translations, &scope.user.language)
             })?;
         AuditRecorder::record(
             &mut scope.environment,
@@ -326,7 +326,7 @@ impl RecordEndpoints {
             .call(&mut scope.environment, &method, request.arguments.clone())
             .await
             .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.lang)
+                ApiError::from(error).localized(&state.translations, &scope.user.language)
             })?;
         if changes {
             AuditRecorder::record(

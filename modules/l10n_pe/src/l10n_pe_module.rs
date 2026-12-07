@@ -6,14 +6,14 @@ use crate::services::TaxpayerLookup;
 
 /// Registers the Peruvian extensions, data, views and translations, and the
 /// RUC/DNI lookup of contacts.
-pub struct PeruLocalizationModule;
+pub struct L10nPeModule;
 
-impl PeruLocalizationModule {
+impl L10nPeModule {
     pub const NAME: &'static str = "l10n_pe";
     pub const DEPENDS: [&'static str; 1] = ["base"];
 }
 
-impl Module for PeruLocalizationModule {
+impl Module for L10nPeModule {
     fn manifest(&self) -> ModuleManifest {
         ModuleManifest::new(
             Self::NAME,

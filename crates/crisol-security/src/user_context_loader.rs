@@ -55,10 +55,10 @@ impl UserContextLoader {
             user_id,
             name: text("name"),
             login: text("login"),
-            lang: Some(text("lang"))
-                .filter(|lang| !lang.is_empty())
+            language: Some(text("lang"))
+                .filter(|language| !language.is_empty())
                 .unwrap_or_else(|| Self::DEFAULT_LANGUAGE.to_owned()),
-            tz: Some(text("tz")).filter(|tz| !tz.is_empty()),
+            timezone: Some(text("tz")).filter(|timezone| !timezone.is_empty()),
             session_id: None,
             company_id,
             company_ids,

@@ -243,11 +243,11 @@ impl SessionEndpoints {
     ) -> Result<JsonValue, ApiError> {
         let names =
             DisplayNames::resolve(environment, Self::COMPANY_MODEL, &user.company_ids).await?;
-        let formats = Self::language_formats(environment, &user.lang).await?;
+        let formats = Self::language_formats(environment, &user.language).await?;
         let company =
             |id: i64| json!({ "id": id, "name": names.get(&id).cloned().unwrap_or_default() });
         Ok(json!({
-            "user": { "id": user.user_id, "name": user.name, "login": user.login, "lang": user.lang },
+            "user": { "id": user.user_id, "name": user.name, "login": user.login, "lang": user.language },
             "company": company(user.company_id),
             "companies": user.company_ids.iter().map(|id| company(*id)).collect::<Vec<_>>(),
             "groups": user.group_xml_ids,

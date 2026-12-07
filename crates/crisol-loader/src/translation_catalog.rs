@@ -2,7 +2,9 @@ use std::collections::HashMap;
 
 use crisol_orm::{MessageTranslator, Module};
 
-use crate::{CodeTerm, LoaderError, ModuleTranslations};
+use crisol_core::CodeTerm;
+
+use crate::{LoaderError, ModuleTranslations};
 
 /// The translation files of every available module, parsed once: the
 /// source of record translations loaded into the database and of the

@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_orm::{Operation, SearchOptions};
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as Json, json};
 
 use crate::ApiError;
 use crate::request_scope::RequestScope;
@@ -21,7 +21,7 @@ impl WindowActionReader {
     /// Readable actions by id.
     pub(crate) async fn readable(
         scope: &mut RequestScope,
-    ) -> Result<BTreeMap<i64, JsonValue>, ApiError> {
+    ) -> Result<BTreeMap<i64, Json>, ApiError> {
         scope.environment.enter_sudo();
         let loaded = Self::load(scope).await;
         scope.environment.leave_sudo();
@@ -44,20 +44,20 @@ impl WindowActionReader {
                 id,
                 json!({
                     "id": id,
-                    "xml_id": xml_ids.get(&id).cloned().map_or(JsonValue::Bool(false), JsonValue::String),
+                    "xml_id": xml_ids.get(&id).cloned().map_or(Json::Bool(false), Json::String),
                     "path": Self::text(&row, "path", ""),
                     "name": Self::text(&row, "name", ""),
                     "model": model,
                     "view_modes": view_modes,
-                    "domain": serde_json::from_str::<JsonValue>(&Self::text(&row, "domain", "[]")).unwrap_or(json!([])),
-                    "context": serde_json::from_str::<JsonValue>(&Self::text(&row, "context", "{}")).unwrap_or(json!({})),
+                    "domain": serde_json::from_str::<Json>(&Self::text(&row, "domain", "[]")).unwrap_or(json!([])),
+                    "context": serde_json::from_str::<Json>(&Self::text(&row, "context", "{}")).unwrap_or(json!({})),
                     "target": Self::text(&row, "target", Self::CURRENT_TARGET),
-                    "help": row.get("help").and_then(Value::as_text).map_or(JsonValue::Bool(false), |help| JsonValue::String(help.to_owned())),
+                    "help": row.get("help").and_then(Value::as_text).map_or(Json::Bool(false), |help| Json::String(help.to_owned())),
                     "binding_model": row
                         .get("binding_model_id")
                         .and_then(Value::as_integer)
                         .and_then(|model_id| binding_models.get(&model_id).cloned())
-                        .map_or(JsonValue::Bool(false), JsonValue::String),
+                        .map_or(Json::Bool(false), Json::String),
                 }),
             );
         }

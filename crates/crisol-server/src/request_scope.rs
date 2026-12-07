@@ -89,7 +89,7 @@ impl RequestScope {
             policy = state.permissions.policy(&mut checker, &user).await?;
             environment = checker;
         }
-        if let Some(timezone) = &user.tz {
+        if let Some(timezone) = &user.timezone {
             environment = environment.with_timezone(timezone);
         }
         if let Some(session_id) = user.session_id {
@@ -102,7 +102,7 @@ impl RequestScope {
             .with_user(user.user_id)
             .with_companies(user.company_ids.clone())
             .with_company(user.company_id)
-            .with_language(&user.lang)
+            .with_language(&user.language)
             .with_access_policy(policy.clone())
             .with_attachment_store(state.attachment_store.clone())
             .with_translator(state.translations.clone());

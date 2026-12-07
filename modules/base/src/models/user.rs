@@ -3,7 +3,7 @@ use crisol_core::typed::{Html, Many2many, Many2one, One2many};
 use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, Operation, OrmError, RecordSet};
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as Json, json};
 
 use super::{
     ApiKey, ApiKeyDescription, AuditEntry, Company, Device, Group, OwnPasswordChange, Partner,
@@ -131,8 +131,8 @@ impl User {
     async fn action_get(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
         Ok(json!({
             "type": "ir.actions.act_window",
@@ -149,8 +149,8 @@ impl User {
     async fn action_see_as(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = arguments;
         environment
             .ensure_operation(Self::GRANT_MODEL, Operation::READ, &[])
@@ -188,8 +188,8 @@ impl User {
     async fn preference_save(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = (environment, records, arguments);
         Ok(json!({ "type": "ir.actions.client", "tag": "reload" }))
     }
@@ -200,8 +200,8 @@ impl User {
     async fn preference_change_password(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         if let Some(check) = IdentityCheck::require(
             environment,
             &records,
@@ -226,8 +226,8 @@ impl User {
     async fn web_create_users(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = records;
         let emails = UserInvitations::emails(&arguments);
         Ok(json!(UserInvitations::create(environment, &emails).await?))
@@ -239,8 +239,8 @@ impl User {
     async fn action_revoke_all_devices(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         if let Some(check) = IdentityCheck::require(
             environment,
             &records,
@@ -263,8 +263,8 @@ impl User {
     async fn api_key_wizard(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         if let Some(check) =
             IdentityCheck::require(environment, &records, "api_key_wizard", &arguments).await?
         {

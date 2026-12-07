@@ -66,7 +66,9 @@ impl MetadataEndpoints {
             let translated = resolved
                 .into_iter()
                 .map(|option| SelectionOption {
-                    label: state.translations.message(&option.label, &scope.user.lang),
+                    label: state
+                        .translations
+                        .message(&option.label, &scope.user.language),
                     ..option
                 })
                 .collect();

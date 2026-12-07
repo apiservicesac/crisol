@@ -2,7 +2,7 @@ use chrono::{Duration, Utc};
 use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::Authenticator;
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as Json, json};
 
 use crate::models::{IdentityCheckWizard, Session};
 
@@ -32,8 +32,8 @@ impl IdentityCheck {
         environment: &mut Environment,
         records: &RecordSet,
         method: &str,
-        arguments: &JsonValue,
-    ) -> Result<Option<JsonValue>, OrmError> {
+        arguments: &Json,
+    ) -> Result<Option<Json>, OrmError> {
         let session_id = Self::session(environment)?;
         environment.enter_sudo();
         let checked = Self::checked_recently(environment, session_id).await;

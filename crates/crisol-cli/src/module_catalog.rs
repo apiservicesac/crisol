@@ -6,7 +6,7 @@ use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
 use crisol_module_base::BaseModule;
-use crisol_module_l10n_pe::PeruLocalizationModule;
+use crisol_module_l10n_pe::L10nPeModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
 use crisol_module_sms::SmsModule;
@@ -32,7 +32,7 @@ impl ModuleCatalog {
         let mut modules: Vec<&dyn Module> = vec![
             &BaseModule,
             &WebModule,
-            &PeruLocalizationModule,
+            &L10nPeModule,
             &MailModule,
             &AuthSignupModule,
             &PhoneValidationModule,
@@ -49,7 +49,7 @@ impl ModuleCatalog {
         let mut modules: Vec<Arc<dyn Module>> = vec![
             Arc::new(BaseModule),
             Arc::new(WebModule),
-            Arc::new(PeruLocalizationModule),
+            Arc::new(L10nPeModule),
             Arc::new(MailModule),
             Arc::new(AuthSignupModule),
             Arc::new(PhoneValidationModule),

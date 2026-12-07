@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use crisol_core::{CrisolError, Domain, FieldValues, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_base::models::WindowAction;
-use crisol_module_l10n_pe::PeruLocalizationModule;
+use crisol_module_l10n_pe::L10nPeModule;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_testkit::TestDatabase;
 
@@ -12,7 +12,7 @@ async fn installed_environment(name: &str) -> (TestDatabase, Environment) {
     let database = TestDatabase::installed_from_template(
         "l10n_pe",
         name,
-        &[&BaseModule, &PeruLocalizationModule],
+        &[&BaseModule, &L10nPeModule],
         &["l10n_pe"],
     )
     .await;

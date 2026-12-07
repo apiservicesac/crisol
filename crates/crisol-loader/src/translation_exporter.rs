@@ -1,13 +1,12 @@
 use std::collections::BTreeMap;
 
-use crisol_core::FieldKind;
+use crisol_core::{CodeTerm, FieldKind};
 use crisol_orm::{Module, Registry};
 use crisol_views::{ArchTerms, DataFileParser, DataValue};
 
 use crate::{
-    CodeTerm, CsvDataReader, DataFileLoader, ExportedRecord, ExternalIdentifier, LoaderError,
-    ModelReflector, PoEntry, PoFile, PoReader, PoReference, TranslationFileChain,
-    TranslationLookup,
+    CsvDataReader, DataFileLoader, ExportedRecord, ExternalIdentifier, LoaderError, ModelReflector,
+    PoEntry, PoFile, PoReader, PoReference, TranslationFileChain, TranslationLookup,
 };
 
 /// Builds the `.pot` template of a module, or its `.po` file for one

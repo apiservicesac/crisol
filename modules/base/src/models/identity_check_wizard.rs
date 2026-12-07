@@ -1,7 +1,7 @@
 use crisol_core::Value;
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
-use serde_json::Value as JsonValue;
+use serde_json::Value as Json;
 
 use super::FormOnlyValue;
 use crate::services::IdentityCheck;
@@ -47,17 +47,17 @@ impl IdentityCheckWizard {
     async fn run_check(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let password = arguments
             .get("password")
-            .and_then(JsonValue::as_str)
+            .and_then(Json::as_str)
             .unwrap_or_default();
         IdentityCheck::confirm(environment, password).await?;
         environment.enter_sudo();
         let requests = records.read(environment, &["request"]).await;
         environment.leave_sudo();
-        let request: JsonValue = requests?
+        let request: Json = requests?
             .first()
             .and_then(|record| record.get("request"))
             .and_then(Value::as_text)
@@ -68,7 +68,7 @@ impl IdentityCheckWizard {
             .as_array()
             .into_iter()
             .flatten()
-            .filter_map(JsonValue::as_i64)
+            .filter_map(Json::as_i64)
             .collect();
         let method = request["method"].as_str().unwrap_or_default();
         environment

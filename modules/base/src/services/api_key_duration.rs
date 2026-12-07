@@ -2,7 +2,7 @@ use chrono::{DateTime, Duration, Utc};
 use crisol_core::{CodeTerm, CrisolError, Value};
 use crisol_orm::{Environment, OrmError};
 use crisol_security::UserContextLoader;
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as Json, json};
 
 use crate::models::Group;
 
@@ -59,7 +59,7 @@ impl ApiKeyDuration {
     }
 
     /// The durations the user may choose, `[[days, label], ...]`.
-    pub async fn options(environment: &mut Environment) -> Result<JsonValue, OrmError> {
+    pub async fn options(environment: &mut Environment) -> Result<Json, OrmError> {
         let max_days = Self::max_days(environment).await?;
         let mut options: Vec<(&str, CodeTerm)> = Self::DURATIONS
             .into_iter()
@@ -71,7 +71,7 @@ impl ApiKeyDuration {
             options.push(Self::PERSISTENT);
         }
         options.push(Self::CUSTOM);
-        Ok(JsonValue::Array(
+        Ok(Json::Array(
             options
                 .into_iter()
                 .map(|(days, label)| json!([days, label.source]))

@@ -3,7 +3,7 @@ use crisol_core::{CodeTerm, CrisolError, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::{ApiKeyAuthenticator, UserContextLoader};
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as Json, json};
 
 use super::{ApiKeyExpiration, ApiKeyShow};
 use crate::services::{ApiKeyDuration, IdentityCheck};
@@ -51,8 +51,8 @@ impl ApiKeyDescription {
     async fn selection_duration(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
         ApiKeyDuration::options(environment).await
     }
@@ -63,8 +63,8 @@ impl ApiKeyDescription {
     async fn make_key(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         if let Some(check) =
             IdentityCheck::require(environment, &records, "make_key", &arguments).await?
         {

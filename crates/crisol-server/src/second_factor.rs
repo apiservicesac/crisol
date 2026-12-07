@@ -36,7 +36,7 @@ impl SecondFactor {
         user_id: i64,
     ) -> Result<(), ApiError> {
         let user = UserContextLoader::load(environment, user_id).await?;
-        environment.set_language(&user.lang);
+        environment.set_language(&user.language);
         Ok(())
     }
 

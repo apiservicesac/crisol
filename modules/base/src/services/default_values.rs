@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use crisol_core::{CrisolError, Domain, DomainOperator, FieldKind, FieldValues, Value};
 use crisol_orm::sql::{JsonValueReader, SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{DefaultsFuture, DefaultsProvider, Environment, OrmError, SearchOptions};
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as Json, json};
 use sqlx::Row;
 
 use crate::models::{DefaultValue, ReflectedField};
@@ -21,7 +21,7 @@ impl DefaultValues {
         environment: &mut Environment,
         model: &str,
         field_name: &str,
-        value: &JsonValue,
+        value: &Json,
         user_id: Option<i64>,
         company_id: Option<i64>,
     ) -> Result<(), OrmError> {
@@ -48,7 +48,7 @@ impl DefaultValues {
         field_name: &str,
         user_id: Option<i64>,
         company_id: Option<i64>,
-    ) -> Result<Option<JsonValue>, OrmError> {
+    ) -> Result<Option<Json>, OrmError> {
         environment.enter_sudo();
         let found = Self::find(environment, model, field_name, user_id, company_id).await;
         environment.leave_sudo();
@@ -59,7 +59,7 @@ impl DefaultValues {
         environment: &mut Environment,
         model: &str,
         field_name: &str,
-        value: &JsonValue,
+        value: &Json,
         user_id: Option<i64>,
         company_id: Option<i64>,
     ) -> Result<(), OrmError> {
@@ -192,7 +192,7 @@ impl DefaultValues {
             let Ok(field) = schema.field(&field_name) else {
                 continue;
             };
-            let Ok(json) = serde_json::from_str::<JsonValue>(&json_value) else {
+            let Ok(json) = serde_json::from_str::<Json>(&json_value) else {
                 continue;
             };
             let settable = field.has_column() || matches!(field.kind, FieldKind::Many2many { .. });

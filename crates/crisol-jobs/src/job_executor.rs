@@ -123,14 +123,14 @@ impl JobExecutor {
             .permissions
             .policy(&mut environment, &user)
             .await?;
-        if let Some(timezone) = &user.tz {
+        if let Some(timezone) = &user.timezone {
             environment = environment.with_timezone(timezone);
         }
         Ok(environment
             .with_user(user.user_id)
             .with_companies(user.company_ids.clone())
             .with_company(user.company_id)
-            .with_language(&user.lang)
+            .with_language(&user.language)
             .with_access_policy(policy))
     }
 }

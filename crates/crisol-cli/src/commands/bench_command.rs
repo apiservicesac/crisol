@@ -67,7 +67,7 @@ impl BenchCommand {
                     .with_user(user.user_id)
                     .with_companies(user.company_ids.clone())
                     .with_company(user.company_id)
-                    .with_language(&user.lang)
+                    .with_language(&user.language)
                     .with_access_policy(policy))
             };
 

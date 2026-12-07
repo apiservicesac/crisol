@@ -2,7 +2,7 @@ use crisol_core::{CodeTerm, CrisolError, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::Authenticator;
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as Json, json};
 
 use super::{FormOnlyValue, InstalledModule, User};
 use crate::services::IdentityCheck;
@@ -54,12 +54,12 @@ impl OwnPasswordChange {
     async fn change_password(
         environment: &mut Environment,
         records: RecordSet,
-        arguments: JsonValue,
-    ) -> Result<JsonValue, OrmError> {
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
         let text = |name: &str| {
             arguments
                 .get(name)
-                .and_then(JsonValue::as_str)
+                .and_then(Json::as_str)
                 .unwrap_or_default()
         };
         let (new_password, confirmation) = (text("new_password"), text("confirm_password"));

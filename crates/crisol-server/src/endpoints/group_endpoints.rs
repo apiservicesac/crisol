@@ -14,9 +14,9 @@ use crate::{ApiError, ServerState};
 
 /// `read_group`: one group per value of a field, with counts, sums and the
 /// domain that opens each group's records.
-pub(crate) struct GroupEndpoint;
+pub(crate) struct GroupEndpoints;
 
-impl GroupEndpoint {
+impl GroupEndpoints {
     pub(crate) async fn read_group(
         State(state): State<ServerState>,
         Path(model): Path<String>,
@@ -54,7 +54,7 @@ impl GroupEndpoint {
             .await?;
         let labeler = ValueLabeler {
             translations: &state.translations,
-            language: &scope.user.lang,
+            language: &scope.user.language,
             labels: &labels,
             names: &names,
         };

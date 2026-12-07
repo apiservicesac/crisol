@@ -36,7 +36,7 @@ impl SubjectLoader {
             company_id: user.company_id,
             company_ids: user.company_ids.clone(),
             group_ids: row.try_get(0)?,
-            language: user.lang.clone(),
+            language: user.language.clone(),
             today,
             generation: row.try_get(1)?,
         })

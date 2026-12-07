@@ -14,9 +14,9 @@ use crate::{ApiError, ServerState};
 /// size is served (`image_1920` at 128 serves `image_128`), or the image is
 /// scaled on the fly when the model keeps none. A record without image gets
 /// a generated avatar with its initial.
-pub(crate) struct ImageEndpoint;
+pub(crate) struct ImageEndpoints;
 
-impl ImageEndpoint {
+impl ImageEndpoints {
     pub(crate) const SIZES: [u32; 5] = [128, 256, 512, 1024, 1920];
     const PLACEHOLDER_FIELDS: [&'static str; 1] = [ModelSchema::CREATE_DATE];
 

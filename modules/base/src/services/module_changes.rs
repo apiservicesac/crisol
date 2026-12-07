@@ -4,7 +4,7 @@ use crisol_core::{
     CrisolError, Domain, DomainOperator, FieldValues, ModuleGraph, ModuleManifest, Value,
 };
 use crisol_orm::{Environment, OrmError, SearchOptions};
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as Json, json};
 
 use crate::models::InstalledModule;
 
@@ -71,9 +71,9 @@ impl ModuleChanges {
         environment: &Environment,
         install: &[String],
         uninstall: &[String],
-    ) -> Result<JsonValue, CrisolError> {
+    ) -> Result<Json, CrisolError> {
         let (to_install, to_uninstall) = Self::plan(environment, install, uninstall)?;
-        let describe = |manifests: Vec<ModuleManifest>| -> JsonValue {
+        let describe = |manifests: Vec<ModuleManifest>| -> Json {
             manifests
                 .into_iter()
                 .map(|manifest| json!({ "name": manifest.name, "summary": manifest.summary }))

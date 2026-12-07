@@ -1,6 +1,6 @@
 use crisol_core::{Domain, DomainOperator, FieldKind, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
-use serde_json::{Map, Value as JsonValue, json};
+use serde_json::{Map, Value as Json, json};
 
 use super::{
     ConfigParameters, DefaultValues, GroupImplication, SettingKind, SettingsField, XmlReferences,
@@ -25,9 +25,7 @@ impl SettingsValues {
 
     /// The current value of every default, group, module and parameter
     /// setting; secret parameters (gateway keys) are never read back.
-    pub async fn current(
-        environment: &mut Environment,
-    ) -> Result<Map<String, JsonValue>, OrmError> {
+    pub async fn current(environment: &mut Environment) -> Result<Map<String, Json>, OrmError> {
         let mut values = Map::new();
         for field in Self::fields(environment)? {
             let value = match &field.kind {
@@ -134,7 +132,7 @@ impl SettingsValues {
         Ok((install, uninstall))
     }
 
-    fn json(field: &SettingsField, value: &Value) -> JsonValue {
+    fn json(field: &SettingsField, value: &Value) -> Json {
         match field.kind {
             SettingKind::Group { .. } | SettingKind::Module { .. } => {
                 field.switch_json(field.is_on(value))
@@ -191,35 +189,35 @@ impl SettingsValues {
         environment: &mut Environment,
         field: &SettingsField,
         key: &str,
-    ) -> Result<JsonValue, OrmError> {
+    ) -> Result<Json, OrmError> {
         let stored = match &field.definition.kind {
             FieldKind::Boolean => ConfigParameters::get_bool(environment, key)
                 .await?
-                .map(JsonValue::from),
+                .map(Json::from),
             FieldKind::Integer => ConfigParameters::get_int(environment, key)
                 .await?
-                .map(JsonValue::from),
+                .map(Json::from),
             FieldKind::Float => ConfigParameters::get_float(environment, key)
                 .await?
-                .map(JsonValue::from),
+                .map(Json::from),
             FieldKind::Many2one { comodel, .. } => {
                 match ConfigParameters::get_int(environment, key).await? {
                     Some(id) => Self::existing(environment, comodel, id)
                         .await?
-                        .map(JsonValue::from),
+                        .map(Json::from),
                     None => None,
                 }
             }
             _ => ConfigParameters::get_str(environment, key)
                 .await?
-                .map(JsonValue::from),
+                .map(Json::from),
         };
         Ok(stored.unwrap_or_else(|| {
             field
                 .definition
                 .default
                 .as_ref()
-                .map_or(JsonValue::Bool(false), Value::to_json)
+                .map_or(Json::Bool(false), Value::to_json)
         }))
     }
 
