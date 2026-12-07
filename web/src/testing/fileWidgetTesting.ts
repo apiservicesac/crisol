@@ -2,13 +2,13 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { Type } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { ContentApi } from '../../../core/api/contentApi';
-import type { FieldDescription } from '../../../core/api/types/fieldDescription';
-import type { RecordValues } from '../../../core/api/types/recordValues';
-import type { StoredContent } from '../../../core/api/types/storedContent';
-import type { ArchElement } from '../../../core/api/types/viewArch';
-import { FormContext } from '../formContext';
-import type { FieldWidget } from './fieldWidget';
+import { ContentApi } from '../app/core/api/contentApi';
+import type { FieldDescription } from '../app/core/api/types/fieldDescription';
+import type { RecordValues } from '../app/core/api/types/recordValues';
+import type { StoredContent } from '../app/core/api/types/storedContent';
+import type { ArchElement } from '../app/core/api/types/viewArch';
+import { FormContext } from '../app/views/form/formContext';
+import type { FieldWidget } from '../app/views/form/widgets/fieldWidget';
 
 /** The checksum the test content API answers for every stored file. */
 export const storedChecksum = 'c'.repeat(64);

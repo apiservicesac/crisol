@@ -1,5 +1,11 @@
 import { ImageWidget } from './imageWidget';
-import { configureFileWidget, createFileWidget, pickFile, queryWidget, storedChecksum } from './fileWidgetTesting';
+import {
+  configureFileWidget,
+  createFileWidget,
+  pickFile,
+  queryWidget,
+  storedChecksum,
+} from '../../../../testing/fileWidgetTesting';
 
 describe('ImageWidget', () => {
   const stored = 'a'.repeat(64);

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ChatterComposer } from './chatterComposer';
-import { configureChatter, settle } from './chatterTesting';
+import { configureChatter, settle } from '../../../testing/chatterTesting';
 
 describe('ChatterComposer', () => {
   afterEach(() => {

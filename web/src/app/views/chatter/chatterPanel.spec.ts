@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ChatterPanel } from './chatterPanel';
-import { configureChatter, sampleThread, settle, text } from './chatterTesting';
+import { configureChatter, sampleThread, settle, text } from '../../../testing/chatterTesting';
 
 describe('ChatterPanel', () => {
   afterEach(() => {

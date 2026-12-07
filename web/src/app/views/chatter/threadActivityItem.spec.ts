@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { configureChatter, sampleThread, settle, text } from './chatterTesting';
+import { configureChatter, sampleThread, settle, text } from '../../../testing/chatterTesting';
 import { ThreadActivityItem } from './threadActivityItem';
 
 describe('ThreadActivityItem', () => {

@@ -2,7 +2,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
-import type { ThreadData } from '../../core/api/types/threadData';
+import type { ThreadData } from '../app/core/api/types/threadData';
 
 /** A request the fake server received: its path under `/api/v1` and its JSON body. */
 export interface ReceivedRequest {

@@ -1,5 +1,11 @@
 import { BinaryWidget } from './binaryWidget';
-import { configureFileWidget, createFileWidget, pickFile, queryWidget, storedChecksum } from './fileWidgetTesting';
+import {
+  configureFileWidget,
+  createFileWidget,
+  pickFile,
+  queryWidget,
+  storedChecksum,
+} from '../../../../testing/fileWidgetTesting';
 
 describe('BinaryWidget', () => {
   const field = { type: 'binary', string: 'Contract' } as const;
