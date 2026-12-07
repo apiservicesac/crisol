@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crisol_core::{Domain, FieldValues};
+use crisol_core::FieldValues;
 
 use super::FieldAccessLevel;
 use crate::OrmError;
@@ -22,6 +22,17 @@ impl FieldAccess {
                 .filter(|(_, level)| *level != FieldAccessLevel::Editable)
                 .collect(),
         }
+    }
+
+    /// The same access with these fields hidden as well.
+    pub fn hiding<'f>(&self, field_names: impl IntoIterator<Item = &'f str>) -> Self {
+        let mut access = self.clone();
+        for field_name in field_names {
+            access
+                .levels
+                .insert(field_name.to_owned(), FieldAccessLevel::Hidden);
+        }
+        access
     }
 
     /// Everything editable.
@@ -64,27 +75,6 @@ impl FieldAccess {
             Some(field_name) => Err(self.denied(field_name)),
             None => Ok(()),
         }
-    }
-
-    /// Fails when a search condition, an order or a grouping uses a hidden field.
-    pub fn ensure_searchable(&self, domain: &Domain, order: Option<&str>) -> Result<(), OrmError> {
-        for (field_name, _) in self
-            .levels
-            .iter()
-            .filter(|(_, level)| **level == FieldAccessLevel::Hidden)
-        {
-            let ordered = order.is_some_and(|order| {
-                order.split(',').any(|term| {
-                    term.split_whitespace()
-                        .next()
-                        .is_some_and(|ordered_field| ordered_field == field_name)
-                })
-            });
-            if domain.mentions(field_name) || ordered {
-                return Err(self.denied(field_name));
-            }
-        }
-        Ok(())
     }
 
     /// Fails on the first hidden field of the list (groupings, sums).

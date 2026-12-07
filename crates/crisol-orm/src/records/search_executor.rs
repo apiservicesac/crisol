@@ -2,7 +2,7 @@ use crisol_core::{Domain, DomainOperator, FieldKind};
 use sqlx::Row;
 
 use super::{CompanyRule, HierarchyResolver};
-use crate::access::{Operation, RecordGuard};
+use crate::access::{Operation, RecordGuard, SearchPaths};
 use crate::sql::{
     DomainCompiler, OrderClause, SqlFragment, SqlIdentifier, SqlParameters, SqlStatement,
 };
@@ -109,13 +109,35 @@ impl SearchExecutor {
         order: Option<&str>,
     ) -> Result<Option<SqlFragment>, OrmError> {
         let rules = RecordGuard::rules(environment, model, &[Operation::READ]).await?;
-        if let Some(field_access) = environment.field_access(model).await? {
-            field_access.ensure_searchable(domain, order)?;
-        }
+        Self::ensure_searchable(environment, model, domain, order).await?;
         Ok(rules
             .first()
             .and_then(|rule| rule.record_predicate())
             .cloned())
+    }
+
+    /// Fails when a condition (at any segment of its path, in `any`
+    /// subdomains or behind a related field) or the order uses a field
+    /// hidden from the user on the model it belongs to.
+    async fn ensure_searchable(
+        environment: &mut Environment,
+        model: &str,
+        domain: &Domain,
+        order: Option<&str>,
+    ) -> Result<(), OrmError> {
+        if !environment.enforces_access() {
+            return Ok(());
+        }
+        let registry = environment.registry().clone();
+        let paths = SearchPaths::collect(&registry, model, domain, order);
+        for (path_model, field_name) in paths.fields() {
+            if let Some(field_access) = environment.field_access(path_model).await?
+                && field_access.is_hidden(field_name)
+            {
+                return Err(field_access.denied(field_name));
+            }
+        }
+        Ok(())
     }
 
     pub(crate) fn condition(

@@ -2,4 +2,5 @@
 //! parallel. Modules are public, as each test file was a crate root before.
 
 pub mod permission_engine_test;
+pub mod permission_negative_test;
 mod support;

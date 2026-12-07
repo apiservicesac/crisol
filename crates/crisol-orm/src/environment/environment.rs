@@ -202,6 +202,9 @@ impl Environment {
     }
 
     /// Hidden and read-only fields, `None` when access is not enforced.
+    /// Sensitive fields (password hashes, secrets, tokens) are hidden from
+    /// everyone: no read, search, order, grouping or write reaches them
+    /// outside `enter_sudo`.
     pub async fn field_access(
         &mut self,
         model: &str,
@@ -212,7 +215,21 @@ impl Environment {
         let Some(policy) = self.access_policy.clone() else {
             return Ok(None);
         };
-        policy.field_access(self, model).await.map(Some)
+        let granted = policy.field_access(self, model).await?;
+        let registry = self.registry.clone();
+        let Ok(schema) = registry.model(model) else {
+            return Ok(Some(granted));
+        };
+        let mut sensitive = schema
+            .fields()
+            .iter()
+            .filter(|field| field.sensitive)
+            .map(|field| field.name.as_str())
+            .peekable();
+        if sensitive.peek().is_none() {
+            return Ok(Some(granted));
+        }
+        Ok(Some(Arc::new(granted.hiding(sensitive))))
     }
 
     /// Fails when the user may not do `operation` on `model` at all.
