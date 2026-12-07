@@ -4,7 +4,7 @@ import { HomePage } from './pages/home/homePage';
 import { LoginPage } from './pages/login/loginPage';
 import { NotFoundPage } from './pages/notFound/notFoundPage';
 import { ResetPasswordPage } from './pages/resetPassword/resetPasswordPage';
-import { actionStackMatcher } from './shell/router/actionStackMatcher';
+import { actionStackMatcher } from './core/router/actionStackMatcher';
 import { unsavedChangesGuard } from './views/form/unsavedChangesGuard';
 
 export const appRoutes: Routes = [

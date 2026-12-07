@@ -3,8 +3,8 @@ import { injectQuery } from '@tanstack/angular-query';
 import { MenuApi } from '../core/api/menuApi';
 import type { MenuItem, WindowAction } from '../core/api/types/menuItem';
 import type { MenuDestination, NavigationEntry, NavigationLink, NavigationSection } from './navigationEntry';
-import { ActionStack } from './router/actionStack';
-import { CrisolUrl } from './router/crisolUrl';
+import { ActionStack } from '../core/router/actionStack';
+import { CrisolUrl } from '../core/router/crisolUrl';
 
 /** The menu tree of the session and everything derived from it: apps, navbar entries and URLs. */
 @Injectable({ providedIn: 'root' })

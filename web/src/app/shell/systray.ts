@@ -16,7 +16,7 @@ import { ActionRunner } from '../views/dialogs/actionRunner';
 import { ActivityMenu } from './activityMenu';
 import { InboxButton } from './inboxButton';
 import { MenuStore } from './menuStore';
-import { ActionResolver } from './router/actionResolver';
+import { ActionResolver } from '../core/router/actionResolver';
 
 @Component({
   selector: 'crisol-systray',

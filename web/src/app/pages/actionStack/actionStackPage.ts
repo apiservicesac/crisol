@@ -9,8 +9,8 @@ import { ActionRunner } from '../../views/dialogs/actionRunner';
 import { DialogActionPage } from '../dialogAction/dialogActionPage';
 import { AppShell } from '../../shell/appShell';
 import { MenuStore } from '../../shell/menuStore';
-import { ActionResolver } from '../../shell/router/actionResolver';
-import { CrisolUrl } from '../../shell/router/crisolUrl';
+import { ActionResolver } from '../../core/router/actionResolver';
+import { CrisolUrl } from '../../core/router/crisolUrl';
 
 /**
  * Every URL under `/crisol/…`: the breadcrumb stack of the URL, its top entry shown as a list or kanban, a form or

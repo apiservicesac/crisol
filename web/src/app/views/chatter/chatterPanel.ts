@@ -6,7 +6,7 @@ import { LocaleStore } from '../../core/i18n/localeStore';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { Skeleton } from '../../design/skeleton/skeleton';
-import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
+import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { ActionRunner } from '../dialogs/actionRunner';
 import { AttachmentsButton } from './attachmentsButton';
 import { ChatterComposer } from './chatterComposer';

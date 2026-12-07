@@ -18,9 +18,9 @@ import { Button } from '../../design/button/button';
 import { EmptyState } from '../../design/emptyState/emptyState';
 import { IconButton } from '../../design/iconButton/iconButton';
 import { ToastStore } from '../../design/toast/toastStore';
-import { ActionStack } from '../../shell/router/actionStack';
-import { CrisolUrl } from '../../shell/router/crisolUrl';
-import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
+import { ActionStack } from '../../core/router/actionStack';
+import { CrisolUrl } from '../../core/router/crisolUrl';
+import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { Breadcrumbs } from '../../views/controlPanel/breadcrumbs';
 import { injectTrailBreadcrumbs } from '../../views/controlPanel/trailBreadcrumbs';
 import {

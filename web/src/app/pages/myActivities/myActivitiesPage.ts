@@ -12,7 +12,7 @@ import type { IconName } from '../../design/icon/iconSet';
 import { Skeleton } from '../../design/skeleton/skeleton';
 import { ToastStore } from '../../design/toast/toastStore';
 import { AppShell } from '../../shell/appShell';
-import { RecordLinks } from '../../shell/router/recordLinks';
+import { RecordLinks } from '../../core/router/recordLinks';
 import { daysUntil, deadlineLabel } from '../../views/chatter/activityDeadline';
 import { activityIcon } from '../../views/chatter/activityIcon';
 

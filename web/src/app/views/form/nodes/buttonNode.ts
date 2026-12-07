@@ -5,7 +5,7 @@ import { evaluateExpression } from '../../../core/expressions/expressionEvaluato
 import { Button } from '../../../design/button/button';
 import type { IconName } from '../../../design/icon/iconSet';
 import { IconButton } from '../../../design/iconButton/iconButton';
-import { ActionResolver } from '../../../shell/router/actionResolver';
+import { ActionResolver } from '../../../core/router/actionResolver';
 import { ActionRunner } from '../../dialogs/actionRunner';
 import { FormContext } from '../formContext';
 

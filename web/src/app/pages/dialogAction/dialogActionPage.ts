@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, afterNextRender, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
+import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { ActionRunner } from '../../views/dialogs/actionRunner';
 
 /**

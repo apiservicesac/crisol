@@ -2,9 +2,9 @@ import { computed, inject, type Signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../core/api/recordApi';
-import { ActionStack } from '../../shell/router/actionStack';
-import { CrisolUrl } from '../../shell/router/crisolUrl';
-import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
+import { ActionStack } from '../../core/router/actionStack';
+import { CrisolUrl } from '../../core/router/crisolUrl';
+import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import type { Breadcrumb } from './breadcrumbs';
 
 /**

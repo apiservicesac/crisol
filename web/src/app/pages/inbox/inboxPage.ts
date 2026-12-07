@@ -14,7 +14,7 @@ import { Icon } from '../../design/icon/icon';
 import { Skeleton } from '../../design/skeleton/skeleton';
 import { ToastStore } from '../../design/toast/toastStore';
 import { AppShell } from '../../shell/appShell';
-import { RecordLinks } from '../../shell/router/recordLinks';
+import { RecordLinks } from '../../core/router/recordLinks';
 
 /**
  * The Inbox (`/crisol/inbox`), Odoo's Discuss Inbox as a plain page: the messages delivered to the user's inbox

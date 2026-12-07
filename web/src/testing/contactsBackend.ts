@@ -2,7 +2,7 @@ import type { FieldDescriptions } from '../app/core/api/types/fieldDescription';
 import type { WindowAction } from '../app/core/api/types/menuItem';
 import type { ServerRecord } from '../app/core/api/types/recordValues';
 import type { ArchElement } from '../app/core/api/types/viewArch';
-import type { ResolvedStackEntry } from '../app/shell/router/resolvedStackEntry';
+import type { ResolvedStackEntry } from '../app/core/router/resolvedStackEntry';
 import { FakeAnswer, FakeServer } from './fakeServer';
 
 /**

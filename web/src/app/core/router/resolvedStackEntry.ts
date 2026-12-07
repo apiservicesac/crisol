@@ -1,4 +1,4 @@
-import type { WindowAction } from '../../core/api/types/menuItem';
+import type { WindowAction } from '../api/types/menuItem';
 import type { ActionStackEntry } from './actionStackEntry';
 
 /** A stack entry with the window action its path names. */

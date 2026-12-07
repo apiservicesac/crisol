@@ -5,10 +5,10 @@ import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../core/api/recordApi';
 import type { Domain } from '../../core/api/types/domain';
 import { Icon } from '../../design/icon/icon';
-import { ActionResolver } from '../../shell/router/actionResolver';
-import { ActionStack } from '../../shell/router/actionStack';
-import { CrisolUrl } from '../../shell/router/crisolUrl';
-import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
+import { ActionResolver } from '../../core/router/actionResolver';
+import { ActionStack } from '../../core/router/actionStack';
+import { CrisolUrl } from '../../core/router/crisolUrl';
+import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 
 /**
  * The paperclip of the chatter header, as Odoo's: how many files and links a saved record has, opening their list

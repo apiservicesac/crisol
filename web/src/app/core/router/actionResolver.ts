@@ -1,7 +1,7 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query';
-import { MenuApi } from '../../core/api/menuApi';
-import type { WindowAction } from '../../core/api/types/menuItem';
+import { MenuApi } from '../api/menuApi';
+import type { WindowAction } from '../api/types/menuItem';
 import type { ActionStackEntry } from './actionStackEntry';
 import type { ResolvedStackEntry } from './resolvedStackEntry';
 
