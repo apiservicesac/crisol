@@ -6,7 +6,7 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
 
 use super::ActivityType;
-use crate::services::{ActivityCompletion, ActivityStates, DocumentNames};
+use crate::services::{ActivityCompletion, ActivityGroups, ActivityStates, DocumentNames};
 
 /// `mail.activity`: something to do on a record (`res_model`, `res_id`) by
 /// a user before a deadline. Marking it done logs a message on the record
@@ -126,6 +126,18 @@ impl Activity {
             .map(str::to_owned);
         ActivityCompletion::complete(environment, records.ids(), feedback).await?;
         Ok(Json::Bool(true))
+    }
+
+    /// The user's open activities by model, for the systray's activity
+    /// menu and the My Activities page, see `ActivityGroups`.
+    #[api(read)]
+    async fn systray_activity_groups(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
+        let _ = (records, arguments);
+        ActivityGroups::of(environment).await
     }
 
     /// Schedule and Save of the planning dialog: the record is saved by

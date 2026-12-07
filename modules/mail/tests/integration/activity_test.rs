@@ -110,6 +110,30 @@ async fn activities_have_states_notify_their_assignee_and_log_when_done() {
 
     environment.commit().await.unwrap();
     let mut as_bob = fixture.as_user(bob).await;
+    let groups = as_bob
+        .browse("mail.activity", Vec::new())
+        .call(&mut as_bob, "systray_activity_groups", json!({}))
+        .await
+        .unwrap();
+    assert_eq!(groups[0]["model"], "res.partner");
+    assert_eq!(groups[0]["name"], "Contact");
+    assert_eq!(
+        (
+            groups[0]["overdue"].as_i64(),
+            groups[0]["today"].as_i64(),
+            groups[0]["planned"].as_i64()
+        ),
+        (Some(1), Some(1), Some(1))
+    );
+    assert_eq!(groups[0]["activities"][0]["res_name"], "Azure");
+    let inbox = as_bob
+        .browse("mail.notification", Vec::new())
+        .call(&mut as_bob, "inbox_data", json!({}))
+        .await
+        .unwrap();
+    assert_eq!(inbox["unread"], 3);
+    assert_eq!(inbox["notifications"][0]["record_name"], "Azure");
+    assert_eq!(inbox["notifications"][0]["author"][1], "ana");
     as_bob
         .browse("mail.activity", vec![ids[0]])
         .call(

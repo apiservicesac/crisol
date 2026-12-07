@@ -6,7 +6,7 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
 
 use super::{Mail, Message};
-use crate::services::InboxNotifications;
+use crate::services::{InboxFeed, InboxNotifications};
 
 /// `mail.notification`: a message delivered to one contact, in the inbox
 /// or by email, with its reading or sending state.
@@ -87,5 +87,17 @@ impl Notification {
         let _ = arguments;
         InboxNotifications::mark_as_read(environment, records.ids()).await?;
         Ok(Json::Bool(true))
+    }
+
+    /// The user's inbox: `{"limit", "unread_only"}` →
+    /// `{"unread", "notifications"}`, see `InboxFeed`.
+    #[api(read)]
+    async fn inbox_data(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
+        let _ = records;
+        InboxFeed::of(environment, &arguments).await
     }
 }
