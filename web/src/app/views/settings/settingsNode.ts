@@ -8,6 +8,7 @@ import { FormContext } from '../form/formContext';
 import { FieldNode } from '../form/nodes/fieldNode';
 import { isArchElement } from '../shared/archQueries';
 import { DeveloperToolsWidget } from './developerToolsWidget';
+import { InviteUsersWidget } from './inviteUsersWidget';
 import { EditionWidget } from './editionWidget';
 import { HighlightText } from './highlightText';
 import { SearchableSetting } from './searchableSetting';
@@ -24,6 +25,7 @@ import { SettingsContext } from './settingsContext';
   imports: [
     Button,
     DeveloperToolsWidget,
+    InviteUsersWidget,
     EditionWidget,
     FieldNode,
     HighlightText,
@@ -71,6 +73,9 @@ import { SettingsContext } from './settingsContext';
               }
               @case ('res_config_edition') {
                 <crisol-edition-widget />
+              }
+              @case ('res_config_invite_users') {
+                <crisol-invite-users-widget />
               }
             }
           }
