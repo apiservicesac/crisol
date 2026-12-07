@@ -13,7 +13,7 @@ use crate::request_client::RequestClient;
 /// |---|---|---|
 /// | `mfa_type` | `{}` | the kind of second factor (`totp`, `totp_mail`) or `false` |
 /// | `mfa_trusted_device` | `{"key"}` | whether the browser's trusted device key is valid |
-/// | `mfa_prepare` | `{"ip", "device", "browser"}` | sends what the user needs (the code by email) |
+/// | `mfa_prepare` | `{"ip", "device", "browser"}` | sends what the user needs (the code by email), `{"error"}` when it cannot |
 /// | `mfa_check` | `{"code", "ip"}` | `{"ok": true}` or `{"error": "<message>"}` |
 /// | `mfa_trust_device` | `{"name"}` | `{"key", "max_age"}` of a new trusted device |
 pub struct SecondFactor;
@@ -54,14 +54,15 @@ impl SecondFactor {
         Ok(Some(kind))
     }
 
-    /// Lets the module send what the user needs to answer (an email code).
+    /// Lets the module send what the user needs to answer (an email code);
+    /// answers why it could not, if it could not.
     pub async fn prepare(
         environment: &mut Environment,
         user_id: i64,
         headers: &HeaderMap,
-    ) -> Result<(), ApiError> {
+    ) -> Result<Option<String>, ApiError> {
         let client = RequestClient::describe(headers);
-        Self::call(
+        let answer = Self::call(
             environment,
             user_id,
             Self::PREPARE_METHOD,
@@ -72,7 +73,11 @@ impl SecondFactor {
             }),
         )
         .await?;
-        Ok(())
+        Ok(answer
+            .as_ref()
+            .and_then(|answer| answer.get("error"))
+            .and_then(Json::as_str)
+            .map(str::to_owned))
     }
 
     /// `Ok(None)` when the code is right, else the reason to show.

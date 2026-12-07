@@ -17,8 +17,9 @@ use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-/// A second factor that wants the code 123456 and trusts the browser
-/// holding `trusted-key`, as `auth_totp` declares its methods.
+/// A second factor that wants the code 123456, trusts the browser holding
+/// `trusted-key` and cannot send its code, as `auth_totp` declares its
+/// methods.
 struct FakeSecondFactor {
     answer: fn(&Value) -> Value,
 }
@@ -64,7 +65,11 @@ impl Module for FakeSecondFactorModule {
         Self::method(registry, "mfa_trusted_device", |arguments| {
             json!(arguments["key"] == "trusted-key")
         });
-        Self::method(registry, "mfa_prepare", |_| json!(true));
+        Self::method(
+            registry,
+            "mfa_prepare",
+            |_| json!({"error": "No outgoing mail server is configured."}),
+        );
         Self::method(registry, "mfa_check", |arguments| {
             if arguments["code"] == "123456" {
                 json!({"ok": true})
@@ -163,8 +168,23 @@ async fn a_second_factor_holds_the_session_until_the_code_is_right() {
     let credentials = json!({"login": "admin", "password": "admin-password"});
     let (status, body, cookies) = post(&router, "/api/v1/session/login", &[], credentials).await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body, json!({"mfa": "totp"}));
+    assert_eq!(
+        body,
+        json!({"mfa": "totp", "error": "No outgoing mail server is configured."})
+    );
     let pending = cookies[0].clone();
+    let (status, body, _) = post(
+        &router,
+        "/api/v1/session/mfa/resend",
+        &[&pending],
+        json!({}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(
+        body["error"]["message"],
+        "No outgoing mail server is configured."
+    );
     assert!(pending.starts_with("crisol_session="));
     assert_eq!(
         get_session(&router, &pending).await,
@@ -237,7 +257,7 @@ async fn a_trusted_browser_skips_the_second_factor() {
         credentials,
     )
     .await;
-    assert_eq!(body, json!({"mfa": "totp"}));
+    assert_eq!(body["mfa"], "totp");
     let (status, _, _) = post(
         &router,
         "/api/v1/session/mfa",

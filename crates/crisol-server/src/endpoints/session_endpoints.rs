@@ -27,8 +27,8 @@ impl SessionEndpoints {
     pub const DEFAULT_TIME_FORMAT: &'static str = "%H:%M:%S";
 
     /// Checks the password; a user with a second factor (and no trusted
-    /// browser) gets a pending session and `{"mfa": "<kind>"}`, the others
-    /// their session.
+    /// browser) gets a pending session and `{"mfa": "<kind>"}` (with
+    /// `error` when the code could not be sent), the others their session.
     pub async fn login(
         State(state): State<ServerState>,
         headers: HeaderMap,
@@ -43,9 +43,13 @@ impl SessionEndpoints {
         .await?;
         if let Some(kind) = SecondFactor::required(&mut environment, user_id, &headers).await? {
             let token = Authenticator::open_pending_session(&mut environment, user_id).await?;
-            SecondFactor::prepare(&mut environment, user_id, &headers).await?;
+            let problem = SecondFactor::prepare(&mut environment, user_id, &headers).await?;
             environment.commit().await?;
-            let mut response = Json(json!({ "mfa": kind })).into_response();
+            let mut body = json!({ "mfa": kind });
+            if let Some(problem) = problem {
+                body["error"] = JsonValue::String(problem);
+            }
+            let mut response = Json(body).into_response();
             response.headers_mut().insert(
                 header::SET_COOKIE,
                 SessionCookie::set(&token, state.secure_cookie),
@@ -90,9 +94,12 @@ impl SessionEndpoints {
         let token = SessionCookie::read(&headers).ok_or_else(ApiError::not_authenticated)?;
         let mut environment = Self::environment(&state).await?;
         let (_, user_id) = Authenticator::pending(&mut environment, &token).await?;
-        SecondFactor::prepare(&mut environment, user_id, &headers).await?;
+        let problem = SecondFactor::prepare(&mut environment, user_id, &headers).await?;
         environment.commit().await?;
-        Ok(StatusCode::NO_CONTENT)
+        match problem {
+            Some(problem) => Err(ApiError::validation(problem)),
+            None => Ok(StatusCode::NO_CONTENT),
+        }
     }
 
     async fn environment(state: &ServerState) -> Result<Environment, ApiError> {
