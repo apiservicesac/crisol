@@ -1,7 +1,7 @@
 use crisol_core::{CrisolError, FieldValues, TypedModel};
 
 use super::{ReadExecutor, UnlinkExecutor, WriteExecutor};
-use crate::{Environment, MethodExposure, NextMethod, Operation, OrmError};
+use crate::{Environment, NextMethod, Operation, OrmError};
 
 /// An ordered set of record ids of one model (Odoo's recordset).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -91,24 +91,13 @@ impl RecordSet {
                 .ensure_operation(&self.model, operation, &self.ids)
                 .await?;
         }
-        let changes_data = chain.exposure == MethodExposure::Write;
-        let answer = NextMethod::entry(chain)
-            .call(environment, self.clone(), arguments.clone())
-            .await?;
-        if changes_data {
-            let registry = environment.registry().clone();
-            for observer in registry.record_observers(&self.model) {
-                observer
-                    .called(environment, &self.model, &self.ids, method, &arguments)
-                    .await?;
-            }
-        }
-        Ok(answer)
+        NextMethod::entry(chain)
+            .call(environment, self.clone(), arguments)
+            .await
     }
 
     /// Reads records to export them (Odoo's `export_data`): the user needs
-    /// `export` on every record besides `read`, and the export is told to
-    /// the record observers as a call of `export` with the fields.
+    /// `export` on every record besides `read`.
     pub async fn export(
         &self,
         environment: &mut Environment,
@@ -117,20 +106,6 @@ impl RecordSet {
         environment
             .ensure_operation(&self.model, Operation::EXPORT, &self.ids)
             .await?;
-        let records = self.read(environment, fields).await?;
-        let arguments = serde_json::json!({ "fields": fields });
-        let registry = environment.registry().clone();
-        for observer in registry.record_observers(&self.model) {
-            observer
-                .called(
-                    environment,
-                    &self.model,
-                    &self.ids,
-                    Operation::EXPORT,
-                    &arguments,
-                )
-                .await?;
-        }
-        Ok(records)
+        self.read(environment, fields).await
     }
 }

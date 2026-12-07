@@ -338,7 +338,7 @@ Odoo's `tracking=`: the field's changes are logged in the chatter of models inhe
 
 ### Record observers
 
-`RecordObserver` (`RegistryBuilder::record_observer`) is told about the records of the models it `observes` as the public API creates (`created`, after the rows exist, with the values they were created with), writes (`written`, with each record's values of its `previous_fields` that the write gave, read before the write as the superuser) and deletes them (`unlinking`, before the rows go), and after a method that changes data (`#[api(write)]`) ran on them or they were exported (`called`, with the method's name, `export` for `RecordSet::export`, and its arguments). It runs after the access checks, in the caller's environment, inside the same transaction, whoever calls (the API, a job, another module): Odoo's overrides of `create`, `write` and `unlink` in a mixin. Writes and creations the ORM does on its own (delegated parents, one2many children, recomputations) are not observed. `mail` uses it for the chatter and `base` to activate languages. There is no generic audit log, as in Odoo: tracked fields of `mail.thread` models are the history.
+`RecordObserver` (`RegistryBuilder::record_observer`) is told about the records of the models it `observes` as the public API creates (`created`, after the rows exist, with the values they were created with), writes (`written`, with each record's values of its `previous_fields` that the write gave, read before the write as the superuser) and deletes them (`unlinking`, before the rows go). It runs after the access checks, in the caller's environment, inside the same transaction, whoever calls (the API, a job, another module): Odoo's overrides of `create`, `write` and `unlink` in a mixin. Writes and creations the ORM does on its own (delegated parents, one2many children, recomputations) are not observed. `mail` uses it for the chatter and `base` to activate languages. There is no generic audit log, as in Odoo: tracked fields of `mail.thread` models are the history.
 
 ### Settings parameters
 
@@ -364,7 +364,7 @@ What a module registers in `register(&self, registry)` besides models, extension
 
 | Registration | What it is for |
 |---|---|
-| `registry.record_observer(Arc::new(X))` | react to created, written, deleted records and data-changing calls (chatter, language activation) |
+| `registry.record_observer(Arc::new(X))` | react to created, written and deleted records (chatter, language activation) |
 | `registry.change_observer(Arc::new(X))` | be told a model changed, whoever changed it (permission caches) |
 | `registry.defaults_provider(Arc::new(X))` | defaults stored as data (`ir.default`) |
 | `registry.job(X)` | a background job handler, under `X::name()` (`docs/10-jobs.md`) |

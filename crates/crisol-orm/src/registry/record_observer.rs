@@ -1,14 +1,12 @@
 use crisol_core::{BoxFuture, FieldValues};
-use serde_json::Value as Json;
 
 use super::ModelSchema;
 use crate::{Environment, OrmError};
 
 /// Told about the records of the models it observes as they are created,
-/// written and deleted through the ORM's public API, and about the methods
-/// that change data called on them, after the access checks, in the
-/// caller's environment, whoever calls (API, jobs, other modules): Odoo's
-/// overrides of `create`, `write` and `unlink` in a mixin. `mail` uses it
+/// written and deleted through the ORM's public API, after the access
+/// checks, in the caller's environment, whoever calls (API, jobs, other
+/// modules): Odoo's overrides of `create`, `write` and `unlink` in a mixin. `mail` uses it
 /// for `mail.thread` (tracking values, followers, the clean-up of
 /// messages), `base` to activate languages.
 pub trait RecordObserver: Send + Sync {
@@ -44,17 +42,4 @@ pub trait RecordObserver: Send + Sync {
         model: &'a str,
         ids: &'a [i64],
     ) -> BoxFuture<'a, Result<(), OrmError>>;
-
-    /// After a method that changes data (`#[api(write)]`) ran on records.
-    fn called<'a>(
-        &'a self,
-        environment: &'a mut Environment,
-        model: &'a str,
-        ids: &'a [i64],
-        method: &'a str,
-        arguments: &'a Json,
-    ) -> BoxFuture<'a, Result<(), OrmError>> {
-        let _ = (environment, model, ids, method, arguments);
-        Box::pin(async { Ok(()) })
-    }
 }
