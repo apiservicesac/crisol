@@ -645,6 +645,7 @@ dependencies = [
  "chrono",
  "crisol-core",
  "crisol-orm",
+ "crisol-test-fixtures",
  "crisol-testkit",
  "proc-macro2",
  "quote",
@@ -831,6 +832,7 @@ dependencies = [
  "ammonia",
  "chrono",
  "crisol-core",
+ "crisol-test-fixtures",
  "crisol-testkit",
  "crisol-transport",
  "image",
@@ -911,6 +913,17 @@ dependencies = [
  "tower",
  "tower-http 0.7.1",
  "tracing",
+]
+
+[[package]]
+name = "crisol-test-fixtures"
+version = "0.1.0"
+dependencies = [
+ "crisol-core",
+ "crisol-macros",
+ "crisol-orm",
+ "rust_decimal",
+ "serde_json",
 ]
 
 [[package]]

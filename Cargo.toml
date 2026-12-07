@@ -12,6 +12,7 @@ members = [
     "crates/crisol-jobs",
     "crates/crisol-server",
     "crates/crisol-cli",
+    "crates/crisol-test-fixtures",
     "crates/crisol-testkit",
     "crates/crisol-transport",
     "modules/base",
@@ -49,6 +50,7 @@ crisol-pdf = { version = "0.1.0", path = "crates/crisol-pdf" }
 crisol-qweb = { version = "0.1.0", path = "crates/crisol-qweb" }
 crisol-security = { version = "0.1.0", path = "crates/crisol-security" }
 crisol-server = { version = "0.1.0", path = "crates/crisol-server" }
+crisol-test-fixtures = { version = "0.1.0", path = "crates/crisol-test-fixtures" }
 crisol-testkit = { version = "0.1.0", path = "crates/crisol-testkit" }
 crisol-transport = { version = "0.1.0", path = "crates/crisol-transport" }
 crisol-views = { version = "0.1.0", path = "crates/crisol-views" }
