@@ -45,10 +45,7 @@ async fn documents_print_in_the_company_layout() {
         "{}",
         parts.article
     );
-    assert!(
-        parts.article.contains("My Company"),
-        "the company's address"
-    );
+    assert!(header.contains("My Company"), "the company's address");
     assert!(parts.head.contains("<style>"));
 
     for (layout, class) in [
