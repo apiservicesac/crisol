@@ -10,6 +10,7 @@ use crisol_module_l10n_pe::PeruLocalizationModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
 use crisol_module_sms::SmsModule;
+use crisol_module_web::WebModule;
 use crisol_orm::Module;
 
 /// Modules available to this binary: the compiled ones plus the XML-only
@@ -30,6 +31,7 @@ impl ModuleCatalog {
     pub fn modules(&self) -> Vec<&dyn Module> {
         let mut modules: Vec<&dyn Module> = vec![
             &BaseModule,
+            &WebModule,
             &PeruLocalizationModule,
             &MailModule,
             &AuthSignupModule,
@@ -46,6 +48,7 @@ impl ModuleCatalog {
     pub fn shared_modules(&self) -> Vec<Arc<dyn Module>> {
         let mut modules: Vec<Arc<dyn Module>> = vec![
             Arc::new(BaseModule),
+            Arc::new(WebModule),
             Arc::new(PeruLocalizationModule),
             Arc::new(MailModule),
             Arc::new(AuthSignupModule),

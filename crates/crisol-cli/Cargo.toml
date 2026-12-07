@@ -18,6 +18,7 @@ crisol-module-mail = { version = "0.1.0", path = "../../modules/mail" }
 crisol-module-auth-signup = { version = "0.1.0", path = "../../modules/auth_signup" }
 crisol-module-phone-validation = { version = "0.1.0", path = "../../modules/phone_validation" }
 crisol-module-sms = { version = "0.1.0", path = "../../modules/sms" }
+crisol-module-web = { version = "0.1.0", path = "../../modules/web" }
 crisol-module-auth-totp = { version = "0.1.0", path = "../../modules/auth_totp" }
 crisol-module-auth-totp-mail = { version = "0.1.0", path = "../../modules/auth_totp_mail" }
 crisol-orm = { version = "0.1.0", path = "../crisol-orm" }
