@@ -279,3 +279,31 @@ async fn mismatched_related_kinds_are_rejected() {
         .unwrap();
     assert!(error.to_string().contains("declared as integer"), "{error}");
 }
+
+#[tokio::test]
+async fn forms_read_related_fields_through_their_link() {
+    let (_database, mut environment, _orders, partners) = seeded().await;
+    let opened = environment
+        .onchange(
+            "sale.order",
+            FieldValues::new().with("partner_id", partners[0]),
+            None,
+        )
+        .await
+        .unwrap();
+    assert_eq!(opened.get("partner_lang"), Some(&Value::from("es_PE")));
+    assert_eq!(opened.get("country_code"), Some(&Value::from("PE")));
+    let changed = environment
+        .onchange(
+            "sale.order",
+            FieldValues::new()
+                .with("partner_id", partners[1])
+                .with("partner_lang", "es_PE")
+                .with("country_code", "PE"),
+            Some("partner_id"),
+        )
+        .await
+        .unwrap();
+    assert_eq!(changed.get("partner_lang"), Some(&Value::from("en_US")));
+    assert_eq!(changed.get("country_code"), Some(&Value::from("CL")));
+}

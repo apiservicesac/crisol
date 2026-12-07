@@ -8,10 +8,10 @@ use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 /// What changing one field of a form changes in the others, before saving
 /// (Odoo's `onchange`): the inverse of the changed field when it has one (and those of the fields it gives),
 /// then the onchange methods watching the fields changed so far (each once,
-/// Odoo's `@api.onchange`), then every computed field of the record whose dependencies changed, in
+/// Odoo's `@api.onchange`), then the related fields whose link changed, then every computed field of the record whose dependencies changed, in
 /// dependency order, from the form's values. Without a changed field, the
 /// form is a new record: the defaults of the fields it lacks, then every
-/// computed field it lacks. Paths through many2one fields read the linked
+/// related and computed field it lacks. Paths through many2one fields read the linked
 /// records. Nothing is written.
 pub struct OnchangeExecutor;
 
@@ -80,6 +80,16 @@ impl OnchangeExecutor {
                 }
             }
         }
+        Self::refresh_related(
+            environment,
+            schema,
+            changed_field,
+            &given,
+            &mut record,
+            &mut result,
+            &mut dirty,
+        )
+        .await?;
         for field in Self::computed_in_order(schema) {
             let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation else {
                 continue;
@@ -183,6 +193,44 @@ impl OnchangeExecutor {
 
     /// The value of a path dependency (`"parent_id.lang"`) for the linked
     /// record the form points to.
+    /// The related fields (not delegated) whose link the form changed, or
+    /// that a new record lacks: their value read through the link, as Odoo
+    /// computes related fields in a form.
+    async fn refresh_related(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        changed_field: Option<&str>,
+        given: &BTreeSet<String>,
+        record: &mut FieldValues,
+        result: &mut FieldValues,
+        dirty: &mut BTreeSet<String>,
+    ) -> Result<(), OrmError> {
+        for field in schema.fields() {
+            let Some(related) = field
+                .related
+                .as_ref()
+                .filter(|related| related.delegated_through.is_none() && related.path.len() > 1)
+            else {
+                continue;
+            };
+            let triggered = match changed_field {
+                Some(_) => dirty.contains(related.link()) && field.name != related.link(),
+                None => !given.contains(&field.name),
+            };
+            if !triggered {
+                continue;
+            }
+            let value =
+                Self::through_link(environment, schema, record, &related.path.join(".")).await?;
+            if record.get(&field.name) != Some(&value) {
+                result.insert(&field.name, value.clone());
+                dirty.insert(field.name.clone());
+            }
+            record.insert(&field.name, value);
+        }
+        Ok(())
+    }
+
     async fn through_link(
         environment: &mut Environment,
         schema: &ModelSchema,
