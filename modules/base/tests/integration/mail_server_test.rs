@@ -12,7 +12,8 @@ async fn mail_server(environment: &mut Environment, port: u16) -> i64 {
                 FieldValues::new()
                     .with("name", "Catcher")
                     .with("smtp_host", SmtpCatcher::HOST)
-                    .with("smtp_port", i64::from(port)),
+                    .with("smtp_port", i64::from(port))
+                    .with("smtp_encryption", "none"),
             ],
         )
         .await

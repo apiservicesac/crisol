@@ -156,3 +156,52 @@ async fn numbers_mode_sends_without_logging_and_needs_a_number() {
         .unwrap_err();
     assert!(error.to_string().contains("no number"));
 }
+
+#[tokio::test]
+async fn the_gateway_key_is_written_but_never_read_back() {
+    let (_fixture, mut environment) = SmsFixture::create("sms_secret_setting").await;
+    let saved = environment
+        .create(
+            "res.config.settings",
+            vec![
+                FieldValues::new()
+                    .with("sms_http_url", "https://sms.example.com/send")
+                    .with("sms_http_auth_header", "Authorization: Bearer gateway-key"),
+            ],
+        )
+        .await
+        .unwrap();
+    saved
+        .call(&mut environment, "execute", json!({}))
+        .await
+        .unwrap();
+    let current = environment
+        .browse("res.config.settings", vec![])
+        .call(&mut environment, "default_get", json!({}))
+        .await
+        .unwrap();
+    assert_eq!(current["sms_http_url"], "https://sms.example.com/send");
+    assert!(
+        current.get("sms_http_auth_header").is_none(),
+        "the key never goes back to the form: {current}"
+    );
+    let resaved = environment
+        .create(
+            "res.config.settings",
+            vec![FieldValues::new().with("sms_http_url", "https://sms.example.com/v2")],
+        )
+        .await
+        .unwrap();
+    resaved
+        .call(&mut environment, "execute", json!({}))
+        .await
+        .unwrap();
+    assert_eq!(
+        ConfigParameters::get_str(&mut environment, "sms.http.auth_header")
+            .await
+            .unwrap()
+            .as_deref(),
+        Some("Authorization: Bearer gateway-key"),
+        "saving the form with the key left blank keeps it"
+    );
+}

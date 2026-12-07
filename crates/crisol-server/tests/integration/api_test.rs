@@ -2010,6 +2010,24 @@ async fn the_audit_log_never_keeps_passwords_or_secrets() {
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{server_record}");
+    let (_, read, _) = server
+        .call(
+            "POST",
+            &format!("{models}/ir.mail_server/read"),
+            Some(&cookie),
+            json!({ "ids": [server_record["id"]], "fields": ["smtp_user", "smtp_pass", "smtp_encryption"] }),
+        )
+        .await;
+    let relay = &read["records"][0];
+    assert_eq!(relay["smtp_user"], "relay");
+    assert!(
+        relay.get("smtp_pass").is_none(),
+        "the password is write-only: {relay}"
+    );
+    assert_eq!(
+        relay["smtp_encryption"], "starttls_strict",
+        "TLS with a checked certificate by default"
+    );
     server
         .call(
             "POST",

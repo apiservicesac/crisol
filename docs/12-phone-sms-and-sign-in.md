@@ -34,7 +34,7 @@ Odoo's phone blacklist (`phone.blacklist`, its mixin fields and wizard) is left 
 | SMS Provider | `sms.provider` | empty: messages fail with "Unregistered Account"; `log`: each message is a line of the server log and counts as sent (to try it out); `http`: the generic HTTP gateway |
 | Gateway URL | `sms.http.url` | where each message is sent; `{{to}}` and `{{text}}` in it are replaced URL-encoded |
 | Method | `sms.http.method` | `POST` (default) or `GET` |
-| Authentication Header | `sms.http.auth_header` | one header line, `Authorization: Bearer <token>` or `X-Api-Key: <key>`; shown hidden |
+| Authentication Header | `sms.http.auth_header` | one header line, `Authorization: Bearer <token>` or `X-Api-Key: <key>`; a `secret` setting: never read back into the form nor logged, and saving the form with it blank keeps it |
 | Body Template | `sms.http.body` | the JSON body of a POST, `{"to": "{{to}}", "text": "{{text}}"}` by default; the placeholders are replaced JSON-escaped |
 
 A 2xx answer means the gateway took the message; 429, 5xx, timeouts and connection failures are temporary; any other answer fails the message with the gateway's reply as its reason. The gateway is an interface (`SmsGateway`) with two implementations, `LogSmsGateway` and `HttpSmsGateway`; no vendor SDK is used. Requests go through base's `HttpClient`, a small HTTP/1.1 client (TLS checked against the Mozilla roots of `webpki-roots`, 15 s timeout, 1 MiB answers) shared with the lookups of `l10n_pe`.
@@ -102,7 +102,7 @@ Odoo fills contacts through its paid IAP partner autocomplete. In Peru, `l10n_pe
 | Setting | Parameter | |
 |---|---|---|
 | RUC/DNI Lookup Service | `l10n_pe.lookup_url` | the service's address, e.g. `https://api-sunat.example.com`; empty: the lookup is off and its button hidden |
-| API Key | `l10n_pe.lookup_api_key` | sent in `X-API-Key`; shown hidden |
+| API Key | `l10n_pe.lookup_api_key` | sent in `X-API-Key`; a `secret` setting: never read back into the form nor logged, and saving the form with it blank keeps it |
 
 The contract is the one of the SUNAT Query API the company runs (its OpenAPI document): `POST {url}/api/v1/ruc` `{"ruc": "20100070970"}` and `POST {url}/api/v1/dni` `{"dni": "71858088"}`, answering `{"status": "success", "message", "data": {..}}`. The RUC's `data` is SUNAT's taxpayer registry (`desRazonSocial`, `desDireccion`, `ubigeo.codUbigeo`, `codEstado`, `codDomHabido`, also under `datosContribuyente` as `/api/v1/ruc-full` answers); the DNI's is `fullName`, `firstName`, `paternalSurname`, `maternalSurname`, `address`. `TaxpayerRecord` reads it tolerantly: plain names (`name`, `address`, `ubigeo` as text, `state`, `condition`) work too, `-` counts as empty, and SUNAT's status and condition codes become their names (`00` ACTIVO, HABIDO…). A 404, `"status"` other than `success` or a `data` without a name or address is "No taxpayer was found for …"; any other failure shows the service's reason.
 

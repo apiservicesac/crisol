@@ -13,7 +13,8 @@ pub struct LookupSettings {
     #[field(
         string = "API Key",
         help = "Key the service expects in its X-API-Key header.",
-        config_parameter = "l10n_pe.lookup_api_key"
+        config_parameter = "l10n_pe.lookup_api_key",
+        secret
     )]
     pub l10n_pe_lookup_api_key: Option<String>,
 }

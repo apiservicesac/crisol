@@ -28,7 +28,8 @@ async fn database(label: &str, catcher: &SmtpCatcher) -> (TestDatabase, Environm
                 FieldValues::new()
                     .with("name", "Catcher")
                     .with("smtp_host", SmtpCatcher::HOST)
-                    .with("smtp_port", i64::from(catcher.port)),
+                    .with("smtp_port", i64::from(catcher.port))
+                    .with("smtp_encryption", "none"),
             ],
         )
         .await

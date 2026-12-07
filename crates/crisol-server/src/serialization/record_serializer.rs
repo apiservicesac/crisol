@@ -47,7 +47,7 @@ impl RecordSerializer {
             let Ok(field) = schema.field(field_name) else {
                 continue;
             };
-            if field.sensitive {
+            if field.is_confidential() {
                 continue;
             }
             let json = match (&field.kind, value) {

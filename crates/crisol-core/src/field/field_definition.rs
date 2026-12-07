@@ -22,7 +22,7 @@ pub struct FieldDefinition {
     pub sensitive: bool,
     /// A credential the server keeps in clear to use it (an SMTP password,
     /// a gateway key): written like any field, never written to logs
-    /// (`audit.log`, tracking values).
+    /// (`audit.log`, tracking values) and never sent back to clients.
     pub secret: bool,
     /// One value per language, stored as `jsonb` (`{"en_US": .., "es_PE": ..}`).
     pub translate: bool,

@@ -23,7 +23,8 @@ impl SettingsValues {
         )?)
     }
 
-    /// The current value of every default, group, module and parameter setting.
+    /// The current value of every default, group, module and parameter
+    /// setting; secret parameters (gateway keys) are never read back.
     pub async fn current(
         environment: &mut Environment,
     ) -> Result<Map<String, JsonValue>, OrmError> {
@@ -45,6 +46,7 @@ impl SettingsValues {
                     let installed = Self::module_installed(environment, module).await?;
                     Some(field.switch_json(installed))
                 }
+                SettingKind::ConfigParameter { .. } if field.definition.secret => None,
                 SettingKind::ConfigParameter { key } => {
                     Some(Self::parameter(environment, &field, key).await?)
                 }
@@ -58,7 +60,8 @@ impl SettingsValues {
     }
 
     /// Saves the defaults, groups and parameters of a settings record whose
-    /// value differs from the current one; groups switched off go first.
+    /// value differs from the current one; groups switched off go first. A
+    /// secret parameter left blank keeps its value.
     pub async fn apply(
         environment: &mut Environment,
         record: &FieldValues,
@@ -72,7 +75,9 @@ impl SettingsValues {
         for field in fields {
             let value = record.get(&field.name).cloned().unwrap_or(Value::Null);
             let json = Self::json(&field, &value);
-            if current.get(&field.name) == Some(&json) {
+            let kept_secret = field.definition.secret
+                && value.as_text().is_none_or(|text| text.trim().is_empty());
+            if current.get(&field.name) == Some(&json) || kept_secret {
                 continue;
             }
             match &field.kind {

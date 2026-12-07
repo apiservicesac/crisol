@@ -56,7 +56,7 @@ pub struct MailServer {
             ("ssl_strict", "SSL/TLS, encryption and validation"),
             ("ssl", "SSL/TLS, encryption only")
         ],
-        default = "none",
+        default = "starttls_strict",
         required,
         help = "Choose the connection encryption scheme:\n- None: SMTP sessions are done in cleartext.\n- TLS (STARTTLS): TLS encryption is requested at start of SMTP session (Recommended)\n- SSL/TLS: SMTP sessions are encrypted with SSL/TLS through a dedicated port (default: 465)\n\nChoose an additionnal variant for SSL or TLS:\n- encryption and validation: encrypt the data and authentify the server using its SSL certificate (Recommended)\n- encryption only: encrypt the data but skip server authentication"
     )]

@@ -64,7 +64,7 @@ impl SmtpSettings {
             port,
             user: text("smtp_user"),
             password: text("smtp_pass"),
-            encryption: text("smtp_encryption").unwrap_or_else(|| Self::NO_ENCRYPTION.to_owned()),
+            encryption: text("smtp_encryption").unwrap_or_else(|| Self::STARTTLS_STRICT.to_owned()),
         })
     }
 

@@ -57,7 +57,8 @@ async fn the_queue_sends_notifications_and_wakes_its_scheduled_action() {
                 FieldValues::new()
                     .with("name", "Catcher")
                     .with("smtp_host", SmtpCatcher::HOST)
-                    .with("smtp_port", i64::from(catcher.port)),
+                    .with("smtp_port", i64::from(catcher.port))
+                    .with("smtp_encryption", "none"),
             ],
         )
         .await
@@ -145,7 +146,8 @@ async fn temporary_failures_are_retried_and_permanent_ones_fail() {
                 FieldValues::new()
                     .with("name", "Catcher")
                     .with("smtp_host", SmtpCatcher::HOST)
-                    .with("smtp_port", i64::from(catcher.port)),
+                    .with("smtp_port", i64::from(catcher.port))
+                    .with("smtp_encryption", "none"),
             ],
         )
         .await

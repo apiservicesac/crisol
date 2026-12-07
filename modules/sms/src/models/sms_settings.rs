@@ -27,7 +27,8 @@ pub struct SmsSettings {
     #[field(
         string = "Authentication Header",
         help = "One header line sent with every message, e.g. Authorization: Bearer <token>.",
-        config_parameter = "sms.http.auth_header"
+        config_parameter = "sms.http.auth_header",
+        secret
     )]
     pub sms_http_auth_header: Option<String>,
     #[field(
