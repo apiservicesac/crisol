@@ -12,10 +12,16 @@
       <input #uploadPicker type="file" multiple class="hidden" (change)="upload($event)" />
     }
     @if (viewport.isPhone()) {
+      @if (selection.count() > 0) {
+        <crisol-print-menu [model]="action().model" [ids]="selectedIds()" [boxed]="true" />
+      }
       <crisol-gear-menu [actions]="bulkActions.actions()" [boxed]="true" (selected)="bulkActions.run($event)" />
     } @else {
       <crisol-breadcrumbs [crumbs]="breadcrumbs()">
         <crisol-gear-menu [actions]="bulkActions.actions()" (selected)="bulkActions.run($event)" />
+        @if (selection.count() > 0) {
+          <crisol-print-menu [model]="action().model" [ids]="selectedIds()" />
+        }
       </crisol-breadcrumbs>
     }
     @if (selection.count() > 0) {

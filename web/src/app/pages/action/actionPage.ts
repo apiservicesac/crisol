@@ -32,6 +32,7 @@ import { CollectionStateStore } from '../../views/controlPanel/collectionStateSt
 import type { FavoriteChoice } from '../../views/controlPanel/favoriteChoice';
 import { ControlPanel } from '../../views/controlPanel/controlPanel';
 import { GearMenu } from '../../views/controlPanel/gearMenu';
+import { PrintMenu } from '../../views/controlPanel/printMenu';
 import { Pager } from '../../views/controlPanel/pager';
 import { SearchBar } from '../../views/controlPanel/searchBar';
 import { SearchPanel } from '../../views/controlPanel/searchPanel';
@@ -66,6 +67,7 @@ import { domainAnd } from '../../views/shared/domainAlgebra';
     EmptyState,
     GearMenu,
     IconButton,
+    PrintMenu,
     KanbanSkeleton,
     KanbanView,
     ListSkeleton,
@@ -104,6 +106,8 @@ export class ActionPage {
 
   protected readonly pageSize = CollectionState.pageSize;
   protected readonly selection = new ListSelection();
+  /** The selected records, which the Print menu prints. */
+  protected readonly selectedIds = computed(() => [...this.selection.ids()]);
   protected readonly phoneSearchOpen = signal(false);
 
   protected readonly action = computed(() => {

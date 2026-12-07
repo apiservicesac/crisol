@@ -363,5 +363,11 @@
     "backToLogin": "Back to Login",
     "mismatch": "Passwords do not match; please retype them.",
     "tooShort": "The password needs at least {{count}} characters."
+  },
+  "print": {
+    "menu": "Print",
+    "queued": "Printing {{count}} documents; the file downloads when it is ready.",
+    "ready": "The printed documents are ready.",
+    "failed": "The documents could not be printed: {{error}}"
   }
 }

@@ -12,6 +12,9 @@
         @if (!viewport.isPhone() && gearActions().length > 0) {
           <crisol-gear-menu [actions]="gearActions()" (selected)="runGearAction($event)" />
         }
+        @if (!viewport.isPhone()) {
+          <crisol-print-menu [model]="current.model" [ids]="printedIds()" [singleRecord]="true" />
+        }
         @if (form.state.dirty() || isNew()) {
           <button
             crisol-icon-button
@@ -41,6 +44,7 @@
     </div>
     <div panelEnd class="flex items-center gap-2">
       @if (viewport.isPhone()) {
+        <crisol-print-menu [model]="current.model" [ids]="printedIds()" [singleRecord]="true" [boxed]="true" />
         @if (gearActions().length > 0) {
           <crisol-gear-menu [actions]="gearActions()" [boxed]="true" (selected)="runGearAction($event)" />
         }

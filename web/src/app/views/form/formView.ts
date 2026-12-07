@@ -25,6 +25,7 @@ import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
 import { CollectionStateStore } from '../controlPanel/collectionStateStore';
 import { ControlPanel } from '../controlPanel/controlPanel';
 import { GearMenu, type GearAction } from '../controlPanel/gearMenu';
+import { PrintMenu } from '../controlPanel/printMenu';
 import { Pager } from '../controlPanel/pager';
 import { StatButtons } from '../controlPanel/statButtons';
 import { FormContext } from './formContext';
@@ -49,6 +50,7 @@ import type { LeaveConfirmation } from './unsavedChangesGuard';
     FormSkeleton,
     GearMenu,
     Icon,
+    PrintMenu,
     IconButton,
     Pager,
     RouterLink,
@@ -102,6 +104,11 @@ export class FormView implements LeaveConfirmation {
   });
   private readonly model = computed(() => this.action().model);
   protected readonly isNew = computed(() => this.recordId() === null);
+  /** The record the Print menu prints: the one shown, once saved. */
+  protected readonly printedIds = computed(() => {
+    const id = this.recordId();
+    return id === null ? [] : [id];
+  });
   /** The previous breadcrumb: the list or kanban the record was opened from. */
   protected readonly parentUrl = computed(() => this.crisolUrl.serialize(this.actionStack.parent(this.trail())));
 

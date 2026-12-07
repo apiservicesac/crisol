@@ -363,5 +363,11 @@
     "backToLogin": "Volver al inicio de sesión",
     "mismatch": "Las contraseñas no coinciden; vuelva a escribirlas.",
     "tooShort": "La contraseña necesita al menos {{count}} caracteres."
+  },
+  "print": {
+    "menu": "Imprimir",
+    "queued": "Imprimiendo {{count}} documentos; el archivo se descargará cuando esté listo.",
+    "ready": "Los documentos impresos están listos.",
+    "failed": "No se pudieron imprimir los documentos: {{error}}"
   }
 }
