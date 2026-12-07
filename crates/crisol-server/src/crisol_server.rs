@@ -8,9 +8,9 @@ use axum::routing::{get, post};
 use tower_http::services::{ServeDir, ServeFile};
 
 use crate::endpoints::{
-    ActionEndpoints, AttachmentEndpoints, ContentEndpoints, GroupEndpoints, HistoryEndpoints,
-    ImageEndpoints, MenuEndpoints, MetadataEndpoints, OpenApiEndpoints, PermissionEndpoints,
-    RecordEndpoints, ReportEndpoints, SessionEndpoints, SignupEndpoints,
+    ActionEndpoints, AttachmentEndpoints, ContentEndpoints, GroupEndpoints, ImageEndpoints,
+    MenuEndpoints, MetadataEndpoints, OpenApiEndpoints, PermissionEndpoints, RecordEndpoints,
+    ReportEndpoints, SessionEndpoints, SignupEndpoints,
 };
 use crate::{ApiError, CrossSiteGuard, ForwardedHeaders, SecurityHeaders, ServerState};
 
@@ -64,7 +64,6 @@ impl CrisolServer {
                 "/models/{model}/read_group",
                 post(GroupEndpoints::read_group),
             )
-            .route("/models/{model}/history", post(HistoryEndpoints::history))
             .route("/models/{model}/export", post(RecordEndpoints::export))
             .route("/models/{model}/import", post(RecordEndpoints::import))
             .route(

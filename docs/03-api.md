@@ -200,20 +200,6 @@ The chatter, the inbox and the activity menu are model methods called through `/
 
 `groupby` accepts char, selection, boolean, many2one (value `[id, "name"]`) and date fields (`"date_order:month"`, value `"2026-12"`). `aggregates` lists integer, float and monetary fields; they are summed. Each group's `domain` lists its records when combined with the request domain. Groups are ordered by label, empty values last.
 
-## History
-
-`/api/v1/models/{model}/history` `{ "id": 7 }` → the audit trail of one record, newest first:
-
-```json
-{ "entries": [
-  { "id": 31, "date": "2026-12-05T15:02:11Z", "user": [1, "Administrator"], "operation": "write", "method": false,
-    "changes": [ { "field": "city", "label": "City", "old": "Lima", "new": "Arequipa" } ] },
-  { "id": 12, "date": "2026-12-05T14:58:03Z", "user": [1, "Administrator"], "operation": "create", "method": false, "changes": [] }
-] }
-```
-
-`old` and `new` are display strings (selection labels, many2one names, formatted numbers), `false` when empty. Labels are translated.
-
 ## Search views
 
 Besides `<field>`, the search arch may contain predefined filters and groupings, rendered in the search menu:

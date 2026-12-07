@@ -80,7 +80,7 @@ At every install and update, `ModelReflector` writes the registry into:
 
 The identifier exists in every module that declares or extends the model, or declares or redefines the field (a field seen through delegation inheritance belongs to the modules of the parent field). Labels are written in `en_US`; unchanged records are not written again.
 
-Menu names (`ir.ui.menu.name`) and window actions (`ir.actions.act_window.name`, `help`) are translatable fields too. The server reads all of them from the database in the user's language: `GET /fields` (labels, tooltips, option labels), `GET /menus`, `GET /views/{type}` (the arch of each view in the user's language, extensions applied), `read_group` and `history` labels. Records of models without reflection keep their declared labels.
+Menu names (`ir.ui.menu.name`) and window actions (`ir.actions.act_window.name`, `help`) are translatable fields too. The server reads all of them from the database in the user's language: `GET /fields` (labels, tooltips, option labels), `GET /menus`, `GET /views/{type}` (the arch of each view in the user's language, extensions applied), and `read_group` labels. Records of models without reflection keep their declared labels.
 
 ## Import
 

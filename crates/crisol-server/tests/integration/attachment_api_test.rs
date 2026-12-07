@@ -485,18 +485,6 @@ async fn images_are_uploaded_resized_and_served_by_size() {
         )
         .await;
     assert_eq!(written.status, StatusCode::OK, "{}", written.json());
-    let history = server
-        .json(
-            "/api/v1/models/res.partner/history",
-            &admin,
-            json!({ "id": partner }),
-        )
-        .await;
-    let change = history.json()["entries"][0]["changes"][0].clone();
-    assert_eq!(
-        (change["field"].as_str(), change["new"].as_str()),
-        (Some("image_1920"), Some("File"))
-    );
 
     for (size, width) in [
         (None, 600),

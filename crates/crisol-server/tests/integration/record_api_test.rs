@@ -102,11 +102,10 @@ async fn crud_with_audit_translations_and_hidden_secrets() {
 }
 
 #[tokio::test]
-async fn read_group_and_history_with_old_and_new_values() {
-    let server = TestServer::start("api_group_history").await;
+async fn read_group_counts_labels_and_domains() {
+    let server = TestServer::start("api_group").await;
     let cookie = server.login("admin", "admin-password").await;
     let peru = server.country(&cookie, "PE").await;
-    let united_states = server.country(&cookie, "US").await;
     let models = "/api/v1/models";
     for (name, city) in [
         ("Acme", "Lima"),
@@ -157,72 +156,6 @@ async fn read_group_and_history_with_old_and_new_values() {
         )
         .await;
     assert_eq!(by_country["groups"][0]["value"], json!([peru, "Perú"]));
-
-    let (_, found, _) = server
-        .call(
-            "POST",
-            &format!("{models}/res.partner/search_read"),
-            Some(&cookie),
-            json!({ "domain": [["name", "=", "Acme"]], "fields": ["name"] }),
-        )
-        .await;
-    let id = found["records"][0]["id"].as_i64().unwrap();
-    server.call("POST", &format!("{models}/res.partner/write"), Some(&cookie), json!({ "ids": [id], "values": { "city": "Arequipa", "country_id": united_states, "is_company": true } })).await;
-    server
-        .call(
-            "POST",
-            &format!("{models}/res.partner/write"),
-            Some(&cookie),
-            json!({ "ids": [id], "values": { "city": "Arequipa" } }),
-        )
-        .await;
-    let (status, history, _) = server
-        .call(
-            "POST",
-            &format!("{models}/res.partner/history"),
-            Some(&cookie),
-            json!({ "id": id }),
-        )
-        .await;
-    assert_eq!(status, StatusCode::OK, "{history}");
-    let entries = history["entries"].as_array().unwrap();
-    assert_eq!(
-        entries.len(),
-        2,
-        "the second write changed nothing and is not recorded: {history}"
-    );
-    assert_eq!(entries[0]["operation"], "write");
-    assert_eq!(entries[0]["user"], json!([1, "Administrator"]));
-    let changes = entries[0]["changes"].as_array().unwrap();
-    let city = changes
-        .iter()
-        .find(|change| change["field"] == "city")
-        .unwrap();
-    assert_eq!(
-        (
-            city["label"].as_str(),
-            city["old"].as_str(),
-            city["new"].as_str()
-        ),
-        (Some("Ciudad"), Some("Lima"), Some("Arequipa"))
-    );
-    let country = changes
-        .iter()
-        .find(|change| change["field"] == "country_id")
-        .unwrap();
-    assert_eq!(
-        (country["old"].as_str(), country["new"].as_str()),
-        (Some("Perú"), Some("Estados Unidos"))
-    );
-    let company = changes
-        .iter()
-        .find(|change| change["field"] == "is_company")
-        .unwrap();
-    assert_eq!(
-        (company["old"].as_str(), company["new"].as_str()),
-        (Some("No"), Some("Sí"))
-    );
-    assert_eq!(entries[1]["operation"], "create");
 
     let (_, menus, _) = server
         .call("GET", "/api/v1/menus", Some(&cookie), json!(null))
