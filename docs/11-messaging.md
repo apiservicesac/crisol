@@ -36,7 +36,7 @@ While `mail` installs, the records created by the data of earlier modules are no
 
 `message_post` (write access to the record, Odoo's `_mail_post_access`) takes `{"body", "subtype_xmlid": "mail.mt_comment" | "mail.mt_note", "partner_ids", "attachment_ids", "subject"}`:
 
-1. The message is created as the superuser with the user's partner as author and `"Name" <email>` as sender; attachments just uploaded or already on the record move onto it.
+1. The message is created as the superuser with the user's partner as author and `"Name" <email>` as sender; attachments already on the record, and those of no record the poster uploaded (Odoo's `_check_attachments_access`), move onto it; others are left where they are.
 2. The author follows the record (comments only).
 3. `RecipientNotifier` tells the followers subscribed to the subtype and the partners named (mentions), never the author. Internal subtypes (notes, activities) reach internal users only, so a note reaches only the internal users it mentions.
 4. Users who chose In Crisol get an inbox notification; every other recipient with an email gets an email notification and is a recipient of one `mail.mail` queued for the message, in Odoo's notification layout (the record's name, the message, "Sent by <company> using Crisol").

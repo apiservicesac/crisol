@@ -62,9 +62,10 @@ impl MessagePoster {
                 Value::Children(posted.tracking_values.clone()),
             );
         }
+        let attachment_ids =
+            Self::attachable(environment, model, res_id, &posted.attachment_ids).await?;
         environment.enter_sudo();
-        let created =
-            Self::create(environment, model, res_id, values, &posted.attachment_ids).await;
+        let created = Self::create(environment, model, res_id, values, &attachment_ids).await;
         environment.leave_sudo();
         let message_id = created?;
         if let Some(author_id) = author_id
@@ -100,9 +101,8 @@ impl MessagePoster {
         );
         let mut message_values = FieldValues::new().with("message_id", message_identifier);
         if !attachment_ids.is_empty() {
-            let attachments = Self::attachable(environment, model, res_id, attachment_ids).await?;
             environment
-                .browse(Self::ATTACHMENT_MODEL, attachments.clone())
+                .browse(Self::ATTACHMENT_MODEL, attachment_ids.to_vec())
                 .write(
                     environment,
                     FieldValues::new()
@@ -110,7 +110,7 @@ impl MessagePoster {
                         .with("res_id", res_id),
                 )
                 .await?;
-            message_values.insert("attachment_ids", Value::Ids(attachments));
+            message_values.insert("attachment_ids", Value::Ids(attachment_ids.to_vec()));
         }
         environment
             .browse(Self::MODEL, vec![message_id])
@@ -119,24 +119,39 @@ impl MessagePoster {
         Ok(message_id)
     }
 
-    /// The attachments a message may take: those of no record (just
-    /// uploaded) and those already on the record.
+    /// The attachments a message may take: those already on the record,
+    /// and those of no record (just uploaded) that the poster uploaded
+    /// (Odoo's `_check_attachments_access`); the superuser takes any.
     async fn attachable(
         environment: &mut Environment,
         model: &str,
         res_id: i64,
         attachment_ids: &[i64],
     ) -> Result<Vec<i64>, OrmError> {
+        if attachment_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let uploader = environment
+            .enforces_access()
+            .then(|| environment.user_id())
+            .flatten();
+        environment.enter_sudo();
         let rows = environment
             .browse(Self::ATTACHMENT_MODEL, attachment_ids.to_vec())
-            .read(environment, &["id", "res_model", "res_id", "res_field"])
-            .await?;
-        Ok(rows
+            .read(
+                environment,
+                &["id", "res_model", "res_id", "res_field", "create_uid"],
+            )
+            .await;
+        environment.leave_sudo();
+        Ok(rows?
             .iter()
             .filter(|row| {
                 let res_model = row.get("res_model").and_then(Value::as_text);
                 let attached_id = row.get("res_id").and_then(Value::as_integer).unwrap_or(0);
-                let unattached = attached_id == 0;
+                let created_by = row.get("create_uid").and_then(Value::as_integer);
+                let unattached = attached_id == 0
+                    && uploader.is_none_or(|uploader| created_by == Some(uploader));
                 let on_record = res_model == Some(model) && attached_id == res_id;
                 row.get("res_field").is_none_or(Value::is_null) && (unattached || on_record)
             })

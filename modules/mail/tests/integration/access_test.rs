@@ -102,3 +102,92 @@ async fn messages_followers_and_activities_follow_the_access_to_their_record() {
         "posting needs write access to the record"
     );
 }
+
+#[tokio::test]
+async fn posting_takes_only_the_poster_s_own_unattached_files() {
+    let fixture = MailFixture::create("mail_access_attachments").await;
+    let mut admin = fixture.superuser().await;
+    let (ana, _) = fixture.user(&mut admin, "ana", "inbox").await;
+    let (bob, _) = fixture.user(&mut admin, "bob", "inbox").await;
+    admin.commit().await.unwrap();
+    let upload = |name: &str| {
+        FieldValues::new()
+            .with("name", name)
+            .with("type", "url")
+            .with("url", "https://example.com/file")
+    };
+
+    let mut environment = fixture.as_user(ana).await;
+    let payroll = environment
+        .create("ir.attachment", vec![upload("payroll.txt")])
+        .await
+        .unwrap()
+        .ids()[0];
+    environment.commit().await.unwrap();
+
+    let mut environment = fixture.as_user(bob).await;
+    let own = environment
+        .create("ir.attachment", vec![upload("notes.txt")])
+        .await
+        .unwrap()
+        .ids()[0];
+    let contact = environment
+        .create(
+            "res.partner",
+            vec![FieldValues::new().with("name", "Bob's contact")],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    environment
+        .browse("res.partner", vec![contact])
+        .call(
+            &mut environment,
+            "message_post",
+            json!({"body": "<p>hi</p>", "attachment_ids": [payroll, own]}),
+        )
+        .await
+        .unwrap();
+    environment.commit().await.unwrap();
+
+    let mut admin = fixture.superuser().await;
+    let rows = admin
+        .browse("ir.attachment", vec![payroll, own])
+        .read(&mut admin, &["res_model", "res_id"])
+        .await
+        .unwrap();
+    let attached_to = |row: &FieldValues| {
+        (
+            row.get("res_model")
+                .and_then(Value::as_text)
+                .map(str::to_owned),
+            row.get("res_id").and_then(Value::as_integer).unwrap_or(0),
+        )
+    };
+    assert_eq!(
+        attached_to(&rows[0]),
+        (None, 0),
+        "another user's upload stays where it was"
+    );
+    assert_eq!(
+        attached_to(&rows[1]),
+        (Some("res.partner".to_owned()), contact),
+        "the poster's own upload goes to the record"
+    );
+    let messages = fixture
+        .search(
+            &mut admin,
+            "mail.message",
+            json!([
+                ["model", "=", "res.partner"],
+                ["res_id", "=", contact],
+                ["message_type", "=", "comment"]
+            ]),
+            &["attachment_ids"],
+        )
+        .await;
+    assert_eq!(
+        messages[0].get("attachment_ids"),
+        Some(&Value::Ids(vec![own]))
+    );
+}
