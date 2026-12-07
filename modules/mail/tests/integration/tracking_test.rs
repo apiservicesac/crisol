@@ -1,4 +1,6 @@
-use crisol_core::{FieldValues, Value};
+use crisol_core::{FieldDefinition, FieldValues, ModelDefinition, Value};
+use crisol_module_mail::services::TrackingValues;
+use crisol_orm::ModelSchema;
 use serde_json::json;
 
 use crate::support::MailFixture;
@@ -151,5 +153,25 @@ async fn deleting_a_record_deletes_its_messages_and_followers() {
             .followers(&mut environment, "res.partner", partner)
             .await
             .is_empty()
+    );
+}
+
+#[test]
+fn secret_and_sensitive_fields_are_never_tracked() {
+    let schema = ModelSchema::from_definition(
+        ModelDefinition::new("x.tracked", "Tracked")
+            .field(FieldDefinition::char("email").tracking(1))
+            .field(FieldDefinition::char("smtp_pass").tracking(2).secret())
+            .field(FieldDefinition::char("pin").tracking(3).sensitive()),
+        "mail",
+    );
+    let tracked: Vec<&str> = TrackingValues::tracked_fields(&schema)
+        .iter()
+        .map(|field| field.name.as_str())
+        .collect();
+    assert_eq!(
+        tracked,
+        ["email"],
+        "credentials never reach tracking values"
     );
 }

@@ -525,12 +525,6 @@
         <field name="group_id" ref="group_erp_manager"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
-    <record id="grant_audit_system" model="crisol.grant">
-        <field name="name">Audit log for administrators</field>
-        <field name="model">audit.log</field>
-        <field name="group_id" ref="group_system"/>
-        <field name="operations">read</field>
-    </record>
     <record id="grant_export" model="crisol.grant">
         <field name="name">Export for allowed users</field>
         <field name="model">*</field>

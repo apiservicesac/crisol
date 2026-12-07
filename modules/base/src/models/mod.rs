@@ -1,5 +1,4 @@
 mod attachments;
-mod audit;
 mod automation;
 mod companies;
 mod countries;
@@ -17,7 +16,6 @@ mod settings;
 mod users;
 
 pub use attachments::Attachment;
-pub use audit::AuditEntry;
 pub use automation::{CronUser, JobUser};
 pub use companies::Company;
 pub use countries::{Country, CountryGroup, CountryState};

@@ -4,7 +4,6 @@
 pub mod access_explain_test;
 pub mod api_keys_test;
 pub mod apps_test;
-pub mod audit_test;
 pub mod autovacuum_test;
 pub mod companies_test;
 pub mod config_parameter_test;

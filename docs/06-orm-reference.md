@@ -27,7 +27,7 @@ Every field kind and model option of the Crisol ORM, with the builder API (`cris
 
 An integer field with `.model_field("res_model")` (macro `model_field = "res_model"`) is Odoo's `Many2oneReference`: the id of a record of the model its char field names (`ir.attachment.res_id`, `mail.message.res_id`); the permission engine's `related` scope follows it (`docs/08-permissions.md`).
 
-Wrap any type in `Option<..>` when the field may be empty. Common options: `.string("Label")`, `.help("..")`, `.required()`, `.readonly()`, `.index(true)`, `.trigram_index()`, `.sensitive()`, `.secret()`, `.on_delete(OnDelete::Cascade)` (macro: `string`, `help`, `required`, `readonly`, `index`, `index = "trigram"`, `sensitive`, `secret`, `on_delete = "cascade"`). A `sensitive` field (password hashes, token digests) is hidden from every user and only code in `as_superuser` reads or writes it; a `secret` field (a credential the server needs in clear, such as `ir.mail_server.smtp_pass`) is written like any field but never logged nor sent back to clients: `audit.log` redacts both, neither is tracked, and a `secret` settings field bound to a parameter is not read back into the settings form (left blank, it keeps its value).
+Wrap any type in `Option<..>` when the field may be empty. Common options: `.string("Label")`, `.help("..")`, `.required()`, `.readonly()`, `.index(true)`, `.trigram_index()`, `.sensitive()`, `.secret()`, `.on_delete(OnDelete::Cascade)` (macro: `string`, `help`, `required`, `readonly`, `index`, `index = "trigram"`, `sensitive`, `secret`, `on_delete = "cascade"`). A `sensitive` field (password hashes, token digests) is hidden from every user and only code in `as_superuser` reads or writes it; a `secret` field (a credential the server needs in clear, such as `ir.mail_server.smtp_pass`) is written like any field but never logged nor sent back to clients: neither is tracked in the chatter, and a `secret` settings field bound to a parameter is not read back into the settings form (left blank, it keeps its value).
 
 ### html
 
@@ -338,11 +338,7 @@ Odoo's `tracking=`: the field's changes are logged in the chatter of models inhe
 
 ### Record observers
 
-`RecordObserver` (`RegistryBuilder::record_observer`) is told about the records of the models it `observes` as the public API creates (`created`, after the rows exist, with the values they were created with), writes (`written`, with each record's values of its `previous_fields` that the write gave, read before the write as the superuser) and deletes them (`unlinking`, before the rows go), and after a method that changes data (`#[api(write)]`) ran on them or they were exported (`called`, with the method's name, `export` for `RecordSet::export`, and its arguments). It runs after the access checks, in the caller's environment, inside the same transaction, whoever calls (the API, a job, another module): Odoo's overrides of `create`, `write` and `unlink` in a mixin. Writes and creations the ORM does on its own (delegated parents, one2many children, recomputations) are not observed. `mail` uses it for the chatter and `base` for the audit log (`AuditObserver`).
-
-### Audit log
-
-Every change goes to `audit.log`, by whatever path it comes: created, written (old and new values) and deleted records, the calls of methods that change data, and exports, with their user. Credentials are redacted (`SecretRedactor`) and file contents left out. Models whose records are a log or bookkeeping themselves are declared `unaudited` (`#[model(.., unaudited)]`, builder `.unaudited()`): `audit.log`, sessions, devices, user logs, jobs and cron triggers, the chatter's messages, tracking values, followers, notifications and mails. Records created by installing modules (`Environment::as_installer`, Odoo's `install_mode`) are not audited.
+`RecordObserver` (`RegistryBuilder::record_observer`) is told about the records of the models it `observes` as the public API creates (`created`, after the rows exist, with the values they were created with), writes (`written`, with each record's values of its `previous_fields` that the write gave, read before the write as the superuser) and deletes them (`unlinking`, before the rows go), and after a method that changes data (`#[api(write)]`) ran on them or they were exported (`called`, with the method's name, `export` for `RecordSet::export`, and its arguments). It runs after the access checks, in the caller's environment, inside the same transaction, whoever calls (the API, a job, another module): Odoo's overrides of `create`, `write` and `unlink` in a mixin. Writes and creations the ORM does on its own (delegated parents, one2many children, recomputations) are not observed. `mail` uses it for the chatter and `base` to activate languages. There is no generic audit log, as in Odoo: tracked fields of `mail.thread` models are the history.
 
 ### Settings parameters
 
@@ -368,7 +364,7 @@ What a module registers in `register(&self, registry)` besides models, extension
 
 | Registration | What it is for |
 |---|---|
-| `registry.record_observer(Arc::new(X))` | react to created, written, deleted records and data-changing calls (chatter, audit, language activation) |
+| `registry.record_observer(Arc::new(X))` | react to created, written, deleted records and data-changing calls (chatter, language activation) |
 | `registry.change_observer(Arc::new(X))` | be told a model changed, whoever changed it (permission caches) |
 | `registry.defaults_provider(Arc::new(X))` | defaults stored as data (`ir.default`) |
 | `registry.job(X)` | a background job handler, under `X::name()` (`docs/10-jobs.md`) |

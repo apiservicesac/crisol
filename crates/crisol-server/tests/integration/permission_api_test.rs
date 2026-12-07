@@ -282,18 +282,6 @@ async fn permissions_explain_simulate_and_hide_fields() {
         .await;
     assert_eq!(status, StatusCode::OK, "{review}");
     assert!(review["uses_index"].is_boolean());
-    let (_, history, _) = server
-        .call(
-            "POST",
-            &format!("{models}/audit.log/search_read"),
-            Some(&admin),
-            json!({ "domain": [["model", "=", "crisol.grant"]], "fields": ["operation"] }),
-        )
-        .await;
-    assert_eq!(
-        history["total"], 1,
-        "permission changes are in the audit log"
-    );
 }
 
 #[tokio::test]

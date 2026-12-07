@@ -111,7 +111,7 @@ crisol/
 ├── modules/
 │   ├── base/                     # models/ and services/ by domain (partners, companies, currencies,
 │   │                             # countries, languages, users, permissions, ir_model, ir_ui, automation,
-│   │                             # attachments, settings, mail_servers, reports, sequences, modules, audit,
+│   │                             # attachments, settings, mail_servers, reports, sequences, modules,
 │   │                             # qweb, views), jobs/
 │   ├── web/  mail/  auth_signup/  phone_validation/  sms/  auth_totp/  auth_totp_mail/  l10n_pe/
 ├── bench/                        # budgets of `crisol bench` and the same benchmark for Odoo
@@ -136,7 +136,7 @@ crisol-server (security, loader, orm; never a module) ◄── crisol-cli (comp
 
 - **The kernel does not know `base`.** No crate under `crates/` depends on a module (`crisol-testkit` included); tests that need `base` list it as their own dev-dependency. Where kernel SQL must touch a table `base` declares, the crate owns the model (`crisol-jobs` declares `crisol.job` and `ir.cron`; base registers them and adds its relations with `#[extend]`) or names the table through a checked contract (`SecuritySchema`, tested against base's registry).
 - **`base` holds no infrastructure.** HTTP, SMTP, PDF merging, images and MIME live in `crisol-transport`; `base` reads its settings (`MailServerSettings`) and calls it.
-- **The server only transports.** Business rules of modules reach requests through registry extension points: record observers (audit, language activation), view processors (tax ID label, address format) and sign-in observers (`web.base.url`). The server keeps authentication, sessions, (de)serialization and the generic endpoints.
+- **The server only transports.** Business rules of modules reach requests through registry extension points: record observers (language activation, the chatter), view processors (tax ID label, address format) and sign-in observers (`web.base.url`). The server keeps authentication, sessions, (de)serialization and the generic endpoints.
 - **Modules depend on modules through their crates** (`crisol-module-mail` depends on `crisol-module-base`) and name each other's models with `Model::NAME`.
 
 ### Folder conventions

@@ -46,7 +46,7 @@ Code, identifiers and commit messages are in English.
 - Name the reverse proxies with `--trusted-proxies` (loopback by default): only their `X-Forwarded-For`, `-Host` and `-Proto` are believed. Set `web.base.url.freeze` once `web.base.url` is right.
 - Outgoing connections (SMS gateways, RUC/DNI lookups, SMTP) only reach public addresses; `--allow-private-egress` lets them reach a private network.
 - PDF reports are printed by Paper Muncher (`docs/13-reports.md`), one sandboxed process per document without file or network access; install the release Crisol is tested with and keep it updated.
-- Logins, reset links and second factor codes are rate limited, password changes end the other sessions, and `audit.log` never stores passwords or secrets (`docs/03-api.md`, `docs/08-permissions.md`).
+- Logins, reset links and second factor codes are rate limited, password changes end the other sessions, and secret fields are write-only and never tracked in the chatter (`docs/03-api.md`, `docs/06-orm-reference.md`).
 
 ## License
 

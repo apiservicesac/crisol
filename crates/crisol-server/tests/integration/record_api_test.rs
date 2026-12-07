@@ -3,7 +3,7 @@ use axum::http::StatusCode;
 use serde_json::{Value, json};
 
 #[tokio::test]
-async fn crud_with_audit_translations_and_hidden_secrets() {
+async fn crud_with_translations_and_hidden_secrets() {
     let server = TestServer::start("api_crud").await;
     let cookie = server.login("admin", "admin-password").await;
     let peru = server.country(&cookie, "PE").await;
@@ -64,22 +64,6 @@ async fn crud_with_audit_translations_and_hidden_secrets() {
         )
         .await;
     assert_eq!(status, StatusCode::OK);
-    let (_, audit, _) = server
-        .call(
-            "POST",
-            &format!("{models}/audit.log/search_read"),
-            Some(&cookie),
-            json!({ "domain": [["model", "=", "res.partner"]], "fields": ["operation", "record_ids"] }),
-        )
-        .await;
-    let operations: Vec<&str> = audit["records"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter(|entry| entry["record_ids"] == json!([id]))
-        .filter_map(|entry| entry["operation"].as_str())
-        .collect();
-    assert_eq!(operations, ["write", "create"], "{audit}");
 
     let (_, users, _) = server
         .call(
@@ -302,20 +286,6 @@ async fn unlink_import_and_database_constraints_answer_over_http() {
     assert_eq!(remaining["records"][0]["id"], ids[1]);
     assert_eq!(remaining["total"], 1);
 
-    let (_, audit, _) = server
-        .call(
-            "POST",
-            &format!("{models}/audit.log/search_read"),
-            Some(&cookie),
-            json!({ "fields": ["operation", "method", "changes"] }),
-        )
-        .await;
-    let logged = audit["records"].to_string();
-    assert!(
-        logged.contains("\"unlink\"") && logged.contains("Imported A"),
-        "{logged}"
-    );
-
     let (status, duplicated, _) = server
         .call(
             "POST",
@@ -393,50 +363,10 @@ async fn unlink_import_and_database_constraints_answer_over_http() {
 }
 
 #[tokio::test]
-async fn the_audit_log_never_keeps_passwords_or_secrets() {
-    let server = TestServer::start("api_audit_secrets").await;
+async fn secrets_are_write_only() {
+    let server = TestServer::start("api_secrets").await;
     let cookie = server.login("admin", "admin-password").await;
-    let (_, session, _) = server
-        .call("GET", "/api/v1/session", Some(&cookie), json!(null))
-        .await;
-    let admin = session["user"]["id"].as_i64().unwrap();
     let models = "/api/v1/models";
-    let (_, asked, _) = server
-        .call(
-            "POST",
-            &format!("{models}/res.users/call/preference_change_password"),
-            Some(&cookie),
-            json!({ "ids": [admin], "arguments": {} }),
-        )
-        .await;
-    server
-        .call(
-            "POST",
-            &format!("{models}/res.users.identitycheck/call/run_check"),
-            Some(&cookie),
-            json!({ "ids": [asked["result"]["res_id"]], "arguments": { "password": "admin-password" } }),
-        )
-        .await;
-    let (_, wizard, _) = server
-        .call(
-            "POST",
-            &format!("{models}/change.password.own/create"),
-            Some(&cookie),
-            json!({ "values": {} }),
-        )
-        .await;
-    let (status, _, _) = server
-        .call(
-            "POST",
-            &format!("{models}/change.password.own/call/change_password"),
-            Some(&cookie),
-            json!({
-                "ids": [wizard["id"]],
-                "arguments": { "new_password": "new-secret-1", "confirm_password": "new-secret-1" }
-            }),
-        )
-        .await;
-    assert_eq!(status, StatusCode::OK);
     let (status, server_record, _) = server
         .call(
             "POST",
@@ -446,6 +376,15 @@ async fn the_audit_log_never_keeps_passwords_or_secrets() {
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{server_record}");
+    let (status, _, _) = server
+        .call(
+            "POST",
+            &format!("{models}/ir.mail_server/write"),
+            Some(&cookie),
+            json!({ "ids": [server_record["id"]], "values": { "smtp_pass": "smtp-secret-2" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
     let (_, read, _) = server
         .call(
             "POST",
@@ -463,68 +402,6 @@ async fn the_audit_log_never_keeps_passwords_or_secrets() {
     assert_eq!(
         relay["smtp_encryption"], "starttls_strict",
         "TLS with a checked certificate by default"
-    );
-    server
-        .call(
-            "POST",
-            &format!("{models}/ir.mail_server/write"),
-            Some(&cookie),
-            json!({ "ids": [server_record["id"]], "values": { "smtp_pass": "smtp-secret-2" } }),
-        )
-        .await;
-    let (status, parameter, _) = server
-        .call(
-            "POST",
-            &format!("{models}/ir.config_parameter/create"),
-            Some(&cookie),
-            json!({ "values": { "key": "sms.http.auth_header", "value": "Bearer gateway-secret-1" } }),
-        )
-        .await;
-    assert_eq!(status, StatusCode::OK, "{parameter}");
-    server
-        .call(
-            "POST",
-            &format!("{models}/ir.config_parameter/write"),
-            Some(&cookie),
-            json!({ "ids": [parameter["id"]], "values": { "value": "Bearer gateway-secret-2" } }),
-        )
-        .await;
-
-    let (status, secret_rows, _) = server
-        .call(
-            "POST",
-            &format!("{models}/ir.config_parameter/import"),
-            Some(&cookie),
-            json!({ "rows": [{ "key": "l10n_pe.lookup_api_key", "value": "imported-secret" }] }),
-        )
-        .await;
-    assert_eq!(status, StatusCode::OK, "{secret_rows}");
-    let (_, audit, _) = server
-        .call(
-            "POST",
-            &format!("{models}/audit.log/search_read"),
-            Some(&cookie),
-            json!({ "fields": ["model", "method", "changes"] }),
-        )
-        .await;
-    let logged = audit["records"].to_string();
-    for secret in [
-        "imported-secret",
-        "admin-password",
-        "new-secret-1",
-        "smtp-secret-1",
-        "smtp-secret-2",
-        "gateway-secret-1",
-        "gateway-secret-2",
-    ] {
-        assert!(
-            !logged.contains(secret),
-            "`{secret}` is in the audit log: {logged}"
-        );
-    }
-    assert!(
-        logged.contains("change_password") && logged.contains("smtp.example.com"),
-        "the entries themselves are kept: {logged}"
     );
 }
 

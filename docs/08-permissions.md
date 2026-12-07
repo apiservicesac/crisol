@@ -70,7 +70,6 @@ With a warm cache a permission check costs no query: a search is one query, a re
 - Explain Access (`crisol.access.explain`) is the same answer as a wizard: user, model, operation (or a named operation, `permission`: one of the permission names methods declare with `#[api(permission = ..)]`, which must be of the chosen model) and an optional record; Explain (`action_explain`, for readers of `crisol.grant`) fills the decision and its reason (translated selections), one line per permission of the model (`crisol.access.explain.line`: decides, applies to the user, gives the operation, covers the record), the deciding ones first, and the restricted fields (`crisol.access.explain.field`).
 - `POST /api/v1/permissions/simulate` `{ "user_id", "models"? }` → per model, the operations the user may do (and which are limited to some records) and the restricted fields.
 - `X-Crisol-Simulate-User: <id>` makes any request run as another user, for users who may read permissions and only as a user whose groups they all have; the transaction is always rolled back and write methods are refused, since their effects outside the database (mail, gateways) would not roll back. The user form's "See as this user" (`action_see_as`) turns it on in the web client and logs who looked as whom through `tracing`.
-- Every change to groups, privileges, users, grants and field access is in `audit.log`, through the API or not.
 
 ## Odoo import
 

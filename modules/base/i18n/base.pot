@@ -1651,16 +1651,6 @@ msgid "Auckland"
 msgstr ""
 
 #. module: base
-#: model:ir.model,name:base.model_audit_log
-msgid "Audit entry"
-msgstr ""
-
-#. module: base
-#: model:crisol.grant,name:base.grant_audit_system
-msgid "Audit log for administrators"
-msgstr ""
-
-#. module: base
 #: model:res.currency,currency_subunit_label:base.ISK
 msgid "Aurar"
 msgstr ""
@@ -3458,11 +3448,6 @@ msgid "Change the records"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_audit_log__changes
-msgid "Changes"
-msgstr ""
-
-#. module: base
 #: model:res.country.state,name:base.state_uk13
 msgid "Channel Islands"
 msgstr ""
@@ -4450,12 +4435,6 @@ msgid "Create, modify and delete contacts"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields.selection,name:base.selection__audit_log__operation__create
-msgid "Created"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_audit_log__create_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__create_uid
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__create_uid
 #: model:ir.model.fields,field_description:base.field_change_password_own__create_uid
@@ -4514,7 +4493,6 @@ msgid "Created by"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_audit_log__create_date
 #: model:ir.model.fields,field_description:base.field_auth_session__create_date
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__create_date
 #: model:ir.model.fields,field_description:base.field_change_password_own__create_date
@@ -5135,11 +5113,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__perm_unlink
 msgid "Delete the records"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__audit_log__operation__unlink
-msgid "Deleted"
 msgstr ""
 
 #. module: base
@@ -7609,7 +7582,6 @@ msgid "I - ACCOMMODATION AND FOOD SERVICE ACTIVITIES"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_audit_log__id
 #: model:ir.model.fields,field_description:base.field_auth_session__id
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__id
 #: model:ir.model.fields,field_description:base.field_change_password_own__id
@@ -7772,11 +7744,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_auth_session__identity_checked_at
 msgid "Identity checked"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_audit_log__record_ids
-msgid "Ids of the changed records"
 msgstr ""
 
 #. module: base
@@ -9688,7 +9655,6 @@ msgid "Last day of the range"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_audit_log__write_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__write_uid
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__write_uid
 #: model:ir.model.fields,field_description:base.field_change_password_own__write_uid
@@ -9747,7 +9713,6 @@ msgid "Last updated by"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_audit_log__write_date
 #: model:ir.model.fields,field_description:base.field_auth_session__write_date
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__write_date
 #: model:ir.model.fields,field_description:base.field_change_password_own__write_date
@@ -10993,21 +10958,6 @@ msgid "Meta"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_audit_log__method
-msgid "Method"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__audit_log__operation__call
-msgid "Method call"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_audit_log__method
-msgid "Method name, for method calls"
-msgstr ""
-
-#. module: base
 #: model:res.currency,currency_unit_label:base.MZN
 msgid "Metical"
 msgstr ""
@@ -11164,7 +11114,6 @@ msgid "Mobile"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_audit_log__model
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__model_id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__model
 #: model:ir.model.fields,field_description:base.field_crisol_grant__model
@@ -11197,11 +11146,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__model
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__model
 msgid "Model Name"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_audit_log__model
-msgid "Model of the changed records"
 msgstr ""
 
 #. module: base
@@ -12677,7 +12621,6 @@ msgid "Operating system of the device"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_audit_log__operation
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__operation
 msgid "Operation"
 msgstr ""
@@ -14372,11 +14315,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__record_id
 #: model:ir.model.fields,field_description:base.field_ir_model_data__res_id
 msgid "Record ID"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_audit_log__record_ids
-msgid "Record IDs"
 msgstr ""
 
 #. module: base
@@ -18440,11 +18378,6 @@ msgid "Update if compromised."
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields.selection,name:base.selection__audit_log__operation__write
-msgid "Updated"
-msgstr ""
-
-#. module: base
 #: model_terms:ir.ui.view,arch_db:base.module_form
 #: model_terms:ir.ui.view,arch_db:base.module_view_kanban
 msgid "Upgrade"
@@ -18515,7 +18448,6 @@ msgstr ""
 
 #. module: base
 #: model:ir.model,name:base.model_res_users
-#: model:ir.model.fields,field_description:base.field_audit_log__user_id
 #: model:ir.model.fields,field_description:base.field_auth_session__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__user_id
@@ -18788,11 +18720,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__value
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__value
 msgid "Value"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_audit_log__changes
-msgid "Values sent with the change"
 msgstr ""
 
 #. module: base
@@ -19401,11 +19328,6 @@ msgid "Wexford"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,help:base.field_audit_log__operation
-msgid "What happened"
-msgstr ""
-
-#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_category__description
 msgid "What the application covers"
 msgstr ""
@@ -19551,11 +19473,6 @@ msgid ""
 "already. While this sequence implementation will not skip any sequence "
 "number upon assignment, there can still be gaps in the sequence if records "
 "are deleted. The 'no gap' implementation is slower than the standard one."
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_audit_log__user_id
-msgid "Who did it"
 msgstr ""
 
 #. module: base

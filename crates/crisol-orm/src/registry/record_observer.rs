@@ -10,7 +10,7 @@ use crate::{Environment, OrmError};
 /// caller's environment, whoever calls (API, jobs, other modules): Odoo's
 /// overrides of `create`, `write` and `unlink` in a mixin. `mail` uses it
 /// for `mail.thread` (tracking values, followers, the clean-up of
-/// messages), `base` for the audit log.
+/// messages), `base` to activate languages.
 pub trait RecordObserver: Send + Sync {
     /// Whether it observes the records of this model.
     fn observes(&self, schema: &ModelSchema) -> bool;

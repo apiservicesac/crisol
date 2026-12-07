@@ -254,7 +254,7 @@ The Print menu and its files (`docs/13-reports.md`):
 
 ## Access
 
-Permissions are `crisol.grant` records (`docs/08-permissions.md`) enforced by the ORM on every endpoint, plus the multi-company rule. Refusals answer `403 access_denied`. Fields hidden to the user are left out of `fields`, views, reads and exports; read-only ones come with `"readonly": true`. Every create, write, unlink, export, import and method call through the API is written to `audit.log`, without credentials (`SecretRedactor`): values of `sensitive` and `secret` fields, arguments and values whose name names a credential (`password`, `new_password`, `token`, `api_key`, `auth_header`...) at any depth, and the value of an `ir.config_parameter` whose key names one are stored as `"***"`.
+Permissions are `crisol.grant` records (`docs/08-permissions.md`) enforced by the ORM on every endpoint, plus the multi-company rule. Refusals answer `403 access_denied`. Fields hidden to the user are left out of `fields`, views, reads and exports; read-only ones come with `"readonly": true`. Values of `sensitive` and `secret` fields are never sent back nor tracked in the chatter.
 
 `/api/v1/models/{model}/export` `{ "ids": [7], "fields": ["name"] }` → `{ "records": [...] }`, needs `export` on every record.
 

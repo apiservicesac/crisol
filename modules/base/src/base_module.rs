@@ -14,19 +14,19 @@ use crate::jobs::{
 };
 use crate::models::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
-    ApiKeyDescription, ApiKeyShow, Attachment, AuditEntry, Bank, Company, ConfigParameter,
-    ConfigSettings, Country, CountryGroup, CountryState, CronUser, Currency, CurrencyRate,
-    DefaultValue, Device, DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group,
-    GroupPrivilege, IdentityCheckWizard, InstalledModule, JobUser, Language, MailServer, Menu,
-    ModuleCategory, ModuleDependency, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner,
-    PartnerBank, PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
+    ApiKeyDescription, ApiKeyShow, Attachment, Bank, Company, ConfigParameter, ConfigSettings,
+    Country, CountryGroup, CountryState, CronUser, Currency, CurrencyRate, DefaultValue, Device,
+    DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group, GroupPrivilege,
+    IdentityCheckWizard, InstalledModule, JobUser, Language, MailServer, Menu, ModuleCategory,
+    ModuleDependency, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner, PartnerBank,
+    PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
     ReflectedSelection, ReportAction, Sequence, SequenceDateRange, Session, User, UserLog, View,
     WindowAction,
 };
 use crate::services::{
-    AddressFormatProcessor, ApiKeyDuration, AuditObserver, BaseUrlRecorder, DefaultValues,
-    FieldAccessLink, IdentityCheck, LanguageActivation, NewUserGroups, PermissionGeneration,
-    ReportRenderer, VatLabelProcessor,
+    AddressFormatProcessor, ApiKeyDuration, BaseUrlRecorder, DefaultValues, FieldAccessLink,
+    IdentityCheck, LanguageActivation, NewUserGroups, PermissionGeneration, ReportRenderer,
+    VatLabelProcessor,
 };
 
 /// Registers the base models, methods, data, views, menus and translations.
@@ -72,7 +72,6 @@ impl Module for BaseModule {
         registry.model(Session::definition());
         registry.model(Sequence::definition());
         registry.model(SequenceDateRange::definition());
-        registry.model(AuditEntry::definition());
         registry.model(ConfigParameter::definition());
         registry.model(DefaultValue::definition());
         registry.model(ConfigSettings::definition());
@@ -116,7 +115,6 @@ impl Module for BaseModule {
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
         registry.defaults_provider(Arc::new(DefaultValues));
-        registry.record_observer(Arc::new(AuditObserver));
         registry.record_observer(Arc::new(LanguageActivation));
         registry.sign_in_observer(Arc::new(BaseUrlRecorder));
         registry.view_processor(Arc::new(AddressFormatProcessor));

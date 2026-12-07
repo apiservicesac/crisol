@@ -15,7 +15,7 @@ use crate::responses::RecordSerializer;
 use crate::{ApiError, ApiResult, FieldLabelCache, ModuleOperations, ServerState};
 
 /// CRUD, name search and method calls on any model. The ORM enforces the
-/// user's permissions; every change gets an audit entry.
+/// user's permissions.
 pub(crate) struct RecordEndpoints;
 
 impl RecordEndpoints {
