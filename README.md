@@ -18,6 +18,7 @@ Open source ERP written in Rust. It is modular and inheritable like Odoo, but it
 | [02 Phase 0](docs/02-phase-0.md) | Core, benchmark against Odoo 19 |
 | [03 API](docs/03-api.md) | JSON contract of API v1 |
 | [04 Phase 1](docs/04-phase-1.md) | Users, permissions, sessions, API, translations and web client |
+| [Benchmarks](docs/benchmarks.md) | Current measurements against Odoo 19, method and hardware |
 
 ## Development
 
@@ -29,13 +30,13 @@ make test                       # tests in parallel, each on its own database cl
 make lint                       # rustfmt + clippy without warnings
 make deny                       # RustSec advisories, licenses and sources of the crates (deny.toml)
 make web-audit                  # known vulnerabilities of the web client's packages
-make bench RECORDS=1000000      # ORM benchmark on a disposable database
+make bench RECORDS=1000000      # ORM benchmark on a disposable database (ARGS="--modules mail --user admin --check bench/reference.json")
 make cargo ARGS="run -p crisol-cli -- inspect res.partner"
 make web-install && make web-build   # web client in web/dist
 make serve                           # API + client at http://127.0.0.1:8090, with the job workers (--role all)
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the same targets on every push to `main` and every pull request: `make lint` and `make test` against PostgreSQL 17 and the `crisol-pdf` service, `make web-check`, `make deny` and `make web-audit`.
+GitHub Actions (`.github/workflows/ci.yml`) runs the same targets on every push to `main` and every pull request: `make lint` and `make test` against PostgreSQL 17 and the `crisol-pdf` service, `make web-check`, `make deny`, `make web-audit` and the query budgets of `make bench` (`bench/reference.json`).
 
 Code, identifiers and commit messages are in English.
 

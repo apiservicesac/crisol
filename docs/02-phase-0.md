@@ -24,6 +24,8 @@ Tests: 99, including those of the ORM, the macros and the loader against a real 
 
 ## Benchmark against Odoo 19
 
+These are phase 0's numbers, on a database with the schema only (no module data, user or `mail`); they are kept as history. Current numbers, with their method, date and hardware, are in [`benchmarks.md`](benchmarks.md).
+
 Same server, same development PostgreSQL 17, fresh database with only `base`, on Odoo 19.0-20261015 and on Crisol. 100,000 contacts, run with `bench/odoo_partner_bench.py` in `odoo shell` and with `crisol bench --records 100000`.
 
 | Step | Odoo 19 | Crisol | Queries Odoo → Crisol |
