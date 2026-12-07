@@ -439,6 +439,33 @@ async fn attachments_follow_the_access_of_their_record() {
         redirect.header(header::LOCATION),
         "https://example.com/docs"
     );
+    let published = server
+        .json(
+            "/api/v1/models/ir.attachment/write",
+            &demo,
+            json!({ "ids": [link], "values": { "public": true } }),
+        )
+        .await;
+    assert_eq!(
+        published.status,
+        StatusCode::FORBIDDEN,
+        "only administrators publish attachments"
+    );
+    server
+        .json(
+            "/api/v1/models/ir.attachment/write",
+            &admin,
+            json!({ "ids": [link], "values": { "public": true } }),
+        )
+        .await;
+    let anonymous = server
+        .get(&format!("/api/v1/attachments/{link}/content"), None, None)
+        .await;
+    assert_eq!(
+        anonymous.status,
+        StatusCode::UNAUTHORIZED,
+        "a public link never redirects strangers"
+    );
 }
 
 #[tokio::test]

@@ -97,6 +97,17 @@
         <field name="field">access_token</field>
         <field name="level">readonly</field>
     </record>
+    <record id="field_access_attachment_public" model="crisol.field.access">
+        <field name="model">ir.attachment</field>
+        <field name="field">public</field>
+        <field name="level">readonly</field>
+    </record>
+    <record id="field_access_attachment_public_system" model="crisol.field.access">
+        <field name="model">ir.attachment</field>
+        <field name="field">public</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="level">editable</field>
+    </record>
     <record id="grant_mail_server_system" model="crisol.grant">
         <field name="name">Outgoing mail servers for administrators</field>
         <field name="model">ir.mail_server</field>

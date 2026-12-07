@@ -37,7 +37,7 @@ Every internal user may write their own `res.users` record (preferences); `group
 
 ### Attachments
 
-`ir.attachment` records point at any model (`res_model`, `res_id`), which no scope can follow, so `AttachmentRule` adds Odoo's attachment rules to every rule of `ir.attachment` compiled from its grants: public attachments for `read`, attachments of no record for their creator (every one for `base.group_system`), and the attachments of a record when the record passes the user's rule of its model (`read` for `read`, `export` and `print`; `write` for every other operation), one subquery per model whose rule limits records (`DocumentRule`, the same predicate as the `related` scope on a record reference). Models holding record references themselves are never documents of another one. `checksum`, `file_size`, `mimetype`, `res_field` and `access_token` are read-only for everyone.
+`ir.attachment` records point at any model (`res_model`, `res_id`), which no scope can follow, so `AttachmentRule` adds Odoo's attachment rules to every rule of `ir.attachment` compiled from its grants: public attachments for `read`, attachments of no record for their creator (every one for `base.group_system`), and the attachments of a record when the record passes the user's rule of its model (`read` for `read`, `export` and `print`; `write` for every other operation), one subquery per model whose rule limits records (`DocumentRule`, the same predicate as the `related` scope on a record reference). Models holding record references themselves are never documents of another one. `checksum`, `file_size`, `mimetype`, `res_field` and `access_token` are read-only for everyone, and only administrators (`base.group_system`) make an attachment `public`.
 
 ### Scopes
 

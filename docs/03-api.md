@@ -243,7 +243,7 @@ Contents live in the attachment store; `ir.attachment` rows link them to records
                      "checksum": "9f86d0…", "res_model": "res.partner", "res_id": 5, "type": "binary" } ] }
 ```
 
-`GET /api/v1/attachments/{id}/content[?download=true]` — the content of an attachment the user may read; a public attachment, or one requested with its `access_token`, is served without a session (the token is compared in constant time). An attachment that does not exist and one the user may not read answer the same 404 (401 without a session). A link attachment (`type = url`) redirects to its URL.
+`GET /api/v1/attachments/{id}/content[?download=true]` — the content of an attachment the user may read; a public attachment, or one requested with its `access_token`, is served without a session (the token is compared in constant time). An attachment that does not exist and one the user may not read answer the same 404 (401 without a session). A link attachment (`type = url`) redirects to its URL, only within a session (401 without one, public or not), so the server never sends strangers to another site.
 
 `POST /api/v1/content` — exactly one `file` part, stored without a record: `{ "checksum": "…", "name": "logo.png", "mimetype": "image/png", "file_size": 6197 }`. The web client writes the checksum on a binary or image field with the record; contents never referenced are removed by `crisol attachment-gc`.
 

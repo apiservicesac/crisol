@@ -119,14 +119,16 @@ impl AttachmentEndpoints {
 
     /// Serves the content of an attachment the user may read, or of a public
     /// one or one whose `access_token` is given, even without a session. A
-    /// link attachment redirects to its URL.
+    /// link attachment redirects to its URL, only within a session: this
+    /// server never sends a stranger to another site.
     pub async fn content(
         State(state): State<ServerState>,
         Path(id): Path<i64>,
         Query(query): Query<ContentQuery>,
         headers: HeaderMap,
     ) -> Result<Response, ApiError> {
-        let (environment, attachment) = match RequestScope::open(&state, &headers).await {
+        let (environment, attachment, logged_in) = match RequestScope::open(&state, &headers).await
+        {
             Ok(mut scope) => {
                 scope.environment.enter_sudo();
                 let attachment = Self::attachment(&mut scope.environment, id).await;
@@ -140,7 +142,7 @@ impl AttachmentEndpoints {
                         .await
                         .map_err(|_| Self::unavailable())?;
                 }
-                (scope.environment, attachment)
+                (scope.environment, attachment, true)
             }
             Err(error) if error.status == StatusCode::UNAUTHORIZED => {
                 let mut environment =
@@ -152,7 +154,7 @@ impl AttachmentEndpoints {
                 if !public && !Self::token_matches(&attachment, &query) {
                     return Err(error);
                 }
-                (environment, attachment)
+                (environment, attachment, false)
             }
             Err(error) => return Err(error),
         };
@@ -160,6 +162,7 @@ impl AttachmentEndpoints {
         let text = |field: &str| attachment.get(field).and_then(Value::as_text);
         if text("type") == Some("url") {
             return match text("url") {
+                _ if !logged_in => Err(ApiError::not_authenticated()),
                 Some(url) if url.starts_with("https://") || url.starts_with("http://") => {
                     Ok(Redirect::to(url).into_response())
                 }
