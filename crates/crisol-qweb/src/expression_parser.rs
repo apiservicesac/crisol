@@ -16,6 +16,10 @@ pub struct ExpressionParser {
 }
 
 impl ExpressionParser {
+    /// Attributes such as `__class__` reach Python internals; Odoo's
+    /// `safe_eval` refuses them, and so does Crisol.
+    pub const PRIVATE_PREFIX: &'static str = "__";
+
     pub fn parse(source: &str) -> Result<Expression, QwebError> {
         let mut parser = Self {
             source: source.to_owned(),
@@ -195,9 +199,15 @@ impl ExpressionParser {
         let mut expression = self.atom()?;
         loop {
             if self.accept_symbol(".") {
+                let name = self.name()?;
+                if name.starts_with(Self::PRIVATE_PREFIX) {
+                    return Err(
+                        self.error(&format!("the private attribute `{name}` is not allowed"))
+                    );
+                }
                 expression = Expression::Attribute {
                     object: Box::new(expression),
-                    name: self.name()?,
+                    name,
                 };
             } else if self.accept_symbol("(") {
                 expression = self.call(expression)?;
