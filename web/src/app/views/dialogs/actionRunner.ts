@@ -7,13 +7,15 @@ import { isRecordObject, trustServerJson } from '../../core/api/narrow';
 import type { WindowAction } from '../../core/api/types/menuItem';
 import type { ClientActionResult, MethodAction, WindowActionResult } from '../../core/api/types/methodAction';
 import { SimulationStore } from '../../core/session/simulationStore';
+import { ToastStore } from '../../design/toast/toastStore';
 import type { FormDialogRequest } from './formDialogRequest';
 
 /** Opens a window action in the main area: its model and record. */
 export type CurrentActionOpener = (model: string, resId: number | null) => Promise<void>;
 
 /**
- * Follows what a method answered, as Odoo's action service: `reload` reloads the page, `see_as_user` shows the
+ * Follows what a method answered, as Odoo's action service: `reload` reloads the page, `display_notification` shows
+ * its message as a toast, `see_as_user` shows the
  * application as another user, a window action with `target: new` opens its form in a dialog (and follows what that
  * dialog's buttons answer), any other window action opens in the main area.
  */
@@ -21,6 +23,7 @@ export type CurrentActionOpener = (model: string, resId: number | null) => Promi
 export class ActionRunner {
   static readonly reloadTag = 'reload';
   static readonly seeAsUserTag = 'see_as_user';
+  static readonly notificationTag = 'display_notification';
   static readonly dialogTarget = 'new';
   /** Context key naming the field of a bound action's wizard that receives the record it was opened from. */
   static readonly activeIdField = 'active_id_field';
@@ -29,6 +32,7 @@ export class ActionRunner {
   private readonly simulation = inject(SimulationStore);
   private readonly queryClient = inject(QueryClient);
   private readonly router = inject(Router);
+  private readonly toastStore = inject(ToastStore);
 
   async run(result: unknown, openCurrent: CurrentActionOpener | null = null, keepOnNavigation = false): Promise<void> {
     if (!isRecordObject(result)) {
@@ -75,6 +79,12 @@ export class ActionRunner {
   private async runClientAction(action: ClientActionResult): Promise<void> {
     if (action.tag === ActionRunner.reloadTag) {
       window.location.reload();
+    } else if (action.tag === ActionRunner.notificationTag) {
+      const message = action.params?.['message'];
+      const danger = action.params?.['type'] === 'danger' || action.params?.['type'] === 'warning';
+      if (typeof message === 'string') {
+        this.toastStore.show(danger ? 'danger' : 'success', message);
+      }
     } else if (action.tag === ActionRunner.seeAsUserTag) {
       const userId = action.params?.['user_id'];
       const name = action.params?.['name'];
