@@ -29,7 +29,8 @@ impl JobExecutor {
             let error = JobsError::UnknownHandler(job.handler.clone());
             return self.record_failure(job, &error.to_string()).await;
         };
-        let mut environment = Environment::begin(registry, &self.runtime.pool).await?;
+        let mut environment =
+            Environment::begin_with(registry, &self.runtime.pool, &self.runtime.services).await?;
         if !JobOutcome::lock(&mut environment, job).await? {
             environment.rollback().await?;
             return Ok(JobState::Running);
@@ -53,8 +54,12 @@ impl JobExecutor {
         error: &str,
     ) -> Result<JobState, JobsError> {
         tracing::warn!(job_id = job.id, handler = %job.handler, attempt = job.attempt, %error, "job failed");
-        let mut environment =
-            Environment::begin(self.runtime.registry.current(), &self.runtime.pool).await?;
+        let mut environment = Environment::begin_with(
+            self.runtime.registry.current(),
+            &self.runtime.pool,
+            &self.runtime.services,
+        )
+        .await?;
         let state = JobOutcome::fail(&mut environment, job, error).await?;
         environment.commit().await?;
         Ok(state)
@@ -90,7 +95,7 @@ impl JobExecutor {
             .map_err(|error| error.to_string())
     }
 
-    /// The statement timeout, the attachment store, and the job's user with
+    /// The statement timeout and the job's user with
     /// their companies, language, timezone and permissions.
     async fn prepare(
         &self,
@@ -105,15 +110,6 @@ impl JobExecutor {
                 parameters,
             ))
             .await?;
-        if let Some(store) = &self.runtime.attachment_store {
-            environment = environment.with_attachment_store(store.clone());
-        }
-        if let Some(engine) = &self.runtime.pdf_engine {
-            environment = environment.with_pdf_engine(engine.clone());
-        }
-        if let Some(translator) = &self.runtime.translator {
-            environment = environment.with_translator(translator.clone());
-        }
         let Some(user_id) = job.user_id else {
             return Ok(environment);
         };

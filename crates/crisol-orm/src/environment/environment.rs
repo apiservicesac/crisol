@@ -5,7 +5,7 @@ use crisol_core::{BoxFuture, CodeTerm, CrisolError, Domain, FieldValues};
 use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
-use super::{ExternalReference, MessageTranslator, SearchOptions};
+use super::{EnvironmentServices, ExternalReference, MessageTranslator, SearchOptions};
 use crate::access::{
     AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, Operation, RecordGuard,
 };
@@ -58,6 +58,20 @@ impl Environment {
             active_test: true,
             query_count: 0,
         })
+    }
+
+    /// Begins a transaction with the process's services (attachment store,
+    /// PDF engine, translator).
+    pub async fn begin_with(
+        registry: Arc<Registry>,
+        pool: &PgPool,
+        services: &EnvironmentServices,
+    ) -> Result<Self, OrmError> {
+        let mut environment = Self::begin(registry, pool).await?;
+        environment.attachment_store = services.attachment_store.clone();
+        environment.pdf_engine = services.pdf_engine.clone();
+        environment.translator = services.translator.clone();
+        Ok(environment)
     }
 
     pub fn with_user(mut self, user_id: i64) -> Self {

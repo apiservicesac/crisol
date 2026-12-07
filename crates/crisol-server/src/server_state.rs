@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use crisol_loader::TranslationCatalog;
-use crisol_orm::{AttachmentStore, Module, PdfEngine, RegistryHandle};
+use crisol_orm::{AttachmentStore, EnvironmentServices, Module, PdfEngine, RegistryHandle};
 use crisol_security::{AttemptLimiter, PermissionEngine};
 use ipnet::IpNet;
 use sqlx::PgPool;
@@ -38,4 +38,15 @@ pub struct ServerState {
     pub statistics: Arc<RequestStatistics>,
     /// Field labels by model and language.
     pub field_labels: Arc<FieldLabelCache>,
+}
+
+impl ServerState {
+    /// The services every environment of a request begins with.
+    pub fn environment_services(&self) -> EnvironmentServices {
+        EnvironmentServices {
+            attachment_store: Some(self.attachment_store.clone()),
+            pdf_engine: self.pdf_engine.clone(),
+            translator: Some(self.translations.clone()),
+        }
+    }
 }

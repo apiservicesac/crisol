@@ -6,7 +6,7 @@ use crisol_jobs::{
 };
 use crisol_module_base::BaseModule;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
-use crisol_orm::{Environment, RegistryHandle};
+use crisol_orm::{Environment, EnvironmentServices, RegistryHandle};
 use crisol_security::PermissionEngine;
 use crisol_testkit::TestDatabase;
 use sqlx::Row;
@@ -38,9 +38,11 @@ impl JobsFixture {
             pool: database.pool.clone(),
             registry: RegistryHandle::new(database.registry.clone()),
             permissions: PermissionEngine::new(),
-            attachment_store: None,
-            pdf_engine: None,
-            translator: None,
+            services: EnvironmentServices {
+                attachment_store: None,
+                pdf_engine: None,
+                translator: None,
+            },
         };
         let fixture = Self { database, runtime };
         fixture.execute("UPDATE ir_cron SET active = false").await;

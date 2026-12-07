@@ -105,10 +105,12 @@ impl SignupEndpoints {
     }
 
     async fn environment(state: &ServerState) -> Result<Environment, ApiError> {
-        Ok(Environment::begin(state.registry.current(), &state.pool)
-            .await?
-            .with_attachment_store(state.attachment_store.clone())
-            .with_translator(state.translations.clone()))
+        Ok(Environment::begin_with(
+            state.registry.current(),
+            &state.pool,
+            &state.environment_services(),
+        )
+        .await?)
     }
 
     /// Fails with 404 unless `auth_signup` declares the private method.

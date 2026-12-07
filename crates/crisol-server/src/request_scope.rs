@@ -41,7 +41,12 @@ impl RequestScope {
     pub(crate) const BEARER_PREFIX: &'static str = "Bearer ";
 
     pub(crate) async fn open(state: &ServerState, headers: &HeaderMap) -> Result<Self, ApiError> {
-        let mut environment = Environment::begin(state.registry.current(), &state.pool).await?;
+        let mut environment = Environment::begin_with(
+            state.registry.current(),
+            &state.pool,
+            &state.environment_services(),
+        )
+        .await?;
         let (mut user, mut policy) = match Self::bearer_key(headers) {
             Some(key) => {
                 let user = ApiKeyAuthenticator::resolve(&mut environment, key).await?;
@@ -96,17 +101,12 @@ impl RequestScope {
         if let Some(session_id) = user.session_id {
             environment = environment.with_session(session_id);
         }
-        if let Some(engine) = &state.pdf_engine {
-            environment = environment.with_pdf_engine(engine.clone());
-        }
         let environment = environment
             .with_user(user.user_id)
             .with_companies(user.company_ids.clone())
             .with_company(user.company_id)
             .with_language(&user.language)
-            .with_access_policy(policy.clone())
-            .with_attachment_store(state.attachment_store.clone())
-            .with_translator(state.translations.clone());
+            .with_access_policy(policy.clone());
         Ok(Self {
             environment,
             user,

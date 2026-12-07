@@ -55,6 +55,11 @@ impl SchedulerWorker {
     }
 
     async fn environment(&self) -> Result<Environment, JobsError> {
-        Ok(Environment::begin(self.runtime.registry.current(), &self.runtime.pool).await?)
+        Ok(Environment::begin_with(
+            self.runtime.registry.current(),
+            &self.runtime.pool,
+            &self.runtime.services,
+        )
+        .await?)
     }
 }

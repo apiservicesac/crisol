@@ -3,7 +3,9 @@ use std::time::Duration;
 
 use crisol_jobs::{JobRuntime, JobWorkerPool, Shutdown, WorkerSettings};
 use crisol_loader::TranslationCatalog;
-use crisol_orm::{DiskAttachmentStore, PdfEngine, RegistryBuilder, RegistryHandle};
+use crisol_orm::{
+    DiskAttachmentStore, EnvironmentServices, PdfEngine, RegistryBuilder, RegistryHandle,
+};
 use crisol_pdf::{PaperMuncherBinary, PaperMuncherPdfEngine};
 use crisol_security::{AttemptLimiter, PermissionEngine};
 use crisol_server::{CrisolServer, FieldLabelCache, RequestStatistics, ServerState};
@@ -58,9 +60,11 @@ impl ServeCommand {
                 pool: pool.clone(),
                 registry: registry.clone(),
                 permissions: permissions.clone(),
-                attachment_store: Some(attachment_store.clone()),
-                pdf_engine: pdf_engine.clone(),
-                translator: Some(translations.clone()),
+                services: EnvironmentServices {
+                    attachment_store: Some(attachment_store.clone()),
+                    pdf_engine: pdf_engine.clone(),
+                    translator: Some(translations.clone()),
+                },
             };
             let mut settings = WorkerSettings::new(&Self::worker_name());
             settings.concurrency = options.job_workers;

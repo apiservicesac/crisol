@@ -37,8 +37,12 @@ impl JobWorker {
 
     /// Claims the next job in a short transaction of its own.
     pub async fn claim(&self) -> Result<Option<ClaimedJob>, JobsError> {
-        let mut environment =
-            Environment::begin(self.runtime.registry.current(), &self.runtime.pool).await?;
+        let mut environment = Environment::begin_with(
+            self.runtime.registry.current(),
+            &self.runtime.pool,
+            &self.runtime.services,
+        )
+        .await?;
         let job = JobClaimer::claim(&mut environment, &self.name, self.settings.lease).await?;
         environment.commit().await?;
         Ok(job)

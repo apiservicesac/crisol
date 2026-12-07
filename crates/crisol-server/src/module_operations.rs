@@ -25,7 +25,9 @@ impl ModuleOperations {
 
     pub async fn apply_pending(state: &ServerState) -> Result<(), ApiError> {
         let current = state.registry.current();
-        let mut environment = Environment::begin(current.clone(), &state.pool).await?;
+        let mut environment =
+            Environment::begin_with(current.clone(), &state.pool, &state.environment_services())
+                .await?;
         let pending = environment
             .search_read(
                 Self::MODULE_MODEL,

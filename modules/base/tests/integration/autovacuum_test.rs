@@ -4,7 +4,7 @@ use crisol_core::{CrisolError, Value};
 use crisol_jobs::{CronScheduler, JobClaimer, JobExecutor, JobRuntime, JobState};
 use crisol_module_base::jobs::Autovacuum;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
-use crisol_orm::{Environment, JobHandler, JobRun, OrmError, RegistryHandle};
+use crisol_orm::{Environment, EnvironmentServices, JobHandler, JobRun, OrmError, RegistryHandle};
 use crisol_security::PermissionEngine;
 use crisol_testkit::TestDatabase;
 use sqlx::Row;
@@ -222,9 +222,11 @@ async fn run_manually_queues_the_job_a_worker_runs() {
         pool: database.pool.clone(),
         registry: RegistryHandle::new(database.registry.clone()),
         permissions: PermissionEngine::new(),
-        attachment_store: None,
-        pdf_engine: None,
-        translator: None,
+        services: EnvironmentServices {
+            attachment_store: None,
+            pdf_engine: None,
+            translator: None,
+        },
     };
     let mut claiming = database.environment().await;
     let job = JobClaimer::claim(&mut claiming, "test", Duration::from_secs(60))
