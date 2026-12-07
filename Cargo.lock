@@ -950,6 +950,7 @@ dependencies = [
  "crisol-orm",
  "futures",
  "lopdf",
+ "rustls",
  "tokio",
  "tracing",
 ]

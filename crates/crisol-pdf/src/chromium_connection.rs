@@ -2,6 +2,8 @@ use chromiumoxide::Browser;
 use futures::StreamExt;
 use tokio::task::JoinHandle;
 
+use crate::TlsProvider;
+
 /// A DevTools connection to Chromium and the task that reads its messages.
 pub struct ChromiumConnection {
     pub browser: Browser,
@@ -11,6 +13,7 @@ pub struct ChromiumConnection {
 impl ChromiumConnection {
     /// Connects to `http://host:port` (or a `ws://` DevTools address).
     pub async fn open(endpoint: &str) -> Result<Self, chromiumoxide::error::CdpError> {
+        TlsProvider::ensure_installed();
         let (browser, mut handler) = Browser::connect(endpoint).await?;
         let reader = tokio::spawn(async move {
             while let Some(event) = handler.next().await {
