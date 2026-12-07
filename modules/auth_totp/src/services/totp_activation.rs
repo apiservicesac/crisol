@@ -15,7 +15,6 @@ pub struct TotpActivation;
 impl TotpActivation {
     pub const USER_MODEL: &'static str = "res.users";
     pub const WIZARD_MODEL: &'static str = "auth_totp.wizard";
-    pub const BASE_URL_PARAMETER: &'static str = "web.base.url";
     pub const ONLY_YOURSELF: CodeTerm = CodeTerm::new(
         "auth_totp",
         "Two-factor authentication can only be enabled for yourself",
@@ -130,7 +129,7 @@ impl TotpActivation {
             .and_then(Value::as_text)
             .unwrap_or_default()
             .to_owned();
-        let issuer = match ConfigParameters::get_str(environment, Self::BASE_URL_PARAMETER).await? {
+        let issuer = match ConfigParameters::configured_base_url(environment).await? {
             Some(base_url) => Self::host(&base_url),
             None => match user.get("company_id").and_then(Value::as_integer) {
                 Some(company_id) => environment

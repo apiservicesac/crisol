@@ -11,8 +11,6 @@ pub struct TotpInvitations;
 impl TotpInvitations {
     pub const USER_MODEL: &'static str = "res.users";
     pub const TEMPLATE: &'static str = "auth_totp_mail.mail_template_totp_invite";
-    pub const BASE_URL_PARAMETER: &'static str = "web.base.url";
-    pub const DEFAULT_BASE_URL: &'static str = "http://localhost:8090";
     /// Where the invitation leads: the web client, whose My Preferences ▸
     /// Security has Enable 2FA.
     pub const PAGE: &'static str = "/crisol";
@@ -23,9 +21,7 @@ impl TotpInvitations {
     );
 
     pub async fn invite(environment: &mut Environment, user_ids: &[i64]) -> Result<Json, OrmError> {
-        let base = ConfigParameters::get_str(environment, Self::BASE_URL_PARAMETER)
-            .await?
-            .unwrap_or_else(|| Self::DEFAULT_BASE_URL.to_owned());
+        let base = ConfigParameters::base_url(environment).await?;
         let inviter = match environment.user_id() {
             Some(user_id) => environment
                 .display_names(Self::USER_MODEL, &[user_id])
@@ -35,7 +31,7 @@ impl TotpInvitations {
             None => String::new(),
         };
         let context = json!({
-            "invite_url": format!("{}{}", base.trim_end_matches('/'), Self::PAGE),
+            "invite_url": format!("{base}{}", Self::PAGE),
             "inviter": inviter,
         });
         let template_id = environment.reference(Self::TEMPLATE).await?;

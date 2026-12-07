@@ -16,6 +16,29 @@ impl ConfigParameters {
     /// Texts Odoo's `str2bool` reads as true and as false.
     pub const TRUE_TEXTS: [&'static str; 6] = ["true", "1", "yes", "y", "t", "on"];
     pub const FALSE_TEXTS: [&'static str; 6] = ["false", "0", "no", "n", "f", "off"];
+    /// The address users reach the server at, saved when an administrator
+    /// logs in: the links of emails are built from it.
+    pub const BASE_URL: &'static str = "web.base.url";
+    /// Set, `web.base.url` keeps its value when administrators log in.
+    pub const BASE_URL_FREEZE: &'static str = "web.base.url.freeze";
+    /// The base URL before any administrator logged in.
+    pub const DEFAULT_BASE_URL: &'static str = "http://localhost:8090";
+
+    /// `web.base.url`, without a trailing slash; the default one when unset.
+    pub async fn base_url(environment: &mut Environment) -> Result<String, OrmError> {
+        Ok(Self::get_str(environment, Self::BASE_URL)
+            .await?
+            .unwrap_or_else(|| Self::DEFAULT_BASE_URL.to_owned())
+            .trim_end_matches('/')
+            .to_owned())
+    }
+
+    /// `web.base.url` when it is set.
+    pub async fn configured_base_url(
+        environment: &mut Environment,
+    ) -> Result<Option<String>, OrmError> {
+        Self::get_str(environment, Self::BASE_URL).await
+    }
 
     pub async fn get_str(
         environment: &mut Environment,
