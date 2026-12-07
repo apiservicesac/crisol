@@ -25,7 +25,10 @@ interface LinkKind {
   template: `
     @if (readonly()) {
       @if (text(); as address) {
-        <a class="inline-flex min-h-7.5 max-w-full items-center gap-1.5 text-accent hover:underline" [href]="href()">
+        <a
+          class="inline-flex min-h-7.5 max-w-full items-center gap-1.5 text-accent hover:underline"
+          [attr.href]="href()"
+        >
           <crisol-icon [name]="kind().icon" [size]="14" />
           <span class="truncate">{{ address }}</span>
         </a>
@@ -51,7 +54,7 @@ interface LinkKind {
         @if (text()) {
           <a
             class="grid size-7 shrink-0 place-items-center rounded-md text-accent hover:bg-sunken"
-            [href]="href()"
+            [attr.href]="href()"
             [attr.aria-label]="text()"
             [attr.title]="text()"
           >
@@ -86,7 +89,9 @@ export class LinkWidget extends FieldWidget {
     email: { scheme: 'mailto:', icon: 'mail' },
     phone: { scheme: 'tel:', icon: 'phone' },
   };
-  private static readonly webScheme = /^[a-z][a-z0-9+.-]*:\/\//i;
+  private static readonly webScheme = /^https?:\/\//i;
+  /** A scheme (`javascript:`), not a host with its port (`example.com:8080`). */
+  private static readonly anyScheme = /^[a-z][a-z0-9+.-]*:(?!\d)/i;
 
   protected readonly kind = computed(() => LinkWidget.kinds[this.node().attrs['widget'] ?? ''] ?? LinkWidget.webKind);
   protected readonly text = computed(() => {
@@ -118,12 +123,16 @@ export class LinkWidget extends FieldWidget {
     void this.form.fieldChanged(this.fieldName());
   }
 
+  /** Only `mailto:`, `tel:` and web addresses become links: a value with any other scheme (`javascript:`) gets none. */
   protected readonly href = computed(() => {
     const address = this.text().trim();
     const kind = this.kind();
     if (kind.scheme !== '') {
       return `${kind.scheme}${address}`;
     }
-    return LinkWidget.webScheme.test(address) ? address : `https://${address}`;
+    if (LinkWidget.webScheme.test(address)) {
+      return address;
+    }
+    return LinkWidget.anyScheme.test(address) ? null : `https://${address}`;
   });
 }

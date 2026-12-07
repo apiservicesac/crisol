@@ -77,4 +77,30 @@ describe('LinkWidget', () => {
     query(fixture, 'button')?.click();
     expect(buttons).toEqual([{ method: 'action_send_sms', arguments: { number_field_name: 'phone' } }]);
   });
+
+  it('links web addresses but never another scheme', async () => {
+    const cases: [string, string | null][] = [
+      ['example.com/docs', 'https://example.com/docs'],
+      ['www.example.com:8080', 'https://www.example.com:8080'],
+      ['http://example.com', 'http://example.com'],
+      ['javascript:alert(1)', null],
+      ['JavaScript://%0aalert(1)', null],
+      ['data:text/html,<script>', null],
+    ];
+    configure({ phone: false });
+    for (const [address, expected] of cases) {
+      const fixture = TestBed.createComponent(LinkWidget);
+      const node: ArchElement = { tag: 'field', attrs: { name: 'phone', widget: 'url' }, children: [] };
+      TestBed.inject(FormContext).state.record.set({ id: 5, phone: address });
+      fixture.componentRef.setInput('fieldName', 'phone');
+      fixture.componentRef.setInput('field', field);
+      fixture.componentRef.setInput('node', node);
+      fixture.componentRef.setInput('readonly', true);
+      fixture.componentRef.setInput('invalid', false);
+      fixture.componentRef.setInput('inputId', 'field-phone');
+      fixture.componentRef.setInput('display', 'block');
+      await fixture.whenStable();
+      expect(query(fixture, 'a')?.getAttribute('href') ?? null).toBe(expected);
+    }
+  });
 });

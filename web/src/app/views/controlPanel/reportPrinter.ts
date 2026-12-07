@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
-import { isRecordObject } from '../../core/api/narrow';
 import { ReportApi } from '../../core/api/reportApi';
 import type { FileResponse } from '../../core/api/types/fileResponse';
 import type { ReportAction } from '../../core/api/types/reportAction';
@@ -27,10 +26,9 @@ export class ReportPrinter {
     try {
       const response = await this.reportApi.print(report, converter, ids);
       if (response.kind === 'accepted') {
-        const jobId = isRecordObject(response.body) ? response.body['job_id'] : null;
-        if (typeof jobId === 'number') {
+        if (response.jobId !== null) {
           this.toastStore.show('neutral', this.transloco.translate('print.queued', { count: ids.length }));
-          await this.await(jobId, report.name, converter);
+          await this.await(response.jobId, report.name, converter);
         }
         return;
       }

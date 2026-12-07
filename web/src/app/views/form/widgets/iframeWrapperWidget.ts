@@ -24,7 +24,10 @@ import { FieldWidget } from './fieldWidget';
 export class IframeWrapperWidget extends FieldWidget {
   private readonly sanitizer = inject(DomSanitizer);
 
-  /** The frame is sandboxed without scripts, so the page keeps its styles. */
+  /**
+   * The frame is sandboxed without scripts, so the page keeps its styles. Trusting the HTML is only safe because of
+   * `sandbox=""`: never add `allow-scripts` or `allow-same-origin` to it, or the server's HTML could run as the client.
+   */
   protected readonly page = computed(() => {
     const value = this.value();
     return this.sanitizer.bypassSecurityTrustHtml(typeof value === 'string' ? value : '');

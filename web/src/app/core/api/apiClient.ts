@@ -26,11 +26,13 @@ export class ApiClient {
     return this.send<Result>('POST', path, {}, form);
   }
 
-  /** A file (a printed report): its content and name, or the body of a `202 Accepted`. */
+  /** A file (a printed report): its content and name, or the job a `202 Accepted` names (`{"job_id"}`). */
   async getFile(path: string, fallbackName: string): Promise<FileResponse> {
     const response = await this.perform('GET', path, {});
     if (response.status === 202) {
-      return { kind: 'accepted', body: await response.json() };
+      const body: unknown = await response.json();
+      const jobId = isRecordObject(body) ? body['job_id'] : null;
+      return { kind: 'accepted', jobId: typeof jobId === 'number' ? jobId : null };
     }
     return {
       kind: 'file',
