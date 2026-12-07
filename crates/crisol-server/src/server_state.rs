@@ -1,12 +1,12 @@
 use std::sync::Arc;
 
 use crisol_loader::TranslationCatalog;
-use crisol_orm::{AttachmentStore, Module, RegistryHandle};
+use crisol_orm::{AttachmentStore, Module, PdfEngine, RegistryHandle};
 use crisol_security::PermissionEngine;
 use sqlx::PgPool;
 
-/// What every request shares: the registry, the pool, the translation files
-/// and the attachment store.
+/// What every request shares: the registry, the pool, the translation files,
+/// the attachment store and the PDF engine.
 #[derive(Clone)]
 pub struct ServerState {
     pub registry: RegistryHandle,
@@ -22,6 +22,8 @@ pub struct ServerState {
     pub secure_cookie: bool,
     /// Where attachment, binary and image contents live.
     pub attachment_store: Arc<dyn AttachmentStore>,
+    /// What prints reports as PDF; without one they print as HTML only.
+    pub pdf_engine: Option<Arc<dyn PdfEngine>>,
     /// Largest file accepted by the upload endpoints, in bytes.
     pub max_upload_bytes: usize,
 }

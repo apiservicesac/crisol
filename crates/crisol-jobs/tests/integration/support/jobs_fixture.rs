@@ -39,6 +39,7 @@ impl JobsFixture {
             registry: RegistryHandle::new(database.registry.clone()),
             permissions: PermissionEngine::new(),
             attachment_store: None,
+            pdf_engine: None,
             translator: None,
         };
         let fixture = Self { database, runtime };

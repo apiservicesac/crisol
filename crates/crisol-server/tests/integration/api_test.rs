@@ -74,6 +74,7 @@ impl TestServer {
             attachment_store: Arc::new(DiskAttachmentStore::new(
                 std::env::temp_dir().join(format!("crisol_{}", database.name())),
             )),
+            pdf_engine: None,
             max_upload_bytes: 1024 * 1024,
         };
         Self {

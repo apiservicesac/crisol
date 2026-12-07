@@ -169,6 +169,7 @@ async fn settings_install_and_uninstall_modules_while_the_server_runs() {
         attachment_store: Arc::new(DiskAttachmentStore::new(
             std::env::temp_dir().join(format!("crisol_{}", database.name())),
         )),
+        pdf_engine: None,
         max_upload_bytes: 1024 * 1024,
     };
     let router = CrisolServer::router(state, None);

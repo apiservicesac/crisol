@@ -77,6 +77,9 @@ impl RequestScope {
         if let Some(session_id) = user.session_id {
             environment = environment.with_session(session_id);
         }
+        if let Some(engine) = &state.pdf_engine {
+            environment = environment.with_pdf_engine(engine.clone());
+        }
         let environment = environment
             .with_user(user.user_id)
             .with_companies(user.company_ids.clone())

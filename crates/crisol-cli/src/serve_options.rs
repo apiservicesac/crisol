@@ -14,4 +14,6 @@ pub struct ServeOptions {
     pub max_upload_bytes: usize,
     pub job_workers: usize,
     pub job_timeout: Duration,
+    /// DevTools address of the Chromium printing reports, if any.
+    pub pdf_engine_url: Option<String>,
 }

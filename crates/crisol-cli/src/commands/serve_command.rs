@@ -2,7 +2,8 @@ use std::sync::Arc;
 
 use crisol_jobs::{JobRuntime, JobWorkerPool, Shutdown, WorkerSettings};
 use crisol_loader::TranslationCatalog;
-use crisol_orm::{DiskAttachmentStore, RegistryBuilder, RegistryHandle};
+use crisol_orm::{DiskAttachmentStore, PdfEngine, RegistryBuilder, RegistryHandle};
+use crisol_pdf::ChromiumPdfEngine;
 use crisol_security::PermissionEngine;
 use crisol_server::{CrisolServer, ServerState};
 use sqlx::postgres::PgPoolOptions;
@@ -38,6 +39,10 @@ impl ServeCommand {
         let permissions = PermissionEngine::new();
         let attachment_store = Arc::new(DiskAttachmentStore::new(&options.filestore));
         let translations = Arc::new(TranslationCatalog::from_modules(&modules)?);
+        let pdf_engine = options.pdf_engine_url.as_deref().map(|endpoint| {
+            println!("pdf engine: chromium at {endpoint}");
+            Arc::new(ChromiumPdfEngine::new(endpoint)) as Arc<dyn PdfEngine>
+        });
         let (stop, shutdown) = Shutdown::channel();
         tokio::spawn(async move {
             TerminationSignal::received().await;
@@ -49,6 +54,7 @@ impl ServeCommand {
                 registry: registry.clone(),
                 permissions: permissions.clone(),
                 attachment_store: Some(attachment_store.clone()),
+                pdf_engine: pdf_engine.clone(),
                 translator: Some(translations.clone()),
             };
             let mut settings = WorkerSettings::new(&Self::worker_name());
@@ -65,6 +71,7 @@ impl ServeCommand {
                 permissions,
                 secure_cookie: options.secure_cookie,
                 attachment_store,
+                pdf_engine,
                 max_upload_bytes: options.max_upload_bytes,
             };
             let router = CrisolServer::router(state, options.web_directory.as_deref());

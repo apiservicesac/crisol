@@ -655,6 +655,7 @@ dependencies = [
  "crisol-module-phone-validation",
  "crisol-module-sms",
  "crisol-orm",
+ "crisol-pdf",
  "crisol-security",
  "crisol-server",
  "crisol-views",

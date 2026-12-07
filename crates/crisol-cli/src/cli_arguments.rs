@@ -63,6 +63,11 @@ pub enum CliCommand {
         /// Longest run of a job, in seconds; a longer one fails and is retried.
         #[arg(long, env = "CRISOL_JOB_TIMEOUT", default_value_t = WorkerSettings::DEFAULT_JOB_TIMEOUT.as_secs())]
         job_timeout: u64,
+        /// DevTools address of the Chromium that prints reports as PDF (the
+        /// crisol-pdf service): `http://crisol-pdf:9222`. Without it reports
+        /// print as HTML only.
+        #[arg(long, env = "CRISOL_PDF_ENGINE_URL")]
+        pdf_engine_url: Option<String>,
     },
     /// Print the translation template (.pot) of a module, or with `--lang` its .po file.
     I18nExport {

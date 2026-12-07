@@ -116,6 +116,7 @@ impl TestServer {
             secure_cookie: false,
             permissions: PermissionEngine::new(),
             attachment_store: store,
+            pdf_engine: None,
             max_upload_bytes: Self::MAX_UPLOAD,
         };
         Self {
