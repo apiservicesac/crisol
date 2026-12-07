@@ -123,7 +123,7 @@ async fn apps_install_upgrade_and_uninstall_through_odoo_buttons() {
 
 #[tokio::test]
 async fn base_is_an_application_so_the_apps_filter_lists_it() {
-    let database = TestDatabase::with_base("base_apps_application").await;
+    let database = TestDatabase::with_modules("base_apps_application", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let applications = environment
         .search_read(

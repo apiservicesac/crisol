@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use crisol_core::{Domain, FieldValues, Value};
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
+use crisol_module_base::BaseModule;
 use crisol_module_base::jobs::ReportBatch;
 use crisol_orm::{
     DiskAttachmentStore, Environment, JobHandler, JobRun, ModuleDataFile, SearchOptions,
@@ -29,14 +30,12 @@ async fn print(
 
 #[tokio::test]
 async fn reports_print_html_and_pdf_with_attachments() {
-    let database = TestDatabase::with_base("base_report_rendering").await;
+    let database = TestDatabase::with_modules("base_report_rendering", &[&BaseModule]).await;
     let filestore = std::env::temp_dir().join(format!("crisol-report-test-{}", std::process::id()));
     let engine = Arc::new(RecordingPdfEngine::default());
     let mut environment = database
-        .environment()
+        .company_environment()
         .await
-        .with_companies(vec![1])
-        .with_company(1)
         .with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore)))
         .with_pdf_engine(engine.clone());
     let file = ModuleDataFile::new(
@@ -146,7 +145,7 @@ async fn reports_print_html_and_pdf_with_attachments() {
 
 #[tokio::test]
 async fn pdf_reports_need_an_engine() {
-    let database = TestDatabase::with_base("base_report_without_engine").await;
+    let database = TestDatabase::with_modules("base_report_without_engine", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let file = ModuleDataFile::new(
         "views/test_report.xml",
@@ -185,15 +184,13 @@ fn base64_decode(text: &str) -> Vec<u8> {
 
 #[tokio::test]
 async fn many_records_print_through_a_job() {
-    let database = TestDatabase::with_base("base_report_batch").await;
+    let database = TestDatabase::with_modules("base_report_batch", &[&BaseModule]).await;
     let filestore =
         std::env::temp_dir().join(format!("crisol-report-batch-test-{}", std::process::id()));
     let engine = Arc::new(RecordingPdfEngine::default());
     let mut environment = database
-        .environment()
+        .company_environment()
         .await
-        .with_companies(vec![1])
-        .with_company(1)
         .with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore)))
         .with_pdf_engine(engine.clone());
     let file = ModuleDataFile::new(

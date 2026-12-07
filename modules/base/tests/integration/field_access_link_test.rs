@@ -1,11 +1,12 @@
 use crisol_core::{Domain, FieldValues, Value};
+use crisol_module_base::BaseModule;
 use crisol_orm::SearchOptions;
 use crisol_testkit::TestDatabase;
 use serde_json::json;
 
 #[tokio::test]
 async fn field_access_entries_are_listed_on_their_field() {
-    let database = TestDatabase::with_base("base_field_access_link").await;
+    let database = TestDatabase::with_modules("base_field_access_link", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let vat = environment
         .search(

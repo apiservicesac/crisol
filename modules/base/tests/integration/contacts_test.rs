@@ -1,4 +1,5 @@
 use crisol_core::{Domain, FieldValues, Value};
+use crisol_module_base::BaseModule;
 use crisol_orm::sql::SqlStatement;
 use crisol_orm::{Environment, SchemaSynchronizer, SearchOptions};
 use crisol_testkit::TestDatabase;
@@ -48,7 +49,7 @@ async fn names(environment: &mut Environment, ids: &[i64]) -> Vec<(Value, Value,
 
 #[tokio::test]
 async fn people_of_a_company_show_its_name_and_follow_it() {
-    let database = TestDatabase::with_base("base_contacts").await;
+    let database = TestDatabase::with_modules("base_contacts", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let acme = create(
         &mut environment,
@@ -166,7 +167,7 @@ async fn people_of_a_company_show_its_name_and_follow_it() {
 
 #[tokio::test]
 async fn addresses_follow_the_country_format_and_accounts_are_sanitized() {
-    let database = TestDatabase::with_base("base_addresses").await;
+    let database = TestDatabase::with_modules("base_addresses", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let united_states = country(&mut environment, "US").await;
     let state = environment
@@ -235,7 +236,7 @@ async fn addresses_follow_the_country_format_and_accounts_are_sanitized() {
 
 #[tokio::test]
 async fn company_type_is_computed_from_is_company_and_written_back() {
-    let database = TestDatabase::with_base("base_company_type").await;
+    let database = TestDatabase::with_modules("base_company_type", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let acme = create(
         &mut environment,
@@ -298,7 +299,7 @@ async fn company_type_is_computed_from_is_company_and_written_back() {
 
 #[tokio::test]
 async fn languages_and_timezones_are_selections_and_contacts_take_their_company_language() {
-    let database = TestDatabase::with_base("base_partner_language").await;
+    let database = TestDatabase::with_modules("base_partner_language", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let spanish = Domain::equal("code", json!("es_PE"));
     environment
@@ -397,7 +398,7 @@ async fn read_one(environment: &mut Environment, id: i64, field_name: &str) -> V
 
 #[tokio::test]
 async fn contacts_count_the_active_languages_and_know_their_timezone_offset() {
-    let database = TestDatabase::with_base("base_contacts_languages").await;
+    let database = TestDatabase::with_modules("base_contacts_languages", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let ann = create(
         &mut environment,
@@ -440,7 +441,7 @@ async fn contacts_count_the_active_languages_and_know_their_timezone_offset() {
 
 #[tokio::test]
 async fn contacts_with_the_same_tax_id_are_flagged_as_duplicates() {
-    let database = TestDatabase::with_base("base_contacts_same_vat").await;
+    let database = TestDatabase::with_modules("base_contacts_same_vat", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let peru = country(&mut environment, "PE").await;
     let acme = create(
@@ -510,7 +511,7 @@ async fn contacts_with_the_same_tax_id_are_flagged_as_duplicates() {
 
 #[tokio::test]
 async fn the_contact_list_is_ordered_from_an_index_and_searched_by_trigrams() {
-    let database = TestDatabase::with_base("base_contacts_indexes").await;
+    let database = TestDatabase::with_modules("base_contacts_indexes", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let rows = environment
         .fetch_all(SqlStatement::without_parameters(

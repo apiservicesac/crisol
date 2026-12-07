@@ -13,8 +13,7 @@ use serde_json::{Value as Json, json};
 /// `auth_totp_mail` installed, mail going to a local catcher, and Ann, an
 /// internal user with an email.
 async fn database(label: &str, catcher: &SmtpCatcher) -> (TestDatabase, Environment, i64) {
-    let database = TestDatabase::installed_from_template(
-        "auth_totp_mail",
+    let database = TestDatabase::with_modules(
         label,
         &[
             &BaseModule,
@@ -22,14 +21,9 @@ async fn database(label: &str, catcher: &SmtpCatcher) -> (TestDatabase, Environm
             &AuthTotpModule,
             &AuthTotpMailModule,
         ],
-        &["auth_totp_mail"],
     )
     .await;
-    let mut environment = database
-        .environment()
-        .await
-        .with_companies(vec![1])
-        .with_company(1);
+    let mut environment = database.company_environment().await;
     environment
         .create(
             "ir.mail_server",

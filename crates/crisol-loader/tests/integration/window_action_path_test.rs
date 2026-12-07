@@ -9,13 +9,7 @@ use crisol_testkit::TestDatabase;
 
 /// Every shipped module installed; the database lives as long as the first value.
 async fn installed_environment(name: &str) -> (TestDatabase, Environment) {
-    let database = TestDatabase::installed_from_template(
-        "l10n_pe",
-        name,
-        &[&BaseModule, &L10nPeModule],
-        &["l10n_pe"],
-    )
-    .await;
+    let database = TestDatabase::with_modules(name, &[&BaseModule, &L10nPeModule]).await;
     let environment = database.environment().await;
     (database, environment)
 }

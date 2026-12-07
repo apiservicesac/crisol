@@ -74,23 +74,12 @@ impl WebFixture {
     pub(crate) const INVOICE_LINES: u32 = 60;
 
     pub(crate) async fn create(label: &str) -> Self {
-        let database = TestDatabase::installed_from_template(
-            "web",
-            label,
-            &[&BaseModule, &WebModule],
-            &["web"],
-        )
-        .await;
+        let database = TestDatabase::with_modules(label, &[&BaseModule, &WebModule]).await;
         Self { database }
     }
 
     pub(crate) async fn environment(&self) -> Environment {
-        let mut environment = self
-            .database
-            .environment()
-            .await
-            .with_companies(vec![1])
-            .with_company(1);
+        let mut environment = self.database.company_environment().await;
         let file = ModuleDataFile::new("views/test_document.xml", Self::DOCUMENT);
         DataFileLoader::load(
             &mut environment,

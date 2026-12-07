@@ -1,9 +1,10 @@
+use crisol_module_base::BaseModule;
 use crisol_module_base::services::ConfigParameters;
 use crisol_testkit::TestDatabase;
 
 #[tokio::test]
 async fn parameters_are_read_and_written_with_their_type() {
-    let database = TestDatabase::with_base("base_config_parameters").await;
+    let database = TestDatabase::with_modules("base_config_parameters", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     assert_eq!(
         ConfigParameters::get_str(&mut environment, "web.base.url")

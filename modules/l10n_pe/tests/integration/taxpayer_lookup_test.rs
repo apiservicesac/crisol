@@ -85,18 +85,8 @@ impl LookupService {
 
 async fn database(label: &str) -> (TestDatabase, Environment) {
     EgressPolicy::allow_private_networks();
-    let database = TestDatabase::installed_from_template(
-        "l10n_pe",
-        label,
-        &[&BaseModule, &L10nPeModule],
-        &["l10n_pe"],
-    )
-    .await;
-    let environment = database
-        .environment()
-        .await
-        .with_companies(vec![1])
-        .with_company(1);
+    let database = TestDatabase::with_modules(label, &[&BaseModule, &L10nPeModule]).await;
+    let environment = database.company_environment().await;
     (database, environment)
 }
 

@@ -1,5 +1,6 @@
 use crisol_core::Value;
 use crisol_jobs::{JobQueue, NewJob};
+use crisol_module_base::BaseModule;
 use crisol_module_base::jobs::Autovacuum;
 use crisol_orm::Environment;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
@@ -21,7 +22,7 @@ async fn state(environment: &mut Environment, job: i64) -> String {
 
 #[tokio::test]
 async fn pending_jobs_can_be_cancelled_and_finished_ones_requeued() {
-    let database = TestDatabase::with_base("base_jobs_cancel_requeue").await;
+    let database = TestDatabase::with_modules("base_jobs_cancel_requeue", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let pending = JobQueue::enqueue(&mut environment, NewJob::new(Autovacuum::NAME))
         .await
@@ -60,7 +61,7 @@ async fn pending_jobs_can_be_cancelled_and_finished_ones_requeued() {
 
 #[tokio::test]
 async fn automation_menus_open_their_actions_by_path() {
-    let database = TestDatabase::with_base("base_jobs_menus").await;
+    let database = TestDatabase::with_modules("base_jobs_menus", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let rows = environment
         .fetch_all(SqlStatement::new(

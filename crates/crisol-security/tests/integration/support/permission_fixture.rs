@@ -36,11 +36,7 @@ impl PermissionFixture {
 
     /// An environment without policy: the superuser.
     pub(crate) async fn superuser(&self) -> Environment {
-        self.database
-            .environment()
-            .await
-            .with_companies(vec![1])
-            .with_company(1)
+        self.database.company_environment().await
     }
 
     /// An environment of the user with their permission policy.

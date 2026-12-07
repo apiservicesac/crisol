@@ -10,18 +10,9 @@ use crisol_transport::EgressPolicy;
 use serde_json::json;
 
 async fn database(label: &str, catcher: &SmtpCatcher) -> (TestDatabase, Environment) {
-    let database = TestDatabase::installed_from_template(
-        "auth_signup",
-        label,
-        &[&BaseModule, &MailModule, &AuthSignupModule],
-        &["auth_signup"],
-    )
-    .await;
-    let mut environment = database
-        .environment()
-        .await
-        .with_companies(vec![1])
-        .with_company(1);
+    let database =
+        TestDatabase::with_modules(label, &[&BaseModule, &MailModule, &AuthSignupModule]).await;
+    let mut environment = database.company_environment().await;
     environment
         .create(
             "ir.mail_server",

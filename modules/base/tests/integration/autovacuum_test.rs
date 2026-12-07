@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use crisol_core::{CrisolError, Value};
 use crisol_jobs::{CronScheduler, JobClaimer, JobExecutor, JobRuntime, JobState};
+use crisol_module_base::BaseModule;
 use crisol_module_base::jobs::Autovacuum;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, EnvironmentServices, JobHandler, JobRun, OrmError, RegistryHandle};
@@ -26,7 +27,7 @@ async fn count(environment: &mut Environment, sql: &str) -> i64 {
 
 #[tokio::test]
 async fn the_daily_autovacuum_ships_as_a_scheduled_action() {
-    let database = TestDatabase::with_base("base_autovacuum_cron").await;
+    let database = TestDatabase::with_modules("base_autovacuum_cron", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let cron_id = count(
         &mut environment,
@@ -70,7 +71,7 @@ async fn the_daily_autovacuum_ships_as_a_scheduled_action() {
 
 #[tokio::test]
 async fn autovacuum_deletes_what_is_no_longer_needed() {
-    let database = TestDatabase::with_base("base_autovacuum_cleanup").await;
+    let database = TestDatabase::with_modules("base_autovacuum_cleanup", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let admin = count(
         &mut environment,
@@ -178,7 +179,7 @@ async fn autovacuum_deletes_what_is_no_longer_needed() {
 
 #[tokio::test]
 async fn run_manually_queues_the_job_a_worker_runs() {
-    let database = TestDatabase::with_base("base_cron_run_manually").await;
+    let database = TestDatabase::with_modules("base_cron_run_manually", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let cron_id = count(
         &mut environment,

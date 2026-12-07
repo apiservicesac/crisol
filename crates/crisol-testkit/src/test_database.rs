@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
 use crisol_loader::ModuleInstaller;
-use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, Registry, RegistryBuilder, SchemaSynchronizer};
 use sqlx::postgres::PgPool;
 
@@ -16,18 +15,20 @@ pub struct TestDatabase {
 }
 
 impl TestDatabase {
-    /// The template with `base` alone installed.
-    pub const BASE_TEMPLATE: &'static str = "base";
+    /// The company of a fresh database (`base.main_company`).
+    pub const MAIN_COMPANY: i64 = 1;
 
-    /// A copy of the database with `base` installed.
-    pub async fn with_base(label: &str) -> Self {
-        Self::installed_from_template(
-            Self::BASE_TEMPLATE,
-            label,
-            &[&BaseModule],
-            &[BaseModule::NAME],
-        )
-        .await
+    /// A copy of the template where `modules` are installed, the last one
+    /// being the module under test (the template is named after it): list
+    /// it after what it depends on, `&[&BaseModule, &MailModule]`.
+    pub async fn with_modules(label: &str, modules: &[&dyn Module]) -> Self {
+        let names: Vec<String> = modules
+            .iter()
+            .map(|module| module.manifest().name)
+            .collect();
+        let requested: Vec<&str> = names.iter().map(String::as_str).collect();
+        let key = requested.last().copied().expect("at least one module");
+        Self::installed_from_template(key, label, modules, &requested).await
     }
 
     /// An empty database with the tables of the registry's models.
@@ -76,6 +77,14 @@ impl TestDatabase {
         Environment::begin(self.registry.clone(), &self.pool)
             .await
             .expect("an environment begins")
+    }
+
+    /// An environment working in the main company, as most tests do.
+    pub async fn company_environment(&self) -> Environment {
+        self.environment()
+            .await
+            .with_companies(vec![Self::MAIN_COMPANY])
+            .with_company(Self::MAIN_COMPANY)
     }
 
     /// The name of the database, unique in the run.

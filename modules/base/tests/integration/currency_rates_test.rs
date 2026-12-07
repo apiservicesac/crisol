@@ -1,4 +1,5 @@
 use crisol_core::{Domain, FieldValues, Value};
+use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, SearchOptions};
 use crisol_testkit::TestDatabase;
 use rust_decimal::Decimal;
@@ -78,7 +79,7 @@ async fn company_in_soles(database: &TestDatabase) -> (Environment, i64) {
 
 #[tokio::test]
 async fn company_rates_are_relative_to_the_company_currency_and_writable_both_ways() {
-    let database = TestDatabase::with_base("base_company_rates").await;
+    let database = TestDatabase::with_modules("base_company_rates", &[&BaseModule]).await;
     let (mut environment, _) = company_in_soles(&database).await;
     let euro = find(&mut environment, "res.currency", "name", "EUR").await;
     let rate = environment
@@ -161,7 +162,7 @@ async fn company_rates_are_relative_to_the_company_currency_and_writable_both_wa
 
 #[tokio::test]
 async fn currencies_show_their_rate_against_the_company_currency_and_its_date() {
-    let database = TestDatabase::with_base("base_currency_current_rate").await;
+    let database = TestDatabase::with_modules("base_currency_current_rate", &[&BaseModule]).await;
     let (mut environment, _) = company_in_soles(&database).await;
     let euro = find(&mut environment, "res.currency", "name", "EUR").await;
     let soles = find(&mut environment, "res.currency", "name", "PEN").await;

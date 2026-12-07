@@ -234,7 +234,7 @@ async fn execute_saves_each_kind_of_setting_where_odoo_does() {
 
 #[tokio::test]
 async fn general_settings_count_users_languages_and_companies() {
-    let database = TestDatabase::with_base("base_general_settings").await;
+    let database = TestDatabase::with_modules("base_general_settings", &[&BaseModule]).await;
     let environment = database.environment().await;
     let mut environment = environment.with_companies(vec![1]);
     let peru = environment

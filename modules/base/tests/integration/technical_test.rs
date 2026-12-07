@@ -1,5 +1,6 @@
 use crisol_core::{Domain, FieldValues, Value};
 use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore, ViewArchService};
+use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, SearchOptions};
 use crisol_testkit::TestDatabase;
 use crisol_views::XmlDocumentWriter;
@@ -40,7 +41,7 @@ async fn resolved_form(environment: &mut Environment) -> String {
 
 #[tokio::test]
 async fn reflection_describes_storage_relations_and_views() {
-    let database = TestDatabase::with_base("base_technical").await;
+    let database = TestDatabase::with_modules("base_technical", &[&BaseModule]).await;
     let mut environment = database.environment().await;
 
     let tags = field(&mut environment, "res.partner", "category_id").await;
@@ -127,7 +128,7 @@ async fn reflection_describes_storage_relations_and_views() {
 
 #[tokio::test]
 async fn installed_modules_carry_their_manifest() {
-    let database = TestDatabase::with_base("base_modules").await;
+    let database = TestDatabase::with_modules("base_modules", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let modules = environment
         .search_read(

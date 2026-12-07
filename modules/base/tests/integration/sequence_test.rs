@@ -1,5 +1,6 @@
 use chrono::{Datelike, NaiveDate, Utc};
 use crisol_core::{Domain, FieldValues, Value};
+use crisol_module_base::BaseModule;
 use crisol_module_base::services::{SequenceAffix, SequenceNumber};
 use crisol_orm::SearchOptions;
 use crisol_testkit::TestDatabase;
@@ -27,7 +28,7 @@ fn placeholders_take_the_document_range_and_current_dates() {
 
 #[tokio::test]
 async fn numbers_follow_the_step_padding_and_date_ranges() {
-    let database = TestDatabase::with_base("base_sequences").await;
+    let database = TestDatabase::with_modules("base_sequences", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let sequences = environment
         .create(

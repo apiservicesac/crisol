@@ -1,4 +1,5 @@
 use crisol_core::{Domain, FieldValues, Value};
+use crisol_module_base::BaseModule;
 use crisol_orm::SearchOptions;
 use crisol_security::{Authenticator, ClientDescription, DeviceTracker};
 use crisol_testkit::TestDatabase;
@@ -6,7 +7,7 @@ use serde_json::json;
 
 #[tokio::test]
 async fn users_are_contacts_and_their_logins_are_logged() {
-    let database = TestDatabase::with_base("base_users").await;
+    let database = TestDatabase::with_modules("base_users", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let spanish = Domain::equal("code", json!("es_PE"));
     environment
@@ -103,7 +104,7 @@ async fn users_are_contacts_and_their_logins_are_logged() {
 
 #[tokio::test]
 async fn devices_follow_sessions_and_revoking_logs_them_out() {
-    let database = TestDatabase::with_base("base_devices").await;
+    let database = TestDatabase::with_modules("base_devices", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     Authenticator::set_password(&mut environment, "admin", "admin-password")
         .await
@@ -189,12 +190,9 @@ async fn devices_follow_sessions_and_revoking_logs_them_out() {
 
 #[tokio::test]
 async fn users_are_created_from_their_email_to_invite_them() {
-    let database = crisol_testkit::TestDatabase::with_base("base_users_invite").await;
-    let mut environment = database
-        .environment()
-        .await
-        .with_companies(vec![1])
-        .with_company(1);
+    let database =
+        crisol_testkit::TestDatabase::with_modules("base_users_invite", &[&BaseModule]).await;
+    let mut environment = database.company_environment().await;
     let created = environment
         .browse("res.users", Vec::new())
         .call(

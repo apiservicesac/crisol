@@ -19,18 +19,12 @@ impl SmsFixture {
         ["recipient_single_description", "recipient_single_valid"];
 
     pub async fn create(label: &str) -> (Self, Environment) {
-        let database = TestDatabase::installed_from_template(
-            "sms",
+        let database = TestDatabase::with_modules(
             label,
             &[&BaseModule, &MailModule, &PhoneValidationModule, &SmsModule],
-            &["sms"],
         )
         .await;
-        let mut environment = database
-            .environment()
-            .await
-            .with_companies(vec![1])
-            .with_company(1);
+        let mut environment = database.company_environment().await;
         let admin = environment.reference("base.user_admin").await.unwrap();
         let mut environment = environment.with_user(admin);
         let peru = Self::peru(&mut environment).await;

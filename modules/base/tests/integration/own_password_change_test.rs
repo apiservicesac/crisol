@@ -1,10 +1,11 @@
 use crisol_core::FieldValues;
+use crisol_module_base::BaseModule;
 use crisol_testkit::TestDatabase;
 use serde_json::json;
 
 #[tokio::test]
 async fn change_password_refuses_a_confirmation_that_differs() {
-    let database = TestDatabase::with_base("base_own_password_change").await;
+    let database = TestDatabase::with_modules("base_own_password_change", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let wizard = environment
         .create("change.password.own", vec![FieldValues::new()])

@@ -1,5 +1,6 @@
 use crisol_core::FieldValues;
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
+use crisol_module_base::BaseModule;
 use crisol_module_base::services::QwebRendering;
 use crisol_orm::{Environment, ModuleDataFile};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue};
@@ -14,12 +15,8 @@ async fn load(environment: &mut Environment, content: &str) {
 
 #[tokio::test]
 async fn templates_render_records_with_their_formats_and_extensions() {
-    let database = TestDatabase::with_base("base_qweb_rendering").await;
-    let mut environment = database
-        .environment()
-        .await
-        .with_companies(vec![1])
-        .with_company(1);
+    let database = TestDatabase::with_modules("base_qweb_rendering", &[&BaseModule]).await;
+    let mut environment = database.company_environment().await;
     load(
         &mut environment,
         r#"<odoo>
@@ -93,7 +90,7 @@ async fn templates_render_records_with_their_formats_and_extensions() {
 
 #[tokio::test]
 async fn errors_name_the_template_and_unknown_templates_are_refused() {
-    let database = TestDatabase::with_base("base_qweb_rendering_errors").await;
+    let database = TestDatabase::with_modules("base_qweb_rendering_errors", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     load(
         &mut environment,
@@ -147,7 +144,7 @@ async fn errors_name_the_template_and_unknown_templates_are_refused() {
 #[tokio::test]
 async fn binary_fields_give_their_content_to_templates() {
     use base64::Engine;
-    let database = TestDatabase::with_base("base_qweb_binary").await;
+    let database = TestDatabase::with_modules("base_qweb_binary", &[&BaseModule]).await;
     let filestore = std::env::temp_dir().join(format!("crisol-qweb-binary-{}", std::process::id()));
     let mut environment = database
         .environment()

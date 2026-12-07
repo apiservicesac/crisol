@@ -1,9 +1,10 @@
 use crisol_core::{FieldValues, Value};
+use crisol_module_base::BaseModule;
 use crisol_testkit::TestDatabase;
 
 #[tokio::test]
 async fn paper_formats_give_their_printed_page_and_refuse_two_sizes() {
-    let database = TestDatabase::with_base("base_paper_format").await;
+    let database = TestDatabase::with_modules("base_paper_format", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let euro = environment
         .reference("base.paperformat_euro")
@@ -63,7 +64,7 @@ async fn paper_formats_give_their_printed_page_and_refuse_two_sizes() {
 
 #[tokio::test]
 async fn reports_bind_to_models_and_list_under_their_paper_format() {
-    let database = TestDatabase::with_base("base_report_actions").await;
+    let database = TestDatabase::with_modules("base_report_actions", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let euro = environment
         .reference("base.paperformat_euro")

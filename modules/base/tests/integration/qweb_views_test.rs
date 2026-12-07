@@ -1,11 +1,12 @@
 use crisol_core::Value;
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
+use crisol_module_base::BaseModule;
 use crisol_orm::ModuleDataFile;
 use crisol_testkit::TestDatabase;
 
 #[tokio::test]
 async fn templates_are_qweb_views_without_model() {
-    let database = TestDatabase::with_base("base_qweb_views").await;
+    let database = TestDatabase::with_modules("base_qweb_views", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let file = ModuleDataFile::new(
         "views/report_templates.xml",

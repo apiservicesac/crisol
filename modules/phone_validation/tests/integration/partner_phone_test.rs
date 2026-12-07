@@ -7,18 +7,10 @@ use crisol_testkit::TestDatabase;
 use serde_json::json;
 
 async fn database(label: &str) -> (TestDatabase, Environment) {
-    let database = TestDatabase::installed_from_template(
-        "phone_validation",
-        label,
-        &[&BaseModule, &MailModule, &PhoneValidationModule],
-        &["phone_validation"],
-    )
-    .await;
-    let environment = database
-        .environment()
-        .await
-        .with_companies(vec![1])
-        .with_company(1);
+    let database =
+        TestDatabase::with_modules(label, &[&BaseModule, &MailModule, &PhoneValidationModule])
+            .await;
+    let environment = database.company_environment().await;
     (database, environment)
 }
 

@@ -347,7 +347,9 @@ async fn peru_turns_on_spanish_with_its_own_department_names() {
 
 #[tokio::test]
 async fn environments_translate_module_messages_with_the_catalog() {
-    let database = crisol_testkit::TestDatabase::with_base("loader_message_translator").await;
+    let database =
+        crisol_testkit::TestDatabase::with_modules("loader_message_translator", &[&BaseModule])
+            .await;
     let modules: Vec<&dyn Module> = vec![&BaseModule];
     let catalog = std::sync::Arc::new(TranslationCatalog::from_modules(&modules).unwrap());
     let term = crisol_module_base::models::WindowAction::RESERVED_NEW;

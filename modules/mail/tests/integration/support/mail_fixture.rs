@@ -16,13 +16,7 @@ pub(crate) struct MailFixture {
 
 impl MailFixture {
     pub(crate) async fn create(label: &str) -> Self {
-        let database = TestDatabase::installed_from_template(
-            "mail",
-            label,
-            &[&BaseModule, &MailModule],
-            &["mail"],
-        )
-        .await;
+        let database = TestDatabase::with_modules(label, &[&BaseModule, &MailModule]).await;
         Self {
             database,
             engine: PermissionEngine::new(),
@@ -31,11 +25,7 @@ impl MailFixture {
 
     /// The superuser, in the main company.
     pub(crate) async fn superuser(&self) -> Environment {
-        self.database
-            .environment()
-            .await
-            .with_companies(vec![1])
-            .with_company(1)
+        self.database.company_environment().await
     }
 
     /// An environment of the user with their permissions.

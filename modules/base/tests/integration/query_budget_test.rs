@@ -1,4 +1,5 @@
 use crisol_core::{FieldValues, Value};
+use crisol_module_base::BaseModule;
 use crisol_orm::Environment;
 use crisol_orm::sql::SqlStatement;
 use crisol_testkit::{QueryBudget, TestDatabase};
@@ -9,7 +10,7 @@ const RECORDS: usize = 100;
 
 #[tokio::test]
 async fn creating_contacts_is_set_based() {
-    let database = TestDatabase::with_base("base_budget_create").await;
+    let database = TestDatabase::with_modules("base_budget_create", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let company = environment
         .create(

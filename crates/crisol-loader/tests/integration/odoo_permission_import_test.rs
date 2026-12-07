@@ -3,6 +3,7 @@ use crisol_loader::{
     DataFileLoader, LoadedIdentifiers, OdooDomain, OdooDomainTranslator, OdooPermissionImporter,
     OdooPermissionReader, PermissionImportReport,
 };
+use crisol_module_base::BaseModule;
 use crisol_orm::{ModuleDataFile, SearchOptions};
 use crisol_testkit::TestDatabase;
 use serde_json::json;
@@ -88,7 +89,7 @@ fn python_domains_become_json_domains() {
 
 #[tokio::test]
 async fn odoo_access_rows_rules_and_ir_access_become_permissions() {
-    let database = TestDatabase::with_base("odoo_permission_import").await;
+    let database = TestDatabase::with_modules("odoo_permission_import", &[&BaseModule]).await;
     let mut environment = database.environment().await;
 
     let permissions =

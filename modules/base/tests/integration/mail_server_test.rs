@@ -1,4 +1,5 @@
 use crisol_core::FieldValues;
+use crisol_module_base::BaseModule;
 use crisol_module_base::services::MailServerSettings;
 use crisol_orm::Environment;
 use crisol_testkit::{SmtpCatcher, TestDatabase};
@@ -24,7 +25,7 @@ async fn mail_server(environment: &mut Environment, port: u16) -> i64 {
 
 #[tokio::test]
 async fn test_connection_answers_a_notification_or_the_failure() {
-    let database = TestDatabase::with_base("base_mail_server_test").await;
+    let database = TestDatabase::with_modules("base_mail_server_test", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let catcher = SmtpCatcher::start().await;
     EgressPolicy::allow_private_networks();
@@ -54,7 +55,7 @@ async fn test_connection_answers_a_notification_or_the_failure() {
 
 #[tokio::test]
 async fn emails_are_sent_with_html_and_text_and_failures_are_classified() {
-    let database = TestDatabase::with_base("base_mail_server_send").await;
+    let database = TestDatabase::with_modules("base_mail_server_send", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let catcher = SmtpCatcher::start().await;
     EgressPolicy::allow_private_networks();

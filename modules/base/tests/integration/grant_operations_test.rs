@@ -1,4 +1,5 @@
 use crisol_core::{FieldValues, Value};
+use crisol_module_base::BaseModule;
 use crisol_testkit::TestDatabase;
 
 fn operations(rows: &[FieldValues]) -> Vec<String> {
@@ -14,7 +15,7 @@ fn operations(rows: &[FieldValues]) -> Vec<String> {
 
 #[tokio::test]
 async fn operation_checkboxes_read_and_write_the_operations_of_each_permission() {
-    let database = TestDatabase::with_base("base_grant_operations").await;
+    let database = TestDatabase::with_modules("base_grant_operations", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let grants = environment
         .create(

@@ -12,18 +12,8 @@ use serde_json::{Value as Json, json};
 /// `auth_totp` installed and Ann, an internal user with a password, logged
 /// in (her session's identity freshly checked).
 async fn database(label: &str) -> (TestDatabase, i64, i64) {
-    let database = TestDatabase::installed_from_template(
-        "auth_totp",
-        label,
-        &[&BaseModule, &AuthTotpModule],
-        &["auth_totp"],
-    )
-    .await;
-    let mut environment = database
-        .environment()
-        .await
-        .with_companies(vec![1])
-        .with_company(1);
+    let database = TestDatabase::with_modules(label, &[&BaseModule, &AuthTotpModule]).await;
+    let mut environment = database.company_environment().await;
     let internal = environment.reference("base.group_user").await.unwrap();
     let ann = environment
         .create(
@@ -285,11 +275,7 @@ async fn only_the_user_or_an_administrator_disables_it() {
     enable(&mut environment, ann).await;
     environment.commit().await.unwrap();
 
-    let mut setup = database
-        .environment()
-        .await
-        .with_companies(vec![1])
-        .with_company(1);
+    let mut setup = database.company_environment().await;
     let internal = setup.reference("base.group_user").await.unwrap();
     let bob = setup
         .create(

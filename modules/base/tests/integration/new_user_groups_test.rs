@@ -1,4 +1,5 @@
 use crisol_core::{FieldValues, Value};
+use crisol_module_base::BaseModule;
 use crisol_module_base::services::GroupImplication;
 use crisol_testkit::TestDatabase;
 
@@ -29,7 +30,7 @@ async fn new_user_groups(environment: &mut crisol_orm::Environment, login: &str)
 
 #[tokio::test]
 async fn new_users_get_internal_user_and_the_default_access_rights() {
-    let database = TestDatabase::with_base("base_new_user_groups").await;
+    let database = TestDatabase::with_modules("base_new_user_groups", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let internal = environment.reference("base.group_user").await.unwrap();
     let default_group = environment
