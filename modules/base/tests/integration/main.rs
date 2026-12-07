@@ -19,6 +19,7 @@ pub mod mail_server_test;
 pub mod new_user_groups_test;
 pub mod own_password_change_test;
 pub mod paper_format_test;
+pub mod query_budget_test;
 pub mod qweb_rendering_test;
 pub mod qweb_views_test;
 pub mod report_rendering_test;

@@ -17,15 +17,16 @@ use crisol_orm::{
 use crisol_security::{
     ApiKeyAuthenticator, AttemptKind, AttemptLimiter, Authenticator, PermissionEngine,
 };
-use crisol_server::{CrisolServer, ServerState};
+use crisol_server::{CrisolServer, RequestStatistics, ServerState};
 use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-struct TestServer {
+pub(crate) struct TestServer {
     router: Router,
-    database: TestDatabase,
+    pub(crate) database: TestDatabase,
+    pub(crate) statistics: Arc<RequestStatistics>,
 }
 
 impl TestServer {
@@ -35,7 +36,7 @@ impl TestServer {
     /// The reverse proxy the server believes.
     const PROXY: &'static str = "127.0.0.1/32";
 
-    async fn start(name: &str) -> Self {
+    pub(crate) async fn start(name: &str) -> Self {
         let modules: Vec<&dyn Module> = vec![&BaseModule];
         let template = DatabaseTemplate::prepare(Self::TEMPLATE, async |pool: &sqlx::PgPool| {
             let registry = TestDatabase::registry_of(&modules, &[BaseModule::NAME]);
@@ -84,15 +85,17 @@ impl TestServer {
             max_upload_bytes: 1024 * 1024,
             attempts: Arc::new(AttemptLimiter::new()),
             trusted_proxies: Arc::new(vec![TestServer::PROXY.parse().unwrap()]),
+            statistics: Arc::new(RequestStatistics::default()),
         };
         Self {
+            statistics: state.statistics.clone(),
             router: CrisolServer::router(state, None),
             database,
         }
     }
 
     /// Sets a user's password directly in the database.
-    async fn set_password(&self, login: &str, password: &str) {
+    pub(crate) async fn set_password(&self, login: &str, password: &str) {
         let mut environment = self.database.environment().await;
         Authenticator::set_password(&mut environment, login, password)
             .await
@@ -123,7 +126,7 @@ impl TestServer {
     }
 
     /// The id of a record by external identifier (`base.group_user`).
-    async fn reference(&self, xml_id: &str) -> i64 {
+    pub(crate) async fn reference(&self, xml_id: &str) -> i64 {
         let mut environment = self.database.environment().await;
         let identifier = ExternalIdentifier::parse(xml_id, "base").unwrap();
         ExternalIdentifierStore::record_id(&mut environment, &identifier)
@@ -165,7 +168,7 @@ impl TestServer {
         )
     }
 
-    async fn call(
+    pub(crate) async fn call(
         &self,
         method: &str,
         path: &str,
@@ -289,7 +292,7 @@ impl TestServer {
             .expect("country by ISO code")
     }
 
-    async fn login(&self, login: &str, password: &str) -> String {
+    pub(crate) async fn login(&self, login: &str, password: &str) -> String {
         let (status, _, cookie) = self
             .call(
                 "POST",

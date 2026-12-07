@@ -6,6 +6,8 @@ use crisol_security::{AttemptLimiter, PermissionEngine};
 use ipnet::IpNet;
 use sqlx::PgPool;
 
+use crate::RequestStatistics;
+
 /// What every request shares: the registry, the pool, the translation files,
 /// the attachment store and the PDF engine.
 #[derive(Clone)]
@@ -32,4 +34,6 @@ pub struct ServerState {
     /// Reverse proxies whose `X-Forwarded-*` headers are believed
     /// (`ForwardedHeaders`).
     pub trusted_proxies: Arc<Vec<IpNet>>,
+    /// Statements run by the finished requests.
+    pub statistics: Arc<RequestStatistics>,
 }

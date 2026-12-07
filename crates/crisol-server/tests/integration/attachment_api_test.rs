@@ -9,7 +9,7 @@ use crisol_loader::{ModuleInstaller, TranslationCatalog};
 use crisol_module_base::BaseModule;
 use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryHandle, SearchOptions};
 use crisol_security::{AttemptLimiter, Authenticator, PermissionEngine};
-use crisol_server::{CrisolServer, ServerState};
+use crisol_server::{CrisolServer, RequestStatistics, ServerState};
 use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
 use image::{DynamicImage, ImageFormat, RgbImage};
@@ -120,6 +120,7 @@ impl TestServer {
             max_upload_bytes: Self::MAX_UPLOAD,
             attempts: Arc::new(AttemptLimiter::new()),
             trusted_proxies: Arc::new(Vec::new()),
+            statistics: Arc::new(RequestStatistics::default()),
         };
         Self {
             router: CrisolServer::router(state, None),

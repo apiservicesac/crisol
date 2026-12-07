@@ -12,7 +12,7 @@ use crisol_orm::{
     MethodHandler, Module, NextMethod, RecordSet, RegistryBuilder, RegistryHandle, SearchOptions,
 };
 use crisol_security::{AttemptLimiter, Authenticator, PermissionEngine};
-use crisol_server::{CrisolServer, ServerState};
+use crisol_server::{CrisolServer, RequestStatistics, ServerState};
 use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
@@ -139,6 +139,7 @@ async fn router(name: &str) -> (Router, TestDatabase) {
         max_upload_bytes: 1024 * 1024,
         attempts: Arc::new(AttemptLimiter::new()),
         trusted_proxies: Arc::new(Vec::new()),
+        statistics: Arc::new(RequestStatistics::default()),
     };
     (CrisolServer::router(state, None), database)
 }

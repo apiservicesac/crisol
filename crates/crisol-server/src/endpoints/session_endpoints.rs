@@ -198,6 +198,7 @@ impl SessionEndpoints {
             BaseUrlRecorder::record(&mut environment, &headers).await?;
         }
         let body = Self::describe(&mut environment, &user).await?;
+        state.statistics.record(environment.query_count());
         environment.commit().await?;
         let mut response = Json(body).into_response();
         response.headers_mut().insert(

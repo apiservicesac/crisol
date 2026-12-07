@@ -9,6 +9,7 @@ mod advisory_lock;
 mod blocking_runtime;
 mod database_template;
 mod disposable_database;
+mod query_budget;
 mod run_lease;
 mod smtp_catcher;
 mod source_fingerprint;
@@ -18,5 +19,6 @@ mod test_database;
 
 pub use database_template::DatabaseTemplate;
 pub use disposable_database::DisposableDatabase;
+pub use query_budget::QueryBudget;
 pub use smtp_catcher::SmtpCatcher;
 pub use test_database::TestDatabase;

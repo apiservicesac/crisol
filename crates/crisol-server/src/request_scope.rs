@@ -8,7 +8,7 @@ use crisol_security::{
 };
 
 use crate::request_client::RequestClient;
-use crate::{ApiError, ServerState, session_cookie::SessionCookie};
+use crate::{ApiError, RequestStatistics, ServerState, session_cookie::SessionCookie};
 
 /// One authenticated request: the logged-in user and an environment with
 /// their user id, companies, language, timezone and permission policy,
@@ -29,6 +29,7 @@ pub struct RequestScope {
     pub policy: Arc<PermissionPolicy>,
     pub simulating: bool,
     pub developer_mode: bool,
+    statistics: Arc<RequestStatistics>,
 }
 
 impl RequestScope {
@@ -111,6 +112,7 @@ impl RequestScope {
                 .get(Self::DEVELOPER_MODE_HEADER)
                 .and_then(|value| value.to_str().ok())
                 .is_some_and(|value| value.trim() == Self::DEVELOPER_MODE_ON),
+            statistics: state.statistics.clone(),
         })
     }
 
@@ -146,6 +148,7 @@ impl RequestScope {
 
     /// Commits the request, or rolls it back when simulating another user.
     pub async fn commit(self) -> Result<(), ApiError> {
+        self.statistics.record(self.environment.query_count());
         if self.simulating {
             return Ok(self.environment.rollback().await?);
         }
