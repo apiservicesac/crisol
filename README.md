@@ -34,3 +34,7 @@ make serve                           # API + client at http://127.0.0.1:8090, wi
 ```
 
 Code, identifiers and commit messages are in English.
+
+## License
+
+Crisol ERP is free software under the [Mozilla Public License 2.0](LICENSE) (`MPL-2.0`, as `Cargo.toml` and `web/package.json` declare): files you change stay under it, and it combines with code under other licenses. The data, fonts and libraries it ships keep their own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
