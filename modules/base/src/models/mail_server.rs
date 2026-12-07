@@ -91,7 +91,7 @@ impl MailServer {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "message": SmtpDelivery::SUCCESSFUL_TEST.source,
+                "message": environment.translate(&SmtpDelivery::SUCCESSFUL_TEST),
                 "type": "success",
                 "sticky": false
             }
