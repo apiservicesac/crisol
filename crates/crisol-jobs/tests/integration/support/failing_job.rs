@@ -1,6 +1,7 @@
 use crisol_core::{BoxFuture, CrisolError};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
+use super::JobsTestModule;
 use super::RecordingJob;
 
 /// Records its run, then fails: the run is rolled back.
@@ -11,6 +12,10 @@ impl FailingJob {
 }
 
 impl JobHandler for FailingJob {
+    fn name(&self) -> &str {
+        JobsTestModule::FAIL
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,

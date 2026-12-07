@@ -37,6 +37,10 @@ impl ExpiredSessionsCleanup {
 }
 
 impl JobHandler for ExpiredSessionsCleanup {
+    fn name(&self) -> &str {
+        Self::NAME
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,

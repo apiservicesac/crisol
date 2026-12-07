@@ -22,6 +22,10 @@ impl ExpiredApiKeysCleanup {
 }
 
 impl JobHandler for ExpiredApiKeysCleanup {
+    fn name(&self) -> &str {
+        Self::NAME
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,

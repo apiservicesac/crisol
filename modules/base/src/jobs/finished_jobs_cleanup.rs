@@ -29,6 +29,10 @@ impl FinishedJobsCleanup {
 }
 
 impl JobHandler for FinishedJobsCleanup {
+    fn name(&self) -> &str {
+        Self::NAME
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,

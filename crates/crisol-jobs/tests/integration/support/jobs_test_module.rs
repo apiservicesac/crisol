@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use crisol_core::{FieldDefinition, ModelDefinition, ModuleManifest};
 use crisol_orm::{Module, RegistryBuilder};
 
@@ -31,9 +29,9 @@ impl Module for JobsTestModule {
                 .field(FieldDefinition::integer("job_id"))
                 .field(FieldDefinition::integer("attempt")),
         );
-        registry.job_handler(Self::RECORD, Arc::new(RecordingJob));
-        registry.job_handler(Self::GUARDED, Arc::new(GuardedJob));
-        registry.job_handler(Self::FAIL, Arc::new(FailingJob));
-        registry.job_handler(Self::SLEEP, Arc::new(SleepingJob));
+        registry.job(RecordingJob);
+        registry.job(GuardedJob);
+        registry.job(FailingJob);
+        registry.job(SleepingJob);
     }
 }

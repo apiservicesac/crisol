@@ -33,6 +33,10 @@ impl DeviceLogCleanup {
 }
 
 impl JobHandler for DeviceLogCleanup {
+    fn name(&self) -> &str {
+        Self::NAME
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,

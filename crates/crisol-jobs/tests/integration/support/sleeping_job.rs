@@ -3,12 +3,17 @@ use std::time::Duration;
 use crisol_core::BoxFuture;
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
+use super::JobsTestModule;
 use super::RecordingJob;
 
 /// Waits `{"milliseconds": n}`, then records its run.
 pub(crate) struct SleepingJob;
 
 impl JobHandler for SleepingJob {
+    fn name(&self) -> &str {
+        JobsTestModule::SLEEP
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,

@@ -119,9 +119,12 @@ impl RegistryBuilder {
         self.defaults_providers.push(provider);
     }
 
-    /// Registers a job handler under `name`, which starts with the module's
-    /// name and a dot (`base.autovacuum`) and is unique.
-    pub fn job_handler(&mut self, name: &str, handler: Arc<dyn JobHandler>) {
+    /// Registers a job handler under its name, which starts with the
+    /// module's name and a dot (`base.autovacuum`) and is unique.
+    pub fn job(&mut self, handler: impl JobHandler + 'static) {
+        let handler: Arc<dyn JobHandler> = Arc::new(handler);
+        let name = handler.name().to_owned();
+        let name = name.as_str();
         let prefix = format!("{}.", self.current_module);
         if !name.starts_with(&prefix) || name.len() == prefix.len() {
             self.errors.push(CrisolError::InvalidDefinition(format!(

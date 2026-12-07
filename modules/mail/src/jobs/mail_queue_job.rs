@@ -12,6 +12,10 @@ impl MailQueueJob {
 }
 
 impl JobHandler for MailQueueJob {
+    fn name(&self) -> &str {
+        Self::NAME
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,

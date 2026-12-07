@@ -28,8 +28,8 @@ impl Module for SmsModule {
         SmsComposer::register_methods(registry);
         ThreadSms::register_methods(registry);
         registry.record_observer(Arc::new(SmsQueueTrigger));
-        registry.job_handler(SmsQueueJob::NAME, Arc::new(SmsQueueJob));
-        registry.job_handler(SentSmsCleanup::NAME, Arc::new(SentSmsCleanup));
+        registry.job(SmsQueueJob);
+        registry.job(SentSmsCleanup);
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

@@ -21,6 +21,10 @@ impl SentSmsCleanup {
 }
 
 impl JobHandler for SentSmsCleanup {
+    fn name(&self) -> &str {
+        Self::NAME
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,

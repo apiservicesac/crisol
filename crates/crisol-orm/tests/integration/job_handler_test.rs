@@ -1,11 +1,15 @@
-use std::sync::Arc;
-
 use crisol_core::{BoxFuture, CrisolError, ModuleManifest};
 use crisol_orm::{Environment, JobHandler, JobRun, Module, OrmError, RegistryBuilder};
 
-struct NothingToDo;
+struct NothingToDo {
+    name: &'static str,
+}
 
 impl JobHandler for NothingToDo {
+    fn name(&self) -> &str {
+        self.name
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,
@@ -19,6 +23,10 @@ impl JobHandler for NothingToDo {
 struct CleanupHandler;
 
 impl JobHandler for CleanupHandler {
+    fn name(&self) -> &str {
+        "stock.cleanup"
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,
@@ -44,9 +52,9 @@ impl Module for HandlersModule {
 
     fn register(&self, registry: &mut RegistryBuilder) {
         for name in &self.names {
-            registry.job_handler(name, Arc::new(NothingToDo));
+            registry.job(NothingToDo { name });
         }
-        registry.job_handler("stock.cleanup", Arc::new(CleanupHandler));
+        registry.job(CleanupHandler);
     }
 }
 

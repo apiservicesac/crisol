@@ -24,6 +24,10 @@ impl CronTriggerCleanup {
 }
 
 impl JobHandler for CronTriggerCleanup {
+    fn name(&self) -> &str {
+        Self::NAME
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,

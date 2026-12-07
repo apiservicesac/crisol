@@ -37,6 +37,10 @@ impl RecordingJob {
 }
 
 impl JobHandler for RecordingJob {
+    fn name(&self) -> &str {
+        JobsTestModule::RECORD
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,

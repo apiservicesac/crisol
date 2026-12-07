@@ -113,25 +113,16 @@ impl Module for BaseModule {
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
         registry.defaults_provider(Arc::new(DefaultValues));
-        registry.job_handler(Autovacuum::NAME, Arc::new(Autovacuum));
-        registry.job_handler(
-            TransientRecordsCleanup::NAME,
-            Arc::new(TransientRecordsCleanup),
-        );
-        registry.job_handler(
-            AttachmentFilesCleanup::NAME,
-            Arc::new(AttachmentFilesCleanup),
-        );
-        registry.job_handler(
-            ExpiredSessionsCleanup::NAME,
-            Arc::new(ExpiredSessionsCleanup),
-        );
-        registry.job_handler(DeviceLogCleanup::NAME, Arc::new(DeviceLogCleanup));
-        registry.job_handler(UserLogCleanup::NAME, Arc::new(UserLogCleanup));
-        registry.job_handler(ExpiredApiKeysCleanup::NAME, Arc::new(ExpiredApiKeysCleanup));
-        registry.job_handler(CronTriggerCleanup::NAME, Arc::new(CronTriggerCleanup));
-        registry.job_handler(FinishedJobsCleanup::NAME, Arc::new(FinishedJobsCleanup));
-        registry.job_handler(ReportBatch::NAME, Arc::new(ReportBatch));
+        registry.job(Autovacuum);
+        registry.job(TransientRecordsCleanup);
+        registry.job(AttachmentFilesCleanup);
+        registry.job(ExpiredSessionsCleanup);
+        registry.job(DeviceLogCleanup);
+        registry.job(UserLogCleanup);
+        registry.job(ExpiredApiKeysCleanup);
+        registry.job(CronTriggerCleanup);
+        registry.job(FinishedJobsCleanup);
+        registry.job(ReportBatch);
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

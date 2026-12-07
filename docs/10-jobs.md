@@ -61,18 +61,30 @@ The row is inserted in the caller's transaction (the outbox pattern): if the req
 
 ## Handlers
 
-A handler is named `<module>.<name>` and registered by its module, so only installed modules have handlers:
+A handler is named `<module>.<name>` (its `name()`) and registered by its module, so only installed modules have handlers:
 
 ```rust
 pub struct SendQuotation;
 
+impl SendQuotation {
+    pub const NAME: &'static str = "sale.send_quotation";
+}
+
 impl JobHandler for SendQuotation {
-    fn run<'a>(&'a self, environment: &'a mut Environment, job: &'a JobRun) -> JobFuture<'a> {
+    fn name(&self) -> &str {
+        Self::NAME
+    }
+
+    fn run<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        job: &'a JobRun,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move { /* job.arguments, job.attempt, job.cron_id, job.last_call */ Ok(()) })
     }
 }
 
-registry.job_handler("sale.send_quotation", Arc::new(SendQuotation));
+registry.job(SendQuotation);
 ```
 
 `JobRun` carries the job's id, arguments, attempt number, cron and the cron's `lastcall` (Odoo's `lastcall` context key). A handler that answers `autovacuum() = true` also runs in base's daily cleanup (Odoo's `@api.autovacuum`). `Registry::job_handlers` lists them; `ir.cron.handler` is a selection of them.

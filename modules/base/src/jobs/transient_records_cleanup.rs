@@ -10,6 +10,10 @@ impl TransientRecordsCleanup {
 }
 
 impl JobHandler for TransientRecordsCleanup {
+    fn name(&self) -> &str {
+        Self::NAME
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,

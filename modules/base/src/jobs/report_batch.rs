@@ -71,6 +71,10 @@ impl ReportBatch {
 }
 
 impl JobHandler for ReportBatch {
+    fn name(&self) -> &str {
+        Self::NAME
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,

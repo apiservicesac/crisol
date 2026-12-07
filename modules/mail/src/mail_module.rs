@@ -56,7 +56,7 @@ impl Module for MailModule {
         registry.record_observer(Arc::new(ThreadObserver));
         registry.record_observer(Arc::new(ActivityObserver));
         registry.record_observer(Arc::new(MailQueueTrigger));
-        registry.job_handler(MailQueueJob::NAME, Arc::new(MailQueueJob));
+        registry.job(MailQueueJob);
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

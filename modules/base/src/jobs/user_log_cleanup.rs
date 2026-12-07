@@ -24,6 +24,10 @@ impl UserLogCleanup {
 }
 
 impl JobHandler for UserLogCleanup {
+    fn name(&self) -> &str {
+        Self::NAME
+    }
+
     fn run<'a>(
         &'a self,
         environment: &'a mut Environment,
