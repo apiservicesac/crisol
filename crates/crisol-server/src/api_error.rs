@@ -64,6 +64,16 @@ impl ApiError {
         Self::new(StatusCode::INTERNAL_SERVER_ERROR, "internal", message)
     }
 
+    /// A failure whose details (addresses, paths, definitions) stay in the
+    /// server log: the client only learns that something went wrong.
+    pub fn concealed(error: &dyn std::fmt::Display) -> Self {
+        tracing::error!(%error, "request failed");
+        Self::internal(Self::CONCEALED_MESSAGE)
+    }
+
+    pub const CONCEALED_MESSAGE: &'static str =
+        "The server could not complete the request; the details are in its log";
+
     fn from_core(error: &CrisolError) -> Self {
         match error {
             CrisolError::UnknownModel(_) | CrisolError::UnknownMethod { .. } => {
@@ -72,9 +82,8 @@ impl ApiError {
             CrisolError::InvalidDomain(_) => Self::bad_request(error.to_string()),
             CrisolError::UnknownField { .. } => Self::validation(error.to_string()),
             CrisolError::Validation(message) => Self::validation(message.clone()),
-            CrisolError::InvalidDefinition(_) | CrisolError::ModuleDependency(_) => {
-                Self::internal(error.to_string())
-            }
+            CrisolError::InvalidDefinition(_) => Self::concealed(error),
+            CrisolError::ModuleDependency(_) => Self::internal(error.to_string()),
         }
     }
 
@@ -101,7 +110,7 @@ impl From<OrmError> for ApiError {
             OrmError::Core(core) => Self::from_core(core),
             OrmError::Database(database) => Self::from_database(database),
             OrmError::Binding(_) => Self::validation(error.to_string()),
-            OrmError::Attachment(_) | OrmError::Pdf(_) => Self::internal(error.to_string()),
+            OrmError::Attachment(_) | OrmError::Pdf(_) => Self::concealed(&error),
             OrmError::MissingRecords { .. } | OrmError::NoParentMethod { .. } => {
                 Self::not_found(error.to_string())
             }
@@ -143,7 +152,7 @@ impl From<LoaderError> for ApiError {
         match error {
             LoaderError::Orm(orm) => orm.into(),
             LoaderError::UnknownExternalIdentifier(_) => Self::not_found(error.to_string()),
-            other => Self::internal(other.to_string()),
+            other => Self::concealed(&other),
         }
     }
 }

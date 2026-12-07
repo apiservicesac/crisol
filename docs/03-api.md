@@ -14,11 +14,12 @@ Any failure answers with a status code and:
 |---|---|
 | 400 | `bad_request` (malformed JSON, invalid domain) |
 | 401 | `not_authenticated` |
-| 403 | `access_denied` |
+| 403 | `access_denied`, `cross_site_request` |
 | 404 | `not_found` (unknown model, method, view or record) |
 | 413 | `payload_too_large` (an uploaded file above the server's limit) |
 | 422 | `validation` (required field, bad selection, computed field written, a constraint of the model) |
-| 500 | `internal` |
+| 429 | `too_many_requests` (sign-in limits) |
+| 500 | `internal`: the message never carries internals (addresses, paths, definitions); the details go to the server log |
 
 Constraint messages that modules declare as code terms come in the user's language (`docs/07-translations.md`): `'new' está reservado y no se puede usar como ruta.` for a user in `es_PE`.
 
@@ -242,7 +243,7 @@ Contents live in the attachment store; `ir.attachment` rows link them to records
                      "checksum": "9f86d0…", "res_model": "res.partner", "res_id": 5, "type": "binary" } ] }
 ```
 
-`GET /api/v1/attachments/{id}/content[?download=true]` — the content of an attachment the user may read; a public attachment, or one requested with its `access_token`, is served without a session. A link attachment (`type = url`) redirects to its URL.
+`GET /api/v1/attachments/{id}/content[?download=true]` — the content of an attachment the user may read; a public attachment, or one requested with its `access_token`, is served without a session (the token is compared in constant time). An attachment that does not exist and one the user may not read answer the same 404 (401 without a session). A link attachment (`type = url`) redirects to its URL.
 
 `POST /api/v1/content` — exactly one `file` part, stored without a record: `{ "checksum": "…", "name": "logo.png", "mimetype": "image/png", "file_size": 6197 }`. The web client writes the checksum on a binary or image field with the record; contents never referenced are removed by `crisol attachment-gc`.
 

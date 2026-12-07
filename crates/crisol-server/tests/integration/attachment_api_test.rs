@@ -341,14 +341,19 @@ async fn attachments_follow_the_access_of_their_record() {
     let private_id = private.json()["attachments"][0]["id"].as_i64().unwrap();
     assert_eq!(private.json()["attachments"][0]["mimetype"], "text/csv");
     let path = format!("/api/v1/attachments/{private_id}/content");
-    assert_eq!(
-        server.get(&path, Some(&demo), None).await.status,
-        StatusCode::FORBIDDEN
-    );
-    assert_eq!(
-        server.get(&path, None, None).await.status,
-        StatusCode::UNAUTHORIZED
-    );
+    let missing = format!("/api/v1/attachments/{}/content", private_id + 1000);
+    for (path, cookie, expected) in [
+        (&path, Some(&demo), StatusCode::NOT_FOUND),
+        (&missing, Some(&demo), StatusCode::NOT_FOUND),
+        (&path, None, StatusCode::UNAUTHORIZED),
+        (&missing, None, StatusCode::UNAUTHORIZED),
+    ] {
+        let answer = server.get(path, cookie.map(String::as_str), None).await;
+        assert_eq!(
+            answer.status, expected,
+            "an attachment one cannot read looks like one that does not exist"
+        );
+    }
     let read = server
         .json(
             "/api/v1/models/ir.attachment/read",

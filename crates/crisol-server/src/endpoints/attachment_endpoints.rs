@@ -5,6 +5,7 @@ use axum::response::{IntoResponse, Redirect, Response};
 use crisol_core::{FieldValues, Value};
 use crisol_orm::{Environment, FieldAttachments, MimeSniffer, ModelSchema, Operation};
 use serde_json::{Value as JsonValue, json};
+use subtle::ConstantTimeEq;
 
 use crate::audit_recorder::AuditRecorder;
 use crate::content::{ContentResponse, UploadForm};
@@ -136,14 +137,17 @@ impl AttachmentEndpoints {
                         .environment
                         .browse(Self::MODEL, vec![id])
                         .read(&mut scope.environment, &[ModelSchema::ID])
-                        .await?;
+                        .await
+                        .map_err(|_| Self::unavailable())?;
                 }
                 (scope.environment, attachment)
             }
             Err(error) if error.status == StatusCode::UNAUTHORIZED => {
                 let mut environment =
                     Environment::begin(state.registry.current(), &state.pool).await?;
-                let attachment = Self::attachment(&mut environment, id).await?;
+                let Ok(attachment) = Self::attachment(&mut environment, id).await else {
+                    return Err(error);
+                };
                 let public = attachment.get("public") == Some(&Value::Boolean(true));
                 if !public && !Self::token_matches(&attachment, &query) {
                     return Err(error);
@@ -223,8 +227,13 @@ impl AttachmentEndpoints {
             .browse(Self::MODEL, vec![id])
             .read(environment, &Self::CONTENT_FIELDS)
             .await?;
-        rows.pop()
-            .ok_or_else(|| ApiError::not_found(format!("attachment {id} does not exist")))
+        rows.pop().ok_or_else(Self::unavailable)
+    }
+
+    /// The same answer whether the attachment does not exist or the user
+    /// may not read it, so ids tell nothing.
+    fn unavailable() -> ApiError {
+        ApiError::not_found("The attachment does not exist or you cannot read it")
     }
 
     fn token_matches(attachment: &FieldValues, query: &ContentQuery) -> bool {
@@ -232,7 +241,9 @@ impl AttachmentEndpoints {
             attachment.get("access_token").and_then(Value::as_text),
             query.access_token.as_deref(),
         ) {
-            (Some(token), Some(given)) => !token.is_empty() && token == given,
+            (Some(token), Some(given)) => {
+                !token.is_empty() && bool::from(token.as_bytes().ct_eq(given.as_bytes()))
+            }
             _ => false,
         }
     }
