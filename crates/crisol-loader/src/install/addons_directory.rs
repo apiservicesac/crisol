@@ -1,6 +1,8 @@
 use std::path::Path;
 
-use crate::{DeclarativeModule, LoaderError, ManifestFile};
+use crisol_core::ModuleManifest;
+
+use crate::{DeclarativeModule, LoaderError};
 
 /// A folder of module folders (Odoo's `addons_path`).
 pub struct AddonsDirectory;
@@ -14,7 +16,7 @@ impl AddonsDirectory {
         let mut directories: Vec<_> = entries
             .filter_map(Result::ok)
             .map(|entry| entry.path())
-            .filter(|directory| directory.join(ManifestFile::FILE_NAME).is_file())
+            .filter(|directory| directory.join(ModuleManifest::FILE_NAME).is_file())
             .collect();
         directories.sort();
         directories

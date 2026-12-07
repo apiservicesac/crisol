@@ -16,8 +16,8 @@ pub use identifiers::{
     ExternalIdentifier, ExternalIdentifierRenamer, ExternalIdentifierStore, LoadedIdentifiers,
 };
 pub use install::{
-    AddonsDirectory, DeclarativeModule, InstallReport, ManifestFile, ModelReflector,
-    ModuleInstaller, ModuleRecorder, OrphanCleaner,
+    AddonsDirectory, DeclarativeModule, InstallReport, ModelReflector, ModuleInstaller,
+    ModuleRecorder, OrphanCleaner,
 };
 pub use loader_error::LoaderError;
 pub use odoo_import::{

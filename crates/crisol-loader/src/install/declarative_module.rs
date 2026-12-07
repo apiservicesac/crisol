@@ -4,9 +4,7 @@ use crisol_core::ModuleManifest;
 use crisol_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 use crisol_views::{DataFileParser, DeclaredModel};
 
-use crate::{
-    CsvDataReader, DeclaredModelConverter, LoaderError, ManifestFile, TranslationFileChain,
-};
+use crate::{CsvDataReader, DeclaredModelConverter, LoaderError, TranslationFileChain};
 
 /// A module made only of files: `manifest.toml` plus XML data files that may
 /// declare models and fields (`<model>`), views and records. No compilation.
@@ -20,14 +18,17 @@ pub struct DeclarativeModule {
 
 impl DeclarativeModule {
     pub fn load(directory: &Path) -> Result<Self, LoaderError> {
-        let manifest_path = directory.join(ManifestFile::FILE_NAME);
-        let manifest_file = ManifestFile::parse(
-            &manifest_path.display().to_string(),
-            &Self::read(&manifest_path)?,
-        )?;
-        let mut data_files = Vec::with_capacity(manifest_file.data.len());
+        let manifest_path = directory.join(ModuleManifest::FILE_NAME);
+        let manifest =
+            ModuleManifest::from_toml(&Self::read(&manifest_path)?).map_err(|error| {
+                LoaderError::Manifest {
+                    path: manifest_path.display().to_string(),
+                    reason: error.to_string(),
+                }
+            })?;
+        let mut data_files = Vec::with_capacity(manifest.data.len());
         let mut declared_models = Vec::new();
-        for relative in &manifest_file.data {
+        for relative in &manifest.data {
             let path = directory.join(relative);
             let content = Self::read(&path)?;
             if !CsvDataReader::is_csv(relative) {
@@ -36,7 +37,7 @@ impl DeclarativeModule {
             data_files.push(ModuleDataFile::new(relative, &content));
         }
         Ok(Self {
-            manifest: manifest_file.manifest(),
+            manifest,
             data_files,
             declared_models,
             translation_files: Self::translations(directory)?,

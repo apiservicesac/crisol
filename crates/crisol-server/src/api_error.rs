@@ -82,7 +82,7 @@ impl ApiError {
             CrisolError::InvalidDomain(_) => Self::bad_request(error.to_string()),
             CrisolError::UnknownField { .. } => Self::validation(error.to_string()),
             CrisolError::Validation(message) => Self::validation(message.clone()),
-            CrisolError::InvalidDefinition(_) => Self::concealed(error),
+            CrisolError::InvalidDefinition(_) | CrisolError::Manifest(_) => Self::concealed(error),
             CrisolError::ModuleDependency(_) => Self::internal(error.to_string()),
         }
     }

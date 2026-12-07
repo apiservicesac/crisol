@@ -17,4 +17,6 @@ pub enum CrisolError {
     Validation(String),
     #[error("module dependency error: {0}")]
     ModuleDependency(String),
+    #[error("invalid manifest: {0}")]
+    Manifest(String),
 }
