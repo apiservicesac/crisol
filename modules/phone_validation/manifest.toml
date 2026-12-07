@@ -1,0 +1,10 @@
+name = "phone_validation"
+version = "0.1.0"
+summary = "Validate and format phone numbers"
+shortdesc = "Phone Numbers Validation"
+author = "Crisol"
+category = "Hidden"
+license = "Other OSI approved licence"
+icon = "phone"
+depends = ["base", "mail"]
+auto_install = true

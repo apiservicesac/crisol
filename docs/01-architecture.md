@@ -96,7 +96,8 @@ crisol/
 ├── modules/
 │   ├── base/                  # res.company, res.partner, ir.module.module, ir.model.data, ir.ui.view, ir.mail_server
 │   ├── mail/                  # chatter: messages, followers, activities, mail queue (docs/11-messaging.md)
-│   └── auth_signup/           # invitations and password resets by email
+│   ├── auth_signup/           # invitations and password resets by email
+│   └── phone_validation/      # phone numbers per country, mail.thread.phone (docs/12-phone-sms-and-sign-in.md)
 ├── bench/                     # the same benchmark for Odoo (odoo shell)
 └── docs/
 ```

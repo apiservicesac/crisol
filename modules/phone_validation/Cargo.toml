@@ -1,0 +1,21 @@
+[package]
+name = "crisol-module-phone-validation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+crisol-core = { version = "0.1.0", path = "../../crates/crisol-core" }
+crisol-macros = { version = "0.1.0", path = "../../crates/crisol-macros" }
+crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
+phonenumber = "0.3.10"
+serde_json = "1.0.154"
+
+[dev-dependencies]
+crisol-module-base = { path = "../base" }
+crisol-module-mail = { path = "../mail" }
+crisol-testkit = { path = "../../crates/crisol-testkit" }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }

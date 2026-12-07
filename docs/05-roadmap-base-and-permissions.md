@@ -104,7 +104,9 @@ Left out, as Odoo's Discuss app and gateway: channels, chat, calls, livechat, in
 
 ## Phase 2.7 · Phone, SMS, sign-in security and enrichment
 
-- [ ] Phone number validation and formatting.
+Described in `docs/12-phone-sms-and-sign-in.md`.
+
+- [x] Phone number validation and formatting: `phone_validation` with libphonenumber's metadata, `mail.thread.phone` (`phone_sanitized`, `phone_mobile_search`) on contacts, the international format written by the contact form's onchange.
 - [ ] SMS through a provider-agnostic gateway.
 - [ ] Two-factor authentication (TOTP) and passkeys.
 - [ ] Contact enrichment from SUNAT/RENIEC instead of Odoo's paid IAP services.
