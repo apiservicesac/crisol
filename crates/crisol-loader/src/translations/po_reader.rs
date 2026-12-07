@@ -1,4 +1,4 @@
-use crate::po_message_part::PoMessagePart;
+use super::po_message_part::PoMessagePart;
 use crate::{LoaderError, PoEntry, PoFile, PoReference, PoString};
 
 /// Reads gettext `.po`/`.pot` files in Odoo's flavour: `#. module:` and

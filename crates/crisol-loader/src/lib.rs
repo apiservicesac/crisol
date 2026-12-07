@@ -1,93 +1,33 @@
 //! Loads modules: declarative (XML-only) modules from an addons path, data
 //! files with external identifiers, installation and view resolution.
 
-mod addons_directory;
-mod csv_data_reader;
-mod data_file_loader;
-mod data_value_converter;
-mod declarative_module;
-mod declared_model_converter;
-mod exported_record;
-mod external_identifier;
-mod external_identifier_renamer;
-mod external_identifier_store;
-mod install_report;
-mod language_installer;
-mod loaded_identifiers;
+mod data;
+mod identifiers;
+mod install;
 mod loader_error;
-mod manifest_file;
-mod model_reflector;
-mod module_installer;
-mod module_recorder;
-mod module_translations;
-mod odoo_domain;
-mod odoo_domain_translator;
-mod odoo_permission;
-mod odoo_permission_importer;
-mod odoo_permission_reader;
-mod odoo_permission_source;
-mod orphan_cleaner;
-mod permission_import_report;
-mod po_entry;
-mod po_file;
-mod po_message_part;
-mod po_reader;
-mod po_reference;
-mod po_string;
-mod po_writer;
-mod record_outcome;
-mod record_translation_writer;
-mod term_dictionary;
-mod term_translation_writer;
-mod translation_catalog;
-mod translation_exporter;
-mod translation_file_chain;
-mod translation_importer;
-mod translation_lookup;
-mod translation_overwrite;
-mod view_arch_service;
+mod odoo_import;
+mod translations;
+mod views;
 
-pub use addons_directory::AddonsDirectory;
-pub use csv_data_reader::CsvDataReader;
-pub use data_file_loader::DataFileLoader;
-pub use data_value_converter::DataValueConverter;
-pub use declarative_module::DeclarativeModule;
-pub use declared_model_converter::DeclaredModelConverter;
-pub use exported_record::ExportedRecord;
-pub use external_identifier::ExternalIdentifier;
-pub use external_identifier_renamer::ExternalIdentifierRenamer;
-pub use external_identifier_store::ExternalIdentifierStore;
-pub use install_report::InstallReport;
-pub use language_installer::LanguageInstaller;
-pub use loaded_identifiers::LoadedIdentifiers;
+pub use data::{
+    CsvDataReader, DataFileLoader, DataValueConverter, DeclaredModelConverter, RecordOutcome,
+};
+pub use identifiers::{
+    ExternalIdentifier, ExternalIdentifierRenamer, ExternalIdentifierStore, LoadedIdentifiers,
+};
+pub use install::{
+    AddonsDirectory, DeclarativeModule, InstallReport, ManifestFile, ModelReflector,
+    ModuleInstaller, ModuleRecorder, OrphanCleaner,
+};
 pub use loader_error::LoaderError;
-pub use manifest_file::ManifestFile;
-pub use model_reflector::ModelReflector;
-pub use module_installer::ModuleInstaller;
-pub use module_recorder::ModuleRecorder;
-pub use module_translations::ModuleTranslations;
-pub use odoo_domain::OdooDomain;
-pub use odoo_domain_translator::OdooDomainTranslator;
-pub use odoo_permission::OdooPermission;
-pub use odoo_permission_importer::OdooPermissionImporter;
-pub use odoo_permission_reader::OdooPermissionReader;
-pub use odoo_permission_source::OdooPermissionSource;
-pub use orphan_cleaner::OrphanCleaner;
-pub use permission_import_report::PermissionImportReport;
-pub use po_entry::PoEntry;
-pub use po_file::PoFile;
-pub use po_reader::PoReader;
-pub use po_reference::PoReference;
-pub use po_string::PoString;
-pub use po_writer::PoWriter;
-pub use record_outcome::RecordOutcome;
-pub use record_translation_writer::RecordTranslationWriter;
-pub use term_dictionary::TermDictionary;
-pub use term_translation_writer::TermTranslationWriter;
-pub use translation_catalog::TranslationCatalog;
-pub use translation_exporter::TranslationExporter;
-pub use translation_file_chain::TranslationFileChain;
-pub use translation_importer::TranslationImporter;
-pub use translation_lookup::TranslationLookup;
-pub use translation_overwrite::TranslationOverwrite;
-pub use view_arch_service::ViewArchService;
+pub use odoo_import::{
+    OdooDomain, OdooDomainTranslator, OdooPermission, OdooPermissionImporter, OdooPermissionReader,
+    OdooPermissionSource, PermissionImportReport,
+};
+pub use translations::{
+    ExportedRecord, LanguageInstaller, ModuleTranslations, PoEntry, PoFile, PoReader, PoReference,
+    PoString, PoWriter, RecordTranslationWriter, TermDictionary, TermTranslationWriter,
+    TranslationCatalog, TranslationExporter, TranslationFileChain, TranslationImporter,
+    TranslationLookup, TranslationOverwrite,
+};
+pub use views::ViewArchService;
