@@ -1,5 +1,5 @@
-use crate::expression_token::ExpressionToken;
-use crate::expression_tokenizer::ExpressionTokenizer;
+use super::expression_token::ExpressionToken;
+use super::expression_tokenizer::ExpressionTokenizer;
 use crate::{ComparisonOperator, ViewError, ViewExpression, ViewLiteral};
 
 /// Parses the safe Python subset of Odoo 17 view attributes, with Python

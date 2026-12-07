@@ -1,5 +1,5 @@
+use super::xpath_condition::XPathCondition;
 use crate::XmlElement;
-use crate::xpath_condition::XPathCondition;
 
 /// One `[...]` filter of an XPath step.
 #[derive(Debug, Clone, PartialEq, Eq)]

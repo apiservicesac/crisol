@@ -1,7 +1,7 @@
-use crate::xpath_axis::XPathAxis;
-use crate::xpath_condition::XPathCondition;
-use crate::xpath_predicate::XPathPredicate;
-use crate::xpath_step::XPathStep;
+use super::xpath_axis::XPathAxis;
+use super::xpath_condition::XPathCondition;
+use super::xpath_predicate::XPathPredicate;
+use super::xpath_step::XPathStep;
 use crate::{ViewError, XPathExpression};
 
 /// Recursive-descent parser for [`XPathExpression`].

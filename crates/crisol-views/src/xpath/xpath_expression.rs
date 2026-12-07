@@ -1,5 +1,5 @@
-use crate::xpath_parser::XPathParser;
-use crate::xpath_step::XPathStep;
+use super::xpath_parser::XPathParser;
+use super::xpath_step::XPathStep;
 use crate::{ViewError, XmlElement};
 
 /// The XPath subset used by view inheritance specs. Results are index paths

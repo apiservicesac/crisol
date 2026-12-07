@@ -1,4 +1,4 @@
-use crate::expression_token::ExpressionToken;
+use super::expression_token::ExpressionToken;
 use crate::{ComparisonOperator, ViewError};
 
 /// Splits a view expression into [`ExpressionToken`]s, rejecting any

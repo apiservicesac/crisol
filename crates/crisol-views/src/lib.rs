@@ -1,59 +1,21 @@
 //! Odoo-compatible XML views and data files: XML tree, XPath subset, view
 //! inheritance, data file parsing and view expression compilation.
 
-pub mod arch_terms;
-pub mod comparison_operator;
-pub mod data_field;
-pub mod data_file;
-pub mod data_file_parser;
-pub mod data_record;
-pub mod data_value;
-pub mod declared_field;
-pub mod declared_model;
-mod expression_token;
-mod expression_tokenizer;
-pub mod selection_option;
-pub mod view_definition;
+mod data_files;
+mod expressions;
+mod inheritance;
 pub mod view_error;
-pub mod view_expression;
-pub mod view_expression_compiler;
-pub mod view_expression_parser;
-pub mod view_inheritance;
-pub mod view_literal;
-pub mod view_resolver;
-pub mod xml_attribute;
-pub mod xml_document_parser;
-pub mod xml_document_writer;
-pub mod xml_element;
-pub mod xml_node;
-mod xpath_axis;
-mod xpath_condition;
-pub mod xpath_expression;
-mod xpath_parser;
-mod xpath_predicate;
-mod xpath_step;
+mod xml;
+mod xpath;
 
-pub use arch_terms::ArchTerms;
-pub use comparison_operator::ComparisonOperator;
-pub use data_field::DataField;
-pub use data_file::DataFile;
-pub use data_file_parser::DataFileParser;
-pub use data_record::DataRecord;
-pub use data_value::DataValue;
-pub use declared_field::DeclaredField;
-pub use declared_model::DeclaredModel;
-pub use selection_option::SelectionOption;
-pub use view_definition::ViewDefinition;
+pub use data_files::{
+    DataField, DataFile, DataFileParser, DataRecord, DataValue, DeclaredField, DeclaredModel,
+    SelectionOption,
+};
+pub use expressions::{
+    ComparisonOperator, ViewExpression, ViewExpressionCompiler, ViewExpressionParser, ViewLiteral,
+};
+pub use inheritance::{ArchTerms, ViewDefinition, ViewInheritance, ViewResolver};
 pub use view_error::ViewError;
-pub use view_expression::ViewExpression;
-pub use view_expression_compiler::ViewExpressionCompiler;
-pub use view_expression_parser::ViewExpressionParser;
-pub use view_inheritance::ViewInheritance;
-pub use view_literal::ViewLiteral;
-pub use view_resolver::ViewResolver;
-pub use xml_attribute::XmlAttribute;
-pub use xml_document_parser::XmlDocumentParser;
-pub use xml_document_writer::XmlDocumentWriter;
-pub use xml_element::XmlElement;
-pub use xml_node::XmlNode;
-pub use xpath_expression::XPathExpression;
+pub use xml::{XmlAttribute, XmlDocumentParser, XmlDocumentWriter, XmlElement, XmlNode};
+pub use xpath::XPathExpression;

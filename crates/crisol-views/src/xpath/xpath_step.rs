@@ -1,6 +1,6 @@
+use super::xpath_axis::XPathAxis;
+use super::xpath_predicate::XPathPredicate;
 use crate::XmlElement;
-use crate::xpath_axis::XPathAxis;
-use crate::xpath_predicate::XPathPredicate;
 
 /// One location step: axis, node test (`None` is `*`) and predicates.
 #[derive(Debug, Clone, PartialEq, Eq)]
