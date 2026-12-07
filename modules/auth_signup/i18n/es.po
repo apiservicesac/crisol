@@ -8,7 +8,176 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: auth_signup
+#: model:mail.template,body_html:auth_signup.reset_password_email
+msgid ""
+"<div style=\"font-family: sans-serif; font-size: 14px; color: #1f2937;\">\n"
+"<p>Dear {{ object.name }},</p>\n"
+"<p>A password reset was requested for the Crisol account linked to this email. You may change your password by following this link which will remain valid during 4 hours:</p>\n"
+"<p><a href=\"{{ ctx.signup_url }}\" style=\"display: inline-block; padding: 8px 16px; background-color: #0d7680; color: #ffffff; text-decoration: none; border-radius: 6px;\">Change password</a></p>\n"
+"<p>If you do not expect this, you can safely ignore this email.</p>\n"
+"</div>"
+msgstr ""
+"<div style=\"font-family: sans-serif; font-size: 14px; color: #1f2937;\">\n"
+"<p>Estimado/a {{ object.name }}:</p>\n"
+"<p>Se solicitó restablecer la contraseña de la cuenta de Crisol vinculada a este correo electrónico. Puede cambiar su contraseña con este enlace, que será válido durante 4 horas:</p>\n"
+"<p><a href=\"{{ ctx.signup_url }}\" style=\"display: inline-block; padding: 8px 16px; background-color: #0d7680; color: #ffffff; text-decoration: none; border-radius: 6px;\">Cambiar contraseña</a></p>\n"
+"<p>Si no lo esperaba, puede ignorar este correo electrónico.</p>\n"
+"</div>"
+
+#. module: auth_signup
+#: model:mail.template,body_html:auth_signup.set_password_email
+msgid ""
+"<div style=\"font-family: sans-serif; font-size: 14px; color: #1f2937;\">\n"
+"<p>Dear {{ object.name }},</p>\n"
+"<p>You have been invited by {{ object.create_uid.name }} of {{ object.company_id.name }} to connect on Crisol.</p>\n"
+"<p><a href=\"{{ ctx.signup_url }}\" style=\"display: inline-block; padding: 8px 16px; background-color: #0d7680; color: #ffffff; text-decoration: none; border-radius: 6px;\">Accept invitation</a></p>\n"
+"<p>Your sign in email is: <b>{{ object.login }}</b></p>\n"
+"<p>Never heard of Crisol? It is an open source ERP for every part of your business.</p>\n"
+"</div>"
+msgstr ""
+"<div style=\"font-family: sans-serif; font-size: 14px; color: #1f2937;\">\n"
+"<p>Estimado/a {{ object.name }}:</p>\n"
+"<p>{{ object.create_uid.name }} de {{ object.company_id.name }} le invitó a conectarse a Crisol.</p>\n"
+"<p><a href=\"{{ ctx.signup_url }}\" style=\"display: inline-block; padding: 8px 16px; background-color: #0d7680; color: #ffffff; text-decoration: none; border-radius: 6px;\">Aceptar invitación</a></p>\n"
+"<p>Su correo de inicio de sesión es: <b>{{ object.login }}</b></p>\n"
+"<p>¿Nunca ha oído hablar de Crisol? Es un ERP de código abierto para todas las áreas de su negocio.</p>\n"
+"</div>"
+
+#. module: auth_signup
+#. odoo-python
+#: code:modules/auth_signup/src/services/signup_invitations.rs:0
+msgid "A reset password link was sent by email"
+msgstr ""
+"Se ha enviado un enlace para restablecer la contraseña por correo "
+"electrónico"
+
+#. module: auth_signup
+#. odoo-python
+#: code:modules/auth_signup/src/services/signup_invitations.rs:0
+msgid "A signup link was sent by email"
+msgstr "Se ha enviado un enlace de registro por correo electrónico"
+
+#. module: auth_signup
+#. odoo-python
+#: code:modules/auth_signup/src/services/signup_invitations.rs:0
+msgid "Cannot send email: user %s has no email address."
+msgstr ""
+"No se puede enviar el correo electrónico: el usuario %s no tiene dirección "
+"de correo electrónico."
+
+#. module: auth_signup
+#: model:ir.model.fields.selection,name:auth_signup.selection__res_users__state__active
+msgid "Confirmed"
+msgstr "Confirmado"
+
+#. module: auth_signup
+#: model:ir.model,name:auth_signup.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: auth_signup
+#: model:ir.model.fields.selection,name:auth_signup.selection__res_users__state__new
+msgid "Never Connected"
+msgstr "Nunca conectado"
+
+#. module: auth_signup
+#: model:mail.template,subject:auth_signup.reset_password_email
+msgid "Password reset"
+msgstr "Restablecimiento de contraseña"
+
+#. module: auth_signup
+#: model:ir.model.fields,help:auth_signup.field_res_company__signup_token
+#: model:ir.model.fields,help:auth_signup.field_res_partner__signup_token
+#: model:ir.model.fields,help:auth_signup.field_res_users__signup_token
+msgid "SHA-256 of the token of the signup link sent by email."
+msgstr ""
+"SHA-256 del token del enlace de registro enviado por correo electrónico."
+
+#. module: auth_signup
+#: model_terms:ir.ui.view,arch_db:auth_signup.res_users_view_form
+msgid "Send Password Reset Instructions"
+msgstr "Enviar instrucciones para restablecer la contraseña"
+
+#. module: auth_signup
+#: model_terms:ir.ui.view,arch_db:auth_signup.res_users_view_form
+msgid "Send an Invitation Email"
+msgstr "Enviar un correo de invitación"
+
+#. module: auth_signup
+#: model:mail.template,description:auth_signup.reset_password_email
+msgid "Sent to a user who asked to reset their password"
+msgstr "Enviado a un usuario que pidió restablecer su contraseña"
+
+#. module: auth_signup
+#: model:mail.template,description:auth_signup.set_password_email
+msgid "Sent to new user after you invited them"
+msgstr "Se envía al nuevo usuario después de la invitación"
+
+#. module: auth_signup
+#: model:mail.template,name:auth_signup.set_password_email
+msgid "Settings: New User Invite"
+msgstr "Configuración: Nueva invitación de usuario"
+
+#. module: auth_signup
+#: model:mail.template,name:auth_signup.reset_password_email
+msgid "Settings: Password Reset"
+msgstr "Ajustes: restablecer contraseña"
+
+#. module: auth_signup
+#: model:ir.model.fields,field_description:auth_signup.field_res_company__signup_expiration
+#: model:ir.model.fields,field_description:auth_signup.field_res_partner__signup_expiration
+#: model:ir.model.fields,field_description:auth_signup.field_res_users__signup_expiration
+msgid "Signup Expiration"
+msgstr "Vencimiento del registro"
+
+#. module: auth_signup
+#: model:ir.model.fields,field_description:auth_signup.field_res_company__signup_token
+#: model:ir.model.fields,field_description:auth_signup.field_res_partner__signup_token
+#: model:ir.model.fields,field_description:auth_signup.field_res_users__signup_token
+msgid "Signup Token"
+msgstr "Token de registro"
+
+#. module: auth_signup
+#: model:ir.model.fields,field_description:auth_signup.field_res_company__signup_type
+#: model:ir.model.fields,field_description:auth_signup.field_res_partner__signup_type
+#: model:ir.model.fields,field_description:auth_signup.field_res_users__signup_type
+msgid "Signup Token Type"
+msgstr "Tipo de token de registro"
+
+#. module: auth_signup
+#. odoo-python
+#: code:modules/auth_signup/src/services/signup_accounts.rs:0
+msgid "Signup token '%s' is not valid or expired"
+msgstr "El token de inicio de sesión \"%s\" no es válido o ya caducó"
+
+#. module: auth_signup
+#: model:ir.model.fields,field_description:auth_signup.field_res_users__state
+msgid "Status"
+msgstr "Estado"
+
+#. module: auth_signup
+#: model:ir.model,name:auth_signup.model_res_users
+msgid "User"
+msgstr "Usuario"
+
+#. module: auth_signup
+#. odoo-python
+#: code:modules/auth_signup/src/services/signup_invitations.rs:0
+msgid "You cannot perform this action on an archived user."
+msgstr "Un usuario archivado no puede realizar esta acción."
+
+#. module: auth_signup
+#: model:mail.template,subject:auth_signup.set_password_email
+msgid ""
+"{{ object.create_uid.name }} from {{ object.company_id.name }} invites you "
+"to connect to Crisol"
+msgstr ""
+"{{ object.create_uid.name }} de {{ object.company_id.name }} le invita a "
+"conectarse a Crisol"
