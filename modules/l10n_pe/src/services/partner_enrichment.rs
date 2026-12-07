@@ -1,3 +1,4 @@
+use crisol_core::Domain;
 use crisol_module_base::models::{Country, CountryState};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Map, Value as Json, json};
@@ -61,10 +62,8 @@ impl PartnerEnrichment {
         let Some(department) = record.department() else {
             return Ok(None);
         };
-        let domain = crisol_core::DomainParser::parse(&json!([
-            ["country_id", "=", peru],
-            ["l10n_pe_ubigeo", "=", department]
-        ]))?;
+        let domain = Domain::equal("country_id", json!(peru))
+            .and(Domain::equal("l10n_pe_ubigeo", json!(department)));
         let found = environment
             .as_superuser(async |environment| {
                 environment

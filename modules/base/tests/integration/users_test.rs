@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::SearchOptions;
 use crisol_security::{Authenticator, ClientDescription, DeviceTracker};
 use crisol_testkit::TestDatabase;
@@ -8,7 +8,7 @@ use serde_json::json;
 async fn users_are_contacts_and_their_logins_are_logged() {
     let database = TestDatabase::with_base("base_users").await;
     let mut environment = database.environment().await;
-    let spanish = Domain::condition("code", DomainOperator::Equal, json!("es_PE"));
+    let spanish = Domain::equal("code", json!("es_PE"));
     environment
         .search(
             "res.lang",
@@ -90,7 +90,7 @@ async fn users_are_contacts_and_their_logins_are_logged() {
     let logs = environment
         .search_read(
             "res.users.log",
-            &Domain::condition("create_uid", DomainOperator::Equal, json!(users.ids()[0])),
+            &Domain::equal("create_uid", json!(users.ids()[0])),
             &["create_date"],
             &SearchOptions::new(),
         )

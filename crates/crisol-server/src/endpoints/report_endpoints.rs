@@ -5,7 +5,7 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use crisol_core::{Domain, DomainOperator, DomainParser, FieldValues, Value};
+use crisol_core::{Domain, DomainParser, FieldValues, Value};
 use crisol_loader::ExternalIdentifierStore;
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::{Value as JsonValue, json};
@@ -196,10 +196,8 @@ impl ReportEndpoints {
             .into_iter()
             .next()
             .ok_or_else(|| ApiError::not_found(format!("No print job {job_id}")))?;
-        let domain =
-            Domain::condition("res_model", DomainOperator::Equal, json!(Self::JOB_MODEL)).and(
-                Domain::condition("res_id", DomainOperator::Equal, json!(job_id)),
-            );
+        let domain = Domain::equal("res_model", json!(Self::JOB_MODEL))
+            .and(Domain::equal("res_id", json!(job_id)));
         let file = environment
             .search_read(
                 Self::ATTACHMENT_MODEL,
@@ -248,17 +246,15 @@ impl ReportEndpoints {
         let models = environment
             .search(
                 Self::MODEL_MODEL,
-                &Domain::condition("model", DomainOperator::Equal, json!(model)),
+                &Domain::equal("model", json!(model)),
                 &SearchOptions::new().limit(1),
             )
             .await?;
         let Some(model_id) = models.ids().first().copied() else {
             return Ok(Vec::new());
         };
-        let domain =
-            Domain::condition("binding_model_id", DomainOperator::Equal, json!(model_id)).and(
-                Domain::condition("binding_type", DomainOperator::Equal, json!("report")),
-            );
+        let domain = Domain::equal("binding_model_id", json!(model_id))
+            .and(Domain::equal("binding_type", json!("report")));
         Ok(environment
             .search_read(
                 Self::REPORT_MODEL,
@@ -285,11 +281,7 @@ impl ReportEndpoints {
     ) -> Result<bool, ApiError> {
         let parsed: JsonValue = serde_json::from_str(domain)
             .map_err(|error| ApiError::bad_request(format!("invalid report domain: {error}")))?;
-        let domain = DomainParser::parse(&parsed)?.and(Domain::condition(
-            "id",
-            DomainOperator::In,
-            json!(ids),
-        ));
+        let domain = DomainParser::parse(&parsed)?.and(Domain::is_in("id", json!(ids)));
         let count = scope.environment.search_count(model, &domain).await?;
         Ok(count == ids.len() as i64)
     }

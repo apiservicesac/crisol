@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{Domain, DomainOperator, Value};
+use crisol_core::{Domain, Value};
 use crisol_orm::SearchOptions;
 use crisol_security::ApiKeyAuthenticator;
 use crisol_testkit::TestDatabase;
@@ -12,7 +12,7 @@ async fn api_keys_are_shown_once_and_log_their_user_in() {
     let admin = environment
         .search(
             "res.users",
-            &Domain::condition("login", DomainOperator::Equal, json!("admin")),
+            &Domain::equal("login", json!("admin")),
             &SearchOptions::new(),
         )
         .await
@@ -78,7 +78,7 @@ async fn new_api_keys_ask_for_the_password_then_show_the_key_once() {
     let admin = environment
         .search(
             "res.users",
-            &Domain::condition("login", DomainOperator::Equal, json!("admin")),
+            &Domain::equal("login", json!("admin")),
             &SearchOptions::new(),
         )
         .await

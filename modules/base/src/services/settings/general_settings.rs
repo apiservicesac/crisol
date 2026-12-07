@@ -1,4 +1,4 @@
-use crisol_core::{BaseGroups, Domain, DomainOperator, Value};
+use crisol_core::{BaseGroups, Domain, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Map, Value as Json, json};
 
@@ -63,7 +63,7 @@ impl GeneralSettings {
         environment
             .search_count(
                 User::NAME,
-                &Domain::condition("group_ids", DomainOperator::In, json!(internal_groups)),
+                &Domain::is_in("group_ids", json!(internal_groups)),
             )
             .await
     }
@@ -141,9 +141,8 @@ impl GeneralSettings {
 
     /// The label of the company's tax id field, in the user's language.
     async fn vat_field_label(environment: &mut Environment) -> Result<String, OrmError> {
-        let domain = Domain::condition("model", DomainOperator::Equal, json!(Company::NAME)).and(
-            Domain::condition("name", DomainOperator::Equal, json!("vat")),
-        );
+        let domain =
+            Domain::equal("model", json!(Company::NAME)).and(Domain::equal("name", json!("vat")));
         let rows = environment
             .search_read(
                 ReflectedField::NAME,

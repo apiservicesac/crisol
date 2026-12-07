@@ -1,5 +1,5 @@
 use axum::http::HeaderMap;
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
@@ -28,7 +28,7 @@ impl BaseUrlRecorder {
         if frozen {
             return Ok(());
         }
-        let domain = Domain::condition("key", DomainOperator::Equal, json!(Self::PARAMETER));
+        let domain = Domain::equal("key", json!(Self::PARAMETER));
         let existing = environment
             .search(Self::MODEL, &domain, &SearchOptions::new())
             .await?;
@@ -74,7 +74,7 @@ impl BaseUrlRecorder {
     }
 
     async fn value(environment: &mut Environment, key: &str) -> Result<Option<String>, ApiError> {
-        let domain = Domain::condition("key", DomainOperator::Equal, json!(key));
+        let domain = Domain::equal("key", json!(key));
         let rows = environment
             .search_read(
                 Self::MODEL,

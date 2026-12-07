@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
@@ -36,7 +36,7 @@ impl LanguageInstaller {
         codes: &[String],
         overwrite: TranslationOverwrite,
     ) -> Result<(), LoaderError> {
-        let domain = Domain::condition("code", DomainOperator::In, json!(codes));
+        let domain = Domain::is_in("code", json!(codes));
         let found = environment
             .search_read(
                 Self::LANGUAGE_MODEL,

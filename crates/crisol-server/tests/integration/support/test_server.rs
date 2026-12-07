@@ -3,7 +3,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
-use crisol_core::{Domain, DomainOperator, FieldValues};
+use crisol_core::{Domain, FieldValues};
 use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
 use crisol_module_base::BaseModule;
 use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryHandle, SearchOptions};
@@ -50,7 +50,7 @@ impl TestServer {
             Authenticator::set_password(&mut environment, "admin", "admin-password")
                 .await
                 .unwrap();
-            let admin_domain = Domain::condition("login", DomainOperator::Equal, json!("admin"));
+            let admin_domain = Domain::equal("login", json!("admin"));
             let admin = environment
                 .search("res.users", &admin_domain, &SearchOptions::new())
                 .await

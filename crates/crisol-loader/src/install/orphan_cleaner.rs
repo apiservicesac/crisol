@@ -31,9 +31,11 @@ impl OrphanCleaner {
         loaded: &LoadedIdentifiers,
         report: &mut InstallReport,
     ) -> Result<(), LoaderError> {
-        let domain = Domain::condition("module", DomainOperator::In, json!(modules)).and(
-            Domain::condition("noupdate", DomainOperator::NotEqual, json!(true)),
-        );
+        let domain = Domain::is_in("module", json!(modules)).and(Domain::condition(
+            "noupdate",
+            DomainOperator::NotEqual,
+            json!(true),
+        ));
         Self::remove_unloaded(environment, &domain, loaded, report).await
     }
 
@@ -44,7 +46,7 @@ impl OrphanCleaner {
         modules: &[String],
         report: &mut InstallReport,
     ) -> Result<(), LoaderError> {
-        let domain = Domain::condition("module", DomainOperator::In, json!(modules));
+        let domain = Domain::is_in("module", json!(modules));
         Self::remove_unloaded(environment, &domain, &LoadedIdentifiers::new(), report).await
     }
 
@@ -117,12 +119,8 @@ impl OrphanCleaner {
         dropped: &BTreeSet<i64>,
     ) -> Result<bool, LoaderError> {
         let excluded: Vec<i64> = dropped.iter().copied().chain([identifier_id]).collect();
-        let domain = Domain::condition("model", DomainOperator::Equal, json!(model))
-            .and(Domain::condition(
-                "res_id",
-                DomainOperator::Equal,
-                json!(record_id),
-            ))
+        let domain = Domain::equal("model", json!(model))
+            .and(Domain::equal("res_id", json!(record_id)))
             .and(Domain::condition(
                 "id",
                 DomainOperator::NotIn,
@@ -139,7 +137,7 @@ impl OrphanCleaner {
         model: &str,
         record_id: i64,
     ) -> Result<bool, LoaderError> {
-        let domain = Domain::condition("id", DomainOperator::Equal, json!(record_id));
+        let domain = Domain::equal("id", json!(record_id));
         Ok(environment
             .search_count_with(model, &domain, &SearchOptions::new().include_archived())
             .await?

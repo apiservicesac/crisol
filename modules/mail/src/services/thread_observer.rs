@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use crisol_core::{BoxFuture, CodeTerm, FieldKind, FieldValues, Value};
+use crisol_core::{BoxFuture, CodeTerm, Domain, FieldKind, FieldValues, Value};
 use crisol_module_base::models::User;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 use serde_json::json;
@@ -159,10 +159,8 @@ impl ThreadObserver {
                     (Follower::NAME, "res_model"),
                     (Activity::NAME, "res_model"),
                 ] {
-                    let domain = crisol_core::DomainParser::parse(&json!([
-                        [model_field, "=", model],
-                        ["res_id", "in", ids]
-                    ]))?;
+                    let domain = Domain::equal(model_field, json!(model))
+                        .and(Domain::is_in("res_id", json!(ids)));
                     let mut options = crisol_orm::SearchOptions::new();
                     if target == Activity::NAME {
                         options = options.include_archived();

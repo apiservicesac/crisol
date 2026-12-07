@@ -1,4 +1,4 @@
-use crisol_core::{DomainParser, Value};
+use crisol_core::{Domain, Value};
 use crisol_orm::{Environment, SearchOptions};
 use crisol_views::{
     ViewDefinition, ViewExpressionCompiler, ViewResolver, XmlDocumentParser, XmlElement,
@@ -29,7 +29,7 @@ impl ViewArchService {
             .and_then(Value::as_text)
             .unwrap_or_default()
             .to_owned();
-        let domain = DomainParser::parse(&json!([["model", "=", model]]))?;
+        let domain = Domain::equal("model", json!(model));
         let views = environment
             .search_read(
                 Self::VIEW_MODEL,

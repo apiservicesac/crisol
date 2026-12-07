@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_module_base::models::Partner;
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{Environment, OrmError, SearchOptions};
@@ -67,10 +67,11 @@ impl SignupTokens {
             return Ok(None);
         }
         let digest = SessionToken::from_value(token.trim()).digest();
-        let domain = DomainParser::parse(&json!([
-            ["signup_token", "=", digest],
-            ["signup_expiration", ">", Utc::now().to_rfc3339()]
-        ]))?;
+        let domain = Domain::equal("signup_token", json!(digest)).and(Domain::condition(
+            "signup_expiration",
+            DomainOperator::Greater,
+            json!(Utc::now().to_rfc3339()),
+        ));
         let found = environment
             .as_superuser(async |environment| {
                 environment

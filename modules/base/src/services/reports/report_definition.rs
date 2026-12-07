@@ -1,4 +1,4 @@
-use crisol_core::{CrisolError, Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{CrisolError, Domain, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
@@ -89,7 +89,7 @@ impl ReportDefinition {
                 .read(environment, &Self::FIELDS)
                 .await;
         }
-        let domain = Domain::condition("report_name", DomainOperator::Equal, json!(reference));
+        let domain = Domain::equal("report_name", json!(reference));
         environment
             .search_read(
                 ReportAction::NAME,

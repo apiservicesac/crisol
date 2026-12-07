@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_module_base::models::{Attachment, Partner, ReflectedField, User};
 use crisol_orm::{Environment, Operation, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
@@ -64,11 +64,13 @@ impl ChatterData {
         res_id: i64,
         limit: i64,
     ) -> Result<Vec<Json>, OrmError> {
-        let domain = DomainParser::parse(&json!([
-            ["model", "=", model],
-            ["res_id", "=", res_id],
-            ["message_type", "!=", "user_notification"]
-        ]))?;
+        let domain = Domain::equal("model", json!(model))
+            .and(Domain::equal("res_id", json!(res_id)))
+            .and(Domain::condition(
+                "message_type",
+                DomainOperator::NotEqual,
+                json!("user_notification"),
+            ));
         let rows = environment
             .search_read(
                 Message::NAME,
@@ -268,7 +270,7 @@ impl ChatterData {
         res_id: i64,
     ) -> Result<Vec<Json>, OrmError> {
         let domain =
-            DomainParser::parse(&json!([["res_model", "=", model], ["res_id", "=", res_id]]))?;
+            Domain::equal("res_model", json!(model)).and(Domain::equal("res_id", json!(res_id)));
         let rows = environment
             .search_read(
                 Follower::NAME,
@@ -297,7 +299,7 @@ impl ChatterData {
         res_id: i64,
     ) -> Result<Vec<Json>, OrmError> {
         let domain =
-            DomainParser::parse(&json!([["res_model", "=", model], ["res_id", "=", res_id]]))?;
+            Domain::equal("res_model", json!(model)).and(Domain::equal("res_id", json!(res_id)));
         let rows = environment
             .search_read(
                 Activity::NAME,

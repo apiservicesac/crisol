@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crisol_core::{Domain, DomainParser, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
@@ -17,10 +17,8 @@ impl ExternalIdentifierStore {
         environment: &mut Environment,
         identifier: &ExternalIdentifier,
     ) -> Result<Option<(String, i64, bool)>, LoaderError> {
-        let domain = DomainParser::parse(&json!([
-            ["module", "=", identifier.module],
-            ["name", "=", identifier.name]
-        ]))?;
+        let domain = Domain::equal("module", json!(identifier.module))
+            .and(Domain::equal("name", json!(identifier.name)));
         let rows = environment
             .search_read(
                 Self::MODEL,
@@ -71,9 +69,7 @@ impl ExternalIdentifierStore {
         record_ids: &[i64],
     ) -> Result<HashMap<i64, String>, LoaderError> {
         let domain =
-            Domain::condition("model", crisol_core::DomainOperator::Equal, json!(model)).and(
-                Domain::condition("res_id", crisol_core::DomainOperator::In, json!(record_ids)),
-            );
+            Domain::equal("model", json!(model)).and(Domain::is_in("res_id", json!(record_ids)));
         let rows = environment
             .search_read(
                 Self::MODEL,
@@ -102,7 +98,7 @@ impl ExternalIdentifierStore {
         identifiers: &[(ExternalIdentifier, &str, i64)],
     ) -> Result<(), LoaderError> {
         let models: Vec<&str> = identifiers.iter().map(|(_, model, _)| *model).collect();
-        let domain = Domain::condition("model", crisol_core::DomainOperator::In, json!(models));
+        let domain = Domain::is_in("model", json!(models));
         let rows = environment
             .search_read(
                 Self::MODEL,

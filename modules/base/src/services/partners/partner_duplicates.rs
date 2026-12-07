@@ -24,7 +24,7 @@ impl PartnerDuplicates {
             let vat = record["vat"].as_str().filter(|vat| vat.chars().count() > 1);
             let found = match vat {
                 Some(vat) if !Self::has_parent(record) => {
-                    let mut domain = Domain::condition("vat", DomainOperator::Equal, vat.into());
+                    let mut domain = Domain::equal("vat", vat.into());
                     if let Some(country) = record["country_id"].as_i64() {
                         domain = domain.and(Self::own_or_none("country_id", country));
                     }
@@ -49,11 +49,7 @@ impl PartnerDuplicates {
                 .filter(|registry| !registry.is_empty());
             let found = match registry {
                 Some(registry) if !Self::has_parent(record) => {
-                    let domain = Domain::condition(
-                        "company_registry",
-                        DomainOperator::Equal,
-                        registry.into(),
-                    );
+                    let domain = Domain::equal("company_registry", registry.into());
                     Self::first(environment, domain, record).await?
                 }
                 _ => Json::Bool(false),
@@ -69,11 +65,7 @@ impl PartnerDuplicates {
 
     /// `field` is the record's value or empty.
     fn own_or_none(field_name: &str, id: i64) -> Domain {
-        Domain::condition(
-            field_name,
-            DomainOperator::In,
-            serde_json::json!([id, false]),
-        )
+        Domain::is_in(field_name, serde_json::json!([id, false]))
     }
 
     /// The first other contact matching `domain` within the record's

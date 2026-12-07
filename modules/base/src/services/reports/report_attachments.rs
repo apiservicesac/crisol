@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{CrisolError, Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{CrisolError, Domain, FieldValues, Value};
 use crisol_orm::{AttachmentStore, Environment, OrmError, SearchOptions};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue, ValueDisplay};
 use serde_json::json;
@@ -43,17 +43,9 @@ impl ReportAttachments {
         record_id: i64,
         name: &str,
     ) -> Result<Option<Vec<u8>>, OrmError> {
-        let domain = Domain::condition("res_model", DomainOperator::Equal, json!(model))
-            .and(Domain::condition(
-                "res_id",
-                DomainOperator::Equal,
-                json!(record_id),
-            ))
-            .and(Domain::condition(
-                "name",
-                DomainOperator::Equal,
-                json!(name),
-            ));
+        let domain = Domain::equal("res_model", json!(model))
+            .and(Domain::equal("res_id", json!(record_id)))
+            .and(Domain::equal("name", json!(name)));
         let rows = environment
             .as_superuser(async |environment| {
                 environment

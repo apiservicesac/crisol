@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crisol_core::{DomainParser, Value};
+use crisol_core::{Domain, Value};
 use crisol_module_base::models::ReflectedModel;
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
@@ -27,7 +27,7 @@ impl DocumentNames {
         environment: &mut Environment,
         models: &[String],
     ) -> Result<HashMap<String, (i64, String)>, OrmError> {
-        let domain = DomainParser::parse(&json!([["model", "in", models]]))?;
+        let domain = Domain::is_in("model", json!(models));
         let rows = environment
             .as_superuser(async |environment| {
                 environment

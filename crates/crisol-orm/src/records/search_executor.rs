@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldKind, Value};
+use crisol_core::{Domain, FieldKind, Value};
 use sqlx::Row;
 
 use super::{CompanyRule, HierarchyResolver};
@@ -172,11 +172,9 @@ impl SearchExecutor {
                 .field(Self::ACTIVE_FIELD)
                 .is_ok_and(|field| field.kind == FieldKind::Boolean);
         let domain = &if hides_archived {
-            domain.clone().and(Domain::condition(
-                Self::ACTIVE_FIELD,
-                DomainOperator::Equal,
-                true.into(),
-            ))
+            domain
+                .clone()
+                .and(Domain::equal(Self::ACTIVE_FIELD, true.into()))
         } else {
             domain.clone()
         };

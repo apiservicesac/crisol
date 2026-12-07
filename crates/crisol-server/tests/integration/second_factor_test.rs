@@ -4,7 +4,7 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use crisol_core::ModuleManifest;
-use crisol_core::{BoxFuture, Domain, DomainOperator, FieldValues};
+use crisol_core::{BoxFuture, Domain, FieldValues};
 use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
 use crisol_module_base::BaseModule;
 use crisol_orm::{
@@ -112,7 +112,7 @@ async fn router(name: &str) -> (Router, TestDatabase) {
             let admin = environment
                 .search(
                     "res.users",
-                    &Domain::condition("login", DomainOperator::Equal, json!("admin")),
+                    &Domain::equal("login", json!("admin")),
                     &SearchOptions::new(),
                 )
                 .await

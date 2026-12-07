@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use crisol_core::{Domain, DomainOperator, DomainParser, FieldValues, Value};
+use crisol_core::{Domain, DomainParser, FieldValues, Value};
 use crisol_loader::ModuleInstaller;
 use crisol_orm::{Environment, Module, Registry, RegistryBuilder, SearchOptions};
 use crisol_security::{PermissionEngine, UserContext, UserContextLoader};
@@ -284,7 +284,7 @@ impl BenchCommand {
         let found = environment
             .search(
                 Self::USER_MODEL,
-                &Domain::condition("login", DomainOperator::Equal, serde_json::json!(login)),
+                &Domain::equal("login", serde_json::json!(login)),
                 &SearchOptions::new().limit(1),
             )
             .await?;

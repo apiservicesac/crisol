@@ -1,4 +1,4 @@
-use crisol_core::{CodeTerm, CrisolError, DomainParser, Value};
+use crisol_core::{CodeTerm, CrisolError, Domain, DomainOperator, Value};
 use crisol_module_base::models::User;
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use crisol_security::Authenticator;
@@ -88,11 +88,11 @@ impl SignupAccounts {
             .replace('\\', "\\\\")
             .replace('%', "\\%")
             .replace('_', "\\_");
-        let domain = DomainParser::parse(&json!([
-            "|",
-            ["login", "=", login],
-            ["email", "=ilike", pattern]
-        ]))?;
+        let domain = Domain::equal("login", json!(login)).or(Domain::condition(
+            "email",
+            DomainOperator::RawInsensitiveLike,
+            json!(pattern),
+        ));
         let users = environment
             .as_superuser(async |environment| {
                 environment
@@ -117,7 +117,7 @@ impl SignupAccounts {
         let Some(partner_id) = SignupTokens::partner(environment, token).await? else {
             return Ok(None);
         };
-        let domain = DomainParser::parse(&json!([["partner_id", "=", partner_id]]))?;
+        let domain = Domain::equal("partner_id", json!(partner_id));
         let users = environment
             .as_superuser(async |environment| {
                 environment

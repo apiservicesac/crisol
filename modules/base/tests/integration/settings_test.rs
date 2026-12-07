@@ -1,6 +1,4 @@
-use crisol_core::{
-    Domain, DomainOperator, FieldDefinition, FieldValues, ModelExtension, ModuleManifest, Value,
-};
+use crisol_core::{Domain, FieldDefinition, FieldValues, ModelExtension, ModuleManifest, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_base::services::{ConfigParameters, DefaultValues, GroupImplication};
 use crisol_orm::{Module, ModuleDataFile, RegistryBuilder, SearchOptions};
@@ -173,11 +171,7 @@ async fn execute_saves_each_kind_of_setting_where_odoo_does() {
     let states = environment
         .search_read(
             "ir.module.module",
-            &Domain::condition(
-                "name",
-                DomainOperator::In,
-                json!(["sales_margin", "sales_reports"]),
-            ),
+            &Domain::is_in("name", json!(["sales_margin", "sales_reports"])),
             &["name", "state"],
             &SearchOptions::new().order("name"),
         )
@@ -246,7 +240,7 @@ async fn general_settings_count_users_languages_and_companies() {
     let peru = environment
         .search(
             "res.country",
-            &Domain::condition("code", DomainOperator::Equal, json!("PE")),
+            &Domain::equal("code", json!("PE")),
             &SearchOptions::new(),
         )
         .await

@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashMap};
 
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::{Environment, Operation, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -109,7 +109,7 @@ impl WindowActionReader {
         let models = environment
             .search_read(
                 Self::MODEL_MODEL,
-                &Domain::condition("id", DomainOperator::In, json!(model_ids)),
+                &Domain::is_in("id", json!(model_ids)),
                 &["model"],
                 &SearchOptions::new(),
             )
@@ -126,7 +126,7 @@ impl WindowActionReader {
 
     /// `module.name` of every action loaded from a data file, by action id.
     async fn xml_ids(environment: &mut Environment) -> Result<HashMap<i64, String>, ApiError> {
-        let domain = Domain::condition("model", DomainOperator::Equal, json!(Self::ACTION_MODEL));
+        let domain = Domain::equal("model", json!(Self::ACTION_MODEL));
         let rows = environment
             .search_read(
                 Self::IDENTIFIER_MODEL,

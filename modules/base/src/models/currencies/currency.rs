@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use chrono::NaiveDate;
 use crisol_core::typed::One2many;
-use crisol_core::{Domain, DomainOperator, Value};
+use crisol_core::{Domain, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 use rust_decimal::Decimal;
@@ -119,7 +119,7 @@ impl Currency {
         let rates = environment
             .search_read(
                 CurrencyRate::NAME,
-                &Domain::condition("currency_id", DomainOperator::In, currencies.into()),
+                &Domain::is_in("currency_id", currencies.into()),
                 &["currency_id", "name"],
                 &SearchOptions::new().order("name desc, id desc"),
             )

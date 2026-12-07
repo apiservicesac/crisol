@@ -1,5 +1,5 @@
 use crisol_core::typed::Many2many;
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
@@ -131,13 +131,9 @@ impl ModuleUninstall {
         let names = InstalledModule::names(environment, module_ids).await?;
         let (_, impacted) = ModuleChanges::plan(environment, &[], &names)?;
         let impacted: Vec<String> = impacted.into_iter().map(|manifest| manifest.name).collect();
-        let mut domain = Domain::condition("name", DomainOperator::In, json!(impacted));
+        let mut domain = Domain::is_in("name", json!(impacted));
         if !show_all {
-            domain = domain.and(Domain::condition(
-                "application",
-                DomainOperator::Equal,
-                true.into(),
-            ));
+            domain = domain.and(Domain::equal("application", true.into()));
         }
         Ok(environment
             .search(

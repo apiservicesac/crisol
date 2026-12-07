@@ -66,9 +66,7 @@ impl PermissionFixture {
     /// The id of a record by external identifier (`base.group_user`).
     pub(crate) async fn reference(&self, environment: &mut Environment, xml_id: &str) -> i64 {
         let (module, name) = xml_id.split_once('.').unwrap();
-        let domain = Domain::condition("module", DomainOperator::Equal, json!(module)).and(
-            Domain::condition("name", DomainOperator::Equal, json!(name)),
-        );
+        let domain = Domain::equal("module", json!(module)).and(Domain::equal("name", json!(name)));
         let rows = environment
             .search_read("ir.model.data", &domain, &["res_id"], &SearchOptions::new())
             .await
@@ -144,7 +142,7 @@ impl PermissionFixture {
         environment: &mut Environment,
         ids: &[i64],
     ) -> Vec<i64> {
-        let domain = Domain::condition("id", DomainOperator::In, json!(ids));
+        let domain = Domain::is_in("id", json!(ids));
         let mut found = environment
             .search("res.partner", &domain, &SearchOptions::new())
             .await

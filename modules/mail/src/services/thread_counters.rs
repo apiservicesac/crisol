@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crisol_core::{DomainParser, Value};
+use crisol_core::{Domain, Value};
 use crisol_module_base::models::Attachment;
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
@@ -41,11 +41,9 @@ impl ThreadCounters {
         arguments: &Json,
     ) -> Result<Json, OrmError> {
         let ids = Self::ids(arguments);
-        let domain = DomainParser::parse(&json!([
-            ["res_model", "=", model],
-            ["res_id", "in", ids],
-            ["res_field", "=", false]
-        ]))?;
+        let domain = Domain::equal("res_model", json!(model))
+            .and(Domain::is_in("res_id", json!(ids)))
+            .and(Domain::equal("res_field", json!(false)));
         let rows = environment
             .as_superuser(async |environment| {
                 environment

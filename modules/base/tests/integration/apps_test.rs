@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, ModuleManifest, Value};
+use crisol_core::{Domain, ModuleManifest, Value};
 use crisol_module_base::BaseModule;
 use crisol_orm::{Module, RegistryBuilder, SearchOptions};
 use crisol_testkit::TestDatabase;
@@ -28,7 +28,7 @@ async fn module_id(environment: &mut crisol_orm::Environment, name: &str) -> (i6
     let rows = environment
         .search_read(
             "ir.module.module",
-            &Domain::condition("name", DomainOperator::Equal, json!(name)),
+            &Domain::equal("name", json!(name)),
             &["state"],
             &SearchOptions::new(),
         )
@@ -128,7 +128,7 @@ async fn base_is_an_application_so_the_apps_filter_lists_it() {
     let applications = environment
         .search_read(
             "ir.module.module",
-            &Domain::condition("application", DomainOperator::Equal, json!(true)),
+            &Domain::equal("application", json!(true)),
             &["name"],
             &SearchOptions::new(),
         )

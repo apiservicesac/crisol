@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use crisol_core::{BoxFuture, CrisolError, Domain, DomainOperator, FieldKind, Value};
+use crisol_core::{BoxFuture, CrisolError, Domain, FieldKind, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_qweb::{CompiledTemplate, QwebContext, QwebError, QwebRecords, QwebValue, ValueDisplay};
 use crisol_security::{UserContext, UserContextLoader};
@@ -316,7 +316,7 @@ impl<'e> RecordQwebContext<'e> {
         if !matches!(name, "sorted" | "exists") {
             return Ok(None);
         }
-        let domain = Domain::condition("id", DomainOperator::In, json!(records.ids.as_slice()));
+        let domain = Domain::is_in("id", json!(records.ids.as_slice()));
         let found = self
             .environment
             .search(&records.model, &domain, &SearchOptions::new())

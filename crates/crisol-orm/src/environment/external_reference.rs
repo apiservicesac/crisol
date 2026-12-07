@@ -1,4 +1,4 @@
-use crisol_core::{CrisolError, Domain, DomainOperator, Value};
+use crisol_core::{CrisolError, Domain, Value};
 use serde_json::json;
 
 use super::SearchOptions;
@@ -23,15 +23,10 @@ impl ExternalReference {
         let Some((module, name)) = xml_id.split_once('.') else {
             return Err(Self::unknown(xml_id).into());
         };
-        let mut domain = Domain::condition("module", DomainOperator::Equal, json!(module)).and(
-            Domain::condition("name", DomainOperator::Equal, json!(name)),
-        );
+        let mut domain =
+            Domain::equal("module", json!(module)).and(Domain::equal("name", json!(name)));
         if let Some(model) = model {
-            domain = domain.and(Domain::condition(
-                "model",
-                DomainOperator::Equal,
-                json!(model),
-            ));
+            domain = domain.and(Domain::equal("model", json!(model)));
         }
         let rows = environment
             .as_superuser(async |environment| {

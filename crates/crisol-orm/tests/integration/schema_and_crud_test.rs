@@ -46,10 +46,7 @@ async fn create_read_write_unlink() {
         .await
         .unwrap();
     let in_cusco = environment
-        .search_count(
-            "res.partner",
-            &Domain::condition("city", crisol_core::DomainOperator::Equal, "Cusco".into()),
-        )
+        .search_count("res.partner", &Domain::equal("city", "Cusco".into()))
         .await
         .unwrap();
     assert_eq!(in_cusco, 2);

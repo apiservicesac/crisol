@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldKind, FieldValues, Value};
+use crisol_core::{Domain, FieldKind, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Map, Value as Json, json};
 
@@ -173,9 +173,8 @@ impl SettingsValues {
         environment: &mut Environment,
         module: &str,
     ) -> Result<bool, OrmError> {
-        let domain = Domain::condition("name", DomainOperator::Equal, json!(module)).and(
-            Domain::condition("state", DomainOperator::In, json!(Self::INSTALLED_STATES)),
-        );
+        let domain = Domain::equal("name", json!(module))
+            .and(Domain::is_in("state", json!(Self::INSTALLED_STATES)));
         let count = environment
             .as_superuser(async |environment| {
                 environment
@@ -229,7 +228,7 @@ impl SettingsValues {
         model: &str,
         id: i64,
     ) -> Result<Option<i64>, OrmError> {
-        let domain = Domain::condition("id", DomainOperator::Equal, json!(id));
+        let domain = Domain::equal("id", json!(id));
         let count = environment
             .as_superuser(async |environment| {
                 environment

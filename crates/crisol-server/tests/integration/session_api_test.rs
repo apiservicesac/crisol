@@ -4,7 +4,7 @@ use crate::support::TestServer;
 use axum::body::Body;
 use axum::extract::ConnectInfo;
 use axum::http::{Request, StatusCode, header};
-use crisol_core::{Domain, DomainOperator};
+use crisol_core::Domain;
 use crisol_orm::SearchOptions;
 use crisol_security::{ApiKeyAuthenticator, AttemptKind};
 use http_body_util::BodyExt;
@@ -235,7 +235,7 @@ async fn administrators_logging_in_save_the_base_url_and_signup_needs_its_module
     let rows = environment
         .search_read(
             "ir.config_parameter",
-            &Domain::condition("key", DomainOperator::Equal, json!("web.base.url")),
+            &Domain::equal("key", json!("web.base.url")),
             &["value"],
             &SearchOptions::new(),
         )

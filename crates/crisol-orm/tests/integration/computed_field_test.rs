@@ -38,11 +38,7 @@ impl FieldSearch for ContactKind {
                 return Err(CrisolError::InvalidDomain("kind takes = and !=".to_owned()));
             }
         };
-        Ok(Domain::condition(
-            "is_company",
-            DomainOperator::Equal,
-            is_company.into(),
-        ))
+        Ok(Domain::equal("is_company", is_company.into()))
     }
 }
 
@@ -303,7 +299,7 @@ async fn computed_fields_without_store_refuse_writes_searches_and_ordering() {
             .await
             .is_err()
     );
-    let domain = Domain::condition("label", DomainOperator::Equal, "Acme".into());
+    let domain = Domain::equal("label", "Acme".into());
     assert!(
         environment
             .search("x.contact", &domain, &SearchOptions::default())
@@ -598,7 +594,7 @@ async fn computed_fields_without_store_are_searched_through_their_search_method(
     let companies = environment
         .search(
             "x.contact",
-            &Domain::condition("kind", DomainOperator::Equal, "company".into()),
+            &Domain::equal("kind", "company".into()),
             &SearchOptions::default(),
         )
         .await

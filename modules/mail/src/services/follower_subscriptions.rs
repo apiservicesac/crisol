@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_core::{Domain, DomainParser, FieldValues, Value};
 use crisol_orm::{Environment, Operation, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -141,12 +141,9 @@ impl FollowerSubscriptions {
         environment: &mut Environment,
         model: &str,
     ) -> Result<Vec<i64>, OrmError> {
-        let domain = DomainParser::parse(&json!([
-            ["default", "=", true],
-            "|",
-            ["res_model", "=", false],
-            ["res_model", "=", model]
-        ]))?;
+        let domain = Domain::equal("default", json!(true)).and(
+            Domain::equal("res_model", json!(false)).or(Domain::equal("res_model", json!(model))),
+        );
         Ok(environment
             .search(MessageSubtype::NAME, &domain, &SearchOptions::new())
             .await?
@@ -254,12 +251,10 @@ impl FollowerSubscriptions {
             Some(Value::Ids(ids)) => ids.clone(),
             _ => Vec::new(),
         };
-        let domain = DomainParser::parse(&json!([
-            ["hidden", "=", false],
-            "|",
-            ["res_model", "=", false],
-            ["res_model", "=", records.model()]
-        ]))?;
+        let domain = Domain::equal("hidden", json!(false)).and(
+            Domain::equal("res_model", json!(false))
+                .or(Domain::equal("res_model", json!(records.model()))),
+        );
         let subtypes = environment
             .search_read(
                 MessageSubtype::NAME,

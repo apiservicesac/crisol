@@ -25,10 +25,7 @@ impl MethodHandler for ActiveLanguageCount {
     ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             let count = environment
-                .search_count(
-                    "x.language",
-                    &Domain::condition("active", DomainOperator::Equal, true.into()),
-                )
+                .search_count("x.language", &Domain::equal("active", true.into()))
                 .await?;
             let records = ComputeArguments::records(&arguments).to_vec();
             Ok(serde_json::Value::Array(
@@ -58,7 +55,7 @@ impl MethodHandler for SameNameContact {
                     answer.push(serde_json::Value::Bool(false));
                     continue;
                 };
-                let mut domain = Domain::condition("name", DomainOperator::Equal, name.into());
+                let mut domain = Domain::equal("name", name.into());
                 if let Some(id) = record["id"].as_i64() {
                     domain =
                         domain.and(Domain::condition("id", DomainOperator::NotEqual, id.into()));

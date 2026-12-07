@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{CrisolError, Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{CrisolError, Domain, FieldValues, Value};
 use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_qweb::{CompiledTemplate, TemplateCompiler};
@@ -77,7 +77,7 @@ impl QwebTemplateStore {
         let mut views = Self::read(environment, &[root]).await?;
         let mut parents = vec![root];
         while !parents.is_empty() {
-            let domain = Domain::condition("inherit_id", DomainOperator::In, json!(parents));
+            let domain = Domain::is_in("inherit_id", json!(parents));
             let children = environment
                 .search_read(
                     View::NAME,

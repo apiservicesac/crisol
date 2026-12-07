@@ -2,7 +2,7 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use crisol_core::{BaseGroups, Domain, DomainOperator, ServerDateFormat, Value};
+use crisol_core::{BaseGroups, Domain, ServerDateFormat, Value};
 use crisol_orm::{Environment, SearchOptions};
 use crisol_security::{AttemptKind, Authenticator, DeviceTracker, SecurityError, UserContext};
 use serde_json::{Value as JsonValue, json};
@@ -269,7 +269,7 @@ impl SessionEndpoints {
                 environment
                     .search_read(
                         Self::LANGUAGE_MODEL,
-                        &Domain::condition("code", DomainOperator::Equal, json!(lang)),
+                        &Domain::equal("code", json!(lang)),
                         &["date_format", "time_format"],
                         &SearchOptions::new().limit(1),
                     )

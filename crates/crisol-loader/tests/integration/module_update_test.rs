@@ -1,8 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{
-    Domain, DomainOperator, FieldDefinition, ModelDefinition, ModuleManifest, OnDelete, Value,
-};
+use crisol_core::{Domain, FieldDefinition, ModelDefinition, ModuleManifest, OnDelete, Value};
 use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore, ModuleInstaller};
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
@@ -156,7 +154,7 @@ async fn an_update_deletes_the_records_a_module_no_longer_ships() {
         record_of(&mut environment, "tag_customized").await,
         Some(customized)
     );
-    let tags_domain = Domain::condition("id", DomainOperator::Equal, serde_json::json!(tags_menu));
+    let tags_domain = Domain::equal("id", serde_json::json!(tags_menu));
     assert_eq!(
         environment
             .search_count("ir.ui.menu", &tags_domain)

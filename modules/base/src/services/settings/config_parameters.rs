@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
@@ -156,7 +156,7 @@ impl ConfigParameters {
                 environment
                     .search_read(
                         ConfigParameter::NAME,
-                        &Domain::condition("key", DomainOperator::Equal, json!(key)),
+                        &Domain::equal("key", json!(key)),
                         &["value"],
                         &SearchOptions::new().limit(1),
                     )

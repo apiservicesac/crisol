@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldValues, ModuleManifest, Value};
+use crisol_core::{Domain, FieldValues, ModuleManifest, Value};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
@@ -79,7 +79,7 @@ impl ModuleRecorder {
         name: &str,
         values: FieldValues,
     ) -> Result<i64, LoaderError> {
-        let domain = Domain::condition("name", DomainOperator::Equal, json!(name));
+        let domain = Domain::equal("name", json!(name));
         let existing = environment
             .search(Self::MODULE_MODEL, &domain, &SearchOptions::new())
             .await?;
@@ -107,7 +107,7 @@ impl ModuleRecorder {
         module_id: i64,
         depends: &[String],
     ) -> Result<(), LoaderError> {
-        let domain = Domain::condition("module_id", DomainOperator::Equal, json!(module_id));
+        let domain = Domain::equal("module_id", json!(module_id));
         environment
             .search(Self::DEPENDENCY_MODEL, &domain, &SearchOptions::new())
             .await?
@@ -119,7 +119,7 @@ impl ModuleRecorder {
         let known = environment
             .search_read(
                 Self::MODULE_MODEL,
-                &Domain::condition("name", DomainOperator::In, json!(depends)),
+                &Domain::is_in("name", json!(depends)),
                 &["name"],
                 &SearchOptions::new(),
             )

@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
 use crisol_module_base::jobs::ReportBatch;
 use crisol_orm::{
@@ -126,7 +126,7 @@ async fn reports_print_html_and_pdf_with_attachments() {
     let attachments = environment
         .search_read(
             "ir.attachment",
-            &Domain::condition("res_model", DomainOperator::Equal, json!("res.partner")),
+            &Domain::equal("res_model", json!("res.partner")),
             &["name", "res_id", "mimetype"],
             &SearchOptions::new().order("id"),
         )
@@ -248,9 +248,8 @@ async fn many_records_print_through_a_job() {
     let files = environment
         .search_read(
             "ir.attachment",
-            &Domain::condition("res_model", DomainOperator::Equal, json!("crisol.job")).and(
-                Domain::condition("res_id", DomainOperator::Equal, json!(job_id)),
-            ),
+            &Domain::equal("res_model", json!("crisol.job"))
+                .and(Domain::equal("res_id", json!(job_id))),
             &["name", "mimetype"],
             &SearchOptions::new(),
         )

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crisol_core::{Domain, DomainOperator, FieldDefinition, Value};
+use crisol_core::{Domain, FieldDefinition, Value};
 use crisol_loader::ModelReflector;
 use crisol_orm::{Environment, ModelSchema, SearchOptions};
 use serde_json::json;
@@ -32,7 +32,7 @@ impl FieldLabels {
         {
             return Ok(labels);
         }
-        let domain = Domain::condition("model", DomainOperator::Equal, json!(schema.name));
+        let domain = Domain::equal("model", json!(schema.name));
         let rows = environment
             .search_read(
                 ModelReflector::FIELD_MODEL,
@@ -57,7 +57,7 @@ impl FieldLabels {
                 .insert(text("name"), (text("field_description"), text("help")));
         }
         let field_ids: Vec<i64> = names_by_id.keys().copied().collect();
-        let domain = Domain::condition("field_id", DomainOperator::In, json!(field_ids));
+        let domain = Domain::is_in("field_id", json!(field_ids));
         let options = environment
             .search_read(
                 ModelReflector::SELECTION_MODEL,

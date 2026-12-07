@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
@@ -39,7 +39,7 @@ impl GroupImplication {
         let mut found = BTreeSet::from([group_id]);
         let mut pending = vec![group_id];
         while !pending.is_empty() {
-            let domain = Domain::condition("implied_ids", DomainOperator::In, json!(pending));
+            let domain = Domain::is_in("implied_ids", json!(pending));
             let implying = environment
                 .as_superuser(async |environment| {
                     environment

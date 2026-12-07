@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
@@ -59,16 +59,8 @@ impl ApiKeyAuthenticator {
             return Err(SecurityError::NotAuthenticated);
         }
         let token = SessionToken::from_value(key);
-        let domain = Domain::condition(
-            "index",
-            DomainOperator::Equal,
-            json!(&key[..Self::INDEX_LENGTH]),
-        )
-        .and(Domain::condition(
-            "key",
-            DomainOperator::Equal,
-            json!(token.digest()),
-        ));
+        let domain = Domain::equal("index", json!(&key[..Self::INDEX_LENGTH]))
+            .and(Domain::equal("key", json!(token.digest())));
         let keys = environment
             .search_read(
                 Self::API_KEY_MODEL,

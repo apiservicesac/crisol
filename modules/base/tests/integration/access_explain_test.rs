@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::SearchOptions;
 use crisol_testkit::TestDatabase;
 use serde_json::json;
@@ -18,13 +18,13 @@ async fn explain_access_answers_with_the_deciding_permissions_first() {
     let admin = first_id(
         &mut environment,
         "res.users",
-        Domain::condition("login", DomainOperator::Equal, json!("admin")),
+        Domain::equal("login", json!("admin")),
     )
     .await;
     let partner_model = first_id(
         &mut environment,
         "ir.model",
-        Domain::condition("model", DomainOperator::Equal, json!("res.partner")),
+        Domain::equal("model", json!("res.partner")),
     )
     .await;
     let wizard = environment
@@ -83,7 +83,7 @@ async fn explain_access_answers_with_the_deciding_permissions_first() {
             environment
                 .search(
                     "crisol.access.explain.line",
-                    &Domain::condition("explain_id", DomainOperator::Equal, json!(wizard.ids()[0])),
+                    &Domain::equal("explain_id", json!(wizard.ids()[0])),
                     &SearchOptions::new(),
                 )
                 .await
@@ -102,7 +102,7 @@ async fn see_as_this_user_answers_the_client_action_with_the_user() {
     let admin = first_id(
         &mut environment,
         "res.users",
-        Domain::condition("login", DomainOperator::Equal, json!("admin")),
+        Domain::equal("login", json!("admin")),
     )
     .await;
     let action = environment
@@ -122,7 +122,7 @@ async fn explain_access_covers_the_named_operations_of_methods() {
     let admin = first_id(
         &mut environment,
         "res.users",
-        Domain::condition("login", DomainOperator::Equal, json!("admin")),
+        Domain::equal("login", json!("admin")),
     )
     .await;
     let options = environment
@@ -140,7 +140,7 @@ async fn explain_access_covers_the_named_operations_of_methods() {
     let key_model = first_id(
         &mut environment,
         "ir.model",
-        Domain::condition("model", DomainOperator::Equal, json!("res.users.apikeys")),
+        Domain::equal("model", json!("res.users.apikeys")),
     )
     .await;
     let wizard = environment
@@ -169,7 +169,7 @@ async fn explain_access_covers_the_named_operations_of_methods() {
     let partner_model = first_id(
         &mut environment,
         "ir.model",
-        Domain::condition("model", DomainOperator::Equal, json!("res.partner")),
+        Domain::equal("model", json!("res.partner")),
     )
     .await;
     wizard

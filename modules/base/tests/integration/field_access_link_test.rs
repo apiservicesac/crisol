@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::SearchOptions;
 use crisol_testkit::TestDatabase;
 use serde_json::json;
@@ -10,9 +10,7 @@ async fn field_access_entries_are_listed_on_their_field() {
     let vat = environment
         .search(
             "ir.model.fields",
-            &Domain::condition("model", DomainOperator::Equal, json!("res.partner")).and(
-                Domain::condition("name", DomainOperator::Equal, json!("vat")),
-            ),
+            &Domain::equal("model", json!("res.partner")).and(Domain::equal("name", json!("vat"))),
             &SearchOptions::new(),
         )
         .await

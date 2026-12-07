@@ -34,9 +34,7 @@ impl Authenticator {
         login: &str,
         password: &str,
     ) -> Result<i64, SecurityError> {
-        let domain = Domain::condition("login", DomainOperator::Equal, json!(login)).and(
-            Domain::condition("active", DomainOperator::Equal, json!(true)),
-        );
+        let domain = Domain::equal("login", json!(login)).and(Domain::equal("active", json!(true)));
         let users = environment
             .search_read(
                 UserContextLoader::USER_MODEL,
@@ -111,12 +109,8 @@ impl Authenticator {
         environment: &mut Environment,
         token: &SessionToken,
     ) -> Result<(i64, i64), SecurityError> {
-        let domain = Domain::condition("token_hash", DomainOperator::Equal, json!(token.digest()))
-            .and(Domain::condition(
-                "second_factor_pending",
-                DomainOperator::Equal,
-                json!(true),
-            ))
+        let domain = Domain::equal("token_hash", json!(token.digest()))
+            .and(Domain::equal("second_factor_pending", json!(true)))
             .and(Domain::condition(
                 "expires_at",
                 DomainOperator::Greater,
@@ -225,7 +219,7 @@ impl Authenticator {
         environment: &mut Environment,
         token: &SessionToken,
     ) -> Result<(), SecurityError> {
-        let domain = Domain::condition("token_hash", DomainOperator::Equal, json!(token.digest()));
+        let domain = Domain::equal("token_hash", json!(token.digest()));
         let sessions = environment
             .search(Self::SESSION_MODEL, &domain, &SearchOptions::new())
             .await?;
@@ -239,7 +233,7 @@ impl Authenticator {
         login: &str,
         password: &str,
     ) -> Result<(), SecurityError> {
-        let domain = Domain::condition("login", DomainOperator::Equal, json!(login));
+        let domain = Domain::equal("login", json!(login));
         let users = environment
             .search(
                 UserContextLoader::USER_MODEL,
@@ -265,7 +259,7 @@ impl Authenticator {
         environment: &mut Environment,
         user_ids: &[i64],
     ) -> Result<(), SecurityError> {
-        let mut domain = Domain::condition("user_id", DomainOperator::In, json!(user_ids));
+        let mut domain = Domain::is_in("user_id", json!(user_ids));
         if let Some(current) = environment.session_id() {
             domain = domain.and(Domain::condition(
                 "id",

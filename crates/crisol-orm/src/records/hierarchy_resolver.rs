@@ -113,7 +113,7 @@ impl HierarchyResolver {
                     .iter()
                     .flat_map(|path| ParentPathMaintainer::ids_of(path))
                     .collect();
-                Domain::condition(ModelSchema::ID, DomainOperator::In, json!(ancestors))
+                Domain::is_in(ModelSchema::ID, json!(ancestors))
             }
         };
         Ok(match prefix.is_empty() {

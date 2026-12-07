@@ -1,5 +1,5 @@
 use crisol_core::typed::{Many2one, One2many};
-use crisol_core::{CrisolError, Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{CrisolError, Domain, FieldValues, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, Operation, OrmError, RecordSet, SearchOptions};
 use crisol_security::{AccessExplanation, PermissionEngine, PermissionExplainer};
@@ -193,7 +193,7 @@ impl AccessExplanationWizard {
         model: &str,
         explanation: &AccessExplanation,
     ) -> Result<(), OrmError> {
-        let of_wizard = Domain::condition("explain_id", DomainOperator::Equal, json!(wizard_id));
+        let of_wizard = Domain::equal("explain_id", json!(wizard_id));
         for line_model in [AccessExplanationLine::NAME, AccessExplanationField::NAME] {
             environment
                 .search(line_model, &of_wizard, &SearchOptions::new())
@@ -262,8 +262,7 @@ impl AccessExplanationWizard {
         let reflected = environment
             .search_read(
                 ReflectedField::NAME,
-                &Domain::condition("model", DomainOperator::Equal, json!(model))
-                    .and(Domain::condition("name", DomainOperator::In, json!(names))),
+                &Domain::equal("model", json!(model)).and(Domain::is_in("name", json!(names))),
                 &["name"],
                 &SearchOptions::new(),
             )

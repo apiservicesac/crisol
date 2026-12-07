@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_loader::{InstallReport, ModuleInstaller, OrphanCleaner};
 use crisol_orm::{Environment, Module, RegistryBuilder, SearchOptions};
 use serde_json::json;
@@ -31,9 +31,8 @@ impl ModuleOperations {
         let pending = environment
             .search_read(
                 Self::MODULE_MODEL,
-                &Domain::condition(
+                &Domain::is_in(
                     "state",
-                    DomainOperator::In,
                     json!([Self::TO_INSTALL, Self::TO_REMOVE, Self::TO_UPGRADE]),
                 ),
                 &["name", "state"],
@@ -54,7 +53,7 @@ impl ModuleOperations {
         let (to_install, to_remove) = (names_in(Self::TO_INSTALL), names_in(Self::TO_REMOVE));
         let mut report = InstallReport::default();
         OrphanCleaner::remove_module_data(&mut environment, &to_remove, &mut report).await?;
-        let removed = Domain::condition("name", DomainOperator::In, json!(to_remove));
+        let removed = Domain::is_in("name", json!(to_remove));
         environment
             .search(Self::MODULE_MODEL, &removed, &SearchOptions::new())
             .await?

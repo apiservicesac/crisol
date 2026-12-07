@@ -24,6 +24,28 @@ impl Domain {
         Domain::Condition(DomainCondition::new(path, operator, value))
     }
 
+    /// `[path, "=", value]`.
+    pub fn equal(path: &str, value: serde_json::Value) -> Self {
+        Self::condition(path, super::DomainOperator::Equal, value)
+    }
+
+    /// `[path, "in", values]`.
+    pub fn is_in(path: &str, values: serde_json::Value) -> Self {
+        Self::condition(path, super::DomainOperator::In, values)
+    }
+
+    /// Records matching either domain (`["|", self, other]`).
+    pub fn or(self, other: Domain) -> Self {
+        match (self, other) {
+            (Domain::False, domain) | (domain, Domain::False) => domain,
+            (Domain::Or(mut left), domain) => {
+                left.push(domain);
+                Domain::Or(left)
+            }
+            (left, right) => Domain::Or(vec![left, right]),
+        }
+    }
+
     pub fn and(self, other: Domain) -> Self {
         match (self, other) {
             (Domain::True, domain) | (domain, Domain::True) => domain,

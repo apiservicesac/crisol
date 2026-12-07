@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_module_mail::models::Notification;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
@@ -29,13 +29,15 @@ impl SmsQueue {
 
     /// Sends the due queued messages (the scheduled action's job).
     pub async fn process(environment: &mut Environment) -> Result<usize, OrmError> {
-        let domain = DomainParser::parse(&json!([
-            ["state", "=", Self::OUTGOING],
-            ["to_delete", "=", false],
-            "|",
-            ["scheduled_date", "=", false],
-            ["scheduled_date", "<=", Utc::now().to_rfc3339()]
-        ]))?;
+        let domain = Domain::equal("state", json!(Self::OUTGOING))
+            .and(Domain::equal("to_delete", json!(false)))
+            .and(
+                Domain::equal("scheduled_date", json!(false)).or(Domain::condition(
+                    "scheduled_date",
+                    DomainOperator::LessOrEqual,
+                    json!(Utc::now().to_rfc3339()),
+                )),
+            );
         let due = environment
             .as_superuser(async |environment| {
                 environment
@@ -169,10 +171,8 @@ impl SmsQueue {
         sms_ids: &[i64],
         values: FieldValues,
     ) -> Result<(), OrmError> {
-        let domain = DomainParser::parse(&json!([
-            ["notification_type", "=", "sms"],
-            ["sms_id_int", "in", sms_ids]
-        ]))?;
+        let domain = Domain::equal("notification_type", json!("sms"))
+            .and(Domain::is_in("sms_id_int", json!(sms_ids)));
         let notifications = environment
             .search(Notification::NAME, &domain, &SearchOptions::new())
             .await?;
@@ -218,7 +218,7 @@ impl SmsQueue {
         sms_values: FieldValues,
         notification_values: FieldValues,
     ) -> Result<(), OrmError> {
-        let domain = DomainParser::parse(&json!([["id", "in", ids], ["state", "in", from]]))?;
+        let domain = Domain::is_in("id", json!(ids)).and(Domain::is_in("state", json!(from)));
         let messages = environment
             .search(Sms::NAME, &domain, &SearchOptions::new())
             .await?;

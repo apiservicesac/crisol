@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use chrono::NaiveDate;
-use crisol_core::{DomainParser, ServerDateFormat, Value};
+use crisol_core::{Domain, ServerDateFormat, Value};
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -29,7 +29,7 @@ impl ActivitySummary {
             return Ok(ComputeArguments::same_for_all(arguments, Json::Bool(false)));
         }
         let domain =
-            DomainParser::parse(&json!([["res_model", "=", model], ["res_id", "in", ids]]))?;
+            Domain::equal("res_model", json!(model)).and(Domain::is_in("res_id", json!(ids)));
         let rows = environment
             .as_superuser(async |environment| {
                 environment

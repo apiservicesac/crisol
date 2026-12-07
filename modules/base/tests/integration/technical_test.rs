@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore, ViewArchService};
 use crisol_orm::{Environment, SearchOptions};
 use crisol_testkit::TestDatabase;
@@ -6,9 +6,7 @@ use crisol_views::XmlDocumentWriter;
 use serde_json::json;
 
 async fn field(environment: &mut Environment, model: &str, name: &str) -> FieldValues {
-    let domain = Domain::condition("model", DomainOperator::Equal, json!(model)).and(
-        Domain::condition("name", DomainOperator::Equal, json!(name)),
-    );
+    let domain = Domain::equal("model", json!(model)).and(Domain::equal("name", json!(name)));
     environment
         .search_read(
             "ir.model.fields",
@@ -134,7 +132,7 @@ async fn installed_modules_carry_their_manifest() {
     let modules = environment
         .search_read(
             "ir.module.module",
-            &Domain::condition("name", DomainOperator::Equal, json!("base")),
+            &Domain::equal("name", json!("base")),
             &[
                 "shortdesc",
                 "author",

@@ -1,5 +1,5 @@
 use chrono::{NaiveDate, NaiveDateTime};
-use crisol_core::{Domain, DomainOperator, ServerDateFormat, Value};
+use crisol_core::{Domain, ServerDateFormat, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use rust_decimal::Decimal;
 use serde_json::json;
@@ -21,7 +21,7 @@ pub struct LanguageFormats {
 impl LanguageFormats {
     /// The formats of a language code (`es_PE`); English's when it is unknown.
     pub async fn load(environment: &mut Environment, code: &str) -> Result<Self, OrmError> {
-        let domain = Domain::condition("code", DomainOperator::Equal, json!(code));
+        let domain = Domain::equal("code", json!(code));
         let rows = environment
             .as_superuser(async |environment| {
                 let active_test = environment.active_test();

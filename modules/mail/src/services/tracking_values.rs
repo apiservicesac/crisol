@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use chrono::{NaiveTime, TimeZone, Utc};
-use crisol_core::{DomainParser, FieldDefinition, FieldKind, FieldValues, Value};
+use crisol_core::{Domain, FieldDefinition, FieldKind, FieldValues, Value};
 use crisol_module_base::models::ReflectedField;
 use crisol_orm::{Environment, ModelSchema, OrmError, SearchOptions};
 use serde_json::json;
@@ -187,7 +187,7 @@ impl TrackingValues {
         fields: &[&FieldDefinition],
     ) -> Result<HashMap<String, i64>, OrmError> {
         let names: Vec<&str> = fields.iter().map(|field| field.name.as_str()).collect();
-        let domain = DomainParser::parse(&json!([["model", "=", model], ["name", "in", names]]))?;
+        let domain = Domain::equal("model", json!(model)).and(Domain::is_in("name", json!(names)));
         let rows = environment
             .as_superuser(async |environment| {
                 environment

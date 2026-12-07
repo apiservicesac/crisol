@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use crate::support::{FixedPolicy, SalesModule, TestDatabase};
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::{OrmError, SearchOptions};
 use serde_json::json;
 
@@ -70,7 +70,7 @@ async fn an_access_policy_filters_searches_and_guards_every_operation() {
         matches!(denied, OrmError::AccessDenied { ref ids, .. } if ids == &vec![cusco]),
         "{denied}"
     );
-    let hidden_search = Domain::condition("active", DomainOperator::Equal, json!(true));
+    let hidden_search = Domain::equal("active", json!(true));
     assert!(matches!(
         scoped
             .search("res.partner", &hidden_search, &SearchOptions::new())

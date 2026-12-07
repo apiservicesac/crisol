@@ -1,5 +1,5 @@
 use crisol_core::typed::{Many2one, One2many};
-use crisol_core::{CodeTerm, CrisolError, Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{CodeTerm, CrisolError, Domain, FieldValues, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
@@ -142,9 +142,8 @@ impl InstalledModule {
         arguments: Json,
     ) -> Result<Json, OrmError> {
         let _ = arguments;
-        let installed = Domain::condition("id", DomainOperator::In, json!(records.ids())).and(
-            Domain::condition("state", DomainOperator::Equal, json!(Self::INSTALLED)),
-        );
+        let installed = Domain::is_in("id", json!(records.ids()))
+            .and(Domain::equal("state", json!(Self::INSTALLED)));
         let marked = environment
             .as_superuser(async |environment| Self::mark_upgrade(environment, &installed).await)
             .await;

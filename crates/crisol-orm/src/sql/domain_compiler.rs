@@ -221,7 +221,7 @@ impl<'a> DomainCompiler<'a> {
         let subdomain = if is_empty_check {
             Domain::True
         } else {
-            Domain::condition(ModelSchema::ID, DomainOperator::In, condition.value.clone())
+            Domain::is_in(ModelSchema::ID, condition.value.clone())
         };
         let negate = match (condition.operator, is_empty_check) {
             (DomainOperator::Equal | DomainOperator::In, true) => true,

@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::sql::SqlStatement;
 use crisol_orm::{Environment, SchemaSynchronizer, SearchOptions};
 use crisol_testkit::TestDatabase;
@@ -6,7 +6,7 @@ use serde_json::json;
 use sqlx::Row;
 
 async fn country(environment: &mut Environment, code: &str) -> i64 {
-    let domain = Domain::condition("code", DomainOperator::Equal, json!(code));
+    let domain = Domain::equal("code", json!(code));
     environment
         .search("res.country", &domain, &SearchOptions::new())
         .await
@@ -172,9 +172,8 @@ async fn addresses_follow_the_country_format_and_accounts_are_sanitized() {
     let state = environment
         .search(
             "res.country.state",
-            &Domain::condition("country_id", DomainOperator::Equal, json!(united_states)).and(
-                Domain::condition("code", DomainOperator::Equal, json!("NY")),
-            ),
+            &Domain::equal("country_id", json!(united_states))
+                .and(Domain::equal("code", json!("NY"))),
             &SearchOptions::new(),
         )
         .await
@@ -301,7 +300,7 @@ async fn company_type_is_computed_from_is_company_and_written_back() {
 async fn languages_and_timezones_are_selections_and_contacts_take_their_company_language() {
     let database = TestDatabase::with_base("base_partner_language").await;
     let mut environment = database.environment().await;
-    let spanish = Domain::condition("code", DomainOperator::Equal, json!("es_PE"));
+    let spanish = Domain::equal("code", json!("es_PE"));
     environment
         .search(
             "res.lang",
@@ -412,7 +411,7 @@ async fn contacts_count_the_active_languages_and_know_their_timezone_offset() {
         read_one(&mut environment, ann, "active_lang_count").await,
         Value::Integer(1)
     );
-    let spanish = Domain::condition("code", DomainOperator::Equal, json!("es_PE"));
+    let spanish = Domain::equal("code", json!("es_PE"));
     let peru = environment
         .search(
             "res.lang",

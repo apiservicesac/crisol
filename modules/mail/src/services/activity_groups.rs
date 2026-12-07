@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use crisol_core::{DomainParser, Value};
+use crisol_core::{Domain, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -18,7 +18,7 @@ impl ActivityGroups {
         let Some(user_id) = environment.user_id() else {
             return Ok(json!([]));
         };
-        let domain = DomainParser::parse(&json!([["user_id", "=", user_id]]))?;
+        let domain = Domain::equal("user_id", json!(user_id));
         let rows = environment
             .as_superuser(async |environment| {
                 environment

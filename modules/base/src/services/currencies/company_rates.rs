@@ -179,17 +179,12 @@ impl CompanyRates {
         if currencies.is_empty() {
             return Ok(HashMap::new());
         }
-        let mut domain = Domain::condition(
-            "currency_id",
-            DomainOperator::In,
-            Json::from(currencies.to_vec()),
-        )
-        .and(Domain::condition("rate", DomainOperator::Greater, 0.into()))
-        .and(Domain::condition(
-            "company_id",
-            DomainOperator::In,
-            serde_json::json!([company.map_or(Json::Bool(false), Json::from), false]),
-        ));
+        let mut domain = Domain::is_in("currency_id", Json::from(currencies.to_vec()))
+            .and(Domain::condition("rate", DomainOperator::Greater, 0.into()))
+            .and(Domain::is_in(
+                "company_id",
+                serde_json::json!([company.map_or(Json::Bool(false), Json::from), false]),
+            ));
         if let Some(until) = until {
             domain = domain.and(Domain::condition(
                 "name",

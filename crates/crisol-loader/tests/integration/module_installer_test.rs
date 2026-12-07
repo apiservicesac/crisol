@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use crisol_core::{Domain, DomainOperator, FieldKind};
+use crisol_core::{Domain, FieldKind};
 use crisol_loader::{
     AddonsDirectory, ExternalIdentifier, ExternalIdentifierStore, ModuleInstaller, ViewArchService,
 };
@@ -45,10 +45,7 @@ async fn xml_module_extends_model_and_view_and_reinstall_updates() {
         .await
         .unwrap();
     let protected = environment
-        .search_count(
-            "ir.model.data",
-            &Domain::condition("noupdate", DomainOperator::Equal, json!(true)),
-        )
+        .search_count("ir.model.data", &Domain::equal("noupdate", json!(true)))
         .await
         .unwrap();
     assert_eq!(

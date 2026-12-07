@@ -1,4 +1,4 @@
-use crisol_core::{DomainParser, Value};
+use crisol_core::{Domain, Value};
 use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore};
 use crisol_orm::{Environment, SearchOptions};
 use crisol_views::XmlDocumentParser;
@@ -59,7 +59,7 @@ impl ViewLocator {
             )));
         }
         let domain =
-            DomainParser::parse(&json!([["model", "=", model], ["inherit_id", "=", false]]))?;
+            Domain::equal("model", json!(model)).and(Domain::equal("inherit_id", json!(false)));
         let views = environment
             .search_read(
                 Self::VIEW_MODEL,

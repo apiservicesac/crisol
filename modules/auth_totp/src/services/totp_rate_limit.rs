@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{CodeTerm, DomainParser, FieldKind, FieldValues, Value};
+use crisol_core::{CodeTerm, Domain, DomainOperator, FieldKind, FieldValues, Value};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
@@ -34,11 +34,13 @@ impl TotpRateLimit {
         ip: Option<&str>,
     ) -> Result<Option<String>, OrmError> {
         let since = Utc::now() - Duration::seconds(Self::INTERVAL_SECONDS);
-        let domain = DomainParser::parse(&json!([
-            ["user_id", "=", user_id],
-            ["limit_type", "=", limit_type],
-            ["create_date", ">=", since.to_rfc3339()]
-        ]))?;
+        let domain = Domain::equal("user_id", json!(user_id))
+            .and(Domain::equal("limit_type", json!(limit_type)))
+            .and(Domain::condition(
+                "create_date",
+                DomainOperator::GreaterOrEqual,
+                json!(since.to_rfc3339()),
+            ));
         Self::serialize(environment, user_id, limit_type).await?;
 
         environment
@@ -93,10 +95,8 @@ impl TotpRateLimit {
         user_id: i64,
         limit_type: &str,
     ) -> Result<(), OrmError> {
-        let domain = DomainParser::parse(&json!([
-            ["user_id", "=", user_id],
-            ["limit_type", "=", limit_type]
-        ]))?;
+        let domain = Domain::equal("user_id", json!(user_id))
+            .and(Domain::equal("limit_type", json!(limit_type)));
 
         environment
             .as_superuser(async |environment| {

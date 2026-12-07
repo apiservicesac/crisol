@@ -1,8 +1,6 @@
 use std::collections::BTreeSet;
 
-use crisol_core::{
-    CrisolError, Domain, DomainOperator, FieldValues, ModuleGraph, ModuleManifest, Value,
-};
+use crisol_core::{CrisolError, Domain, FieldValues, ModuleGraph, ModuleManifest, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -117,7 +115,7 @@ impl ModuleChanges {
         manifest: &ModuleManifest,
         state: &str,
     ) -> Result<(), OrmError> {
-        let domain = Domain::condition("name", DomainOperator::Equal, json!(manifest.name));
+        let domain = Domain::equal("name", json!(manifest.name));
         let existing = environment
             .search(InstalledModule::NAME, &domain, &SearchOptions::new())
             .await?;

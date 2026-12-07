@@ -183,8 +183,8 @@ async fn phones_are_found_however_they_were_typed() {
     let without = environment
         .search(
             "res.partner",
-            &Domain::condition("phone_mobile_search", DomainOperator::Equal, json!(false))
-                .and(Domain::condition("id", DomainOperator::In, json!(ids))),
+            &Domain::equal("phone_mobile_search", json!(false))
+                .and(Domain::is_in("id", json!(ids))),
             &SearchOptions::new(),
         )
         .await

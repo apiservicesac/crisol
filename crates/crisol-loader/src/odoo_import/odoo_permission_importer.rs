@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
@@ -152,17 +152,9 @@ impl OdooPermissionImporter {
         label: &str,
         report: &mut PermissionImportReport,
     ) -> Result<Vec<String>, LoaderError> {
-        let domain = Domain::condition("model", DomainOperator::Equal, json!(model))
-            .and(Domain::condition(
-                "group_id",
-                DomainOperator::Equal,
-                json!(group_id),
-            ))
-            .and(Domain::condition(
-                "note",
-                DomainOperator::Equal,
-                json!(Self::IMPORTED_ACCESS),
-            ));
+        let domain = Domain::equal("model", json!(model))
+            .and(Domain::equal("group_id", json!(group_id)))
+            .and(Domain::equal("note", json!(Self::IMPORTED_ACCESS)));
         let grants = environment
             .search_read(
                 Self::GRANT_MODEL,

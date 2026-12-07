@@ -2,7 +2,7 @@
 //! one must fail or show nothing.
 
 use crate::support::PermissionFixture;
-use crisol_core::{CrisolError, Domain, DomainOperator, DomainParser, FieldValues, Value};
+use crisol_core::{CrisolError, Domain, DomainParser, FieldValues, Value};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_security::{Authenticator, UserContextLoader};
@@ -123,7 +123,7 @@ async fn the_engine_itself_still_reads_sensitive_fields() {
     Authenticator::verify_password(&mut environment, bob, "bob-password")
         .await
         .unwrap();
-    let by_login = Domain::condition("login", DomainOperator::Equal, json!("bob"));
+    let by_login = Domain::equal("login", json!("bob"));
     assert_eq!(
         search_users(&mut environment, json!([["login", "=", "bob"]])).await,
         vec![bob]
@@ -548,7 +548,7 @@ async fn hidden_fields_cannot_be_grouped_ordered_or_summed() {
         environment
             .read_group(
                 "res.partner",
-                &Domain::condition("city", DomainOperator::Equal, json!("Lima")),
+                &Domain::equal("city", json!("Lima")),
                 "name",
                 &[],
             )

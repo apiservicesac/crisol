@@ -1,11 +1,11 @@
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::{Environment, SearchOptions};
 use crisol_testkit::TestDatabase;
 use rust_decimal::Decimal;
 use serde_json::json;
 
 async fn find(environment: &mut Environment, model: &str, field_name: &str, value: &str) -> i64 {
-    let domain = Domain::condition(field_name, DomainOperator::Equal, json!(value));
+    let domain = Domain::equal(field_name, json!(value));
     environment
         .search(
             model,

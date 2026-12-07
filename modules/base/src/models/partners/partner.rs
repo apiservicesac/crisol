@@ -1,5 +1,5 @@
 use crisol_core::typed::{Html, Image, Many2many, Many2one, One2many};
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 
@@ -316,7 +316,7 @@ impl Partner {
         arguments: serde_json::Value,
     ) -> Result<serde_json::Value, OrmError> {
         let _ = (records, arguments);
-        let domain = Domain::condition("active", DomainOperator::Equal, true.into());
+        let domain = Domain::equal("active", true.into());
         let languages = environment
             .search_read(
                 Language::NAME,
@@ -347,7 +347,7 @@ impl Partner {
         arguments: serde_json::Value,
     ) -> Result<serde_json::Value, OrmError> {
         let _ = records;
-        let domain = Domain::condition("active", DomainOperator::Equal, true.into());
+        let domain = Domain::equal("active", true.into());
         let count = environment
             .as_superuser(async |environment| {
                 environment.search_count(Language::NAME, &domain).await

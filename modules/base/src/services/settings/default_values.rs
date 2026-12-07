@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use crisol_core::{BoxFuture, CrisolError, Domain, DomainOperator, FieldKind, FieldValues, Value};
+use crisol_core::{BoxFuture, CrisolError, Domain, FieldKind, FieldValues, Value};
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{DefaultsProvider, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
@@ -101,22 +101,16 @@ impl DefaultValues {
         company_id: Option<i64>,
     ) -> Result<Option<(i64, String)>, OrmError> {
         let field_id = Self::field_id(environment, model, field_name).await?;
-        let domain = Domain::condition("field_id", DomainOperator::Equal, json!(field_id))
-            .and(Domain::condition(
+        let domain = Domain::equal("field_id", json!(field_id))
+            .and(Domain::equal(
                 "user_id",
-                DomainOperator::Equal,
                 user_id.map_or(json!(false), |id| json!(id)),
             ))
-            .and(Domain::condition(
+            .and(Domain::equal(
                 "company_id",
-                DomainOperator::Equal,
                 company_id.map_or(json!(false), |id| json!(id)),
             ))
-            .and(Domain::condition(
-                "condition",
-                DomainOperator::Equal,
-                json!(false),
-            ));
+            .and(Domain::equal("condition", json!(false)));
         let rows = environment
             .search_read(
                 DefaultValue::NAME,
@@ -138,9 +132,8 @@ impl DefaultValues {
         model: &str,
         field_name: &str,
     ) -> Result<i64, OrmError> {
-        let domain = Domain::condition("model", DomainOperator::Equal, json!(model)).and(
-            Domain::condition("name", DomainOperator::Equal, json!(field_name)),
-        );
+        let domain =
+            Domain::equal("model", json!(model)).and(Domain::equal("name", json!(field_name)));
         let found = environment
             .search(
                 ReflectedField::NAME,

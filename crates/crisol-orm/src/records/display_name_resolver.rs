@@ -28,7 +28,7 @@ impl DisplayNameResolver {
                 .map(|id| (*id, Self::fallback(schema, *id)))
                 .collect());
         };
-        let domain = Domain::condition(ModelSchema::ID, DomainOperator::In, json!(ids));
+        let domain = Domain::is_in(ModelSchema::ID, json!(ids));
         let rows = environment
             .search_read(
                 model,

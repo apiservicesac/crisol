@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use crisol_core::{BaseGroups, FieldValues, Value};
+use crisol_core::{BaseGroups, Domain, FieldValues, Value};
 use crisol_module_base::models::{Partner, User};
 use crisol_module_base::services::GroupImplication;
 use crisol_orm::{Environment, OrmError, SearchOptions};
@@ -149,12 +149,10 @@ impl RecipientNotifier {
         }
         let res_ids: BTreeSet<i64> = notifying.iter().map(|message| message.1).collect();
         let subtypes: BTreeSet<i64> = notifying.iter().map(|message| message.2).collect();
-        let domain = crisol_core::DomainParser::parse(&json!([
-            ["res_model", "=", model],
-            ["res_id", "in", res_ids],
-            ["subtype_ids", "in", subtypes],
-            ["partner_id.active", "=", true]
-        ]))?;
+        let domain = Domain::equal("res_model", json!(model))
+            .and(Domain::is_in("res_id", json!(res_ids)))
+            .and(Domain::is_in("subtype_ids", json!(subtypes)))
+            .and(Domain::equal("partner_id.active", json!(true)));
         let rows = environment
             .search_read(
                 Follower::NAME,
@@ -190,11 +188,7 @@ impl RecipientNotifier {
         environment: &mut Environment,
         partner_ids: &BTreeSet<i64>,
     ) -> Result<BTreeMap<i64, (String, bool)>, OrmError> {
-        let domain = crisol_core::DomainParser::parse(&json!([[
-            "partner_id",
-            "in",
-            partner_ids.iter().collect::<Vec<_>>()
-        ]]))?;
+        let domain = Domain::is_in("partner_id", json!(partner_ids.iter().collect::<Vec<_>>()));
         let rows = environment
             .search_read(
                 User::NAME,

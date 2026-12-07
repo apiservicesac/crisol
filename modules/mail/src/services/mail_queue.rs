@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_module_base::models::{Attachment, MailServer};
 use crisol_module_base::services::{ConfigParameters, MailServerSettings};
 use crisol_orm::{Environment, OrmError, SearchOptions};
@@ -36,12 +36,13 @@ impl MailQueue {
 
     /// Sends the due outgoing emails (the scheduled action's job).
     pub async fn process(environment: &mut Environment) -> Result<usize, OrmError> {
-        let domain = DomainParser::parse(&json!([
-            ["state", "=", Self::OUTGOING],
-            "|",
-            ["scheduled_date", "=", false],
-            ["scheduled_date", "<=", Utc::now().to_rfc3339()]
-        ]))?;
+        let domain = Domain::equal("state", json!(Self::OUTGOING)).and(
+            Domain::equal("scheduled_date", json!(false)).or(Domain::condition(
+                "scheduled_date",
+                DomainOperator::LessOrEqual,
+                json!(Utc::now().to_rfc3339()),
+            )),
+        );
         let due = environment
             .as_superuser(async |environment| {
                 environment
@@ -64,10 +65,8 @@ impl MailQueue {
         environment: &mut Environment,
         mail_id: i64,
     ) -> Result<Option<String>, OrmError> {
-        let domain = DomainParser::parse(&json!([
-            ["id", "=", mail_id],
-            ["state", "=", Self::EXCEPTION]
-        ]))?;
+        let domain =
+            Domain::equal("id", json!(mail_id)).and(Domain::equal("state", json!(Self::EXCEPTION)));
         let rows = environment
             .as_superuser(async |environment| {
                 environment
@@ -345,7 +344,7 @@ impl MailQueue {
                     .with("failure_reason", failure.reason.as_str()),
             ),
         };
-        let domain = DomainParser::parse(&json!([["mail_mail_id", "=", mail_id]]))?;
+        let domain = Domain::equal("mail_mail_id", json!(mail_id));
         let notifications = environment
             .search(Notification::NAME, &domain, &SearchOptions::new())
             .await?;
@@ -393,7 +392,7 @@ impl MailQueue {
         from: &[&str],
         to: &str,
     ) -> Result<(), OrmError> {
-        let domain = DomainParser::parse(&json!([["id", "in", ids], ["state", "in", from]]))?;
+        let domain = Domain::is_in("id", json!(ids)).and(Domain::is_in("state", json!(from)));
 
         environment
             .as_superuser(async |environment| {

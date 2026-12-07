@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_security::SessionToken;
@@ -62,13 +62,18 @@ impl TrustedDevices {
         if key.trim().is_empty() {
             return Ok(false);
         }
-        let domain = DomainParser::parse(&json!([
-            ["user_id", "=", user_id],
-            ["key", "=", SessionToken::from_value(key.trim()).digest()],
-            "|",
-            ["expiration_date", "=", false],
-            ["expiration_date", ">", Utc::now().to_rfc3339()]
-        ]))?;
+        let domain = Domain::equal("user_id", json!(user_id))
+            .and(Domain::equal(
+                "key",
+                json!(SessionToken::from_value(key.trim()).digest()),
+            ))
+            .and(
+                Domain::equal("expiration_date", json!(false)).or(Domain::condition(
+                    "expiration_date",
+                    DomainOperator::Greater,
+                    json!(Utc::now().to_rfc3339()),
+                )),
+            );
         let count = environment
             .as_superuser(async |environment| {
                 environment.search_count(TrustedDevice::NAME, &domain).await
@@ -79,7 +84,7 @@ impl TrustedDevices {
 
     /// Forgets every trusted browser of the users (Odoo's `_revoke_all_devices`).
     pub async fn revoke(environment: &mut Environment, user_ids: &[i64]) -> Result<(), OrmError> {
-        let domain = DomainParser::parse(&json!([["user_id", "in", user_ids]]))?;
+        let domain = Domain::is_in("user_id", json!(user_ids));
 
         environment
             .as_superuser(async |environment| {
