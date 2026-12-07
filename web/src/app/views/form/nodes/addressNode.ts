@@ -3,7 +3,7 @@ import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { fieldElements, isArchElement, textContent } from '../../../core/arch/archQueries';
-import { FormContext } from '../formContext';
+import { FormContext } from '../host/formContext';
 import { FieldNode } from './fieldNode';
 
 /**

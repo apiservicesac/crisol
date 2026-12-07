@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, computed, inject, input } from '@angular/core';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { matchesSearch } from '../../core/format/searchText';
-import { FormContext } from '../form/formContext';
+import { FormContext } from '../form/host/formContext';
 import { childElements } from '../../core/arch/archQueries';
 import { HighlightText } from './highlightText';
 import { blockMatches } from './settingsArch';

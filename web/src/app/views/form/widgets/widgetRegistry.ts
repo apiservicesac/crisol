@@ -1,19 +1,19 @@
 import type { Type } from '@angular/core';
 import type { FieldType } from '../../../core/api/types/fieldDescription';
-import { BinaryWidget } from './binaryWidget';
-import { BooleanWidget } from './booleanWidget';
-import { CharWidget } from './charWidget';
-import { DateWidget } from './dateWidget';
-import { DatetimeWidget } from './datetimeWidget';
+import { BinaryWidget } from './binary/binaryWidget';
+import { BooleanWidget } from './basic/booleanWidget';
+import { CharWidget } from './basic/charWidget';
+import { DateWidget } from './basic/dateWidget';
+import { DatetimeWidget } from './basic/datetimeWidget';
 import type { FieldWidget } from './fieldWidget';
-import { ImageWidget } from './imageWidget';
-import { JsonWidget } from './jsonWidget';
-import { Many2manyListWidget } from './many2manyListWidget';
-import { Many2oneWidget } from './many2oneWidget';
-import { NumberWidget } from './numberWidget';
-import { One2manyWidget } from './one2manyWidget';
-import { SelectionWidget } from './selectionWidget';
-import { TextWidget } from './textWidget';
+import { ImageWidget } from './binary/imageWidget';
+import { JsonWidget } from './basic/jsonWidget';
+import { Many2manyListWidget } from './relational/many2manyListWidget';
+import { Many2oneWidget } from './relational/many2oneWidget';
+import { NumberWidget } from './basic/numberWidget';
+import { One2manyWidget } from './relational/one2manyWidget';
+import { SelectionWidget } from './basic/selectionWidget';
+import { TextWidget } from './basic/textWidget';
 
 /** The editor of each field type. Adding a field type to the API without a widget fails to compile. */
 export const widgetRegistry = {

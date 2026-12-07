@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { FormContext } from './formContext';
+import { FormContext } from './host/formContext';
 
 /** `<field widget="statusbar">` in the header: the selection as arrow steps, clickable with `clickable="1"`. */
 @Component({

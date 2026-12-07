@@ -3,7 +3,7 @@ import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { childElements, fieldElements } from '../../core/arch/archQueries';
-import { FormContext } from '../form/formContext';
+import { FormContext } from '../form/host/formContext';
 
 /** Smart buttons of `<div name="button_box">`: a figure (the button's field) over its label. */
 @Component({

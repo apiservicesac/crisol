@@ -6,7 +6,7 @@ import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluato
 import { Checkbox } from '../../design/checkbox/checkbox';
 import { Icon } from '../../design/icon/icon';
 import { Tooltip } from '../../design/tooltip/tooltip';
-import { FormContext } from '../form/formContext';
+import { FormContext } from '../form/host/formContext';
 import { childElements } from '../../core/arch/archQueries';
 import { HighlightText } from './highlightText';
 import { headerField, settingMatches } from './settingsArch';

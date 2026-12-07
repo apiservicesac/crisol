@@ -22,20 +22,20 @@ import { ChatterPanel } from '../chatter/chatterPanel';
 import { Breadcrumbs } from '../controlPanel/breadcrumbs';
 import { ActionRunner } from '../dialogs/actionRunner';
 import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
-import { CollectionStateStore } from '../controlPanel/collectionStateStore';
+import { CollectionStateStore } from '../search/collectionStateStore';
 import { ControlPanel } from '../controlPanel/controlPanel';
 import { GearMenu, type GearAction } from '../controlPanel/gearMenu';
 import { PrintMenu } from '../controlPanel/printMenu';
 import { Pager } from '../controlPanel/pager';
 import { StatButtons } from '../controlPanel/statButtons';
-import { FormContext } from './formContext';
+import { FormContext } from './host/formContext';
 import { archCapabilities } from '../../core/arch/archCapabilities';
 import { describeFormLayout, formFieldNames } from './formLayout';
 import { FormSkeleton } from './formSkeleton';
 import { FormNode } from './nodes/formNode';
 import { Statusbar } from './statusbar';
-import { RecordEditor } from './recordEditor';
-import type { LeaveConfirmation } from './unsavedChangesGuard';
+import { RecordEditor } from './host/recordEditor';
+import type { LeaveConfirmation } from './host/unsavedChangesGuard';
 
 /** The record on top of the stack in its form view, with control panel, header, sheet and history. */
 @Component({

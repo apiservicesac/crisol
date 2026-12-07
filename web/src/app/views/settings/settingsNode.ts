@@ -4,7 +4,7 @@ import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluato
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
-import { FormContext } from '../form/formContext';
+import { FormContext } from '../form/host/formContext';
 import { FieldNode } from '../form/nodes/fieldNode';
 import { isArchElement } from '../../core/arch/archQueries';
 import { DeveloperToolsWidget } from './developerToolsWidget';

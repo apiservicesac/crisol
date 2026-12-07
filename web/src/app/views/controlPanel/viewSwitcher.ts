@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../../design/icon/icon';
-import type { CollectionViewType } from './collectionState';
+import type { CollectionViewType } from '../search/collectionState';
 
 @Component({
   selector: 'crisol-view-switcher',

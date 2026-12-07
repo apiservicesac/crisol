@@ -23,20 +23,16 @@ import { CrisolUrl } from '../../core/router/crisolUrl';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { Breadcrumbs } from '../../views/controlPanel/breadcrumbs';
 import { injectTrailBreadcrumbs } from '../../views/controlPanel/trailBreadcrumbs';
-import {
-  CollectionState,
-  isCollectionViewType,
-  type CollectionViewType,
-} from '../../views/controlPanel/collectionState';
-import { CollectionStateStore } from '../../views/controlPanel/collectionStateStore';
+import { CollectionState, isCollectionViewType, type CollectionViewType } from '../../views/search/collectionState';
+import { CollectionStateStore } from '../../views/search/collectionStateStore';
 import type { FavoriteChoice } from '../../core/api/types/favoriteChoice';
 import { ControlPanel } from '../../views/controlPanel/controlPanel';
 import { GearMenu } from '../../views/controlPanel/gearMenu';
 import { PrintMenu } from '../../views/controlPanel/printMenu';
 import { Pager } from '../../views/controlPanel/pager';
-import { SearchBar } from '../../views/controlPanel/searchBar';
-import { SearchPanel } from '../../views/controlPanel/searchPanel';
-import { parseSearchArch } from '../../views/controlPanel/searchArch';
+import { SearchBar } from '../../views/search/searchBar';
+import { SearchPanel } from '../../views/search/searchPanel';
+import { parseSearchArch } from '../../views/search/searchArch';
 import { ViewSwitcher } from '../../views/controlPanel/viewSwitcher';
 import { AttachmentsButton } from '../../views/chatter/attachmentsButton';
 import type { CardField } from '../../views/kanban/kanbanCard';
@@ -44,17 +40,17 @@ import { KanbanSkeleton } from '../../views/kanban/kanbanSkeleton';
 import { KanbanView } from '../../views/kanban/kanbanView';
 import { injectBulkActions } from '../../views/list/bulkActions';
 import { buildListColumns } from '../../views/list/listColumn';
-import { ListEditing } from '../../views/list/listEditing';
+import { ListEditing } from '../../views/list/editing/listEditing';
 import { ListSelection } from '../../views/list/listSelection';
 import { ListSkeleton } from '../../views/list/listSkeleton';
 import { ListView, type RecordOpening } from '../../views/list/listView';
-import { MobileListGroup } from '../../views/list/mobileListGroup';
-import { MobileRecordRow } from '../../views/list/mobileRecordRow';
-import { FormContext } from '../../views/form/formContext';
+import { MobileListGroup } from '../../views/list/mobile/mobileListGroup';
+import { MobileRecordRow } from '../../views/list/mobile/mobileRecordRow';
+import { FormContext } from '../../views/form/host/formContext';
 import { archCapabilities } from '../../core/arch/archCapabilities';
 import { archDisables } from '../../core/arch/archQueries';
 import { buildCardButtons, buildCardFields } from '../../views/kanban/cardFields';
-import { ActionSearchContext } from '../../views/shared/actionSearchContext';
+import { ActionSearchContext } from '../../views/search/actionSearchContext';
 import { domainAnd } from '../../core/arch/domainAlgebra';
 
 /** The window action on top of the stack shown as a list or kanban, with its control panel. */

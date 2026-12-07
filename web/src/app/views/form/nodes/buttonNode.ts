@@ -7,7 +7,7 @@ import type { IconName } from '../../../design/icon/iconSet';
 import { IconButton } from '../../../design/iconButton/iconButton';
 import { ActionResolver } from '../../../core/router/actionResolver';
 import { ActionRunner } from '../../dialogs/actionRunner';
-import { FormContext } from '../formContext';
+import { FormContext } from '../host/formContext';
 
 /**
  * `<button type="object">`: saves the record if needed, then calls the method with its `context` (Odoo's

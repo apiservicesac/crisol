@@ -5,7 +5,7 @@ import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../core/api/recordApi';
 import type { RecordValues } from '../../core/api/types/recordValues';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { FormContext } from '../form/formContext';
+import { FormContext } from '../form/host/formContext';
 import { SearchableSetting } from './searchableSetting';
 import { SettingsContext } from './settingsContext';
 

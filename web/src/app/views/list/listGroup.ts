@@ -9,8 +9,8 @@ import { Icon } from '../../design/icon/icon';
 import { Skeleton } from '../../design/skeleton/skeleton';
 import { injectGroupRecords } from './groupedRecords';
 import { aggregatedValue, type ListColumn } from './listColumn';
-import { EditableRow } from './editableRow';
-import type { ListEditing } from './listEditing';
+import { EditableRow } from './editing/editableRow';
+import type { ListEditing } from './editing/listEditing';
 import { ListRow } from './listRow';
 import type { ListSelection } from './listSelection';
 

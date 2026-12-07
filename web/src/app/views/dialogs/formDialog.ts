@@ -10,11 +10,11 @@ import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateExpression, evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
-import { FormContext } from '../form/formContext';
+import { FormContext } from '../form/host/formContext';
 import { describeFormLayout, formFieldNames } from '../form/formLayout';
 import { FormSkeleton } from '../form/formSkeleton';
 import { FormNode } from '../form/nodes/formNode';
-import { RecordEditor } from '../form/recordEditor';
+import { RecordEditor } from '../form/host/recordEditor';
 import { childElements } from '../../core/arch/archQueries';
 import type { FormDialogRequest } from './formDialogRequest';
 

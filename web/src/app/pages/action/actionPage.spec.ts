@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ComponentTesting } from '../../../testing/componentTesting';
 import { ContactsBackend } from '../../../testing/contactsBackend';
-import { CollectionStateStore } from '../../views/controlPanel/collectionStateStore';
+import { CollectionStateStore } from '../../views/search/collectionStateStore';
 import { ActionPage } from './actionPage';
 
 describe('ActionPage', () => {

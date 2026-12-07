@@ -2,7 +2,7 @@ import { Directive, computed, inject, input } from '@angular/core';
 import type { FieldDescription } from '../../../core/api/types/fieldDescription';
 import type { FieldValue } from '../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { FormContext } from '../formContext';
+import { FormContext } from '../host/formContext';
 
 /**
  * Where a widget sits: a labeled row of a group, the title, a block of the sheet, a cell of an edited list row, or

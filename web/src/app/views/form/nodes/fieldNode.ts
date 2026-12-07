@@ -5,9 +5,9 @@ import { evaluateModifier } from '../../../core/arch/expressions/expressionEvalu
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { DeveloperModeStore } from '../../../core/preferences/developerModeStore';
 import { archDigits } from '../../../core/arch/archQueries';
-import { FormContext } from '../formContext';
+import { FormContext } from '../host/formContext';
 import type { WidgetDisplay } from '../widgets/fieldWidget';
-import { Many2manyTagsWidget } from '../widgets/many2manyTagsWidget';
+import { Many2manyTagsWidget } from '../widgets/relational/many2manyTagsWidget';
 import { namedWidgets } from '../widgets/namedWidgets';
 import { widgetRegistry } from '../widgets/widgetRegistry';
 

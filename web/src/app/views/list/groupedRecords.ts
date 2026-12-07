@@ -3,9 +3,9 @@ import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../core/api/recordApi';
 import type { Domain } from '../../core/api/types/domain';
 import type { RecordGroup } from '../../core/api/types/readGroup';
-import { ActionSearchContext } from '../shared/actionSearchContext';
+import { ActionSearchContext } from '../search/actionSearchContext';
 import { domainAnd } from '../../core/arch/domainAlgebra';
-import { CollectionState } from '../controlPanel/collectionState';
+import { CollectionState } from '../search/collectionState';
 
 export interface GroupRecordsSource {
   model: Signal<string>;

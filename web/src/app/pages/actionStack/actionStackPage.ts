@@ -3,7 +3,7 @@ import { ActionPage } from '../action/actionPage';
 import { NotFoundPage } from '../notFound/notFoundPage';
 import { ListSkeleton } from '../../views/list/listSkeleton';
 import { FormView } from '../../views/form/formView';
-import type { LeaveConfirmation } from '../../views/form/unsavedChangesGuard';
+import type { LeaveConfirmation } from '../../views/form/host/unsavedChangesGuard';
 import { SettingsFormView } from '../../views/settings/settingsFormView';
 import { ActionRunner } from '../../views/dialogs/actionRunner';
 import { DialogActionPage } from '../dialogAction/dialogActionPage';

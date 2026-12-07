@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { FormContext } from '../formContext';
+import { FormContext } from '../host/formContext';
 import { FormNode } from './formNode';
 
 describe('FormNode', () => {

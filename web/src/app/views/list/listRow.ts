@@ -4,7 +4,7 @@ import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluato
 import type { ServerRecord } from '../../core/api/types/recordValues';
 import { Checkbox } from '../../design/checkbox/checkbox';
 import type { ListColumn } from './listColumn';
-import { ListCell } from './listCell';
+import { ListCell } from './cells/listCell';
 
 /** What a row offers at its end: the object buttons of a one2many line, its trash. */
 export interface RowActionsContext {

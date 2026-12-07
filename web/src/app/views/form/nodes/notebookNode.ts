@@ -13,7 +13,7 @@ import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
 import { Tab } from '../../../design/tabs/tab';
 import { childElements } from '../../../core/arch/archQueries';
-import { FormContext } from '../formContext';
+import { FormContext } from '../host/formContext';
 
 @Component({
   selector: 'crisol-notebook-node',

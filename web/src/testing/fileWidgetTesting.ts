@@ -7,7 +7,7 @@ import type { FieldDescription } from '../app/core/api/types/fieldDescription';
 import type { RecordValues } from '../app/core/api/types/recordValues';
 import type { StoredContent } from '../app/core/api/types/storedContent';
 import type { ArchElement } from '../app/core/api/types/viewArch';
-import { FormContext } from '../app/views/form/formContext';
+import { FormContext } from '../app/views/form/host/formContext';
 import type { FieldWidget } from '../app/views/form/widgets/fieldWidget';
 
 /** The checksum the test content API answers for every stored file. */

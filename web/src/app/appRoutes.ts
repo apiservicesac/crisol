@@ -5,7 +5,7 @@ import { LoginPage } from './pages/login/loginPage';
 import { NotFoundPage } from './pages/notFound/notFoundPage';
 import { ResetPasswordPage } from './pages/resetPassword/resetPasswordPage';
 import { actionStackMatcher } from './core/router/actionStackMatcher';
-import { unsavedChangesGuard } from './views/form/unsavedChangesGuard';
+import { unsavedChangesGuard } from './views/form/host/unsavedChangesGuard';
 
 export const appRoutes: Routes = [
   { path: 'login', component: LoginPage, title: 'Crisol' },

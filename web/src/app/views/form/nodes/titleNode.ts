@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
 import { fieldElements } from '../../../core/arch/archQueries';
-import { FormContext } from '../formContext';
+import { FormContext } from '../host/formContext';
 import { FieldNode } from './fieldNode';
 
 /**
