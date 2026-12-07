@@ -5,6 +5,7 @@ use clap::{Parser, Subcommand};
 use crisol_jobs::WorkerSettings;
 use ipnet::IpNet;
 
+use crate::commands::ServeCommand;
 use crate::server_role::ServerRole;
 
 /// Command line of the `crisol` binary.
@@ -81,6 +82,15 @@ pub enum CliCommand {
         /// Longest run of a job, in seconds; a longer one fails and is retried.
         #[arg(long, env = "CRISOL_JOB_TIMEOUT", default_value_t = WorkerSettings::DEFAULT_JOB_TIMEOUT.as_secs())]
         job_timeout: u64,
+        /// Connections to PostgreSQL the process keeps at most: each request
+        /// and each running job holds one for its transaction. Size it to the
+        /// requests served at once; every process counts against the
+        /// server's max_connections.
+        #[arg(long, env = "CRISOL_DB_POOL_SIZE", default_value_t = ServeCommand::DEFAULT_POOL_SIZE)]
+        db_pool_size: u32,
+        /// Seconds a request waits for a free connection before failing.
+        #[arg(long, env = "CRISOL_DB_ACQUIRE_TIMEOUT", default_value_t = ServeCommand::DEFAULT_ACQUIRE_TIMEOUT.as_secs())]
+        db_acquire_timeout: u64,
         /// DevTools address of the Chromium that prints reports as PDF (the
         /// crisol-pdf service): `http://crisol-pdf:9222`. Without it reports
         /// print as HTML only.

@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::time::Duration;
 
 use crisol_jobs::{JobRuntime, JobWorkerPool, Shutdown, WorkerSettings};
 use crisol_loader::TranslationCatalog;
@@ -21,7 +22,8 @@ use crate::termination_signal::TerminationSignal;
 pub struct ServeCommand;
 
 impl ServeCommand {
-    pub const POOL_SIZE: u32 = 16;
+    pub const DEFAULT_POOL_SIZE: u32 = 16;
+    pub const DEFAULT_ACQUIRE_TIMEOUT: Duration = Duration::from_secs(30);
 
     pub async fn run(
         database_url: &str,
@@ -32,7 +34,8 @@ impl ServeCommand {
             EgressPolicy::allow_private_networks();
         }
         let pool = PgPoolOptions::new()
-            .max_connections(Self::POOL_SIZE)
+            .max_connections(options.db_pool_size)
+            .acquire_timeout(options.db_acquire_timeout)
             .connect(database_url)
             .await?;
         let installed = InstalledModules::read(&pool).await?;

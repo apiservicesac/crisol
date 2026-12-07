@@ -18,6 +18,10 @@ pub struct ServeOptions {
     pub max_upload_bytes: usize,
     pub job_workers: usize,
     pub job_timeout: Duration,
+    /// Connections to PostgreSQL at most.
+    pub db_pool_size: u32,
+    /// How long a request waits for a connection.
+    pub db_acquire_timeout: Duration,
     /// DevTools address of the Chromium printing reports, if any.
     pub pdf_engine_url: Option<String>,
 }

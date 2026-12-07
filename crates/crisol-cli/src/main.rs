@@ -42,6 +42,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             max_upload_size,
             job_workers,
             job_timeout,
+            db_pool_size,
+            db_acquire_timeout,
             pdf_engine_url,
         } => {
             let options = ServeOptions {
@@ -58,6 +60,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 max_upload_bytes: max_upload_size,
                 job_workers,
                 job_timeout: Duration::from_secs(job_timeout),
+                db_pool_size,
+                db_acquire_timeout: Duration::from_secs(db_acquire_timeout),
                 pdf_engine_url,
             };
             commands::ServeCommand::run(database_url, &catalog, options).await?

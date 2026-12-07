@@ -15,6 +15,10 @@ crisol serve --role worker       # job workers and scheduler only
 | `--role web\|worker\|all` | `CRISOL_ROLE` | `all` | what the process runs |
 | `--job-workers N` | `CRISOL_JOB_WORKERS` | 2 | jobs run at the same time (Odoo's `max_cron_threads`) |
 | `--job-timeout SECONDS` | `CRISOL_JOB_TIMEOUT` | 900 | longest run of a job |
+| `--db-pool-size N` | `CRISOL_DB_POOL_SIZE` | 16 | PostgreSQL connections the process keeps at most |
+| `--db-acquire-timeout SECONDS` | `CRISOL_DB_ACQUIRE_TIMEOUT` | 30 | how long a request or job waits for a free connection |
+
+Every request and every running job holds one connection for its transaction, so a process serves at most `--db-pool-size` of them at once and the rest wait their turn (up to `--db-acquire-timeout`, then fail). Size the pool to the requests a web process should run at the same time (a few per CPU core of PostgreSQL is usually the most it can use), plus `--job-workers` with `all`, and keep the sum of every process's pool under PostgreSQL's `max_connections`.
 
 A worker process runs `JobWorkerPool`: `--job-workers` job workers and one scheduler. Any number of worker processes can run against the same database; the locking below keeps every job and every call of a cron to one worker. With `all`, the workers share the server's pool, registry (`RegistryHandle`: modules installed from the settings are seen by the next job), permission cache and attachment store. Ctrl+C or `SIGTERM` stops the process gracefully: the server finishes the requests in flight, each worker finishes the job it runs and claims no other.
 
