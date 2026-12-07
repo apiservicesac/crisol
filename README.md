@@ -39,6 +39,14 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same targets on every push 
 
 Code, identifiers and commit messages are in English.
 
+## Security notes for deployments
+
+- Put HTTPS in front of `crisol serve`: session cookies are `Secure` and HSTS is sent unless `--insecure-cookie` is given, which is only for local development (`make serve` passes it).
+- Name the reverse proxies with `--trusted-proxies` (loopback by default): only their `X-Forwarded-For`, `-Host` and `-Proto` are believed. Set `web.base.url.freeze` once `web.base.url` is right.
+- Outgoing connections (SMS gateways, RUC/DNI lookups, SMTP) only reach public addresses; `--allow-private-egress` lets them reach a private network.
+- Run `crisol-pdf` on a private Docker network: its DevTools port has no authentication and must never be published.
+- Logins, reset links and second factor codes are rate limited, password changes end the other sessions, and `audit.log` never stores passwords or secrets (`docs/03-api.md`, `docs/08-permissions.md`).
+
 ## License
 
 Crisol ERP is free software under the [Mozilla Public License 2.0](LICENSE) (`MPL-2.0`, as `Cargo.toml` and `web/package.json` declare): files you change stay under it, and it combines with code under other licenses. The data, fonts and libraries it ships keep their own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
