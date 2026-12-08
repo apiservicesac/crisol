@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
 import type { ServerRecord } from '../../../core/api/types/recordValues';
 import { ContentUrls } from '../../../core/api/contentUrls';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
@@ -35,7 +36,7 @@ import type { ListColumn } from '../listColumn';
       }
     </button>
   `,
-  host: { class: 'block border-b border-line bg-surface' },
+  host: { class: 'block border-b border-line bg-surface', '[class.opacity-60]': 'muted()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MobileRecordRow {
@@ -43,6 +44,9 @@ export class MobileRecordRow {
   private readonly contentUrls = inject(ContentUrls);
   readonly record = input.required<ServerRecord>();
   readonly columns = input.required<ListColumn[]>();
+  /** The list arch's `decoration-muted`, as the desktop row reads it. */
+  readonly mutedWhen = input<string | undefined>(undefined);
+  protected readonly muted = computed(() => evaluateModifier(this.mutedWhen(), this.record()));
   readonly opened = output();
 
   private readonly texts = computed(() =>

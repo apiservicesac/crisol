@@ -18,6 +18,7 @@
         <crisol-mobile-record-row
           [record]="record"
           [columns]="collection.columns()"
+          [mutedWhen]="collection.listArch()?.attrs?.['decoration-muted']"
           (opened)="collection.openRecord({ recordId: record.id, recordIds: collection.recordIds() })"
         />
       }
