@@ -44,6 +44,12 @@ export class ThreadActivityItem {
   readonly edit = output<number>();
 
   protected readonly feedbackOpen = signal(false);
+  /** The summary, left out when it only repeats the activity's type ("Call" for a Call). */
+  protected readonly shownSummary = computed(() => {
+    const summary = this.activity().summary;
+    const activityType = this.activity().activity_type;
+    return summary && (!activityType || summary.trim() !== activityType[1].trim()) ? summary : null;
+  });
   protected readonly busy = signal(false);
   protected readonly icon = computed<IconName>(() => ActivityIcon.activityIcon(this.activity().icon));
   protected readonly toneClasses = computed(() => ThreadActivityItem.tones[this.activity().state]);

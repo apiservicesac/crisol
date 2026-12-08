@@ -7,7 +7,7 @@
     @if (activity().activity_type; as activityType) {
       <span class="ml-1.5 font-medium">{{ activityType[1] }}</span>
     }
-    @if (activity().summary; as summary) {
+    @if (shownSummary(); as summary) {
       <span class="ml-1">“{{ summary }}”</span>
     }
     @if (activity().user; as user) {

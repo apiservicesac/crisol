@@ -2,7 +2,7 @@
   <button
     crisol-button
     type="button"
-    [variant]="composer() === 'message' ? 'primary' : 'soft'"
+    [variant]="composer() === 'note' ? 'soft' : 'primary'"
     [disabled]="recordId() === null"
     [attr.aria-pressed]="composer() === 'message'"
     (click)="toggleComposer('message')"
