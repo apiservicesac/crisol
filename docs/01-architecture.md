@@ -8,10 +8,11 @@
 | Async runtime | `tokio` | De facto standard |
 | HTTP | `axum` | On top of tokio/hyper, simple, maintained by the tokio team |
 | PostgreSQL | `sqlx` (driver and pool) with the ORM's own SQL builder (`crisol_orm::sql`) | `sqlx` provides pool, types and TLS; Crisol generates the ORM's dynamic SQL with parameters always bound and identifiers always quoted |
-| Database | PostgreSQL 16 or later | The only supported database; `jsonb`, `ON CONFLICT`, `SKIP LOCKED` and `LISTEN/NOTIFY` are used |
+| Database | PostgreSQL 16 or later (17 in development and CI) | The only supported database; `jsonb`, `ON CONFLICT`, `SKIP LOCKED`, advisory locks and `pg_trgm` are used |
 | Decimals | `rust_decimal` ↔ `numeric` | No `f64` for money or quantities |
 | Serialization | `serde`, `serde_json`, `toml` | |
-| Logs and traces | `tracing` + optional OpenTelemetry | Every SQL query is recorded in a span with its duration |
+| Outgoing HTTP and mail | `reqwest` and `lettre` over `rustls`, behind `crisol-transport`'s `HttpClient` and `SmtpDelivery` | One egress policy (`EgressPolicy`): only public addresses unless `--allow-private-egress` |
+| Logs | `tracing`, filtered with `RUST_LOG` | Every SQL statement is logged at `debug` level (`RUST_LOG=crisol_orm=debug`) |
 | Passwords | `argon2` | |
 | Reports | QWeb templates (`crisol-qweb`), printed by Paper Muncher, Odoo 20's engine, as a sandboxed process (`crisol-pdf`, behind `PdfEngine`) | Odoo's templates, inheritance and layouts; no wkhtmltopdf; the engine can be swapped (`docs/13-reports.md`) |
 | Translations | `.po` files (gettext) in Odoo's format | Odoo translators and their files work unchanged (`docs/07-translations.md`) |
@@ -19,55 +20,80 @@
 
 Every dependency is reviewed before it is added (age, usage, maintainers, security advisories) and pinned in `Cargo.lock` and `pnpm-lock.yaml`.
 
+## Overview
+
+```mermaid
+flowchart LR
+    browser["Browser: Angular client<br/>(web/dist)"] -- "JSON /api/v1" --> web
+    programs["Programs<br/>(API key)"] -- "JSON /api/v1" --> web
+    subgraph process["crisol serve (one binary)"]
+        web["HTTP: crisol-server<br/>sessions, generic endpoints,<br/>module routes"]
+        workers["Job workers and scheduler<br/>crisol-jobs"]
+        registry["Registry of the installed modules<br/>crisol-orm: models, methods, observers,<br/>view processors, routes, job handlers"]
+        web --> registry
+        workers --> registry
+    end
+    registry -- "set-based SQL,<br/>one transaction per request or job" --> pg[("PostgreSQL<br/>one database")]
+    registry -- "contents by SHA-256" --> files[("Filestore<br/>filestore/&lt;database&gt;")]
+    registry -- "HTML over a pipe" --> pm["paper-muncher<br/>one sandboxed process per PDF"]
+    registry -- "EgressPolicy" --> outside["SMTP, SMS gateways,<br/>RUC/DNI lookups"]
+```
+
+A request or a job opens a transaction on the database, runs model code from the registry of the installed modules, and commits; everything else (sending mail or SMS, printing many PDFs) is a job queued in that transaction and run by a worker after the commit. `--role web` and `--role worker` split the two halves into separate processes.
+
 ## Processes
 
 There is a single `crisol` binary with subcommands:
 
 ```
-crisol serve                    # --role all: HTTP + job workers + cron in the same process
-crisol serve --role web         # HTTP only (to scale horizontally)
-crisol serve --role worker      # background jobs and cron only
-crisol module-install base,sale # installs or updates modules (syncs schema, loads data)
-crisol db-sync --modules base   # creates or updates tables, never drops anything
-crisol language-install es_PE   # activates languages and loads their terms
-crisol user-password admin      # sets a user's password
-crisol view base.view_partner_form  # prints a resolved view
-crisol inspect --modules base   # prints the registry
-crisol permission-import <dir>  # imports Odoo's ir.model.access.csv and ir.rule
-crisol attachment-gc            # deletes stored files no attachment references
-crisol bench                    # benchmark, built with the `bench` feature (`make bench`)
+crisol serve                         # --role all: HTTP + job workers + scheduler in the same process
+crisol serve --role web              # HTTP only (to scale horizontally)
+crisol serve --role worker           # background jobs and scheduled actions only
+crisol module-install base,mail      # installs or updates modules (schema, data, translations, migrations)
+crisol db-sync --modules base        # creates or updates tables only, never drops anything
+crisol language-install es_PE        # activates languages and loads their terms
+crisol user-password admin           # sets a user's password, read from CRISOL_PASSWORD
+crisol i18n-export base [--lang es]  # prints a module's .pot (or a language's .po), without a database
+crisol view base.view_partner_form   # prints a view with every extension applied
+crisol inspect res.partner           # prints a model, or a method chain (res.partner.archive)
+crisol permission-import --module m files...  # imports Odoo's ir.model.access.csv, ir.rule and ir.access
+crisol attachment-gc                 # deletes stored files no attachment references
+crisol bench                         # benchmark, built with the `bench` feature (`make bench`)
 ```
 
-A small installation runs a single process. To scale, start several stateless `--role web` processes behind a load balancer and one or more `--role worker` processes. There are no in-memory sessions: sessions live in PostgreSQL (`auth.session`).
+A small installation runs a single process. To scale, start several stateless `--role web` processes behind a load balancer and one or more `--role worker` processes. There are no in-memory sessions: sessions live in PostgreSQL (`auth.session`). The sign-in attempt limits are kept in each process's memory, so behind several web processes each counts its own.
 
 ## One database per customer
 
 - One database = one customer (as in Odoo). Inside it, multi-company is handled with `company_id`.
-- For a SaaS, a pooler (pgdog or PgBouncer) routes by database name. This way one `crisol` process serves many databases, with one pool per database that is created on first use and closed when idle.
-- The model registry is built once per **set of installed modules**, not per database: databases with the same modules share the in-memory registry.
+- A `crisol serve` process serves one database (`--database-url`, `DATABASE_URL`) with one pool (`--db-pool-size`). Several customers on one server run one process (or one set of web and worker processes) per database, each behind its host name; the binary and the web client are shared.
+- The registry is built from the modules installed in the database (`ir.module.module`) when the process starts, and rebuilt in place when the settings or Apps install or uninstall modules (`RegistryHandle`).
 
-A shared schema with `tenant_id` is ruled out for version 1. It complicates every index and query, and a light Rust process with a pool per database scales well to hundreds of databases per server.
+A shared schema with `tenant_id` is ruled out for version 1: it complicates every index and query. Serving many databases from one process (one pool per database, registries shared between databases with the same modules) is possible later without changing modules.
 
 ## Request flow
 
-```
-HTTP (axum)
-  └─ authentication (session cookie or API token)
-      └─ RequestScope { Environment: transaction, user, companies, language, timezone, permissions, services }
-          └─ generic API  /api/v1/models/{model}/{op}
-              └─ ORM: model permissions → domain + company rule → SQL
-                  └─ method override chain (modules in dependency order)
-                      └─ COMMIT (or ROLLBACK), then the post-commit events
+```mermaid
+flowchart TD
+    request["HTTP request"] --> layers["SecurityHeaders · ForwardedHeaders (--trusted-proxies) · CrossSiteGuard"]
+    layers --> routing{"route"}
+    routing -- "/api/v1/models/{model}/{operation}<br/>menus, views, files, reports" --> scope["RequestScope: session cookie or Bearer key,<br/>user, companies, language, permission policy,<br/>X-Crisol-Simulate-User"]
+    routing -- "fallback: a module's ModuleRoute<br/>(/auth/signup, /session/mfa)" --> moduleroute["ModuleRouteEndpoints: attempt limits,<br/>pending session, runs as the superuser"]
+    scope --> environment["Environment: one transaction (READ COMMITTED)"]
+    moduleroute --> environment
+    environment --> orm["ORM: grants and company rule → domain → SQL<br/>method override chain (modules in dependency order)<br/>record observers (chatter, tracking)"]
+    orm --> commit["COMMIT (or ROLLBACK)"]
+    commit --> after["After the commit: queued jobs become visible to the workers;<br/>module installs requested by a method run"]
 ```
 
 - **One transaction per request, at `READ COMMITTED`.** Locks are explicit (`FOR UPDATE`) only in the operations that need them (numbering, stock reservations). The whole request is not retried, as Odoo does.
-- **Nothing external inside the transaction:** emails, SUNAT, webhooks and heavy PDFs are queued as jobs and sent after the commit (outbox pattern: the job is inserted in the same transaction and runs only if the commit happened).
+- **Nothing sent from inside the transaction:** emails, SMS and reports of many records are queued as jobs and run after the commit (outbox pattern: the job is inserted in the same transaction and runs only if the commit happened). Only calls whose answer the user waits for, such as the RUC/DNI lookup of `l10n_pe` or Test Connection, reach another service during a request.
 
 ## Background jobs and cron
 
 - `crisol.job` table in PostgreSQL. Workers take jobs with `SELECT … FOR UPDATE SKIP LOCKED`, with retries using increasing wait times and a maximum number of attempts; the jobs of dead workers are recovered after their lease.
 - Scheduled actions are `ir.cron` rows (Odoo 19's) that generate jobs; the same locking mechanism prevents double runs with several workers.
-- Each module registers its handlers by name (`stock.recompute_forecast`, `sale.send_quotation`). See `docs/10-jobs.md`.
+- Each module registers its handlers by name (`mail.process_email_queue`, `sms.process_queue`, a future `sale.send_quotation`). See `docs/10-jobs.md`.
 
 ## Real time
 
@@ -78,9 +104,37 @@ PostgreSQL `LISTEN/NOTIFY` → the HTTP process → Server-Sent Events to the br
 - Binaries are never stored in the database. `ir.attachment` stores the metadata (and, as in Odoo, links binary and image fields to their record through `res_field`), and the content goes to content-addressed storage (SHA-256 hash): local disk (`filestore/<database>`) or S3-compatible later, behind the `AttachmentStore` trait.
 - Deduplication comes for free: two attachments with the same hash share one file. `crisol attachment-gc` deletes the files no attachment references any more.
 
-## Reports
+## Reports and the PDF engine
 
-QWeb templates live in each module (`views/report_templates.xml`), as `ir.ui.view` records extended by `xpath` like any view, and render records to HTML inside the company's layout; `ir.actions.report` binds them to the Print menu. PDFs come from Paper Muncher, a program installed beside the binary as Odoo does, run once per document behind the `PdfEngine` interface; many records print in a job. See `docs/13-reports.md`.
+QWeb templates live in each module (`report/*.xml` or `views/*.xml`), as `ir.ui.view` records extended by `xpath` like any view, and render records to HTML inside the company's layout (`web.external_layout`); `ir.actions.report` binds them to the Print menu. `crisol-qweb` evaluates the templates' Python expressions through `crisol-expression`, without Python.
+
+```mermaid
+flowchart LR
+    print["Print (GET /api/v1/report/pdf/...)"] --> renderer["ReportRenderer (base):<br/>the print operation, QWeb to HTML"]
+    renderer -- "20 records or fewer" --> engine["PdfEngine (crisol-orm)"]
+    renderer -- "more: base.report_render_batch job" --> job["worker"] --> engine
+    engine --> paper["PaperMuncherPdfEngine (crisol-pdf):<br/>paper-muncher --sandboxed, one process per document,<br/>body, header and footer over its pipe"]
+    paper --> merge["PdfMerger (crisol-transport) joins the PDFs"]
+```
+
+Paper Muncher, Odoo 20's own engine, is a program installed beside the binary as Odoo does (its Debian package installs `/opt/paper-muncher`; the toolchain image carries it). Without it the server keeps running and prints HTML only. See `docs/13-reports.md`.
+
+## Web client
+
+An Angular application (`web/`) built into `web/dist` and served by `crisol serve --web-dir`. It knows no model: it draws every screen from the server's menus, actions, field metadata and view archs, like Odoo's web client.
+
+```mermaid
+flowchart BT
+    core["core: API client, actions, arch reading,<br/>formats, registries, router, session"]
+    design["design: presentational components,<br/>tokens and the dark theme"]
+    views["views: list, kanban, form, search,<br/>settings, dialogs"]
+    shell["shell: navbar, systray, home, command palette"]
+    addons["addons: base, mail (chatter, inbox, activities);<br/>one per server module with screens"]
+    pages["pages: login, home, action stack,<br/>design catalog"]
+    core --> design --> views --> shell --> addons --> pages
+```
+
+Each layer imports only the ones below it (ESLint enforces it). An addon registers its field widgets, view types, settings widgets, systray items and routes in the registries of `core/registry`, named after its server module, so they show only while that module is installed (the session's `modules`). The design tokens are the only colors; the dark theme gives them other values. The design catalog (`/crisol/design-catalog`, developer mode) draws every component in each state on sample data, and the e2e suite compares it with screenshots. See `web/README.md`.
 
 ## Repository structure
 
@@ -108,9 +162,11 @@ crisol/
 │   ├── crisol-loader/            # install/ (migrations, reflection), data/, identifiers/, translations/,
 │   │                             # views/, odoo_import/
 │   ├── crisol-pdf/               # Paper Muncher PDF engine (a sandboxed process)
-│   ├── crisol-server/            # HTTP only: endpoints/, requests/, responses/, views/, content/, http/
+│   ├── crisol-server/            # HTTP only: endpoints/, requests/, responses/, views/, content/, http/,
+│   │                             # openapi/ (OpenApiDocument)
 │   ├── crisol-cli/               # `crisol` binary: one ModuleCatalog; bench behind the `bench` feature
-│   ├── crisol-testkit/           # tests only: a database per test, cloned from templates (no module)
+│   ├── crisol-testkit/           # tests only: a database per test, cloned from templates named after
+│   │                             # a fingerprint of the sources (SourceFingerprint); QueryBudget, SmtpCatcher
 │   └── crisol-test-fixtures/     # tests only: the «sales» example module the ORM and macro tests share
 ├── modules/
 │   ├── base/                     # models/ and services/ by domain (partners, companies, currencies,
@@ -118,26 +174,47 @@ crisol/
 │   │                             # attachments, settings, mail_servers, reports, sequences, modules,
 │   │                             # qweb, views), jobs/
 │   ├── web/  mail/  auth_signup/  phone_validation/  sms/  auth_totp/  auth_totp_mail/  l10n_pe/
+├── web/                          # the Angular client (web/README.md), its Vitest specs and Playwright e2e/
+├── docker/toolchain/             # the Rust image with Paper Muncher that make and the CI run in
+├── .github/workflows/ci.yml      # lint, tests, web checks, e2e, dependency audits, query budgets
 ├── bench/                        # budgets of `crisol bench` and the same benchmark for Odoo
 └── docs/
 ```
 
 ### Dependency rules
 
+An arrow goes from a crate to what it depends on:
+
+```mermaid
+flowchart BT
+    core["crisol-core<br/>metadata, values, domains, manifests"]
+    expression["crisol-expression<br/>Python subset of views and QWeb"]
+    transport["crisol-transport<br/>HTTP, SMTP, PDF merging, images"]
+    views["crisol-views<br/>XML, XPath, inheritance"]
+    qweb["crisol-qweb"]
+    orm["crisol-orm<br/>registry, Environment, SQL"]
+    macros["crisol-macros"]
+    security["crisol-security"]
+    jobs["crisol-jobs"]
+    loader["crisol-loader"]
+    pdf["crisol-pdf"]
+    server["crisol-server"]
+    modules["modules: base ◄ web, mail ◄ auth_signup, sms…"]
+    cli["crisol-cli: the crisol binary"]
+    transport --> core
+    views --> expression
+    qweb --> core & expression & views
+    macros --> core
+    orm --> core & transport & views
+    security --> orm
+    jobs --> orm & security & macros
+    loader --> orm & views & expression
+    pdf --> orm
+    server --> security & loader & orm & transport
+    modules --> orm & macros & security & jobs & qweb & transport
+    cli --> server & loader & jobs & pdf & modules
 ```
-crisol-expression ◄── crisol-views ◄── crisol-qweb      (crisol-loader reads Odoo domains with it)
-crisol-core ◄── crisol-transport
-     ▲   ▲
-     │   └──── crisol-views ◄── crisol-qweb
-     │               ▲
-crisol-orm ──────────┘ (views: arch processors)      crisol-macros (proc-macro, reads manifests)
-     ▲
-crisol-security ◄── crisol-jobs        crisol-loader        crisol-pdf
-     ▲                   ▲                  ▲
-     └──── modules (base ◄── web, mail ◄── …) ─┘
-                         ▲
-crisol-server (security, loader, orm; never a module) ◄── crisol-cli (composition root: every crate and module)
-```
+
 
 - **The kernel does not know `base`.** No crate under `crates/` depends on a module (`crisol-testkit` included); tests that need `base` list it as their own dev-dependency. Where kernel SQL must touch a table `base` declares, the crate owns the model (`crisol-jobs` declares `crisol.job` and `ir.cron`; base registers them and adds its relations with `#[extend]`) or names the table through a checked contract (`SecuritySchema`, tested against base's registry).
 - **`base` holds no infrastructure.** HTTP, SMTP, PDF merging, images and MIME live in `crisol-transport`; `base` reads its settings (`MailServerSettings`) and calls it.
@@ -153,7 +230,7 @@ crisol-server (security, loader, orm; never a module) ◄── crisol-cli (comp
 
 ### Structure of a module
 
-A future `sale` module:
+`docs/15-writing-a-module.md` builds one step by step. A future `sale` module:
 
 ```
 modules/sale/
@@ -169,17 +246,17 @@ modules/sale/
 │   │   └── partners/
 │   │       └── partner_sale.rs   # #[extend(model = "res.partner")]
 │   ├── services/
-│   │   └── orders/
-│   │       ├── order_confirmation.rs  # confirm: ORM + sequence + message
-│   │       └── order_amounts.rs       # FieldComputer of the totals
+│   │   ├── orders/
+│   │   │   ├── order_confirmation.rs  # confirm: ORM + sequence + message
+│   │   │   └── order_amounts.rs       # FieldComputer of the totals
+│   │   └── views/
+│   │       └── order_view_processor.rs  # impl ViewProcessor, when views need it
 │   ├── jobs/
 │   │   └── send_quotation.rs     # impl JobHandler { fn name() -> "sale.send_quotation" }
 │   ├── migrations/
 │   │   └── rename_order_note.rs  # impl ModuleMigration (docs/14-migrations.md)
-│   ├── routes/
-│   │   └── portal_order_route.rs # impl ModuleRoute, when the module adds HTTP endpoints
-│   └── views/
-│       └── order_view_processor.rs    # impl ViewProcessor, when views need it
+│   └── routes/
+│       └── portal_order_route.rs # impl ModuleRoute, when the module adds HTTP endpoints
 ├── data/  views/  security/  report/
 └── i18n/                         # sale.pot, es.po, es_419.po... (docs/07-translations.md)
 ```
@@ -221,16 +298,33 @@ impl Module for SaleModule {
 }
 ```
 
-## Deployment
+The crate is then listed in the root `Cargo.toml` (`members` and `[workspace.dependencies]`), in `crates/crisol-cli/Cargo.toml` and in `ModuleCatalog` (`crates/crisol-cli/src/module_catalog.rs`), so the binary carries it.
 
-- Distroless Docker image with the static binary and the built web client (`crisol serve --web-dir`). Goal: an image under 40 MB and under 80 MB of RAM at idle with the v1 modules.
-- `docker compose up` with two services, `crisol` and `postgres`; the `crisol` image also installs Paper Muncher's package, which prints PDF reports.
-- Configuration through environment variables or `crisol.toml`.
+## Configuration and deployment
+
+There is no published image yet. A deployment is the `crisol` binary (`cargo build --release -p crisol-cli`), the built web client (`web/dist`), Paper Muncher's package for PDFs, and PostgreSQL; `crisol module-install` prepares the database and `crisol serve` runs it behind an HTTPS reverse proxy. Every option of `crisol serve` has an environment variable:
+
+| Variable | Option | |
+|---|---|---|
+| `DATABASE_URL` | `--database-url` | the database (global option of every command) |
+| `CRISOL_ADDONS_PATH` | `--addons-path` | folder of XML-only modules |
+| `CRISOL_FILESTORE` | `--filestore` | attachment contents, `filestore/<database>` by default |
+| `CRISOL_ROLE` | `--role` | `web`, `worker` or `all` |
+| `CRISOL_TRUSTED_PROXIES` | `--trusted-proxies` | proxies whose `X-Forwarded-*` headers are believed (loopback by default) |
+| `CRISOL_ALLOW_PRIVATE_EGRESS` | `--allow-private-egress` | let SMTP, SMS and lookups reach private addresses |
+| `CRISOL_MAX_UPLOAD_SIZE` | `--max-upload-size` | largest upload, in bytes (128 MiB) |
+| `CRISOL_JOB_WORKERS`, `CRISOL_JOB_TIMEOUT` | `--job-workers`, `--job-timeout` | jobs at once (2) and longest run (900 s) |
+| `CRISOL_DB_POOL_SIZE`, `CRISOL_DB_ACQUIRE_TIMEOUT` | `--db-pool-size`, `--db-acquire-timeout` | connections (16) and wait for one (30 s) |
+| `CRISOL_PDF_ENGINE`, `CRISOL_PAPER_MUNCHER_PATH` | `--pdf-engine`, `--paper-muncher-path` | `paper-muncher` or `none`, and where the program is |
+| `CRISOL_PASSWORD` | | the password `crisol user-password` sets |
+| `RUST_LOG` | | log filter (`info`, `crisol_orm=debug`) |
+
+`--insecure-cookie` (no `Secure` cookies, no HSTS) is for local development only. A backup is a `pg_dump` of the database plus its filestore folder.
 
 ## Compilation and third-party modules
 
 Rust has no stable dynamic code loading, so a module with logic is **compiled into the binary**. To keep that from being a barrier, there are three levels:
 
-1. **Declarative modules (no compilation):** a folder with `manifest.toml`, fields and views in XML (`<model inherit="...">`, `<record model="ir.ui.view">` with `inherit_id` and `xpath`), and CSV files for permissions and data. They cover most customizations: new fields, views, menus, permissions and data. They are installed by copying the folder into `addons_path`.
-2. **Rust modules:** workspace crates, listed in the CLI's `ModuleCatalog` and compiled into the binary (one Docker image per distribution).
+1. **Declarative modules (no compilation):** a folder with `manifest.toml`, fields and views in XML (`<model inherit="...">`, `<record model="ir.ui.view">` with `inherit_id` and `xpath`), permissions as `crisol.grant` records (or Odoo's `ir.model.access.csv`), and data in XML or CSV. They cover most customizations: new fields, views, menus, permissions and data. They are installed by putting the folder in the addons path (`--addons-path`, `CRISOL_ADDONS_PATH`); the loader's tests use one (`crates/crisol-loader/tests/fixtures/addons/partner_note`).
+2. **Rust modules:** workspace crates, listed in the CLI's `ModuleCatalog` and compiled into the binary (`docs/15-writing-a-module.md`).
 3. **WASM modules (later phase):** WebAssembly components with wasmtime, for third-party logic that needs no recompilation and is isolated. The hooks API is designed from the start so it can be exposed to WASM.
