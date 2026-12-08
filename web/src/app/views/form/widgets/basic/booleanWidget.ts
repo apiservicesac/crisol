@@ -9,7 +9,7 @@ import { FieldWidget } from '../fieldWidget';
     <crisol-checkbox
       [inputId]="inputId()"
       [checked]="value() === true"
-      [disabled]="readonly()"
+      [readonly]="readonly()"
       (checkedChange)="setValue($event)"
     />
   `,

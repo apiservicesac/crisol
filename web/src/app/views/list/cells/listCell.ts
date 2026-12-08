@@ -33,7 +33,7 @@ type CellPresentation = 'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 
         </span>
       }
       @case ('checkbox') {
-        <crisol-checkbox [checked]="value() === true" [disabled]="true" [label]="column().label" />
+        <crisol-checkbox [checked]="value() === true" [readonly]="true" [label]="column().label" />
       }
       @case ('toggle') {
         <crisol-boolean-cell [column]="column()" [record]="record()" [readonly]="column().field.readonly ?? false" />
