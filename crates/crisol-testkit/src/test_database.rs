@@ -1,3 +1,4 @@
+use std::panic::Location;
 use std::sync::Arc;
 
 use crisol_loader::ModuleInstaller;
@@ -21,14 +22,18 @@ impl TestDatabase {
     /// A copy of the template where `modules` are installed, the last one
     /// being the module under test (the template is named after it): list
     /// it after what it depends on, `&[&BaseModule, &MailModule]`.
-    pub async fn with_modules(label: &str, modules: &[&dyn Module]) -> Self {
-        let names: Vec<String> = modules
-            .iter()
-            .map(|module| module.manifest().name)
-            .collect();
-        let requested: Vec<&str> = names.iter().map(String::as_str).collect();
-        let key = requested.last().copied().expect("at least one module");
-        Self::installed_from_template(key, label, modules, &requested).await
+    #[track_caller]
+    pub fn with_modules(label: &str, modules: &[&dyn Module]) -> impl Future<Output = Self> {
+        let caller = Location::caller();
+        async move {
+            let names: Vec<String> = modules
+                .iter()
+                .map(|module| module.manifest().name)
+                .collect();
+            let requested: Vec<&str> = names.iter().map(String::as_str).collect();
+            let key = requested.last().copied().expect("at least one module");
+            Self::installed_from_template_asked_at(caller, key, label, modules, &requested).await
+        }
     }
 
     /// An empty database with the tables of the registry's models.
@@ -63,13 +68,25 @@ impl TestDatabase {
 
     /// A copy of the template of `key`, where `requested` (and what it
     /// depends on) is installed among `modules`.
-    pub async fn installed_from_template(
+    #[track_caller]
+    pub fn installed_from_template(
+        key: &str,
+        label: &str,
+        modules: &[&dyn Module],
+        requested: &[&str],
+    ) -> impl Future<Output = Self> {
+        Self::installed_from_template_asked_at(Location::caller(), key, label, modules, requested)
+    }
+
+    async fn installed_from_template_asked_at(
+        caller: &'static Location<'static>,
         key: &str,
         label: &str,
         modules: &[&dyn Module],
         requested: &[&str],
     ) -> Self {
-        let template = DatabaseTemplate::with_modules(key, modules, requested).await;
+        let template =
+            DatabaseTemplate::with_modules_asked_at(caller, key, modules, requested).await;
         Self::from_template(&template, label, modules, requested).await
     }
 

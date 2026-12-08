@@ -8,6 +8,7 @@ use crate::blocking_runtime::BlockingRuntime;
 use crate::run_lease::RunLease;
 use crate::source_fingerprint::SourceFingerprint;
 use crate::stale_database_sweeper::StaleDatabaseSweeper;
+use crate::template_scope::TemplateScope;
 
 /// The dev PostgreSQL the tests run on (`DATABASE_URL`) and how this
 /// process names its databases there. Every name starts with the checkout's
@@ -17,12 +18,13 @@ use crate::stale_database_sweeper::StaleDatabaseSweeper;
 /// - `<prefix>_r<run token>_<number>_<label>`: one per test, dropped when the
 ///   test ends; swept by a later run if the process died first.
 /// - `<prefix>_t<source fingerprint>_<key>`: a template, kept between runs
-///   while the sources do not change.
+///   while the content of the sources it follows does not change (see
+///   `SourceFingerprint`).
 pub(crate) struct TestCluster {
     admin_url: String,
     server_url: String,
     prefix: String,
-    fingerprint: String,
+    sources: SourceFingerprint,
     run: RunLease,
 }
 
@@ -47,7 +49,7 @@ impl TestCluster {
             .expect("DATABASE_URL names a database");
         let cluster = Self {
             server_url: server_url.to_owned(),
-            fingerprint: SourceFingerprint::of_workspace().build_sources().to_owned(),
+            sources: SourceFingerprint::of_workspace(),
             run: RunLease::acquire(&admin_url),
             admin_url,
             prefix,
@@ -56,7 +58,7 @@ impl TestCluster {
             cluster.admin_url.clone(),
             cluster.run_prefix(),
             cluster.template_prefix(),
-            cluster.fingerprint.clone(),
+            cluster.sources.current().map(str::to_owned).collect(),
         );
         BlockingRuntime::run(sweeper.sweep()).expect("stale test databases are swept");
         cluster
@@ -86,9 +88,14 @@ impl TestCluster {
         name.trim_end_matches('_').to_owned()
     }
 
-    /// The template database of `key` for the current sources.
-    pub(crate) fn template_database_name(&self, key: &str) -> String {
-        let name = format!("{}{}_{key}", self.template_prefix(), self.fingerprint);
+    pub(crate) fn sources(&self) -> &SourceFingerprint {
+        &self.sources
+    }
+
+    /// The template database of `key` for the current sources of `scope`.
+    pub(crate) fn template_database_name(&self, key: &str, scope: &TemplateScope) -> String {
+        let fingerprint = scope.fingerprint(&self.sources);
+        let name = format!("{}{fingerprint}_{key}", self.template_prefix());
         assert!(
             name.len() <= SqlIdentifier::MAX_LENGTH,
             "template key `{key}` is too long for a database name"

@@ -1,3 +1,5 @@
+use std::panic::Location;
+
 use crisol_orm::Module;
 use crisol_orm::sql::SqlIdentifier;
 use sqlx::postgres::{PgPool, PgPoolOptions};
@@ -5,6 +7,7 @@ use sqlx::{AssertSqlSafe, PgConnection};
 
 use crate::advisory_lock::AdvisoryLock;
 use crate::disposable_database::DisposableDatabase;
+use crate::template_scope::TemplateScope;
 use crate::test_cluster::TestCluster;
 use crate::test_database::TestDatabase;
 
@@ -15,7 +18,10 @@ use crate::test_database::TestDatabase;
 /// exclusively to build it and shared to clone it, so parallel tests and
 /// test processes build it once and never clone a half-built template.
 /// The key names the state: two callers that build differently must use
-/// different keys.
+/// different keys. Its name carries the fingerprint of the sources it
+/// follows (`TemplateScope`): a template built by a test's own code is
+/// rebuilt when that test's crate changes, a template of workspace modules
+/// only when the build sources change.
 pub struct DatabaseTemplate {
     name: String,
 }
@@ -24,26 +30,37 @@ impl DatabaseTemplate {
     const IS_READY: &'static str = "SELECT datistemplate FROM pg_database WHERE datname = $1";
 
     /// The template of `key`, built by `build` on an empty database unless
-    /// it already exists for the current sources.
-    pub async fn prepare<Build>(key: &str, build: Build) -> Self
+    /// it already exists for the current sources of the caller's crate.
+    #[track_caller]
+    pub fn prepare<Build>(key: &str, build: Build) -> impl Future<Output = Self>
     where
         Build: AsyncFnOnce(&PgPool),
     {
-        let cluster = TestCluster::shared();
-        let name = cluster.template_database_name(key);
-        let mut admin = cluster.admin_connection().await;
-        AdvisoryLock::acquire(&mut admin, &name).await;
-        if !Self::is_ready(&mut admin, &name).await {
-            Self::build(&mut admin, &name, build).await;
-        }
-        AdvisoryLock::release(&mut admin, &name).await;
-        Self { name }
+        Self::prepare_in(TemplateScope::CallerCrate(Location::caller()), key, build)
     }
 
     /// The template of `key` with `requested` (and what it depends on)
     /// installed among `modules`.
-    pub async fn with_modules(key: &str, modules: &[&dyn Module], requested: &[&str]) -> Self {
-        Self::prepare(key, async |pool: &PgPool| {
+    #[track_caller]
+    pub fn with_modules(
+        key: &str,
+        modules: &[&dyn Module],
+        requested: &[&str],
+    ) -> impl Future<Output = Self> {
+        Self::with_modules_asked_at(Location::caller(), key, modules, requested)
+    }
+
+    /// `with_modules`, asked for by the code at `caller`: the template
+    /// follows the build sources alone when every module is a workspace
+    /// module, else also the caller's crate, which defines the others.
+    pub(crate) async fn with_modules_asked_at(
+        caller: &'static Location<'static>,
+        key: &str,
+        modules: &[&dyn Module],
+        requested: &[&str],
+    ) -> Self {
+        let scope = TemplateScope::of_modules(modules, caller, TestCluster::shared().sources());
+        Self::prepare_in(scope, key, async |pool: &PgPool| {
             let registry = TestDatabase::registry_of(modules, requested);
             TestDatabase::install(pool, registry, modules).await;
         })
@@ -57,6 +74,21 @@ impl DatabaseTemplate {
         let database = DisposableDatabase::create_on(&mut admin, label, Some(&self.name)).await;
         AdvisoryLock::release_shared(&mut admin, &self.name).await;
         database
+    }
+
+    async fn prepare_in<Build>(scope: TemplateScope, key: &str, build: Build) -> Self
+    where
+        Build: AsyncFnOnce(&PgPool),
+    {
+        let cluster = TestCluster::shared();
+        let name = cluster.template_database_name(key, &scope);
+        let mut admin = cluster.admin_connection().await;
+        AdvisoryLock::acquire(&mut admin, &name).await;
+        if !Self::is_ready(&mut admin, &name).await {
+            Self::build(&mut admin, &name, build).await;
+        }
+        AdvisoryLock::release(&mut admin, &name).await;
+        Self { name }
     }
 
     async fn is_ready(admin: &mut PgConnection, name: &str) -> bool {

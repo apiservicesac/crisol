@@ -4,7 +4,8 @@ use std::time::{Duration, SystemTime};
 
 use crisol_testkit::SourceFingerprint;
 
-/// A throwaway workspace: a kernel crate and a module, each with its tests.
+/// A throwaway workspace: a kernel crate, a module and the server, each
+/// with its tests, plus the web client and the docs.
 fn workspace(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!(
         "crisol-source-fingerprint-{name}-{}",
@@ -20,12 +21,22 @@ fn workspace(name: &str) -> PathBuf {
             "crates/crisol-orm/tests/integration/main.rs",
             "mod registry_test;",
         ),
+        (
+            "crates/crisol-server/src/lib.rs",
+            "pub struct CrisolServer;",
+        ),
+        (
+            "crates/crisol-server/tests/integration/main.rs",
+            "mod api_test;",
+        ),
         ("modules/base/manifest.toml", "name = \"base\""),
         ("modules/base/data/res_partner.xml", "<odoo/>"),
         (
             "modules/base/tests/integration/main.rs",
             "mod partner_test;",
         ),
+        ("web/src/main.ts", "start();"),
+        ("docs/01-architecture.md", "# Architecture"),
     ] {
         write(&root, file, content);
     }
@@ -38,19 +49,30 @@ fn write(root: &Path, file: &str, content: &str) {
     std::fs::write(path, content).unwrap();
 }
 
-fn build_sources(root: &Path) -> String {
-    SourceFingerprint::of(root).build_sources().to_owned()
+/// Every fingerprint of the workspace: the build sources', then each crate's.
+fn fingerprints(root: &Path) -> Vec<String> {
+    let fingerprint = SourceFingerprint::of(root);
+    let mut fingerprints = vec![fingerprint.build_sources().to_owned()];
+    for file in [
+        "crates/crisol-orm/tests/integration/main.rs",
+        "crates/crisol-server/tests/integration/main.rs",
+        "modules/base/tests/integration/main.rs",
+    ] {
+        fingerprints.push(fingerprint.of_crate_holding(Path::new(file)).to_owned());
+    }
+    fingerprints
 }
 
 #[test]
-fn the_same_content_keeps_its_fingerprint_whatever_the_modification_time() {
+fn the_same_content_keeps_its_fingerprints_whatever_the_modification_time() {
     let root = workspace("touched");
-    let before = build_sources(&root);
+    let before = fingerprints(&root);
     let later = SystemTime::now() + Duration::from_secs(3600);
     for file in [
         "Cargo.lock",
         "crates/crisol-orm/src/lib.rs",
         "modules/base/data/res_partner.xml",
+        "modules/base/tests/integration/main.rs",
     ] {
         File::options()
             .write(true)
@@ -59,13 +81,16 @@ fn the_same_content_keeps_its_fingerprint_whatever_the_modification_time() {
             .set_modified(later)
             .unwrap();
     }
-    write(&root, "modules/base/manifest.toml", "name = \"base\"");
-    assert_eq!(build_sources(&root), before);
-    assert_eq!(before.len(), SourceFingerprint::LENGTH);
+    write(
+        &root,
+        "crates/crisol-server/src/lib.rs",
+        "pub struct CrisolServer;",
+    );
+    assert_eq!(fingerprints(&root), before);
 }
 
 #[test]
-fn a_content_change_in_the_build_sources_changes_the_fingerprint() {
+fn a_content_change_in_the_build_sources_changes_every_fingerprint() {
     for (file, content) in [
         ("Cargo.lock", "version = 5"),
         ("crates/crisol-orm/src/lib.rs", "pub struct Registry(u8);"),
@@ -73,8 +98,77 @@ fn a_content_change_in_the_build_sources_changes_the_fingerprint() {
         ("modules/base/data/res_bank.xml", "<odoo/>"),
     ] {
         let root = workspace("build-source");
-        let before = build_sources(&root);
+        let before = fingerprints(&root);
         write(&root, file, content);
-        assert_ne!(build_sources(&root), before, "`{file}` changed");
+        let after = fingerprints(&root);
+        for (before, after) in before.iter().zip(&after) {
+            assert_ne!(before, after, "`{file}` changed");
+        }
+    }
+}
+
+#[test]
+fn a_change_outside_the_build_sources_changes_only_its_crate_fingerprint() {
+    for (file, changed_crate) in [
+        ("crates/crisol-orm/tests/integration/main.rs", Some(1)),
+        ("crates/crisol-server/src/lib.rs", Some(2)),
+        ("crates/crisol-server/tests/integration/main.rs", Some(2)),
+        ("modules/base/tests/integration/partner_test.rs", Some(3)),
+        ("web/src/main.ts", None),
+        ("docs/01-architecture.md", None),
+    ] {
+        let root = workspace("outside");
+        let before = fingerprints(&root);
+        write(&root, file, "changed");
+        let after = fingerprints(&root);
+        for (index, (before, after)) in before.iter().zip(&after).enumerate() {
+            assert_eq!(
+                before != after,
+                changed_crate == Some(index),
+                "`{file}` changed fingerprint {index}"
+            );
+        }
+    }
+}
+
+#[test]
+fn only_workspace_modules_are_covered_by_the_build_sources() {
+    let root = workspace("modules");
+    let fingerprint = SourceFingerprint::of(&root);
+    assert!(fingerprint.covers_module("base"));
+    assert!(!fingerprint.covers_module("sales"));
+    assert!(!fingerprint.covers_module("crisol-orm"));
+}
+
+/// The crates left out of the build sources must never run while a
+/// template builds: no other crate depends on them.
+#[test]
+fn no_crate_of_the_build_sources_depends_on_an_unbuilt_crate() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let unbuilt_packages: Vec<&str> = SourceFingerprint::UNBUILT_CRATES
+        .iter()
+        .map(|directory| directory.rsplit('/').next().unwrap())
+        .collect();
+    for directory in ["crates", "modules"] {
+        for entry in std::fs::read_dir(root.join(directory)).unwrap() {
+            let crate_directory = format!("{directory}/{}", entry.unwrap().file_name().display());
+            if SourceFingerprint::UNBUILT_CRATES.contains(&crate_directory.as_str()) {
+                continue;
+            }
+            let manifest =
+                std::fs::read_to_string(root.join(&crate_directory).join("Cargo.toml")).unwrap();
+            let mut section = "";
+            for line in manifest.lines().map(str::trim) {
+                if line.starts_with('[') {
+                    section = line;
+                    continue;
+                }
+                let dependency = line.split(['.', ' ', '=']).next().unwrap_or_default();
+                assert!(
+                    section == "[dev-dependencies]" || !unbuilt_packages.contains(&dependency),
+                    "{crate_directory} depends on {dependency}, left out of the build sources"
+                );
+            }
+        }
     }
 }

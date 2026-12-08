@@ -14,6 +14,7 @@ mod run_lease;
 mod smtp_catcher;
 mod source_fingerprint;
 mod stale_database_sweeper;
+mod template_scope;
 mod test_cluster;
 mod test_database;
 

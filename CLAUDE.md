@@ -8,7 +8,7 @@ Crisol ERP is an open source ERP in Rust: modular and inheritable like Odoo, wit
   - `make build`, `make test`, `make lint`, `make fmt`, `make bench RECORDS=1000000`
   - `make cargo ARGS="..."` for any other cargo command.
   - `make db-up` starts the dev PostgreSQL (`crisol-dev-postgres`, 127.0.0.1:55432). Never point tests at another database.
-  - Tests run in parallel, one integration test binary per crate (`tests/integration/`). Each test takes its own database from `crisol-testkit` (`TestDatabase`, `DatabaseTemplate`): never a fixed database name, and starting states with modules installed come from templates.
+  - Tests run in parallel, one integration test binary per crate (`tests/integration/`). Each test takes its own database from `crisol-testkit` (`TestDatabase`, `DatabaseTemplate`): never a fixed database name, and starting states with modules installed come from templates. Templates are named after a content hash (`SourceFingerprint`): templates of workspace modules follow `Cargo.toml`, `Cargo.lock` and every crate under `crates/` and `modules/` except their `tests/` and the crates nothing installs through (`crisol-server`, `crisol-cli`, `crisol-pdf`); a template built by test code (`DatabaseTemplate::prepare`, a module a test defines) also follows the whole crate of that code. A crate a module or the testkit comes to depend on must leave `SourceFingerprint::UNBUILT_CRATES`.
 - Rust edition 2024, latest stable toolchain from the `rust:1-slim-bookworm` image.
 
 ## Code style

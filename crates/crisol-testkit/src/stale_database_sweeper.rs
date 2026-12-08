@@ -7,12 +7,12 @@ use crate::source_fingerprint::SourceFingerprint;
 
 /// Drops what earlier runs of the same checkout left behind: test databases
 /// of runs that are no longer alive (killed before their guards ran) and
-/// templates built from other sources.
+/// templates whose fingerprint is none of the current sources'.
 pub(crate) struct StaleDatabaseSweeper {
     admin_url: String,
     run_prefix: String,
     template_prefix: String,
-    fingerprint: String,
+    fingerprints: Vec<String>,
 }
 
 impl StaleDatabaseSweeper {
@@ -23,13 +23,13 @@ impl StaleDatabaseSweeper {
         admin_url: String,
         run_prefix: String,
         template_prefix: String,
-        fingerprint: String,
+        fingerprints: Vec<String>,
     ) -> Self {
         Self {
             admin_url,
             run_prefix,
             template_prefix,
-            fingerprint,
+            fingerprints,
         }
     }
 
@@ -51,7 +51,11 @@ impl StaleDatabaseSweeper {
         for name in Self::databases(&mut connection, &self.template_prefix).await {
             let fingerprint =
                 Self::code_after(&name, &self.template_prefix, SourceFingerprint::LENGTH);
-            if fingerprint.is_none_or(|fingerprint| fingerprint == self.fingerprint) {
+            if fingerprint.is_none_or(|fingerprint| {
+                self.fingerprints
+                    .iter()
+                    .any(|current| current == fingerprint)
+            }) {
                 continue;
             }
             if AdvisoryLock::try_acquire(&mut connection, &name).await {
