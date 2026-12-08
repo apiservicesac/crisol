@@ -34,7 +34,7 @@ flowchart LR
         workers --> registry
     end
     registry -- "set-based SQL,<br/>one transaction per request or job" --> pg[("PostgreSQL<br/>one database")]
-    registry -- "contents by SHA-256" --> files[("Filestore<br/>filestore/&lt;database&gt;")]
+    registry -- "contents by SHA-256" --> files[("Filestore<br/>filestore/(database name)")]
     registry -- "HTML over a pipe" --> pm["paper-muncher<br/>one sandboxed process per PDF"]
     registry -- "EgressPolicy" --> outside["SMTP, SMS gateways,<br/>RUC/DNI lookups"]
 ```
