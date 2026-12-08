@@ -1,9 +1,15 @@
 @if (subView.pending()) {
   <crisol-skeleton class="my-3 h-4 w-1/2" />
 } @else if (kanban()) {
-  <div class="grid gap-2.5 sm:grid-cols-2">
+  <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2">
     @for (record of subView.lines(); track record.id) {
-      <crisol-kanban-card [model]="relation()" [record]="record" [fields]="subView.cardFields()" [openable]="false" />
+      <crisol-kanban-card
+        [compact]="true"
+        [model]="relation()"
+        [record]="record"
+        [fields]="subView.cardFields()"
+        [openable]="false"
+      />
     }
   </div>
 } @else if (ids().length > 0) {
@@ -33,13 +39,13 @@
       (click)="remove(record.id)"
     ></button>
   </ng-template>
-} @else {
-  <p class="px-3 py-4 text-muted">{{ 'values.none' | transloco }}</p>
+} @else if (readonly()) {
+  <p class="m-0 py-3.5 text-sm text-subtle">{{ 'values.none' | transloco }}</p>
 }
 @if (!readonly() && !kanban()) {
   @if (adding()) {
     <crisol-record-autocomplete
-      class="mt-2 block max-w-96"
+      class="mt-2 block max-w-96 px-2.5"
       [relation]="relation()"
       [inputId]="inputId()"
       [excludedIds]="ids()"
@@ -47,7 +53,7 @@
       (selected)="add($event)"
     />
   } @else {
-    <button crisol-button type="button" variant="light" class="mt-1" (click)="adding.set(true)">
+    <button type="button" class="mx-2.5 mt-2 mb-1 h-6 text-accent hover:text-accent-hover" (click)="adding.set(true)">
       {{ 'list.addLine' | transloco }}
     </button>
   }

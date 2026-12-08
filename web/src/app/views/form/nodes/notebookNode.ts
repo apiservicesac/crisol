@@ -44,7 +44,7 @@ import { FormContext } from '../host/formContext';
       }
     </div>
   `,
-  host: { class: 'block' },
+  host: { class: 'block clear-both' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotebookNode {

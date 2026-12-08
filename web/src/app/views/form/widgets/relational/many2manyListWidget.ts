@@ -4,7 +4,6 @@ import { RecordMutations } from '../../../../core/data/recordMutations';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ServerJson } from '../../../../core/api/serverJson';
 import type { Many2oneValue } from '../../../../core/api/types/recordValues';
-import { Button } from '../../../../design/button/button';
 import { IconButton } from '../../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../../design/skeleton/skeleton';
 import { ActionService } from '../../../../core/actions/actionService';
@@ -21,7 +20,7 @@ import { RecordAutocomplete } from './recordAutocomplete';
  */
 @Component({
   selector: 'crisol-many2many-list-widget',
-  imports: [Button, IconButton, KanbanCard, ListView, RecordAutocomplete, Skeleton, TranslocoPipe],
+  imports: [IconButton, KanbanCard, ListView, RecordAutocomplete, Skeleton, TranslocoPipe],
   templateUrl: './many2manyListWidget.html',
   providers: [SubViewLoader],
   host: { class: 'block' },

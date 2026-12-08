@@ -9,23 +9,26 @@
     }
   }
 } @else {
-  <div class="flex items-center gap-1">
-    @if (text()) {
-      <a
-        class="grid size-7 shrink-0 place-items-center rounded-sm text-accent hover:bg-hover"
-        [attr.href]="href()"
-        [attr.aria-label]="text()"
-        [attr.title]="text()"
-      >
-        <crisol-icon [name]="kind().icon" [size]="15" />
-      </a>
-    } @else {
-      <span class="grid size-7 shrink-0 place-items-center text-subtle" aria-hidden="true">
-        <crisol-icon [name]="kind().icon" [size]="15" />
-      </span>
+  <div class="flex items-center gap-1.5">
+    @if (display() !== 'row') {
+      @if (text()) {
+        <a
+          class="grid w-4.5 shrink-0 place-items-center text-muted hover:text-accent"
+          [attr.href]="href()"
+          [attr.aria-label]="text()"
+          [attr.title]="text()"
+        >
+          <crisol-icon [name]="kind().icon" [size]="15" />
+        </a>
+      } @else {
+        <span class="grid w-4.5 shrink-0 place-items-center text-muted" aria-hidden="true">
+          <crisol-icon [name]="kind().icon" [size]="15" />
+        </span>
+      }
     }
     <input
       crisolInput
+      class="flex-1"
       [type]="inputType()"
       appearance="inline"
       [id]="inputId()"
@@ -36,6 +39,16 @@
       (input)="type(inputValue($event))"
       (change)="commit()"
     />
+    @if (display() === 'row' && text()) {
+      <a
+        class="grid size-5.5 shrink-0 place-items-center rounded-sm text-accent hover:bg-hover"
+        [attr.href]="href()"
+        [attr.aria-label]="text()"
+        [attr.title]="text()"
+      >
+        <crisol-icon [name]="kind().icon" [size]="14" />
+      </a>
+    }
     @if (text() && smsEnabled()) {
       <ng-container [ngTemplateOutlet]="smsButton" />
     }
