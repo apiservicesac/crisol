@@ -7,8 +7,9 @@ export interface SelectOption {
 }
 
 /**
- * Native select (best on phones and for screen readers) with the shared field look (`inline`: Odoo's line). Invalid,
- * it has the danger line on a pink background, as Odoo's.
+ * Native select (best on phones and for screen readers) with the shared field look (`inline`: Odoo's line). Without a
+ * value it shows the empty option (the placeholder, if any), never the first one; invalid, it has the danger line on a
+ * pink background, as Odoo's.
  */
 @Component({
   selector: 'crisol-select',
@@ -23,8 +24,8 @@ export interface SelectOption {
       [attr.aria-invalid]="invalid() || null"
       (change)="choose($event)"
     >
-      @if (placeholder(); as placeholderText) {
-        <option value="">{{ placeholderText }}</option>
+      @if (placeholder() !== null || value() === '') {
+        <option value="" [selected]="value() === ''">{{ placeholder() ?? '' }}</option>
       }
       @for (option of options(); track option.value) {
         <option [value]="option.value" [selected]="option.value === value()">{{ option.label }}</option>
