@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Skeleton } from '../../../design/skeleton/skeleton';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { ErrorReporter } from '../../../core/feedback/errorReporter';
@@ -13,7 +14,7 @@ import { ToastStore } from '../../../core/feedback/toastStore';
  */
 @Component({
   selector: 'crisol-invite-users-widget',
-  imports: [Button, Input, TranslocoPipe],
+  imports: [Button, Input, Skeleton, TranslocoPipe],
   template: `
     <div class="md:col-span-2">
       <p class="mb-1.5 font-medium text-ink">{{ 'settings.inviteUsers' | transloco }}</p>
@@ -38,7 +39,9 @@ import { ToastStore } from '../../../core/feedback/toastStore';
           {{ 'settings.invite' | transloco }}
         </button>
       </div>
-      @if (pending.data()?.records; as users) {
+      @if (pending.isPending()) {
+        <crisol-skeleton class="mt-3 h-4 w-1/3" />
+      } @else if (pending.data()?.records; as users) {
         @if (users.length > 0) {
           <p class="mt-3 mb-1 text-sm font-medium text-muted">{{ 'settings.pendingInvitations' | transloco }}</p>
           <ul class="flex flex-wrap gap-1.5">

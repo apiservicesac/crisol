@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Skeleton } from '../../../../design/skeleton/skeleton';
 import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../../../core/api/recordApi';
 import type { FieldValue } from '../../../../core/api/types/recordValues';
@@ -13,7 +14,11 @@ interface BadgeOption {
 /** Odoo's `selection_badge`: the options of a selection, or the records of a many2one, as buttons to pick one. */
 @Component({
   selector: 'crisol-selection-badge-widget',
+  imports: [Skeleton],
   template: `
+    @if (loading()) {
+      <crisol-skeleton class="h-7 w-48" />
+    }
     <div class="flex flex-wrap gap-1.5" role="radiogroup" [attr.aria-label]="field().string">
       @for (option of options(); track option.value) {
         <button
@@ -40,6 +45,8 @@ interface BadgeOption {
 export class SelectionBadgeWidget extends FieldWidget {
   private readonly recordApi = inject(RecordApi);
 
+  /** The options of a many2one are read first. */
+  protected readonly loading = computed(() => this.records.isPending() && this.records.isEnabled());
   private readonly records = injectQuery(() => ({
     ...this.recordApi.nameSearchQuery(this.field().relation ?? '', ''),
     enabled: this.field().type === 'many2one' && Boolean(this.field().relation),

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Skeleton } from '../../../design/skeleton/skeleton';
 import { Checkbox } from '../../../design/checkbox/checkbox';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
@@ -14,7 +15,7 @@ import { FieldWidget } from '../../../views/form/widgets/fieldWidget';
  */
 @Component({
   selector: 'crisol-user-privileges-widget',
-  imports: [Checkbox, Select, TranslocoPipe],
+  imports: [Skeleton, Checkbox, Select, TranslocoPipe],
   templateUrl: './userPrivilegesWidget.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,6 +23,7 @@ import { FieldWidget } from '../../../views/form/widgets/fieldWidget';
 export class UserPrivilegesWidget extends FieldWidget {
   private readonly permissionApi = inject(PermissionApi);
   private readonly catalogQuery = injectQuery(() => this.permissionApi.privilegesQuery());
+  protected readonly loading = computed(() => this.catalogQuery.isPending());
 
   protected readonly catalog = computed(() => this.catalogQuery.data() ?? null);
   protected readonly ids = computed<number[]>(() => {
