@@ -102,5 +102,5 @@ The user form's "Access Rights" tab shows the privileges of every application as
 
 - Grants on every model (`*`) take no domain nor related scope.
 - A grant whose scope is no longer known (an old `team` or `shared` grant) covers no record.
-- `print` is enforced by `ensure_operation` for the report engine to come.
+- `print` is enforced when a report prints records (`docs/13-reports.md`) and decides which reports the Print menu lists.
 - Access and validation errors of the engine are English messages; only constraint messages declared as code terms are translated.
