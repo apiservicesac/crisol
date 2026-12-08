@@ -307,7 +307,9 @@
     "11": "Violeta"
   },
   "searchPanel": {
-    "all": "Todos"
+    "all": "Todos",
+    "collapse": "Plegar el panel",
+    "expand": "Desplegar el panel"
   },
   "mail": {
     "activities": "Actividades",

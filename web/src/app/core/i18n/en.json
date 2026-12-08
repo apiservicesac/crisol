@@ -307,7 +307,9 @@
     "11": "Violet"
   },
   "searchPanel": {
-    "all": "All"
+    "all": "All",
+    "collapse": "Fold the panel",
+    "expand": "Unfold the panel"
   },
   "mail": {
     "activities": "Activities",

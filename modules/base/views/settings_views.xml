@@ -480,15 +480,16 @@
         <field name="model">ir.module.module</field>
         <field name="arch" type="xml">
             <kanban create="false" can_open="0" class="o_modules_kanban">
+                <field name="icon" widget="app_icon"/>
                 <field name="shortdesc"/>
-                <field name="summary" groups="!base.group_no_one"/>
-                <field name="name" groups="base.group_no_one"/>
-                <field name="state" invisible="1"/>
+                <field name="name" class="font-monospace"/>
+                <field name="summary"/>
+                <field name="state" widget="badge" decoration-success="state == 'installed'" invisible="state != 'installed'"/>
                 <field name="website" invisible="1"/>
                 <footer>
                     <button type="object" class="btn btn-primary btn-sm" name="button_immediate_install" string="Activate" invisible="state != 'uninstalled'" groups="base.group_system"/>
-                    <button type="object" class="btn btn-secondary btn-sm" name="button_immediate_upgrade" string="Upgrade" invisible="state != 'installed'" groups="base.group_system"/>
-                    <button type="object" class="btn btn-secondary btn-sm" name="button_uninstall_wizard" string="Uninstall…" invisible="state != 'installed'" groups="base.group_system"/>
+                    <button type="object" class="dropdown-item" name="button_immediate_upgrade" string="Upgrade" invisible="state != 'installed'" groups="base.group_system"/>
+                    <button type="object" class="dropdown-item" name="button_uninstall_wizard" string="Uninstall…" invisible="state != 'installed'" groups="base.group_system"/>
                     <a t-att-href="record.website.raw_value" target="_blank" invisible="not website" class="btn btn-sm btn-secondary" role="button">Learn More</a>
                     <a type="open" class="btn btn-secondary btn-sm" role="button" invisible="website">Module Info</a>
                 </footer>

@@ -24,8 +24,10 @@ interface PanelValue {
   selector: 'crisol-search-panel-section',
   imports: [Icon, Skeleton, TranslocoPipe],
   template: `
-    <h3 class="mb-1.5 flex items-center gap-1.5 px-2 text-xs font-semibold tracking-wide text-muted uppercase">
-      <crisol-icon name="folder" [size]="14" />{{ section().label }}
+    <h3
+      class="relative flex items-center gap-1.5 px-2 pt-1.5 pb-2 text-xs font-semibold tracking-[0.04em] text-muted uppercase"
+    >
+      <crisol-icon name="folder" [size]="14" />{{ section().label }}<ng-content />
     </h3>
     <ul class="flex flex-col">
       <li>
@@ -40,7 +42,7 @@ interface PanelValue {
         <li>
           <button type="button" [class]="itemClasses(selected() === entry.value)" (click)="pick(entry.value)">
             <span class="truncate">{{ entry.label }}</span>
-            <span class="text-xs text-muted">{{ entry.count }}</span>
+            <span class="text-xs text-subtle tabular-nums">{{ entry.count }}</span>
           </button>
         </li>
       }
@@ -83,8 +85,8 @@ export class SearchPanelSectionList {
 
   protected itemClasses(active: boolean): string {
     return (
-      'flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-sunken ' +
-      (active ? 'bg-sunken font-semibold text-ink' : 'text-ink')
+      'flex h-8 w-full items-center justify-between gap-2 rounded-md px-2 text-left transition-colors duration-120 ' +
+      (active ? 'bg-accent-soft font-medium text-accent' : 'text-ink hover:bg-hover')
     );
   }
 }

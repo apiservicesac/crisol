@@ -80,7 +80,7 @@ export class KanbanCard {
       this.opened.emit();
     },
   );
-  private readonly shownFields = computed(() =>
+  protected readonly shownFields = computed(() =>
     this.fields().filter((cardField) => !ExpressionEvaluator.evaluateModifier(cardField.invisible, this.record())),
   );
   protected readonly busy = signal(false);
@@ -94,17 +94,21 @@ export class KanbanCard {
     ),
   );
 
-  private readonly texts = computed(() =>
+  protected readonly texts = computed(() =>
     this.shownFields().map((cardField) => ({
       ...cardField,
       text: this.formatter.format(this.record()[cardField.name], cardField.presentation, this.record()),
     })),
   );
   /** The card's title: the first field of the arch that is not an image (nor a file type icon). */
-  private readonly titleField = computed(
+  protected readonly titleField = computed(
     () =>
-      this.texts().find((entry) => entry.field.type !== 'image' && entry.widget !== FieldWidgetName.ImageMimetype) ??
-      null,
+      this.texts().find(
+        (entry) =>
+          entry.field.type !== 'image' &&
+          entry.widget !== FieldWidgetName.ImageMimetype &&
+          entry.widget !== FieldWidgetName.AppIcon,
+      ) ?? null,
   );
   protected readonly title = computed(() => {
     const displayName = this.record()['display_name'];
@@ -140,6 +144,7 @@ export class KanbanCard {
           entry.widget !== FieldWidgetName.Badge &&
           entry.widget !== FieldWidgetName.Priority &&
           entry.widget !== FieldWidgetName.ImageMimetype &&
+          entry.widget !== FieldWidgetName.AppIcon &&
           !KanbanCard.isRelationList(entry.field),
       )
       .map((entry) => ({ name: entry.name, text: entry.text })),

@@ -25,7 +25,7 @@ import { Icon } from '../icon/icon';
       'bg-[color-mix(in_srgb,var(--tag-color)_16%,var(--color-surface))] ' +
       'text-[color-mix(in_srgb,var(--tag-color)_62%,var(--color-ink))] ' +
       'shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--tag-color)_22%,transparent)] ' +
-      'dark:text-[color-mix(in_srgb,var(--tag-color)_50%,#fff)] ' +
+      'dark:text-[color-mix(in_srgb,var(--tag-color)_50%,var(--color-on-accent))] ' +
       'dark:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--tag-color)_28%,transparent)]',
     '[style.--tag-color]': 'colorToken()',
   },

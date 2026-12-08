@@ -427,22 +427,18 @@ async fn groups_with_an_exclamation_mark_are_for_users_without_the_group() {
     let server = TestServer::start("api_excluded_groups").await;
     let admin = server.login("admin", "admin-password").await;
     let plain = server
-        .view_field_names(&admin, "ir.module.module", "kanban", false)
-        .await;
-    assert!(plain.contains(&"summary".to_owned()) && !plain.contains(&"name".to_owned()));
-    let technical = server
-        .view_field_names(&admin, "ir.module.module", "kanban", true)
-        .await;
-    assert!(
-        technical.contains(&"name".to_owned()) && !technical.contains(&"summary".to_owned()),
-        "developer mode shows the technical name instead of the summary, as Odoo's Apps"
-    );
-    let wizard = server
         .view_field_names(&admin, "base.module.uninstall", "form", false)
         .await;
     assert!(
-        wizard.contains(&"summary".to_owned()) && !wizard.contains(&"name".to_owned()),
-        "the groups of a field's sub-view apply too: {wizard:?}"
+        plain.contains(&"summary".to_owned()) && !plain.contains(&"name".to_owned()),
+        "a field for users without a group shows outside developer mode: {plain:?}"
+    );
+    let technical = server
+        .view_field_names(&admin, "base.module.uninstall", "form", true)
+        .await;
+    assert!(
+        technical.contains(&"name".to_owned()) && !technical.contains(&"summary".to_owned()),
+        "developer mode shows the technical name instead of the summary: {technical:?}"
     );
 }
 

@@ -15,6 +15,7 @@ import { RecordApi } from '../../core/api/recordApi';
 import type { Domain } from '../../core/api/types/domain';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { ArchCapabilities } from '../../core/arch/archCapabilities';
+import { ArchElementReader } from '../../core/arch/archElementReader';
 import { DomainAlgebra } from '../../core/arch/domainAlgebra';
 import { ToastStore } from '../../core/feedback/toastStore';
 import { ActionHelpParser } from '../../core/format/actionHelpParser';
@@ -164,6 +165,13 @@ export class CollectionController {
   });
   /** Odoo's `can_open="0"` (the Apps): a card opens its record only through its Module Info link. */
   readonly cardsOpen = computed(() => this.capabilities().open);
+  /** Odoo's `o_modules_kanban` (the Apps): cards of apps, with their icon tile and ⋮ menu. */
+  readonly appCards = computed(() => {
+    const arch = this.viewQuery.data()?.arch;
+    return (
+      this.viewType() === 'kanban' && arch !== undefined && new ArchElementReader(arch).hasClass('o_modules_kanban')
+    );
+  });
   /** The columns (with their image and what computed columns depend on, for in-place edits), or the card fields. */
   private readonly fieldNames = computed(() => {
     if (this.viewType() !== 'list') {
