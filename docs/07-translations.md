@@ -16,7 +16,7 @@ modules/sale/
     └── es_PE.po
 ```
 
-Compiled modules get `Module::translation_files()` (path inside the module and content) from `#[module(manifest = "manifest.toml")]`, which embeds every `.po` and `.pot` of both folders when the crate compiles, so a new file only needs a rebuild; XML-only modules (`--addons-path`) are read from both folders at run time. `ModuleTranslationFile::language()` is the file name without `.po`; a `.pot` has none.
+Compiled modules get `Module::translation_files()` (path inside the module and content) from `#[module(manifest = "manifest.toml")]`, which embeds every `.po` and `.pot` of both folders when the crate compiles (cargo notices changes to those files but not a new one: touch the module's `manifest.toml` after adding a file); XML-only modules (`--addons-path`) are read from both folders at run time. `ModuleTranslationFile::language()` is the file name without `.po`; a `.pot` has none.
 
 ## Entries
 
