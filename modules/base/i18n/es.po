@@ -4585,6 +4585,7 @@ msgstr "Crear, modificar y eliminar contactos"
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys_show__create_uid
 #: model:ir.model.fields,field_description:base.field_res_users_identitycheck__create_uid
 #: model:ir.model.fields,field_description:base.field_res_users_log__create_uid
+#: model:ir.model.fields,field_description:base.field_res_users_settings__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -4644,6 +4645,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys_show__create_date
 #: model:ir.model.fields,field_description:base.field_res_users_identitycheck__create_date
 #: model:ir.model.fields,field_description:base.field_res_users_log__create_date
+#: model:ir.model.fields,field_description:base.field_res_users_settings__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -8007,6 +8009,7 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys_show__id
 #: model:ir.model.fields,field_description:base.field_res_users_identitycheck__id
 #: model:ir.model.fields,field_description:base.field_res_users_log__id
+#: model:ir.model.fields,field_description:base.field_res_users_settings__id
 msgid "ID"
 msgstr "ID"
 
@@ -10116,6 +10119,7 @@ msgstr "Último día del rango"
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys_show__write_uid
 #: model:ir.model.fields,field_description:base.field_res_users_identitycheck__write_uid
 #: model:ir.model.fields,field_description:base.field_res_users_log__write_uid
+#: model:ir.model.fields,field_description:base.field_res_users_settings__write_uid
 msgid "Last updated by"
 msgstr "Actualizado por"
 
@@ -10175,6 +10179,7 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys_show__write_date
 #: model:ir.model.fields,field_description:base.field_res_users_identitycheck__write_date
 #: model:ir.model.fields,field_description:base.field_res_users_log__write_date
+#: model:ir.model.fields,field_description:base.field_res_users_settings__write_date
 msgid "Last updated on"
 msgstr "Actualizado el"
 
@@ -13344,6 +13349,11 @@ msgid "Own records"
 msgstr "Registros propios"
 
 #. module: base
+#: model:crisol.grant,name:base.grant_users_settings_own
+msgid "Own user settings"
+msgstr "Ajustes de usuario propios"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_auth_session__user_id
 msgid "Owner of the session"
 msgstr "Dueño de la sesión"
@@ -16404,6 +16414,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_general_configuration
+#: model:ir.model.fields,field_description:base.field_res_users__res_users_settings_id
 #: model:ir.ui.menu,name:base.menu_administration
 #: model:res.groups,name:base.group_system
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form
@@ -19127,6 +19138,7 @@ msgstr "Se usa para ordenar las compañías en el selector de compañías"
 #: model:ir.model.fields,field_description:base.field_res_device__user_id
 #: model:ir.model.fields,field_description:base.field_res_device_log__user_id
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__user_id
+#: model:ir.model.fields,field_description:base.field_res_users_settings__user_id
 #: model_terms:ir.ui.view,arch_db:base.ir_cron_view_search
 #: model_terms:ir.ui.view,arch_db:base.ir_default_search_view
 #: model_terms:ir.ui.view,arch_db:base.res_device_view_search
@@ -19148,6 +19160,11 @@ msgid "User Interface"
 msgstr "Interfaz de usuario"
 
 #. module: base
+#: model:ir.model,name:base.model_res_users_settings
+msgid "User Settings"
+msgstr "Ajustes de usuario"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__device_ids
 msgid "User devices"
 msgstr "Dispositivos del usuario"
@@ -19157,6 +19174,11 @@ msgstr "Dispositivos del usuario"
 #: model:ir.model.fields,help:base.field_res_device_log__user_id
 msgid "User of the session"
 msgstr "Usuario de la sesión"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_users_settings_system
+msgid "User settings for administrators"
+msgstr "Ajustes de usuario para administradores"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_field_access__user_id

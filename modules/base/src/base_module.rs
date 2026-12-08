@@ -4,7 +4,7 @@ use crisol_core::CodeTerm;
 use crisol_jobs::CronScheduler;
 use crisol_jobs::{Cron, CronTrigger, Job};
 use crisol_macros::module;
-use crisol_orm::{Module, RegistryBuilder};
+use crisol_orm::{Module, ModuleMigration, RegistryBuilder};
 use crisol_transport::ImageProcessor;
 
 use crate::jobs::{
@@ -12,6 +12,7 @@ use crate::jobs::{
     ExpiredApiKeysCleanup, ExpiredSessionsCleanup, FinishedJobsCleanup, ReportBatch,
     TransientRecordsCleanup, UserLogCleanup,
 };
+use crate::migrations::CreateUserSettings;
 use crate::models::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
     ApiKeyDescription, ApiKeyShow, Attachment, Bank, Company, ConfigParameter, ConfigSettings,
@@ -20,13 +21,13 @@ use crate::models::{
     GroupPrivilege, IdentityCheckWizard, InstalledModule, JobUser, Language, MailServer, Menu,
     ModuleCategory, ModuleDependency, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner,
     PartnerBank, PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
-    ReflectedSelection, ReportAction, Sequence, SequenceDateRange, Session, User, UserLog, View,
-    WindowAction,
+    ReflectedSelection, ReportAction, Sequence, SequenceDateRange, Session, User, UserLog,
+    UserSettings, View, WindowAction,
 };
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, BaseUrlRecorder, DecimalPrecisions, DefaultValues,
     FieldAccessLink, IdentityCheck, LanguageActivation, NewUserGroups, PermissionGeneration,
-    ReportRenderer, VatLabelProcessor,
+    ReportRenderer, UserSettingsCreator, VatLabelProcessor,
 };
 
 /// Registers the base models, methods, data, views, menus and translations.
@@ -63,6 +64,7 @@ impl Module for BaseModule {
         registry.model(GroupPrivilege::definition());
         registry.model(Group::definition());
         registry.model(User::definition());
+        registry.model(UserSettings::definition());
         registry.model(UserLog::definition());
         registry.model(Device::definition());
         registry.model(DeviceLog::definition());
@@ -118,6 +120,7 @@ impl Module for BaseModule {
         registry.defaults_provider(Arc::new(NewUserGroups));
         registry.defaults_provider(Arc::new(DefaultValues));
         registry.record_observer(Arc::new(LanguageActivation));
+        registry.record_observer(Arc::new(UserSettingsCreator));
         registry.sign_in_observer(Arc::new(BaseUrlRecorder));
         registry.view_processor(Arc::new(AddressFormatProcessor));
         registry.view_processor(Arc::new(VatLabelProcessor));
@@ -131,6 +134,10 @@ impl Module for BaseModule {
         registry.job(CronTriggerCleanup);
         registry.job(FinishedJobsCleanup);
         registry.job(ReportBatch);
+    }
+
+    fn migrations(&self) -> Vec<Arc<dyn ModuleMigration>> {
+        vec![Arc::new(CreateUserSettings)]
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

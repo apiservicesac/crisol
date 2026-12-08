@@ -2,6 +2,7 @@
 //! Crisol database needs (installed modules, external identifiers, views).
 
 pub mod jobs;
+pub mod migrations;
 pub mod models;
 pub mod services;
 

@@ -12,6 +12,7 @@ mod own_password_change;
 mod session;
 mod user;
 mod user_log;
+mod user_settings;
 
 pub use api_key::ApiKey;
 pub use api_key_description::ApiKeyDescription;
@@ -27,3 +28,4 @@ pub use own_password_change::OwnPasswordChange;
 pub use session::Session;
 pub use user::User;
 pub use user_log::UserLog;
+pub use user_settings::UserSettings;

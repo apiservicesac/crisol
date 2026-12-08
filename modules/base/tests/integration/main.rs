@@ -27,4 +27,5 @@ pub mod sequence_test;
 pub mod settings_test;
 mod support;
 pub mod technical_test;
+pub mod user_settings_test;
 pub mod users_test;

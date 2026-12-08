@@ -1,5 +1,5 @@
 name = "base"
-version = "0.1.0"
+version = "0.2.0"
 summary = "Companies, contacts, users, access rights and system models"
 shortdesc = "Base"
 description = "The kernel of Crisol, needed by every installation."

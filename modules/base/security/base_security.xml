@@ -265,6 +265,19 @@
         <field name="group_id" ref="group_erp_manager"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
+    <record id="grant_users_settings_own" model="crisol.grant">
+        <field name="name">Own user settings</field>
+        <field name="model">res.users.settings</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read,write,create,unlink</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_users_settings_system" model="crisol.grant">
+        <field name="name">User settings for administrators</field>
+        <field name="model">res.users.settings</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
     <record id="grant_groups_user" model="crisol.grant">
         <field name="name">Groups for users</field>
         <field name="model">res.groups</field>

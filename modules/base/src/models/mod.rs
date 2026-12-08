@@ -43,4 +43,5 @@ pub use settings::{ConfigParameter, ConfigSettings, DefaultValue};
 pub use users::{
     ApiKey, ApiKeyDescription, ApiKeyExpiration, ApiKeyShow, Device, DeviceLog, FormOnlyValue,
     Group, GroupPrivilege, IdentityCheckWizard, OwnPasswordChange, Session, User, UserLog,
+    UserSettings,
 };

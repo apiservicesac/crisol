@@ -7,7 +7,7 @@ use serde_json::{Value as Json, json};
 
 use crate::models::{
     ApiKey, ApiKeyDescription, Company, Device, Grant, Group, OwnPasswordChange, Partner,
-    WindowAction,
+    UserSettings, WindowAction,
 };
 use crate::services::{DeviceRevocation, IdentityCheck, UserInvitations};
 
@@ -88,6 +88,8 @@ pub struct User {
         inverse = "user_id"
     )]
     pub api_key_ids: One2many<ApiKey>,
+    #[field(string = "Settings", readonly)]
+    pub res_users_settings_id: Option<Many2one<UserSettings>>,
 }
 
 #[methods]
