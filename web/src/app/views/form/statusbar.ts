@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ArchElement } from '../../core/api/types/viewArch';
+import { ArchElementReader } from '../../core/arch/archElementReader';
 import { FormContext } from './host/formContext';
 
 /** `<field widget="statusbar">` in the header: the selection as arrow steps, clickable with `clickable="1"`. */
@@ -29,7 +30,7 @@ export class Statusbar {
   private readonly field = computed(() => this.form.fields()[this.fieldName()]);
   protected readonly label = computed(() => this.field()?.string ?? '');
   protected readonly current = computed(() => this.form.state.values()[this.fieldName()]);
-  protected readonly clickable = computed(() => this.node().attrs['clickable'] === '1');
+  protected readonly clickable = computed(() => new ArchElementReader(this.node()).isTrue('clickable'));
   protected readonly steps = computed(() => {
     const visible = (this.node().attrs['statusbar_visible'] ?? '').split(',').filter(Boolean);
     return (this.field()?.selection ?? [])

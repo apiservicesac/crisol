@@ -7,7 +7,7 @@ import { Checkbox } from '../../design/checkbox/checkbox';
 import { Icon } from '../../design/icon/icon';
 import { Tooltip } from '../../design/tooltip/tooltip';
 import { FormContext } from '../form/host/formContext';
-import { childElements } from '../../core/arch/archQueries';
+import { ArchElementReader } from '../../core/arch/archElementReader';
 import { HighlightText } from './highlightText';
 import { headerField, settingMatches } from './settingsArch';
 import { SettingsContext } from './settingsContext';
@@ -42,7 +42,7 @@ import { SettingsContext } from './settingsContext';
               <label class="font-semibold" [attr.for]="header() ? 'setting-' + header()?.attrs['name'] : null">
                 <crisol-highlight-text [text]="title()" />
               </label>
-              @if (node().attrs['company_dependent'] === '1') {
+              @if (companyDependent()) {
                 <crisol-icon
                   name="company"
                   [size]="14"
@@ -92,13 +92,16 @@ export class SearchableSetting {
     const label = header ? this.form.fields()[header.attrs['name'] ?? '']?.string : undefined;
     return this.node().attrs['string'] ?? label ?? '';
   });
-  protected readonly body = computed(() => childElements(this.node()).filter((child) => child !== this.header()));
+  protected readonly body = computed(() =>
+    ArchElementReader.children(this.node()).filter((child) => child !== this.header()),
+  );
   protected readonly checked = computed(() => this.form.state.values()[this.header()?.attrs['name'] ?? ''] === true);
   protected readonly headerReadonly = computed(() => {
     const header = this.header();
     const field = header ? this.form.fields()[header.attrs['name'] ?? ''] : undefined;
     return Boolean(field?.readonly) || evaluateModifier(header?.attrs['readonly'], this.form.state.values());
   });
+  protected readonly companyDependent = computed(() => new ArchElementReader(this.node()).isTrue('company_dependent'));
   protected readonly documentation = computed(() => {
     const url = this.node().attrs['documentation'] ?? '';
     return /^https?:\/\//.test(url) ? url : null;

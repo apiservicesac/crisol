@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { FieldWidgetName } from '../../core/registry/fieldWidgetName';
 import { QueryClient } from '@tanstack/angular-query';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
 import { RecordApi } from '../../core/api/recordApi';
@@ -16,7 +17,7 @@ import { Badge } from '../../design/badge/badge';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
 import { mimetypeIcon } from '../../design/icon/mimetypeIcon';
-import { textContent } from '../../core/arch/archQueries';
+import { ArchElementReader } from '../../core/arch/archElementReader';
 import { RelatedTags } from '../shared/relatedTags';
 
 export interface CardField {
@@ -111,9 +112,6 @@ export interface CardField {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KanbanCard {
-  private static readonly badgeWidget = 'badge';
-  private static readonly mimetypeWidget = 'image_mimetype';
-  private static readonly tagsWidget = 'many2many_tags';
   private static readonly hrefField = /^record\.(\w+)\.raw_value$/;
   private static readonly lineIcons: Record<string, IconName | undefined> = {
     city: 'mapPin',
@@ -158,7 +156,8 @@ export class KanbanCard {
   /** The card's title: the first field of the arch that is not an image (nor a file type icon). */
   private readonly titleField = computed(
     () =>
-      this.texts().find((entry) => entry.field.type !== 'image' && entry.widget !== KanbanCard.mimetypeWidget) ?? null,
+      this.texts().find((entry) => entry.field.type !== 'image' && entry.widget !== FieldWidgetName.ImageMimetype) ??
+      null,
   );
   protected readonly title = computed(() => {
     const displayName = this.record()['display_name'];
@@ -174,7 +173,7 @@ export class KanbanCard {
   );
   /** Odoo's `image_mimetype`: the field holding the MIME type shows as the icon of the file's type. */
   protected readonly typeIcon = computed(() => {
-    const mimetypeField = this.fields().find((cardField) => cardField.widget === KanbanCard.mimetypeWidget);
+    const mimetypeField = this.fields().find((cardField) => cardField.widget === FieldWidgetName.ImageMimetype);
     const mimetype = mimetypeField ? this.record()[mimetypeField.name] : null;
     return typeof mimetype === 'string' ? mimetypeIcon(mimetype) : null;
   });
@@ -184,8 +183,8 @@ export class KanbanCard {
         (entry) =>
           entry.name !== this.titleField()?.name &&
           entry.text !== '' &&
-          entry.widget !== KanbanCard.badgeWidget &&
-          entry.widget !== KanbanCard.mimetypeWidget &&
+          entry.widget !== FieldWidgetName.Badge &&
+          entry.widget !== FieldWidgetName.ImageMimetype &&
           !KanbanCard.isRelationList(entry.field),
       )
       .map((entry) => ({ name: entry.name, text: entry.text, icon: KanbanCard.lineIcons[entry.name] ?? null })),
@@ -194,24 +193,25 @@ export class KanbanCard {
   protected readonly tagFields = computed(() =>
     this.shownFields().flatMap((cardField) => {
       const ids = relationIds(this.record()[cardField.name]);
-      return cardField.widget === KanbanCard.tagsWidget && cardField.field.type === 'many2many' && ids.length > 0
+      return cardField.widget === FieldWidgetName.Many2manyTags &&
+        cardField.field.type === 'many2many' &&
+        ids.length > 0
         ? [{ ...cardField, ids }]
         : [];
     }),
   );
   protected readonly badges = computed(() =>
     this.texts()
-      .filter((entry) => entry.widget === KanbanCard.badgeWidget && entry.text !== '')
+      .filter((entry) => entry.widget === FieldWidgetName.Badge && entry.text !== '')
       .map((entry) => entry.text),
   );
 
   protected highlighted(button: ArchElement): boolean {
-    const classes = button.attrs['class'] ?? '';
-    return classes.includes('btn-primary') || classes.includes('oe_highlight');
+    return new ArchElementReader(button).isHighlighted();
   }
 
   protected labelOf(button: ArchElement): string {
-    return button.attrs['string'] ?? (textContent(button) || (button.attrs['name'] ?? ''));
+    return button.attrs['string'] ?? (ArchElementReader.text(button) || (button.attrs['name'] ?? ''));
   }
 
   /** The URL of a link to a field of the card (Odoo's `t-att-href="record.website.raw_value"`), null otherwise. */

@@ -19,8 +19,8 @@ import { KanbanCard, type CardField } from '../../../kanban/kanbanCard';
 import { buildListColumns } from '../../../list/listColumn';
 import { ListEditing } from '../../../list/editing/listEditing';
 import { ListView } from '../../../list/listView';
-import { archCapabilities } from '../../../../core/arch/archCapabilities';
-import { archDisables, childElements } from '../../../../core/arch/archQueries';
+import { ArchCapabilities } from '../../../../core/arch/archCapabilities';
+import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import { FormContext } from '../../host/formContext';
 import { FieldWidget } from '../fieldWidget';
 
@@ -136,7 +136,7 @@ export class One2manyWidget extends FieldWidget {
   }));
   /** The field's own sub-view, when the arch writes one. */
   private readonly inlineArch = computed(
-    () => childElements(this.node()).find((element) => element.tag === this.subViewType()) ?? null,
+    () => ArchElementReader.children(this.node()).find((element) => element.tag === this.subViewType()) ?? null,
   );
   private readonly relationView = injectQuery(() => ({
     ...this.modelApi.viewQuery(this.relation(), this.subViewType()),
@@ -162,34 +162,36 @@ export class One2manyWidget extends FieldWidget {
   protected readonly buttons = computed(() => {
     const arch = this.subArch();
     return arch && !this.kanban()
-      ? childElements(arch).filter((element) => element.tag === 'button' && element.attrs['type'] === 'object')
+      ? ArchElementReader.children(arch).filter(
+          (element) => element.tag === 'button' && element.attrs['type'] === 'object',
+        )
       : [];
   });
 
   /** The lines are edited in place when the list says so and the record may change. */
   private readonly inPlace = computed(() => {
     const arch = this.subArch();
-    return arch !== null && !this.kanban() && !this.readonly() && archCapabilities(arch).editable !== null;
+    return arch !== null && !this.kanban() && !this.readonly() && ArchCapabilities.of(arch).editable !== null;
   });
   protected readonly editing = computed(() => {
     const arch = this.subArch();
-    const position = arch ? archCapabilities(arch).editable : null;
+    const position = arch ? ArchCapabilities.of(arch).editable : null;
     return this.inPlace() && position ? new ListEditing(position, () => this.newLineValues()) : null;
   });
   protected readonly deletable = computed(() => {
     const arch = this.subArch();
-    return this.inPlace() && arch !== null && archCapabilities(arch).delete;
+    return this.inPlace() && arch !== null && ArchCapabilities.of(arch).delete;
   });
   /** Cards open their line in a dialog with the field's own `<form>`, else the related model's primary form. */
   private readonly lineFormArch = computed(
-    () => childElements(this.node()).find((element) => element.tag === 'form') ?? null,
+    () => ArchElementReader.children(this.node()).find((element) => element.tag === 'form') ?? null,
   );
   /** Odoo's `can_open="0"` keeps the cards closed (a device). */
-  protected readonly openable = computed(() => !archDisables(this.subArch()?.attrs['can_open']));
+  protected readonly openable = computed(() => ArchCapabilities.of(this.subArch()).open);
   /** "Add" above the cards, when the record may change and the kanban allows creating. */
   protected readonly addable = computed(() => {
     const arch = this.subArch();
-    return this.kanban() && !this.readonly() && arch !== null && archCapabilities(arch).create;
+    return this.kanban() && !this.readonly() && arch !== null && ArchCapabilities.of(arch).create;
   });
   protected readonly hasRowActions = computed(() => this.buttons().length > 0 || this.deletable());
   protected readonly busy = signal(false);

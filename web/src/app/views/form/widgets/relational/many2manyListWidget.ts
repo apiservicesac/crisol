@@ -13,7 +13,7 @@ import { buildCardFields } from '../../../kanban/cardFields';
 import { KanbanCard } from '../../../kanban/kanbanCard';
 import { buildListColumns } from '../../../list/listColumn';
 import { ListView, type RecordOpening } from '../../../list/listView';
-import { childElements } from '../../../../core/arch/archQueries';
+import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import { FieldWidget } from '../fieldWidget';
 import { RecordAutocomplete } from './recordAutocomplete';
 
@@ -101,7 +101,7 @@ export class Many2manyListWidget extends FieldWidget {
     enabled: this.relation() !== '',
   }));
   private readonly inlineArch = computed(
-    () => childElements(this.node()).find((element) => element.tag === this.subViewType()) ?? null,
+    () => ArchElementReader.children(this.node()).find((element) => element.tag === this.subViewType()) ?? null,
   );
   private readonly relationView = injectQuery(() => ({
     ...this.modelApi.viewQuery(this.relation(), this.subViewType()),

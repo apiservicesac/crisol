@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, type TemplateRef } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { childElements, textContent } from '../../../core/arch/archQueries';
+import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FormContext } from '../host/formContext';
 
 /**
@@ -34,12 +34,12 @@ export class LabeledRowNode {
   readonly node = input.required<ArchElement>();
   readonly childTemplate = input.required<TemplateRef<unknown>>();
 
-  protected readonly elements = computed(() => childElements(this.node()));
+  protected readonly elements = computed(() => ArchElementReader.children(this.node()));
   private readonly forField = computed(() => this.labelNode().attrs['for'] ?? '');
   protected readonly label = computed(
     () =>
       this.labelNode().attrs['string'] ??
-      (textContent(this.labelNode()) || (this.form.fields()[this.forField()]?.string ?? '')),
+      (ArchElementReader.text(this.labelNode()) || (this.form.fields()[this.forField()]?.string ?? '')),
   );
   protected readonly inputId = computed(() => `${this.form.idPrefix()}${this.forField()}`);
 
@@ -48,6 +48,6 @@ export class LabeledRowNode {
   }
 
   static isRow(element: ArchElement): boolean {
-    return element.tag === 'div' && (element.attrs['class'] ?? '').split(/\s+/).includes('o_row');
+    return element.tag === 'div' && new ArchElementReader(element).hasClass('o_row');
   }
 }

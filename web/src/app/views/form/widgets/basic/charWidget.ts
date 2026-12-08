@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import { Input } from '../../../../design/input/input';
 import { FieldWidget } from '../fieldWidget';
 
@@ -9,7 +10,7 @@ import { FieldWidget } from '../fieldWidget';
   template: `
     <input
       crisolInput
-      [type]="node().attrs['password'] === 'True' ? 'password' : 'text'"
+      [type]="password() ? 'password' : 'text'"
       [appearance]="display() === 'title' ? 'title' : 'inline'"
       [id]="inputId()"
       [value]="text()"
@@ -25,6 +26,7 @@ import { FieldWidget } from '../fieldWidget';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CharWidget extends FieldWidget {
+  protected readonly password = computed(() => new ArchElementReader(this.node()).isTrue('password'));
   protected readonly text = computed(() => {
     const value = this.value();
     return typeof value === 'string' ? value : '';

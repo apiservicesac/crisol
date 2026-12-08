@@ -4,7 +4,7 @@ import { FieldFormatter } from '../../../../core/format/fieldFormatter';
 import { Icon } from '../../../../design/icon/icon';
 import { Select } from '../../../../design/select/select';
 import { Tooltip } from '../../../../design/tooltip/tooltip';
-import { archOption } from '../../../../core/arch/archQueries';
+import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import { FieldWidget } from '../fieldWidget';
 
 /**
@@ -53,7 +53,8 @@ export class TimezoneMismatchWidget extends FieldWidget {
   });
   /** The user's offset, `+0530`. */
   private readonly userOffset = computed(() => {
-    const offset = this.form.state.values()[archOption(this.node(), 'tz_offset_field') ?? 'tz_offset'];
+    const offset =
+      this.form.state.values()[new ArchElementReader(this.node()).optionText('tz_offset_field') ?? 'tz_offset'];
     return typeof offset === 'string' ? offset : '';
   });
   protected readonly mismatch = computed(() =>

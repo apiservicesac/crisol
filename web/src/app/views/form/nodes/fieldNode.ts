@@ -4,7 +4,7 @@ import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { DeveloperModeStore } from '../../../core/preferences/developerModeStore';
-import { archDigits } from '../../../core/arch/archQueries';
+import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FormContext } from '../host/formContext';
 import { FieldWidgetResolver } from '../../../core/registry/fieldWidgetResolver';
 import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
@@ -106,7 +106,7 @@ export class FieldNode {
           this.form.state.values()[this.fieldName()],
           field,
           this.node().attrs['widget'] ?? null,
-          archDigits(this.node()),
+          new ArchElementReader(this.node()).digits(),
         )
       : '';
   });
@@ -120,7 +120,7 @@ export class FieldNode {
   });
   protected readonly widget = computed(() => (this.loadedWidget.hasValue() ? this.loadedWidget.value() : null));
   /** Odoo's `oe_avatar`: the record's picture floats to the top right of the sheet. */
-  private readonly isAvatar = computed(() => (this.node().attrs['class'] ?? '').split(/\s+/).includes('oe_avatar'));
+  private readonly isAvatar = computed(() => new ArchElementReader(this.node()).hasClass('oe_avatar'));
   protected readonly widgetInputs = computed(() => ({
     fieldName: this.fieldName(),
     field: this.field(),
@@ -132,7 +132,7 @@ export class FieldNode {
   }));
   /** A field of a group has its label beside it, unless the arch says `nolabel="1"` (it then takes the row). */
   protected readonly labeled = computed(
-    () => this.display() === 'row' && !['1', 'True', 'true'].includes(this.node().attrs['nolabel'] ?? ''),
+    () => this.display() === 'row' && !new ArchElementReader(this.node()).isTrue('nolabel'),
   );
   protected readonly containerClasses = computed(() => {
     switch (this.labeled() ? 'row' : this.display() === 'row' ? 'block' : this.display()) {

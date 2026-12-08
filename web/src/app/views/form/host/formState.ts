@@ -3,7 +3,7 @@ import type { FieldDescriptions } from '../../../core/api/types/fieldDescription
 import type { FieldValue, RecordValues, ServerRecord } from '../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
-import { childElements } from '../../../core/arch/archQueries';
+import { ArchElementReader } from '../../../core/arch/archElementReader';
 
 /**
  * Edited values over the stored record. The form is metadata driven, so values are one signal map keyed by field
@@ -100,7 +100,7 @@ export class FormState {
       const readonly = Boolean(field.readonly) || evaluateModifier(element.attrs['readonly'], values);
       return required && !readonly && FormState.isEmpty(values[fieldName]) ? [fieldName] : [];
     }
-    return childElements(element).flatMap((child) => this.missingRequiredFields(child, fields));
+    return ArchElementReader.children(element).flatMap((child) => this.missingRequiredFields(child, fields));
   }
 
   private static isEmpty(value: FieldValue | undefined): boolean {

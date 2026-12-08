@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { FieldWidgetName } from '../../../core/registry/fieldWidgetName';
 import { ContentUrls } from '../../../core/api/contentUrls';
 import { relationIds } from '../../../core/api/narrow';
 import type { ServerRecord } from '../../../core/api/types/recordValues';
@@ -66,11 +67,6 @@ type CellPresentation = 'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListCell {
-  static readonly many2oneAvatar = 'many2one_avatar';
-  static readonly booleanToggle = 'boolean_toggle';
-  static readonly colorPicker = 'color_picker';
-  static readonly badge = 'badge';
-  static readonly many2manyTags = 'many2many_tags';
   /** The image a `many2one_avatar` shows of the linked record. */
   private static readonly avatarField = 'image_128';
 
@@ -90,23 +86,23 @@ export class ListCell {
       return 'avatar';
     }
     if (column.field.type === 'boolean') {
-      if (column.widget === ListCell.booleanToggle) {
+      if (column.widget === FieldWidgetName.BooleanToggle) {
         return 'toggle';
       }
       return column.editable ? 'editableCheckbox' : 'checkbox';
     }
-    if (column.widget === ListCell.colorPicker) {
+    if (column.widget === FieldWidgetName.ColorPicker) {
       return 'color';
     }
-    if (column.widget === ListCell.many2manyTags && column.field.type === 'many2many') {
+    if (column.widget === FieldWidgetName.Many2manyTags && column.field.type === 'many2many') {
       return 'tags';
     }
-    return column.widget === ListCell.badge && this.text() ? 'badge' : 'text';
+    return column.widget === FieldWidgetName.Badge && this.text() ? 'badge' : 'text';
   });
   protected readonly imageUrl = computed(() => {
     const column = this.column();
     const value = this.record()[column.name];
-    if (column.widget === ListCell.many2oneAvatar && column.field.relation && Array.isArray(value)) {
+    if (column.widget === FieldWidgetName.Many2oneAvatar && column.field.relation && Array.isArray(value)) {
       return this.contentUrls.image(column.field.relation, value[0], ListCell.avatarField, 128);
     }
     return this.contentUrls.recordImage(column.model, this.record(), column.imageField);

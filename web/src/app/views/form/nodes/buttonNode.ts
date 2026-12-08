@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { isRecordObject } from '../../../core/api/narrow';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateExpression } from '../../../core/arch/expressions/expressionEvaluator';
@@ -58,13 +59,10 @@ export class ButtonNode {
     if (this.node().attrs['string'] !== undefined) {
       return null;
     }
-    const classes = (this.node().attrs['class'] ?? '').split(/\s+/);
+    const classes = new ArchElementReader(this.node()).classes();
     return classes.map((name) => ButtonNode.fontAwesomeIcons[name]).find((name) => name !== undefined) ?? null;
   });
-  protected readonly highlighted = computed(() => {
-    const classes = this.node().attrs['class'] ?? '';
-    return classes.includes('oe_highlight') || classes.includes('btn-primary');
-  });
+  protected readonly highlighted = computed(() => new ArchElementReader(this.node()).isHighlighted());
 
   protected run(): void {
     const methodName = this.node().attrs['name'];

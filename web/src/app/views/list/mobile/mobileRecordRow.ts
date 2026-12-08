@@ -4,7 +4,7 @@ import { ContentUrls } from '../../../core/api/contentUrls';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { Avatar } from '../../../design/avatar/avatar';
 import { Badge } from '../../../design/badge/badge';
-import { ListCell } from '../cells/listCell';
+import { FieldWidgetName } from '../../../core/registry/fieldWidgetName';
 import type { ListColumn } from '../listColumn';
 
 /**
@@ -68,6 +68,6 @@ export class MobileRecordRow {
   });
 
   private static isBadge(column: ListColumn): boolean {
-    return column.widget === ListCell.badge;
+    return column.widget === FieldWidgetName.Badge;
   }
 }

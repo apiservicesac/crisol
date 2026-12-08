@@ -29,7 +29,7 @@ import { PrintMenu } from '../controlPanel/printMenu';
 import { Pager } from '../controlPanel/pager';
 import { StatButtons } from '../controlPanel/statButtons';
 import { FormContext } from './host/formContext';
-import { archCapabilities } from '../../core/arch/archCapabilities';
+import { ArchCapabilities } from '../../core/arch/archCapabilities';
 import { describeFormLayout, formFieldNames } from './formLayout';
 import { FormSkeleton } from './formSkeleton';
 import { FormNode } from './nodes/formNode';
@@ -136,7 +136,7 @@ export class FormView implements LeaveConfirmation {
   /** Odoo's `<chatter/>`: shown on records of `mail.thread` models, nothing on the others. */
   protected readonly showsChatter = computed(() => this.layout().chatter && FormView.threadField in this.fields());
   /** Odoo's `create`, `edit` and `delete` of the form arch: New, editing, archiving and deleting. */
-  private readonly capabilities = computed(() => archCapabilities(this.arch()));
+  private readonly capabilities = computed(() => ArchCapabilities.of(this.arch()));
   protected readonly canCreate = computed(() => this.capabilities().create);
 
   protected readonly busy = computed(() => this.form.busy());

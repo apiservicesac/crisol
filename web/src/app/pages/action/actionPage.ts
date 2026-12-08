@@ -47,8 +47,7 @@ import { ListView, type RecordOpening } from '../../views/list/listView';
 import { MobileListGroup } from '../../views/list/mobile/mobileListGroup';
 import { MobileRecordRow } from '../../views/list/mobile/mobileRecordRow';
 import { FormContext } from '../../views/form/host/formContext';
-import { archCapabilities } from '../../core/arch/archCapabilities';
-import { archDisables } from '../../core/arch/archQueries';
+import { ArchCapabilities } from '../../core/arch/archCapabilities';
 import { buildCardButtons, buildCardFields } from '../../views/kanban/cardFields';
 import { ActionSearchContext } from '../../views/search/actionSearchContext';
 import { domainAnd } from '../../core/arch/domainAlgebra';
@@ -189,7 +188,7 @@ export class ActionPage {
     return buildCardFields(arch, this.fields());
   });
   /** Odoo's `create`, `edit` and `delete` of the list or kanban arch: New, archiving and deleting. */
-  protected readonly capabilities = computed(() => archCapabilities(this.viewQuery.data()?.arch));
+  protected readonly capabilities = computed(() => ArchCapabilities.of(this.viewQuery.data()?.arch));
   protected readonly canCreate = computed(() => this.capabilities().create);
   protected readonly listArch = computed(() =>
     this.viewType() === 'list' ? (this.viewQuery.data()?.arch ?? null) : null,
@@ -207,7 +206,7 @@ export class ActionPage {
     return arch && this.viewType() === 'kanban' ? buildCardButtons(arch) : [];
   });
   /** Odoo's `can_open="0"` (the Apps): a card opens its record only through its Module Info link. */
-  protected readonly cardsOpen = computed(() => !archDisables(this.viewQuery.data()?.arch.attrs['can_open']));
+  protected readonly cardsOpen = computed(() => this.capabilities().open);
   /** The columns (with their image and what computed columns depend on, for in-place edits), or the card fields. */
   private readonly fieldNames = computed(() => {
     if (this.viewType() !== 'list') {

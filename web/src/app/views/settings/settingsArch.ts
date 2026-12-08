@@ -1,7 +1,7 @@
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { matchesSearch } from '../../core/format/searchText';
-import { childElements, isArchElement } from '../../core/arch/archQueries';
+import { ArchElementReader } from '../../core/arch/archElementReader';
 
 /** One `<app>` of a settings arch: an entry of the sidebar and its section. */
 export interface SettingsApp {
@@ -14,7 +14,7 @@ export interface SettingsApp {
 
 /** The `<app>` elements of a settings form, in arch order, at any depth. */
 export function settingsApps(element: ArchElement): SettingsApp[] {
-  return childElements(element).flatMap((child) =>
+  return ArchElementReader.children(element).flatMap((child) =>
     child.tag === 'app'
       ? [
           {
@@ -33,7 +33,7 @@ export function settingText(element: ArchElement, fields: FieldDescriptions): st
   const own = [element.attrs['string'], element.attrs['help'], element.attrs['title']].filter(Boolean).join(' ');
   const nested = element.children
     .map((child) => {
-      if (!isArchElement(child)) {
+      if (!ArchElementReader.isElement(child)) {
         return child.text;
       }
       if (child.tag === 'field') {
@@ -59,23 +59,23 @@ export function blockMatches(element: ArchElement, fields: FieldDescriptions, qu
 
 /** The `<setting>` elements under an element. */
 export function settings(element: ArchElement): ArchElement[] {
-  return childElements(element).flatMap((child) => (child.tag === 'setting' ? [child] : settings(child)));
+  return ArchElementReader.children(element).flatMap((child) => (child.tag === 'setting' ? [child] : settings(child)));
 }
 
 /** The boolean field heading a setting (Odoo puts its checkbox left of the title). */
 export function headerField(element: ArchElement, fields: FieldDescriptions): ArchElement | null {
-  const first = childElements(element).find((child) => child.tag === 'field');
+  const first = ArchElementReader.children(element).find((child) => child.tag === 'field');
   return first && fields[first.attrs['name'] ?? '']?.type === 'boolean' ? first : null;
 }
 
 /** The `<block>` elements under an element. */
 export function blocks(element: ArchElement): ArchElement[] {
-  return childElements(element).flatMap((child) => (child.tag === 'block' ? [child] : blocks(child)));
+  return ArchElementReader.children(element).flatMap((child) => (child.tag === 'block' ? [child] : blocks(child)));
 }
 
 /** Whether an element holds Odoo's `res_config_dev_tool` widget (the Developer Tools block). */
 export function hasDeveloperTools(element: ArchElement): boolean {
-  return childElements(element).some(
+  return ArchElementReader.children(element).some(
     (child) => (child.tag === 'widget' && child.attrs['name'] === 'res_config_dev_tool') || hasDeveloperTools(child),
   );
 }

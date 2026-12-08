@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, type TemplateRef } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { childElements } from '../../../core/arch/archQueries';
+import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { AddressNode } from './addressNode';
 import { LabeledRowNode } from './labeledRowNode';
 
@@ -47,7 +47,7 @@ export class GroupNode {
   readonly node = input.required<ArchElement>();
   readonly childTemplate = input.required<TemplateRef<unknown>>();
 
-  protected readonly children = computed(() => childElements(this.node()));
+  protected readonly children = computed(() => ArchElementReader.children(this.node()));
   protected readonly hasColumns = computed(() => this.children().some((child) => child.tag === 'group'));
   /** Odoo's address label (`o_td_label`) and the address block after it share one row, as a label and its `o_row`. */
   protected readonly entries = computed(() => {

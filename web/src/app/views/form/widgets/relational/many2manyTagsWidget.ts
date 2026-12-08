@@ -6,7 +6,7 @@ import { RecordApi } from '../../../../core/api/recordApi';
 import type { Many2oneValue } from '../../../../core/api/types/recordValues';
 import { Icon } from '../../../../design/icon/icon';
 import { Tag } from '../../../../design/tag/tag';
-import { archOption } from '../../../../core/arch/archQueries';
+import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import type { RelatedTag } from '../../../shared/relatedTagsStore';
 import { RecordAutocomplete } from './recordAutocomplete';
 import { FieldWidget } from '../fieldWidget';
@@ -64,7 +64,7 @@ export class Many2manyTagsWidget extends FieldWidget {
   private readonly pickedNames = signal<ReadonlyMap<number, string>>(new Map());
 
   /** `options="{'color_field': 'color'}"`: the related field holding each tag's color. */
-  private readonly colorField = computed(() => archOption(this.node(), 'color_field') ?? null);
+  private readonly colorField = computed(() => new ArchElementReader(this.node()).optionText('color_field'));
 
   protected readonly tags = computed<RelatedTag[]>(() => {
     const records = new Map((this.names.data() ?? []).map((record) => [record.id, record]));

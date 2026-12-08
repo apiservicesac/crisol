@@ -12,7 +12,7 @@ import { TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
 import { Tab } from '../../../design/tabs/tab';
-import { childElements } from '../../../core/arch/archQueries';
+import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FormContext } from '../host/formContext';
 
 @Component({
@@ -45,12 +45,12 @@ export class NotebookNode {
   readonly childTemplate = input.required<TemplateRef<unknown>>();
 
   protected readonly pages = computed(() =>
-    childElements(this.node())
+    ArchElementReader.children(this.node())
       .filter((page) => page.tag === 'page' && !evaluateModifier(page.attrs['invisible'], this.form.state.values()))
       .map((page, index) => ({
         key: page.attrs['name'] ?? String(index),
         label: page.attrs['string'] ?? '',
-        children: childElements(page),
+        children: ArchElementReader.children(page),
       })),
   );
   protected readonly selectedPage = linkedSignal<string | undefined>(() => this.pages()[0]?.key);

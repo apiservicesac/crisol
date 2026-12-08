@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
-import { childElements, fieldElements } from '../../core/arch/archQueries';
+import { ArchElementReader } from '../../core/arch/archElementReader';
 import { FormContext } from '../form/host/formContext';
 
 /** Smart buttons of `<div name="button_box">`: a figure (the button's field) over its label. */
@@ -34,12 +34,12 @@ export class StatButtons {
   readonly box = input.required<ArchElement>();
 
   protected readonly buttons = computed(() =>
-    childElements(this.box())
+    ArchElementReader.children(this.box())
       .filter(
         (button) => button.tag === 'button' && !evaluateModifier(button.attrs['invisible'], this.form.state.values()),
       )
       .map((button) => {
-        const figureField = fieldElements(button)[0]?.attrs['name'] ?? '';
+        const figureField = ArchElementReader.fields(button)[0]?.attrs['name'] ?? '';
         const field = this.form.fields()[figureField];
         return {
           methodName: button.attrs['name'] ?? '',

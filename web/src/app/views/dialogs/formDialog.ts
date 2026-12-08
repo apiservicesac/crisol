@@ -15,7 +15,7 @@ import { describeFormLayout, formFieldNames } from '../form/formLayout';
 import { FormSkeleton } from '../form/formSkeleton';
 import { FormNode } from '../form/nodes/formNode';
 import { RecordEditor } from '../form/host/recordEditor';
-import { childElements } from '../../core/arch/archQueries';
+import { ArchElementReader } from '../../core/arch/archElementReader';
 import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
 
 /**
@@ -118,9 +118,7 @@ export class FormDialog {
   }
 
   protected highlighted(button: ArchElement): boolean {
-    return (
-      (button.attrs['class'] ?? '').includes('btn-primary') || (button.attrs['class'] ?? '').includes('oe_highlight')
-    );
+    return new ArchElementReader(button).isHighlighted();
   }
 
   protected async press(button: ArchElement): Promise<void> {
@@ -150,9 +148,9 @@ export class FormDialog {
   }
 
   private static footerButtons(element: ArchElement): ArchElement[] {
-    return childElements(element).flatMap((child) =>
+    return ArchElementReader.children(element).flatMap((child) =>
       child.tag === 'footer'
-        ? childElements(child).filter((button) => button.tag === 'button')
+        ? ArchElementReader.children(child).filter((button) => button.tag === 'button')
         : FormDialog.footerButtons(child),
     );
   }

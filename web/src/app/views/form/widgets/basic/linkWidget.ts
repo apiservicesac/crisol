@@ -4,7 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import type { IconName } from '../../../../design/icon/iconSet';
 import { Icon } from '../../../../design/icon/icon';
 import { Input } from '../../../../design/input/input';
-import { archOption } from '../../../../core/arch/archQueries';
+import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import { FieldWidget } from '../fieldWidget';
 
 /** What a link widget opens: the URL scheme (`mailto:`, `tel:`, none for web addresses) and its icon. */
@@ -107,7 +107,7 @@ export class LinkWidget extends FieldWidget {
   protected readonly smsEnabled = computed(
     () =>
       this.node().attrs['widget'] === 'phone' &&
-      /^true$/i.test(archOption(this.node(), 'enable_sms') ?? '') &&
+      new ArchElementReader(this.node()).optionFlag('enable_sms') &&
       this.text().trim() !== '',
   );
 

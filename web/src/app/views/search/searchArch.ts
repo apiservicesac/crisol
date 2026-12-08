@@ -2,7 +2,7 @@ import { isRecordObject, trustServerJson } from '../../core/api/narrow';
 import type { Domain } from '../../core/api/types/domain';
 import type { FieldDescriptions, FieldType } from '../../core/api/types/fieldDescription';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { childElements } from '../../core/arch/archQueries';
+import { ArchElementReader } from '../../core/arch/archElementReader';
 import type { GroupBySpec } from '../../core/api/types/groupBySpec';
 
 export interface SearchField {
@@ -36,7 +36,7 @@ export interface SearchArch {
 
 export function parseSearchArch(arch: ArchElement | undefined, fields: FieldDescriptions): SearchArch {
   const result: SearchArch = { fields: [], filterGroups: [[]], groupBys: [], panelSections: [] };
-  for (const element of arch ? childElements(arch) : []) {
+  for (const element of arch ? ArchElementReader.children(arch) : []) {
     readElement(element, fields, result);
   }
   result.filterGroups = result.filterGroups.filter((group) => group.length > 0);
@@ -57,7 +57,7 @@ function readElement(element: ArchElement, fields: FieldDescriptions, result: Se
       result.filterGroups.push([]);
       break;
     case 'searchpanel':
-      for (const child of childElements(element)) {
+      for (const child of ArchElementReader.children(element)) {
         const fieldName = child.attrs['name'] ?? '';
         const field = fields[fieldName];
         if (child.tag === 'field' && field) {
@@ -66,7 +66,7 @@ function readElement(element: ArchElement, fields: FieldDescriptions, result: Se
       }
       break;
     case 'group':
-      for (const child of childElements(element)) {
+      for (const child of ArchElementReader.children(element)) {
         readElement(child, fields, result);
       }
       break;

@@ -6,7 +6,7 @@ import type { RecordValues } from '../../../../core/api/types/recordValues';
 import { Button } from '../../../../design/button/button';
 import { Input } from '../../../../design/input/input';
 import { ToastStore } from '../../../../core/feedback/toastStore';
-import { archOption } from '../../../../core/arch/archQueries';
+import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import { FieldWidget } from '../fieldWidget';
 
 /**
@@ -63,13 +63,13 @@ export class CharLookupWidget extends FieldWidget {
   });
   protected readonly label = computed(() => this.node().attrs['title'] ?? '');
   protected readonly enabled = computed(() => {
-    const enabledField = archOption(this.node(), 'enabled_field');
-    return !this.readonly() && enabledField !== undefined && this.form.state.values()[enabledField] === true;
+    const enabledField = new ArchElementReader(this.node()).optionText('enabled_field');
+    return !this.readonly() && enabledField !== null && this.form.state.values()[enabledField] === true;
   });
 
   protected async lookUp(): Promise<void> {
-    const method = archOption(this.node(), 'method');
-    if (method === undefined) {
+    const method = new ArchElementReader(this.node()).optionText('method');
+    if (method === null) {
       return;
     }
     this.looking.set(true);

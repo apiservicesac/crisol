@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
-import { isArchElement, textContent } from '../../../core/arch/archQueries';
+import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FormContext } from '../host/formContext';
 import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
 import { ButtonNode } from './buttonNode';
@@ -109,13 +109,13 @@ export class FormNode {
    */
   protected readonly children = computed(() =>
     this.node().children.flatMap((child): { element: ArchElement | null; text: string }[] => {
-      if (!isArchElement(child)) {
+      if (!ArchElementReader.isElement(child)) {
         return child.text.trim() === '' ? [] : [{ element: null, text: child.text }];
       }
       return child.attrs['name'] === 'button_box' ? [] : [{ element: child, text: '' }];
     }),
   );
-  protected readonly text = computed(() => textContent(this.node()));
+  protected readonly text = computed(() => ArchElementReader.text(this.node()));
   /** Fields inside a sentence (`<span>`, `<strong>`) read inline, as the possible duplicates of a contact. */
   protected readonly childDisplay = computed<WidgetDisplay>(() =>
     FormNode.inlineTags.has(this.node().tag) ? 'inline' : this.display(),
@@ -132,7 +132,7 @@ export class FormNode {
       return 'hidden';
     }
     const node = this.node();
-    const classes = (node.attrs['class'] ?? '').split(/\s+/);
+    const classes = new ArchElementReader(node).classes();
     const styled = Object.entries(FormNode.classStyles).find(([name]) => classes.includes(name));
     return styled ? styled[1] : (FormNode.textClasses[node.tag] ?? 'block');
   });

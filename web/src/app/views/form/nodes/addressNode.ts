@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
-import { fieldElements, isArchElement, textContent } from '../../../core/arch/archQueries';
+import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FormContext } from '../host/formContext';
 import { FieldNode } from './fieldNode';
 
@@ -53,14 +53,14 @@ export class AddressNode {
     }
     return this.labelNode()
       .children.map((child) => {
-        if (!isArchElement(child)) {
+        if (!ArchElementReader.isElement(child)) {
           return child.text.trim();
         }
         if (evaluateModifier(child.attrs['invisible'], values)) {
           return '';
         }
         if (child.tag !== 'field') {
-          return textContent(child);
+          return ArchElementReader.text(child);
         }
         const field = this.form.fields()[child.attrs['name'] ?? ''];
         return field ? this.formatter.format(values[child.attrs['name'] ?? ''], field) : '';
@@ -72,7 +72,7 @@ export class AddressNode {
   protected readonly lines = computed(() => {
     const values = this.form.state.values();
     const lines: ArchElement[][] = [];
-    for (const element of fieldElements(this.node())) {
+    for (const element of ArchElementReader.fields(this.node())) {
       if (evaluateModifier(element.attrs['invisible'], values)) {
         continue;
       }
@@ -90,14 +90,10 @@ export class AddressNode {
   });
 
   static isLabel(element: ArchElement): boolean {
-    return element.tag === 'label' || (element.tag === 'span' && AddressNode.classes(element).includes('o_td_label'));
+    return element.tag === 'label' || (element.tag === 'span' && new ArchElementReader(element).hasClass('o_td_label'));
   }
 
   static isAddress(element: ArchElement): boolean {
-    return element.tag === 'div' && AddressNode.classes(element).includes('o_address_format');
-  }
-
-  private static classes(element: ArchElement): string[] {
-    return (element.attrs['class'] ?? '').split(/\s+/);
+    return element.tag === 'div' && new ArchElementReader(element).hasClass('o_address_format');
   }
 }

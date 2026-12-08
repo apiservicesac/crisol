@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, TemplateRef, computed, inject, inpu
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { matchesSearch } from '../../core/format/searchText';
 import { FormContext } from '../form/host/formContext';
-import { childElements } from '../../core/arch/archQueries';
+import { ArchElementReader } from '../../core/arch/archElementReader';
 import { HighlightText } from './highlightText';
 import { blockMatches } from './settingsArch';
 import { SettingsContext } from './settingsContext';
@@ -38,7 +38,7 @@ export class SettingsBlock {
   readonly node = input.required<ArchElement>();
   readonly childTemplate = input.required<TemplateRef<unknown>>();
 
-  protected readonly children = computed(() => childElements(this.node()));
+  protected readonly children = computed(() => ArchElementReader.children(this.node()));
   protected readonly visible = computed(() => blockMatches(this.node(), this.form.fields(), this.context.query()));
   /** A block found by its title shows all its settings. */
   protected readonly titleMatches = computed(() =>

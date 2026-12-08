@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { FieldWidgetName } from '../registry/fieldWidgetName';
 import { TranslocoService } from '@jsverse/transloco';
 import type { FieldDescription } from '../api/types/fieldDescription';
 import type { FieldValue } from '../api/types/recordValues';
@@ -15,8 +16,6 @@ export class FieldFormatter {
   private readonly localeStore = inject(LocaleStore);
   private readonly transloco = inject(TranslocoService);
 
-  /** Odoo's `binary_size`: a byte count as a file size. */
-  static readonly binarySize = 'binary_size';
   private static readonly sizeUnits = ['bytes', 'KB', 'MB', 'GB', 'TB'];
 
   /**
@@ -29,7 +28,7 @@ export class FieldFormatter {
     widget: string | null = null,
     digits: number | null = null,
   ): string {
-    if (widget === FieldFormatter.binarySize && typeof value === 'number') {
+    if (widget === FieldWidgetName.BinarySize && typeof value === 'number') {
       return this.formatSize(value);
     }
     if (field.type === 'boolean') {

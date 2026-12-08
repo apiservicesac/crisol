@@ -1,7 +1,8 @@
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
+import { FieldWidgetName } from '../../core/registry/fieldWidgetName';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { modifierFieldNames } from '../../core/arch/expressions/expressionEvaluator';
-import { childElements, fieldElements } from '../../core/arch/archQueries';
+import { ArchElementReader } from '../../core/arch/archElementReader';
 
 /**
  * Where each part of a form arch renders: header buttons and statusbar, the sheet, the stat button box, and whether
@@ -19,13 +20,19 @@ export function describeFormLayout(arch: ArchElement | null): FormLayout {
   if (!arch) {
     return { headerButtons: [], statusbarFields: [], sheetNodes: [], buttonBox: null, chatter: false };
   }
-  const header = childElements(arch).find((element) => element.tag === 'header');
+  const header = ArchElementReader.children(arch).find((element) => element.tag === 'header');
   return {
-    headerButtons: header ? childElements(header).filter((element) => element.attrs['widget'] !== 'statusbar') : [],
-    statusbarFields: header ? fieldElements(header).filter((element) => element.attrs['widget'] === 'statusbar') : [],
-    sheetNodes: childElements(arch).filter((element) => element.tag !== 'header' && element.tag !== 'chatter'),
+    headerButtons: header
+      ? ArchElementReader.children(header).filter((element) => element.attrs['widget'] !== FieldWidgetName.Statusbar)
+      : [],
+    statusbarFields: header
+      ? ArchElementReader.fields(header).filter((element) => element.attrs['widget'] === FieldWidgetName.Statusbar)
+      : [],
+    sheetNodes: ArchElementReader.children(arch).filter(
+      (element) => element.tag !== 'header' && element.tag !== 'chatter',
+    ),
     buttonBox: findButtonBox(arch),
-    chatter: childElements(arch).some((element) => element.tag === 'chatter'),
+    chatter: ArchElementReader.children(arch).some((element) => element.tag === 'chatter'),
   };
 }
 
@@ -53,7 +60,7 @@ function collectFieldNames(element: ArchElement, names: Set<string>): void {
   if (element.tag === 'field') {
     return;
   }
-  for (const child of childElements(element)) {
+  for (const child of ArchElementReader.children(element)) {
     collectFieldNames(child, names);
   }
 }
@@ -62,7 +69,7 @@ function findButtonBox(element: ArchElement): ArchElement | null {
   if (element.attrs['name'] === 'button_box') {
     return element;
   }
-  for (const child of childElements(element)) {
+  for (const child of ArchElementReader.children(element)) {
     const found = findButtonBox(child);
     if (found) {
       return found;

@@ -1,20 +1,23 @@
 import type { ArchElement } from '../api/types/viewArch';
-import { archCapabilities } from './archCapabilities';
+import { ArchCapabilities } from './archCapabilities';
 
-describe('archCapabilities', () => {
+describe('ArchCapabilities', () => {
   const root = (attrs: Record<string, string>): ArchElement => ({ tag: 'list', attrs, children: [] });
 
   it('allows everything an arch does not turn off', () => {
-    expect(archCapabilities(root({}))).toEqual({ create: true, edit: true, delete: true, editable: null });
-    expect(archCapabilities(null).create).toBe(true);
+    expect(ArchCapabilities.of(root({}))).toMatchObject({
+      create: true,
+      edit: true,
+      delete: true,
+      editable: null,
+      open: true,
+    });
+    expect(ArchCapabilities.of(null).create).toBe(true);
   });
 
-  it('reads create, edit, delete and editable as Odoo writes them', () => {
-    expect(archCapabilities(root({ create: '0', edit: 'false', delete: 'False', editable: 'bottom' }))).toEqual({
-      create: false,
-      edit: false,
-      delete: false,
-      editable: 'bottom',
-    });
+  it('reads create, edit, delete, editable and can_open as Odoo writes them', () => {
+    expect(
+      ArchCapabilities.of(root({ create: '0', edit: 'false', delete: 'False', editable: 'bottom', can_open: '0' })),
+    ).toMatchObject({ create: false, edit: false, delete: false, editable: 'bottom', open: false });
   });
 });

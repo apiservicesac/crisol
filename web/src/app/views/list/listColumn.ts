@@ -2,8 +2,8 @@ import type { FieldDescription, FieldDescriptions } from '../../core/api/types/f
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { isNumericFieldType } from '../../core/format/fieldTypes';
-import { archCapabilities } from '../../core/arch/archCapabilities';
-import { archDigits, archOption, childElements } from '../../core/arch/archQueries';
+import { ArchCapabilities } from '../../core/arch/archCapabilities';
+import { ArchElementReader } from '../../core/arch/archElementReader';
 
 export interface ListColumn {
   name: string;
@@ -31,9 +31,9 @@ export interface ListColumn {
 }
 
 export function buildListColumns(arch: ArchElement, fields: FieldDescriptions, model: string): ListColumn[] {
-  const capabilities = archCapabilities(arch);
+  const capabilities = ArchCapabilities.of(arch);
   const editableList = capabilities.editable !== null && capabilities.edit;
-  const shown = childElements(arch).flatMap((element) => {
+  const shown = ArchElementReader.children(arch).flatMap((element) => {
     const name = element.attrs['name'];
     const field = name ? fields[name] : undefined;
     if (element.tag !== 'field' || !name || !field || evaluateModifier(element.attrs['column_invisible'], {})) {
@@ -56,8 +56,8 @@ export function buildListColumns(arch: ArchElement, fields: FieldDescriptions, m
         model,
         imageField: index === 0 ? imageField : null,
         widget: element.attrs['widget'] ?? null,
-        colorField: archOption(element, 'color_field') ?? null,
-        digits: archDigits(element),
+        colorField: new ArchElementReader(element).optionText('color_field'),
+        digits: new ArchElementReader(element).digits(),
         aggregate: listAggregate(element, field),
         editable: editableList && !field.readonly && !evaluateModifier(element.attrs['readonly'], {}),
       };

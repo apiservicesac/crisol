@@ -6,7 +6,7 @@ import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { FormContext } from '../form/host/formContext';
 import { FieldNode } from '../form/nodes/fieldNode';
-import { isArchElement } from '../../core/arch/archQueries';
+import { ArchElementReader } from '../../core/arch/archElementReader';
 import { DeveloperToolsWidget } from './developerToolsWidget';
 import { InviteUsersWidget } from './inviteUsersWidget';
 import { EditionWidget } from './editionWidget';
@@ -124,11 +124,11 @@ export class SettingsNode {
 
   protected readonly element = computed(() => {
     const node = this.node();
-    return isArchElement(node) ? node : null;
+    return ArchElementReader.isElement(node) ? node : null;
   });
   protected readonly text = computed(() => {
     const node = this.node();
-    return isArchElement(node) ? '' : node.text;
+    return ArchElementReader.isElement(node) ? '' : node.text;
   });
   protected readonly invisible = computed(() =>
     evaluateModifier(this.element()?.attrs['invisible'], this.form.state.values()),
@@ -145,8 +145,9 @@ export class SettingsNode {
   });
   /** Odoo's `fw-bold` and `text-muted` on read-only fields. */
   protected readonly textClasses = computed(() => {
-    const classes = (this.element()?.attrs['class'] ?? '').split(/\s+/);
-    return [classes.includes('fw-bold') ? 'font-semibold' : '', classes.includes('text-muted') ? 'text-muted' : '']
+    const element = this.element();
+    const reader = element ? new ArchElementReader(element) : null;
+    return [reader?.hasClass('fw-bold') ? 'font-semibold' : '', reader?.hasClass('text-muted') ? 'text-muted' : '']
       .filter(Boolean)
       .join(' ');
   });
@@ -158,8 +159,9 @@ export class SettingsNode {
   });
   protected readonly labelFor = computed(() => `${this.form.idPrefix()}${this.element()?.attrs['for'] ?? ''}`);
   protected readonly isLink = computed(() => {
-    const classes = this.element()?.attrs['class'] ?? '';
-    return /\b(btn-link|oe_link)\b/.test(classes);
+    const element = this.element();
+    const reader = element ? new ArchElementReader(element) : null;
+    return reader !== null && (reader.hasClass('btn-link') || reader.hasClass('oe_link'));
   });
 
   protected run(): void {
