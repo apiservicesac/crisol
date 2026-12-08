@@ -26,7 +26,7 @@ impl QwebTemplateStore {
         let view_id = match name.parse::<i64>() {
             Ok(view_id) => view_id,
             Err(_) => environment.reference(name).await.map_err(|_| {
-                CrisolError::Validation(format!("The template {name} does not exist."))
+                CrisolError::Missing(format!("The template {name} does not exist."))
             })?,
         };
         let (database, stamp) = Self::stamp(environment).await?;
@@ -57,7 +57,7 @@ impl QwebTemplateStore {
             .await?;
         let row = rows
             .first()
-            .ok_or_else(|| CrisolError::Validation("No views to read.".to_owned()))?;
+            .ok_or_else(|| CrisolError::Internal("no views to read".to_owned()))?;
         Ok((row.try_get(0)?, row.try_get(1)?))
     }
 

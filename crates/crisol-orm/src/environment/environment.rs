@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crisol_core::{CodeTerm, CrisolError, Domain, FieldValues};
+use crisol_core::{CodeTerm, CrisolError, Domain, FieldValues, UserMessage};
 use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
@@ -86,6 +86,13 @@ impl Environment {
 
     pub fn services(&self) -> &EnvironmentServices {
         &self.services
+    }
+
+    /// The error refusing an operation with a message for the user, in
+    /// their language (Odoo's `raise UserError(_(...))`).
+    pub fn user_error(&self, message: impl Into<UserMessage>) -> OrmError {
+        let message = message.into();
+        CrisolError::UserError(message.render(&self.translate(&message.term))).into()
     }
 
     /// A message of a module in the environment's language (its English
@@ -368,7 +375,7 @@ impl Environment {
             .map_err(|error| self.database_error(error))
     }
 
-    /// Violations of a model's SQL checks become validation errors with the
+    /// Violations of a model's SQL checks refuse the operation with the
     /// message the module declared; anything else stays a database error.
     fn database_error(&self, error: sqlx::Error) -> OrmError {
         let message = match &error {
@@ -383,7 +390,7 @@ impl Environment {
             _ => None,
         };
         match message {
-            Some(message) => CrisolError::Validation(message).into(),
+            Some(message) => CrisolError::UserError(message).into(),
             None => OrmError::Database(error),
         }
     }

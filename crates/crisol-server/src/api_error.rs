@@ -2,7 +2,7 @@ use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use crisol_core::CrisolError;
-use crisol_loader::{LoaderError, TranslationCatalog};
+use crisol_loader::LoaderError;
 use crisol_orm::OrmError;
 use crisol_security::SecurityError;
 use serde_json::json;
@@ -39,15 +39,6 @@ impl ApiError {
         Self::new(StatusCode::UNPROCESSABLE_ENTITY, Self::VALIDATION, message)
     }
 
-    /// A validation message a module declared as a code term, in the user's
-    /// language; any other error is left as it is.
-    pub fn localized(mut self, translations: &TranslationCatalog, language: &str) -> Self {
-        if self.code == Self::VALIDATION {
-            self.message = translations.message(&self.message, language);
-        }
-        self
-    }
-
     pub fn payload_too_large(message: impl Into<String>) -> Self {
         Self::new(StatusCode::PAYLOAD_TOO_LARGE, "payload_too_large", message)
     }
@@ -81,8 +72,13 @@ impl ApiError {
             }
             CrisolError::InvalidDomain(_) => Self::bad_request(error.to_string()),
             CrisolError::UnknownField { .. } => Self::validation(error.to_string()),
-            CrisolError::Validation(message) => Self::validation(message.clone()),
-            CrisolError::InvalidDefinition(_) | CrisolError::Manifest(_) => Self::concealed(error),
+            CrisolError::Validation(message) | CrisolError::UserError(message) => {
+                Self::validation(message.clone())
+            }
+            CrisolError::Missing(message) => Self::not_found(message.clone()),
+            CrisolError::InvalidDefinition(_)
+            | CrisolError::Manifest(_)
+            | CrisolError::Internal(_) => Self::concealed(error),
             CrisolError::ModuleDependency(_) => Self::internal(error.to_string()),
         }
     }

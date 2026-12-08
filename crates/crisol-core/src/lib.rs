@@ -15,7 +15,7 @@ pub mod value;
 
 pub use access::{BaseGroups, GroupExpression};
 pub use domain::{Domain, DomainCondition, DomainOperator, DomainParser};
-pub use error::CrisolError;
+pub use error::{CrisolError, UserMessage};
 pub use field::{
     AggregateDefinition, AggregateFunction, ComputeSource, DynamicDefault, FieldComputation,
     FieldComputer, FieldConfidentiality, FieldDefault, FieldDefinition, FieldIndex, FieldInverse,

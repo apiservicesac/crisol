@@ -28,7 +28,7 @@ impl TrustedDevices {
             .filter(|days| *days > 0)
             .unwrap_or(Self::DEFAULT_AGE_DAYS);
         let key = SessionToken::generate().map_err(|error| {
-            OrmError::Core(crisol_core::CrisolError::Validation(error.to_string()))
+            OrmError::Core(crisol_core::CrisolError::Internal(error.to_string()))
         })?;
         let created = environment
             .as_superuser(async |environment| {

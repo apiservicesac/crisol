@@ -99,13 +99,7 @@ impl RecordEndpoints {
     ) -> ApiResult {
         let registry = state.registry.current();
         let values = ValuesReader::read(registry.model(&model)?, &request.values)?;
-        let created = scope
-            .environment
-            .create(&model, vec![values])
-            .await
-            .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.language)
-            })?;
+        let created = scope.environment.create(&model, vec![values]).await?;
         scope.commit().await?;
         Ok(Json(json!({ "id": created.ids()[0] })))
     }
@@ -121,10 +115,7 @@ impl RecordEndpoints {
         let records = scope.environment.browse(&model, request.ids.clone());
         records
             .write(&mut scope.environment, values.clone())
-            .await
-            .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.language)
-            })?;
+            .await?;
         scope.commit().await?;
         if FieldLabelCache::SOURCE_MODELS.contains(&model.as_str()) {
             state.field_labels.clear();
@@ -146,10 +137,7 @@ impl RecordEndpoints {
         let changed = scope
             .environment
             .onchange(&model, values, request.field.as_deref())
-            .await
-            .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.language)
-            })?;
+            .await?;
         let mut serialized =
             RecordSerializer::serialize(&mut scope.environment, schema, &[changed]).await?;
         scope.commit().await?;
@@ -205,13 +193,7 @@ impl RecordEndpoints {
             .iter()
             .map(|row| ValuesReader::read(schema, row))
             .collect::<Result<Vec<_>, _>>()?;
-        let created = scope
-            .environment
-            .create(&model, rows)
-            .await
-            .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.language)
-            })?;
+        let created = scope.environment.create(&model, rows).await?;
         scope.commit().await?;
         Ok(Json(json!({ "ids": created.ids() })))
     }
@@ -262,10 +244,7 @@ impl RecordEndpoints {
         let records = scope.environment.browse(&model, request.ids.clone());
         let result = records
             .call(&mut scope.environment, &method, request.arguments.clone())
-            .await
-            .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.language)
-            })?;
+            .await?;
 
         let simulating = scope.simulating;
         scope.commit().await?;

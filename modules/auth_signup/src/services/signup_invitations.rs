@@ -1,4 +1,4 @@
-use crisol_core::{CodeTerm, CrisolError, Value};
+use crisol_core::{CodeTerm, UserMessage, Value};
 use crisol_module_base::models::User;
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
@@ -68,16 +68,14 @@ impl SignupInvitations {
                 .and_then(Value::as_text)
                 .unwrap_or_default();
             if user.get("active") == Some(&Value::Boolean(false)) {
-                return Err(CrisolError::Validation(Self::ARCHIVED.source.to_owned()).into());
+                return Err(environment.user_error(Self::ARCHIVED));
             }
             if user
                 .get("email")
                 .and_then(Value::as_text)
                 .is_none_or(|email| email.trim().is_empty())
             {
-                return Err(
-                    CrisolError::Validation(Self::NO_EMAIL.source.replace("%s", name)).into(),
-                );
+                return Err(environment.user_error(UserMessage::new(Self::NO_EMAIL).argument(name)));
             }
             let (Some(user_id), Some(partner_id)) = (
                 user.get("id").and_then(Value::as_integer),
@@ -104,10 +102,8 @@ impl SignupInvitations {
             .await?;
             MailQueue::send(environment, &[mail_id]).await?;
             if let Some(reason) = MailQueue::failure(environment, mail_id).await? {
-                return Err(CrisolError::Validation(
-                    Self::DELIVERY_FAILED.source.replace("%s", &reason),
-                )
-                .into());
+                return Err(environment
+                    .user_error(UserMessage::new(Self::DELIVERY_FAILED).argument(reason)));
             }
         }
         Ok(json!({

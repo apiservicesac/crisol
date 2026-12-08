@@ -1,4 +1,4 @@
-use crisol_core::{CodeTerm, CrisolError, Value};
+use crisol_core::{CodeTerm, Value};
 use crisol_module_mail::services::QwebTemplateRenderer;
 use crisol_module_phone_validation::services::PhoneCountries;
 use crisol_orm::{Environment, Operation, OrmError};
@@ -81,7 +81,7 @@ impl SmsComposition {
                 .unwrap_or_default()
                 .to_owned();
             if text.is_empty() {
-                return Err(Self::refused(environment, Self::EMPTY_BODY));
+                return Err(environment.user_error(Self::EMPTY_BODY));
             }
             let mode = composer.get("composition_mode").and_then(Json::as_str);
             match SmsRecipients::document(&composer) {
@@ -156,7 +156,7 @@ impl SmsComposition {
             .map(str::to_owned)
             .collect();
         if numbers.is_empty() {
-            return Err(Self::refused(environment, Self::NO_RECIPIENT));
+            return Err(environment.user_error(Self::NO_RECIPIENT));
         }
         let country = PhoneCountries::of_company(environment)
             .await?
@@ -164,9 +164,5 @@ impl SmsComposition {
         SmsSendingLimit::ensure(environment, numbers.len()).await?;
         SmsPoster::send_to_numbers(environment, text, &numbers, &country).await?;
         Ok(())
-    }
-
-    fn refused(environment: &Environment, term: CodeTerm) -> OrmError {
-        OrmError::Core(CrisolError::Validation(environment.translate(&term)))
     }
 }

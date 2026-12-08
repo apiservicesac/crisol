@@ -72,13 +72,13 @@ impl TotpActivation {
         }
         let user_id = environment.context().user_id().unwrap_or_default();
         if records.ids() != [user_id] {
-            return Err(Self::refused(environment, Self::ONLY_YOURSELF));
+            return Err(environment.user_error(Self::ONLY_YOURSELF));
         }
         if TotpLogin::secret(environment, user_id).await?.0.is_some() {
-            return Err(Self::refused(environment, Self::ALREADY_ENABLED));
+            return Err(environment.user_error(Self::ALREADY_ENABLED));
         }
-        let secret = TotpSecret::generate()
-            .map_err(|error| OrmError::Core(CrisolError::Validation(error)))?;
+        let secret =
+            TotpSecret::generate().map_err(|error| OrmError::Core(CrisolError::Internal(error)))?;
         let wizard = environment
             .create(
                 TotpWizard::NAME,
@@ -154,7 +154,7 @@ impl TotpActivation {
             .and_then(Json::as_str)
             .unwrap_or_default();
         let Some(code) = TotpLogin::parse_code(code) else {
-            return Err(Self::refused(environment, Self::NUMBERS_ONLY));
+            return Err(environment.user_error(Self::NUMBERS_ONLY));
         };
         let wizards = environment
             .as_superuser(async |environment| {
@@ -175,13 +175,13 @@ impl TotpActivation {
         if environment.context().user_id() != Some(user_id)
             || TotpLogin::secret(environment, user_id).await?.0.is_some()
         {
-            return Err(Self::refused(environment, TotpLogin::WRONG_CODE));
+            return Err(environment.user_error(TotpLogin::WRONG_CODE));
         }
         let counter = Base32::decode(&secret).and_then(|key| {
             Totp::new(key).matches(code, Utc::now().timestamp(), Totp::WINDOW, Totp::TIMESTEP)
         });
         let Some(counter) = counter else {
-            return Err(Self::refused(environment, TotpLogin::WRONG_CODE));
+            return Err(environment.user_error(TotpLogin::WRONG_CODE));
         };
         let written = environment
             .as_superuser(async |environment| {
@@ -223,7 +223,7 @@ impl TotpActivation {
         }
         let user_id = environment.context().user_id().unwrap_or_default();
         if records.ids() != [user_id] && !Self::is_admin(environment, user_id).await? {
-            return Err(Self::refused(environment, Self::NOT_ALLOWED));
+            return Err(environment.user_error(Self::NOT_ALLOWED));
         }
         TrustedDevices::revoke(environment, records.ids()).await?;
         let names = environment
@@ -268,9 +268,5 @@ impl TotpActivation {
             .next()
             .unwrap_or_default()
             .to_owned()
-    }
-
-    fn refused(environment: &Environment, term: CodeTerm) -> OrmError {
-        OrmError::Core(CrisolError::Validation(environment.translate(&term)))
     }
 }

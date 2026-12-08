@@ -105,7 +105,7 @@ impl PostedMessage {
         let body = text("body").unwrap_or_default();
         let attachment_ids = ids("attachment_ids");
         if body.trim().is_empty() && attachment_ids.is_empty() {
-            return Err(CrisolError::Validation("The message is empty.".to_owned()).into());
+            return Err(CrisolError::UserError("The message is empty.".to_owned()).into());
         }
         Ok(Self {
             body,

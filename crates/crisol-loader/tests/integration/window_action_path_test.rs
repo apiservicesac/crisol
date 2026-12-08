@@ -26,8 +26,10 @@ fn action(path: Option<&str>) -> FieldValues {
 
 fn validation_message(error: OrmError) -> String {
     match error {
-        OrmError::Core(CrisolError::Validation(message)) => message,
-        other => panic!("expected a validation error, got {other:?}"),
+        OrmError::Core(CrisolError::UserError(message) | CrisolError::Validation(message)) => {
+            message
+        }
+        other => panic!("expected a refusal, got {other:?}"),
     }
 }
 

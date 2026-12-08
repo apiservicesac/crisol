@@ -35,7 +35,7 @@ impl MailCodeKey {
             .map(|date| date.to_json().to_string())
             .unwrap_or_default();
         let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes()).map_err(|error| {
-            OrmError::Core(crisol_core::CrisolError::Validation(error.to_string()))
+            OrmError::Core(crisol_core::CrisolError::Internal(error.to_string()))
         })?;
         mac.update(format!("{}:{user_id}:{login}:{login_date}", Self::SCOPE).as_bytes());
         Ok(mac.finalize().into_bytes().to_vec())
@@ -52,7 +52,7 @@ impl MailCodeKey {
                 }
                 let mut bytes = [0u8; Self::SECRET_BYTES];
                 getrandom::fill(&mut bytes).map_err(|error| {
-                    OrmError::Core(crisol_core::CrisolError::Validation(error.to_string()))
+                    OrmError::Core(crisol_core::CrisolError::Internal(error.to_string()))
                 })?;
                 let secret: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
                 ConfigParameters::set_str(environment, Self::SECRET_PARAMETER, Some(&secret))

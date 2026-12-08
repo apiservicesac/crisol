@@ -1,4 +1,4 @@
-use crisol_core::{CodeTerm, CrisolError};
+use crisol_core::{CodeTerm, CrisolError, UserMessage};
 use crisol_orm::{Environment, OrmError, PdfDocument};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue, ValueDisplay};
 use crisol_security::UserContextLoader;
@@ -55,7 +55,7 @@ impl ReportRenderer {
                 Self::PDF_MIMETYPE,
             ),
             other => {
-                return Err(CrisolError::Validation(format!(
+                return Err(CrisolError::Missing(format!(
                     "Reports print as html or pdf, not {other}."
                 ))
                 .into());
@@ -115,17 +115,15 @@ impl ReportRenderer {
             .services()
             .pdf_engine
             .clone()
-            .ok_or_else(|| CrisolError::Validation(environment.translate(&Self::NO_ENGINE)))?;
+            .ok_or_else(|| environment.user_error(Self::NO_ENGINE))?;
         if let Some(wanted) = report.engine()
             && wanted != engine.name()
         {
-            return Err(CrisolError::Validation(
-                environment
-                    .translate(&Self::OTHER_ENGINE)
-                    .replacen("%s", wanted, 1)
-                    .replacen("%s", engine.name(), 1),
-            )
-            .into());
+            return Err(environment.user_error(
+                UserMessage::new(Self::OTHER_ENGINE)
+                    .argument(wanted)
+                    .argument(engine.name()),
+            ));
         }
         let paper = ReportPaper::of(environment, report.paperformat_id).await?;
         let mut documents = Vec::with_capacity(ids.len());
@@ -185,9 +183,7 @@ impl ReportRenderer {
             && !report.group_ids.is_empty()
             && let Some(user_id) = environment.context().user_id()
         {
-            let user = UserContextLoader::load(environment, user_id)
-                .await
-                .map_err(|error| CrisolError::Validation(error.to_string()))?;
+            let user = UserContextLoader::load(environment, user_id).await?;
             if !report
                 .group_ids
                 .iter()

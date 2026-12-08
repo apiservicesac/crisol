@@ -105,7 +105,7 @@ impl ReportAttachments {
             .attachment_store
             .clone()
             .ok_or_else(|| {
-                CrisolError::Validation("No attachment store is configured.".to_owned()).into()
+                CrisolError::Internal("no attachment store is configured".to_owned()).into()
             })
     }
 }

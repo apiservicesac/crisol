@@ -132,7 +132,7 @@ impl AccessExplanationWizard {
             .await?
             .into_iter()
             .next()
-            .ok_or_else(|| OrmError::Core(CrisolError::Validation("no wizard".to_owned())))?;
+            .ok_or_else(|| OrmError::Core(CrisolError::Missing("no wizard".to_owned())))?;
         let wizard_id = records.ids()[0];
         let user_id = Self::integer(&wizard, "user_id");
         let model = Self::model_name(environment, Self::integer(&wizard, "model_id")).await?;

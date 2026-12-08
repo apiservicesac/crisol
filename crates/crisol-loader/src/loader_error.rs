@@ -43,3 +43,17 @@ impl From<sqlx::Error> for LoaderError {
         Self::Orm(OrmError::Database(error))
     }
 }
+
+impl From<LoaderError> for OrmError {
+    /// An unknown external identifier is missing; any other failure of the
+    /// files a module ships is the server's own.
+    fn from(error: LoaderError) -> Self {
+        match error {
+            LoaderError::Orm(orm) => orm,
+            LoaderError::UnknownExternalIdentifier(_) => {
+                Self::Core(CrisolError::Missing(error.to_string()))
+            }
+            other => Self::Core(CrisolError::Internal(other.to_string())),
+        }
+    }
+}

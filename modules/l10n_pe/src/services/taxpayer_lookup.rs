@@ -1,4 +1,4 @@
-use crisol_core::{CodeTerm, CrisolError};
+use crisol_core::{CodeTerm, UserMessage};
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{Environment, OrmError};
 use crisol_transport::{HttpClient, HttpRequest};
@@ -129,8 +129,6 @@ impl TaxpayerLookup {
     }
 
     fn refused(environment: &Environment, term: CodeTerm, detail: &str) -> OrmError {
-        OrmError::Core(CrisolError::Validation(
-            environment.translate(&term).replace("%s", detail),
-        ))
+        environment.user_error(UserMessage::new(term).argument(detail))
     }
 }

@@ -93,7 +93,7 @@ impl MailServer {
             let settings = MailServerSettings::read(environment, *server_id).await?;
             SmtpDelivery::test_connection(&settings)
                 .await
-                .map_err(|failure| CrisolError::Validation(failure.reason))?;
+                .map_err(|failure| CrisolError::UserError(failure.reason))?;
         }
         Ok(json!({
             "type": "ir.actions.client",

@@ -1,4 +1,4 @@
-use crisol_core::{CodeTerm, CrisolError, Domain, DomainOperator, Value};
+use crisol_core::{CodeTerm, Domain, DomainOperator, UserMessage, Value};
 use crisol_module_base::models::User;
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use crisol_security::Authenticator;
@@ -53,7 +53,7 @@ impl SignupAccounts {
     ) -> Result<String, OrmError> {
         let Some(user) = Self::user_of_token(environment, token).await? else {
             return Err(
-                CrisolError::Validation(Self::INVALID_TOKEN.source.replace("%s", token)).into(),
+                environment.user_error(UserMessage::new(Self::INVALID_TOKEN).argument(token))
             );
         };
         let login = user
@@ -66,7 +66,7 @@ impl SignupAccounts {
                 Authenticator::set_password(environment, &login, password).await
             })
             .await;
-        changed.map_err(|error| CrisolError::Validation(error.to_string()))?;
+        changed?;
         if let Some(partner_id) = user.get("partner_id").and_then(Value::as_integer) {
             SignupTokens::clear(environment, partner_id).await?;
         }

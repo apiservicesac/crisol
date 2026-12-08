@@ -32,7 +32,7 @@ impl MailServerSettings {
         let row = rows?
             .into_iter()
             .next()
-            .ok_or_else(|| CrisolError::Validation(format!("mail server {server_id} not found")))?;
+            .ok_or_else(|| CrisolError::Missing(format!("mail server {server_id} not found")))?;
         Self::from_values(&row)
     }
 
@@ -45,12 +45,12 @@ impl MailServerSettings {
                 .map(str::to_owned)
         };
         let host = text("smtp_host")
-            .ok_or_else(|| CrisolError::Validation("The SMTP server has no host.".to_owned()))?;
+            .ok_or_else(|| CrisolError::UserError("The SMTP server has no host.".to_owned()))?;
         let port = row
             .get("smtp_port")
             .and_then(Value::as_integer)
             .and_then(|port| u16::try_from(port).ok())
-            .ok_or_else(|| CrisolError::Validation("The SMTP port is not valid.".to_owned()))?;
+            .ok_or_else(|| CrisolError::UserError("The SMTP port is not valid.".to_owned()))?;
         Ok(SmtpSettings {
             host,
             port,

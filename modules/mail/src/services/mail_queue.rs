@@ -178,7 +178,7 @@ impl MailQueue {
                 .first()
                 .copied()
                 .ok_or_else(|| {
-                    crisol_core::CrisolError::Validation(
+                    crisol_core::CrisolError::UserError(
                         "No outgoing mail server is configured.".to_owned(),
                     )
                 })?,
@@ -206,7 +206,7 @@ impl MailQueue {
             None => ConfigParameters::get_str(environment, Self::DEFAULT_FROM_PARAMETER)
                 .await?
                 .ok_or_else(|| {
-                    crisol_core::CrisolError::Validation(
+                    crisol_core::CrisolError::UserError(
                         "The email has no sender: set the author's email or the mail.default.from parameter.".to_owned(),
                     )
                 })?,

@@ -34,6 +34,9 @@ impl From<SecurityError> for OrmError {
     fn from(error: SecurityError) -> Self {
         match error {
             SecurityError::Orm(orm) => orm,
+            hashing @ SecurityError::Hashing(_) => {
+                Self::Core(CrisolError::Internal(hashing.to_string()))
+            }
             other => Self::Core(CrisolError::Validation(other.to_string())),
         }
     }

@@ -203,7 +203,7 @@ async fn run_manually_queues_the_job_a_worker_runs() {
         .await
         .unwrap_err();
     assert!(
-        matches!(&error, OrmError::Core(CrisolError::Validation(message)) if message == CronScheduler::ALREADY_RUNNING.source),
+        matches!(&error, OrmError::Core(CrisolError::UserError(message)) if message == CronScheduler::ALREADY_RUNNING.source),
         "{error}"
     );
     environment.rollback().await.unwrap();

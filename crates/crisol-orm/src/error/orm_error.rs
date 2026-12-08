@@ -32,12 +32,13 @@ pub enum OrmError {
 }
 
 impl From<TransportError> for OrmError {
-    /// A refused file is a validation error shown to the user; a file that
+    /// A refused file is refused to the user, in English: callers with an
+    /// environment translate it with `Environment::user_error`. A file that
     /// cannot be read or written fails like the attachment store or the
     /// PDF engine.
     fn from(error: TransportError) -> Self {
         match error {
-            TransportError::Refused(term) => CrisolError::Validation(term.source.to_owned()).into(),
+            TransportError::Refused(term) => CrisolError::UserError(term.source.to_owned()).into(),
             TransportError::Image(reason) => Self::Attachment(reason),
             TransportError::Pdf(reason) => Self::Pdf(reason),
         }

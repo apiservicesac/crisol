@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{CodeTerm, CrisolError, Domain, DomainOperator, FieldKind, Value};
+use crisol_core::{CodeTerm, Domain, DomainOperator, FieldKind, Value};
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError};
@@ -49,7 +49,7 @@ impl SmsSendingLimit {
             .await;
         let wanted = i64::try_from(count).unwrap_or(i64::MAX);
         if sent?.saturating_add(wanted) > limit {
-            return Err(CrisolError::Validation(environment.translate(&Self::REACHED)).into());
+            return Err(environment.user_error(Self::REACHED));
         }
         Ok(())
     }

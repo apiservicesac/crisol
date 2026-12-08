@@ -155,7 +155,7 @@ impl<'e> RecordQwebContext<'e> {
             }
         }
         let value = self.values.get(&key).cloned().ok_or_else(|| {
-            OrmError::from(CrisolError::Validation(format!(
+            OrmError::from(CrisolError::Missing(format!(
                 "Record {model}({id}) does not exist."
             )))
         })?;
@@ -333,9 +333,7 @@ impl<'e> RecordQwebContext<'e> {
             return Ok(true);
         };
         if self.user.is_none() {
-            let user = UserContextLoader::load(self.environment, user_id)
-                .await
-                .map_err(|error| CrisolError::Validation(error.to_string()))?;
+            let user = UserContextLoader::load(self.environment, user_id).await?;
             self.user = Some(user);
         }
         let Some(user) = &self.user else {

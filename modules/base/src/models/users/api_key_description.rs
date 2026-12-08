@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use crisol_core::{BaseGroups, CodeTerm, CrisolError, Value};
+use crisol_core::{BaseGroups, CodeTerm, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::{ApiKeyAuthenticator, UserContextLoader};
@@ -86,9 +86,8 @@ impl ApiKeyDescription {
             .get("name")
             .and_then(Value::as_text)
             .unwrap_or_default();
-        let key = ApiKeyAuthenticator::generate(environment, user_id, name, None, expiration)
-            .await
-            .map_err(|error| OrmError::Core(CrisolError::Validation(error.to_string())))?;
+        let key =
+            ApiKeyAuthenticator::generate(environment, user_id, name, None, expiration).await?;
         records.unlink(environment).await?;
         Ok(json!({
             "type": WindowAction::NAME,
@@ -109,9 +108,7 @@ impl ApiKeyDescription {
         if internal {
             Ok(())
         } else {
-            Err(OrmError::Core(CrisolError::Validation(
-                Self::INTERNAL_ONLY.source.to_owned(),
-            )))
+            Err(environment.user_error(Self::INTERNAL_ONLY))
         }
     }
 }

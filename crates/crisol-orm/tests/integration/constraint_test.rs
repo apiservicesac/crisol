@@ -2,24 +2,28 @@ use std::sync::Arc;
 
 use crate::support::TestDatabase;
 use crisol_core::{
-    CrisolError, FieldDefinition, FieldValues, ModelConstraint, ModelDefinition, ModelExtension,
-    ModuleManifest, Value,
+    CodeTerm, CrisolError, FieldDefinition, FieldValues, ModelConstraint, ModelDefinition,
+    ModelExtension, ModuleManifest, UserMessage, Value,
 };
 use crisol_orm::{Module, OrmError, RegistryBuilder};
 
 /// Refuses a discount above the price.
 struct DiscountBelowPrice;
 
+impl DiscountBelowPrice {
+    const ABOVE_PRICE: CodeTerm =
+        CodeTerm::new("test", "discount above price on record %s", file!());
+}
+
 impl ModelConstraint for DiscountBelowPrice {
-    fn check(&self, records: &[FieldValues]) -> Result<(), CrisolError> {
+    fn check(&self, records: &[FieldValues]) -> Result<(), UserMessage> {
         for record in records {
             let price = record.get("price").and_then(Value::as_integer);
             let discount = record.get("discount").and_then(Value::as_integer);
             if discount > price {
-                return Err(CrisolError::Validation(format!(
-                    "discount above price on record {:?}",
-                    record.get("id")
-                )));
+                return Err(
+                    UserMessage::new(Self::ABOVE_PRICE).argument(format!("{:?}", record.get("id")))
+                );
             }
         }
         Ok(())
@@ -29,14 +33,18 @@ impl ModelConstraint for DiscountBelowPrice {
 /// Refuses codes with spaces.
 struct CodeWithoutSpaces;
 
+impl CodeWithoutSpaces {
+    const SPACES: CodeTerm = CodeTerm::new("test", "`%s` has spaces", file!());
+}
+
 impl ModelConstraint for CodeWithoutSpaces {
-    fn check(&self, records: &[FieldValues]) -> Result<(), CrisolError> {
+    fn check(&self, records: &[FieldValues]) -> Result<(), UserMessage> {
         match records
             .iter()
             .filter_map(|record| record.get("code").and_then(Value::as_text))
             .find(|code| code.contains(' '))
         {
-            Some(code) => Err(CrisolError::Validation(format!("`{code}` has spaces"))),
+            Some(code) => Err(UserMessage::new(Self::SPACES).argument(code)),
             None => Ok(()),
         }
     }
@@ -100,7 +108,7 @@ impl Module for ProductCodeModule {
 
 fn validation_message(error: OrmError) -> String {
     match error {
-        OrmError::Core(CrisolError::Validation(message)) => message,
+        OrmError::Core(CrisolError::UserError(message)) => message,
         other => panic!("expected a validation error, got {other:?}"),
     }
 }

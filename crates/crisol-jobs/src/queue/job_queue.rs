@@ -29,7 +29,7 @@ impl JobQueue {
             .ids()
             .first()
             .copied()
-            .ok_or_else(|| JobsError::Validation("the job was not created".to_owned()))
+            .ok_or_else(|| JobsError::Internal("the job was not created".to_owned()))
     }
 
     /// Takes pending jobs out of the queue; running and finished ones stay

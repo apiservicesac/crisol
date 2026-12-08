@@ -1,5 +1,5 @@
 use chrono::{DateTime, Duration, Utc};
-use crisol_core::{BaseGroups, CodeTerm, CrisolError, Value};
+use crisol_core::{BaseGroups, CodeTerm, Value};
 use crisol_orm::{Environment, OrmError};
 use crisol_security::UserContextLoader;
 use serde_json::{Value as Json, json};
@@ -86,12 +86,11 @@ impl ApiKeyDuration {
         let Some(max_days) = Self::max_days(environment).await? else {
             return Ok(());
         };
-        let refused =
-            |term: CodeTerm| OrmError::Core(CrisolError::Validation(term.source.to_owned()));
-        let expiration = expiration.ok_or_else(|| refused(Self::EXPIRATION_REQUIRED))?;
+        let expiration =
+            expiration.ok_or_else(|| environment.user_error(Self::EXPIRATION_REQUIRED))?;
         let latest = Utc::now() + Duration::seconds((max_days * 86_400.0) as i64);
         if expiration > latest {
-            return Err(refused(Self::TOO_LONG));
+            return Err(environment.user_error(Self::TOO_LONG));
         }
         Ok(())
     }
@@ -100,9 +99,7 @@ impl ApiKeyDuration {
         environment: &mut Environment,
         user_id: i64,
     ) -> Result<Option<f64>, OrmError> {
-        let context = UserContextLoader::load(environment, user_id)
-            .await
-            .map_err(|error| OrmError::Core(CrisolError::Validation(error.to_string())))?;
+        let context = UserContextLoader::load(environment, user_id).await?;
         if context.has_group(BaseGroups::SYSTEM) {
             return Ok(None);
         }

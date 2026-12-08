@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
+use crisol_core::{CodeTerm, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::Authenticator;
 use serde_json::{Value as Json, json};
@@ -73,7 +73,7 @@ impl IdentityCheck {
         let user_id = environment.context().user_id().unwrap_or_default();
         Authenticator::verify_password(environment, user_id, password)
             .await
-            .map_err(|_| Self::refused(Self::WRONG_PASSWORD))?;
+            .map_err(|_| environment.user_error(Self::WRONG_PASSWORD))?;
 
         environment
             .as_superuser(async |environment| {
@@ -92,7 +92,7 @@ impl IdentityCheck {
         environment
             .context()
             .session_id()
-            .ok_or_else(|| Self::refused(Self::HTTP_ONLY))
+            .ok_or_else(|| environment.user_error(Self::HTTP_ONLY))
     }
 
     async fn checked_recently(
@@ -111,9 +111,5 @@ impl IdentityCheck {
                 _ => None,
             })
             .unwrap_or(false))
-    }
-
-    fn refused(term: CodeTerm) -> OrmError {
-        OrmError::Core(CrisolError::Validation(term.source.to_owned()))
     }
 }

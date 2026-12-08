@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{BoxFuture, CrisolError};
+use crisol_core::BoxFuture;
 use crisol_orm::{Environment, LanguageLoader, OrmError};
 
 use crate::{LanguageInstaller, TranslationCatalog, TranslationOverwrite};
@@ -33,7 +33,7 @@ impl LanguageLoader for CatalogLanguageLoader {
                 TranslationOverwrite::UpdatableRecords,
             )
             .await
-            .map_err(|error| OrmError::from(CrisolError::Validation(error.to_string())))
+            .map_err(OrmError::from)
         })
     }
 }

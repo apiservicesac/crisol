@@ -6,7 +6,7 @@ use crate::constraint_arguments::ConstraintArguments;
 use crate::handler_name::HandlerName;
 
 /// A model constraint declared with `#[constraint(fields = [..])]` inside
-/// `#[methods]`: `fn check(records: &[FieldValues]) -> Result<(), CrisolError>`,
+/// `#[methods]`: `fn check(records: &[FieldValues]) -> Result<(), UserMessage>`,
 /// run after create and write in the same transaction.
 pub(crate) struct ConstraintMethod {
     pub function: ImplItemFn,
@@ -16,7 +16,7 @@ pub(crate) struct ConstraintMethod {
 }
 
 impl ConstraintMethod {
-    const SIGNATURE: &'static str = "fn name(records: &[FieldValues]) -> Result<(), CrisolError>";
+    const SIGNATURE: &'static str = "fn name(records: &[FieldValues]) -> Result<(), UserMessage>";
 
     pub(crate) fn parse(
         mut function: ImplItemFn,
@@ -49,7 +49,7 @@ impl ConstraintMethod {
                 fn check(
                     &self,
                     records: &[::crisol_core::FieldValues],
-                ) -> ::core::result::Result<(), ::crisol_core::CrisolError> {
+                ) -> ::core::result::Result<(), ::crisol_core::UserMessage> {
                     <#self_type>::#function(records)
                 }
             }

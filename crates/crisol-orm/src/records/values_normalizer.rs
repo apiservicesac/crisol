@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use crisol_core::{ContentHash, CrisolError, FieldDefinition, FieldKind, FieldValues, Value};
-use crisol_transport::{ImageProcessor, MimeSniffer};
+use crisol_transport::{ImageProcessor, MimeSniffer, TransportError};
 
 use super::HtmlSanitizer;
 use crate::{AttachmentStore, Environment, ModelSchema, OrmError, StoredContent};
@@ -59,7 +59,7 @@ impl ValuesNormalizer {
                     Self::check_size(schema, field, content.len())?;
                     match field.kind {
                         FieldKind::Image { .. } => {
-                            self.keep_image(&store, schema, field, &content, values)
+                            self.keep_image(environment, &store, schema, field, &content, values)
                                 .await?
                         }
                         _ => self.keep(&store, &content, None).await?,
@@ -70,6 +70,21 @@ impl ValuesNormalizer {
             values.insert(&field_name, normalized);
         }
         Ok(())
+    }
+
+    /// The image scaled to each bound; a refused image (not an image, too
+    /// many pixels) is refused to the user in their language.
+    async fn fit(
+        environment: &Environment,
+        content: &[u8],
+        bounds: Vec<(u32, u32)>,
+    ) -> Result<(&'static str, Vec<Vec<u8>>), OrmError> {
+        ImageProcessor::fit_many(content.to_vec(), bounds)
+            .await
+            .map_err(|error| match error {
+                TransportError::Refused(term) => environment.user_error(term),
+                other => other.into(),
+            })
     }
 
     /// What `ir.attachment` keeps about a content this normalizer stored.
@@ -114,6 +129,7 @@ impl ValuesNormalizer {
     /// every image resized from it in `values`.
     async fn keep_image(
         &mut self,
+        environment: &Environment,
         store: &Arc<dyn AttachmentStore>,
         schema: &ModelSchema,
         field: &FieldDefinition,
@@ -126,7 +142,7 @@ impl ValuesNormalizer {
             ..
         } = field.kind
         else {
-            ImageProcessor::fit_many(content.to_vec(), Vec::new()).await?;
+            Self::fit(environment, content, Vec::new()).await?;
             return Ok(Value::Null);
         };
         let mut targets = vec![(None, (max_width, max_height))];
@@ -141,7 +157,7 @@ impl ValuesNormalizer {
             }
         }
         let bounds = targets.iter().map(|(_, bounds)| *bounds).collect();
-        let (mimetype, copies) = ImageProcessor::fit_many(content.to_vec(), bounds).await?;
+        let (mimetype, copies) = Self::fit(environment, content, bounds).await?;
         let mut reference = Value::Null;
         for ((resized, _), copy) in targets.into_iter().zip(copies) {
             let kept = self.keep(store, &copy, Some(mimetype)).await?;

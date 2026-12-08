@@ -4,8 +4,8 @@ use crate::support::TestDatabase;
 use chrono::{DateTime, NaiveDate, Utc};
 use crisol_core::typed::{Binary, Html, Image, Many2one, Properties};
 use crisol_core::{
-    CrisolError, DynamicDefault, FieldDefault, FieldDefinition, FieldKind, FieldValues,
-    ModelDefinition, ModuleManifest, OnDelete, Value,
+    CodeTerm, CrisolError, DynamicDefault, FieldDefault, FieldDefinition, FieldKind, FieldValues,
+    ModelDefinition, ModuleManifest, OnDelete, UserMessage, Value,
 };
 use crisol_macros::{extend, methods, model};
 use crisol_orm::{DiskAttachmentStore, Module, OrmError, RegistryBuilder};
@@ -125,17 +125,17 @@ pub struct PartnerPeru {
 
 #[methods]
 impl Partner {
+    const UPPERCASE: CodeTerm = CodeTerm::new("test", "`%s` is all uppercase", file!());
+
     /// Names must not shout.
     #[constraint(fields = ["name"])]
-    fn check_name_not_uppercase(records: &[FieldValues]) -> Result<(), CrisolError> {
+    fn check_name_not_uppercase(records: &[FieldValues]) -> Result<(), UserMessage> {
         let shouting = records
             .iter()
             .filter_map(|record| record.get("name").and_then(Value::as_text))
             .find(|name| name.len() > 1 && name.chars().all(|character| character.is_uppercase()));
         match shouting {
-            Some(name) => Err(CrisolError::Validation(format!(
-                "`{name}` is all uppercase"
-            ))),
+            Some(name) => Err(UserMessage::new(Self::UPPERCASE).argument(name)),
             None => Ok(()),
         }
     }
@@ -143,16 +143,16 @@ impl Partner {
 
 #[methods]
 impl PartnerPeru {
+    const UBIGEO_LENGTH: CodeTerm = CodeTerm::new("test", "an ubigeo has six digits", file!());
+
     #[constraint(fields = ["l10n_pe_ubigeo"])]
-    fn check_ubigeo_length(records: &[FieldValues]) -> Result<(), CrisolError> {
+    fn check_ubigeo_length(records: &[FieldValues]) -> Result<(), UserMessage> {
         let invalid = records
             .iter()
             .filter_map(|record| record.get("l10n_pe_ubigeo").and_then(Value::as_text))
             .any(|ubigeo| ubigeo.len() != 6);
         if invalid {
-            return Err(CrisolError::Validation(
-                "an ubigeo has six digits".to_owned(),
-            ));
+            return Err(UserMessage::new(Self::UBIGEO_LENGTH));
         }
         Ok(())
     }
@@ -404,7 +404,7 @@ async fn macro_declared_options_work_against_the_database() {
         .await
         .unwrap_err();
     assert!(
-        matches!(error, OrmError::Core(CrisolError::Validation(message)) if message.contains("uppercase"))
+        matches!(error, OrmError::Core(CrisolError::UserError(message)) if message == "`ANA` is all uppercase")
     );
     environment.rollback().await.unwrap();
 
@@ -435,7 +435,7 @@ async fn macro_declared_options_work_against_the_database() {
         .await
         .unwrap_err();
     assert!(
-        matches!(error, OrmError::Core(CrisolError::Validation(message)) if message == "Invalid email.")
+        matches!(error, OrmError::Core(CrisolError::UserError(message)) if message == "Invalid email.")
     );
     environment.rollback().await.unwrap();
 

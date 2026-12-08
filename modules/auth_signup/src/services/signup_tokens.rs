@@ -36,7 +36,7 @@ impl SignupTokens {
             .await?
             .unwrap_or(default);
         let token = SessionToken::generate()
-            .map_err(|error| crisol_core::CrisolError::Validation(error.to_string()))?;
+            .map_err(|error| crisol_core::CrisolError::Internal(error.to_string()))?;
         let written = environment
             .as_superuser(async |environment| {
                 environment

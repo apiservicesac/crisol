@@ -1,5 +1,5 @@
 use crisol_core::typed::{Html, Many2one};
-use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
+use crisol_core::{CodeTerm, FieldValues, UserMessage, Value};
 use crisol_macros::{methods, model};
 
 use crate::models::ReflectedModel;
@@ -98,13 +98,13 @@ impl WindowAction {
     /// Odoo's rule for action paths: `[a-z][a-z0-9_-]*`, without the
     /// segments the web client gives another meaning.
     #[constraint(fields = ["path"])]
-    fn check_path(records: &[FieldValues]) -> Result<(), CrisolError> {
+    fn check_path(records: &[FieldValues]) -> Result<(), UserMessage> {
         let violation = records
             .iter()
             .filter_map(|record| record.get("path").and_then(Value::as_text))
             .find_map(Self::path_violation);
         match violation {
-            Some(term) => Err(CrisolError::Validation(term.source.to_owned())),
+            Some(term) => Err(UserMessage::new(term)),
             None => Ok(()),
         }
     }

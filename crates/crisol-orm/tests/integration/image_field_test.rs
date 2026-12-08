@@ -212,7 +212,7 @@ async fn images_are_checked_and_copies_are_not_written() {
         .unwrap_err();
     assert!(matches!(
         &error,
-        OrmError::Core(CrisolError::Validation(message)) if message == ImageProcessor::NOT_AN_IMAGE.source
+        OrmError::Core(CrisolError::UserError(message)) if message == ImageProcessor::NOT_AN_IMAGE.source
     ));
     let error = environment
         .create(

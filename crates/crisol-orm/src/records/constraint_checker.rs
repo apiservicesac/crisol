@@ -44,7 +44,10 @@ impl ConstraintChecker {
         let field_names: Vec<&str> = field_names.into_iter().collect();
         let records = ReadExecutor::read_unchecked(environment, model, ids, &field_names).await?;
         for constraint in triggered {
-            constraint.checker.check(&records)?;
+            constraint
+                .checker
+                .check(&records)
+                .map_err(|message| environment.user_error(message))?;
         }
         Ok(())
     }

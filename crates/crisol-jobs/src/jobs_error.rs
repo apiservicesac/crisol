@@ -14,8 +14,9 @@ pub enum JobsError {
     UnknownHandler(String),
     #[error("unknown interval unit `{0}`")]
     UnknownIntervalUnit(String),
+    /// A failure of the queue itself, logged, never shown.
     #[error("{0}")]
-    Validation(String),
+    Internal(String),
 }
 
 impl From<CrisolError> for JobsError {
@@ -35,7 +36,7 @@ impl From<JobsError> for OrmError {
         match error {
             JobsError::Orm(orm) => orm,
             JobsError::Security(security) => security.into(),
-            other => Self::Core(CrisolError::Validation(other.to_string())),
+            other => Self::Core(CrisolError::Internal(other.to_string())),
         }
     }
 }

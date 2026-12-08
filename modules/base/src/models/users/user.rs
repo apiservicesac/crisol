@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use crisol_core::typed::{Html, Many2many, Many2one, One2many};
-use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
+use crisol_core::{CodeTerm, FieldValues, UserMessage, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, Operation, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
@@ -106,7 +106,7 @@ impl User {
     /// Odoo's `_check_company`: the current company is one of the user's
     /// allowed companies (users without any keep their single company).
     #[constraint(fields = ["company_id", "company_ids"])]
-    fn check_company(records: &[FieldValues]) -> Result<(), CrisolError> {
+    fn check_company(records: &[FieldValues]) -> Result<(), UserMessage> {
         let outside = records.iter().any(|record| {
             let company_id = record.get("company_id").and_then(Value::as_integer);
             match (company_id, record.get("company_ids")) {
@@ -117,9 +117,7 @@ impl User {
             }
         });
         if outside {
-            return Err(CrisolError::Validation(
-                Self::COMPANY_NOT_ALLOWED.source.to_owned(),
-            ));
+            return Err(UserMessage::new(Self::COMPANY_NOT_ALLOWED));
         }
         Ok(())
     }

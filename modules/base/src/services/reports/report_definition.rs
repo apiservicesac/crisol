@@ -40,7 +40,7 @@ impl ReportDefinition {
             .as_superuser(async |environment| Self::search(environment, reference).await)
             .await;
         let row = rows?.into_iter().next().ok_or_else(|| {
-            CrisolError::Validation(format!("The report {reference} does not exist."))
+            CrisolError::Missing(format!("The report {reference} does not exist."))
         })?;
         let text = |field: &str| row.get(field).and_then(Value::as_text).map(str::to_owned);
         Ok(Self {

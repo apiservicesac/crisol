@@ -1,4 +1,4 @@
-use crisol_core::{CodeTerm, CrisolError, Value};
+use crisol_core::{CodeTerm, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::Authenticator;
@@ -64,10 +64,10 @@ impl OwnPasswordChange {
         };
         let (new_password, confirmation) = (text("new_password"), text("confirm_password"));
         if new_password.is_empty() {
-            return Err(Self::refused(Self::EMPTY));
+            return Err(environment.user_error(Self::EMPTY));
         }
         if new_password != confirmation {
-            return Err(Self::refused(Self::MISMATCH));
+            return Err(environment.user_error(Self::MISMATCH));
         }
         if let Some(check) =
             IdentityCheck::require(environment, &records, "change_password", &arguments).await?
@@ -102,12 +102,6 @@ impl OwnPasswordChange {
             .and_then(|row| row.get("login").and_then(Value::as_text))
             .unwrap_or_default()
             .to_owned();
-        Authenticator::set_password(environment, &login, password)
-            .await
-            .map_err(|error| OrmError::Core(CrisolError::Validation(error.to_string())))
-    }
-
-    fn refused(term: CodeTerm) -> OrmError {
-        OrmError::Core(CrisolError::Validation(term.source.to_owned()))
+        Ok(Authenticator::set_password(environment, &login, password).await?)
     }
 }

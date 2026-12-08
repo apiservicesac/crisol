@@ -1,5 +1,5 @@
 use crisol_core::typed::{Many2one, One2many};
-use crisol_core::{CodeTerm, CrisolError, Domain, FieldValues, Value};
+use crisol_core::{CodeTerm, Domain, FieldValues, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
@@ -161,9 +161,7 @@ impl InstalledModule {
         let _ = arguments;
         let names = Self::names(environment, records.ids()).await?;
         if names.iter().any(|name| name == Self::BASE) {
-            return Err(OrmError::Core(CrisolError::Validation(
-                Self::BASE_UNINSTALL.source.to_owned(),
-            )));
+            return Err(environment.user_error(Self::BASE_UNINSTALL));
         }
         ModuleUninstall::open(environment, records.ids()).await
     }

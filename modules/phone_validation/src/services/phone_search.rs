@@ -50,7 +50,7 @@ impl PhoneSearch {
             });
         }
         if text.chars().count() < Self::MIN_LENGTH {
-            return Err(CrisolError::Validation(Self::TOO_SHORT.source.to_owned()));
+            return Err(CrisolError::UserError(Self::TOO_SHORT.source.to_owned()));
         }
         let digits = Self::normalized(text).trim_start_matches('+').to_owned();
         let mut conditions = vec![Domain::condition(

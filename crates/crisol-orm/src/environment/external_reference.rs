@@ -46,6 +46,6 @@ impl ExternalReference {
     }
 
     pub(crate) fn unknown(xml_id: &str) -> CrisolError {
-        CrisolError::Validation(format!("External ID not found in the system: {xml_id}"))
+        CrisolError::Missing(format!("External ID not found in the system: {xml_id}"))
     }
 }

@@ -97,7 +97,7 @@ impl CronScheduler {
             .map_err(JobsError::from)
         {
             Err(error) if error.has_code(Self::LOCK_NOT_AVAILABLE) => {
-                return Err(Self::already_running());
+                return Err(Self::already_running(environment));
             }
             other => other?,
         };
@@ -108,13 +108,13 @@ impl CronScheduler {
             }));
         };
         if row.try_get::<bool, _>(1)? {
-            return Err(Self::already_running());
+            return Err(Self::already_running(environment));
         }
         Self::queue(environment, cron_id, row.try_get(0)?).await
     }
 
-    fn already_running() -> JobsError {
-        JobsError::Validation(Self::ALREADY_RUNNING.source.to_owned())
+    fn already_running(environment: &Environment) -> JobsError {
+        JobsError::Orm(environment.user_error(Self::ALREADY_RUNNING))
     }
 
     /// Queues the job of a locked cron, named in English as Odoo's

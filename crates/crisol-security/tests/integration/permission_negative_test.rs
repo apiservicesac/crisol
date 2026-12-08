@@ -333,7 +333,7 @@ async fn users_cannot_move_to_another_company_or_contact() {
         )
         .await;
     assert!(
-        matches!(outside, Err(OrmError::Core(CrisolError::Validation(_)))),
+        matches!(outside, Err(OrmError::Core(CrisolError::UserError(_)))),
         "the company must be one of the user's companies: {outside:?}"
     );
     drop(admin);
