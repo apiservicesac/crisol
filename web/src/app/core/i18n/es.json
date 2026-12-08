@@ -36,15 +36,14 @@
     }
   },
   "shell": {
-    "darkMode": "Modo oscuro",
     "home": "Inicio",
     "mainMenu": "Menú principal",
     "openMenu": "Abrir el menú",
     "closeMenu": "Cerrar el menú",
     "userMenu": "Menú del usuario",
-    "settings": "Ajustes",
     "logout": "Cerrar sesión",
     "breadcrumbs": "Ruta de navegación",
+    "shortcuts": "Atajos",
     "preferences": "Mis preferencias"
   },
   "home": {

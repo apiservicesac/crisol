@@ -8,20 +8,18 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ContentUrls } from '../core/api/contentUrls';
 import { ErrorReporter } from '../core/feedback/errorReporter';
 import { RecordApi } from '../core/api/recordApi';
-import { ThemeStore } from '../core/preferences/themeStore';
+import { Viewport } from '../core/layout/viewport';
 import { SessionStore } from '../core/session/sessionStore';
 import { Avatar } from '../design/avatar/avatar';
-import { Icon } from '../design/icon/icon';
 import { MenuItem } from '../design/menu/menuItem';
 import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
 import { ActionService } from '../core/actions/actionService';
-import { MenuStore } from '../core/menus/menuStore';
-import { ActionResolver } from '../core/router/actionResolver';
+import { CommandPaletteLauncher } from './commandPaletteLauncher';
 
 @Component({
   selector: 'crisol-systray',
-  imports: [AddonOutlet, Avatar, Icon, MenuItem, MenuPanel, MenuSeparator, MenuTrigger, TranslocoPipe],
+  imports: [AddonOutlet, Avatar, MenuItem, MenuPanel, MenuSeparator, MenuTrigger, TranslocoPipe],
   template: `
     @for (item of items(); track item.name) {
       <crisol-addon-outlet [definition]="item" />
@@ -41,37 +39,15 @@ import { ActionResolver } from '../core/router/actionResolver';
           <crisol-avatar [name]="user.name" [src]="avatarUrl(user.id)" />
         </button>
         <crisol-menu-panel #panel align="end" (itemSelected)="choose($event)">
-          <div class="px-2.5 pt-1 pb-2">
-            <p class="font-semibold">{{ user.name }}</p>
-            <p class="text-sm text-muted">{{ user.login }}</p>
-          </div>
-          <crisol-menu-separator />
-          <crisol-menu-item value="preferences"
-            ><crisol-icon name="user" [size]="16" />{{ 'shell.preferences' | transloco }}</crisol-menu-item
-          >
-          @if (settingsUrl(); as url) {
-            <crisol-menu-item [value]="url"
-              ><crisol-icon name="gear" [size]="16" />{{ 'shell.settings' | transloco }}</crisol-menu-item
-            >
+          @if (!viewport.isPhone()) {
+            <crisol-menu-item value="shortcuts">
+              <span class="flex-1 text-left">{{ 'shell.shortcuts' | transloco }}</span>
+              <span class="font-bold">CTRL+K</span>
+            </crisol-menu-item>
+            <crisol-menu-separator />
           }
-          <crisol-menu-item value="theme">
-            <crisol-icon [name]="themeStore.dark() ? 'sun' : 'moon'" [size]="16" />
-            <span class="flex-1 text-left">{{ 'shell.darkMode' | transloco }}</span>
-            <span
-              class="relative h-4 w-7 rounded-full transition-colors"
-              [class]="themeStore.dark() ? 'bg-accent' : 'bg-line-strong'"
-              aria-hidden="true"
-            >
-              <span
-                class="absolute top-0.5 size-3 rounded-full bg-surface transition-[left]"
-                [class]="themeStore.dark() ? 'left-3.5' : 'left-0.5'"
-              ></span>
-            </span>
-          </crisol-menu-item>
-          <crisol-menu-separator />
-          <crisol-menu-item value="logout"
-            ><crisol-icon name="logout" [size]="16" />{{ 'shell.logout' | transloco }}</crisol-menu-item
-          >
+          <crisol-menu-item value="preferences">{{ 'shell.preferences' | transloco }}</crisol-menu-item>
+          <crisol-menu-item value="logout">{{ 'shell.logout' | transloco }}</crisol-menu-item>
         </crisol-menu-panel>
       </div>
     }
@@ -80,12 +56,10 @@ import { ActionResolver } from '../core/router/actionResolver';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Systray {
-  static readonly settingsAction = 'base.action_general_configuration';
   protected readonly sessionStore = inject(SessionStore);
-  protected readonly themeStore = inject(ThemeStore);
+  protected readonly viewport = inject(Viewport);
+  private readonly paletteLauncher = inject(CommandPaletteLauncher);
   private readonly contentUrls = inject(ContentUrls);
-  private readonly menuStore = inject(MenuStore);
-  private readonly actionResolver = inject(ActionResolver);
   private readonly router = inject(Router);
   private readonly recordApi = inject(RecordApi);
   private readonly actionService = inject(ActionService);
@@ -97,12 +71,6 @@ export class Systray {
   protected readonly items = computed(() =>
     this.addons.filter(this.registeredItems).sort((left, right) => right.sequence - left.sequence),
   );
-
-  /** General Settings, for administrators: the settings action when they may open it. */
-  protected readonly settingsUrl = computed(() => {
-    const settings = this.actionResolver.byXmlId(Systray.settingsAction);
-    return settings ? this.menuStore.actionUrl(settings) : null;
-  });
 
   /** My Preferences: the dialog of the user's own preferences (Odoo's `res.users.action_get`). */
   private async openPreferences(): Promise<void> {
@@ -117,15 +85,13 @@ export class Systray {
   }
 
   protected async choose(value: string | undefined): Promise<void> {
-    if (value === 'theme') {
-      this.themeStore.toggle();
+    if (value === 'shortcuts') {
+      this.paletteLauncher.open();
     } else if (value === 'preferences') {
       await this.openPreferences();
     } else if (value === 'logout') {
       await this.sessionStore.logout();
       await this.router.navigateByUrl('/login');
-    } else if (value) {
-      await this.router.navigateByUrl(value);
     }
   }
 }
