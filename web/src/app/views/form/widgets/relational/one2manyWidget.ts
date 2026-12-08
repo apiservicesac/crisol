@@ -94,9 +94,11 @@ export class One2manyWidget extends FieldWidget {
     const arch = this.subArch();
     return this.kanban() && !this.readonly() && arch !== null && ArchCapabilities.of(arch).create;
   });
-  /** The add card's text: the field's `add-label`, else "Add" and the field's label, as Odoo's. */
+  /** The add card's text: the field's `add-label`, else "Add" and the field's label in lower case. */
   protected readonly addLabel = computed(
-    () => this.node().attrs['add-label'] ?? this.transloco.translate('form.addField', { field: this.field().string }),
+    () =>
+      this.node().attrs['add-label'] ??
+      this.transloco.translate('form.addField', { field: this.field().string.toLocaleLowerCase() }),
   );
   protected readonly hasRowActions = computed(() => this.buttons().length > 0 || this.deletable());
   protected readonly busy = signal(false);
