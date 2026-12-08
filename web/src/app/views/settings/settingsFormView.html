@@ -1,16 +1,14 @@
 <crisol-control-panel>
-  <div panelStart class="flex min-w-0 items-center gap-2.5">
-    @if (form.state.dirty()) {
-      <button crisol-button type="button" variant="primary" [loading]="form.busy()" (click)="save()">
-        {{ 'form.save' | transloco }}
-      </button>
-      <button crisol-button type="button" [disabled]="form.busy()" (click)="discard()">
-        {{ 'settings.discard' | transloco }}
-      </button>
-    }
+  <div panelStart class="flex min-w-0 items-center gap-1">
+    <button crisol-button type="button" variant="primary" [loading]="form.busy()" (click)="save()">
+      {{ 'form.save' | transloco }}
+    </button>
+    <button crisol-button type="button" [disabled]="form.busy()" (click)="discard()">
+      {{ 'settings.discard' | transloco }}
+    </button>
     <crisol-breadcrumbs [crumbs]="breadcrumbs()" />
     @if (form.state.dirty()) {
-      <span class="text-sm whitespace-nowrap text-warning">{{ 'settings.unsaved' | transloco }}</span>
+      <span class="whitespace-nowrap text-muted">{{ 'settings.unsaved' | transloco }}</span>
     }
   </div>
   <div panelCenter>
