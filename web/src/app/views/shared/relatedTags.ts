@@ -12,7 +12,10 @@ import { Tag } from '../../design/tag/tag';
       <crisol-tag [color]="tag.color">{{ tag.name }}</crisol-tag>
     }
   `,
-  host: { class: 'flex min-w-0 flex-wrap items-center gap-1' },
+  host: {
+    class: 'flex min-w-0 items-center gap-1',
+    '[class]': "singleLine() ? 'flex-nowrap overflow-hidden' : 'flex-wrap'",
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RelatedTags {
@@ -21,6 +24,8 @@ export class RelatedTags {
   readonly ids = input.required<readonly number[]>();
   /** The arch's `options="{'color_field': 'color'}"`: the field of the related model holding the color index. */
   readonly colorField = input<string | null>(null);
+  /** On one line, cutting the tags that do not fit (a list cell keeps its row's height, as Odoo's). */
+  readonly singleLine = input(false);
 
   private readonly query = injectQuery(() => ({
     ...this.loader.tagsQuery(this.relation(), this.ids(), this.colorField()),

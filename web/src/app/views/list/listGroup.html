@@ -1,5 +1,5 @@
 <tr
-  class="cursor-pointer bg-sunken font-semibold"
+  class="cursor-pointer bg-surface font-semibold hover:bg-canvas"
   [attr.aria-expanded]="expanded()"
   (click)="expanded.set(!expanded())"
 >
@@ -21,7 +21,7 @@
     </span>
   </td>
   @for (column of trailingColumns(); track column.name) {
-    <td class="h-9 border-b border-line px-3" [class.text-right]="column.numeric">
+    <td class="h-9 border-b border-line px-3 text-muted" [class.text-right]="column.numeric">
       {{ groupTotal(column) }}
     </td>
   }

@@ -49,7 +49,7 @@ type CellPresentation = 'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 
       }
       @case ('tags') {
         <crisol-related-tags
-          class="flex-nowrap overflow-hidden"
+          [singleLine]="true"
           [relation]="column().field.relation ?? ''"
           [ids]="tagIds()"
           [colorField]="column().colorField"
