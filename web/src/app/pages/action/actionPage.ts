@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ScreenTrail } from '../../core/router/screenTrail';
 import { RecordMutations } from '../../core/data/recordMutations';
 import { ActionContext } from '../../core/actions/actionContext';
 import { Router } from '@angular/router';
@@ -77,7 +78,7 @@ import { domainAnd } from '../../core/arch/domainAlgebra';
     ViewSwitcher,
   ],
   templateUrl: './actionPage.html',
-  providers: [ActionSearchContext],
+  providers: [ActionSearchContext, ScreenTrail],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -339,6 +340,10 @@ export class ActionPage {
 
   constructor() {
     this.searchContext.follow(computed(() => this.action().context));
+    const screenTrail = inject(ScreenTrail);
+    effect(() => {
+      screenTrail.entries.set(this.trail());
+    });
     effect(() => {
       this.domain();
       this.selection.clear();

@@ -6,7 +6,7 @@
     variant="ghost"
     icon="close"
     [attr.aria-label]="'common.close' | transloco"
-    (click)="press({ tag: 'button', attrs: { special: 'cancel' }, children: [] })"
+    (click)="close()"
   ></button>
 </div>
 <div class="min-h-0 flex-1 overflow-auto px-5 py-4">
@@ -30,12 +30,7 @@
     <button crisol-button type="button" variant="primary" [disabled]="form.busy()" (click)="saveAndClose()">
       {{ 'form.saveAndClose' | transloco }}
     </button>
-    <button
-      crisol-button
-      type="button"
-      variant="secondary"
-      (click)="press({ tag: 'button', attrs: { special: 'cancel' }, children: [] })"
-    >
+    <button crisol-button type="button" variant="secondary" (click)="close()">
       {{ 'form.dialogDiscard' | transloco }}
     </button>
   }

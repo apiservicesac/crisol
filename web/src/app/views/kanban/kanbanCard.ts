@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ScreenTrail } from '../../core/router/screenTrail';
+import { RecordButtonHost } from '../../core/actions/recordButtonHost';
+import { ArchButtonRunner } from '../../core/actions/archButtonRunner';
 import { FieldPresentation } from '../../core/format/fieldPresentation';
 import { FieldWidgetName } from '../../core/registry/fieldWidgetName';
-import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { RecordMutations } from '../../core/data/recordMutations';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
-import { ActionService } from '../../core/actions/actionService';
 import { ContentUrls } from '../../core/api/contentUrls';
 import { relationIds } from '../../core/api/narrow';
 import type { FieldDescription } from '../../core/api/types/fieldDescription';
@@ -34,8 +35,9 @@ export interface CardField {
 
 /**
  * Kanban card as in the mockups: the arch's image as portrait (none without one), the title, contact lines with
- * icons and badges, and the object buttons of the arch's `<footer>` (Odoo's card buttons, such as the Apps'
- * Activate), which run on the card's record and follow the action they answer. `many2many_tags` show their tags in
+ * icons and badges, and the buttons of the arch's `<footer>` (Odoo's card buttons, such as the Apps' Activate), run
+ * on the card's record by `ArchButtonRunner`, as a form's: the action they answer is followed, a window action opening
+ * above the screen. `many2many_tags` show their tags in
  * their colors; other lines of related records (one2many and many2many counts) are left out.
  */
 @Component({
@@ -129,12 +131,20 @@ export class KanbanCard {
   readonly buttons = input<ArchElement[]>([]);
   readonly opened = output();
 
-  private readonly mutations = inject(RecordMutations);
+  private readonly runner = inject(ArchButtonRunner);
+  private readonly screenTrail = inject(ScreenTrail);
+  private readonly buttonHost = new RecordButtonHost(
+    inject(RecordMutations),
+    () => this.model(),
+    () => this.record().id,
+    () => this.screenTrail.entries(),
+    () => {
+      this.opened.emit();
+    },
+  );
   private readonly shownFields = computed(() =>
     this.fields().filter((cardField) => !evaluateModifier(cardField.invisible, this.record())),
   );
-  private readonly actionService = inject(ActionService);
-  private readonly errorReporter = inject(ErrorReporter);
   protected readonly busy = signal(false);
   /** Whether clicking the card opens its record (Odoo's `can_open`); `<a type="open">` always does. */
   readonly openable = input(true);
@@ -220,21 +230,11 @@ export class KanbanCard {
     return button.tag === 'a' && typeof url === 'string' && url !== '' ? url : null;
   }
 
+  /** Runs a button of the card's `<footer>` on its record; window actions it answers open above the screen. */
   protected async press(button: ArchElement): Promise<void> {
-    if (button.attrs['type'] === 'open') {
-      this.opened.emit();
-      return;
-    }
-    const methodName = button.attrs['name'];
-    if (button.attrs['type'] !== 'object' || !methodName) {
-      return;
-    }
     this.busy.set(true);
     try {
-      const result = await this.mutations.call(this.model(), methodName, [this.record().id]);
-      await this.actionService.run(result);
-    } catch (error) {
-      this.errorReporter.report(error);
+      await this.runner.run(button, this.record(), this.buttonHost);
     } finally {
       this.busy.set(false);
     }

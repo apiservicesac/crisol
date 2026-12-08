@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { QueryClient } from '@tanstack/angular-query';
 import { ComponentTesting } from '../../../testing/componentTesting';
+import { ContactsBackend } from '../../../testing/contactsBackend';
+import { MenuApi } from '../api/menuApi';
+import { RecordMutations } from '../data/recordMutations';
+import { RecordButtonHost } from './recordButtonHost';
 import type { WindowAction } from '../api/types/menuItem';
 import { SimulationStore } from '../session/simulationStore';
 import { ToastStore } from '../feedback/toastStore';
@@ -53,13 +58,23 @@ describe('ActionService', () => {
     expect(toasts).toEqual(['Connection test succeeded']);
   });
 
-  it('opens a window action in the main area through the opener', async () => {
-    const opener = vi.fn(() => Promise.resolve());
+  it('opens a window action above the screen of the button that answered it', async () => {
+    const backend = new ContactsBackend();
+    backend.server.install();
+    await TestBed.inject(QueryClient).query(TestBed.inject(MenuApi).actionsQuery());
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const host = new RecordButtonHost(
+      TestBed.inject(RecordMutations),
+      () => 'res.partner',
+      () => 5,
+      () => backend.trail(5),
+    );
     await TestBed.inject(ActionService).run(
       { type: 'ir.actions.act_window', res_model: 'res.partner', res_id: 3 },
-      opener,
+      host,
     );
-    expect(opener).toHaveBeenCalledWith('res.partner', 3);
+    expect(navigate).toHaveBeenCalledWith('/crisol/contacts/5/contacts/3');
+    vi.unstubAllGlobals();
   });
 
   it('opens a target new action in a dialog and follows what its button answers', async () => {

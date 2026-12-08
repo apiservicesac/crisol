@@ -21,8 +21,6 @@ export class FormContext {
   /** Prefix of the input ids, unique per form (a list row edited inside a form has its own). */
   readonly idPrefix = signal('field-');
   readonly invalidFieldNames = signal<ReadonlySet<string>>(new Set());
-  /** Set by the form view: saves if needed, then runs `<button type="object">` with its evaluated `context`. */
-  runObjectButton: (methodName: string, methodArguments?: object) => Promise<void> = () => Promise.resolve();
 
   /** A widget changed a field: computed fields of the form that depend on it are recomputed by the server. */
   async fieldChanged(fieldName: string): Promise<void> {

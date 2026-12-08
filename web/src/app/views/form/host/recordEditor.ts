@@ -1,11 +1,11 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { RecordMutations } from '../../../core/data/recordMutations';
 import { TranslocoService } from '@jsverse/transloco';
 import { ErrorReporter } from '../../../core/feedback/errorReporter';
 import { Confirmation } from '../../../design/confirmDialog/confirmation';
 import { ToastStore } from '../../../core/feedback/toastStore';
 import { FormContext } from './formContext';
-import type { MethodOutcome } from './methodOutcome';
+import type { MethodOutcome } from '../../../core/actions/methodOutcome';
 
 /** Writes of one form: save, object buttons, archive and delete, through `RecordMutations`. */
 @Injectable()
@@ -16,6 +16,9 @@ export class RecordEditor {
   private readonly confirmation = inject(Confirmation);
   private readonly errorReporter = inject(ErrorReporter);
   private readonly transloco = inject(TranslocoService);
+
+  /** The record this editor created last: a form view gives it its own URL. */
+  readonly created = signal<number | null>(null);
 
   /** Saves when needed and resolves to the record id, or null when nothing could be saved. */
   async persist(): Promise<number | null> {
@@ -39,6 +42,8 @@ export class RecordEditor {
         recordId ?? (await this.mutations.create(this.form.model(), this.form.state.serializedCreation(fields)));
       if (recordId !== null) {
         await this.mutations.write(this.form.model(), [recordId], this.form.state.serializedChanges(fields));
+      } else {
+        this.created.set(savedId);
       }
       this.form.state.discard();
       this.form.invalidFieldNames.set(new Set());

@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ArchButtonRunner } from '../../core/actions/archButtonRunner';
+import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { FieldPresentation } from '../../core/format/fieldPresentation';
 import type { ArchNode } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
@@ -14,7 +16,6 @@ import { EditionWidget } from './editionWidget';
 import { HighlightText } from './highlightText';
 import { SearchableSetting } from './searchableSetting';
 import { SettingsBlock } from './settingsBlock';
-import { SettingsContext } from './settingsContext';
 
 /**
  * Renders one node of a settings app and recurses: blocks, settings, fields (read-only ones as text, like the
@@ -117,7 +118,8 @@ import { SettingsContext } from './settingsContext';
 })
 export class SettingsNode {
   protected readonly form = inject(FormContext);
-  private readonly context = inject(SettingsContext);
+  private readonly runner = inject(ArchButtonRunner);
+  private readonly host = inject(ArchButtonHost);
   private readonly formatter = inject(FieldFormatter);
   readonly node = input.required<ArchNode>();
   /** Inside a block found by its title: its settings show whatever the search. */
@@ -172,13 +174,11 @@ export class SettingsNode {
     return reader !== null && (reader.hasClass('btn-link') || reader.hasClass('oe_link'));
   });
 
+  /** A button of the settings, run by `ArchButtonRunner`: it opens the action it names or its method answers. */
   protected run(): void {
     const element = this.element();
-    const name = element?.attrs['name'] ?? '';
-    if (element?.attrs['type'] === 'action' && /^\d+$/.test(name)) {
-      void this.context.openAction(Number(name));
-    } else if (element?.attrs['type'] === 'object' && name) {
-      void this.context.runObject(name);
+    if (element) {
+      void this.runner.run(element, this.form.state.values(), this.host);
     }
   }
 }

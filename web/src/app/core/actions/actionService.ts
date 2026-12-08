@@ -9,15 +9,16 @@ import { SimulationStore } from '../session/simulationStore';
 import { ToastStore } from '../feedback/toastStore';
 import { FormDialogOpener } from './formDialogOpener';
 import type { FormDialogRequest } from './formDialogRequest';
-
-/** Opens a window action in the main area: its model and record. */
-export type CurrentActionOpener = (model: string, resId: number | null) => Promise<void>;
+import type { ArchButtonHost } from './archButtonHost';
+import { ActionResolver } from '../router/actionResolver';
+import { ActionStack } from '../router/actionStack';
+import { CrisolUrl } from '../router/crisolUrl';
 
 /**
  * Follows what a method answered, as Odoo's action service: `reload` reloads the page, `display_notification` shows
- * its message as a toast, `see_as_user` shows the
- * application as another user, a window action with `target: new` opens its form in a dialog (and follows what that
- * dialog's buttons answer), any other window action opens in the main area.
+ * its message as a toast, `see_as_user` shows the application as another user, a window action with `target: new`
+ * opens its form in a dialog (and follows what that dialog's buttons answer), any other window action opens above
+ * the screen of the button that ran it (its host's breadcrumbs).
  */
 @Injectable({ providedIn: 'root' })
 export class ActionService {
@@ -31,8 +32,11 @@ export class ActionService {
   private readonly queryClient = inject(QueryClient);
   private readonly router = inject(Router);
   private readonly toastStore = inject(ToastStore);
+  private readonly resolver = inject(ActionResolver);
+  private readonly actionStack = inject(ActionStack);
+  private readonly crisolUrl = inject(CrisolUrl);
 
-  async run(result: unknown, openCurrent: CurrentActionOpener | null = null, keepOnNavigation = false): Promise<void> {
+  async run(result: unknown, host: ArchButtonHost | null = null, keepOnNavigation = false): Promise<void> {
     if (!isRecordObject(result)) {
       return;
     }
@@ -42,9 +46,9 @@ export class ActionService {
     } else if (action.type === 'ir.actions.act_window') {
       const resId = typeof action.res_id === 'number' ? action.res_id : null;
       if (action.target === ActionService.dialogTarget) {
-        await this.run(await this.openDialog(action, resId, keepOnNavigation), openCurrent, keepOnNavigation);
-      } else if (openCurrent) {
-        await openCurrent(action.res_model, resId);
+        await this.run(await this.openDialog(action, resId, keepOnNavigation), host, keepOnNavigation);
+      } else if (host) {
+        await this.openAbove(host, this.resolver.byModel(action.res_model), resId);
       }
     }
   }
@@ -54,6 +58,19 @@ export class ActionService {
    * record it was opened from in the field its context names (`active_id_field`). The dialog stays while the page
    * behind it changes.
    */
+  async openWindowAction(
+    action: WindowAction,
+    host: ArchButtonHost | null,
+    activeId: number | null = null,
+  ): Promise<void> {
+    if (action.target === ActionService.dialogTarget || !host) {
+      await this.openAction(action, activeId);
+    } else {
+      await this.openAbove(host, action, null);
+    }
+  }
+
+  /** A window action of the menus or of a form's gear that opens in a dialog. */
   async openAction(action: WindowAction, activeId: number | null = null): Promise<void> {
     const context = new ActionContext(action.context).withActiveId(activeId).values;
     await this.run(
@@ -68,6 +85,16 @@ export class ActionService {
       null,
       true,
     );
+  }
+
+  /** Opens an action (one of its records) above the host's screen in the breadcrumbs, once the host may be left. */
+  private async openAbove(host: ArchButtonHost, action: WindowAction | null, resId: number | null): Promise<void> {
+    const trail = host.trail();
+    if (action && trail && (await host.canLeave())) {
+      await this.router.navigateByUrl(
+        this.crisolUrl.serialize(this.actionStack.withOpenedAction(trail, action.path, resId)),
+      );
+    }
   }
 
   private async runClientAction(action: ClientActionResult): Promise<void> {

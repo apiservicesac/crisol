@@ -1,5 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { ArchButtonRunner } from '../../../../core/actions/archButtonRunner';
+import { ArchButtonHost } from '../../../../core/actions/archButtonHost';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { IconName } from '../../../../design/icon/iconSet';
 import { Icon } from '../../../../design/icon/icon';
@@ -84,6 +86,8 @@ interface LinkKind {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LinkWidget extends FieldWidget {
+  private readonly runner = inject(ArchButtonRunner);
+  private readonly host = inject(ArchButtonHost);
   private static readonly webKind: LinkKind = { scheme: '', icon: 'externalLink' };
   private static readonly kinds: Readonly<Record<string, LinkKind>> = {
     email: { scheme: 'mailto:', icon: 'mail' },
@@ -112,7 +116,7 @@ export class LinkWidget extends FieldWidget {
   );
 
   protected sendSms(): void {
-    void this.form.runObjectButton(LinkWidget.sendSmsMethod, { number_field_name: this.fieldName() });
+    void this.runner.runObject(LinkWidget.sendSmsMethod, { number_field_name: this.fieldName() }, this.host);
   }
 
   protected type(text: string): void {

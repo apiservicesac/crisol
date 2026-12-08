@@ -1,4 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
+import { UnsavedChanges } from './host/unsavedChanges';
+import { FormButtonHost } from './host/formButtonHost';
+import { ScreenTrail } from '../../core/router/screenTrail';
+import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
@@ -8,7 +12,6 @@ import { ModelApi } from '../../core/api/modelApi';
 import { RecordApi } from '../../core/api/recordApi';
 import { Viewport } from '../../core/layout/viewport';
 import { Button } from '../../design/button/button';
-import { Confirmation } from '../../design/confirmDialog/confirmation';
 import { EmptyState } from '../../design/emptyState/emptyState';
 import { Icon } from '../../design/icon/icon';
 import { IconButton } from '../../design/iconButton/iconButton';
@@ -58,7 +61,13 @@ import type { LeaveConfirmation } from './host/unsavedChangesGuard';
     Statusbar,
     TranslocoPipe,
   ],
-  providers: [FormContext, RecordEditor],
+  providers: [
+    FormContext,
+    RecordEditor,
+    UnsavedChanges,
+    ScreenTrail,
+    { provide: ArchButtonHost, useClass: FormButtonHost },
+  ],
   templateUrl: './formView.html',
   host: {
     class: 'flex min-h-0 flex-1 flex-col',
@@ -84,7 +93,8 @@ export class FormView implements LeaveConfirmation {
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly toastStore = inject(ToastStore);
-  private readonly confirmation = inject(Confirmation);
+  private readonly unsavedChanges = inject(UnsavedChanges);
+  private readonly screenTrail = inject(ScreenTrail);
   private readonly errorReporter = inject(ErrorReporter);
   private readonly actionService = inject(ActionService);
   private readonly actionResolver = inject(ActionResolver);
@@ -249,24 +259,19 @@ export class FormView implements LeaveConfirmation {
         });
       }
     });
-    this.form.runObjectButton = (methodName, methodArguments) => this.runObjectButton(methodName, methodArguments);
+    effect(() => {
+      this.screenTrail.entries.set(this.trail());
+    });
+    effect(() => {
+      const created = this.editor.created();
+      if (created !== null) {
+        untracked(() => void this.openSaved(created));
+      }
+    });
   }
 
-  async canLeave(): Promise<boolean> {
-    if (!this.form.state.dirty()) {
-      return true;
-    }
-    const leave = await this.confirmation.ask({
-      title: this.transloco.translate('form.unsavedTitle'),
-      message: this.transloco.translate('form.unsavedMessage'),
-      confirmLabel: this.transloco.translate('form.leaveWithoutSaving'),
-      cancelLabel: this.transloco.translate('form.stay'),
-      danger: true,
-    });
-    if (leave) {
-      this.form.state.discard();
-    }
-    return leave;
+  canLeave(): Promise<boolean> {
+    return this.unsavedChanges.canLeave();
   }
 
   protected describe(error: unknown): string {
@@ -283,10 +288,8 @@ export class FormView implements LeaveConfirmation {
     if (this.busy() || (!this.isNew() && !this.form.state.dirty())) {
       return;
     }
-    const savedId = await this.editor.persist();
-    if (savedId !== null) {
+    if ((await this.editor.persist()) !== null) {
       this.toastStore.show('success', this.transloco.translate('form.saved'));
-      await this.openSaved(savedId);
     }
   }
 
@@ -340,27 +343,7 @@ export class FormView implements LeaveConfirmation {
   }
 
   protected warnBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.form.state.dirty()) {
-      event.preventDefault();
-    }
-  }
-
-  private async runObjectButton(methodName: string, methodArguments: object = {}): Promise<void> {
-    const outcome = await this.editor.callMethod(methodName, methodArguments);
-    if (outcome !== null) {
-      await this.openSaved(outcome.recordId);
-      await this.actionService.run(outcome.result, (model, resId) => this.openCurrent(model, resId));
-    }
-  }
-
-  /** A window action a method answered, opened above this record in the breadcrumbs. */
-  private async openCurrent(model: string, resId: number | null): Promise<void> {
-    const action = this.actionResolver.byModel(model);
-    if (action) {
-      await this.router.navigateByUrl(
-        this.crisolUrl.serialize(this.actionStack.withOpenedAction(this.trail(), action.path, resId)),
-      );
-    }
+    this.unsavedChanges.warnBeforeUnload(event);
   }
 
   /** A record created by this form gets its own URL (and a place in the pager). */

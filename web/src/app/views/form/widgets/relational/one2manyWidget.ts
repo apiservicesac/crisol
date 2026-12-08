@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ScreenTrail } from '../../../../core/router/screenTrail';
+import { RecordButtonHost } from '../../../../core/actions/recordButtonHost';
+import { ArchButtonRunner } from '../../../../core/actions/archButtonRunner';
 import { RecordMutations } from '../../../../core/data/recordMutations';
 import { ActionContext } from '../../../../core/actions/actionContext';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -122,6 +125,8 @@ export class One2manyWidget extends FieldWidget {
   private readonly recordApi = inject(RecordApi);
   private readonly actionService = inject(ActionService);
   private readonly mutations = inject(RecordMutations);
+  private readonly runner = inject(ArchButtonRunner);
+  private readonly screenTrail = inject(ScreenTrail);
   private readonly toastStore = inject(ToastStore);
   private readonly errorReporter = inject(ErrorReporter);
   private readonly transloco = inject(TranslocoService);
@@ -215,15 +220,16 @@ export class One2manyWidget extends FieldWidget {
     return isIconName(icon) ? icon : 'arrowRight';
   }
 
+  /** A line's own button (an API key's trash) runs on the line, as a card's; the record's lines refresh after. */
   protected async press(button: ArchElement, recordId: number): Promise<void> {
-    const methodName = button.attrs['name'];
-    if (!methodName) {
-      return;
-    }
-    await this.run(async () => {
-      const result = await this.mutations.call(this.relation(), methodName, [recordId]);
-      await this.actionService.run(result);
-    });
+    const host = new RecordButtonHost(
+      this.mutations,
+      () => this.relation(),
+      () => recordId,
+      () => this.screenTrail.entries(),
+    );
+    const line = this.lines.data()?.find((record) => record.id === recordId) ?? { id: recordId };
+    await this.run(() => this.runner.run(button, line, host));
   }
 
   /** Opens a line (null: a new one, with the field's `context` defaults and the record) in a dialog. */

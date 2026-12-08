@@ -1,5 +1,8 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { ComponentTesting } from '../../../../../testing/componentTesting';
+import { FakeServer } from '../../../../../testing/fakeServer';
+import { ArchButtonHost } from '../../../../core/actions/archButtonHost';
+import { ArchButtonRunner } from '../../../../core/actions/archButtonRunner';
 import { RecordApi } from '../../../../core/api/recordApi';
 import type { RecordValues } from '../../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../../core/api/types/viewArch';
@@ -17,10 +20,12 @@ describe('LinkWidget', () => {
         return Promise.resolve({ phone: '+51 987 654 321' });
       },
     };
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule.forRoot({ langs: { es: {} }, translocoConfig: { defaultLang: 'es' } })],
-      providers: [FormContext, { provide: RecordApi, useValue: recordApi }],
-    });
+    new FakeServer({ '/actions': () => [] }).install();
+    ComponentTesting.configure([
+      FormContext,
+      { provide: RecordApi, useValue: recordApi },
+      { provide: ArchButtonHost, useValue: {} },
+    ]);
     const form = TestBed.inject(FormContext);
     form.model.set('res.partner');
     form.fields.set({ phone: field });
@@ -66,11 +71,14 @@ describe('LinkWidget', () => {
 
   it('opens the Send SMS dialog of the field when the sms module enables it', async () => {
     const { form } = configure({ phone: '+51 987 654 321' });
-    const buttons: { method: string; arguments: object | undefined }[] = [];
-    form.runObjectButton = (method: string, methodArguments?: object): Promise<void> => {
-      buttons.push({ method, arguments: methodArguments });
-      return Promise.resolve();
-    };
+    const buttons: { method: string; arguments: object }[] = [];
+    vi.spyOn(TestBed.inject(ArchButtonRunner), 'runObject').mockImplementation(
+      (method: string, methodArguments: object) => {
+        buttons.push({ method, arguments: methodArguments });
+        return Promise.resolve();
+      },
+    );
+    expect(form.model()).toBe('res.partner');
     const plain = await create({});
     expect(query(plain, 'button')).toBeNull();
     const fixture = await create({ options: "{'enable_sms': True}" });

@@ -1,14 +1,16 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { FormButtonHost } from '../form/host/formButtonHost';
+import { ArchButtonRunner } from '../../core/actions/archButtonRunner';
+import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { ActionContext } from '../../core/actions/actionContext';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { ModelApi } from '../../core/api/modelApi';
-import { isRecordObject } from '../../core/api/narrow';
 import { RecordApi } from '../../core/api/recordApi';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { evaluateExpression, evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
+import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { FormContext } from '../form/host/formContext';
@@ -28,7 +30,7 @@ import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
 @Component({
   selector: 'crisol-form-dialog',
   imports: [Button, FormNode, FormSkeleton, Icon, TranslocoPipe],
-  providers: [FormContext, RecordEditor],
+  providers: [FormContext, RecordEditor, { provide: ArchButtonHost, useClass: FormButtonHost }],
   templateUrl: './formDialog.html',
   host: {
     class: 'flex max-h-[90vh] flex-col overflow-hidden rounded-xl bg-surface shadow-overlay',
@@ -37,7 +39,6 @@ import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormDialog {
-  static readonly cancelSpecial = 'cancel';
   static readonly widths: Readonly<Record<string, string>> = {
     'extra-large': 'w-[min(96vw,1240px)]',
     large: 'w-[min(94vw,1000px)]',
@@ -49,6 +50,8 @@ export class FormDialog {
   private readonly dialogRef = inject(DialogRef);
   protected readonly form = inject(FormContext);
   private readonly editor = inject(RecordEditor);
+  private readonly runner = inject(ArchButtonRunner);
+  private readonly host = inject(ArchButtonHost);
   private readonly modelApi = inject(ModelApi);
   private readonly recordApi = inject(RecordApi);
   private readonly errorReporter = inject(ErrorReporter);
@@ -110,7 +113,6 @@ export class FormDialog {
         untracked(() => void this.form.startNewRecord(this.request.context));
       }
     });
-    this.form.runObjectButton = (methodName, methodArguments) => this.runMethod(methodName, methodArguments ?? {});
   }
 
   protected describe(error: unknown): string {
@@ -126,28 +128,17 @@ export class FormDialog {
   }
 
   protected async press(button: ArchElement): Promise<void> {
-    if (button.attrs['special'] === FormDialog.cancelSpecial) {
-      this.dialogRef.close(null);
-      return;
-    }
-    const methodName = button.attrs['name'];
-    if (button.attrs['type'] === 'object' && methodName) {
-      const context = evaluateExpression(button.attrs['context'], this.form.state.values());
-      await this.runMethod(methodName, isRecordObject(context) ? context : {});
-    }
+    await this.runner.run(button, this.form.state.values(), this.host);
+  }
+
+  protected close(): void {
+    this.dialogRef.close(null);
   }
 
   /** Save & Close: saves the line and closes with `true`. */
   protected async saveAndClose(): Promise<void> {
     if ((await this.editor.persist()) !== null) {
       this.dialogRef.close(true);
-    }
-  }
-
-  private async runMethod(methodName: string, methodArguments: object): Promise<void> {
-    const outcome = await this.editor.callMethod(methodName, methodArguments);
-    if (outcome !== null) {
-      this.dialogRef.close(outcome.result ?? null);
     }
   }
 

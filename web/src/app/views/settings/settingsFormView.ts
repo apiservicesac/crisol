@@ -1,4 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ArchButtonHost } from '../../core/actions/archButtonHost';
+import { ScreenTrail } from '../../core/router/screenTrail';
+import { UnsavedChanges } from '../form/host/unsavedChanges';
+import { SettingsButtonHost } from './settingsButtonHost';
 import { SearchInput } from '../../design/searchBox/searchInput';
 import { SearchBox } from '../../design/searchBox/searchBox';
 import { Router } from '@angular/router';
@@ -12,14 +16,10 @@ import type { RecordValues } from '../../core/api/types/recordValues';
 import { Viewport } from '../../core/layout/viewport';
 import { AppTile } from '../../design/appTile/appTile';
 import { Button } from '../../design/button/button';
-import { Confirmation } from '../../design/confirmDialog/confirmation';
 import { DialogService } from '../../design/dialog/dialogService';
 import { EmptyState } from '../../design/emptyState/emptyState';
 import { ToastStore } from '../../core/feedback/toastStore';
 import { MenuStore } from '../../core/menus/menuStore';
-import { ActionResolver } from '../../core/router/actionResolver';
-import { ActionStack } from '../../core/router/actionStack';
-import { CrisolUrl } from '../../core/router/crisolUrl';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { Breadcrumbs } from '../controlPanel/breadcrumbs';
 import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
@@ -54,7 +54,14 @@ import { SettingsNode } from './settingsNode';
     SettingsNode,
     TranslocoPipe,
   ],
-  providers: [FormContext, SettingsContext],
+  providers: [
+    FormContext,
+    SettingsContext,
+    UnsavedChanges,
+    { provide: UnsavedChanges.messageKey, useValue: 'settings.unsavedMessage' },
+    ScreenTrail,
+    { provide: ArchButtonHost, useClass: SettingsButtonHost },
+  ],
   templateUrl: './settingsFormView.html',
   host: {
     class: 'flex min-h-0 flex-1 flex-col',
@@ -73,13 +80,11 @@ export class SettingsFormView implements LeaveConfirmation {
   private readonly modelApi = inject(ModelApi);
   private readonly recordApi = inject(RecordApi);
   private readonly menuStore = inject(MenuStore);
-  private readonly resolver = inject(ActionResolver);
-  private readonly actionStack = inject(ActionStack);
-  private readonly crisolUrl = inject(CrisolUrl);
   private readonly router = inject(Router);
+  private readonly unsavedChanges = inject(UnsavedChanges);
+  private readonly screenTrail = inject(ScreenTrail);
   private readonly queryClient = inject(QueryClient);
   private readonly dialogs = inject(DialogService);
-  private readonly confirmation = inject(Confirmation);
   private readonly toastStore = inject(ToastStore);
   private readonly transloco = inject(TranslocoService);
   private readonly errorReporter = inject(ErrorReporter);
@@ -164,8 +169,9 @@ export class SettingsFormView implements LeaveConfirmation {
         }
       });
     });
-    this.context.openAction = (actionId) => this.openAction(actionId);
-    this.context.runObject = (methodName) => this.runObject(methodName);
+    effect(() => {
+      this.screenTrail.entries.set(this.trail());
+    });
   }
 
   /** An app shows while searching when one of its blocks, or its Developer Tools, matches. */
@@ -193,21 +199,8 @@ export class SettingsFormView implements LeaveConfirmation {
     }
   }
 
-  async canLeave(): Promise<boolean> {
-    if (!this.form.state.dirty()) {
-      return true;
-    }
-    const leave = await this.confirmation.ask({
-      title: this.transloco.translate('form.unsavedTitle'),
-      message: this.transloco.translate('settings.unsavedMessage'),
-      confirmLabel: this.transloco.translate('form.leaveWithoutSaving'),
-      cancelLabel: this.transloco.translate('form.stay'),
-      danger: true,
-    });
-    if (leave) {
-      this.form.state.discard();
-    }
-    return leave;
+  canLeave(): Promise<boolean> {
+    return this.unsavedChanges.canLeave();
   }
 
   protected discard(): void {
@@ -252,9 +245,7 @@ export class SettingsFormView implements LeaveConfirmation {
   }
 
   protected warnBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.form.state.dirty()) {
-      event.preventDefault();
-    }
+    this.unsavedChanges.warnBeforeUnload(event);
   }
 
   /** Creates the settings record from the current values, then reads it back with every field. */
@@ -298,38 +289,6 @@ export class SettingsFormView implements LeaveConfirmation {
       data: changes,
     });
     return confirmed === true ? changes : null;
-  }
-
-  private async openAction(actionId: number): Promise<void> {
-    const action = this.resolver.byId(actionId);
-    if (action && (await this.canLeave())) {
-      await this.router.navigateByUrl(
-        this.crisolUrl.serialize(this.actionStack.withOpenedAction(this.trail(), action.path, null)),
-      );
-    }
-  }
-
-  /** Runs a method of the settings and opens the window action it answers (a model and a record). */
-  private async runObject(methodName: string): Promise<void> {
-    const recordId = this.form.recordId();
-    if (recordId === null || !(await this.canLeave())) {
-      return;
-    }
-    try {
-      const result = await this.recordApi.call(this.model(), methodName, [recordId]);
-      if (!isRecordObject(result) || typeof result['res_model'] !== 'string') {
-        return;
-      }
-      const action = this.resolver.byModel(result['res_model']);
-      const resId = typeof result['res_id'] === 'number' ? result['res_id'] : null;
-      if (action) {
-        await this.router.navigateByUrl(
-          this.crisolUrl.serialize(this.actionStack.withOpenedAction(this.trail(), action.path, resId)),
-        );
-      }
-    } catch (error) {
-      this.errorReporter.report(error);
-    }
   }
 
   private currentFragment(): string | null {

@@ -1,19 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ArchButtonRunner } from '../../../core/actions/archButtonRunner';
+import { ArchButtonHost } from '../../../core/actions/archButtonHost';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
-import { isRecordObject } from '../../../core/api/narrow';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { evaluateExpression } from '../../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../../design/button/button';
 import type { IconName } from '../../../design/icon/iconSet';
 import { IconButton } from '../../../design/iconButton/iconButton';
-import { ActionResolver } from '../../../core/router/actionResolver';
-import { ActionService } from '../../../core/actions/actionService';
 import { FormContext } from '../host/formContext';
 
 /**
- * `<button type="object">`: saves the record if needed, then calls the method with its `context` (Odoo's
- * `context="{'password': password}"`) as arguments. `<button type="action">` opens the window action the server put
- * in `name` (Odoo's `%(module.action)d`). A button with only a Font Awesome icon (`class="fa fa-globe"`) shows the
+ * A `<button>` of a form, run by `ArchButtonRunner` on the form's host: `type="object"` saves the record if needed,
+ * then calls the method with its `context` (Odoo's `context="{'password': password}"`); `type="action"` opens the
+ * window action the server put in `name` (Odoo's `%(module.action)d`). A button with only a Font Awesome icon (`class="fa fa-globe"`) shows the
  * matching Lucide icon, titled by its `title`.
  */
 @Component({
@@ -52,8 +50,8 @@ export class ButtonNode {
   private static readonly fontAwesomeIcons: Readonly<Record<string, IconName>> = { 'fa-globe': 'globe' };
 
   protected readonly form = inject(FormContext);
-  private readonly actionResolver = inject(ActionResolver);
-  private readonly actionService = inject(ActionService);
+  private readonly runner = inject(ArchButtonRunner);
+  private readonly host = inject(ArchButtonHost);
   readonly node = input.required<ArchElement>();
   protected readonly icon = computed<IconName | null>(() => {
     if (this.node().attrs['string'] !== undefined) {
@@ -65,14 +63,6 @@ export class ButtonNode {
   protected readonly highlighted = computed(() => new ArchElementReader(this.node()).isHighlighted());
 
   protected run(): void {
-    const methodName = this.node().attrs['name'];
-    if (this.node().attrs['type'] === 'object' && methodName) {
-      const context = evaluateExpression(this.node().attrs['context'], this.form.state.values());
-      void this.form.runObjectButton(methodName, isRecordObject(context) ? context : {});
-    }
-    const action = this.node().attrs['type'] === 'action' ? this.actionResolver.byId(Number(methodName)) : null;
-    if (action) {
-      void this.actionService.openAction(action);
-    }
+    void this.runner.run(this.node(), this.form.state.values(), this.host);
   }
 }

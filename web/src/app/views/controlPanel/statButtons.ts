@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ArchButtonRunner } from '../../core/actions/archButtonRunner';
+import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { FieldPresentation } from '../../core/format/fieldPresentation';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
@@ -31,6 +33,8 @@ import { FormContext } from '../form/host/formContext';
 })
 export class StatButtons {
   protected readonly form = inject(FormContext);
+  private readonly runner = inject(ArchButtonRunner);
+  private readonly host = inject(ArchButtonHost);
   private readonly formatter = inject(FieldFormatter);
   readonly box = input.required<ArchElement>();
 
@@ -60,7 +64,7 @@ export class StatButtons {
 
   protected run(methodName: string): void {
     if (methodName) {
-      void this.form.runObjectButton(methodName);
+      void this.runner.runObject(methodName, {}, this.host);
     }
   }
 }
