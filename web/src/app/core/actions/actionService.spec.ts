@@ -4,11 +4,11 @@ import { ComponentTesting } from '../../../testing/componentTesting';
 import type { WindowAction } from '../api/types/menuItem';
 import { SimulationStore } from '../session/simulationStore';
 import { ToastStore } from '../feedback/toastStore';
-import { ActionRunner } from './actionRunner';
+import { ActionService } from './actionService';
 import { FormDialogOpener } from './formDialogOpener';
 import type { FormDialogRequest } from './formDialogRequest';
 
-describe('ActionRunner', () => {
+describe('ActionService', () => {
   let opened: FormDialogRequest[];
   let dialogAnswers: unknown[];
   let toasts: string[];
@@ -39,13 +39,13 @@ describe('ActionRunner', () => {
   });
 
   it('ignores answers that are no action', async () => {
-    await TestBed.inject(ActionRunner).run(true);
-    await TestBed.inject(ActionRunner).run(null);
+    await TestBed.inject(ActionService).run(true);
+    await TestBed.inject(ActionService).run(null);
     expect(opened).toEqual([]);
   });
 
   it('shows a notification as a toast', async () => {
-    await TestBed.inject(ActionRunner).run({
+    await TestBed.inject(ActionService).run({
       type: 'ir.actions.client',
       tag: 'display_notification',
       params: { message: 'Connection test succeeded', type: 'success' },
@@ -55,7 +55,7 @@ describe('ActionRunner', () => {
 
   it('opens a window action in the main area through the opener', async () => {
     const opener = vi.fn(() => Promise.resolve());
-    await TestBed.inject(ActionRunner).run(
+    await TestBed.inject(ActionService).run(
       { type: 'ir.actions.act_window', res_model: 'res.partner', res_id: 3 },
       opener,
     );
@@ -64,7 +64,7 @@ describe('ActionRunner', () => {
 
   it('opens a target new action in a dialog and follows what its button answers', async () => {
     dialogAnswers.push({ type: 'ir.actions.client', tag: 'display_notification', params: { message: 'Sent' } });
-    await TestBed.inject(ActionRunner).run({
+    await TestBed.inject(ActionService).run({
       type: 'ir.actions.act_window',
       res_model: 'sms.composer',
       name: 'Send SMS',
@@ -98,13 +98,13 @@ describe('ActionRunner', () => {
       binding_model: 'res.users',
       help: false,
     };
-    await TestBed.inject(ActionRunner).openAction(action, 2);
+    await TestBed.inject(ActionService).openAction(action, 2);
     expect(opened[0]?.context).toEqual({ active_id_field: 'user_id', default_user_id: 2 });
   });
 
   it('starts seeing the application as another user', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-    await TestBed.inject(ActionRunner).run({
+    await TestBed.inject(ActionService).run({
       type: 'ir.actions.client',
       tag: 'see_as_user',
       params: { user_id: 6, name: 'Demo' },

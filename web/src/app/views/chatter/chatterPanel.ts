@@ -8,7 +8,7 @@ import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { Skeleton } from '../../design/skeleton/skeleton';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
-import { ActionRunner } from '../../core/actions/actionRunner';
+import { ActionService } from '../../core/actions/actionService';
 import { AttachmentsButton } from './attachmentsButton';
 import { ChatterComposer } from './chatterComposer';
 import { groupByDay } from './chatterDay';
@@ -45,7 +45,7 @@ export class ChatterPanel {
   static readonly activityForm = 'mail.mail_activity_view_form_popup';
 
   private readonly mailApi = inject(MailApi);
-  private readonly actionRunner = inject(ActionRunner);
+  private readonly actionService = inject(ActionService);
   private readonly dates = inject(DateTimeFormatter);
   private readonly transloco = inject(TranslocoService);
   /** The breadcrumb stack of the form, under which the attachments open. */
@@ -74,7 +74,7 @@ export class ChatterPanel {
     if (recordId === null) {
       return;
     }
-    await this.actionRunner.openFormDialog({
+    await this.actionService.openFormDialog({
       model: ChatterPanel.activityModel,
       resId: null,
       title: this.transloco.translate('mail.scheduleActivity'),
@@ -85,7 +85,7 @@ export class ChatterPanel {
   }
 
   protected async editActivity(activityId: number): Promise<void> {
-    await this.actionRunner.openFormDialog({
+    await this.actionService.openFormDialog({
       model: ChatterPanel.activityModel,
       resId: activityId,
       title: this.transloco.translate('mail.scheduleActivity'),

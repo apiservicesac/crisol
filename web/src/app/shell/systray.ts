@@ -11,7 +11,7 @@ import { Icon } from '../design/icon/icon';
 import { MenuItem } from '../design/menu/menuItem';
 import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
-import { ActionRunner } from '../core/actions/actionRunner';
+import { ActionService } from '../core/actions/actionService';
 import { ActivityMenu } from './activityMenu';
 import { InboxButton } from './inboxButton';
 import { MenuStore } from '../core/menus/menuStore';
@@ -69,7 +69,7 @@ export class Systray {
   private readonly actionResolver = inject(ActionResolver);
   private readonly router = inject(Router);
   private readonly recordApi = inject(RecordApi);
-  private readonly actionRunner = inject(ActionRunner);
+  private readonly actionService = inject(ActionService);
   private readonly errorReporter = inject(ErrorReporter);
 
   /** General Settings, for administrators: the settings action when they may open it. */
@@ -81,7 +81,7 @@ export class Systray {
   /** My Preferences: the dialog of the user's own preferences (Odoo's `res.users.action_get`). */
   private async openPreferences(): Promise<void> {
     await this.errorReporter.attempt(async () => {
-      await this.actionRunner.run(await this.recordApi.call('res.users', 'action_get', []));
+      await this.actionService.run(await this.recordApi.call('res.users', 'action_get', []));
     });
   }
 

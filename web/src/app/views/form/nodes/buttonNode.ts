@@ -7,7 +7,7 @@ import { Button } from '../../../design/button/button';
 import type { IconName } from '../../../design/icon/iconSet';
 import { IconButton } from '../../../design/iconButton/iconButton';
 import { ActionResolver } from '../../../core/router/actionResolver';
-import { ActionRunner } from '../../../core/actions/actionRunner';
+import { ActionService } from '../../../core/actions/actionService';
 import { FormContext } from '../host/formContext';
 
 /**
@@ -53,7 +53,7 @@ export class ButtonNode {
 
   protected readonly form = inject(FormContext);
   private readonly actionResolver = inject(ActionResolver);
-  private readonly actionRunner = inject(ActionRunner);
+  private readonly actionService = inject(ActionService);
   readonly node = input.required<ArchElement>();
   protected readonly icon = computed<IconName | null>(() => {
     if (this.node().attrs['string'] !== undefined) {
@@ -72,7 +72,7 @@ export class ButtonNode {
     }
     const action = this.node().attrs['type'] === 'action' ? this.actionResolver.byId(Number(methodName)) : null;
     if (action) {
-      void this.actionRunner.openAction(action);
+      void this.actionService.openAction(action);
     }
   }
 }

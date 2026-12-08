@@ -22,7 +22,7 @@ import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
 /**
  * A form in a dialog, Odoo's `target: new` window actions (wizards, My Preferences): the sheet of the form view and
  * the buttons of its `<footer>`. An object button saves the record, calls its method and closes the dialog with what
- * the method answered, which `ActionRunner` follows; `special="cancel"` closes it. A one2many line opened from its
+ * the method answered, which `ActionService` follows; `special="cancel"` closes it. A one2many line opened from its
  * record shows the form its field writes, and saves or discards it.
  */
 @Component({

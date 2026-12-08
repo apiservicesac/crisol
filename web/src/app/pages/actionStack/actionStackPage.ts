@@ -5,7 +5,7 @@ import { ListSkeleton } from '../../views/list/listSkeleton';
 import { FormView } from '../../views/form/formView';
 import type { LeaveConfirmation } from '../../views/form/host/unsavedChangesGuard';
 import { SettingsFormView } from '../../views/settings/settingsFormView';
-import { ActionRunner } from '../../core/actions/actionRunner';
+import { ActionService } from '../../core/actions/actionService';
 import { DialogActionPage } from '../dialogAction/dialogActionPage';
 import { AppShell } from '../../shell/appShell';
 import { MenuStore } from '../../core/menus/menuStore';
@@ -72,7 +72,7 @@ export class ActionStackPage implements LeaveConfirmation {
     return null;
   });
   /** An action that opens in a dialog (`target: new`), over the screen the user came from. */
-  protected readonly isDialog = computed(() => this.trail()?.at(-1)?.action.target === ActionRunner.dialogTarget);
+  protected readonly isDialog = computed(() => this.trail()?.at(-1)?.action.target === ActionService.dialogTarget);
   /** An action that only has a form (Odoo's settings): the settings screen of its model. */
   protected readonly isSettings = computed(() => {
     const modes = this.trail()?.at(-1)?.action.view_modes ?? [];

@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, afterNextRender, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
-import { ActionRunner } from '../../core/actions/actionRunner';
+import { ActionService } from '../../core/actions/actionService';
 
 /**
  * The URL of an action that opens in a dialog (`target: new`, a wizard such as Explain Access): as Odoo, the dialog
@@ -15,7 +15,7 @@ import { ActionRunner } from '../../core/actions/actionRunner';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DialogActionPage {
-  private readonly actionRunner = inject(ActionRunner);
+  private readonly actionService = inject(ActionService);
   private readonly location = inject(Location);
   private readonly router = inject(Router);
 
@@ -25,7 +25,7 @@ export class DialogActionPage {
     afterNextRender(() => {
       const action = this.trail().at(-1)?.action;
       if (action) {
-        void this.actionRunner.openAction(action);
+        void this.actionService.openAction(action);
       }
       if (DialogActionPage.cameFromAnotherScreen()) {
         this.location.back();

@@ -20,7 +20,7 @@ import type { RecordReference } from '../../core/router/actionStackEntry';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { ChatterPanel } from '../chatter/chatterPanel';
 import { Breadcrumbs } from '../controlPanel/breadcrumbs';
-import { ActionRunner } from '../../core/actions/actionRunner';
+import { ActionService } from '../../core/actions/actionService';
 import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
 import { CollectionStateStore } from '../search/collectionStateStore';
 import { ControlPanel } from '../controlPanel/controlPanel';
@@ -86,7 +86,7 @@ export class FormView implements LeaveConfirmation {
   private readonly toastStore = inject(ToastStore);
   private readonly confirmation = inject(Confirmation);
   private readonly errorReporter = inject(ErrorReporter);
-  private readonly actionRunner = inject(ActionRunner);
+  private readonly actionService = inject(ActionService);
   private readonly actionResolver = inject(ActionResolver);
 
   /** The resolved breadcrumb stack; its last entry is the record shown (`resId` an id or `new`). */
@@ -320,7 +320,7 @@ export class FormView implements LeaveConfirmation {
     if (value.startsWith(FormView.boundActionPrefix)) {
       const bound = this.actionResolver.byId(Number(value.slice(FormView.boundActionPrefix.length)));
       if (bound) {
-        await this.actionRunner.openAction(bound, recordId);
+        await this.actionService.openAction(bound, recordId);
       }
       return;
     }
@@ -349,7 +349,7 @@ export class FormView implements LeaveConfirmation {
     const outcome = await this.editor.callMethod(methodName, methodArguments);
     if (outcome !== null) {
       await this.openSaved(outcome.recordId);
-      await this.actionRunner.run(outcome.result, (model, resId) => this.openCurrent(model, resId));
+      await this.actionService.run(outcome.result, (model, resId) => this.openCurrent(model, resId));
     }
   }
 

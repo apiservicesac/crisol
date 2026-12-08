@@ -20,7 +20,7 @@ export type CurrentActionOpener = (model: string, resId: number | null) => Promi
  * dialog's buttons answer), any other window action opens in the main area.
  */
 @Injectable({ providedIn: 'root' })
-export class ActionRunner {
+export class ActionService {
   static readonly reloadTag = 'reload';
   static readonly seeAsUserTag = 'see_as_user';
   static readonly notificationTag = 'display_notification';
@@ -41,7 +41,7 @@ export class ActionRunner {
       await this.runClientAction(action);
     } else if (action.type === 'ir.actions.act_window') {
       const resId = typeof action.res_id === 'number' ? action.res_id : null;
-      if (action.target === ActionRunner.dialogTarget) {
+      if (action.target === ActionService.dialogTarget) {
         await this.run(await this.openDialog(action, resId, keepOnNavigation), openCurrent, keepOnNavigation);
       } else if (openCurrent) {
         await openCurrent(action.res_model, resId);
@@ -61,7 +61,7 @@ export class ActionRunner {
         type: 'ir.actions.act_window',
         res_model: action.model,
         name: action.name,
-        target: ActionRunner.dialogTarget,
+        target: ActionService.dialogTarget,
         context,
         views: [[false, 'form']],
       },
@@ -71,15 +71,15 @@ export class ActionRunner {
   }
 
   private async runClientAction(action: ClientActionResult): Promise<void> {
-    if (action.tag === ActionRunner.reloadTag) {
+    if (action.tag === ActionService.reloadTag) {
       window.location.reload();
-    } else if (action.tag === ActionRunner.notificationTag) {
+    } else if (action.tag === ActionService.notificationTag) {
       const message = action.params?.['message'];
       const danger = action.params?.['type'] === 'danger' || action.params?.['type'] === 'warning';
       if (typeof message === 'string') {
         this.toastStore.show(danger ? 'danger' : 'success', message);
       }
-    } else if (action.tag === ActionRunner.seeAsUserTag) {
+    } else if (action.tag === ActionService.seeAsUserTag) {
       const userId = action.params?.['user_id'];
       const name = action.params?.['name'];
       if (typeof userId === 'number') {

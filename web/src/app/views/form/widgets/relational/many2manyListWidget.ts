@@ -9,7 +9,7 @@ import type { Many2oneValue } from '../../../../core/api/types/recordValues';
 import { Button } from '../../../../design/button/button';
 import { IconButton } from '../../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../../design/skeleton/skeleton';
-import { ActionRunner } from '../../../../core/actions/actionRunner';
+import { ActionService } from '../../../../core/actions/actionService';
 import { buildCardFields } from '../../../kanban/cardFields';
 import { KanbanCard } from '../../../kanban/kanbanCard';
 import { buildListColumns } from '../../../list/listColumn';
@@ -87,7 +87,7 @@ import { RecordAutocomplete } from './recordAutocomplete';
 export class Many2manyListWidget extends FieldWidget {
   private readonly modelApi = inject(ModelApi);
   private readonly recordApi = inject(RecordApi);
-  private readonly actionRunner = inject(ActionRunner);
+  private readonly actionService = inject(ActionService);
   private readonly mutations = inject(RecordMutations);
 
   protected readonly relation = computed(() => this.field().relation ?? '');
@@ -142,7 +142,7 @@ export class Many2manyListWidget extends FieldWidget {
   }
 
   protected async open(opening: RecordOpening): Promise<void> {
-    await this.actionRunner.run({
+    await this.actionService.run({
       type: 'ir.actions.act_window',
       res_model: this.relation(),
       res_id: opening.recordId,

@@ -6,7 +6,7 @@ import { RecordMutations } from '../../core/data/recordMutations';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
-import { ActionRunner } from '../../core/actions/actionRunner';
+import { ActionService } from '../../core/actions/actionService';
 import { ContentUrls } from '../../core/api/contentUrls';
 import { relationIds } from '../../core/api/narrow';
 import type { FieldDescription } from '../../core/api/types/fieldDescription';
@@ -133,7 +133,7 @@ export class KanbanCard {
   private readonly shownFields = computed(() =>
     this.fields().filter((cardField) => !evaluateModifier(cardField.invisible, this.record())),
   );
-  private readonly actionRunner = inject(ActionRunner);
+  private readonly actionService = inject(ActionService);
   private readonly errorReporter = inject(ErrorReporter);
   protected readonly busy = signal(false);
   /** Whether clicking the card opens its record (Odoo's `can_open`); `<a type="open">` always does. */
@@ -232,7 +232,7 @@ export class KanbanCard {
     this.busy.set(true);
     try {
       const result = await this.mutations.call(this.model(), methodName, [this.record().id]);
-      await this.actionRunner.run(result);
+      await this.actionService.run(result);
     } catch (error) {
       this.errorReporter.report(error);
     } finally {

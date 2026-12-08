@@ -15,7 +15,7 @@ import { Button } from '../../../../design/button/button';
 import { IconButton } from '../../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../../design/skeleton/skeleton';
 import { ToastStore } from '../../../../core/feedback/toastStore';
-import { ActionRunner } from '../../../../core/actions/actionRunner';
+import { ActionService } from '../../../../core/actions/actionService';
 import { buildCardButtons, buildCardFields } from '../../../kanban/cardFields';
 import { KanbanCard, type CardField } from '../../../kanban/kanbanCard';
 import { buildListColumns } from '../../../list/listColumn';
@@ -120,7 +120,7 @@ import { FieldWidget } from '../fieldWidget';
 export class One2manyWidget extends FieldWidget {
   private readonly modelApi = inject(ModelApi);
   private readonly recordApi = inject(RecordApi);
-  private readonly actionRunner = inject(ActionRunner);
+  private readonly actionService = inject(ActionService);
   private readonly mutations = inject(RecordMutations);
   private readonly toastStore = inject(ToastStore);
   private readonly errorReporter = inject(ErrorReporter);
@@ -222,14 +222,14 @@ export class One2manyWidget extends FieldWidget {
     }
     await this.run(async () => {
       const result = await this.mutations.call(this.relation(), methodName, [recordId]);
-      await this.actionRunner.run(result);
+      await this.actionService.run(result);
     });
   }
 
   /** Opens a line (null: a new one, with the field's `context` defaults and the record) in a dialog. */
   protected async openLine(recordId: number | null): Promise<void> {
     await this.run(async () => {
-      await this.actionRunner.openFormDialog({
+      await this.actionService.openFormDialog({
         model: this.relation(),
         resId: recordId,
         title: this.field().string,
