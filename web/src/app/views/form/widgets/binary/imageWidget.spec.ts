@@ -27,7 +27,7 @@ describe('ImageWidget', () => {
   it('uploads a picked image, previews it and clears it', async () => {
     const form = configureFileWidget('res.partner', { image_1920: false });
     const fixture = await createFileWidget(ImageWidget, 'image_1920', field);
-    expect(queryWidget(fixture, 'img')?.getAttribute('src')).toBe('/api/v1/image/res.partner/5/image_1920/256');
+    expect(queryWidget(fixture, 'img')).toBeNull();
     await pickFile(fixture, new File(['png'], 'logo.png', { type: 'image/png' }));
     expect(form.state.values()['image_1920']).toBe(storedChecksum);
     expect(queryWidget(fixture, 'img')?.getAttribute('src')).toBe('blob:picked');

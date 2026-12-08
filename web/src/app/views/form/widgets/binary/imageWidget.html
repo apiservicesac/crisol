@@ -2,7 +2,9 @@
   @if (upload.busy()) {
     <crisol-skeleton class="size-full" />
   } @else if (previewUrl(); as url) {
-    <img class="size-full object-cover" [src]="url" [alt]="'files.preview' | transloco" />
+    <img class="size-full object-cover" [src]="url" [alt]="'files.preview' | transloco" (error)="failedUrl.set(url)" />
+  } @else if (initialsName(); as name) {
+    <crisol-avatar size="portrait" [name]="name" />
   } @else {
     <span class="grid size-full place-items-center text-subtle" [title]="'files.noImage' | transloco">
       <crisol-icon name="image" [size]="28" />

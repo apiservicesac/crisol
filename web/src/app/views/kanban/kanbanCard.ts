@@ -13,6 +13,7 @@ import { ServerJson } from '../../core/api/serverJson';
 import type { FieldDescription } from '../../core/api/types/fieldDescription';
 import type { ServerRecord } from '../../core/api/types/recordValues';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
+import { Avatar } from '../../design/avatar/avatar';
 import { Badge } from '../../design/badge/badge';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
@@ -42,7 +43,7 @@ export interface CardField {
  */
 @Component({
   selector: 'crisol-kanban-card',
-  imports: [Badge, Button, Icon, RelatedTags],
+  imports: [Avatar, Badge, Button, Icon, RelatedTags],
   templateUrl: './kanbanCard.html',
   host: {
     class:
@@ -108,13 +109,14 @@ export class KanbanCard {
     const displayName = this.record()['display_name'];
     return this.titleField()?.text || (typeof displayName === 'string' ? displayName : `#${this.record().id}`);
   });
-  /** The card's portrait: the first image field of the arch (its 128 px copy, cached by checksum). */
+  /** The first image field of the arch: the card's portrait. */
+  private readonly imageField = computed(
+    () => this.fields().find((cardField) => cardField.field.type === 'image')?.name ?? null,
+  );
+  protected readonly hasPortrait = computed(() => this.imageField() !== null);
+  /** The portrait's 128 px copy, cached by checksum; without an image the card shows the title's initials. */
   protected readonly imageUrl = computed(() =>
-    this.contentUrls.recordImage(
-      this.model(),
-      this.record(),
-      this.fields().find((cardField) => cardField.field.type === 'image')?.name ?? null,
-    ),
+    this.contentUrls.recordImage(this.model(), this.record(), this.imageField()),
   );
   /** Odoo's `image_mimetype`: the field holding the MIME type shows as the icon of the file's type. */
   protected readonly typeIcon = computed(() => {

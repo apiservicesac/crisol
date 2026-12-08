@@ -4,9 +4,9 @@
   [class.cursor-default]="!openable()"
   (click)="openable() && opened.emit()"
 >
-  @if (imageUrl(); as url) {
-    <span class="w-19 shrink-0 bg-sunken" aria-hidden="true">
-      <img class="size-full object-cover" alt="" loading="lazy" [src]="url" />
+  @if (hasPortrait()) {
+    <span class="w-19 shrink-0">
+      <crisol-avatar size="portrait" [name]="title()" [src]="imageUrl()" />
     </span>
   } @else if (typeIcon(); as icon) {
     <span class="grid w-19 shrink-0 place-items-center bg-sunken text-muted" aria-hidden="true">

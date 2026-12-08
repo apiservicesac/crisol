@@ -14,9 +14,7 @@ describe('ContentUrls', () => {
     expect(urls.recordImage('res.partner', { id: 7, image_128: 'f00d' }, 'image_128')).toBe(
       '/api/v1/image/res.partner/7/image_128/128?unique=f00d',
     );
-    expect(urls.recordImage('res.partner', { id: 7, image_128: false }, 'image_128')).toBe(
-      '/api/v1/image/res.partner/7/image_128/128',
-    );
+    expect(urls.recordImage('res.partner', { id: 7, image_128: false }, 'image_128')).toBeNull();
     expect(urls.recordImage('res.partner', { id: 7 }, null)).toBeNull();
   });
 

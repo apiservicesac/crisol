@@ -15,12 +15,15 @@ export class ContentUrls {
     return this.withQuery(path, { unique });
   }
 
-  /** The 128 px image of a listed record, cached by the checksum the list read; null without image field. */
+  /**
+   * The 128 px image of a listed record, cached by the checksum the list read; null without image field or when the
+   * record has no image (the avatar then draws its initials without asking the server).
+   */
   recordImage(model: string, record: ServerRecord, imageField: string | null): string | null {
-    if (!imageField) {
+    const value = imageField ? record[imageField] : false;
+    if (!imageField || value === false) {
       return null;
     }
-    const value = record[imageField];
     return this.image(model, record.id, imageField, 128, typeof value === 'string' ? value : undefined);
   }
 

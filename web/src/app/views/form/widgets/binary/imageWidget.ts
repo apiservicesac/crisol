@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ContentUrls } from '../../../../core/api/contentUrls';
+import { ArchElementReader } from '../../../../core/arch/archElementReader';
+import { Avatar } from '../../../../design/avatar/avatar';
 import { Icon } from '../../../../design/icon/icon';
 import { IconButton } from '../../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../../design/skeleton/skeleton';
@@ -9,11 +11,12 @@ import { FieldWidget } from '../fieldWidget';
 
 /**
  * An image field, as Odoo's `widget="image"`: the picture (its 256 px copy), with upload, replace and clear. A new
- * image shows from the picked file until the record is saved; the avatar class floats it to the top right.
+ * image shows from the picked file until the record is saved. Without an image (or when it fails to load) nothing is
+ * asked of the server: an avatar (`oe_avatar`) shows the record's initials, any other image a placeholder.
  */
 @Component({
   selector: 'crisol-image-widget',
-  imports: [Icon, IconButton, Skeleton, TranslocoPipe],
+  imports: [Avatar, Icon, IconButton, Skeleton, TranslocoPipe],
   providers: [ContentUpload],
   templateUrl: './imageWidget.html',
   host: { class: 'block' },
@@ -24,20 +27,31 @@ export class ImageWidget extends FieldWidget {
   private readonly contentUrls = inject(ContentUrls);
   private readonly localPreview = signal<{ checksum: string; url: string } | null>(null);
 
+  protected readonly failedUrl = signal<string | null>(null);
   protected readonly hasImage = computed(() => typeof this.value() === 'string');
-  /** The picked file, the saved image, or the server's initial avatar of a saved record without one. */
+  /** The picked file or the saved image; null without one. */
   protected readonly previewUrl = computed(() => {
     const value = this.value();
     const local = this.localPreview();
-    if (typeof value === 'string' && local?.checksum === value) {
+    if (typeof value !== 'string') {
+      return null;
+    }
+    if (local?.checksum === value) {
       return local.url;
     }
     const recordId = this.form.recordId();
     if (recordId === null || this.changed()) {
       return null;
     }
-    const unique = typeof value === 'string' ? value : undefined;
-    return this.contentUrls.image(this.form.model(), recordId, this.fieldName(), 256, unique);
+    const url = this.contentUrls.image(this.form.model(), recordId, this.fieldName(), 256, value);
+    return url === this.failedUrl() ? null : url;
+  });
+  /** The name whose initials an avatar without image shows; null for other images (they show a placeholder). */
+  protected readonly initialsName = computed(() => {
+    const name = this.form.state.values()['name'];
+    return new ArchElementReader(this.node()).hasClass('oe_avatar') && typeof name === 'string' && name !== ''
+      ? name
+      : null;
   });
 
   constructor() {
