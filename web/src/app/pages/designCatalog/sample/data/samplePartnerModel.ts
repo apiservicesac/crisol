@@ -95,13 +95,13 @@ export class SamplePartnerModel {
               </div>
               <group>
                 <group>
-                  <field name="parent_id" invisible="is_company"/>
+                  <field name="parent_id" invisible='{"field": "is_company"}'/>
                   <field name="street" placeholder="designCatalog.sample.fields.street"/>
                   <field name="city" placeholder="designCatalog.sample.fields.city"/>
                   <field name="country_id" placeholder="designCatalog.sample.fields.country"/>
                 </group>
                 <group>
-                  <field name="function" invisible="is_company"/>
+                  <field name="function" invisible='{"field": "is_company"}'/>
                   <field name="vat"/>
                   <field name="website" widget="url"/>
                   <field name="category_id" widget="many2many_tags" options="{'color_field': 'color'}"/>
