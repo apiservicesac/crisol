@@ -1,20 +1,19 @@
+use crisol_expression::{Expression, ExpressionLiteral, ExpressionParser, UnaryOperator};
 use serde_json::{Value as Json, json};
 
 use crate::OdooDomain;
 
 /// Translates the Python domains of Odoo record rules (`domain_force`,
-/// `ir.access.domain`) into Crisol JSON domains. Literals, nested lists
-/// and tuples, the `&`, `|` and `!` operators and the usual context names
-/// (`user.id`, `company_ids`, `user.partner_id.id`...) are understood;
-/// anything else (function calls, other attributes) is refused with the
-/// reason, so the importer can leave the rule inactive.
-pub struct OdooDomainTranslator<'a> {
-    source: &'a str,
-    position: usize,
-}
+/// `ir.access.domain`) into Crisol JSON domains. The text is parsed by
+/// `crisol-expression`; literals, nested lists and tuples, the `&`, `|`
+/// and `!` operators and the usual context names (`user.id`,
+/// `company_ids`, `user.partner_id.id`...) are understood; anything else
+/// (function calls, other attributes) is refused with the reason, so the
+/// importer can leave the rule inactive.
+pub struct OdooDomainTranslator;
 
-impl<'a> OdooDomainTranslator<'a> {
-    /// Odoo names and the placeholder each becomes.
+impl OdooDomainTranslator {
+    /// Odoo names, as Python writes them back, and the placeholder each becomes.
     pub const CONTEXT_NAMES: [(&'static str, &'static str); 12] = [
         ("user.id", "${user_id}"),
         ("uid", "${user_id}"),
@@ -31,21 +30,12 @@ impl<'a> OdooDomainTranslator<'a> {
     ];
     pub const ACCESS_OPERATOR: &'static str = "access";
 
-    pub fn translate(source: &'a str) -> Result<OdooDomain, String> {
-        let trimmed = source.trim();
-        if trimmed.is_empty() {
+    pub fn translate(source: &str) -> Result<OdooDomain, String> {
+        if source.trim().is_empty() {
             return Ok(OdooDomain::Records(None));
         }
-        let mut translator = Self {
-            source: trimmed,
-            position: 0,
-        };
-        let value = translator.value()?;
-        translator.skip_spaces();
-        if translator.position != translator.source.len() {
-            return Err(format!("unexpected text in `{source}`"));
-        }
-        let Json::Array(items) = value else {
+        let parsed = ExpressionParser::parse(source.trim()).map_err(|error| error.to_string())?;
+        let Json::Array(items) = Self::value(&parsed)? else {
             return Err(format!("`{source}` is not a list"));
         };
         if let [Json::Array(condition)] = items.as_slice()
@@ -72,101 +62,44 @@ impl<'a> OdooDomainTranslator<'a> {
         Ok(OdooDomain::Records(Some(Json::Array(items).to_string())))
     }
 
-    fn value(&mut self) -> Result<Json, String> {
-        self.skip_spaces();
-        match self.peek() {
-            Some('[') | Some('(') => self.sequence(),
-            Some('\'') | Some('"') => self.string().map(Json::String),
-            Some(character) if character.is_ascii_digit() || character == '-' => self.number(),
-            Some(_) => self.name(),
-            None => Err("unexpected end of domain".to_owned()),
-        }
-    }
-
-    fn sequence(&mut self) -> Result<Json, String> {
-        let closing = if self.next() == Some('[') { ']' } else { ')' };
-        let mut items = Vec::new();
-        loop {
-            self.skip_spaces();
-            if self.peek() == Some(closing) {
-                self.next();
-                return Ok(Json::Array(items));
-            }
-            items.push(self.value()?);
-            self.skip_spaces();
-            match self.next() {
-                Some(',') => continue,
-                Some(found) if found == closing => return Ok(Json::Array(items)),
-                _ => return Err(format!("expected `,` or `{closing}` in `{}`", self.source)),
-            }
-        }
-    }
-
-    fn string(&mut self) -> Result<String, String> {
-        let quote = self.next().unwrap_or('\'');
-        let mut text = String::new();
-        while let Some(character) = self.next() {
-            match character {
-                '\\' => text.extend(self.next()),
-                found if found == quote => return Ok(text),
-                other => text.push(other),
-            }
-        }
-        Err(format!("unterminated string in `{}`", self.source))
-    }
-
-    fn number(&mut self) -> Result<Json, String> {
-        let start = self.position;
-        while self
-            .peek()
-            .is_some_and(|character| character.is_ascii_digit() || matches!(character, '-' | '.'))
-        {
-            self.next();
-        }
-        let text = &self.source[start..self.position];
-        text.parse::<i64>()
-            .map(Json::from)
-            .or_else(|_| text.parse::<f64>().map(Json::from))
-            .map_err(|_| format!("invalid number `{text}`"))
-    }
-
-    fn name(&mut self) -> Result<Json, String> {
-        let start = self.position;
-        let mut depth = 0usize;
-        while let Some(character) = self.peek() {
-            match character {
-                '(' | '[' => depth += 1,
-                ')' | ']' if depth > 0 => depth -= 1,
-                ',' | ')' | ']' if depth == 0 => break,
-                _ => {}
-            }
-            self.next();
-        }
-        let name = self.source[start..self.position].trim();
-        match name {
-            "True" => Ok(Json::Bool(true)),
-            "False" | "None" => Ok(Json::Bool(false)),
-            _ => Self::CONTEXT_NAMES
+    /// The JSON of a literal, a list or tuple, or a context name.
+    fn value(expression: &Expression) -> Result<Json, String> {
+        match expression {
+            Expression::List(items) | Expression::Tuple(items) => items
                 .iter()
-                .find(|(odoo, _)| *odoo == name)
-                .map(|(_, placeholder)| Json::String((*placeholder).to_owned()))
-                .ok_or_else(|| format!("`{name}` cannot be translated")),
+                .map(Self::value)
+                .collect::<Result<_, _>>()
+                .map(Json::Array),
+            Expression::Literal(literal) => Ok(Self::literal(literal)),
+            Expression::Unary {
+                operator: UnaryOperator::Negate,
+                operand,
+            } => match operand.as_ref() {
+                Expression::Literal(ExpressionLiteral::Integer(number)) => Ok(Json::from(-number)),
+                Expression::Literal(ExpressionLiteral::Float(number)) => Ok(Json::from(-number)),
+                _ => Self::context_name(expression),
+            },
+            other => Self::context_name(other),
         }
     }
 
-    fn skip_spaces(&mut self) {
-        while self.peek().is_some_and(char::is_whitespace) {
-            self.next();
+    /// Odoo's `None` and `False` both become `false`, as in its domains.
+    fn literal(literal: &ExpressionLiteral) -> Json {
+        match literal {
+            ExpressionLiteral::None | ExpressionLiteral::Boolean(false) => Json::Bool(false),
+            ExpressionLiteral::Boolean(true) => Json::Bool(true),
+            ExpressionLiteral::Integer(number) => Json::from(*number),
+            ExpressionLiteral::Float(number) => Json::from(*number),
+            ExpressionLiteral::Text(text) => Json::String(text.clone()),
         }
     }
 
-    fn peek(&self) -> Option<char> {
-        self.source[self.position..].chars().next()
-    }
-
-    fn next(&mut self) -> Option<char> {
-        let character = self.peek()?;
-        self.position += character.len_utf8();
-        Some(character)
+    fn context_name(expression: &Expression) -> Result<Json, String> {
+        let name = expression.to_string();
+        Self::CONTEXT_NAMES
+            .iter()
+            .find(|(odoo, _)| *odoo == name)
+            .map(|(_, placeholder)| Json::String((*placeholder).to_owned()))
+            .ok_or_else(|| format!("`{name}` cannot be translated"))
     }
 }

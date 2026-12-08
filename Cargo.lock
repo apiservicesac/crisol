@@ -634,6 +634,7 @@ name = "crisol-loader"
 version = "0.1.0"
 dependencies = [
  "crisol-core",
+ "crisol-expression",
  "crisol-module-base",
  "crisol-module-l10n-pe",
  "crisol-orm",
