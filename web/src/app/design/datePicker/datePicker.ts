@@ -14,7 +14,7 @@ import { CalendarDay } from './calendarDay';
   selector: 'crisol-date-picker',
   imports: [Icon, IconButton, Select, TranslocoPipe],
   templateUrl: './datePicker.html',
-  host: { class: 'block w-68 rounded-md border border-line bg-surface p-2 shadow-overlay' },
+  host: { class: 'block w-68 rounded-xl border border-line bg-surface p-2 shadow-overlay' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DatePicker {

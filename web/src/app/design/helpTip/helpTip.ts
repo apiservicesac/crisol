@@ -24,7 +24,7 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
     </button>
     <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="open()">
       <div
-        class="mt-1 max-w-80 rounded-md border border-line bg-surface px-3 py-2 text-sm shadow-overlay"
+        class="mt-1 max-w-80 rounded-xl border border-line bg-surface px-3 py-2 text-sm shadow-overlay"
         role="tooltip"
       >
         @if (help()) {

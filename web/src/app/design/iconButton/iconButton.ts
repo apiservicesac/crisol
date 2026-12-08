@@ -39,7 +39,7 @@ export class IconButton {
 
   protected readonly classes = computed(
     () =>
-      `inline-grid shrink-0 place-items-center rounded-sm border transition-colors disabled:cursor-not-allowed ` +
+      `inline-grid shrink-0 place-items-center rounded-md border transition-colors disabled:cursor-not-allowed ` +
       `disabled:opacity-50 ${IconButton.sizeClasses[this.size()]} ${IconButton.variantClasses[this.variant()]}`,
   );
 }

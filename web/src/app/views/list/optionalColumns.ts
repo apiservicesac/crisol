@@ -30,7 +30,7 @@ import type { ListColumn } from './listColumn';
       (overlayKeydown)="closeOnEscape($event)"
       (detach)="open.set(false)"
     >
-      <div class="mt-1 w-56 rounded-lg border border-line bg-surface p-2 text-left shadow-overlay">
+      <div class="mt-1 w-56 rounded-xl border border-line bg-surface p-2 text-left shadow-overlay">
         <p class="px-2.5 pt-1 pb-2 text-xs font-semibold text-subtle">{{ 'list.optionalColumns' | transloco }}</p>
         @for (column of columns(); track column.name) {
           <div class="flex items-center gap-2 rounded-sm px-2.5 py-1.75 font-normal text-ink hover:bg-sunken">

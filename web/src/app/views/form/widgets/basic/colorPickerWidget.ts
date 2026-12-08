@@ -36,7 +36,7 @@ import { FieldWidget } from '../fieldWidget';
         (detach)="open.set(false)"
       >
         <crisol-color-palette
-          class="mt-1 w-44 rounded-md border border-line bg-surface p-2 shadow-overlay"
+          class="mt-1 w-44 rounded-xl border border-line bg-surface p-2 shadow-overlay"
           [selected]="selected()"
           [label]="field().string"
           (picked)="pick($event)"

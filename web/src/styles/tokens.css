@@ -67,18 +67,20 @@
   --text-2xl: 26px;
   --text-3xl: 42px;
 
-  /* Radii of a dense ERP, as Odoo Enterprise: controls 4 px, menus and small cards 6 px, cards and dialogs 8 px, app
-     icons 16 to 18 px. */
+  /* Odoo 20's radii: 4 px small elements, 6 px buttons and inputs, 8 px cards, dialogs and app icons, 12 px menus and
+     popovers (`$o-border-radius*`, `$dropdown-border-radius`). */
   --radius-*: initial;
   --radius-xs: 3px;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
+  --radius-xl: 12px;
   --radius-tile: 16px;
   --radius-tile-lg: 18px;
 
   --shadow-*: initial;
-  --shadow-overlay: 0 10px 32px rgb(21 25 29 / 0.14);
+  /* Menus, popovers and dialogs (Odoo 20's `$dropdown-box-shadow`). */
+  --shadow-overlay: 0 0.3rem 1rem rgb(0 0 0 / 0.1);
   --shadow-float: 0 2px 10px rgb(21 25 29 / 0.08);
 
   --font-*: initial;

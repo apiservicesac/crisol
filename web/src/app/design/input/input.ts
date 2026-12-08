@@ -18,7 +18,7 @@ export type InputAppearance = 'boxed' | 'inline' | 'title' | 'bare';
 })
 export class Input {
   private static readonly appearanceClasses: Record<InputAppearance, string> = {
-    boxed: 'h-control rounded-sm border px-2.5 text-base focus:ring-3',
+    boxed: 'h-control rounded-md border px-2.5 text-base focus:ring-3',
     inline: 'h-control border-0 border-b px-0.5 text-base',
     title: 'border-0 border-b px-0 py-0.5 text-2xl font-semibold tracking-tight',
     bare: 'h-control border-0 px-0.5 text-base',

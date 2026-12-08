@@ -27,7 +27,7 @@ export type ButtonSize = 'md' | 'lg';
 })
 export class Button {
   private static readonly baseClasses =
-    'inline-flex items-center justify-center gap-1.5 rounded-sm border px-3 font-medium whitespace-nowrap ' +
+    'inline-flex items-center justify-center gap-1.5 rounded-md border px-2.5 whitespace-nowrap ' +
     'transition-colors disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
 
   private static readonly variantClasses: Record<ButtonVariant, string> = {

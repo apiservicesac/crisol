@@ -13,7 +13,7 @@
   ></textarea>
   @if (mention() !== null && (suggestions.data() ?? []).length > 0) {
     <ul
-      class="absolute top-full left-0 z-30 mt-1 w-72 rounded-lg border border-line bg-surface p-1.5 shadow-overlay"
+      class="absolute top-full left-0 z-30 mt-1 w-72 rounded-xl border border-line bg-surface p-1.5 shadow-overlay"
       role="listbox"
       [attr.aria-label]="'mail.mentionSuggestions' | transloco"
     >
