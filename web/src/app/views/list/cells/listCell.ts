@@ -8,6 +8,7 @@ import { Avatar } from '../../../design/avatar/avatar';
 import { Badge } from '../../../design/badge/badge';
 import { Checkbox } from '../../../design/checkbox/checkbox';
 import { ColorDot } from '../../../design/colorDot/colorDot';
+import { DecorationTone } from '../../shared/decorationTone';
 import { RelatedTags } from '../../shared/relatedTags';
 import { BooleanCell } from './booleanCell';
 import type { ListColumn } from '../listColumn';
@@ -45,7 +46,7 @@ type CellPresentation = 'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 
         <crisol-color-dot [color]="colorIndex()" />
       }
       @case ('badge') {
-        <crisol-badge>{{ text() }}</crisol-badge>
+        <crisol-badge [tone]="badgeTone()">{{ text() }}</crisol-badge>
       }
       @case ('tags') {
         <crisol-related-tags
@@ -75,6 +76,8 @@ export class ListCell {
   readonly column = input.required<ListColumn>();
   readonly record = input.required<ServerRecord>();
   protected readonly value = computed(() => this.record()[this.column().name]);
+  /** The badge's tone from the column's `decoration-*`. */
+  protected readonly badgeTone = computed(() => DecorationTone.of(this.column().node, this.record()));
   protected readonly text = computed(() =>
     this.formatter.format(this.value(), this.column().presentation, this.record()),
   );

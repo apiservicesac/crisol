@@ -90,8 +90,8 @@ export class SampleOrderModel {
             <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" optional="show"/>
             <field name="amount_total" sum="Total"/>
             <field name="is_paid" widget="boolean_toggle"/>
-            <field name="state" widget="badge"/>
-            <field name="invoice_status" widget="badge" optional="show"/>
+            <field name="state" widget="badge" decoration-info='{"op": "==", "left": {"field": "state"}, "right": {"value": "sent"}}' decoration-success='{"op": "==", "left": {"field": "state"}, "right": {"value": "sale"}}' decoration-danger='{"op": "==", "left": {"field": "state"}, "right": {"value": "cancel"}}'/>
+            <field name="invoice_status" widget="badge" optional="show" decoration-warning='{"op": "==", "left": {"field": "invoice_status"}, "right": {"value": "to invoice"}}' decoration-success='{"op": "==", "left": {"field": "invoice_status"}, "right": {"value": "invoiced"}}'/>
           </list>`,
         kanban: `<kanban>
             <field name="name"/>
@@ -99,7 +99,7 @@ export class SampleOrderModel {
             <field name="amount_total"/>
             <field name="date_order"/>
             <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
-            <field name="state" widget="badge"/>
+            <field name="state" widget="badge" decoration-info='{"op": "==", "left": {"field": "state"}, "right": {"value": "sent"}}' decoration-success='{"op": "==", "left": {"field": "state"}, "right": {"value": "sale"}}' decoration-danger='{"op": "==", "left": {"field": "state"}, "right": {"value": "cancel"}}'/>
           </kanban>`,
         search: `<search>
             <field name="name"/>
@@ -113,7 +113,7 @@ export class SampleOrderModel {
           </search>`,
         form: `<form>
             <header>
-              <button name="action_confirm" type="object" string="designCatalog.sample.buttons.confirm" class="btn-primary" invisible="state != 'draft'"/>
+              <button name="action_confirm" type="object" string="designCatalog.sample.buttons.confirm" class="btn-primary" invisible='{"op": "!=", "left": {"field": "state"}, "right": {"value": "draft"}}'/>
               <button name="action_send" type="object" string="designCatalog.sample.buttons.send"/>
               <button name="action_cancel" type="object" string="designCatalog.sample.buttons.cancel"/>
               <field name="state" widget="statusbar" statusbar_visible="draft,sent,sale"/>

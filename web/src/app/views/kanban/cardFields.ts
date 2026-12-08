@@ -19,6 +19,7 @@ export class CardFields {
               invisible: element.attrs['invisible'],
               colorField: new ArchElementReader(element).optionText('color_field'),
               presentation: FieldPresentation.of(element, field),
+              node: element,
             },
           ]
         : [];

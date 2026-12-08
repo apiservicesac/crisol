@@ -34,7 +34,7 @@
     @if (badges().length > 0) {
       <span class="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
         @for (badge of badges(); track $index) {
-          <crisol-badge>{{ badge }}</crisol-badge>
+          <crisol-badge [tone]="badge.tone">{{ badge.text }}</crisol-badge>
         }
       </span>
     }

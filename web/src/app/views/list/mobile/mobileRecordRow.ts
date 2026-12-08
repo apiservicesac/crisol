@@ -8,6 +8,7 @@ import { Badge } from '../../../design/badge/badge';
 import { FieldWidgetName } from '../../../core/registry/fieldWidgetName';
 import type { ListColumn } from '../listColumn';
 import { ServerJson } from '../../../core/api/serverJson';
+import { DecorationTone } from '../../shared/decorationTone';
 import { RelatedTags } from '../../shared/relatedTags';
 
 /**
@@ -29,8 +30,8 @@ import { RelatedTags } from '../../shared/relatedTags';
       }
       <b class="truncate font-semibold">{{ title() }}</b>
       <span>
-        @if (badge(); as badgeText) {
-          <crisol-badge>{{ badgeText }}</crisol-badge>
+        @if (badge(); as shownBadge) {
+          <crisol-badge [tone]="shownBadge.tone">{{ shownBadge.text }}</crisol-badge>
         }
       </span>
       @for (line of lines(); track $index) {
@@ -73,9 +74,10 @@ export class MobileRecordRow {
     return first ? this.contentUrls.recordImage(first.model, this.record(), first.imageField) : null;
   });
   protected readonly title = computed(() => this.texts()[0]?.text || `#${this.record().id}`);
-  protected readonly badge = computed(
-    () => this.texts().find((entry) => MobileRecordRow.isBadge(entry.column) && entry.text)?.text ?? null,
-  );
+  protected readonly badge = computed(() => {
+    const entry = this.texts().find((candidate) => MobileRecordRow.isBadge(candidate.column) && candidate.text);
+    return entry ? { text: entry.text, tone: DecorationTone.of(entry.column.node, this.record()) } : null;
+  });
   protected readonly lines = computed(() => {
     const rest = this.texts()
       .slice(1)

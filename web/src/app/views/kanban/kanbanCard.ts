@@ -19,6 +19,7 @@ import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
 import { MimetypeIcon } from '../../design/icon/mimetypeIcon';
 import { ArchElementReader } from '../../core/arch/archElementReader';
+import { DecorationTone } from '../shared/decorationTone';
 import { RelatedTags } from '../shared/relatedTags';
 
 export interface CardField {
@@ -32,6 +33,8 @@ export interface CardField {
   colorField?: string | null;
   /** How its value reads: the widget, `digits` and an amount's currency field. */
   presentation: FieldPresentation;
+  /** The arch's `<field>`, whose `decoration-*` tint a badge. */
+  node: ArchElement;
 }
 
 /**
@@ -150,7 +153,7 @@ export class KanbanCard {
   protected readonly badges = computed(() =>
     this.texts()
       .filter((entry) => entry.widget === FieldWidgetName.Badge && entry.text !== '')
-      .map((entry) => entry.text),
+      .map((entry) => ({ text: entry.text, tone: DecorationTone.of(entry.node, this.record()) })),
   );
 
   protected highlighted(button: ArchElement): boolean {
