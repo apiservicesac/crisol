@@ -4,32 +4,27 @@
   <crisol-avatar size="xl" [name]="message().email_from || '—'" />
 }
 <div class="min-w-0">
-  <p class="flex flex-wrap items-baseline gap-x-1.5">
-    <b class="font-semibold">{{ authorName() }}</b>
+  <p class="m-0 flex flex-wrap items-baseline gap-x-1.5 text-sm">
+    <b class="font-medium">{{ authorName() }}</b>
     <time class="text-xs text-subtle" [attr.datetime]="message().date" [attr.title]="fullDate()">{{ time() }}</time>
     @if (isNote()) {
-      <span class="rounded-xs bg-warning-soft px-1 text-xs font-medium text-warning">{{
-        'mail.note' | transloco
-      }}</span>
+      <span class="text-muted">· {{ 'mail.note' | transloco }}</span>
     }
   </p>
   @if (message().body; as body) {
     <div
-      class="mt-0.5 break-words text-ink [&_a]:text-accent [&_a]:underline [&_p]:my-0.5"
-      [class.rounded-md]="bubble()"
-      [class.bg-sunken]="bubble()"
-      [class.px-2.5]="bubble()"
-      [class.py-1.5]="bubble()"
+      class="mt-px leading-normal break-words text-ink [&_a]:text-accent [&_a]:underline [&_p]:my-0"
+      [class]="bubble() ? 'mt-1 rounded-md bg-sunken px-2.5 py-1.5' : ''"
       [innerHTML]="body"
     ></div>
   }
   @for (change of message().tracking; track change.id) {
-    <p class="text-muted">
-      <span class="text-subtle">{{ display(change.old_value, change.field_type) || '—' }}</span>
-      <crisol-icon name="arrowRight" [size]="12" class="mx-1 inline align-middle text-subtle" />
-      <span class="font-medium text-ink">{{ display(change.new_value, change.field_type) || '—' }}</span>
+    <p class="m-0 flex flex-wrap items-center gap-1.5 text-sm text-muted">
+      <span>{{ display(change.old_value, change.field_type) || '—' }}</span>
+      <crisol-icon name="arrowRight" [size]="13" />
+      <b class="font-medium text-accent">{{ display(change.new_value, change.field_type) || '—' }}</b>
       @if (change.field_label) {
-        <span class="text-subtle"> ({{ change.field_label }})</span>
+        <span>({{ change.field_label }})</span>
       }
     </p>
   }
@@ -38,13 +33,15 @@
       @for (attachment of message().attachments; track attachment.id) {
         <li>
           <a
-            class="inline-flex max-w-64 items-center gap-1.5 rounded-sm border border-line bg-surface px-2 py-1 text-sm hover:bg-sunken"
+            class="grid max-w-85 min-w-0 grid-cols-[40px_minmax(0,1fr)] items-center gap-2.5 rounded-lg border border-line bg-surface p-2 hover:border-line-strong"
             [href]="attachmentUrl(attachment.id)"
             target="_blank"
             rel="noopener"
           >
-            <crisol-icon [name]="fileIcon(attachment.mimetype)" [size]="14" />
-            <span class="truncate">{{ attachment.name }}</span>
+            <span class="grid size-10 place-items-center rounded-md bg-accent-soft text-accent">
+              <crisol-icon [name]="fileIcon(attachment.mimetype)" [size]="18" />
+            </span>
+            <b class="truncate text-sm font-medium">{{ attachment.name }}</b>
           </a>
         </li>
       }

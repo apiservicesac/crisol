@@ -18,20 +18,20 @@ import { ActivityIcon } from './activityIcon';
   selector: 'crisol-thread-activity-item',
   imports: [Button, Icon, Input, TranslocoPipe],
   templateUrl: './threadActivityItem.html',
-  host: { class: 'grid check-row gap-2.5 py-2' },
+  host: { class: 'grid grid-cols-[32px_minmax(0,1fr)] gap-x-2.5 px-1.5 py-2' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ThreadActivityItem {
   private static readonly tones: Record<ActivityState, string> = {
     overdue: 'bg-danger-soft text-danger',
     today: 'bg-warning-soft text-warning',
-    planned: 'bg-success-soft text-success',
+    planned: 'bg-warning-soft text-warning',
     done: 'bg-sunken text-muted',
   };
   private static readonly dueTexts: Record<ActivityState, string> = {
     overdue: 'text-danger',
     today: 'text-warning',
-    planned: 'text-success',
+    planned: 'text-ink',
     done: 'text-muted',
   };
 

@@ -1,4 +1,4 @@
-<div class="mb-3 flex items-center gap-1">
+<div class="sticky top-0 z-2 flex items-center gap-1.5 bg-canvas pb-3 max-[1100px]:static">
   <button
     crisol-button
     type="button"
@@ -23,7 +23,7 @@
     {{ 'mail.activity' | transloco }}
   </button>
   @if (recordId(); as id) {
-    <span class="ml-auto flex items-center">
+    <span class="ml-auto flex items-center gap-0.5">
       <crisol-attachments-button [trail]="trail()" [model]="model()" [recordId]="id" />
       @if (thread.data(); as data) {
         <crisol-followers-menu
@@ -41,7 +41,7 @@
 @if (composer(); as kind) {
   @if (recordId(); as id) {
     <crisol-chatter-composer
-      class="mb-3"
+      class="mb-4"
       [model]="model()"
       [recordId]="id"
       [note]="kind === 'note'"
@@ -64,16 +64,20 @@
   }
 } @else if (thread.data(); as data) {
   @if (data.activities.length > 0) {
-    <section class="mb-2" [attr.aria-label]="'mail.plannedActivities' | transloco">
+    <section class="mb-2.5" [attr.aria-label]="'mail.plannedActivities' | transloco">
       <button
         type="button"
-        class="my-2 flex w-full items-center gap-2.5 text-xs text-subtle after:h-px after:flex-1 after:bg-line"
+        class="mb-1 flex items-center gap-1.5 py-1 text-sm text-muted hover:text-ink"
         [attr.aria-expanded]="activitiesOpen()"
         (click)="activitiesOpen.set(!activitiesOpen())"
       >
-        <crisol-icon [name]="activitiesOpen() ? 'chevronDown' : 'chevronRight'" [size]="12" />
-        {{ 'mail.plannedActivities' | transloco }}
-        <span class="rounded-sm bg-sunken px-1.5 font-medium text-muted">{{ data.activities.length }}</span>
+        <crisol-icon
+          name="chevronDown"
+          class="transition-transform duration-150"
+          [class.-rotate-90]="!activitiesOpen()"
+          [size]="14"
+        />
+        {{ 'mail.plannedActivities' | transloco }} ({{ data.activities.length }})
       </button>
       @if (activitiesOpen()) {
         <ol>
@@ -97,11 +101,11 @@
       @for (day of messageDays(); track day.key) {
         <li>
           <p
-            class="my-2.5 flex items-center gap-2.5 text-xs text-subtle before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line"
+            class="mt-2.5 mb-2 flex items-center gap-3 text-xs text-subtle before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line"
           >
             {{ day.label }}
           </p>
-          <ol>
+          <ol class="grid gap-0.5">
             @for (message of day.entries; track message.id) {
               <li><crisol-thread-message-item [message]="message" /></li>
             }

@@ -21,7 +21,7 @@ import type { ResolvedStackEntry } from '../../../core/router/resolvedStackEntry
     @if (available()) {
       <button
         type="button"
-        class="inline-flex h-8 items-center gap-0.5 rounded-md px-1 text-sm text-ink hover:bg-sunken"
+        class="inline-flex h-7 items-center gap-0.75 rounded-md px-1.5 text-sm text-muted hover:bg-hover hover:text-ink"
         [attr.aria-label]="'files.attachments' | transloco"
         [attr.title]="'files.attachments' | transloco"
         (click)="open()"

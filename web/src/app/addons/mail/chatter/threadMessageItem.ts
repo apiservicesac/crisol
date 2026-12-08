@@ -20,7 +20,10 @@ import { TrackingValue } from './trackingValue';
   selector: 'crisol-thread-message-item',
   imports: [Avatar, Icon, TranslocoPipe],
   templateUrl: './threadMessageItem.html',
-  host: { class: 'grid check-row gap-2.5 py-2' },
+  host: {
+    class:
+      'grid grid-cols-[32px_minmax(0,1fr)] gap-x-2.5 rounded-md px-1.5 py-2 transition-colors duration-120 hover:bg-hover',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ThreadMessageItem {
@@ -39,10 +42,8 @@ export class ThreadMessageItem {
   protected readonly isNote = computed(
     () => this.message().is_note && this.message().message_type === ThreadMessageItem.commentType,
   );
-  /** Messages written by people show in a bubble; notes and system messages do not. */
-  protected readonly bubble = computed(
-    () => this.message().message_type === ThreadMessageItem.commentType && !this.message().is_note,
-  );
+  /** Notes show their text on the sunken tone; messages and system messages do not. */
+  protected readonly bubble = this.isNote;
   protected readonly time = computed(() => this.dates.timeOfDay(new Date(this.message().date)));
   protected readonly fullDate = computed(() => this.dates.dateTime(new Date(this.message().date)));
 

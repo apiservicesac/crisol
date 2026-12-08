@@ -1,50 +1,72 @@
 <span class="grid size-8 place-items-center rounded-full" [class]="toneClasses()" aria-hidden="true">
-  <crisol-icon [name]="icon()" [size]="16" />
+  <crisol-icon [name]="icon()" [size]="15" />
 </span>
 <div class="min-w-0">
-  <p>
-    <b class="font-semibold" [class]="dueTextClass()">{{ deadline().key | transloco: { count: deadline().count } }}</b>
+  <p class="m-0 text-sm">
+    <b class="font-medium" [class]="dueTextClass()">{{ deadline().key | transloco: { count: deadline().count } }}</b>
     @if (activity().activity_type; as activityType) {
-      <span class="ml-1.5 font-medium">{{ activityType[1] }}</span>
-    }
-    @if (shownSummary(); as summary) {
-      <span class="ml-1">“{{ summary }}”</span>
-    }
-    @if (activity().user; as user) {
-      <span class="ml-1 text-muted">{{ 'mail.forUser' | transloco: { user: user[1] } }}</span>
+      <span class="text-muted">
+        · {{ activityType[1] }}
+        @if (activity().user; as user) {
+          {{ 'mail.forUser' | transloco: { user: user[1] } }}
+        }
+      </span>
     }
   </p>
+  @if (shownSummary(); as summary) {
+    <p class="m-0">{{ summary }}</p>
+  }
   @if (activity().note; as note) {
-    <div class="text-muted [&_p]:my-0.5" [innerHTML]="note"></div>
+    <div class="text-sm text-muted [&_p]:my-0.5" [innerHTML]="note"></div>
   }
   @if (canWrite()) {
-    <div class="mt-1 flex flex-wrap gap-1">
-      <button crisol-button type="button" variant="light" (click)="feedbackOpen.set(!feedbackOpen())">
+    <div class="mt-0.5 flex flex-wrap gap-2.5 text-sm">
+      <button
+        type="button"
+        class="inline-flex items-center gap-1 text-accent hover:underline hover:underline-offset-2"
+        (click)="feedbackOpen.set(!feedbackOpen())"
+      >
         <crisol-icon name="check" [size]="14" />{{ 'mail.markDone' | transloco }}
       </button>
-      <button crisol-button type="button" variant="light" (click)="edit.emit(activity().id)">
-        <crisol-icon name="edit" [size]="14" />{{ 'mail.edit' | transloco }}
+      <button
+        type="button"
+        class="text-accent hover:underline hover:underline-offset-2"
+        (click)="edit.emit(activity().id)"
+      >
+        {{ 'mail.edit' | transloco }}
       </button>
-      <button crisol-button type="button" variant="light" (click)="cancel()">
-        <crisol-icon name="close" [size]="14" />{{ 'common.cancel' | transloco }}
+      <button type="button" class="text-accent hover:underline hover:underline-offset-2" (click)="cancel()">
+        {{ 'common.cancel' | transloco }}
       </button>
     </div>
   }
   @if (feedbackOpen()) {
-    <div class="mt-1.5 rounded-md border border-line bg-surface p-2.5">
+    <div
+      class="mt-1.5 rounded-lg border border-line-strong bg-surface focus-within:border-accent focus-within:shadow-focus"
+    >
       <textarea
         #feedback
         crisolInput
+        appearance="bare"
         rows="2"
-        class="h-auto py-1.5"
+        class="min-h-14! px-3! py-2!"
         [placeholder]="'mail.feedbackPlaceholder' | transloco"
         [attr.aria-label]="'mail.feedback' | transloco"
       ></textarea>
-      <div class="mt-2 flex gap-1.5">
-        <button crisol-button type="button" variant="primary" [disabled]="busy()" (click)="markDone(feedback.value)">
+      <div class="flex gap-1.5 border-t border-line px-1.5 py-1">
+        <button
+          crisol-button
+          type="button"
+          variant="primary"
+          size="sm"
+          [disabled]="busy()"
+          (click)="markDone(feedback.value)"
+        >
           {{ 'mail.done' | transloco }}
         </button>
-        <button crisol-button type="button" (click)="feedbackOpen.set(false)">{{ 'mail.discard' | transloco }}</button>
+        <button crisol-button type="button" size="sm" (click)="feedbackOpen.set(false)">
+          {{ 'mail.discard' | transloco }}
+        </button>
       </div>
     </div>
   }

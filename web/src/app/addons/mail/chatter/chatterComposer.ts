@@ -16,6 +16,7 @@ import { IconButton } from '../../../design/iconButton/iconButton';
 import type { IconName } from '../../../design/icon/iconSet';
 import { MimetypeIcon } from '../../../design/icon/mimetypeIcon';
 import { Input } from '../../../design/input/input';
+import { SessionStore } from '../../../core/session/sessionStore';
 import { MessageBody } from './messageBody';
 import { type MentionQuery } from './mentionQuery';
 import { MentionFinder } from './mentionFinder';
@@ -28,7 +29,7 @@ import { MentionFinder } from './mentionFinder';
   selector: 'crisol-chatter-composer',
   imports: [Avatar, Button, Icon, IconButton, Input, TranslocoPipe],
   templateUrl: './chatterComposer.html',
-  host: { class: 'block rounded-lg border border-line bg-surface p-3' },
+  host: { class: 'grid grid-cols-[32px_minmax(0,1fr)] gap-x-2.5 animate-pop-in' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChatterComposer {
@@ -39,6 +40,7 @@ export class ChatterComposer {
   private readonly contentApi = inject(ContentApi);
   private readonly contentUrls = inject(ContentUrls);
   private readonly errorReporter = inject(ErrorReporter);
+  protected readonly sessionStore = inject(SessionStore);
 
   readonly model = input.required<string>();
   readonly recordId = input.required<number>();
@@ -154,6 +156,10 @@ export class ChatterComposer {
     } finally {
       this.sending.set(false);
     }
+  }
+
+  protected userAvatar(userId: number): string {
+    return this.contentUrls.image('res.users', userId, 'image_128', 128);
   }
 
   protected partnerAvatar(partnerId: number): string {

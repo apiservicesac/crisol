@@ -1,84 +1,104 @@
-<div class="relative">
-  <textarea
-    #editor
-    crisolInput
-    rows="3"
-    class="h-auto min-h-20 resize-y py-2"
-    [placeholder]="(note() ? 'mail.notePlaceholder' : 'mail.messagePlaceholder') | transloco"
-    [attr.aria-label]="(note() ? 'chatter.logNote' : 'chatter.sendMessage') | transloco"
-    [value]="text()"
-    (input)="typed(editor)"
-    (click)="typed(editor)"
-    (keydown)="keyPressed($event, editor)"
-  ></textarea>
-  @if (mention() !== null && (suggestions.data() ?? []).length > 0) {
-    <ul
-      class="absolute top-full left-0 z-30 mt-1 w-72 rounded-xl border border-line bg-surface p-1.5 shadow-overlay"
-      role="listbox"
-      [attr.aria-label]="'mail.mentionSuggestions' | transloco"
-    >
-      @for (partner of suggestions.data(); track partner[0]; let index = $index) {
-        <li
-          role="option"
-          class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-base"
-          [class.bg-sunken]="index === highlighted()"
-          [attr.aria-selected]="index === highlighted()"
-          (mousedown)="$event.preventDefault(); choose(partner, editor)"
-        >
-          <crisol-avatar size="sm" [name]="partner[1]" [src]="partnerAvatar(partner[0])" />
-          <span class="truncate">{{ partner[1] }}</span>
-        </li>
-      }
-    </ul>
-  }
-</div>
-@if (attachments().length > 0) {
-  <ul class="mt-2 flex flex-wrap gap-1.5" [attr.aria-label]="'files.attachments' | transloco">
-    @for (attachment of attachments(); track attachment.id) {
-      <li class="inline-flex items-center gap-1 rounded-sm bg-sunken py-1 pr-1 pl-2 text-sm">
-        <crisol-icon [name]="fileIcon(attachment.mimetype)" [size]="14" />
-        <span class="max-w-48 truncate">{{ attachment.name }}</span>
-        <button
-          crisol-icon-button
-          type="button"
-          icon="close"
-          variant="muted"
-          size="sm"
-          [iconSize]="14"
-          [label]="'mail.removeAttachment' | transloco"
-          (click)="removeAttachment(attachment.id)"
-        ></button>
-      </li>
-    }
-  </ul>
+@if (sessionStore.user(); as user) {
+  <crisol-avatar size="xl" [name]="user.name" [src]="userAvatar(user.id)" />
 }
-<div class="mt-2 flex items-center gap-1.5">
-  <button crisol-button type="button" variant="primary" [disabled]="!canSend() || sending()" (click)="send()">
-    {{ (note() ? 'mail.log' : 'mail.send') | transloco }}
-  </button>
-  <input #picker type="file" multiple class="hidden" (change)="attach(picker)" />
-  <button
-    crisol-icon-button
-    type="button"
-    icon="paperclip"
-    variant="muted"
-    [label]="'mail.attachFiles' | transloco"
-    [disabled]="uploading()"
-    (click)="picker.click()"
-  ></button>
-  <button
-    crisol-icon-button
-    type="button"
-    icon="mention"
-    variant="muted"
-    [label]="'mail.mention' | transloco"
-    (click)="startMention(editor)"
-  ></button>
-  @if (note()) {
-    <span class="ml-auto text-xs text-subtle">{{ 'mail.noteHint' | transloco }}</span>
-  } @else if (followerCount() > 0) {
-    <span class="ml-auto text-xs text-subtle">{{
-      pluralKey('mail.toFollowers', followerCount()) | transloco: { count: followerCount() }
-    }}</span>
+<div class="min-w-0">
+  @if (!note() && followerCount() > 0) {
+    <p class="m-0 mb-1.5 text-sm text-muted">
+      {{ pluralKey('mail.toFollowers', followerCount()) | transloco: { count: followerCount() } }}
+    </p>
   }
+  <div
+    class="relative rounded-lg border border-line-strong transition-[border-color,box-shadow] duration-120 focus-within:border-accent focus-within:shadow-focus"
+    [class]="note() ? 'bg-[color-mix(in_srgb,var(--color-warning-soft)_45%,var(--color-surface))]' : 'bg-surface'"
+  >
+    <textarea
+      #editor
+      crisolInput
+      appearance="bare"
+      rows="3"
+      class="block min-h-16! resize-none! px-3! py-2.5!"
+      [placeholder]="(note() ? 'mail.notePlaceholder' : 'mail.messagePlaceholder') | transloco"
+      [attr.aria-label]="(note() ? 'chatter.logNote' : 'chatter.sendMessage') | transloco"
+      [value]="text()"
+      (input)="typed(editor)"
+      (click)="typed(editor)"
+      (keydown)="keyPressed($event, editor)"
+    ></textarea>
+    @if (mention() !== null && (suggestions.data() ?? []).length > 0) {
+      <ul
+        class="absolute top-full left-0 z-30 mt-1 w-72 rounded-xl border border-line bg-surface p-1.5 shadow-overlay"
+        role="listbox"
+        [attr.aria-label]="'mail.mentionSuggestions' | transloco"
+      >
+        @for (partner of suggestions.data(); track partner[0]; let index = $index) {
+          <li
+            role="option"
+            class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-base"
+            [class.bg-sunken]="index === highlighted()"
+            [attr.aria-selected]="index === highlighted()"
+            (mousedown)="$event.preventDefault(); choose(partner, editor)"
+          >
+            <crisol-avatar size="sm" [name]="partner[1]" [src]="partnerAvatar(partner[0])" />
+            <span class="truncate">{{ partner[1] }}</span>
+          </li>
+        }
+      </ul>
+    }
+    @if (attachments().length > 0) {
+      <ul class="flex flex-wrap gap-1.5 px-3 pb-2" [attr.aria-label]="'files.attachments' | transloco">
+        @for (attachment of attachments(); track attachment.id) {
+          <li class="inline-flex items-center gap-1 rounded-sm bg-sunken py-1 pr-1 pl-2 text-sm">
+            <crisol-icon [name]="fileIcon(attachment.mimetype)" [size]="14" />
+            <span class="max-w-48 truncate">{{ attachment.name }}</span>
+            <button
+              crisol-icon-button
+              type="button"
+              icon="close"
+              variant="muted"
+              size="sm"
+              [iconSize]="14"
+              [label]="'mail.removeAttachment' | transloco"
+              (click)="removeAttachment(attachment.id)"
+            ></button>
+          </li>
+        }
+      </ul>
+    }
+    <div class="flex items-center gap-0.5 border-t border-line px-1.5 py-1">
+      <input #picker type="file" multiple class="hidden" (change)="attach(picker)" />
+      <button
+        crisol-icon-button
+        type="button"
+        icon="paperclip"
+        variant="muted"
+        size="sm"
+        [label]="'mail.attachFiles' | transloco"
+        [disabled]="uploading()"
+        (click)="picker.click()"
+      ></button>
+      <button
+        crisol-icon-button
+        type="button"
+        icon="mention"
+        variant="muted"
+        size="sm"
+        [label]="'mail.mention' | transloco"
+        (click)="startMention(editor)"
+      ></button>
+      @if (note()) {
+        <span class="ml-1 truncate text-xs text-subtle">{{ 'mail.noteHint' | transloco }}</span>
+      }
+      <button
+        crisol-button
+        type="button"
+        variant="primary"
+        size="sm"
+        class="ml-auto h-7!"
+        [disabled]="!canSend() || sending()"
+        (click)="send()"
+      >
+        {{ (note() ? 'mail.log' : 'mail.send') | transloco }}
+      </button>
+    </div>
+  </div>
 </div>
