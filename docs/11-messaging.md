@@ -102,7 +102,7 @@ Odoo's portal sign up, unregistered user reminders and the B2C invitation scope 
 | Screen | URL | Menu |
 |---|---|---|
 | The chatter of contacts | `/crisol/contacts/5` | |
-| Inbox | `/crisol/inbox` | the systray's bell |
+| Inbox | `/crisol/inbox` | the systray's messages |
 | My Activities | `/crisol/my-activities[?model=res.partner]` | the systray's activity menu |
 | Set or reset a password | `/reset-password[?token=…]` | the login page's Reset Password |
 | Emails | `/crisol/emails` | Settings ▸ Technical ▸ Email ▸ Emails |
@@ -115,7 +115,7 @@ Like the rest of Technical, those menus show in developer mode; the menus keep O
 
 ## Web client
 
-`web/src/app/addons/mail/chatter/chatterPanel.ts` asks `mail_thread_data`; the form shows it only for models that inherit `mail.thread` (others have no chatter, as in Odoo). Odoo 19's layout: Send message, Log note and Activities, the paperclip, the followers (Add Followers, Edit subscription, remove) and Follow / Following; the planned activities (deadline in the color of their state, Mark Done with feedback, Edit and Cancel in the activity's popup form `mail.mail_activity_view_form_popup`); then the messages by day, discussions in a bubble, notes marked, tracked changes as old → new (field). The composer (`chatterComposer.ts`) sends with Ctrl+Enter, attaches files to the record, and suggests contacts after `@` (`mentionQuery.ts`). The systray's activity menu (`addons/mail/systray/activityMenu.ts`) and bell (`addons/mail/systray/inboxButton.ts`) are registered by the `mail` addon (`provideMail()`), so they show only while `mail` is installed. `display_notification` answers show as toasts.
+`web/src/app/addons/mail/chatter/chatterPanel.ts` asks `mail_thread_data`; the form shows it only for models that inherit `mail.thread` (others have no chatter, as in Odoo). Odoo 19's layout: Send message, Log note and Activities, the paperclip, the followers (Add Followers, Edit subscription, remove) and Follow / Following; the planned activities (deadline in the color of their state, Mark Done with feedback, Edit and Cancel in the activity's popup form `mail.mail_activity_view_form_popup`); then the messages by day, discussions in a bubble, notes marked, tracked changes as old → new (field). The composer (`chatterComposer.ts`) sends with Ctrl+Enter, attaches files to the record, and suggests contacts after `@` (`mentionQuery.ts`). The systray's messages (`addons/mail/systray/inboxButton.ts`) and activity menu (`addons/mail/systray/activityMenu.ts`), in Odoo's order, are registered by the `mail` addon (`provideMail()`), so they show only while `mail` is installed. `display_notification` answers show as toasts.
 
 ## Tests
 

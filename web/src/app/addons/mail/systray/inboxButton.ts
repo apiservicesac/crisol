@@ -5,7 +5,7 @@ import { injectQuery } from '@tanstack/angular-query';
 import { MailApi } from '../api/mailApi';
 import { Icon } from '../../../design/icon/icon';
 
-/** The systray's bell: how many inbox notifications are unread, opening the Inbox. Hidden without `mail`. */
+/** The systray's messages: how many inbox notifications are unread, opening the Inbox. Hidden without `mail`. */
 @Component({
   selector: 'crisol-inbox-button',
   imports: [Icon, RouterLink, TranslocoPipe],
@@ -13,14 +13,14 @@ import { Icon } from '../../../design/icon/icon';
     @if (inbox.isSuccess()) {
       <a
         routerLink="/crisol/inbox"
-        class="relative grid size-8 place-items-center rounded-sm hover:bg-sunken hover:text-ink"
+        class="flex h-6.5 items-center rounded-md px-1 hover:bg-sunken"
         [attr.aria-label]="'mail.inboxUnread' | transloco: { count: unread() }"
         [attr.title]="'mail.inbox' | transloco"
       >
-        <crisol-icon name="bell" [size]="18" />
+        <crisol-icon name="messages" [size]="18" />
         @if (unread() > 0) {
           <span
-            class="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-badge px-1 text-xs font-semibold text-on-accent"
+            class="-mr-2 -translate-x-[0.2em] -translate-y-[48%] rounded-full bg-badge px-1 py-0.5 text-[0.7em] leading-none text-on-accent"
             >{{ unread() }}</span
           >
         }

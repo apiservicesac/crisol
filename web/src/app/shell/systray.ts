@@ -27,7 +27,7 @@ import { ActionResolver } from '../core/router/actionResolver';
       <crisol-addon-outlet [definition]="item" />
     }
     @if (sessionStore.company(); as company) {
-      <span class="hidden items-center gap-1.5 font-medium text-ink sm:flex">{{ company.name }}</span>
+      <span class="hidden h-6.5 items-center px-1 sm:flex">{{ company.name }}</span>
     }
     @if (sessionStore.user(); as user) {
       <div class="relative">
@@ -76,7 +76,7 @@ import { ActionResolver } from '../core/router/actionResolver';
       </div>
     }
   `,
-  host: { class: 'ml-auto flex items-center gap-3.5 text-muted' },
+  host: { class: 'ml-auto flex items-center gap-px text-ink' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Systray {
@@ -93,9 +93,9 @@ export class Systray {
 
   private readonly addons = inject(InstalledAddons);
   private readonly registeredItems = (inject(RegistryTokens.systrayItems, { optional: true }) ?? []).flat();
-  /** The icons the installed modules add, by sequence. */
+  /** The icons the installed modules add, the highest sequence first (leftmost), as Odoo's navbar. */
   protected readonly items = computed(() =>
-    this.addons.filter(this.registeredItems).sort((left, right) => left.sequence - right.sequence),
+    this.addons.filter(this.registeredItems).sort((left, right) => right.sequence - left.sequence),
   );
 
   /** General Settings, for administrators: the settings action when they may open it. */
