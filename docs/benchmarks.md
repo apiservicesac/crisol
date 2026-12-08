@@ -120,7 +120,7 @@ Statements counted with `pg_stat_statements`, `BEGIN` and `COMMIT` included; the
 
 ## December 7, 2026 (PDF reports with Paper Muncher)
 
-Paper Muncher 0.10.0 (the toolchain image's package) driven by `PaperMuncherPdfEngine` from a release build, as the server runs it: one sandboxed process per document, body, header and footer served over its pipe. Warm medians of 30 prints, a batch timed twice. The samples are those of the phase 2.8 proposal (`capturas-rediseno/crisol-reportes`): a 3-page invoice of 64 lines and 100 one-page invoices, both with Lato inside the HTML (`@font-face` with a data URI in the body, header and footer) and again without it; and the 60-line test invoice of `modules/web/tests` in the Light layout (4 pages, no embedded font). Memory is the maximum resident size of one process (GNU `time`).
+Paper Muncher 0.10.0 (the toolchain image's package) driven by `PaperMuncherPdfEngine` from a release build, as the server runs it: one sandboxed process per document, body, header and footer served over its pipe. Warm medians of 30 prints, a batch timed twice. The samples are those of the phase 2.8 proposal: a 3-page invoice of 64 lines and 100 one-page invoices, both with Lato inside the HTML (`@font-face` with a data URI in the body, header and footer) and again without it; and the 60-line test invoice of `modules/web/tests` in the Light layout (4 pages, no embedded font). Memory is the maximum resident size of one process (GNU `time`).
 
 | Document | Time | PDF | Memory |
 |---|---:|---:|---:|
