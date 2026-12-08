@@ -94,7 +94,7 @@ General Settings ▸ Companies ▸ Document Layout ▸ Configure Document Layout
 
 ## The PDF engine
 
-Crisol stays one binary and PostgreSQL. PDFs are printed by Paper Muncher, Odoo 20's own HTML to PDF engine (`odoo/paper-muncher`, C++, LGPL-3.0), installed beside Crisol as Odoo installs it in its image: Crisol runs the `paper-muncher` program and links nothing of it. The proposal of phase 2.8 measured five engines with the same invoice (`capturas-rediseno/crisol-reportes`); Chromium, used first, was dropped because a separate browser service does not fit one binary and PostgreSQL.
+Crisol stays one binary and PostgreSQL. PDFs are printed by Paper Muncher, Odoo 20's own HTML to PDF engine (`odoo/paper-muncher`, C++, LGPL-3.0), installed beside Crisol as Odoo installs it in its image: Crisol runs the `paper-muncher` program and links nothing of it. The proposal of phase 2.8 measured five engines with the same invoice; Chromium, used first, was dropped because a separate browser service does not fit one binary and PostgreSQL.
 
 ```
 crisol serve                                                    # paper-muncher on PATH, else /opt/paper-muncher/bin
