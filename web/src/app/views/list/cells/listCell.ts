@@ -85,7 +85,8 @@ export class ListCell {
   protected readonly tagIds = computed(() => ServerJson.relationIds(this.value()));
   protected readonly presentation = computed<CellPresentation>(() => {
     const column = this.column();
-    if (this.imageUrl() && this.text()) {
+    const hasAvatar = column.imageField !== null || column.widget === FieldWidgetName.Many2oneAvatar;
+    if (hasAvatar && this.text()) {
       return 'avatar';
     }
     if (column.field.type === 'boolean') {
