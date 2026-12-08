@@ -37,16 +37,6 @@ impl TranslationCatalog {
             .unwrap_or(term.source)
             .to_owned()
     }
-
-    /// A message raised by any module's code, found by its source text, in a
-    /// language; the source text when no module translates it.
-    pub fn message(&self, source: &str, language: &str) -> String {
-        self.modules
-            .values()
-            .find_map(|translations| translations.code_message(language, source))
-            .unwrap_or(source)
-            .to_owned()
-    }
 }
 
 impl MessageTranslator for TranslationCatalog {

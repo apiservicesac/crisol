@@ -33,25 +33,19 @@ impl MetadataEndpoints {
             .field_labels
             .labels(&mut scope.environment, schema)
             .await?;
-        let language = scope.user.language.clone();
         let dynamic = scope
             .environment
-            .as_superuser(async |environment| {
-                Self::dynamic_selections(environment, &language, &state, schema).await
-            })
+            .as_superuser(async |environment| Self::dynamic_selections(environment, schema).await)
             .await;
         let body = FieldMetadata::describe(schema, &labels, &dynamic?, field_access.as_deref());
         scope.commit().await?;
         Ok(Json(body))
     }
 
-    /// The options of the selections a method answers, by field name; a
-    /// label a module declares as a server message comes in the user's
-    /// language.
+    /// The options of the selections a method answers, by field name, in
+    /// the language the method answers them.
     async fn dynamic_selections(
         environment: &mut Environment,
-        language: &str,
-        state: &ServerState,
         schema: &ModelSchema,
     ) -> Result<HashMap<String, Vec<SelectionOption>>, ApiError> {
         let mut resolver = SelectionResolver::new();
@@ -64,14 +58,7 @@ impl MetadataEndpoints {
             let resolved = resolver
                 .options(environment, &schema.name, &field.name)
                 .await?;
-            let translated = resolved
-                .into_iter()
-                .map(|option| SelectionOption {
-                    label: state.translations.message(&option.label, language),
-                    ..option
-                })
-                .collect();
-            options.insert(field.name.clone(), translated);
+            options.insert(field.name.clone(), resolved);
         }
         Ok(options)
     }

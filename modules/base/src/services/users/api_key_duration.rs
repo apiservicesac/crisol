@@ -73,7 +73,7 @@ impl ApiKeyDuration {
         Ok(Json::Array(
             options
                 .into_iter()
-                .map(|(days, label)| json!([days, label.source]))
+                .map(|(days, label)| json!([days, environment.translate(&label)]))
                 .collect(),
         ))
     }
