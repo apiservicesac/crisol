@@ -4,9 +4,9 @@ import { CrisolSession } from './crisolSession';
 
 /**
  * Visual regression of the design catalog: each section drawn on sample data, in the light and the dark theme, with
- * its pointer and focus states forced, against the baselines of `designCatalog.spec.ts-snapshots` (update them with
- * `make web-e2e ARGS="--update-snapshots=all designCatalog"`). The shell section shows the database's menus and stays
- * out.
+ * its pointer and focus states forced, against the baselines of `designCatalog.spec.ts-snapshots` (update the ones that
+ * differ with `make web-e2e ARGS="--update-snapshots=changed designCatalog"`; `=all` rewrites every one). The shell
+ * section shows the database's menus and stays out.
  */
 const themes: ('light' | 'dark')[] = ['light', 'dark'];
 
