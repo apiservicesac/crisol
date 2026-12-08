@@ -1,0 +1,96 @@
+import { Injectable, computed, effect, inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
+import { QueryClient, injectQuery } from '@tanstack/angular-query';
+import { FavoriteApi } from '../../core/api/favoriteApi';
+import type { FavoriteChoice } from '../../core/api/types/favoriteChoice';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
+import { ToastStore } from '../../core/feedback/toastStore';
+import { SessionStore } from '../../core/session/sessionStore';
+import { CollectionController } from '../collection/collectionController';
+
+/**
+ * The Favorites of an action (`ir.filters`): saving and removing them, and the default one (the user's own first)
+ * applied when the action opens without a search, else the action's `search_default_<filter>`.
+ */
+@Injectable()
+export class FavoritesController {
+  private readonly collection = inject(CollectionController);
+  private readonly favoriteApi = inject(FavoriteApi);
+  private readonly queryClient = inject(QueryClient);
+  private readonly sessionStore = inject(SessionStore);
+  private readonly toastStore = inject(ToastStore);
+  private readonly transloco = inject(TranslocoService);
+  private readonly errorReporter = inject(ErrorReporter);
+
+  private readonly query = injectQuery(() => ({
+    ...this.favoriteApi.favoritesQuery(
+      this.collection.model(),
+      this.collection.action().id,
+      (fieldName) => this.collection.fields()[fieldName]?.string ?? fieldName,
+    ),
+    enabled: this.collection.model() !== '' && Object.keys(this.collection.fields()).length > 0,
+  }));
+  readonly favorites = computed(() => this.query.data() ?? []);
+
+  constructor() {
+    effect(() => {
+      const state = this.collection.state();
+      const favorites = this.query.data();
+      if (!favorites || !this.collection.searchReady() || state.defaultFavoriteHandled()) {
+        return;
+      }
+      state.defaultFavoriteHandled.set(true);
+      const searchArch = this.collection.searchArch();
+      if (state.facets(searchArch).length > 0) {
+        return;
+      }
+      const preferred = favorites.find((favorite) => favorite.isDefault && !favorite.shared);
+      const chosen = preferred ?? favorites.find((favorite) => favorite.isDefault);
+      if (chosen) {
+        state.applyFavorite(chosen);
+      } else {
+        state.applySearchDefaults(this.collection.actionContext(), searchArch);
+      }
+    });
+  }
+
+  /** Saves the current search under Favorites, for this action. */
+  async save(choice: FavoriteChoice): Promise<void> {
+    const user = this.sessionStore.user();
+    if (!user) {
+      return;
+    }
+    const state = this.collection.state();
+    const saved = await this.errorReporter.attempt(async () => {
+      await this.favoriteApi.save({
+        ...choice,
+        model: this.collection.model(),
+        actionId: this.collection.action().id,
+        domain: state.searchDomain(this.collection.searchArch()),
+        groupBy: state.groupBy()?.groupBy ?? null,
+        userId: user.id,
+      });
+      await this.refresh();
+    });
+    if (saved) {
+      this.toastStore.show('success', this.transloco.translate('search.favoriteSaved'));
+    }
+  }
+
+  async remove(id: number): Promise<void> {
+    await this.errorReporter.attempt(async () => {
+      await this.favoriteApi.remove(id);
+      const state = this.collection.state();
+      if (state.favorite()?.id === id) {
+        state.favorite.set(null);
+      }
+      await this.refresh();
+    });
+  }
+
+  private refresh(): Promise<void> {
+    return this.queryClient.invalidateQueries({
+      queryKey: FavoriteApi.queryKey(this.collection.model(), this.collection.action().id),
+    });
+  }
+}

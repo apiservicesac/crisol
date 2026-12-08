@@ -1,0 +1,274 @@
+import { Injectable, computed, effect, inject, signal, untracked, type Signal } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
+import { injectQuery } from '@tanstack/angular-query';
+import { ActionContext } from '../../core/actions/actionContext';
+import { ModelApi } from '../../core/api/modelApi';
+import { RecordApi } from '../../core/api/recordApi';
+import type { Domain } from '../../core/api/types/domain';
+import type { ArchElement } from '../../core/api/types/viewArch';
+import { ArchCapabilities } from '../../core/arch/archCapabilities';
+import { domainAnd } from '../../core/arch/domainAlgebra';
+import { ToastStore } from '../../core/feedback/toastStore';
+import { parseActionHelp } from '../../core/format/actionHelp';
+import { isGroupableFieldType } from '../../core/format/fieldTypes';
+import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
+import { buildCardButtons, buildCardFields } from '../kanban/cardFields';
+import type { CardField } from '../kanban/kanbanCard';
+import { ListEditing } from '../list/editing/listEditing';
+import { buildListColumns } from '../list/listColumn';
+import { ActionSearchContext } from '../search/actionSearchContext';
+import { CollectionState, isCollectionViewType, type CollectionViewType } from '../search/collectionState';
+import { CollectionStateStore } from '../search/collectionStateStore';
+import { parseSearchArch } from '../search/searchArch';
+
+/**
+ * The records a list or kanban action shows: its views (the one chosen, the search view), the search state of the
+ * action, the domain with the record it was opened from, the page or the groups read, and what the arch allows.
+ * Provided by the action page; the control panel and the body read it.
+ */
+@Injectable()
+export class CollectionController {
+  private readonly stateStore = inject(CollectionStateStore);
+  private readonly modelApi = inject(ModelApi);
+  private readonly recordApi = inject(RecordApi);
+  private readonly toastStore = inject(ToastStore);
+  private readonly transloco = inject(TranslocoService);
+  private readonly searchContext = inject(ActionSearchContext);
+  private readonly trailSource = signal<Signal<readonly ResolvedStackEntry[]>>(signal([]));
+  private readonly trail = computed(() => this.trailSource()());
+
+  readonly pageSize = CollectionState.pageSize;
+  readonly action = computed(() => {
+    const top = this.trail().at(-1);
+    if (!top) {
+      throw new Error('A collection needs an action');
+    }
+    return top.action;
+  });
+  readonly model = computed(() => this.action().model);
+  readonly actionContext = computed(() => new ActionContext(this.action().context));
+  readonly viewTypes = computed<CollectionViewType[]>(() => {
+    const collectionModes = this.action().view_modes.filter(isCollectionViewType);
+    return collectionModes.length > 0 ? collectionModes : ['list'];
+  });
+  readonly state = computed(() => this.stateStore.for(this.action().id));
+  readonly viewType = computed(() => {
+    const chosen = this.state().viewType();
+    return chosen && this.viewTypes().includes(chosen) ? chosen : (this.viewTypes()[0] ?? 'list');
+  });
+  readonly otherViewType = computed<CollectionViewType>(() => (this.viewType() === 'list' ? 'kanban' : 'list'));
+
+  private readonly fieldsQuery = injectQuery(() => ({
+    ...this.modelApi.fieldsQuery(this.model()),
+    meta: { errorDisplay: 'inline' },
+    enabled: this.model() !== '',
+  }));
+  private readonly viewQuery = injectQuery(() => ({
+    ...this.modelApi.viewQuery(this.model(), this.viewType()),
+    meta: { errorDisplay: 'inline' },
+    enabled: this.model() !== '',
+  }));
+  private readonly searchViewQuery = injectQuery(() => ({
+    ...this.modelApi.viewQuery(this.model(), 'search'),
+    enabled: this.model() !== '',
+  }));
+
+  readonly fields = computed(() => this.fieldsQuery.data() ?? {});
+  readonly searchArch = computed(() => parseSearchArch(this.searchViewQuery.data()?.arch, this.fields()));
+  /** The search view is read: the search defaults can apply. */
+  readonly searchReady = computed(() => this.searchViewQuery.isSuccess());
+  readonly groupableFields = computed(() =>
+    Object.entries(this.fields())
+      .flatMap(([name, field]) =>
+        field && isGroupableFieldType(field.type) ? [{ value: name, label: field.string }] : [],
+      )
+      .sort((left, right) => left.label.localeCompare(right.label)),
+  );
+
+  private readonly allColumns = computed(() => {
+    const arch = this.viewQuery.data()?.arch;
+    return arch && this.viewType() === 'list' && this.fieldsQuery.data()
+      ? buildListColumns(arch, this.fields(), this.model())
+      : [];
+  });
+  readonly optionalColumns = computed(() => this.allColumns().filter((column) => column.optional !== null));
+  readonly shownOptional = computed(() =>
+    this.optionalColumns()
+      .filter((column) => (column.optional === 'show') !== this.state().shownOptionalColumns().includes(column.name))
+      .map((column) => column.name),
+  );
+  readonly columns = computed(() =>
+    this.allColumns().filter((column) => column.optional === null || this.shownOptional().includes(column.name)),
+  );
+  readonly skeletonColumnCount = computed(() => Math.max(this.columns().length, 3));
+  readonly cardFields = computed<CardField[]>(() => {
+    const arch = this.viewQuery.data()?.arch;
+    if (!arch || this.viewType() !== 'kanban') {
+      return [];
+    }
+    return buildCardFields(arch, this.fields());
+  });
+  /** Odoo's `create`, `edit` and `delete` of the list or kanban arch: New, archiving and deleting. */
+  readonly capabilities = computed(() => ArchCapabilities.of(this.viewQuery.data()?.arch));
+  readonly canCreate = computed(() => this.capabilities().create);
+  readonly listArch = computed(() => (this.viewType() === 'list' ? (this.viewQuery.data()?.arch ?? null) : null));
+  /** Odoo's `editable="top"` or `"bottom"` on the list arch: rows and new records are edited in place. */
+  readonly editing = computed(() => {
+    const position = this.capabilities().editable;
+    return position && this.viewType() === 'list' && this.capabilities().edit
+      ? new ListEditing(position, () => this.actionContext().defaults())
+      : null;
+  });
+  /** The buttons and links of the kanban arch's `<footer>`. */
+  readonly cardButtons = computed<ArchElement[]>(() => {
+    const arch = this.viewQuery.data()?.arch;
+    return arch && this.viewType() === 'kanban' ? buildCardButtons(arch) : [];
+  });
+  /** Odoo's `can_open="0"` (the Apps): a card opens its record only through its Module Info link. */
+  readonly cardsOpen = computed(() => this.capabilities().open);
+  /** The columns (with their image and what computed columns depend on, for in-place edits), or the card fields. */
+  private readonly fieldNames = computed(() => {
+    if (this.viewType() !== 'list') {
+      return this.cardFields().map((entry) => entry.name);
+    }
+    const names = new Set<string>();
+    for (const column of this.columns()) {
+      names.add(column.name);
+      if (column.imageField) {
+        names.add(column.imageField);
+      }
+      if (column.presentation.currencyField) {
+        names.add(column.presentation.currencyField);
+      }
+      for (const dependency of column.field.depends ?? []) {
+        names.add(dependency.split('.')[0] ?? dependency);
+      }
+    }
+    return [...names].filter((name) => this.fields()[name] !== undefined);
+  });
+  private readonly ready = computed(() => this.fieldNames().length > 0 && !this.searchViewQuery.isPending());
+
+  /** The record this action was opened from (`/crisol/contacts/5/attachments`): the model of the breadcrumb before. */
+  readonly activeRecord = computed(() => {
+    const trail = this.trail();
+    const top = trail.at(-1);
+    const previous = trail.at(-2);
+    const activeId = top?.activeId ?? null;
+    return activeId !== null && previous ? { model: previous.action.model, id: activeId } : null;
+  });
+  /**
+   * Opened from a record, an action whose context names `active_model_field` and `active_id_field` shows only the
+   * records pointing at it (the attachments of a contact).
+   */
+  private readonly activeDomain = computed<Domain>(() => this.actionContext().activeDomain(this.activeRecord()));
+  readonly domain = computed(() =>
+    this.state().domain(this.searchArch(), domainAnd([this.action().domain, this.activeDomain()])),
+  );
+  /** What the search finds before the search panel, whose counts follow it. */
+  readonly panelBaseDomain = computed(() =>
+    domainAnd([this.action().domain, this.activeDomain(), this.state().searchDomain(this.searchArch())]),
+  );
+  private readonly groupsQuery = injectQuery(() => {
+    const groupBy = this.state().groupBy();
+    return {
+      ...this.recordApi.readGroupQuery(this.model(), {
+        domain: this.domain(),
+        groupby: groupBy?.groupBy ?? '',
+        aggregates: this.columns()
+          .filter((column) => column.aggregate !== null)
+          .map((column) => column.name),
+        context: this.searchContext.context(),
+      }),
+      enabled: groupBy !== null && this.ready(),
+      meta: { errorDisplay: 'inline' },
+    };
+  });
+  readonly grouping = computed(() =>
+    this.state().groupBy() && !this.groupsQuery.isError() ? (this.groupsQuery.data() ?? null) : null,
+  );
+  private readonly ungrouped = computed(() => this.state().groupBy() === null || this.groupsQuery.isError());
+
+  readonly recordsQuery = injectQuery(() => {
+    const order = this.state().order();
+    return {
+      ...this.recordApi.searchReadQuery(this.model(), {
+        domain: this.domain(),
+        fields: this.fieldNames(),
+        ...(order ? { order } : {}),
+        limit: CollectionState.pageSize,
+        offset: this.state().offset(),
+        count_limit: CollectionState.countLimit,
+        context: this.searchContext.context(),
+      }),
+      enabled: this.ready() && this.ungrouped(),
+      meta: { errorDisplay: 'inline' },
+    };
+  });
+
+  readonly records = computed(() => (this.ungrouped() ? (this.recordsQuery.data()?.records ?? []) : []));
+  readonly recordIds = computed(() => this.records().map((record) => record.id));
+  readonly total = computed(() => this.recordsQuery.data()?.total ?? 0);
+  readonly totalLimited = computed(() => this.recordsQuery.data()?.total_limited ?? false);
+  readonly setupError = computed(() => this.fieldsQuery.error() ?? this.viewQuery.error());
+  readonly loading = computed(
+    () =>
+      this.fieldsQuery.isPending() ||
+      this.viewQuery.isPending() ||
+      (this.ungrouped() ? this.recordsQuery.isPending() : this.groupsQuery.isPending()),
+  );
+  /** The action's help, the empty view's title and text. */
+  readonly help = computed(() => parseActionHelp(this.action().help));
+  readonly hasFacets = computed(() => this.state().facets(this.searchArch()).length > 0);
+  readonly isEmpty = computed(() => {
+    const grouping = this.grouping();
+    return grouping ? grouping.groups.length === 0 : this.records().length === 0;
+  });
+
+  readonly pagerLabel = computed(() => {
+    const grouping = this.grouping();
+    if (grouping) {
+      return `1-${grouping.groups.length} / ${grouping.groups.length}`;
+    }
+    const total = this.total();
+    const first = total === 0 ? 0 : this.state().offset() + 1;
+    const last = this.state().offset() + CollectionState.pageSize;
+    return this.totalLimited() ? `${first}-${last} / ${total}+` : `${first}-${Math.min(last, total)} / ${total}`;
+  });
+
+  constructor() {
+    this.searchContext.follow(computed(() => this.action().context));
+    effect(() => {
+      if (this.groupsQuery.isError()) {
+        untracked(() => {
+          this.toastStore.show('danger', this.transloco.translate('search.groupingFailed'));
+        });
+      }
+    });
+  }
+
+  /** Called once by the action page, from its constructor, with its breadcrumb stack. */
+  follow(trail: Signal<readonly ResolvedStackEntry[]>): void {
+    this.trailSource.set(trail);
+  }
+
+  retrySetup(): void {
+    void this.fieldsQuery.refetch();
+    void this.viewQuery.refetch();
+  }
+
+  movePage(step: number): void {
+    const offset = this.state().offset() + step * CollectionState.pageSize;
+    this.state().offset.set(Math.max(0, offset));
+  }
+
+  changeOrder(order: string): void {
+    this.state().order.set(order);
+    this.state().offset.set(0);
+  }
+
+  toggleOptionalColumn(columnName: string): void {
+    this.state().shownOptionalColumns.update((names) =>
+      names.includes(columnName) ? names.filter((name) => name !== columnName) : [...names, columnName],
+    );
+  }
+}
