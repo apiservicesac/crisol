@@ -11,9 +11,8 @@ import { isIconName, type IconName } from '../../design/icon/iconSet';
     @for (view of views(); track view.viewType) {
       <button
         type="button"
-        class="grid h-7.5 w-8.5 place-items-center text-muted hover:text-ink"
-        [class.bg-accent-soft]="view.viewType === active()"
-        [class.text-accent]="view.viewType === active()"
+        class="grid h-6.5 w-8 place-items-center rounded-sm hover:bg-sunken"
+        [class.bg-sunken]="view.viewType === active()"
         [attr.aria-pressed]="view.viewType === active()"
         [attr.aria-label]="view.label | transloco"
         [attr.title]="view.label | transloco"
@@ -24,7 +23,7 @@ import { isIconName, type IconName } from '../../design/icon/iconSet';
     }
   `,
   host: {
-    class: 'inline-flex overflow-hidden rounded-sm border border-line-strong',
+    class: 'inline-flex gap-0.5 rounded-md border border-line-strong bg-surface p-0.5',
     role: 'group',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
