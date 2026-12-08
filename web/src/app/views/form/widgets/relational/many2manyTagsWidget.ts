@@ -19,10 +19,7 @@ import { FieldWidget } from '../fieldWidget';
   selector: 'crisol-many2many-tags-widget',
   imports: [Icon, RecordAutocomplete, Tag, TranslocoPipe],
   template: `
-    <div
-      class="flex min-h-8 flex-wrap items-center gap-1.5 border-b border-transparent py-1 hover:border-line-strong focus-within:border-accent"
-      [class.bg-dirty]="changed()"
-    >
+    <div class="flex min-h-8 flex-wrap items-center gap-1.5 border-b py-1" [class]="stateClasses()">
       @for (tag of tags(); track tag.id) {
         <crisol-tag class="pr-1" [color]="tag.color">
           {{ tag.name }}
@@ -79,6 +76,14 @@ export class Many2manyTagsWidget extends FieldWidget {
         color: typeof color === 'number' ? color : 0,
       };
     });
+  });
+
+  /** Invalid (after a failed save): the danger line on a pink background, as the other fields. */
+  protected readonly stateClasses = computed(() => {
+    if (this.invalid()) {
+      return 'border-danger bg-danger-soft';
+    }
+    return `border-transparent hover:border-line-strong focus-within:border-accent ${this.changed() ? 'bg-dirty' : ''}`;
   });
 
   protected add(record: Many2oneValue): void {

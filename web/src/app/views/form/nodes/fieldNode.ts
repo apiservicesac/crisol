@@ -19,8 +19,8 @@ import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
       <div [class]="containerClasses()">
         @if (labeled()) {
           <label
-            class="text-ui text-muted max-md:text-xs"
-            [class.text-danger]="invalid()"
+            class="text-ui max-md:text-xs"
+            [class]="invalid() ? 'text-danger' : 'text-muted'"
             [for]="inputId()"
             [attr.title]="labelHint()"
           >

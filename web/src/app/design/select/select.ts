@@ -6,7 +6,10 @@ export interface SelectOption {
   label: string;
 }
 
-/** Native select (best on phones and for screen readers) with the shared field look (`inline`: Odoo's line). */
+/**
+ * Native select (best on phones and for screen readers) with the shared field look (`inline`: Odoo's line). Invalid,
+ * it has the danger line on a pink background, as Odoo's.
+ */
 @Component({
   selector: 'crisol-select',
   imports: [Icon],
@@ -49,15 +52,31 @@ export class Select {
     }
   }
 
+  private readonly borderClasses = computed(() => {
+    if (this.invalid()) {
+      return 'border-danger focus:ring-danger-soft';
+    }
+    return this.inline()
+      ? 'border-transparent hover:border-line-strong focus:border-accent'
+      : 'border-line-strong focus:border-accent focus:ring-accent-soft';
+  });
+  private readonly background = computed(() => {
+    if (this.invalid()) {
+      return 'bg-danger-soft';
+    }
+    if (this.dirty()) {
+      return 'bg-dirty';
+    }
+    return this.inline() ? 'bg-transparent' : 'bg-surface';
+  });
+
   protected readonly selectClasses = computed(() =>
     [
-      'w-full appearance-none pr-7 text-base text-ink outline-none focus:border-accent',
+      'w-full appearance-none pr-7 text-base text-ink outline-none',
       'disabled:cursor-not-allowed disabled:text-muted',
-      this.inline()
-        ? 'h-8 border-0 border-b border-transparent pl-0.5 hover:border-line-strong'
-        : 'h-8 rounded-md border border-line-strong pl-2.5 focus:ring-3 focus:ring-accent-soft',
-      this.dirty() ? 'bg-dirty' : this.inline() ? 'bg-transparent' : 'bg-surface',
-      this.invalid() ? 'border-danger' : '',
+      this.inline() ? 'h-8 border-0 border-b pl-0.5' : 'h-8 rounded-md border pl-2.5 focus:ring-3',
+      this.borderClasses(),
+      this.background(),
     ].join(' '),
   );
 }

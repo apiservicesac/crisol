@@ -4,7 +4,8 @@ export type InputAppearance = 'boxed' | 'inline' | 'title';
 
 /**
  * Text control look. `boxed` is the toolbar/dialog input; `inline` is the form field as Odoo draws it: no box, a line
- * under it on hover and focus, plain text when read-only; `title` is the same in the title's large type.
+ * under it on hover and focus, plain text when read-only; `title` is the same in the title's large type. An invalid
+ * control (after a failed save) has the danger line on a pink background, as Odoo's, instead of its normal border.
  */
 @Directive({
   selector: 'input[crisolInput], textarea[crisolInput]',
@@ -15,16 +16,30 @@ export type InputAppearance = 'boxed' | 'inline' | 'title';
 })
 export class Input {
   private static readonly appearanceClasses: Record<InputAppearance, string> = {
-    boxed:
-      'h-8 rounded-md border border-line-strong px-2.5 text-base focus:border-accent focus:ring-3 focus:ring-accent-soft',
-    inline: 'h-8 border-0 border-b border-transparent px-0.5 text-base hover:border-line-strong focus:border-accent',
-    title:
-      'border-0 border-b border-transparent px-0 py-0.5 text-4xl font-semibold tracking-tight hover:border-line-strong focus:border-accent',
+    boxed: 'h-8 rounded-md border px-2.5 text-base focus:ring-3',
+    inline: 'h-8 border-0 border-b px-0.5 text-base',
+    title: 'border-0 border-b px-0 py-0.5 text-4xl font-semibold tracking-tight',
   };
+  private static readonly validClasses: Record<InputAppearance, string> = {
+    boxed: 'border-line-strong focus:border-accent focus:ring-accent-soft',
+    inline: 'border-transparent hover:border-line-strong focus:border-accent',
+    title: 'border-transparent hover:border-line-strong focus:border-accent',
+  };
+  private static readonly invalidClasses = 'border-danger focus:ring-danger-soft';
 
   readonly appearance = input<InputAppearance>('boxed');
   readonly invalid = input(false);
   readonly dirty = input(false);
+
+  private readonly background = computed(() => {
+    if (this.invalid()) {
+      return 'bg-danger-soft';
+    }
+    if (this.dirty()) {
+      return 'bg-dirty';
+    }
+    return this.appearance() === 'boxed' ? 'bg-surface' : 'bg-transparent';
+  });
 
   protected readonly classes = computed(() =>
     [
@@ -32,8 +47,8 @@ export class Input {
       'disabled:cursor-not-allowed disabled:text-muted',
       'read-only:border-transparent read-only:bg-transparent read-only:focus:ring-0',
       Input.appearanceClasses[this.appearance()],
-      this.dirty() ? 'bg-dirty' : this.appearance() === 'boxed' ? 'bg-surface' : 'bg-transparent',
-      this.invalid() ? 'border-danger hover:border-danger' : '',
+      this.invalid() ? Input.invalidClasses : Input.validClasses[this.appearance()],
+      this.background(),
     ].join(' '),
   );
 }
