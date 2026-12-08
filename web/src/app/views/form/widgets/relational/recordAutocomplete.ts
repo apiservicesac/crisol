@@ -5,7 +5,7 @@ import { RecordApi } from '../../../../core/api/recordApi';
 import type { Many2oneValue } from '../../../../core/api/types/recordValues';
 import { Combobox } from '../../../../design/combobox/combobox';
 import type { ComboboxCommand, ComboboxCommandChoice, ComboboxOption } from '../../../../design/combobox/comboboxItems';
-import { ComboboxText } from '../../../../design/combobox/comboboxText';
+import { SearchText } from '../../../../core/format/searchText';
 import type { InputAppearance } from '../../../../design/input/input';
 
 /**
@@ -97,7 +97,9 @@ export class RecordAutocomplete {
     if (this.searchable() && this.results().length > RecordAutocomplete.shownCount) {
       commands.push({ key: 'searchMore', label: this.transloco.translate('autocomplete.searchMore') });
     }
-    const exists = this.results().some(([, name]) => ComboboxText.normalized(name) === ComboboxText.normalized(typed));
+    const exists = this.results().some(
+      ([, name]) => SearchText.normalizeSearchText(name) === SearchText.normalizeSearchText(typed),
+    );
     if (typed && this.creatable() && !exists) {
       commands.push({ key: 'create', label: this.transloco.translate('autocomplete.create', { text: typed }) });
       if (this.editable()) {

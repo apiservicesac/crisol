@@ -208,9 +208,10 @@
       </crisol-catalog-specimen>
       <crisol-catalog-specimen label="appTiles">
         @for (color of appColors; track color) {
-          <crisol-app-tile size="md" [color]="color" />
+          <crisol-app-tile size="tile" [color]="color" />
         }
-        <crisol-app-tile size="sm" />
+        <crisol-app-tile size="chip" />
+        <crisol-app-tile size="glyph" />
         <crisol-app-tile size="xs" />
       </crisol-catalog-specimen>
     </div>

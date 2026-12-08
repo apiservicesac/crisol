@@ -40,7 +40,7 @@ export function provideMail(): Provider[] {
         name: 'mail.inbox',
         sequence: 25,
         module,
-        load: () => import('./systray/inboxButton').then((loaded) => loaded.InboxButton),
+        load: () => import('./systray/messagesMenu').then((loaded) => loaded.MessagesMenu),
       },
     ]),
     RegistryTokens.provideFormChatter({

@@ -14,35 +14,39 @@ import { Avatar } from '../design/avatar/avatar';
 import { MenuItem } from '../design/menu/menuItem';
 import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
+import { NavEntry } from '../design/navEntry/navEntry';
 import { ActionService } from '../core/actions/actionService';
 import { CommandPaletteLauncher } from './commandPaletteLauncher';
 
 @Component({
   selector: 'crisol-systray',
-  imports: [AddonOutlet, Avatar, MenuItem, MenuPanel, MenuSeparator, MenuTrigger, TranslocoPipe],
+  imports: [AddonOutlet, Avatar, MenuItem, MenuPanel, MenuSeparator, MenuTrigger, NavEntry, TranslocoPipe],
   template: `
     @for (item of items(); track item.name) {
       <crisol-addon-outlet [definition]="item" />
     }
     @if (sessionStore.company(); as company) {
-      <span class="hidden h-6.5 items-center px-1 sm:flex">{{ company.name }}</span>
+      <span class="flex h-7.5 items-center px-2.25 whitespace-nowrap max-lg:hidden">{{ company.name }}</span>
     }
     @if (sessionStore.user(); as user) {
       <div class="relative">
         <button
+          crisol-nav-entry
           type="button"
           ngMenuTrigger
-          class="flex rounded-md"
+          #trigger="ngMenuTrigger"
+          class="px-0.75!"
+          [active]="trigger.expanded()"
           [menu]="panel.menu"
           [attr.aria-label]="'shell.userMenu' | transloco"
         >
-          <crisol-avatar [name]="user.name" [src]="avatarUrl(user.id)" />
+          <crisol-avatar size="lg" [name]="user.name" [src]="avatarUrl(user.id)" />
         </button>
         <crisol-menu-panel #panel align="end" (itemSelected)="choose($event)">
           @if (!viewport.isPhone()) {
             <crisol-menu-item value="shortcuts">
-              <span class="flex-1 text-left">{{ 'shell.shortcuts' | transloco }}</span>
-              <span class="font-bold">CTRL+K</span>
+              {{ 'shell.shortcuts' | transloco }}
+              <span class="ml-auto flex items-center gap-1 text-sm text-subtle"><kbd>Ctrl</kbd><kbd>K</kbd></span>
             </crisol-menu-item>
             <crisol-menu-separator />
           }
@@ -52,7 +56,7 @@ import { CommandPaletteLauncher } from './commandPaletteLauncher';
       </div>
     }
   `,
-  host: { class: 'ml-auto flex items-center gap-px text-ink' },
+  host: { class: 'ml-auto flex items-center gap-0.5 text-ink' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Systray {

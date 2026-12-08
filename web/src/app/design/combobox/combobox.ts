@@ -14,7 +14,7 @@ import { Icon } from '../icon/icon';
 import { Input, type InputAppearance } from '../input/input';
 import type { ComboboxCommand, ComboboxCommandChoice, ComboboxOption } from './comboboxItems';
 import { ComboboxList } from './comboboxList';
-import { ComboboxText } from './comboboxText';
+import { SearchText } from '../../core/format/searchText';
 
 /**
  * The one dropdown list attached to a field (selection, many2one, many2many tags, privileges): the field's text with
@@ -78,7 +78,7 @@ export class Combobox {
     const query = this.typedText();
     const options = this.options();
     return this.filterLocally() && query
-      ? options.filter((option) => ComboboxText.matches(option.label, query))
+      ? options.filter((option) => SearchText.matchesSearch(option.label, query))
       : options;
   });
   /** Choices then commands, as the arrows walk them. */

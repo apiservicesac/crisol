@@ -44,13 +44,16 @@
     "logout": "Cerrar sesión",
     "breadcrumbs": "Ruta de navegación",
     "shortcuts": "Atajos",
-    "preferences": "Mis preferencias"
+    "preferences": "Mis preferencias",
+    "backToApps": "Volver al menú de aplicaciones",
+    "appMenu": "Menú de la aplicación"
   },
   "home": {
-    "search": "Buscar un menú...",
+    "search": "Buscar un menú…",
     "apps": "Apps",
     "emptyTitle": "Aún no hay nada que mostrar",
-    "emptyHint": "Tu usuario no tiene acceso a ninguna app. Pide a un administrador que te asigne grupos."
+    "emptyHint": "Tu usuario no tiene acceso a ninguna app. Pide a un administrador que te asigne grupos.",
+    "noResults": "No hay resultados para «{{query}}»."
   },
   "palette": {
     "title": "Ir a",
@@ -340,12 +343,12 @@
     "markAllRead": "Marcar todo como leído",
     "myActivities": "Mis actividades",
     "allModels": "Todas",
-    "viewAllActivities": "Ver todas las actividades",
     "noActivities": "No hay actividades planificadas.",
     "noActivitiesHint": "Aquí aparecen las actividades que le asignan.",
-    "overdueCount": "{{count}} de retraso",
+    "overdueCount": "{{count}} atrasadas",
     "todayCount": "{{count}} hoy",
-    "plannedCount": "{{count}} después"
+    "plannedCount": "{{count}} futuras",
+    "openInbox": "Abrir bandeja de entrada"
   },
   "signup": {
     "title": "Registrarse",

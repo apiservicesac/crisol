@@ -44,13 +44,16 @@
     "logout": "Log out",
     "breadcrumbs": "Breadcrumbs",
     "shortcuts": "Shortcuts",
-    "preferences": "My Preferences"
+    "preferences": "My Preferences",
+    "backToApps": "Back to the apps menu",
+    "appMenu": "App menu"
   },
   "home": {
-    "search": "Search for a menu...",
+    "search": "Search for a menu…",
     "apps": "Apps",
     "emptyTitle": "Nothing to show yet",
-    "emptyHint": "Your user has no access to any app. Ask an administrator to assign you groups."
+    "emptyHint": "Your user has no access to any app. Ask an administrator to assign you groups.",
+    "noResults": "No results for “{{query}}”."
   },
   "palette": {
     "title": "Go to",
@@ -340,12 +343,12 @@
     "markAllRead": "Mark all read",
     "myActivities": "My Activities",
     "allModels": "All",
-    "viewAllActivities": "View all activities",
     "noActivities": "No activities planned.",
     "noActivitiesHint": "Activities assigned to you appear here.",
     "overdueCount": "{{count}} late",
     "todayCount": "{{count}} today",
-    "plannedCount": "{{count}} later"
+    "plannedCount": "{{count}} future",
+    "openInbox": "Open Inbox"
   },
   "signup": {
     "title": "Sign up",

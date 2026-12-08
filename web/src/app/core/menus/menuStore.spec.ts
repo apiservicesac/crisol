@@ -41,7 +41,7 @@ describe('MenuStore', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shows the menus the server sends, technical ones included, without adding any', () => {
+  it('shows the menus the server sends in their order, technical ones included, without adding any', () => {
     const settings = menu(1, 'Settings', [
       menu(8, 'General Settings', [], action(13, 'settings', 'res.config.settings')),
       menu(2, 'Users & Companies', [menu(3, 'Users', [], action(10, 'users', 'res.users'))]),
@@ -54,8 +54,8 @@ describe('MenuStore', () => {
     expect(entries.map((entry) => entry.label)).toEqual(['General Settings', 'Users & Companies', 'Technical']);
     const technical = entries[2];
     expect(technical?.kind === 'dropdown' ? technical.sections : []).toEqual([
-      { heading: null, links: [{ label: 'Sequences', url: '/crisol/sequences' }] },
       { heading: 'Database Structure', links: [{ label: 'Attachments', url: '/crisol/attachments' }] },
+      { heading: null, links: [{ label: 'Sequences', url: '/crisol/sequences' }] },
     ]);
   });
 });

@@ -79,7 +79,7 @@
         <section [attr.id]="app.name" [attr.aria-label]="app.string">
           @if (context.query().trim() !== '') {
             <h2 class="flex items-center gap-2.5 px-4 pt-4 pb-2 text-lg font-semibold md:px-8">
-              <crisol-app-tile size="sm" [icon]="app.logo" [color]="appColor(app.logo)" />{{ app.string }}
+              <crisol-app-tile size="glyph" [icon]="app.logo" [color]="appColor(app.logo)" />{{ app.string }}
             </h2>
           }
           @for (child of app.element.children; track $index) {

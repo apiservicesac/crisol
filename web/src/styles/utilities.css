@@ -7,7 +7,8 @@
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
 }
 
-/* Odoo 20's home background: a dot every 12 px on the canvas, faded towards the corners and the centre. */
+/* The dot grid of the apps menu and the login: a dot every 12 px on the canvas, faded towards the corners and the
+   centre, fixed while the page scrolls. */
 @utility home-backdrop {
   background-color: var(--color-canvas);
   background-image:
@@ -23,6 +24,7 @@
     100% 40%,
     auto,
     12px 12px;
+  background-attachment: fixed;
 }
 
 /* A field row: its label column, then the field. */

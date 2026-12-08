@@ -36,6 +36,11 @@ export class MenuStore {
     return this.apps().find((app) => this.leaves(app).some((leaf) => leaf.action.id === actionId)) ?? null;
   }
 
+  /** The first app with an action on the model (an activity's app in the systray), null without one. */
+  appOfModel(model: string): MenuItem | null {
+    return this.apps().find((app) => this.leaves(app).some((leaf) => leaf.action.model === model)) ?? null;
+  }
+
   appUrl(app: MenuItem): string {
     const first = this.leaves(app)[0];
     return first ? this.actionUrl(first.action) : CrisolUrl.root;
@@ -63,20 +68,26 @@ export class MenuStore {
     return entries;
   }
 
+  /** A submenu's dropdown in the menus' order: its leaves, and each nested submenu as a section under its name. */
   private sections(submenu: MenuItem): NavigationSection[] {
-    const directLinks: NavigationLink[] = [];
-    const nested: NavigationSection[] = [];
+    const sections: NavigationSection[] = [];
     for (const child of submenu.children) {
       if (child.children.length > 0) {
         const links = this.leaves(child).map((leaf) => ({ label: leaf.menu.name, url: this.actionUrl(leaf.action) }));
         if (links.length > 0) {
-          nested.push({ heading: child.name, links });
+          sections.push({ heading: child.name, links });
         }
       } else if (child.action) {
-        directLinks.push({ label: child.name, url: this.actionUrl(child.action) });
+        const link: NavigationLink = { label: child.name, url: this.actionUrl(child.action) };
+        const last = sections.at(-1);
+        if (last?.heading === null) {
+          last.links.push(link);
+        } else {
+          sections.push({ heading: null, links: [link] });
+        }
       }
     }
-    return directLinks.length > 0 ? [{ heading: null, links: directLinks }, ...nested] : nested;
+    return sections;
   }
 
   private leaves(
