@@ -1,15 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { SubViewLoader } from '../../../shared/subViewLoader';
 import { ScreenTrail } from '../../../../core/router/screenTrail';
 import { RecordButtonHost } from '../../../../core/actions/recordButtonHost';
 import { ArchButtonRunner } from '../../../../core/actions/archButtonRunner';
 import { RecordMutations } from '../../../../core/data/recordMutations';
 import { ActionContext } from '../../../../core/actions/actionContext';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { injectQuery } from '@tanstack/angular-query';
 import { ErrorReporter } from '../../../../core/feedback/errorReporter';
-import { ModelApi } from '../../../../core/api/modelApi';
 import { relationIds } from '../../../../core/api/narrow';
-import { RecordApi } from '../../../../core/api/recordApi';
 import type { RecordValues } from '../../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../../core/api/types/viewArch';
 import { evaluateExpression } from '../../../../core/arch/expressions/expressionEvaluator';
@@ -19,9 +17,7 @@ import { IconButton } from '../../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../../design/skeleton/skeleton';
 import { ToastStore } from '../../../../core/feedback/toastStore';
 import { ActionService } from '../../../../core/actions/actionService';
-import { buildCardButtons, buildCardFields } from '../../../kanban/cardFields';
-import { KanbanCard, type CardField } from '../../../kanban/kanbanCard';
-import { buildListColumns } from '../../../list/listColumn';
+import { KanbanCard } from '../../../kanban/kanbanCard';
 import { ListEditing } from '../../../list/editing/listEditing';
 import { ListView } from '../../../list/listView';
 import { ArchCapabilities } from '../../../../core/arch/archCapabilities';
@@ -41,7 +37,7 @@ import { FieldWidget } from '../fieldWidget';
   selector: 'crisol-one2many-widget',
   imports: [Button, IconButton, KanbanCard, ListView, Skeleton, TranslocoPipe],
   template: `
-    @if (lines.isPending() && ids().length > 0) {
+    @if (subView.pending()) {
       <crisol-skeleton class="my-3 h-4 w-1/2" />
     } @else if (kanban()) {
       @if (addable()) {
@@ -60,7 +56,7 @@ import { FieldWidget } from '../fieldWidget';
         <p class="px-3 py-4 text-muted">{{ 'values.none' | transloco }}</p>
       } @else {
         <div class="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-          @for (record of lines.data() ?? []; track record.id) {
+          @for (record of subView.lines(); track record.id) {
             <crisol-kanban-card
               [model]="relation()"
               [record]="record"
@@ -80,11 +76,11 @@ import { FieldWidget } from '../fieldWidget';
         [columns]="columns()"
         [optionalColumns]="[]"
         [shownOptional]="[]"
-        [records]="lines.data() ?? []"
+        [records]="subView.lines()"
         [order]="''"
         [editing]="editing()"
         [arch]="subArch()"
-        [fields]="relationFields.data() ?? {}"
+        [fields]="subView.fields()"
         [addLineLabel]="editing() ? ('list.addLine' | transloco) : null"
         [addLineDisabled]="form.recordId() === null"
         [rowActions]="hasRowActions() ? rowActions : null"
@@ -117,12 +113,11 @@ import { FieldWidget } from '../fieldWidget';
       </ng-template>
     }
   `,
+  providers: [SubViewLoader],
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class One2manyWidget extends FieldWidget {
-  private readonly modelApi = inject(ModelApi);
-  private readonly recordApi = inject(RecordApi);
   private readonly actionService = inject(ActionService);
   private readonly mutations = inject(RecordMutations);
   private readonly runner = inject(ArchButtonRunner);
@@ -133,38 +128,13 @@ export class One2manyWidget extends FieldWidget {
 
   protected readonly relation = computed(() => this.field().relation ?? '');
   protected readonly kanban = computed(() => this.node().attrs['mode'] === 'kanban');
-  private readonly subViewType = computed(() => (this.kanban() ? 'kanban' : 'list'));
 
   protected readonly ids = computed(() => relationIds(this.value()));
-  protected readonly relationFields = injectQuery(() => ({
-    ...this.modelApi.fieldsQuery(this.relation()),
-    enabled: this.relation() !== '',
-  }));
-  /** The field's own sub-view, when the arch writes one. */
-  private readonly inlineArch = computed(
-    () => ArchElementReader.children(this.node()).find((element) => element.tag === this.subViewType()) ?? null,
-  );
-  private readonly relationView = injectQuery(() => ({
-    ...this.modelApi.viewQuery(this.relation(), this.subViewType()),
-    enabled: this.relation() !== '' && this.inlineArch() === null,
-  }));
-  protected readonly subArch = computed(() => this.inlineArch() ?? this.relationView.data()?.arch ?? null);
-
-  protected readonly columns = computed(() => {
-    const arch = this.subArch();
-    const fields = this.relationFields.data();
-    return arch && fields && !this.kanban()
-      ? buildListColumns(arch, fields, this.relation()).filter((column) => column.optional !== 'hide')
-      : [];
-  });
-  protected readonly cardFields = computed<CardField[]>(() => {
-    const arch = this.subArch();
-    return arch && this.kanban() ? buildCardFields(arch, this.relationFields.data() ?? {}) : [];
-  });
-  protected readonly cardButtons = computed(() => {
-    const arch = this.subArch();
-    return arch ? buildCardButtons(arch) : [];
-  });
+  protected readonly subView = inject(SubViewLoader);
+  protected readonly subArch = this.subView.arch;
+  protected readonly columns = this.subView.columns;
+  protected readonly cardFields = this.subView.cardFields;
+  protected readonly cardButtons = this.subView.cardButtons;
   protected readonly buttons = computed(() => {
     const arch = this.subArch();
     return arch && !this.kanban()
@@ -202,18 +172,10 @@ export class One2manyWidget extends FieldWidget {
   protected readonly hasRowActions = computed(() => this.buttons().length > 0 || this.deletable());
   protected readonly busy = signal(false);
 
-  protected readonly lines = injectQuery(() => {
-    const names = this.kanban()
-      ? this.cardFields().map((cardField) => cardField.name)
-      : this.columns().flatMap((column) => [
-          column.name,
-          ...(column.field.depends ?? []).map((dependency) => One2manyWidget.firstHop(dependency)),
-        ]);
-    return {
-      ...this.recordApi.readQuery(this.relation(), this.ids(), [...new Set(names)]),
-      enabled: this.ids().length > 0 && names.length > 0,
-    };
-  });
+  constructor() {
+    super();
+    this.subView.follow({ relation: this.relation, node: this.node, ids: this.ids, kanban: this.kanban });
+  }
 
   protected buttonIcon(button: ArchElement): IconName {
     const icon = button.attrs['icon'] ?? '';
@@ -228,7 +190,7 @@ export class One2manyWidget extends FieldWidget {
       () => recordId,
       () => this.screenTrail.entries(),
     );
-    const line = this.lines.data()?.find((record) => record.id === recordId) ?? { id: recordId };
+    const line = this.subView.lines().find((record) => record.id === recordId) ?? { id: recordId };
     await this.run(() => this.runner.run(button, line, host));
   }
 
@@ -280,9 +242,5 @@ export class One2manyWidget extends FieldWidget {
     await this.errorReporter.attempt(operation, this.busy);
     await this.mutations.refresh(this.relation());
     await this.mutations.refresh(this.form.model());
-  }
-
-  private static firstHop(dependency: string): string {
-    return dependency.split('.')[0] ?? dependency;
   }
 }
