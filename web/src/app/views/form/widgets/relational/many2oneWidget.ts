@@ -12,45 +12,49 @@ import type { Many2oneValue } from '../../../../core/api/types/recordValues';
 import type { SelectRecordRequest } from '../../../dialogs/selectRecordRequest';
 
 /**
- * A many2one as Odoo's: the linked record's name with the caret, the internal link that opens it (unless
- * `no_open`), and in its list «Create "…"» and «Create and edit...» (unless `no_create`) and «Search More...».
+ * A many2one: the linked record's name with the caret, or with the arrow that opens the record on hover (unless
+ * `no_open`); its list offers «Create "…"» and «Create and edit…» (unless `no_create`) and «Search more…».
  */
 @Component({
   selector: 'crisol-many2one-widget',
   imports: [IconButton, RecordAutocomplete, TranslocoPipe],
   template: `
-    <div class="group/many2one flex items-center gap-1">
-      <crisol-record-autocomplete
-        class="min-w-0 flex-1"
-        [relation]="relation()"
-        [inputId]="inputId()"
-        [displayText]="displayText()"
-        [placeholder]="placeholder()"
-        [invalid]="invalid()"
-        [clearable]="!field().required"
-        [caret]="true"
-        [creatable]="creatable()"
-        [searchable]="true"
-        (selected)="setValue($event)"
-        (cleared)="setValue(false)"
-        (createRequested)="create($event)"
-        (createAndEditRequested)="createAndEdit($event)"
-        (searchMoreRequested)="searchMore($event)"
-      />
-      @if (linkedId() !== null && openable()) {
+    <crisol-record-autocomplete
+      class="group/many2one"
+      [relation]="relation()"
+      [inputId]="inputId()"
+      [displayText]="displayText()"
+      [currentId]="linkedId()"
+      [placeholder]="placeholder()"
+      [invalid]="invalid()"
+      [caret]="!linkable()"
+      [withTool]="linkable()"
+      [creatable]="creatable()"
+      [editable]="editable()"
+      [searchable]="true"
+      (selected)="setValue($event)"
+      (cleared)="setValue(false)"
+      (createRequested)="create($event)"
+      (createAndEditRequested)="createAndEdit($event)"
+      (searchMoreRequested)="searchMore($event)"
+    >
+      @if (linkable()) {
         <button
           crisol-icon-button
+          crisolComboboxTool
           type="button"
           variant="accent"
-          size="sm"
+          size="xs"
           icon="arrowRight"
-          class="opacity-0 group-hover/many2one:opacity-100 focus-visible:opacity-100 max-md:opacity-100"
-          [iconSize]="15"
+          class="pointer-events-auto opacity-0 transition-opacity duration-120 group-hover/many2one:opacity-100
+            group-focus-within/many2one:opacity-100 focus-visible:opacity-100 max-md:opacity-100"
+          [iconSize]="14"
           [label]="'autocomplete.open' | transloco: { name: displayText() }"
+          (mousedown)="$event.preventDefault()"
           (click)="openLinked()"
         ></button>
       }
-    </div>
+    </crisol-record-autocomplete>
   `,
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,7 +76,9 @@ export class Many2oneWidget extends FieldWidget {
   });
   private readonly options = computed(() => new ArchElementReader(this.node()));
   protected readonly creatable = computed(() => !this.options().optionFlag('no_create'));
-  protected readonly openable = computed(() => !this.options().optionFlag('no_open'));
+  protected readonly editable = computed(() => this.creatable() && !this.options().optionFlag('no_create_edit'));
+  /** With a record and without `no_open`: the open arrow on hover takes the caret's place. */
+  protected readonly linkable = computed(() => this.linkedId() !== null && !this.options().optionFlag('no_open'));
 
   /** Odoo's quick create: a record named as typed. */
   protected async create(name: string): Promise<void> {

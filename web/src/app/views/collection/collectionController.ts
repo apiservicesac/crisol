@@ -113,7 +113,7 @@ export class CollectionController {
   readonly groupableFields = computed(() =>
     Object.entries(this.fields())
       .flatMap(([name, field]) =>
-        field && FieldTypes.isGroupableFieldType(field.type) ? [{ value: name, label: field.string }] : [],
+        field && FieldTypes.isGroupableFieldType(field.type) ? [{ key: name, label: field.string }] : [],
       )
       .sort((left, right) => left.label.localeCompare(right.label)),
   );

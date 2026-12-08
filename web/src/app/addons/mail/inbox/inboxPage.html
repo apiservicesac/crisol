@@ -33,7 +33,7 @@
             [class.bg-surface]="!notification.is_read"
             [class.border-line]="notification.is_read"
           >
-            <crisol-avatar size="entry" [name]="authorName(notification)" [src]="authorAvatar(notification)" />
+            <crisol-avatar size="xl" [name]="authorName(notification)" [src]="authorAvatar(notification)" />
             <div class="min-w-0">
               <p class="flex flex-wrap items-baseline gap-x-1.5">
                 <b class="font-semibold">{{ authorName(notification) }}</b>
@@ -50,7 +50,7 @@
                 <div class="mt-0.5 break-words text-ink [&_p]:my-0.5" [innerHTML]="body"></div>
               }
               @if (!notification.is_read) {
-                <button crisol-button type="button" variant="ghost" class="mt-1" (click)="markRead(notification.id)">
+                <button crisol-button type="button" variant="light" class="mt-1" (click)="markRead(notification.id)">
                   <crisol-icon name="check" [size]="14" />{{ 'mail.markAsRead' | transloco }}
                 </button>
               }

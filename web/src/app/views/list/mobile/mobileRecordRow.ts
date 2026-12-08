@@ -26,7 +26,7 @@ import { RelatedTags } from '../../shared/relatedTags';
       (click)="opened.emit()"
     >
       @if (hasPortrait()) {
-        <crisol-avatar class="row-span-3" size="portraitSmall" [name]="title()" [src]="imageUrl()" />
+        <crisol-avatar class="row-span-3" size="card" [name]="title()" [src]="imageUrl()" />
       }
       <b class="truncate font-semibold">{{ title() }}</b>
       <span>

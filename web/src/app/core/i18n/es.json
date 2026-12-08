@@ -159,16 +159,15 @@
     "minute": "Minuto"
   },
   "autocomplete": {
-    "placeholder": "Buscar…",
-    "clear": "Quitar valor",
     "error": "No se pudo buscar.",
-    "noResults": "Sin coincidencias",
-    "searchMore": "Buscar más...",
+    "searchMore": "Buscar más…",
     "create": "Crear «{{text}}»",
-    "createAndEdit": "Crear y editar...",
+    "createAndEdit": "Crear y editar…",
     "open": "Abrir {{name}}",
     "searchMoreTitle": "Buscar: {{field}}",
-    "select": "Seleccionar"
+    "select": "Seleccionar",
+    "placeholder": "Buscar…",
+    "noResults": "Sin coincidencias"
   },
   "many2many": {
     "add": "Agregar…",
@@ -410,9 +409,6 @@
       "empty": "Vacío",
       "readonly": "Solo lectura",
       "invalid": "Inválido",
-      "select": "Selección",
-      "selectDisabled": "Selección desactivada",
-      "selectInvalid": "Selección inválida",
       "textarea": "Texto largo",
       "unchecked": "Sin marcar",
       "checked": "Marcado",
@@ -435,7 +431,12 @@
       "listSkeleton": "Esqueleto de lista",
       "kanbanSkeleton": "Esqueleto de kanban",
       "formSkeleton": "Esqueleto de formulario",
-      "lines": "Líneas"
+      "lines": "Líneas",
+      "sizeSm": "Pequeño",
+      "pressed": "Presionado (activo)",
+      "combobox": "Lista desplegable",
+      "comboboxOpen": "Lista abierta",
+      "comboboxLinked": "Many2one con registro"
     },
     "screens": {
       "formDocument": "Documento: cabecera, barra de estado, botones inteligentes, pestañas",
@@ -454,8 +455,6 @@
     "variants": {
       "primary": "Primario",
       "secondary": "Secundario",
-      "soft": "Suave",
-      "ghost": "Fantasma",
       "link": "Enlace",
       "danger": "Peligro",
       "accent": "Acento",
@@ -464,7 +463,10 @@
       "inline": "en línea (formulario)",
       "neutral": "Neutro",
       "success": "Éxito",
-      "warning": "Advertencia"
+      "warning": "Advertencia",
+      "outline": "Contorno",
+      "light": "Ligero",
+      "muted": "Atenuado"
     },
     "groups": {
       "sizes": "Tamaños y otros",
@@ -478,7 +480,8 @@
       "avatars": "Avatares e iconos de app",
       "dialogs": "Diálogos",
       "toasts": "Avisos",
-      "menus": "Menús desplegables"
+      "menus": "Menús desplegables",
+      "combobox": "Lista desplegable"
     },
     "fieldModes": {
       "editable": "Editable",
@@ -658,5 +661,8 @@
         "text": "Indica por qué se perdió la oportunidad; quedará registrado en el historial."
       }
     }
+  },
+  "combobox": {
+    "empty": "Sin registros"
   }
 }

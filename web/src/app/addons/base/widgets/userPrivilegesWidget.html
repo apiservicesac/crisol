@@ -14,13 +14,14 @@
         @if (readonly()) {
           <span class="text-base">{{ chosenName(privilege) || '—' }}</span>
         } @else {
-          <crisol-select
-            [inline]="true"
+          <crisol-combobox
+            [inputId]="'privilege-' + privilege.id"
             [options]="options(privilege)"
-            [value]="chosen(privilege)"
+            [currentKey]="chosen(privilege)"
+            [text]="chosenName(privilege)"
             [placeholder]="privilege.placeholder || ('privileges.none' | transloco)"
             [ariaLabel]="privilege.name"
-            (valueChange)="choose(privilege, $event)"
+            (picked)="choose(privilege, $event.key)"
           />
         }
       </div>

@@ -3,7 +3,7 @@
     <div class="mb-4 flex flex-wrap items-center gap-2">
       <h1 class="text-xl font-semibold">{{ 'mail.myActivities' | transloco }}</h1>
       @if (model()) {
-        <a crisol-button variant="ghost" routerLink="/crisol/my-activities" class="ml-auto">{{
+        <a crisol-button variant="light" routerLink="/crisol/my-activities" class="ml-auto">{{
           'mail.allModels' | transloco
         }}</a>
       }
@@ -53,7 +53,7 @@
                     }}
                   </p>
                 </div>
-                <button crisol-button type="button" variant="ghost" (click)="markDone(activity.id)">
+                <button crisol-button type="button" variant="light" (click)="markDone(activity.id)">
                   <crisol-icon name="check" [size]="14" />{{ 'mail.markDone' | transloco }}
                 </button>
               </li>

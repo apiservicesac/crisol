@@ -35,7 +35,7 @@ import { FormContext } from '../host/formContext';
       <button
         crisol-button
         type="button"
-        [variant]="highlighted() ? 'primary' : 'soft'"
+        [variant]="highlighted() ? 'primary' : 'secondary'"
         [disabled]="form.busy()"
         (click)="run()"
       >

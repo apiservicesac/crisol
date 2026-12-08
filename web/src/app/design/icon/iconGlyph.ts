@@ -67,5 +67,5 @@ export class IconGlyph {
   readonly data = input.required<IconData>();
   /** Pixels; null lets CSS size it. */
   readonly size = input<number | null>(null);
-  readonly strokeWidth = input(1.75);
+  readonly strokeWidth = input(1.6);
 }

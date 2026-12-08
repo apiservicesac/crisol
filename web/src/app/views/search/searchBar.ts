@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input
 import { SearchInput } from '../../design/searchBox/searchInput';
 import { SearchBox } from '../../design/searchBox/searchBox';
 import { TranslocoPipe } from '@jsverse/transloco';
-import type { SelectOption } from '../../design/select/select';
+import type { ComboboxOption } from '../../design/combobox/comboboxItems';
 import type { CollectionState } from './collectionState';
 import { FacetChip } from './facetChip';
 import type { Favorite } from '../../core/api/types/favorite';
@@ -26,7 +26,7 @@ export class SearchBar {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly state = input.required<CollectionState>();
   readonly arch = input.required<SearchArch>();
-  readonly groupableFields = input.required<SelectOption[]>();
+  readonly groupableFields = input.required<ComboboxOption[]>();
   readonly favorites = input<Favorite[]>([]);
   readonly favoriteSaved = output<FavoriteChoice>();
   readonly favoriteRemoved = output<number>();

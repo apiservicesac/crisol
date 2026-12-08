@@ -11,15 +11,8 @@ export class StableColor {
     return `var(--color-portrait-${sum % StableColor.portraitColorCount})`;
   }
 
-  static initials(name: string, letters: 1 | 2): string {
-    const words = name.trim().split(/\s+/).filter(Boolean);
-    if (letters === 2 && words.length === 1) {
-      return name.trim().slice(0, 2).toUpperCase();
-    }
-    const text = words
-      .slice(0, letters)
-      .map((word) => word.charAt(0))
-      .join('');
-    return text.toUpperCase() || '?';
+  /** The first letter of a name, as the avatars show it. */
+  static initial(name: string): string {
+    return name.trim().charAt(0).toUpperCase() || '?';
   }
 }

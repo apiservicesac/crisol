@@ -25,7 +25,7 @@
           [attr.aria-selected]="index === highlighted()"
           (mousedown)="$event.preventDefault(); choose(partner, editor)"
         >
-          <crisol-avatar size="initial" [name]="partner[1]" [src]="partnerAvatar(partner[0])" />
+          <crisol-avatar size="sm" [name]="partner[1]" [src]="partnerAvatar(partner[0])" />
           <span class="truncate">{{ partner[1] }}</span>
         </li>
       }
@@ -42,7 +42,7 @@
           crisol-icon-button
           type="button"
           icon="close"
-          variant="ghost"
+          variant="muted"
           size="sm"
           [iconSize]="14"
           [label]="'mail.removeAttachment' | transloco"
@@ -61,7 +61,7 @@
     crisol-icon-button
     type="button"
     icon="paperclip"
-    variant="ghost"
+    variant="muted"
     [label]="'mail.attachFiles' | transloco"
     [disabled]="uploading()"
     (click)="picker.click()"
@@ -70,7 +70,7 @@
     crisol-icon-button
     type="button"
     icon="mention"
-    variant="ghost"
+    variant="muted"
     [label]="'mail.mention' | transloco"
     (click)="startMention(editor)"
   ></button>

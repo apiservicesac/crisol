@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/** The dot of an Odoo color index (0 to 11, the tag colors of `tokens.css`); 0 is "no color". */
+/** The 14 pixel dot of an Odoo color index (0 to 11, the tag colors of `tokens.css`); 0 is "no color". */
 @Component({
   selector: 'crisol-color-dot',
   template: ``,
   host: {
-    class: 'inline-block size-4 shrink-0 rounded-full border border-line align-middle',
+    class: 'inline-block size-3.5 shrink-0 rounded-full align-middle',
     '[style.background-color]': 'background()',
     '[attr.title]': 'label()',
     role: 'img',

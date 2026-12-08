@@ -1,21 +1,23 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
+/** A 30 by 18 pixel switch: grey when off, the accent when on. */
 @Component({
   selector: 'button[crisol-toggle]',
   template: `<span
-    class="absolute top-0.75 size-3.5 rounded-full bg-surface transition-[left]"
-    [class]="checked() ? 'left-4.25' : 'left-0.75'"
+    class="absolute top-0.5 left-0.5 size-3.5 rounded-full bg-on-accent shadow-[0_1px_2px_rgb(0_0_0/0.2)]
+      transition-transform duration-150 ease-out"
+    [class.translate-x-3]="checked()"
   ></span>`,
   host: {
     type: 'button',
     role: 'switch',
-    class: 'relative h-5 w-8.5 shrink-0 rounded-full transition-colors',
+    class: 'relative h-4.5 w-7.5 shrink-0 rounded-full transition-colors duration-150',
     '[class.bg-accent]': 'checked()',
     '[class.bg-line-strong]': '!checked()',
     '[attr.aria-checked]': 'checked()',
     '[disabled]': 'disabled()',
     '[class.opacity-50]': 'disabled()',
-    '[class.cursor-not-allowed]': 'disabled()',
+    '[class.cursor-default]': 'disabled()',
     '(click)': 'checked.set(!checked())',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,

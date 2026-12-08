@@ -27,27 +27,6 @@
           <crisol-catalog-specimen label="invalid">
             <input crisolInput [appearance]="appearance" [invalid]="true" value="" aria-label="invalid" />
           </crisol-catalog-specimen>
-          <crisol-catalog-specimen label="select">
-            <crisol-select ariaLabel="select" value="30" [options]="options" [inline]="appearance === 'inline'" />
-          </crisol-catalog-specimen>
-          <crisol-catalog-specimen label="selectDisabled">
-            <crisol-select
-              ariaLabel="select"
-              value="30"
-              [options]="options"
-              [disabled]="true"
-              [inline]="appearance === 'inline'"
-            />
-          </crisol-catalog-specimen>
-          <crisol-catalog-specimen label="selectInvalid">
-            <crisol-select
-              ariaLabel="select"
-              placeholder=" "
-              [options]="options"
-              [invalid]="true"
-              [inline]="appearance === 'inline'"
-            />
-          </crisol-catalog-specimen>
           <crisol-catalog-specimen label="textarea">
             <textarea
               crisolInput
@@ -60,6 +39,51 @@
         </div>
       </div>
     }
+  </div>
+
+  <div class="mt-4 rounded-lg border border-line bg-surface p-4 pb-28">
+    <h3 class="mb-3 text-sm font-semibold">{{ 'designCatalog.groups.combobox' | transloco }}</h3>
+    <div class="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-4">
+      <crisol-catalog-specimen label="combobox">
+        <crisol-combobox
+          inputId="catalog-combobox"
+          ariaLabel="combobox"
+          currentKey="30"
+          [text]="options[1]!.label"
+          [options]="options"
+        />
+      </crisol-catalog-specimen>
+      <crisol-catalog-specimen label="hover" state="hover">
+        <crisol-combobox
+          inputId="catalog-combobox-hover"
+          ariaLabel="hover"
+          [text]="options[0]!.label"
+          [options]="options"
+        />
+      </crisol-catalog-specimen>
+      <crisol-catalog-specimen label="invalid">
+        <crisol-combobox inputId="catalog-combobox-invalid" ariaLabel="invalid" [invalid]="true" [options]="options" />
+      </crisol-catalog-specimen>
+      <crisol-catalog-specimen label="comboboxOpen">
+        <div class="relative w-full">
+          <crisol-combobox
+            inputId="catalog-combobox-open"
+            ariaLabel="open"
+            currentKey="30"
+            [text]="options[1]!.label"
+            [options]="options"
+          />
+          <crisol-combobox-list
+            class="absolute top-full mt-0.5"
+            listId="catalog-combobox-list"
+            currentKey="30"
+            [activeIndex]="0"
+            [options]="options"
+            [commands]="commands"
+          />
+        </div>
+      </crisol-catalog-specimen>
+    </div>
   </div>
 
   <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -154,7 +178,9 @@
       <h3 class="mb-3 text-sm font-semibold">{{ 'designCatalog.groups.tags' | transloco }}</h3>
       <crisol-catalog-specimen label="tagColors">
         @for (color of colors; track color) {
-          <crisol-tag [color]="color">{{ 'designCatalog.sample.tags.color' | transloco }} {{ color }}</crisol-tag>
+          <crisol-tag [color]="color" [removeLabel]="color === 1 ? ('common.close' | transloco) : null"
+            >{{ 'designCatalog.sample.tags.color' | transloco }} {{ color }}</crisol-tag
+          >
         }
       </crisol-catalog-specimen>
       <crisol-catalog-specimen label="colorDots">
@@ -176,10 +202,9 @@
     <div class="rounded-lg border border-line bg-surface p-4">
       <h3 class="mb-3 text-sm font-semibold">{{ 'designCatalog.groups.avatars' | transloco }}</h3>
       <crisol-catalog-specimen label="avatarSizes">
-        <crisol-avatar name="Lucía Fernández" size="initial" />
-        <crisol-avatar name="Lucía Fernández" size="user" />
-        <crisol-avatar name="Andes Logística" size="entry" />
-        <crisol-avatar name="Pacífico Alimentos" size="portraitSmall" />
+        @for (size of avatarSizes; track size) {
+          <crisol-avatar name="Lucía Fernández" [size]="size" />
+        }
       </crisol-catalog-specimen>
       <crisol-catalog-specimen label="appTiles">
         @for (color of appColors; track color) {

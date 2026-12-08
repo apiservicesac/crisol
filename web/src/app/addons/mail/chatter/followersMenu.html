@@ -41,14 +41,14 @@
       }
       @for (follower of followers(); track follower.id) {
         <div class="flex items-center gap-2 rounded-sm px-2 py-1.5 hover:bg-sunken">
-          <crisol-avatar size="initial" [name]="follower.name || '—'" [src]="avatar(follower.partner_id)" />
+          <crisol-avatar size="sm" [name]="follower.name || '—'" [src]="avatar(follower.partner_id)" />
           <span class="min-w-0 flex-1 truncate" [attr.title]="follower.email || ''">{{ follower.name }}</span>
           @if (canWrite() || follower.partner_id === partnerId()) {
             <button
               crisol-icon-button
               type="button"
               icon="edit"
-              variant="ghost"
+              variant="muted"
               size="sm"
               [iconSize]="14"
               [label]="'mail.editSubscription' | transloco"
@@ -58,7 +58,7 @@
               crisol-icon-button
               type="button"
               icon="close"
-              variant="ghost"
+              variant="muted"
               size="sm"
               [iconSize]="14"
               [label]="'mail.removeFollower' | transloco"

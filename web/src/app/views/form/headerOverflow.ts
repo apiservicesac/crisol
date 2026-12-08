@@ -16,7 +16,7 @@ import { FormNode } from './nodes/formNode';
       cdkOverlayOrigin
       #origin="cdkOverlayOrigin"
       icon="more"
-      variant="soft"
+      variant="light"
       [label]="'form.moreActions' | transloco"
       [attr.aria-expanded]="open()"
       (click)="open.set(!open())"

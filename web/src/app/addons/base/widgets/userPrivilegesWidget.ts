@@ -5,7 +5,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { PermissionApi } from '../../../core/api/permissionApi';
 import type { Privilege } from '../../../core/api/types/privilegeCatalog';
-import { Select, type SelectOption } from '../../../design/select/select';
+import { Combobox } from '../../../design/combobox/combobox';
+import type { ComboboxOption } from '../../../design/combobox/comboboxItems';
 import { FieldWidget } from '../../../views/form/widgets/fieldWidget';
 
 /**
@@ -15,7 +16,7 @@ import { FieldWidget } from '../../../views/form/widgets/fieldWidget';
  */
 @Component({
   selector: 'crisol-user-privileges-widget',
-  imports: [Skeleton, Checkbox, Select, TranslocoPipe],
+  imports: [Skeleton, Checkbox, Combobox, TranslocoPipe],
   templateUrl: './userPrivilegesWidget.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,8 +40,8 @@ export class UserPrivilegesWidget extends FieldWidget {
     return ids;
   });
 
-  protected options(privilege: Privilege): SelectOption[] {
-    return privilege.groups.map((group) => ({ value: String(group.id), label: group.name }));
+  protected options(privilege: Privilege): ComboboxOption[] {
+    return privilege.groups.map((group) => ({ key: String(group.id), label: group.name }));
   }
 
   /** The highest group of the privilege the user has, as Odoo shows it. */

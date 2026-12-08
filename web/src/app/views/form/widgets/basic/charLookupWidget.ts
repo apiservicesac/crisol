@@ -36,7 +36,7 @@ import { FieldWidget } from '../fieldWidget';
           crisol-button
           type="button"
           icon="search"
-          variant="soft"
+          variant="secondary"
           class="shrink-0"
           [disabled]="looking() || text().trim() === ''"
           (click)="lookUp()"

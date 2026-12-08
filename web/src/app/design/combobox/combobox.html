@@ -1,0 +1,57 @@
+<input
+  crisolInput
+  role="combobox"
+  autocomplete="off"
+  aria-autocomplete="list"
+  class="cursor-pointer text-ellipsis focus:cursor-text"
+  [class]="withTool() ? 'pr-7' : 'pr-6'"
+  [class.text-subtle]="mutedText()"
+  [appearance]="appearance()"
+  [id]="inputId()"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="inputId() + '-list'"
+  [attr.aria-activedescendant]="activeRowId()"
+  [value]="typedText() ?? text()"
+  [placeholder]="placeholder()"
+  [invalid]="invalid()"
+  [disabled]="disabled()"
+  (focus)="focus($event)"
+  (click)="open() || focus($event)"
+  (blur)="leave()"
+  (input)="type($event)"
+  (keydown)="navigate($event)"
+/>
+<span class="pointer-events-none absolute top-1/2 right-0 flex -translate-y-1/2 items-center gap-0.5">
+  <ng-content select="[crisolComboboxTool]" />
+  @if (caret() && !disabled()) {
+    <span
+      class="grid w-4.5 place-items-center transition-transform duration-150 ease-out"
+      [class]="open() ? 'rotate-180 text-accent' : 'text-muted'"
+    >
+      <crisol-icon name="chevronDown" [size]="14" />
+    </span>
+  }
+</span>
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="host"
+  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayMinWidth]="minWidth()"
+  (detach)="close()"
+>
+  <crisol-combobox-list
+    [listId]="inputId() + '-list'"
+    [ariaLabel]="ariaLabel()"
+    [options]="shownOptions()"
+    [commands]="commands()"
+    [currentKey]="currentKey()"
+    [activeIndex]="activeIndex()"
+    [loading]="loading()"
+    [errorText]="errorText()"
+    [style.max-width.px]="maxWidth()"
+    (chosen)="chooseRow($event)"
+    (hovered)="activeIndex.set($event)"
+  />
+</ng-template>

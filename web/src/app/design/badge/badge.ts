@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 export type BadgeTone = 'neutral' | 'accent' | 'info' | 'warning' | 'success' | 'danger';
 
+/** A state badge: a rounded pill in a soft tone (neutral has a hairline). */
 @Component({
   selector: 'crisol-badge',
   template: `<ng-content />`,
@@ -10,7 +11,7 @@ export type BadgeTone = 'neutral' | 'accent' | 'info' | 'warning' | 'success' | 
 })
 export class Badge {
   private static readonly toneClasses: Record<BadgeTone, string> = {
-    neutral: 'bg-sunken text-muted',
+    neutral: 'bg-sunken text-muted shadow-[inset_0_0_0_1px_var(--color-line)]',
     accent: 'bg-accent-soft text-accent',
     info: 'bg-info-soft text-info',
     warning: 'bg-warning-soft text-warning',
@@ -22,7 +23,7 @@ export class Badge {
 
   protected readonly classes = computed(
     () =>
-      `inline-flex h-5.5 max-w-full items-center truncate rounded-full px-2 text-xs font-semibold whitespace-nowrap ` +
+      `inline-flex h-5 max-w-full items-center truncate rounded-full px-2 text-xs font-medium whitespace-nowrap ` +
       Badge.toneClasses[this.tone()],
   );
 }

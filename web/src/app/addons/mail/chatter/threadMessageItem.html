@@ -1,7 +1,7 @@
 @if (message().author; as author) {
-  <crisol-avatar size="entry" [name]="author[1]" [src]="authorAvatar(author[0])" />
+  <crisol-avatar size="xl" [name]="author[1]" [src]="authorAvatar(author[0])" />
 } @else {
-  <crisol-avatar size="entry" [name]="message().email_from || '—'" />
+  <crisol-avatar size="xl" [name]="message().email_from || '—'" />
 }
 <div class="min-w-0">
   <p class="flex flex-wrap items-baseline gap-x-1.5">

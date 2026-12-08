@@ -2,10 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { Icon } from '../icon/icon';
 import type { IconName } from '../icon/iconSet';
 
-export type IconButtonVariant = 'soft' | 'ghost' | 'light' | 'secondary' | 'accent';
-export type IconButtonSize = 'sm' | 'compact' | 'md' | 'lg';
+export type IconButtonVariant = 'light' | 'muted' | 'accent';
+export type IconButtonSize = 'xs' | 'sm' | 'md';
 
-/** Square icon-only button; `label` is its accessible name and tooltip. */
+/**
+ * Square icon-only button; `label` is its accessible name and tooltip. `light` in ink, `muted` in grey until hovered,
+ * `accent` for a link-like tool (a many2one's open arrow); 22, 28 or 32 pixels.
+ */
 @Component({
   selector: 'button[crisol-icon-button], a[crisol-icon-button]',
   imports: [Icon],
@@ -19,29 +22,27 @@ export type IconButtonSize = 'sm' | 'compact' | 'md' | 'lg';
 })
 export class IconButton {
   private static readonly variantClasses: Record<IconButtonVariant, string> = {
-    soft: 'border-transparent bg-sunken text-ink hover:bg-line active:bg-line-strong',
-    ghost: 'border-transparent bg-transparent text-muted hover:bg-sunken hover:text-ink active:bg-line',
-    light: 'border-transparent bg-transparent text-ink hover:bg-sunken active:bg-line',
-    secondary: 'border-line-strong bg-surface text-ink hover:bg-sunken active:bg-line',
-    accent: 'border-transparent bg-transparent text-accent hover:bg-accent-soft active:bg-accent-line',
+    light: 'text-ink hover:bg-hover',
+    muted: 'text-muted hover:bg-hover hover:text-ink',
+    accent: 'text-accent hover:bg-hover',
   };
 
   private static readonly sizeClasses: Record<IconButtonSize, string> = {
-    sm: 'size-6',
-    compact: 'size-7',
-    md: 'size-control',
-    lg: 'size-10',
+    xs: 'size-5.5 rounded-sm',
+    sm: 'size-7 rounded-md',
+    md: 'size-control rounded-md',
   };
 
   readonly icon = input.required<IconName>();
   readonly label = input.required<string>();
-  readonly variant = input<IconButtonVariant>('soft');
+  readonly variant = input<IconButtonVariant>('light');
   readonly size = input<IconButtonSize>('md');
-  readonly iconSize = input(18);
+  readonly iconSize = input(16);
 
   protected readonly classes = computed(
     () =>
-      `inline-grid shrink-0 place-items-center rounded-md border transition-colors disabled:cursor-not-allowed ` +
-      `disabled:opacity-50 ${IconButton.sizeClasses[this.size()]} ${IconButton.variantClasses[this.variant()]}`,
+      `inline-grid shrink-0 place-items-center border-0 bg-transparent transition-colors duration-120 ` +
+      `disabled:cursor-default disabled:opacity-40 ${IconButton.sizeClasses[this.size()]} ` +
+      IconButton.variantClasses[this.variant()],
   );
 }

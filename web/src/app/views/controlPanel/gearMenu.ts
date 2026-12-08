@@ -27,7 +27,7 @@ export interface GearAction {
   imports: [Button, Icon, MenuItem, MenuPanel, MenuSeparator, MenuTrigger, TranslocoPipe],
   template: `
     @if (labeled()) {
-      <button crisol-button type="button" variant="soft" icon="gear" ngMenuTrigger [menu]="panel.menu">
+      <button crisol-button type="button" variant="secondary" icon="gear" ngMenuTrigger [menu]="panel.menu">
         {{ 'controlPanel.actions' | transloco }}
       </button>
     } @else if (actions().length > 0 || reports.reports().length > 0) {

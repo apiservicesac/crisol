@@ -1,36 +1,55 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { ArchElementReader } from '../../../../core/arch/archElementReader';
+import { Combobox } from '../../../../design/combobox/combobox';
+import type { ComboboxOption } from '../../../../design/combobox/comboboxItems';
 import { Radio } from '../../../../design/radio/radio';
-import { Select } from '../../../../design/select/select';
 import { FieldWidget } from '../fieldWidget';
 
-/** A select, or radios with `widget="radio"`. */
+/**
+ * A selection: the shared combobox, its label as text when read-only, or radios with `widget="radio"` (one under the
+ * other, side by side with `options="{'horizontal': true}"`).
+ */
 @Component({
   selector: 'crisol-selection-widget',
-  imports: [Radio, Select],
+  imports: [Combobox, Radio],
   template: `
     @if (node().attrs['widget'] === 'radio') {
-      <div class="flex min-h-7.5 flex-wrap items-center gap-x-4" role="radiogroup">
-        @for (option of options(); track option.value) {
+      <div
+        role="radiogroup"
+        class="flex"
+        [class]="
+          horizontal()
+            ? 'min-h-field flex-wrap items-center gap-x-4.5 gap-y-1.5'
+            : 'flex-col items-start gap-1.5 pt-1.25 pb-1 *:min-h-5'
+        "
+        [attr.aria-label]="field().string"
+      >
+        @for (option of options(); track option.key) {
           <crisol-radio
             [name]="inputId()"
-            [checked]="option.value === selected()"
+            [checked]="option.key === selected()"
             [disabled]="readonly()"
-            (selected)="choose(option.value)"
+            (selected)="setValue(option.key)"
           >
             {{ option.label }}
           </crisol-radio>
         }
       </div>
+    } @else if (readonly()) {
+      <span class="block min-h-field py-[calc((var(--spacing-field)-1.4em)/2)] leading-[1.4] break-words">{{
+        selectedLabel()
+      }}</span>
     } @else {
-      <crisol-select
-        [selectId]="inputId()"
-        [inline]="true"
+      <crisol-combobox
+        [inputId]="inputId()"
+        [text]="selectedLabel()"
+        [currentKey]="selected()"
         [options]="options()"
-        [placeholder]="''"
-        [value]="selected()"
-        [disabled]="readonly()"
+        [filterLocally]="true"
+        [placeholder]="placeholder()"
         [invalid]="invalid()"
-        (valueChange)="choose($event)"
+        [ariaLabel]="field().string"
+        (picked)="setValue($event.key)"
       />
     }
   `,
@@ -38,15 +57,15 @@ import { FieldWidget } from '../fieldWidget';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectionWidget extends FieldWidget {
-  protected readonly options = computed(() =>
-    (this.field().selection ?? []).map(([value, label]) => ({ value, label })),
+  protected readonly options = computed<ComboboxOption[]>(() =>
+    (this.field().selection ?? []).map(([key, label]) => ({ key, label })),
   );
   protected readonly selected = computed(() => {
     const value = this.value();
-    return typeof value === 'string' ? value : '';
+    return typeof value === 'string' ? value : null;
   });
-
-  protected choose(value: string): void {
-    this.setValue(value === '' ? false : value);
-  }
+  protected readonly selectedLabel = computed(
+    () => this.options().find((option) => option.key === this.selected())?.label ?? '',
+  );
+  protected readonly horizontal = computed(() => new ArchElementReader(this.node()).optionFlag('horizontal'));
 }

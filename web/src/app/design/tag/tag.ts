@@ -1,15 +1,33 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Icon } from '../icon/icon';
 
 /**
- * A tag chip in one of Odoo's twelve tag colors (`tokens.css`): 0 is "no color", grey; the others tint the chip with
- * their color.
+ * A tag chip in one of Odoo's twelve tag colors (`tokens.css`, 0 is grey): a pale tint of the color with a darker
+ * text and a hairline of it. With `removeLabel` it ends in a small × that emits `removed`.
  */
 @Component({
   selector: 'crisol-tag',
-  template: `<ng-content />`,
+  imports: [Icon],
+  template: `<span class="truncate"><ng-content /></span>
+    @if (removeLabel(); as label) {
+      <button
+        type="button"
+        class="-mr-0.75 grid size-3.5 shrink-0 place-items-center rounded-full p-0 opacity-70 hover:bg-[color-mix(in_srgb,var(--tag-color)_25%,transparent)] hover:opacity-100"
+        [attr.aria-label]="label"
+        (click)="removed.emit()"
+      >
+        <crisol-icon name="close" [size]="10" [strokeWidth]="2.2" />
+      </button>
+    }`,
   host: {
-    class: 'inline-flex h-5.5 max-w-full items-center gap-1 truncate rounded-full px-2 text-xs font-semibold text-ink',
-    '[style.background-color]': 'background()',
+    class:
+      'inline-flex h-5 max-w-full shrink-0 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap ' +
+      'bg-[color-mix(in_srgb,var(--tag-color)_16%,var(--color-surface))] ' +
+      'text-[color-mix(in_srgb,var(--tag-color)_62%,var(--color-ink))] ' +
+      'shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--tag-color)_22%,transparent)] ' +
+      'dark:text-[color-mix(in_srgb,var(--tag-color)_50%,#fff)] ' +
+      'dark:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--tag-color)_28%,transparent)]',
+    '[style.--tag-color]': 'colorToken()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -17,11 +35,12 @@ export class Tag {
   static readonly colorCount = 12;
 
   readonly color = input(0);
+  /** The accessible name of the remove button; without it the tag cannot be removed. */
+  readonly removeLabel = input<string | null>(null);
+  readonly removed = output();
 
-  protected readonly background = computed(() => {
+  protected readonly colorToken = computed(() => {
     const index = Math.trunc(this.color());
-    return index > 0 && index < Tag.colorCount
-      ? `color-mix(in srgb, var(--color-tag-${index}) 30%, var(--color-surface))`
-      : 'var(--color-tag-0)';
+    return `var(--color-tag-${index > 0 && index < Tag.colorCount ? index : 0})`;
   });
 }

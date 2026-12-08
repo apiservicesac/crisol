@@ -5,7 +5,8 @@ import { Checkbox } from '../../design/checkbox/checkbox';
 import { Icon } from '../../design/icon/icon';
 import { IconButton } from '../../design/iconButton/iconButton';
 import { Input } from '../../design/input/input';
-import { Select, type SelectOption } from '../../design/select/select';
+import { Combobox } from '../../design/combobox/combobox';
+import type { ComboboxOption } from '../../design/combobox/comboboxItems';
 import type { CollectionState } from './collectionState';
 import type { Favorite } from '../../core/api/types/favorite';
 import type { FavoriteChoice } from '../../core/api/types/favoriteChoice';
@@ -14,7 +15,7 @@ import type { SearchArch } from './searchArch';
 /** Filters, Group by and Favorites (saved searches, `ir.filters`), opened from the search bar toggle. */
 @Component({
   selector: 'crisol-search-menu',
-  imports: [Button, Checkbox, Icon, IconButton, Input, Select, TranslocoPipe],
+  imports: [Button, Checkbox, Icon, IconButton, Input, Combobox, TranslocoPipe],
   templateUrl: './searchMenu.html',
   host: {
     class:
@@ -26,7 +27,7 @@ import type { SearchArch } from './searchArch';
 export class SearchMenu {
   readonly state = input.required<CollectionState>();
   readonly arch = input.required<SearchArch>();
-  readonly groupableFields = input.required<SelectOption[]>();
+  readonly groupableFields = input.required<ComboboxOption[]>();
   readonly favorites = input.required<Favorite[]>();
   readonly favoriteSaved = output<FavoriteChoice>();
   readonly favoriteRemoved = output<number>();
@@ -40,6 +41,10 @@ export class SearchMenu {
     const groupBy = this.state().groupBy()?.groupBy ?? '';
     return this.arch().groupBys.some((spec) => spec.groupBy === groupBy) ? '' : groupBy;
   });
+
+  protected readonly customGroupLabel = computed(
+    () => this.groupableFields().find((option) => option.key === this.customGroupValue())?.label ?? '',
+  );
 
   protected isFilterActive(filterName: string): boolean {
     return this.state().activeFilters().includes(filterName);
@@ -71,9 +76,9 @@ export class SearchMenu {
   }
 
   protected chooseCustomGroup(fieldName: string): void {
-    const option = this.groupableFields().find((candidate) => candidate.value === fieldName);
+    const option = this.groupableFields().find((candidate) => candidate.key === fieldName);
     if (option) {
-      this.state().toggleGroupBy({ groupBy: option.value, label: option.label });
+      this.state().toggleGroupBy({ groupBy: option.key, label: option.label });
     } else {
       this.state().groupBy.set(null);
     }

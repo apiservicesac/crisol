@@ -31,7 +31,7 @@ type CellPresentation =
     @switch (presentation()) {
       @case ('avatar') {
         <span class="flex items-center gap-2.5 font-medium">
-          <crisol-avatar size="initial" [name]="text()" [src]="imageUrl()" />
+          <crisol-avatar size="md" [name]="text()" [src]="imageUrl()" />
           <span class="truncate">{{ text() }}</span>
         </span>
       }

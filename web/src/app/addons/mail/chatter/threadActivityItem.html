@@ -19,13 +19,13 @@
   }
   @if (canWrite()) {
     <div class="mt-1 flex flex-wrap gap-1">
-      <button crisol-button type="button" variant="ghost" (click)="feedbackOpen.set(!feedbackOpen())">
+      <button crisol-button type="button" variant="light" (click)="feedbackOpen.set(!feedbackOpen())">
         <crisol-icon name="check" [size]="14" />{{ 'mail.markDone' | transloco }}
       </button>
-      <button crisol-button type="button" variant="ghost" (click)="edit.emit(activity().id)">
+      <button crisol-button type="button" variant="light" (click)="edit.emit(activity().id)">
         <crisol-icon name="edit" [size]="14" />{{ 'mail.edit' | transloco }}
       </button>
-      <button crisol-button type="button" variant="ghost" (click)="cancel()">
+      <button crisol-button type="button" variant="light" (click)="cancel()">
         <crisol-icon name="close" [size]="14" />{{ 'common.cancel' | transloco }}
       </button>
     </div>

@@ -1,13 +1,12 @@
-import { Directive, computed, input } from '@angular/core';
+import { Directive, ElementRef, computed, inject, input } from '@angular/core';
 
 export type InputAppearance = 'boxed' | 'inline' | 'title' | 'bare';
 
 /**
- * Text control look. `boxed` is the toolbar/dialog input; `inline` is the form field as Odoo draws it: no box, a line
- * under it on hover and focus, plain text when read-only; `title` is the same in the title's large type; `bare` has
- * no line, for a control that draws its own (the many2many tags). A boxed
- * input keeps its box when read-only and dashes it when disabled, so neither reads as plain text. An invalid
- * control (after a failed save) has the danger line on a pink background, as Odoo's, instead of its normal border.
+ * Text control look. `inline` is the form field: no box, a line under it on hover and in the accent on focus;
+ * `title` is the same in the form title's large type; `boxed` has a hairline box (notes, invitations); `bare` has no
+ * line, for a control that draws its own (the many2many tags). A text area grows from three lines. An invalid control
+ * (after a failed save) has the danger line.
  */
 @Directive({
   selector: 'input[crisolInput], textarea[crisolInput]',
@@ -18,39 +17,32 @@ export type InputAppearance = 'boxed' | 'inline' | 'title' | 'bare';
 })
 export class Input {
   private static readonly appearanceClasses: Record<InputAppearance, string> = {
-    boxed: 'h-control rounded-md border px-2.5 text-base focus:ring-3',
-    inline: 'h-control border-0 border-b px-0.5 text-base',
-    title: 'border-0 border-b px-0 py-0.5 text-2xl font-semibold tracking-tight',
-    bare: 'h-control border-0 px-0.5 text-base',
+    boxed: 'h-field rounded-md border px-2.5 py-2 text-base',
+    inline: 'h-field border-0 border-b px-px text-base',
+    title: 'border-0 border-b px-0 pt-0.5 pb-0.75 text-2xl leading-[1.2] font-normal tracking-[-0.018em]',
+    bare: 'h-5.5 border-0 px-px text-base',
   };
   private static readonly validClasses: Record<InputAppearance, string> = {
-    boxed: 'border-line-strong focus:border-accent focus:ring-accent-soft',
+    boxed: 'border-line focus:border-accent',
     inline: 'border-transparent hover:border-line-strong focus:border-accent',
     title: 'border-transparent hover:border-line-strong focus:border-accent',
     bare: '',
   };
-  private static readonly invalidClasses = 'border-danger focus:ring-danger-soft';
 
+  private static readonly textAreaClasses = 'h-auto! min-h-16 resize-y py-1.5! leading-normal';
+
+  private readonly textArea = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'TEXTAREA';
   readonly appearance = input<InputAppearance>('boxed');
   readonly invalid = input(false);
 
-  private readonly background = computed(() => {
-    if (this.invalid()) {
-      return 'bg-danger-soft';
-    }
-    return this.appearance() === 'boxed' ? 'bg-surface' : 'bg-transparent';
-  });
-
   protected readonly classes = computed(() =>
     [
-      'w-full min-w-0 text-ink outline-none transition-[border-color,box-shadow] placeholder:text-subtle',
-      'disabled:cursor-not-allowed disabled:text-muted',
-      this.appearance() === 'boxed'
-        ? 'disabled:border-dashed disabled:bg-sunken read-only:focus:ring-0'
-        : 'read-only:border-transparent read-only:bg-transparent read-only:focus:ring-0',
+      'w-full min-w-0 bg-transparent text-ink outline-none placeholder:text-placeholder',
+      'transition-[border-color,background-color] duration-120 focus:shadow-none focus-visible:shadow-none',
+      'disabled:cursor-default disabled:text-muted read-only:border-transparent',
       Input.appearanceClasses[this.appearance()],
-      this.invalid() ? Input.invalidClasses : Input.validClasses[this.appearance()],
-      this.background(),
+      this.invalid() ? 'border-danger! hover:border-danger focus:border-danger' : Input.validClasses[this.appearance()],
+      this.textArea ? Input.textAreaClasses : '',
     ].join(' '),
   );
 }

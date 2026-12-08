@@ -1,40 +1,69 @@
-import { CdkConnectedOverlay, type ConnectedPosition } from '@angular/cdk/overlay';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../../../core/api/recordApi';
 import type { Many2oneValue } from '../../../../core/api/types/recordValues';
-import { Icon } from '../../../../design/icon/icon';
-import { Input, type InputAppearance } from '../../../../design/input/input';
-import { Skeleton } from '../../../../design/skeleton/skeleton';
+import { Combobox } from '../../../../design/combobox/combobox';
+import type { ComboboxCommand, ComboboxCommandChoice, ComboboxOption } from '../../../../design/combobox/comboboxItems';
+import { ComboboxText } from '../../../../design/combobox/comboboxText';
+import type { InputAppearance } from '../../../../design/input/input';
 
 /**
- * ARIA combobox over `name_search` of a related model, shared by many2one and many2many. Hand-written instead of
- * `ngCombobox` because its options come from the server on every keystroke.
+ * The combobox of a related model, shared by many2one and many2many: `name_search` on every keystroke, the first
+ * eight records, then «Search more…» when there are more, «Create "…"» (unless `no_create`) and «Create and edit…»
+ * (unless `no_create_edit`).
  */
 @Component({
   selector: 'crisol-record-autocomplete',
-  imports: [CdkConnectedOverlay, Icon, Input, Skeleton, TranslocoPipe],
-  templateUrl: './recordAutocomplete.html',
-  host: { class: 'group relative block' },
+  imports: [Combobox, TranslocoPipe],
+  template: `
+    <crisol-combobox
+      [inputId]="inputId()"
+      [text]="displayText()"
+      [currentKey]="currentKey()"
+      [options]="options()"
+      [commands]="commands()"
+      [loading]="search.isPending()"
+      [errorText]="search.isError() ? ('autocomplete.error' | transloco) : null"
+      [placeholder]="placeholder()"
+      [ariaLabel]="ariaLabel()"
+      [invalid]="invalid()"
+      [appearance]="appearance()"
+      [caret]="caret()"
+      [withTool]="withTool()"
+      (queryChange)="query.set($event)"
+      (openedChange)="opened($event)"
+      (picked)="pick($event)"
+      (cleared)="cleared.emit()"
+      (commandChosen)="run($event)"
+    >
+      <ng-content select="[crisolComboboxTool]" ngProjectAs="[crisolComboboxTool]" />
+    </crisol-combobox>
+  `,
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecordAutocomplete {
+  private static readonly shownCount = 8;
+
   private readonly recordApi = inject(RecordApi);
-  protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly transloco = inject(TranslocoService);
   readonly relation = input.required<string>();
   readonly inputId = input.required<string>();
   readonly displayText = input('');
+  readonly currentId = input<number | null>(null);
   readonly excludedIds = input<number[]>([]);
   readonly placeholder = input('');
+  readonly ariaLabel = input<string | null>(null);
   readonly invalid = input(false);
   readonly appearance = input<InputAppearance>('inline');
-  readonly clearable = input(false);
-  /** Odoo's many2one: the caret on hover and focus, so it reads as a choice and not as free text. */
-  readonly caret = input(false);
-  /** Offers to create a record named as typed («Create "…"», «Create and edit...»), unless `no_create`. */
+  readonly caret = input(true);
+  readonly withTool = input(false);
+  /** Offers «Create "…"» for the typed text. */
   readonly creatable = input(false);
-  /** Offers «Search More...» after the results. */
+  /** Offers «Create and edit…» for the typed text. */
+  readonly editable = input(false);
+  /** Offers «Search more…» when there are more records than shown. */
   readonly searchable = input(false);
   readonly selected = output<Many2oneValue>();
   readonly cleared = output();
@@ -43,84 +72,60 @@ export class RecordAutocomplete {
   readonly createAndEditRequested = output<string>();
   readonly searchMoreRequested = output<string>();
 
-  protected readonly open = signal(false);
-  /** The list is as wide as the field. */
-  protected readonly listWidth = signal(0);
-  /** Below the field, or above it when there is no room below, as Odoo's autocomplete. */
-  protected readonly positions: ConnectedPosition[] = [
-    { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
-    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
-  ];
-  protected readonly typedText = signal<string | null>(null);
-  protected readonly activeIndex = signal(0);
+  protected readonly query = signal('');
+  private readonly listOpen = signal(false);
   protected readonly search = injectQuery(() => ({
-    ...this.recordApi.nameSearchQuery(this.relation(), this.typedText() ?? ''),
+    ...this.recordApi.nameSearchQuery(this.relation(), this.query(), RecordAutocomplete.shownCount + 1),
     meta: { errorDisplay: 'inline' },
-    enabled: this.open(),
+    enabled: this.listOpen(),
   }));
-  protected readonly results = computed(() =>
+  private readonly results = computed(() =>
     (this.search.data() ?? []).filter(([id]) => !this.excludedIds().includes(id)),
   );
-  protected readonly activeOptionId = computed(() =>
-    this.open() && this.results()[this.activeIndex()] ? `${this.inputId()}-option-${this.activeIndex()}` : null,
+  protected readonly currentKey = computed(() => {
+    const id = this.currentId();
+    return id === null ? null : String(id);
+  });
+  protected readonly options = computed<ComboboxOption[]>(() =>
+    this.results()
+      .slice(0, RecordAutocomplete.shownCount)
+      .map(([id, name]) => ({ key: String(id), label: name })),
   );
-
-  protected openList(event: FocusEvent): void {
-    if (event.target instanceof HTMLInputElement) {
-      event.target.select();
+  protected readonly commands = computed<ComboboxCommand[]>(() => {
+    const commands: ComboboxCommand[] = [];
+    const typed = this.query().trim();
+    if (this.searchable() && this.results().length > RecordAutocomplete.shownCount) {
+      commands.push({ key: 'searchMore', label: this.transloco.translate('autocomplete.searchMore') });
     }
-    this.showList();
-  }
-
-  protected type(event: Event): void {
-    if (event.target instanceof HTMLInputElement) {
-      this.typedText.set(event.target.value);
-      this.activeIndex.set(0);
-      this.showList();
-    }
-  }
-
-  protected navigate(event: KeyboardEvent): void {
-    const count = this.results().length;
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      this.showList();
-      this.activeIndex.update((index) => Math.min(index + 1, Math.max(count - 1, 0)));
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      this.activeIndex.update((index) => Math.max(index - 1, 0));
-    } else if (event.key === 'Enter' && this.open()) {
-      event.preventDefault();
-      const result = this.results()[this.activeIndex()];
-      if (result) {
-        this.choose(result);
+    const exists = this.results().some(([, name]) => ComboboxText.normalized(name) === ComboboxText.normalized(typed));
+    if (typed && this.creatable() && !exists) {
+      commands.push({ key: 'create', label: this.transloco.translate('autocomplete.create', { text: typed }) });
+      if (this.editable()) {
+        commands.push({ key: 'createAndEdit', label: this.transloco.translate('autocomplete.createAndEdit') });
       }
-    } else if (event.key === 'Escape' && this.open()) {
-      event.stopPropagation();
-      this.close();
+    }
+    return commands;
+  });
+
+  protected opened(open: boolean): void {
+    this.listOpen.set(open);
+    if (!open) {
+      this.query.set('');
     }
   }
 
-  protected choose(result: Many2oneValue): void {
-    this.selected.emit(result);
-    this.close();
+  protected pick(option: ComboboxOption): void {
+    const id = Number(option.key);
+    this.selected.emit([id, option.label]);
   }
 
-  /** Hands what was typed to the widget (create, create and edit, search more) and closes the list. */
-  protected request(requested: { emit(text: string): void }): void {
-    const text = this.typedText() ?? '';
-    this.close();
-    requested.emit(text);
-  }
-
-  protected close(): void {
-    this.open.set(false);
-    this.typedText.set(null);
-    this.activeIndex.set(0);
-  }
-
-  private showList(): void {
-    this.listWidth.set(this.host.nativeElement.offsetWidth);
-    this.open.set(true);
+  protected run({ key: command, text }: ComboboxCommandChoice): void {
+    if (command === 'searchMore') {
+      this.searchMoreRequested.emit(text);
+    } else if (command === 'create') {
+      this.createRequested.emit(text.trim());
+    } else if (command === 'createAndEdit') {
+      this.createAndEditRequested.emit(text.trim());
+    }
   }
 }

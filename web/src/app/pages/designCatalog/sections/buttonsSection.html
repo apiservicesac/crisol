@@ -41,6 +41,11 @@
     <div class="rounded-lg border border-line bg-surface p-4">
       <h3 class="mb-3 text-sm font-semibold">{{ 'designCatalog.groups.sizes' | transloco }}</h3>
       <div class="flex flex-wrap items-end gap-6">
+        <crisol-catalog-specimen label="sizeSm">
+          <button crisol-button type="button" size="sm">
+            {{ 'designCatalog.sample.buttons.confirm' | transloco }}
+          </button>
+        </crisol-catalog-specimen>
         <crisol-catalog-specimen label="sizeMd">
           <button crisol-button type="button" variant="primary">
             {{ 'designCatalog.sample.buttons.confirm' | transloco }}
@@ -53,6 +58,11 @@
         </crisol-catalog-specimen>
         <crisol-catalog-specimen label="link">
           <a crisol-button variant="link" href="#buttons">{{ 'designCatalog.sample.buttons.link' | transloco }}</a>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="pressed">
+          <button crisol-button type="button" [pressed]="true">
+            {{ 'designCatalog.sample.buttons.confirm' | transloco }}
+          </button>
         </crisol-catalog-specimen>
         <crisol-catalog-specimen label="loading">
           <button crisol-button type="button" variant="primary" [loading]="true">
@@ -80,15 +90,15 @@
               icon="close"
               [label]="'common.close' | transloco"
               size="sm"
-              [iconSize]="14"
               [variant]="variant"
             ></button>
             <button
               crisol-icon-button
               type="button"
-              icon="search"
+              icon="arrowRight"
               [label]="'search.label' | transloco"
-              size="lg"
+              size="xs"
+              [iconSize]="14"
               [variant]="variant"
             ></button>
           </crisol-catalog-specimen>

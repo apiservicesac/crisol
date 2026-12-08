@@ -24,7 +24,7 @@
     <button
       crisol-icon-button
       type="button"
-      variant="ghost"
+      variant="muted"
       size="sm"
       icon="close"
       [label]="'many2many.removeLine' | transloco"
@@ -45,7 +45,7 @@
       (selected)="add($event)"
     />
   } @else {
-    <button crisol-button type="button" variant="ghost" class="mt-1" (click)="adding.set(true)">
+    <button crisol-button type="button" variant="light" class="mt-1" (click)="adding.set(true)">
       {{ 'list.addLine' | transloco }}
     </button>
   }

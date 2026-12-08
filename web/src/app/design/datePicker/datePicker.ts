@@ -3,7 +3,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { LocaleStore } from '../../core/i18n/localeStore';
 import { Icon } from '../icon/icon';
 import { IconButton } from '../iconButton/iconButton';
-import { Select, type SelectOption } from '../select/select';
+import { Combobox } from '../combobox/combobox';
+import type { ComboboxOption } from '../combobox/comboboxItems';
 import { CalendarDay } from './calendarDay';
 
 /**
@@ -12,7 +13,7 @@ import { CalendarDay } from './calendarDay';
  */
 @Component({
   selector: 'crisol-date-picker',
-  imports: [Icon, IconButton, Select, TranslocoPipe],
+  imports: [Icon, IconButton, Combobox, TranslocoPipe],
   templateUrl: './datePicker.html',
   host: { class: 'block w-68 rounded-xl border border-line bg-surface p-2 shadow-overlay' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,8 +55,8 @@ export class DatePicker {
       };
     });
   });
-  protected readonly hours: SelectOption[] = DatePicker.numbers(24);
-  protected readonly minutes: SelectOption[] = DatePicker.numbers(60);
+  protected readonly hours: ComboboxOption[] = DatePicker.numbers(24);
+  protected readonly minutes: ComboboxOption[] = DatePicker.numbers(60);
   protected readonly hour = computed(() => String(this.selected()?.getHours() ?? 0));
   protected readonly minute = computed(() => String(this.selected()?.getMinutes() ?? 0));
 
@@ -95,9 +96,9 @@ export class DatePicker {
     return new Date(date.getFullYear(), date.getMonth(), 1);
   }
 
-  private static numbers(count: number): SelectOption[] {
+  private static numbers(count: number): ComboboxOption[] {
     return Array.from({ length: count }, (_, index) => ({
-      value: String(index),
+      key: String(index),
       label: String(index).padStart(2, '0'),
     }));
   }

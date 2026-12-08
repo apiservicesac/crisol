@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { TranslocoPipe } from '@jsverse/transloco';
 import { DateTimeFormatter } from '../../../core/format/dateTimeFormatter';
 import { Icon } from '../../../design/icon/icon';
-import { Select } from '../../../design/select/select';
+import { Combobox } from '../../../design/combobox/combobox';
 import { Tooltip } from '../../../design/tooltip/tooltip';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FieldWidget } from '../../../views/form/widgets/fieldWidget';
@@ -14,19 +14,19 @@ import { FieldWidget } from '../../../views/form/widgets/fieldWidget';
  */
 @Component({
   selector: 'crisol-timezone-mismatch-widget',
-  imports: [Icon, Select, Tooltip, TranslocoPipe],
+  imports: [Combobox, Icon, Tooltip, TranslocoPipe],
   template: `
     <div class="flex items-center gap-2">
-      <crisol-select
+      <crisol-combobox
         class="min-w-0 flex-1"
-        [selectId]="inputId()"
-        [inline]="true"
+        [inputId]="inputId()"
         [options]="options()"
-        [placeholder]="''"
-        [value]="selected()"
+        [filterLocally]="true"
+        [currentKey]="selected()"
+        [text]="selectedLabel()"
         [disabled]="readonly()"
         [invalid]="invalid()"
-        (valueChange)="choose($event)"
+        (picked)="choose($event.key)"
       />
       @if (mismatch()) {
         <span
@@ -65,10 +65,13 @@ export class TimezoneMismatchWidget extends FieldWidget {
     this.selected() === '' ? 'form.timezoneMissing' : 'form.timezoneMismatch',
   );
   protected readonly options = computed(() =>
-    (this.field().selection ?? []).map(([value, label]) => ({
-      value,
-      label: this.mismatch() && value === this.selected() ? `${label} (${this.userTime()})` : label,
+    (this.field().selection ?? []).map(([key, label]) => ({
+      key,
+      label: this.mismatch() && key === this.selected() ? `${label} (${this.userTime()})` : label,
     })),
+  );
+  protected readonly selectedLabel = computed(
+    () => this.options().find((option) => option.key === this.selected())?.label ?? '',
   );
 
   protected choose(value: string): void {

@@ -4,7 +4,6 @@ import { injectQuery } from '@tanstack/angular-query';
 import { ServerJson } from '../../../../core/api/serverJson';
 import { RecordApi } from '../../../../core/api/recordApi';
 import type { Many2oneValue } from '../../../../core/api/types/recordValues';
-import { Icon } from '../../../../design/icon/icon';
 import { Tag } from '../../../../design/tag/tag';
 import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import type { RelatedTag } from '../../../../core/data/relatedTag';
@@ -12,37 +11,34 @@ import { RecordAutocomplete } from './recordAutocomplete';
 import { FieldWidget } from '../fieldWidget';
 
 /**
- * Tags: the related records' names as chips in their colors (`options="{'color_field': 'color'}"`), removable, plus
- * an autocomplete to add one.
+ * Tags: the related records' names as chips in their colors (`options="{'color_field': 'color'}"`), removable, and
+ * after them the combobox that adds one.
  */
 @Component({
   selector: 'crisol-many2many-tags-widget',
-  imports: [Icon, RecordAutocomplete, Tag, TranslocoPipe],
+  imports: [RecordAutocomplete, Tag, TranslocoPipe],
   template: `
-    <div class="flex min-h-8 flex-wrap items-center gap-1.5 border-b py-1" [class]="stateClasses()">
+    <div
+      class="flex min-h-field w-full flex-wrap items-center gap-1 border-b py-0.75 transition-colors duration-120"
+      [class]="stateClasses()"
+    >
       @for (tag of tags(); track tag.id) {
-        <crisol-tag class="pr-1" [color]="tag.color">
-          {{ tag.name }}
-          @if (!readonly()) {
-            <button
-              type="button"
-              class="rounded-full opacity-70 hover:opacity-100"
-              [attr.aria-label]="'many2many.remove' | transloco: { name: tag.name }"
-              (click)="remove(tag.id)"
-            >
-              <crisol-icon name="close" [size]="12" />
-            </button>
-          }
-        </crisol-tag>
+        <crisol-tag
+          [color]="tag.color"
+          [removeLabel]="readonly() ? null : ('many2many.remove' | transloco: { name: tag.name })"
+          (removed)="remove(tag.id)"
+          >{{ tag.name }}</crisol-tag
+        >
       }
       @if (!readonly()) {
         <crisol-record-autocomplete
-          class="min-w-20 flex-1"
+          class="min-w-12 flex-1"
           appearance="bare"
+          [caret]="false"
           [relation]="field().relation ?? ''"
           [inputId]="inputId()"
           [excludedIds]="ids()"
-          [placeholder]="'many2many.add' | transloco"
+          [placeholder]="tags().length ? '' : ('many2many.add' | transloco)"
           (selected)="add($event)"
         />
       }
@@ -79,10 +75,10 @@ export class Many2manyTagsWidget extends FieldWidget {
     });
   });
 
-  /** Invalid (after a failed save): the danger line on a pink background, as the other fields. */
+  /** Invalid (after a failed save): the danger line, as the other fields. */
   protected readonly stateClasses = computed(() => {
     if (this.invalid()) {
-      return 'border-danger bg-danger-soft';
+      return 'border-danger';
     }
     return 'border-transparent hover:border-line-strong focus-within:border-accent';
   });

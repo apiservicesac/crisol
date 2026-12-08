@@ -28,7 +28,7 @@ import { FieldWidget } from '../fieldWidget';
         }
         <span class="flex gap-2">
           <a crisol-button icon="download" [href]="downloadUrl(id)">{{ 'files.download' | transloco }}</a>
-          <a crisol-button variant="ghost" icon="externalLink" target="_blank" rel="noopener" [href]="contentUrl(id)">
+          <a crisol-button variant="light" icon="externalLink" target="_blank" rel="noopener" [href]="contentUrl(id)">
             {{ 'files.open' | transloco }}
           </a>
         </span>

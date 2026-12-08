@@ -52,7 +52,7 @@ import type { ListEditing } from './listEditing';
         crisol-icon-button
         type="button"
         icon="close"
-        variant="ghost"
+        variant="muted"
         size="sm"
         [label]="'list.discardLine' | transloco"
         [disabled]="form.busy()"

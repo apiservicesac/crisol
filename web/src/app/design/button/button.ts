@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { Icon } from '../icon/icon';
 import type { IconName } from '../icon/iconSet';
 
-export type ButtonVariant = 'primary' | 'outline' | 'secondary' | 'soft' | 'ghost' | 'link' | 'danger';
-export type ButtonSize = 'md' | 'lg';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'light' | 'link' | 'danger';
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
 /**
- * A button in one of Odoo's looks, a step darker while pressed. `outline` is Odoo's `btn-outline-primary` (a form's
- * New); `link` reads as a link (Odoo's `btn-link`);
- * `loading` shows a spinner in place of the icon and keeps the button from being pressed again.
+ * A button: `primary` the screen's main action, `secondary` the others, `outline` a form's New, `light` a quiet
+ * action in a bar, `link` reads as a link, `danger` confirms a deletion. `pressed` keeps a secondary button lit (a
+ * toggled composer). `loading` shows a spinner in place of the icon and keeps the button from being pressed again.
  */
 @Component({
   selector: 'button[crisol-button], a[crisol-button]',
@@ -22,38 +22,46 @@ export type ButtonSize = 'md' | 'lg';
   host: {
     '[class]': 'classes()',
     '[attr.aria-busy]': 'loading() || null',
+    '[attr.aria-pressed]': 'pressed() || null',
     '[class.pointer-events-none]': 'loading()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Button {
   private static readonly baseClasses =
-    'inline-flex items-center justify-center gap-1.5 rounded-md border px-2.5 whitespace-nowrap ' +
-    'transition-colors disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
+    'inline-flex items-center justify-center gap-1.5 rounded-md border whitespace-nowrap ' +
+    'transition-[background-color,border-color,color,box-shadow] duration-120 ease-out ' +
+    'disabled:cursor-default disabled:opacity-55 aria-disabled:cursor-default aria-disabled:opacity-55';
 
   private static readonly variantClasses: Record<ButtonVariant, string> = {
     primary:
-      'border-accent bg-accent text-on-accent hover:border-accent-hover hover:bg-accent-hover active:border-accent-pressed active:bg-accent-pressed',
-    outline:
-      'border-accent bg-transparent text-accent hover:bg-accent hover:text-on-accent active:border-accent-pressed active:bg-accent-pressed active:text-on-accent',
-    secondary: 'border-line-strong bg-surface text-ink hover:bg-sunken active:bg-line',
-    soft: 'border-transparent bg-sunken text-ink hover:bg-line active:bg-line-strong',
-    ghost: 'border-transparent bg-transparent text-muted hover:bg-sunken hover:text-ink active:bg-line',
-    link: 'border-transparent bg-transparent px-1 text-accent hover:text-accent-hover hover:underline active:text-accent-pressed',
-    danger: 'border-danger bg-danger text-on-accent hover:opacity-90 active:opacity-80',
+      'border-accent bg-accent font-medium text-on-accent hover:border-accent-hover hover:bg-accent-hover ' +
+      'active:border-accent-pressed active:bg-accent-pressed',
+    secondary:
+      'border-line-strong bg-surface font-medium text-ink hover:bg-sunken active:border-accent-line ' +
+      'active:bg-accent-soft aria-pressed:border-accent-line aria-pressed:bg-accent-soft',
+    outline: 'border-accent bg-transparent font-medium text-accent hover:bg-accent-soft hover:text-accent-hover',
+    light: 'border-transparent font-medium text-ink hover:bg-hover',
+    link: 'h-auto! border-transparent px-1! font-normal text-accent hover:text-accent-hover',
+    danger: 'border-danger bg-danger font-medium text-on-danger hover:brightness-92',
   };
 
   private static readonly sizeClasses: Record<ButtonSize, string> = {
-    md: 'h-control text-base',
-    lg: 'h-11 text-base',
+    sm: 'h-6.5 px-2.5 text-sm',
+    md: 'h-control px-3 text-base',
+    lg: 'h-9.5 px-3 text-base',
   };
 
   readonly variant = input<ButtonVariant>('secondary');
   readonly size = input<ButtonSize>('md');
   readonly icon = input<IconName>();
   readonly loading = input(false);
+  readonly pressed = input(false);
 
-  protected readonly classes = computed(
-    () => `${Button.baseClasses} ${Button.variantClasses[this.variant()]} ${Button.sizeClasses[this.size()]}`,
-  );
+  protected readonly classes = computed(() => {
+    const variant = this.variant();
+    const size =
+      variant === 'light' && this.size() === 'md' ? 'h-control px-2 text-base' : Button.sizeClasses[this.size()];
+    return `${Button.baseClasses} ${size} ${Button.variantClasses[variant]}`;
+  });
 }
