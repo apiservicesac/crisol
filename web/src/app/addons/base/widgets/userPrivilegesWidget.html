@@ -4,38 +4,46 @@
   <crisol-skeleton class="h-4 w-1/3" />
 }
 @for (category of catalog()?.categories ?? []; track category.id) {
-  <section class="mb-4">
-    <h3 class="mb-1 border-b border-line pb-1 text-sm font-semibold tracking-wide text-muted uppercase">
+  <section class="mb-5.5">
+    <h3 class="mb-2 border-b border-line pb-1.5 text-xs font-semibold tracking-[0.05em] text-muted uppercase">
       {{ category.name }}
     </h3>
-    @for (privilege of category.privileges; track privilege.id) {
-      <div class="grid items-center gap-1 py-1 md:grid-cols-[200px_minmax(0,320px)]">
-        <span class="text-base text-ink" [attr.title]="privilege.description || null">{{ privilege.name }}</span>
-        @if (readonly()) {
-          <span class="text-base">{{ chosenName(privilege) || '—' }}</span>
-        } @else {
-          <crisol-combobox
-            [inputId]="'privilege-' + privilege.id"
-            [options]="options(privilege)"
-            [currentKey]="chosen(privilege)"
-            [text]="chosenName(privilege)"
-            [placeholder]="privilege.placeholder || ('privileges.none' | transloco)"
-            [ariaLabel]="privilege.name"
-            (picked)="choose(privilege, $event.key)"
-          />
-        }
-      </div>
-    }
+    <div class="grid gap-x-10 gap-y-0.5 md:grid-cols-2">
+      @for (privilege of category.privileges; track privilege.id) {
+        <div class="grid min-h-field items-start gap-x-3 md:label-row">
+          <span
+            class="block min-h-field py-[calc((var(--spacing-field)-1.3em)/2)] leading-[1.3] font-medium"
+            [attr.title]="privilege.description || null"
+            >{{ privilege.name }}</span
+          >
+          @if (readonly()) {
+            <span class="block py-[calc((var(--spacing-field)-1.4em)/2)] leading-[1.4]">{{
+              chosenName(privilege) || ('privileges.none' | transloco)
+            }}</span>
+          } @else {
+            <crisol-combobox
+              [inputId]="'privilege-' + privilege.id"
+              [options]="options(privilege)"
+              [currentKey]="chosen(privilege)"
+              [text]="chosenName(privilege) || privilege.placeholder || ('privileges.none' | transloco)"
+              [mutedText]="!chosenName(privilege)"
+              [ariaLabel]="privilege.name"
+              (picked)="choose(privilege, $event.key)"
+            />
+          }
+        </div>
+      }
+    </div>
   </section>
 }
 @if ((catalog()?.other_groups ?? []).length > 0) {
   <section>
-    <h3 class="mb-1 border-b border-line pb-1 text-sm font-semibold tracking-wide text-muted uppercase">
+    <h3 class="mb-2 border-b border-line pb-1.5 text-xs font-semibold tracking-[0.05em] text-muted uppercase">
       {{ 'privileges.otherGroups' | transloco }}
     </h3>
-    <div class="grid gap-1 py-1 md:grid-cols-2">
+    <div class="grid gap-x-10 gap-y-2 md:grid-cols-2">
       @for (group of catalog()?.other_groups ?? []; track group.id) {
-        <span class="flex items-center gap-2 text-base text-ink">
+        <span class="flex items-center gap-2 text-ink">
           <crisol-checkbox
             [inputId]="'other-group-' + group.id"
             [checked]="ids().includes(group.id)"

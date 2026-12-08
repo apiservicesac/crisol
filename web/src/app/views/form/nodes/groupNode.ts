@@ -20,9 +20,14 @@ interface GroupEntry {
   selector: 'crisol-group-node',
   imports: [AddressNode, LabeledRowNode, NgTemplateOutlet],
   template: `
-    <div [class]="hasColumns() ? 'grid gap-x-9 md:grid-cols-2' : 'flex flex-col'">
+    <div [class]="hasColumns() ? 'grid gap-x-10 md:grid-cols-2' : 'flex flex-col gap-0.5'">
       @if (node().attrs['string']; as title) {
-        <h3 class="pt-3 pb-1 text-sm font-semibold text-muted md:col-span-2">{{ title }}</h3>
+        <h3
+          class="mb-2 border-b border-line pb-1.5 text-xs font-semibold tracking-[0.05em] text-muted uppercase md:col-span-2"
+          [class.mt-4]="!hasColumns()"
+        >
+          {{ title }}
+        </h3>
       }
       @for (entry of entries(); track $index) {
         @if (entry.address; as address) {
@@ -40,7 +45,7 @@ interface GroupEntry {
       }
     </div>
   `,
-  host: { class: 'block clear-both' },
+  host: { class: 'block clear-both', '[class.mt-4.5]': 'hasColumns()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupNode {

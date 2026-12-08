@@ -1,10 +1,15 @@
-/* Shapes that utility classes cannot express: statusbar arrows, the home backdrop. */
+/* Shapes that utility classes cannot express: the statusbar's arrows (a middle step, the first, the last, a single
+   one), the dot grid. */
 @utility status-arrow {
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%, 9px 50%);
 }
 
 @utility status-arrow-first {
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
+}
+
+@utility status-arrow-last {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 9px 50%);
 }
 
 /* The dot grid of the apps menu and the login: a dot every 12 px on the canvas, faded towards the corners and the

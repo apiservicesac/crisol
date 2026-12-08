@@ -22,7 +22,7 @@ import { FormContext } from '../host/formContext';
     <div ngTabs>
       <div
         ngTabList
-        class="mt-5.5 flex overflow-x-auto shadow-[inset_0_-1px_var(--color-line)]"
+        class="-mx-6 mt-5.5 flex items-end overflow-x-auto border-b border-line px-6 max-md:-mx-4 max-md:px-4"
         [(selectedTab)]="selectedPage"
       >
         @for (page of pages(); track page.key) {
@@ -30,7 +30,11 @@ import { FormContext } from '../host/formContext';
         }
       </div>
       @for (page of pages(); track page.key) {
-        <div ngTabPanel [value]="page.key">
+        <div
+          ngTabPanel
+          class="-mx-6 min-h-37.5 px-6 pt-4 pb-5.5 inert:hidden max-md:-mx-4 max-md:px-4"
+          [value]="page.key"
+        >
           <ng-template ngTabContent>
             @for (child of page.children; track $index) {
               <ng-container *ngTemplateOutlet="childTemplate(); context: { $implicit: child, display: 'block' }" />

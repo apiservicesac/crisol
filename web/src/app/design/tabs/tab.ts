@@ -21,9 +21,12 @@ export class Tab {
       'px-3.5 py-2.25 font-medium text-muted hover:text-ink aria-selected:text-ink ' +
       'aria-selected:shadow-[inset_0_-2px_var(--color-accent)]',
     boxed:
-      '-ml-px border border-line bg-canvas px-4 py-2 first:ml-0 first:rounded-tl-md last:rounded-tr-md hover:bg-sunken ' +
-      'aria-selected:relative aria-selected:border-t-accent aria-selected:border-b-transparent aria-selected:bg-surface ' +
-      'aria-selected:text-accent aria-selected:shadow-[inset_0_1px_var(--color-accent)]',
+      'relative top-px -ml-px h-9.5 border border-b-0 border-line bg-canvas px-4 text-ink transition-colors duration-120 ' +
+      'first:ml-0 first:rounded-tl-md last:rounded-tr-md hover:bg-sunken hover:text-accent ' +
+      'aria-selected:z-1 aria-selected:h-[39px] aria-selected:border-t-transparent aria-selected:bg-surface ' +
+      'aria-selected:text-accent aria-selected:before:absolute aria-selected:before:-inset-x-px ' +
+      'aria-selected:before:-top-px aria-selected:before:h-0.5 aria-selected:before:rounded-t-[inherit] ' +
+      "aria-selected:before:bg-accent aria-selected:before:content-['']",
   };
 
   readonly appearance = input<TabAppearance>('underline');

@@ -15,7 +15,8 @@ import { MenuItem } from '../../design/menu/menuItem';
 import { MenuPanel } from '../../design/menu/menuPanel';
 
 /**
- * Smart buttons of `<div name="button_box">`, as Odoo's: the button's icon (`icon="fa-truck"`) on the left, its figure
+ * Smart buttons of `<div name="button_box">` across the top of the sheet, right aligned and split by hairlines: the
+ * button's icon (`icon="fa-truck"`) on the left, its figure in the accent
  * (the button's field) over its label; past the first ones, the rest go to a More menu.
  */
 @Component({
@@ -25,16 +26,17 @@ import { MenuPanel } from '../../design/menu/menuPanel';
     @for (button of shownButtons(); track $index) {
       <button
         type="button"
-        class="flex h-11 items-center gap-2 border-r border-line px-3 text-left text-sm leading-tight last:border-r-0 hover:bg-sunken"
+        class="flex h-12 min-w-32.5 items-center gap-2.5 border-l border-line pr-4.5 pl-3.5 text-left text-ink
+          transition-colors duration-120 hover:bg-hover"
         [disabled]="form.busy()"
         (click)="run(button.methodName)"
       >
         @if (button.icon; as icon) {
-          <crisol-icon class="text-muted" [name]="icon" [size]="20" />
+          <crisol-icon class="text-muted" [name]="icon" [size]="20" [strokeWidth]="1.5" />
         }
-        <span>
+        <span class="flex flex-col text-sm leading-[1.2] text-muted">
           @if (button.figure) {
-            <b class="block text-base text-ink">{{ button.figure }}</b>
+            <b class="text-base font-semibold text-accent">{{ button.figure }}</b>
           }
           {{ button.label }}
         </span>
@@ -45,7 +47,7 @@ import { MenuPanel } from '../../design/menu/menuPanel';
         <button
           type="button"
           ngMenuTrigger
-          class="flex h-11 items-center gap-1 px-3 text-sm font-medium hover:bg-sunken"
+          class="flex h-12 items-center gap-1 border-l border-line px-3.5 text-sm text-muted hover:bg-hover"
           [menu]="panel.menu"
         >
           {{ 'statButtons.more' | transloco }}<crisol-icon name="chevronDown" [size]="14" />
@@ -64,7 +66,9 @@ import { MenuPanel } from '../../design/menu/menuPanel';
       </div>
     }
   `,
-  host: { class: 'flex rounded-sm border border-line bg-surface empty:hidden' },
+  host: {
+    class: '-mx-6 -mt-5.5 mb-4 flex flex-wrap justify-end border-b border-line empty:hidden max-md:-mx-4',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatButtons {

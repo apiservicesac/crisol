@@ -12,8 +12,12 @@ import { FormContext } from '../host/formContext';
   selector: 'crisol-labeled-row-node',
   imports: [NgTemplateOutlet],
   template: `
-    <div class="flex flex-col border-b border-line py-2 md:grid md:label-row md:items-start md:border-b-0 md:py-1">
-      <label class="text-base text-ink max-md:text-sm md:pt-1.5" [attr.for]="inputId()">{{ label() }}</label>
+    <div class="flex flex-col py-1 md:grid md:min-h-field md:label-row md:items-start md:gap-3 md:py-0">
+      <label
+        class="block min-h-field py-[calc((var(--spacing-field)-1.3em)/2)] leading-[1.3] font-medium text-ink max-md:text-sm"
+        [attr.for]="inputId()"
+        >{{ label() }}</label
+      >
       <div class="flex min-w-0 items-center gap-2">
         @for (element of elements(); track $index) {
           <div [class]="element.tag === 'field' ? 'min-w-0 flex-1' : 'shrink-0'">

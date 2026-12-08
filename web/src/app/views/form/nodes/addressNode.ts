@@ -16,12 +16,20 @@ import { FieldNode } from './fieldNode';
   selector: 'crisol-address-node',
   imports: [FieldNode],
   template: `
-    <div class="flex flex-col border-b border-line py-2 md:grid md:label-row md:items-start md:border-b-0 md:py-1">
-      <span class="text-base text-ink max-md:text-sm md:pt-1.5">{{ label() }}</span>
+    <div class="flex flex-col py-1 md:grid md:min-h-field md:label-row md:items-start md:gap-3 md:py-0">
+      <span
+        class="block min-h-field py-[calc((var(--spacing-field)-1.3em)/2)] leading-[1.3] font-medium max-md:text-sm"
+        >{{ label() }}</span
+      >
       <div class="flex min-w-0 flex-col gap-0.5">
         @for (line of lines(); track $index) {
           <div
-            class="grid grid-cols-1 gap-x-2 min-[480px]:grid-cols-[repeat(var(--address-columns),minmax(0,1fr))]"
+            class="grid grid-cols-1 gap-x-2.5"
+            [class]="
+              line.length === 3
+                ? 'min-[480px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_64px]'
+                : 'min-[480px]:grid-cols-[repeat(var(--address-columns),minmax(0,1fr))]'
+            "
             [style.--address-columns]="line.length"
           >
             @for (element of line; track $index) {

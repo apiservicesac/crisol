@@ -1,14 +1,12 @@
 <button
   type="button"
-  class="grid w-full flex-1 items-start gap-x-3.5 text-left"
-  [class]="
-    hasPortrait() ? 'grid-cols-[64px_minmax(0,1fr)]' : typeIcon() ? 'grid-cols-[44px_minmax(0,1fr)]' : 'grid-cols-1'
-  "
+  class="grid w-full flex-1 items-start text-left"
+  [class]="layoutClasses()"
   [class.cursor-default]="!openable()"
   (click)="openable() && opened.emit()"
 >
   @if (hasPortrait()) {
-    <crisol-avatar size="kanban" [name]="title()" [src]="imageUrl()" />
+    <crisol-avatar [size]="compact() ? 'card' : 'kanban'" [name]="title()" [src]="imageUrl()" />
   } @else if (typeIcon(); as icon) {
     <span class="grid size-11 place-items-center rounded-md bg-sunken text-muted" aria-hidden="true">
       <crisol-icon [name]="icon" [size]="22" [strokeWidth]="1.5" />
@@ -17,7 +15,9 @@
   <span class="flex min-w-0 flex-col">
     <b class="-mt-px truncate font-medium">{{ title() }}</b>
     @for (line of lines(); track line.name) {
-      <span class="truncate text-sm leading-[1.55] text-muted">{{ line.text }}</span>
+      <span class="truncate text-sm text-muted" [class]="compact() ? 'leading-normal' : 'leading-[1.55]'">{{
+        line.text
+      }}</span>
     }
     @for (tags of tagFields(); track tags.name) {
       <crisol-related-tags

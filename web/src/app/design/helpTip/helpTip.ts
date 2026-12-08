@@ -13,7 +13,7 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
       type="button"
       cdkOverlayOrigin
       #origin="cdkOverlayOrigin"
-      class="ml-0.5 align-super text-xs font-semibold text-accent"
+      class="ml-0.5 cursor-help align-top text-[10px] leading-[1.2] font-semibold text-accent"
       [attr.aria-label]="help() || technicalName()"
       (mouseenter)="open.set(true)"
       (mouseleave)="open.set(false)"

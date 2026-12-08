@@ -19,7 +19,9 @@ import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
     @if (field(); as currentField) {
       <div [class]="containerClasses()">
         @if (labeled()) {
-          <span class="text-base max-md:text-sm" [class]="tallWidget() ? 'md:pt-1.5' : ''">
+          <span
+            class="block min-h-field py-[calc((var(--spacing-field)-1.3em)/2)] leading-[1.3] font-medium max-md:text-sm"
+          >
             <label [class]="invalid() ? 'text-danger' : 'text-ink'" [for]="inputId()">{{ label() }}</label>
             @if (help() || technicalName()) {
               <crisol-help-tip [help]="help()" [technicalName]="technicalName()" />
@@ -28,13 +30,13 @@ import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
         }
         @if (showsText() && display() === 'inline') {
           <span class="font-semibold" [id]="inputId()">{{ readonlyText() }}</span>
+        } @else if (showsText() && display() === 'title') {
+          <div class="pt-0.5 pb-0.75 text-2xl leading-[1.2] tracking-[-0.018em]" [id]="inputId()">
+            {{ readonlyText() }}
+          </div>
         } @else if (showsText()) {
           <div
-            class="flex min-h-8 items-center px-0.5"
-            [class.text-2xl]="display() === 'title'"
-            [class.font-semibold]="display() === 'title'"
-            [class.tracking-tight]="display() === 'title'"
-            [class.text-subtle]="readonlyText() === ''"
+            class="block min-h-field px-px py-[calc((var(--spacing-field)-1.4em)/2)] leading-[1.4] wrap-anywhere"
             [id]="inputId()"
           >
             {{ readonlyText() }}
@@ -136,17 +138,14 @@ export class FieldNode {
   protected readonly containerClasses = computed(() => {
     switch (this.labeled() ? 'row' : this.display() === 'row' ? 'block' : this.display()) {
       case 'row':
-        return (
-          'flex flex-col border-b border-line py-2 md:grid md:min-h-9 md:label-row md:border-b-0 md:py-0 ' +
-          (this.tallWidget() ? 'md:items-start' : 'md:items-center')
-        );
+        return 'flex flex-col py-1 md:grid md:min-h-field md:label-row md:items-start md:gap-3 md:py-0';
       case 'title':
       case 'cell':
         return 'block';
       case 'inline':
         return 'inline';
       default:
-        return this.isAvatar() ? 'float-left mr-5 mb-3 block' : 'block py-1';
+        return this.isAvatar() ? 'float-left mr-5.5 mb-3 block' : 'block';
     }
   });
 }

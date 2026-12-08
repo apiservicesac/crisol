@@ -50,8 +50,9 @@ export interface CardField {
   templateUrl: './kanbanCard.html',
   host: {
     class:
-      'flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface p-3 transition-[border-color,box-shadow] ' +
+      'flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-[border-color,box-shadow] ' +
       'duration-150 ease-out hover:border-line-strong hover:shadow-float',
+    '[class]': "compact() ? 'px-3 py-2.5' : 'p-3'",
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -64,6 +65,8 @@ export class KanbanCard {
   readonly record = input.required<ServerRecord>();
   readonly fields = input.required<CardField[]>();
   readonly buttons = input<ArchElement[]>([]);
+  /** A card of a form's one2many: a 44 pixel portrait and a tighter frame. */
+  readonly compact = input(false);
   readonly opened = output();
 
   private readonly runner = inject(ArchButtonRunner);
@@ -112,6 +115,12 @@ export class KanbanCard {
     () => this.fields().find((cardField) => cardField.field.type === 'image')?.name ?? null,
   );
   protected readonly hasPortrait = computed(() => this.imageField() !== null);
+  protected readonly layoutClasses = computed(() => {
+    if (this.hasPortrait()) {
+      return this.compact() ? 'grid-cols-[44px_minmax(0,1fr)] gap-x-3' : 'grid-cols-[64px_minmax(0,1fr)] gap-x-3.5';
+    }
+    return this.typeIcon() ? 'grid-cols-[44px_minmax(0,1fr)] gap-x-3.5' : 'grid-cols-1';
+  });
   /** The portrait's 128 px copy, cached by checksum; without an image the card shows the title's initials. */
   protected readonly imageUrl = computed(() =>
     this.contentUrls.recordImage(this.model(), this.record(), this.imageField()),

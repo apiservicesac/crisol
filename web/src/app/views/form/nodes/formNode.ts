@@ -49,7 +49,8 @@ export class FormNode {
     'alert-warning': 'mb-3 block rounded-md bg-warning-soft px-3 py-2 text-ink',
     alert: 'mb-3 block rounded-md bg-accent-soft px-3 py-2 text-ink',
     'text-muted': 'mb-2 block text-sm text-muted',
-    oe_title: 'mb-3 flow-root',
+    oe_title:
+      'mb-3 flow-root [&_[role=radiogroup]]:mt-0.5 [&_[role=radiogroup]]:mb-1.5 [&_[role=radiogroup]]:min-h-0 [&_[role=radiogroup]]:text-sm [&_[role=radiogroup]]:text-muted',
     o_setting_row:
       'mb-4 flex flex-col gap-2 border-b border-line pb-4 last:border-b-0 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-start md:gap-6',
   };

@@ -34,15 +34,15 @@
     </div>
   </ng-template>
 } @else {
-  @for (step of steps(); track step.value; let first = $first) {
+  @for (step of steps(); track step.value; let first = $first, last = $last) {
     <button
       type="button"
-      [class]="stepClasses(step.value === current(), first)"
+      [class]="stepClasses(step.value === current(), first, last)"
       [disabled]="!clickable() || form.busy()"
       [attr.aria-current]="step.value === current() ? 'step' : null"
       (click)="choose(step.value)"
     >
-      <span [class]="fillClasses(step.value === current(), first)"></span>
+      <span [class]="fillClasses(step.value === current(), first, last)"></span>
       <span class="relative">{{ step.label }}</span>
     </button>
   }

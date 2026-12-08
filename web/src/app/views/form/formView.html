@@ -45,11 +45,7 @@
         ></button>
       </div>
     </div>
-    <div panelCenter class="flex items-center gap-2">
-      @if (layout().buttonBox; as box) {
-        <crisol-stat-buttons [box]="box" />
-      }
-    </div>
+    <div panelCenter></div>
     <div panelEnd class="flex items-center gap-2">
       @if (viewport.isPhone()) {
         <crisol-gear-menu
@@ -71,31 +67,35 @@
     </div>
   </crisol-control-panel>
 
-  <div class="min-h-0 flex-1 overflow-auto bg-surface md:bg-canvas md:p-4 xl:overflow-hidden">
-    <div class="grid gap-4 xl:h-full" [class]="chatter() ? 'xl:grid-cols-[minmax(0,1fr)_440px]' : ''">
-      <div class="flex min-h-0 min-w-0 flex-col">
-        @if (form.state.serverError(); as message) {
-          <p
-            class="mx-3 mt-3 flex items-start gap-2 rounded-md bg-danger-soft px-3 py-2 text-danger md:mx-0 md:mt-0 md:mb-2.5"
-            role="alert"
-          >
-            <crisol-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
-          </p>
-        }
-        @if (missingLabels().length > 0) {
-          <p
-            class="mx-3 mt-3 flex items-start gap-2 rounded-md bg-danger-soft px-3 py-2 text-danger md:mx-0 md:mt-0 md:mb-2.5"
-            role="alert"
-          >
-            <crisol-icon name="error" [size]="16" class="mt-0.5" />{{
-              'form.missingRequired' | transloco: { fields: missingLabels().join(', ') }
-            }}
-          </p>
-        }
-        @if (layout().headerButtons.length > 0 || layout().statusbarFields.length > 0) {
-          <div
-            class="flex flex-wrap items-center gap-1.5 border-b border-line bg-surface px-3 py-2 md:border-0 md:bg-transparent md:px-0 md:pt-0 md:pb-2"
-          >
+  <div
+    class="min-h-0 flex-1 max-[1100px]:overflow-auto min-[1100px]:grid"
+    [class]="chatter() ? 'min-[1100px]:grid-cols-[minmax(0,1fr)_clamp(360px,34vw,520px)]' : 'grid-cols-1'"
+  >
+    <div class="min-h-0 min-w-0 px-4 pb-8 max-md:px-0 min-[1100px]:overflow-auto">
+      @if (form.state.serverError(); as message) {
+        <p
+          class="mx-3 mt-3 flex items-start gap-2 rounded-md bg-danger-soft px-3 py-2 text-danger md:mx-0 md:mt-0 md:mb-2.5"
+          role="alert"
+        >
+          <crisol-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
+        </p>
+      }
+      @if (missingLabels().length > 0) {
+        <p
+          class="mx-3 mt-3 flex items-start gap-2 rounded-md bg-danger-soft px-3 py-2 text-danger md:mx-0 md:mt-0 md:mb-2.5"
+          role="alert"
+        >
+          <crisol-icon name="error" [size]="16" class="mt-0.5" />{{
+            'form.missingRequired' | transloco: { fields: missingLabels().join(', ') }
+          }}
+        </p>
+      }
+      @if (layout().headerButtons.length > 0 || layout().statusbarFields.length > 0) {
+        <div
+          class="mb-2.5 flex min-h-control flex-wrap items-center justify-between gap-2 max-md:border-b max-md:border-line max-md:bg-surface max-md:px-3 max-md:py-2"
+          [class]="chatter() ? 'mx-auto max-w-285' : ''"
+        >
+          <div class="flex flex-wrap gap-1.5">
             @if (viewport.isPhone()) {
               @if (visibleHeaderButtons()[0]; as first) {
                 <crisol-form-node [node]="first" />
@@ -108,47 +108,49 @@
                 <crisol-form-node [node]="element" />
               }
             }
-            @for (element of layout().statusbarFields; track $index) {
-              <crisol-statusbar class="ml-auto max-md:overflow-x-auto" [node]="element" />
-            }
           </div>
-        }
-        <div
-          class="relative flex-1 bg-surface p-3 md:rounded-lg md:border md:border-line md:px-7 md:py-6 xl:overflow-auto"
-        >
-          @if (setupError(); as error) {
-            <crisol-empty-state
-              icon="error"
-              tone="danger"
-              [title]="'errors.recordTitle' | transloco"
-              [description]="describe(error)"
-            >
-              <button crisol-button type="button" (click)="retry()">{{ 'common.retry' | transloco }}</button>
-            </crisol-empty-state>
-          } @else if (notFound()) {
-            <crisol-empty-state [title]="'form.notFound' | transloco" [description]="'form.notFoundHint' | transloco">
-              <a crisol-button [routerLink]="parentUrl()">{{ current.name }}</a>
-            </crisol-empty-state>
-          } @else if (loading()) {
-            <crisol-form-skeleton />
-          } @else {
-            @for (element of layout().sheetNodes; track $index) {
-              <crisol-form-node [node]="element" />
-            }
+          @for (element of layout().statusbarFields; track $index) {
+            <crisol-statusbar class="ml-auto max-md:overflow-x-auto" [node]="element" />
           }
         </div>
-      </div>
-      @if (chatter(); as chatter) {
-        <div
-          class="border-t border-line bg-surface p-3 md:rounded-lg md:border md:p-4 xl:overflow-auto xl:border-0 xl:bg-transparent xl:p-0"
-        >
-          <crisol-addon-outlet
-            [definition]="chatter"
-            [inputs]="{ trail: trail(), model: current.model, recordId: recordId() }"
-          />
-        </div>
       }
+      <div
+        class="relative overflow-hidden bg-surface px-6 pt-5.5 pb-7 md:rounded-lg md:border md:border-line max-md:px-4 [&>crisol-form-node:last-child>crisol-notebook-node]:-mb-7"
+        [class]="chatter() ? 'mx-auto max-w-285' : ''"
+      >
+        @if (layout().buttonBox; as box) {
+          <crisol-stat-buttons [box]="box" />
+        }
+        @if (setupError(); as error) {
+          <crisol-empty-state
+            icon="error"
+            tone="danger"
+            [title]="'errors.recordTitle' | transloco"
+            [description]="describe(error)"
+          >
+            <button crisol-button type="button" (click)="retry()">{{ 'common.retry' | transloco }}</button>
+          </crisol-empty-state>
+        } @else if (notFound()) {
+          <crisol-empty-state [title]="'form.notFound' | transloco" [description]="'form.notFoundHint' | transloco">
+            <a crisol-button [routerLink]="parentUrl()">{{ current.name }}</a>
+          </crisol-empty-state>
+        } @else if (loading()) {
+          <crisol-form-skeleton />
+        } @else {
+          @for (element of layout().sheetNodes; track $index) {
+            <crisol-form-node [node]="element" />
+          }
+        }
+      </div>
     </div>
+    @if (chatter(); as chatter) {
+      <div class="min-h-0 min-w-0 pr-4 pb-8 pl-2 max-[1100px]:px-4 max-[1100px]:pb-6 min-[1100px]:overflow-auto">
+        <crisol-addon-outlet
+          [definition]="chatter"
+          [inputs]="{ trail: trail(), model: current.model, recordId: recordId() }"
+        />
+      </div>
+    }
   </div>
 
   @if (viewport.isPhone() && form.state.dirty()) {

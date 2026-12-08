@@ -4,7 +4,6 @@ import { ContentUrls } from '../../../../core/api/contentUrls';
 import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import { Avatar } from '../../../../design/avatar/avatar';
 import { Icon } from '../../../../design/icon/icon';
-import { IconButton } from '../../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../../design/skeleton/skeleton';
 import { ContentUpload } from './contentUpload';
 import { FieldWidget } from '../fieldWidget';
@@ -16,7 +15,7 @@ import { FieldWidget } from '../fieldWidget';
  */
 @Component({
   selector: 'crisol-image-widget',
-  imports: [Avatar, Icon, IconButton, Skeleton, TranslocoPipe],
+  imports: [Avatar, Icon, Skeleton, TranslocoPipe],
   providers: [ContentUpload],
   templateUrl: './imageWidget.html',
   host: { class: 'block' },
@@ -53,6 +52,11 @@ export class ImageWidget extends FieldWidget {
       ? name
       : null;
   });
+
+  /** A company's avatar without image: the building instead of an initial. */
+  protected readonly companyMark = computed(
+    () => this.initialsName() !== null && this.form.state.values()['is_company'] === true,
+  );
 
   constructor() {
     super();

@@ -4,6 +4,7 @@ import type { ArchElement } from '../../core/api/types/viewArch';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import { Viewport } from '../../core/layout/viewport';
 import { Icon } from '../../design/icon/icon';
+import { StatusbarShape } from './statusbarShape';
 import { FormContext } from './host/formContext';
 
 /**
@@ -44,20 +45,17 @@ export class Statusbar {
       .map(([value, label]) => ({ value, label }));
   });
 
-  protected stepClasses(active: boolean, first: boolean): string {
+  /** A step: an arrow outlined in the strong line, the current one in the accent's soft tone. */
+  protected stepClasses(active: boolean, first: boolean, last: boolean): string {
     return (
-      'relative flex h-control items-center pr-4 whitespace-nowrap disabled:cursor-default ' +
-      (first ? 'status-arrow-first rounded-l-sm pl-3.5 ' : '-ml-1.5 status-arrow pl-5.5 ') +
-      (active ? 'z-10 bg-accent-line font-semibold text-accent' : 'bg-line text-muted hover:text-ink')
+      'relative flex h-7.5 items-center bg-line-strong text-sm whitespace-nowrap disabled:cursor-default ' +
+      StatusbarShape.of(first, last).outer +
+      (active ? ' z-1 font-medium text-accent' : ' text-muted enabled:hover:text-ink')
     );
   }
 
-  protected fillClasses(active: boolean, first: boolean): string {
-    return (
-      'absolute inset-px ' +
-      (first ? 'status-arrow-first rounded-l-xs ' : 'status-arrow ') +
-      (active ? 'bg-accent-soft' : 'bg-surface')
-    );
+  protected fillClasses(active: boolean, first: boolean, last: boolean): string {
+    return 'absolute inset-px ' + StatusbarShape.of(first, last).inner + (active ? ' bg-accent-soft' : ' bg-surface');
   }
 
   protected choose(value: string): void {
