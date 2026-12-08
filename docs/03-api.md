@@ -66,11 +66,12 @@ Without a session; 404 when `auth_signup` is not installed (`docs/11-messaging.m
   "company": { "id": 1, "name": "My Company" },
   "companies": [{ "id": 1, "name": "My Company" }],
   "groups": ["base.group_user", "base.group_system"],
-  "lang_parameters": { "date_format": "%d/%m/%Y", "time_format": "%H:%M:%S" }
+  "lang_parameters": { "date_format": "%d/%m/%Y", "time_format": "%H:%M:%S" },
+  "modules": ["base", "web", "mail"]
 }
 ```
 
-`lang_parameters` are the strftime formats of the user's language (`res.lang`), which the web client formats dates and times with, as Odoo.
+`lang_parameters` are the strftime formats of the user's language (`res.lang`), which the web client formats dates and times with, as Odoo. `modules` are the installed modules in load order: the web client turns on the addons of those it has one for (`mail`'s chatter, inbox and activity menu) instead of probing for them.
 
 ## Menus and actions
 

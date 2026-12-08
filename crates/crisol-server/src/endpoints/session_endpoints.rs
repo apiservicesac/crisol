@@ -255,6 +255,7 @@ impl SessionEndpoints {
             "companies": user.company_ids.iter().map(|id| company(*id)).collect::<Vec<_>>(),
             "groups": user.group_xml_ids,
             "lang_parameters": formats,
+            "modules": environment.registry().module_order(),
         }))
     }
 

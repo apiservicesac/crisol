@@ -47,6 +47,10 @@ async fn login_session_and_logout() {
             .unwrap()
             .contains(&json!("base.group_system"))
     );
+    assert!(
+        body["modules"].as_array().unwrap().contains(&json!("base")),
+        "the client registers the addons of the installed modules"
+    );
 
     let (status, _, _) = server
         .call("POST", "/api/v1/session/logout", Some(&cookie), json!({}))
