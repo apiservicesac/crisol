@@ -3,13 +3,14 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HotkeyRegistry } from './core/hotkeys/hotkeyRegistry';
 import { SessionStore } from './core/session/sessionStore';
+import { LoadingIndicator } from './design/loadingIndicator/loadingIndicator';
 import { ToastOutlet } from './design/toast/toastOutlet';
 import { CommandPaletteLauncher } from './shell/commandPaletteLauncher';
 
 @Component({
   selector: 'crisol-root',
-  imports: [RouterOutlet, ToastOutlet],
-  template: `<router-outlet /><crisol-toast-outlet />`,
+  imports: [LoadingIndicator, RouterOutlet, ToastOutlet],
+  template: `<router-outlet /><crisol-toast-outlet /><crisol-loading-indicator />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {

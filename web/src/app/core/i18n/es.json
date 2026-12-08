@@ -1,5 +1,6 @@
 {
   "common": {
+    "loading": "Cargando…",
     "cancel": "Cancelar",
     "comingSoon": "Próximamente",
     "dismiss": "Cerrar aviso",
