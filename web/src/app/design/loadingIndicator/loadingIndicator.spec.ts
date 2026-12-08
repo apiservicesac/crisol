@@ -30,6 +30,29 @@ describe('LoadingIndicator', () => {
     expect(shown(testing)).toBe(true);
     answer();
     await request;
+    expect(shown(testing)).toBe(true);
+    vi.advanceTimersByTime(LoadingIndicator.lingerMs);
+    expect(shown(testing)).toBe(false);
+  });
+
+  it('stays steady through requests that follow one another', async () => {
+    const testing = ComponentTesting.create(LoadingIndicator);
+    const pending = TestBed.inject(PendingRequests);
+    let answerFirst: () => void = () => undefined;
+    const first = pending.track(() => new Promise<void>((resolve) => (answerFirst = resolve)));
+    expect(shown(testing)).toBe(false);
+    vi.advanceTimersByTime(LoadingIndicator.delayMs);
+    expect(shown(testing)).toBe(true);
+    answerFirst();
+    await first;
+    expect(shown(testing)).toBe(true);
+    let answerSecond: () => void = () => undefined;
+    const second = pending.track(() => new Promise<void>((resolve) => (answerSecond = resolve)));
+    vi.advanceTimersByTime(LoadingIndicator.lingerMs);
+    expect(shown(testing)).toBe(true);
+    answerSecond();
+    await second;
+    vi.advanceTimersByTime(LoadingIndicator.lingerMs);
     expect(shown(testing)).toBe(false);
   });
 

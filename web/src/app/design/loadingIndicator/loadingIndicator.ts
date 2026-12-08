@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PendingRequests } from '../../core/api/pendingRequests';
 import { Icon } from '../icon/icon';
 
 /**
  * "Loading…" in the bottom right corner while any request to the server is on its way (`PendingRequests`): shown
- * only when the server takes longer than `delayMs`, so quick answers don't flicker it.
+ * only when the server takes longer than `delayMs`, so quick answers don't flicker it, and kept `lingerMs` after the
+ * last answer, so a chain of requests shows one steady pill.
  */
 @Component({
   selector: 'crisol-loading-indicator',
@@ -26,19 +27,24 @@ import { Icon } from '../icon/icon';
 })
 export class LoadingIndicator {
   static readonly delayMs = 400;
+  /** Once shown, it stays this long after the last answer, so requests that follow one another keep it steady. */
+  static readonly lingerMs = 250;
   private readonly busy = inject(PendingRequests).active;
   protected readonly visible = signal(false);
 
   constructor() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     effect(() => {
+      const busy = this.busy();
       clearTimeout(timer);
-      if (this.busy()) {
-        timer = setTimeout(() => {
-          this.visible.set(true);
-        }, LoadingIndicator.delayMs);
-      } else {
-        this.visible.set(false);
+      const visible = untracked(this.visible);
+      if (busy !== visible) {
+        timer = setTimeout(
+          () => {
+            this.visible.set(busy);
+          },
+          busy ? LoadingIndicator.delayMs : LoadingIndicator.lingerMs,
+        );
       }
     });
     inject(DestroyRef).onDestroy(() => {
