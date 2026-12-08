@@ -8,9 +8,10 @@ import { FormContext } from '../host/formContext';
 import { FieldNode } from './fieldNode';
 
 /**
- * Odoo's address block in a group: the label of `<span class="o_td_label">` (or `<label string>`) beside the fields of
+ * The address block in a group: the label of `<span class="o_td_label">` (or `<label string>`) beside the fields of
  * `<div class="o_address_format">`, one per line except city, state and zip, which share a line in the order the
- * server arranged them after the company's country (`docs/03-api.md`), and stack on narrow phones.
+ * server arranged them after the company's country (`docs/03-api.md`). When the block is too narrow for three, they
+ * wrap two per line.
  */
 @Component({
   selector: 'crisol-address-node',
@@ -21,14 +22,14 @@ import { FieldNode } from './fieldNode';
         class="block min-h-field py-[calc((var(--spacing-field)-1.3em)/2)] leading-[1.3] font-medium max-md:text-sm"
         >{{ label() }}</span
       >
-      <div class="flex min-w-0 flex-col gap-0.5">
+      <div class="@container flex min-w-0 flex-col gap-0.5">
         @for (line of lines(); track $index) {
           <div
-            class="grid grid-cols-1 gap-x-2.5"
+            class="grid grid-cols-1 gap-x-2.5 gap-y-0.5"
             [class]="
               line.length === 3
-                ? 'min-[480px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_64px]'
-                : 'min-[480px]:grid-cols-[repeat(var(--address-columns),minmax(0,1fr))]'
+                ? 'grid-cols-2 @min-[340px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.9fr)]'
+                : '@min-[340px]:grid-cols-[repeat(var(--address-columns),minmax(0,1fr))]'
             "
             [style.--address-columns]="line.length"
           >
