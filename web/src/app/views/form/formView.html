@@ -139,7 +139,7 @@
         variant="primary"
         size="lg"
         class="flex-1"
-        [disabled]="busy()"
+        [loading]="busy()"
         (click)="save()"
       >
         {{ 'form.save' | transloco }}

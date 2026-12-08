@@ -27,7 +27,7 @@
 </div>
 <div class="flex flex-wrap justify-start gap-2 border-t border-line bg-sunken px-5 py-3">
   @if (savesRecord()) {
-    <button crisol-button type="button" variant="primary" [disabled]="form.busy()" (click)="saveAndClose()">
+    <button crisol-button type="button" variant="primary" [loading]="form.busy()" (click)="saveAndClose()">
       {{ 'form.saveAndClose' | transloco }}
     </button>
     <button crisol-button type="button" variant="secondary" (click)="close()">

@@ -52,10 +52,10 @@
           </button>
         </crisol-catalog-specimen>
         <crisol-catalog-specimen label="link">
-          <a crisol-button variant="ghost" href="#buttons">{{ 'designCatalog.sample.buttons.link' | transloco }}</a>
+          <a crisol-button variant="link" href="#buttons">{{ 'designCatalog.sample.buttons.link' | transloco }}</a>
         </crisol-catalog-specimen>
         <crisol-catalog-specimen label="loading">
-          <button crisol-button type="button" variant="primary" disabled aria-busy="true">
+          <button crisol-button type="button" variant="primary" [loading]="true">
             {{ 'designCatalog.sample.buttons.saving' | transloco }}
           </button>
         </crisol-catalog-specimen>

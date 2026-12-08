@@ -19,10 +19,10 @@ export type IconButtonSize = 'sm' | 'md' | 'lg';
 })
 export class IconButton {
   private static readonly variantClasses: Record<IconButtonVariant, string> = {
-    soft: 'border-transparent bg-sunken text-ink hover:bg-line',
-    ghost: 'border-transparent bg-transparent text-muted hover:bg-sunken hover:text-ink',
-    secondary: 'border-line-strong bg-surface text-ink hover:bg-sunken',
-    accent: 'border-transparent bg-transparent text-accent hover:bg-accent-soft',
+    soft: 'border-transparent bg-sunken text-ink hover:bg-line active:bg-line-strong',
+    ghost: 'border-transparent bg-transparent text-muted hover:bg-sunken hover:text-ink active:bg-line',
+    secondary: 'border-line-strong bg-surface text-ink hover:bg-sunken active:bg-line',
+    accent: 'border-transparent bg-transparent text-accent hover:bg-accent-soft active:bg-accent-line',
   };
 
   private static readonly sizeClasses: Record<IconButtonSize, string> = {
