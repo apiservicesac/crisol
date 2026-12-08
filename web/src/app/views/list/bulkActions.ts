@@ -3,20 +3,13 @@ import { TranslocoService } from '@jsverse/transloco';
 import { injectMutation } from '@tanstack/angular-query';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { RecordMutations } from '../../core/data/recordMutations';
-import { pluralKey } from '../../core/i18n/pluralKey';
+import { PluralKey } from '../../core/i18n/pluralKey';
 import { Confirmation } from '../../design/confirmDialog/confirmation';
 import { ToastStore } from '../../core/feedback/toastStore';
 import type { GearAction } from '../controlPanel/gearMenu';
 import type { ListSelection } from './listSelection';
 
 type BulkOperation = 'archive' | 'unarchive' | 'delete';
-
-/** The translation keys of each operation: its gear entry and what is said once done (`.one`, `.other`). */
-const operationKeys: Readonly<Record<BulkOperation, { label: string; done: string }>> = {
-  archive: { label: 'actions.archive', done: 'actions.done.archive' },
-  unarchive: { label: 'actions.unarchive', done: 'actions.done.unarchive' },
-  delete: { label: 'actions.delete', done: 'actions.done.delete' },
-};
 
 interface BulkRequest {
   operation: BulkOperation;
@@ -33,6 +26,12 @@ export interface BulkActionsSource {
 
 /** The gear menu of a list or kanban: archive, unarchive and delete the selected records (export comes later). */
 export function injectBulkActions(source: BulkActionsSource) {
+  /** The translation keys of each operation: its gear entry and what is said once done (`.one`, `.other`). */
+  const operationKeys: Readonly<Record<BulkOperation, { label: string; done: string }>> = {
+    archive: { label: 'actions.archive', done: 'actions.done.archive' },
+    unarchive: { label: 'actions.unarchive', done: 'actions.done.unarchive' },
+    delete: { label: 'actions.delete', done: 'actions.done.delete' },
+  };
   const mutations = inject(RecordMutations);
   const transloco = inject(TranslocoService);
   const toastStore = inject(ToastStore);
@@ -50,7 +49,9 @@ export function injectBulkActions(source: BulkActionsSource) {
     },
     onSuccess: async (operation, { ids }) => {
       source.selection.clear();
-      const message = transloco.translate(pluralKey(operationKeys[operation].done, ids.length), { count: ids.length });
+      const message = transloco.translate(PluralKey.pluralKey(operationKeys[operation].done, ids.length), {
+        count: ids.length,
+      });
       toastStore.show('success', message);
       await mutations.refresh(source.model());
     },
@@ -88,7 +89,7 @@ export function injectBulkActions(source: BulkActionsSource) {
     if (value === 'delete') {
       const confirmed = await confirmation.ask({
         title: transloco.translate('actions.deleteTitle'),
-        message: transloco.translate(pluralKey('actions.deleteMessage', ids.length), { count: ids.length }),
+        message: transloco.translate(PluralKey.pluralKey('actions.deleteMessage', ids.length), { count: ids.length }),
         confirmLabel: transloco.translate('actions.delete'),
         cancelLabel: transloco.translate('common.cancel'),
         danger: true,

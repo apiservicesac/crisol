@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import type { ServerRecord } from '../../../core/api/types/recordValues';
 import { ContentUrls } from '../../../core/api/contentUrls';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
@@ -46,7 +46,7 @@ export class MobileRecordRow {
   readonly columns = input.required<ListColumn[]>();
   /** The list arch's `decoration-muted`, as the desktop row reads it. */
   readonly mutedWhen = input<string | undefined>(undefined);
-  protected readonly muted = computed(() => evaluateModifier(this.mutedWhen(), this.record()));
+  protected readonly muted = computed(() => ExpressionEvaluator.evaluateModifier(this.mutedWhen(), this.record()));
   readonly opened = output();
 
   private readonly texts = computed(() =>

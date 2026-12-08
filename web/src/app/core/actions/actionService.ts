@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ActionContext } from './actionContext';
 import { Router } from '@angular/router';
 import { QueryClient } from '@tanstack/angular-query';
-import { isRecordObject, trustServerJson } from '../api/narrow';
+import { ServerJson } from '../api/serverJson';
 import type { WindowAction } from '../api/types/menuItem';
 import type { ClientActionResult, MethodAction, WindowActionResult } from '../api/types/methodAction';
 import { SimulationStore } from '../session/simulationStore';
@@ -37,10 +37,10 @@ export class ActionService {
   private readonly crisolUrl = inject(CrisolUrl);
 
   async run(result: unknown, host: ArchButtonHost | null = null, keepOnNavigation = false): Promise<void> {
-    if (!isRecordObject(result)) {
+    if (!ServerJson.isRecordObject(result)) {
       return;
     }
-    const action = trustServerJson<MethodAction>(result);
+    const action = ServerJson.trustServerJson<MethodAction>(result);
     if (action.type === 'ir.actions.client') {
       await this.runClientAction(action);
     } else if (action.type === 'ir.actions.act_window') {

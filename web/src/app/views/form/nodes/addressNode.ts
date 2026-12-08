@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FieldPresentation } from '../../../core/format/fieldPresentation';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FormContext } from '../host/formContext';
@@ -57,7 +57,7 @@ export class AddressNode {
         if (!ArchElementReader.isElement(child)) {
           return child.text.trim();
         }
-        if (evaluateModifier(child.attrs['invisible'], values)) {
+        if (ExpressionEvaluator.evaluateModifier(child.attrs['invisible'], values)) {
           return '';
         }
         if (child.tag !== 'field') {
@@ -76,7 +76,7 @@ export class AddressNode {
     const values = this.form.state.values();
     const lines: ArchElement[][] = [];
     for (const element of ArchElementReader.fields(this.node())) {
-      if (evaluateModifier(element.attrs['invisible'], values)) {
+      if (ExpressionEvaluator.evaluateModifier(element.attrs['invisible'], values)) {
         continue;
       }
       const shared = AddressNode.sharedLineFields.has(element.attrs['name'] ?? '');

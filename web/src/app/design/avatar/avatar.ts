@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
-import { initials, stableColor } from '../../core/format/stableColor';
+import { StableColor } from '../../core/format/stableColor';
 
 export type AvatarSize = 'initial' | 'user' | 'entry' | 'portraitSmall';
 
@@ -38,10 +38,10 @@ export class Avatar {
 
   protected readonly failed = signal(false);
   protected readonly showsImage = computed(() => Boolean(this.src()) && !this.failed());
-  protected readonly color = computed(() => stableColor(this.name()));
+  protected readonly color = computed(() => StableColor.stableColor(this.name()));
   protected readonly text = computed(() => {
     const size = this.size();
-    return initials(this.name(), size === 'user' || size === 'entry' ? 2 : 1);
+    return StableColor.initials(this.name(), size === 'user' || size === 'entry' ? 2 : 1);
   });
   protected readonly classes = computed(
     () =>

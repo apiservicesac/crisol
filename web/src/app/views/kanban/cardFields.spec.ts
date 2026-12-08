@@ -1,5 +1,5 @@
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { buildCardFields } from './cardFields';
+import { CardFields } from './cardFields';
 
 describe('buildCardFields', () => {
   it('keeps the widget, invisible and tag color field of each known field', () => {
@@ -20,7 +20,9 @@ describe('buildCardFields', () => {
       name: { type: 'char' as const, string: 'Name' },
       category_id: { type: 'many2many' as const, string: 'Tags', relation: 'res.partner.category' },
     };
-    expect(buildCardFields(arch, fields).map((field) => [field.name, field.widget, field.colorField])).toEqual([
+    expect(
+      CardFields.buildCardFields(arch, fields).map((field) => [field.name, field.widget, field.colorField]),
+    ).toEqual([
       ['name', null, null],
       ['category_id', 'many2many_tags', 'color'],
     ]);

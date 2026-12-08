@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { SubViewLoader } from '../../../shared/subViewLoader';
 import { RecordMutations } from '../../../../core/data/recordMutations';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { relationIds } from '../../../../core/api/narrow';
+import { ServerJson } from '../../../../core/api/serverJson';
 import type { Many2oneValue } from '../../../../core/api/types/recordValues';
 import { Button } from '../../../../design/button/button';
 import { IconButton } from '../../../../design/iconButton/iconButton';
@@ -90,7 +90,7 @@ export class Many2manyListWidget extends FieldWidget {
   private readonly mutations = inject(RecordMutations);
 
   protected readonly relation = computed(() => this.field().relation ?? '');
-  protected readonly ids = computed(() => relationIds(this.value()));
+  protected readonly ids = computed(() => ServerJson.relationIds(this.value()));
   /** `mode="kanban"`: the records as cards, read-only (the modules an uninstall takes along). */
   protected readonly kanban = computed(() => this.node().attrs['mode'] === 'kanban');
   protected readonly adding = signal(false);

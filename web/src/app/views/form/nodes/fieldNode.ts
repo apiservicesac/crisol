@@ -2,7 +2,7 @@ import { NgComponentOutlet } from '@angular/common';
 import { FieldPresentation } from '../../../core/format/fieldPresentation';
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { DeveloperModeStore } from '../../../core/preferences/developerModeStore';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
@@ -81,10 +81,12 @@ export class FieldNode {
     () =>
       !this.form.editable() ||
       Boolean(this.field()?.readonly) ||
-      evaluateModifier(this.node().attrs['readonly'], this.form.state.values()),
+      ExpressionEvaluator.evaluateModifier(this.node().attrs['readonly'], this.form.state.values()),
   );
   protected readonly required = computed(
-    () => Boolean(this.field()?.required) || evaluateModifier(this.node().attrs['required'], this.form.state.values()),
+    () =>
+      Boolean(this.field()?.required) ||
+      ExpressionEvaluator.evaluateModifier(this.node().attrs['required'], this.form.state.values()),
   );
   protected readonly invalid = computed(() => this.form.invalidFieldNames().has(this.fieldName()));
   protected readonly labelHint = computed(() => {

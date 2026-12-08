@@ -132,7 +132,7 @@ The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is
 - One component, service or type family per file; templates inline up to about 40 lines, otherwise a sibling `.html`.
 - `input()`, `output()`, `model()`, `inject()`, `computed()`; OnPush everywhere; no manual subscriptions in components.
 - No component stylesheets: Tailwind classes built only from the tokens. Every visible string goes through Transloco.
-- Type assertions live only in `core/api/narrow.ts`, where the server JSON is trusted to match the contract.
+- Type assertions live only in `core/api/serverJson.ts`, where the server JSON is trusted to match the contract.
 
 ## Menus and developer mode
 

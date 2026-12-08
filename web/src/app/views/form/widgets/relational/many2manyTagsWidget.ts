@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
-import { relationIds } from '../../../../core/api/narrow';
+import { ServerJson } from '../../../../core/api/serverJson';
 import { RecordApi } from '../../../../core/api/recordApi';
 import type { Many2oneValue } from '../../../../core/api/types/recordValues';
 import { Icon } from '../../../../design/icon/icon';
@@ -55,7 +55,7 @@ import { FieldWidget } from '../fieldWidget';
 })
 export class Many2manyTagsWidget extends FieldWidget {
   private readonly recordApi = inject(RecordApi);
-  protected readonly ids = computed(() => relationIds(this.value()));
+  protected readonly ids = computed(() => ServerJson.relationIds(this.value()));
   private readonly names = injectQuery(() => ({
     ...this.recordApi.readQuery(this.field().relation ?? '', this.ids(), []),
     enabled: this.ids().length > 0 && Boolean(this.field().relation),

@@ -4,7 +4,7 @@ import { SearchBox } from '../design/searchBox/searchBox';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { matchesSearch } from '../core/format/searchText';
+import { SearchText } from '../core/format/searchText';
 import { AppTile } from '../design/appTile/appTile';
 import { MenuStore } from '../core/menus/menuStore';
 import type { MenuDestination } from '../core/menus/navigationEntry';
@@ -72,7 +72,7 @@ export class CommandPalette {
   protected readonly results = computed(() =>
     this.menuStore
       .destinations()
-      .filter((destination) => matchesSearch(`${destination.path} ${destination.label}`, this.query()))
+      .filter((destination) => SearchText.matchesSearch(`${destination.path} ${destination.label}`, this.query()))
       .slice(0, 12),
   );
   protected readonly activeOptionId = computed(() =>

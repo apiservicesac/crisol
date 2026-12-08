@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import type { RecordValues } from '../api/types/recordValues';
 import type { ArchElement } from '../api/types/viewArch';
 import { ArchElementReader } from '../arch/archElementReader';
-import { evaluateExpression } from '../arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../arch/expressions/expressionEvaluator';
 import { ErrorReporter } from '../feedback/errorReporter';
 import { ActionResolver } from '../router/actionResolver';
 import { ActionContext } from './actionContext';
@@ -39,7 +39,7 @@ export class ArchButtonRunner {
         if (name) {
           await this.runObject(
             name,
-            ActionContext.of(evaluateExpression(reader.attribute('context'), values)).values,
+            ActionContext.of(ExpressionEvaluator.evaluateExpression(reader.attribute('context'), values)).values,
             host,
           );
         }

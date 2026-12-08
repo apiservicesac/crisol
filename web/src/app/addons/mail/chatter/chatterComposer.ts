@@ -8,16 +8,17 @@ import { MailApi } from '../api/mailApi';
 import { RecordApi } from '../../../core/api/recordApi';
 import type { NameSearchResult } from '../../../core/api/types/recordValues';
 import type { UploadedAttachment } from '../../../core/api/types/uploadedAttachment';
-import { pluralKey } from '../../../core/i18n/pluralKey';
+import { PluralKey } from '../../../core/i18n/pluralKey';
 import { Avatar } from '../../../design/avatar/avatar';
 import { Button } from '../../../design/button/button';
 import { Icon } from '../../../design/icon/icon';
 import { IconButton } from '../../../design/iconButton/iconButton';
 import type { IconName } from '../../../design/icon/iconSet';
-import { mimetypeIcon } from '../../../design/icon/mimetypeIcon';
+import { MimetypeIcon } from '../../../design/icon/mimetypeIcon';
 import { Input } from '../../../design/input/input';
-import { composeMessageBody, mentionedPartners } from './messageBody';
-import { findMentionQuery, insertMention, type MentionQuery } from './mentionQuery';
+import { MessageBody } from './messageBody';
+import { type MentionQuery } from './mentionQuery';
+import { MentionFinder } from './mentionFinder';
 
 /**
  * Odoo's chatter composer for Send message and Log note: the text, files attached to the record, and `@` mentions
@@ -54,7 +55,7 @@ export class ChatterComposer {
   protected readonly attachments = signal<UploadedAttachment[]>([]);
   protected readonly uploading = signal(false);
   protected readonly sending = signal(false);
-  protected readonly pluralKey = pluralKey;
+  protected readonly pluralKey = (key: string, count: number): string => PluralKey.pluralKey(key, count);
   private readonly mentions = new Map<number, string>();
 
   protected readonly suggestions = injectQuery(() => ({
@@ -65,7 +66,7 @@ export class ChatterComposer {
 
   protected typed(editor: HTMLTextAreaElement): void {
     this.text.set(editor.value);
-    this.mention.set(findMentionQuery(editor.value, editor.selectionStart));
+    this.mention.set(MentionFinder.findMentionQuery(editor.value, editor.selectionStart));
     this.highlighted.set(0);
   }
 
@@ -97,7 +98,7 @@ export class ChatterComposer {
     if (mention === null) {
       return;
     }
-    const inserted = insertMention(editor.value, mention, partner[1]);
+    const inserted = MentionFinder.insertMention(editor.value, mention, partner[1]);
     this.mentions.set(partner[0], partner[1]);
     editor.value = inserted.text;
     editor.setSelectionRange(inserted.caret, inserted.caret);
@@ -139,9 +140,9 @@ export class ChatterComposer {
     this.sending.set(true);
     try {
       await this.mailApi.postMessage(this.model(), this.recordId(), {
-        body: composeMessageBody(this.text()),
+        body: MessageBody.composeMessageBody(this.text()),
         note: this.note(),
-        partnerIds: mentionedPartners(this.text(), this.mentions),
+        partnerIds: MessageBody.mentionedPartners(this.text(), this.mentions),
         attachmentIds: this.attachments().map((attachment) => attachment.id),
       });
       this.text.set('');
@@ -160,6 +161,6 @@ export class ChatterComposer {
   }
 
   protected fileIcon(mimetype: string | false): IconName {
-    return mimetypeIcon(mimetype || '');
+    return MimetypeIcon.mimetypeIcon(mimetype || '');
   }
 }

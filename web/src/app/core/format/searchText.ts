@@ -1,13 +1,15 @@
-/** Case and accent insensitive matching, so "panaderia" finds "Panadería". */
-export function normalizeSearchText(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim();
-}
+export class SearchText {
+  /** Case and accent insensitive matching, so "panaderia" finds "Panadería". */
+  static normalizeSearchText(text: string): string {
+    return text
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase()
+      .trim();
+  }
 
-export function matchesSearch(text: string, query: string): boolean {
-  const normalizedQuery = normalizeSearchText(query);
-  return normalizedQuery === '' || normalizeSearchText(text).includes(normalizedQuery);
+  static matchesSearch(text: string, query: string): boolean {
+    const normalizedQuery = SearchText.normalizeSearchText(query);
+    return normalizedQuery === '' || SearchText.normalizeSearchText(text).includes(normalizedQuery);
+  }
 }

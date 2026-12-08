@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import type { ActionContext } from '../../core/actions/actionContext';
 import type { Domain } from '../../core/api/types/domain';
-import { domainAnd, domainOr } from '../../core/arch/domainAlgebra';
+import { DomainAlgebra } from '../../core/arch/domainAlgebra';
 import type { Favorite } from '../../core/api/types/favorite';
 import type { GroupBySpec } from '../../core/api/types/groupBySpec';
 import type { SearchArch } from './searchArch';
@@ -152,24 +152,26 @@ export class CollectionState {
    * OR-ed) AND the values picked in the search panel.
    */
   domain(arch: SearchArch, actionDomain: Domain): Domain {
-    return domainAnd([actionDomain, this.searchDomain(arch), this.panelDomain()]);
+    return DomainAlgebra.domainAnd([actionDomain, this.searchDomain(arch), this.panelDomain()]);
   }
 
   /** The values picked in the search panel. */
   panelDomain(): Domain {
-    return domainAnd(Object.entries(this.panelValues()).map(([fieldName, value]): Domain => [[fieldName, '=', value]]));
+    return DomainAlgebra.domainAnd(
+      Object.entries(this.panelValues()).map(([fieldName, value]): Domain => [[fieldName, '=', value]]),
+    );
   }
 
   /** The domain of the facets alone, which a favorite saves. */
   searchDomain(arch: SearchArch): Domain {
     const fieldDomains = [...this.searchesByField()].map(([fieldName, searches]) =>
-      domainOr(searches.map((search): Domain => [[fieldName, 'ilike', search.text]])),
+      DomainAlgebra.domainOr(searches.map((search): Domain => [[fieldName, 'ilike', search.text]])),
     );
     const filterDomains = arch.filterGroups
       .map((group) => group.filter((filter) => this.activeFilters().includes(filter.name)))
       .filter((active) => active.length > 0)
-      .map((active) => domainOr(active.map((filter) => filter.domain)));
-    return domainAnd([this.favorite()?.domain ?? [], ...fieldDomains, ...filterDomains]);
+      .map((active) => DomainAlgebra.domainOr(active.map((filter) => filter.domain)));
+    return DomainAlgebra.domainAnd([this.favorite()?.domain ?? [], ...fieldDomains, ...filterDomains]);
   }
 
   private searchesByField(): Map<string, FieldSearch[]> {

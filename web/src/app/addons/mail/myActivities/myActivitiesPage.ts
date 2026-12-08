@@ -12,8 +12,8 @@ import type { IconName } from '../../../design/icon/iconSet';
 import { Skeleton } from '../../../design/skeleton/skeleton';
 import { AppShell } from '../../../shell/appShell';
 import { RecordLinks } from '../../../core/router/recordLinks';
-import { daysUntil, deadlineLabel } from '../chatter/activityDeadline';
-import { activityIcon } from '../chatter/activityIcon';
+import { ActivityDeadline } from '../chatter/activityDeadline';
+import { ActivityIcon } from '../chatter/activityIcon';
 
 /**
  * My Activities (`/crisol/my-activities[?model=res.partner]`): the user's open activities by model, as the systray's
@@ -62,11 +62,11 @@ export class MyActivitiesPage {
   }
 
   protected icon(fontAwesome: string | false): IconName {
-    return activityIcon(fontAwesome);
+    return ActivityIcon.activityIcon(fontAwesome);
   }
 
   protected deadline(date: string): { key: string; count: number } {
-    return deadlineLabel(daysUntil(date, new Date()));
+    return ActivityDeadline.deadlineLabel(ActivityDeadline.daysUntil(date, new Date()));
   }
 
   protected recordUrl(model: string, recordId: number): string | null {

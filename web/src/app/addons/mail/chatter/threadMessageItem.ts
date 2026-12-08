@@ -8,8 +8,8 @@ import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { Avatar } from '../../../design/avatar/avatar';
 import { Icon } from '../../../design/icon/icon';
 import type { IconName } from '../../../design/icon/iconSet';
-import { mimetypeIcon } from '../../../design/icon/mimetypeIcon';
-import { trackedFieldType, trackedFieldValue } from './trackingValue';
+import { MimetypeIcon } from '../../../design/icon/mimetypeIcon';
+import { TrackingValue } from './trackingValue';
 
 /**
  * One message of the chatter, as Odoo 19 draws it: the author's avatar and name, the time, a Note mark on internal
@@ -48,8 +48,8 @@ export class ThreadMessageItem {
 
   protected display(value: TrackingChange['old_value'], fieldType: string): string {
     return this.fieldFormatter.format(
-      trackedFieldValue(value, fieldType),
-      new FieldPresentation({ type: trackedFieldType(fieldType), string: '' }),
+      TrackingValue.trackedFieldValue(value, fieldType),
+      new FieldPresentation({ type: TrackingValue.trackedFieldType(fieldType), string: '' }),
     );
   }
 
@@ -62,6 +62,6 @@ export class ThreadMessageItem {
   }
 
   protected fileIcon(mimetype: string | false): IconName {
-    return mimetypeIcon(mimetype || '');
+    return MimetypeIcon.mimetypeIcon(mimetype || '');
   }
 }

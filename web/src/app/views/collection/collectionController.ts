@@ -15,19 +15,19 @@ import { RecordApi } from '../../core/api/recordApi';
 import type { Domain } from '../../core/api/types/domain';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { ArchCapabilities } from '../../core/arch/archCapabilities';
-import { domainAnd } from '../../core/arch/domainAlgebra';
+import { DomainAlgebra } from '../../core/arch/domainAlgebra';
 import { ToastStore } from '../../core/feedback/toastStore';
-import { parseActionHelp } from '../../core/format/actionHelp';
-import { isGroupableFieldType } from '../../core/format/fieldTypes';
+import { ActionHelpParser } from '../../core/format/actionHelpParser';
+import { FieldTypes } from '../../core/format/fieldTypes';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
-import { buildCardButtons, buildCardFields } from '../kanban/cardFields';
+import { CardFields } from '../kanban/cardFields';
 import type { CardField } from '../kanban/kanbanCard';
 import { ListEditing } from '../list/editing/listEditing';
-import { buildListColumns } from '../list/listColumn';
+import { ListColumnBuilder } from '../list/listColumnBuilder';
 import { ActionSearchContext } from '../search/actionSearchContext';
 import { CollectionState } from '../search/collectionState';
 import { CollectionStateStore } from '../search/collectionStateStore';
-import { parseSearchArch } from '../search/searchArch';
+import { SearchArchParser } from '../search/searchArchParser';
 
 /**
  * The records a list or kanban action shows: its views (the one chosen, the search view), the search state of the
@@ -104,13 +104,15 @@ export class CollectionController {
   }));
 
   readonly fields = computed(() => this.fieldsQuery.data() ?? {});
-  readonly searchArch = computed(() => parseSearchArch(this.searchViewQuery.data()?.arch, this.fields()));
+  readonly searchArch = computed(() =>
+    SearchArchParser.parseSearchArch(this.searchViewQuery.data()?.arch, this.fields()),
+  );
   /** The search view is read: the search defaults can apply. */
   readonly searchReady = computed(() => this.searchViewQuery.isSuccess());
   readonly groupableFields = computed(() =>
     Object.entries(this.fields())
       .flatMap(([name, field]) =>
-        field && isGroupableFieldType(field.type) ? [{ value: name, label: field.string }] : [],
+        field && FieldTypes.isGroupableFieldType(field.type) ? [{ value: name, label: field.string }] : [],
       )
       .sort((left, right) => left.label.localeCompare(right.label)),
   );
@@ -118,7 +120,7 @@ export class CollectionController {
   private readonly allColumns = computed(() => {
     const arch = this.viewQuery.data()?.arch;
     return arch && this.viewType() === 'list' && this.fieldsQuery.data()
-      ? buildListColumns(arch, this.fields(), this.model())
+      ? ListColumnBuilder.buildListColumns(arch, this.fields(), this.model())
       : [];
   });
   readonly optionalColumns = computed(() => this.allColumns().filter((column) => column.optional !== null));
@@ -136,7 +138,7 @@ export class CollectionController {
     if (!arch || this.viewType() !== 'kanban') {
       return [];
     }
-    return buildCardFields(arch, this.fields());
+    return CardFields.buildCardFields(arch, this.fields());
   });
   /** Odoo's `create`, `edit` and `delete` of the list or kanban arch: New, archiving and deleting. */
   readonly capabilities = computed(() => ArchCapabilities.of(this.viewQuery.data()?.arch));
@@ -152,7 +154,7 @@ export class CollectionController {
   /** The buttons and links of the kanban arch's `<footer>`. */
   readonly cardButtons = computed<ArchElement[]>(() => {
     const arch = this.viewQuery.data()?.arch;
-    return arch && this.viewType() === 'kanban' ? buildCardButtons(arch) : [];
+    return arch && this.viewType() === 'kanban' ? CardFields.buildCardButtons(arch) : [];
   });
   /** Odoo's `can_open="0"` (the Apps): a card opens its record only through its Module Info link. */
   readonly cardsOpen = computed(() => this.capabilities().open);
@@ -192,11 +194,11 @@ export class CollectionController {
    */
   private readonly activeDomain = computed<Domain>(() => this.actionContext().activeDomain(this.activeRecord()));
   readonly domain = computed(() =>
-    this.state().domain(this.searchArch(), domainAnd([this.action().domain, this.activeDomain()])),
+    this.state().domain(this.searchArch(), DomainAlgebra.domainAnd([this.action().domain, this.activeDomain()])),
   );
   /** What the search finds before the search panel, whose counts follow it. */
   readonly panelBaseDomain = computed(() =>
-    domainAnd([this.action().domain, this.activeDomain(), this.state().searchDomain(this.searchArch())]),
+    DomainAlgebra.domainAnd([this.action().domain, this.activeDomain(), this.state().searchDomain(this.searchArch())]),
   );
   private readonly groupsQuery = injectQuery(() => {
     const groupBy = this.state().groupBy();
@@ -247,7 +249,7 @@ export class CollectionController {
       (this.ungrouped() ? this.recordsQuery.isPending() : this.groupsQuery.isPending()),
   );
   /** The action's help, the empty view's title and text. */
-  readonly help = computed(() => parseActionHelp(this.action().help));
+  readonly help = computed(() => ActionHelpParser.parseActionHelp(this.action().help));
   readonly hasFacets = computed(() => this.state().facets(this.searchArch()).length > 0);
   readonly isEmpty = computed(() => {
     const grouping = this.grouping();

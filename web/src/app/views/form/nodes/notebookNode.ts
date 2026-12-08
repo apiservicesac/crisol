@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import { Tab } from '../../../design/tabs/tab';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FormContext } from '../host/formContext';
@@ -46,7 +46,11 @@ export class NotebookNode {
 
   protected readonly pages = computed(() =>
     ArchElementReader.children(this.node())
-      .filter((page) => page.tag === 'page' && !evaluateModifier(page.attrs['invisible'], this.form.state.values()))
+      .filter(
+        (page) =>
+          page.tag === 'page' &&
+          !ExpressionEvaluator.evaluateModifier(page.attrs['invisible'], this.form.state.values()),
+      )
       .map((page, index) => ({
         key: page.attrs['name'] ?? String(index),
         label: page.attrs['string'] ?? '',

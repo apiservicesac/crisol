@@ -1,11 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, computed, inject, input } from '@angular/core';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { matchesSearch } from '../../core/format/searchText';
+import { SearchText } from '../../core/format/searchText';
 import { FormContext } from '../form/host/formContext';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import { HighlightText } from './highlightText';
-import { blockMatches } from './settingsArch';
+import { SettingsArchReader } from './settingsArchReader';
 import { SettingsContext } from './settingsContext';
 
 /** `<block title help>`: a titled group of settings in two columns, hidden while the search finds nothing in it. */
@@ -39,9 +39,11 @@ export class SettingsBlock {
   readonly childTemplate = input.required<TemplateRef<unknown>>();
 
   protected readonly children = computed(() => ArchElementReader.children(this.node()));
-  protected readonly visible = computed(() => blockMatches(this.node(), this.form.fields(), this.context.query()));
+  protected readonly visible = computed(() =>
+    SettingsArchReader.blockMatches(this.node(), this.form.fields(), this.context.query()),
+  );
   /** A block found by its title shows all its settings. */
   protected readonly titleMatches = computed(() =>
-    matchesSearch(this.node().attrs['title'] ?? '', this.context.query()),
+    SearchText.matchesSearch(this.node().attrs['title'] ?? '', this.context.query()),
   );
 }

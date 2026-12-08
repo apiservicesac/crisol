@@ -1,10 +1,6 @@
-import type { FieldDescription, FieldDescriptions } from '../../core/api/types/fieldDescription';
+import type { FieldDescription } from '../../core/api/types/fieldDescription';
 import { FieldPresentation } from '../../core/format/fieldPresentation';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
-import { isNumericFieldType } from '../../core/format/fieldTypes';
-import { ArchCapabilities } from '../../core/arch/archCapabilities';
-import { ArchElementReader } from '../../core/arch/archElementReader';
 
 export interface ListColumn {
   name: string;
@@ -29,53 +25,4 @@ export interface ListColumn {
   aggregate: 'sum' | 'avg' | null;
   /** The list is editable (`editable="top"` or `"bottom"`) and so is the field: its value changes in place. */
   editable: boolean;
-}
-
-export function buildListColumns(arch: ArchElement, fields: FieldDescriptions, model: string): ListColumn[] {
-  const capabilities = ArchCapabilities.of(arch);
-  const editableList = capabilities.editable !== null && capabilities.edit;
-  const shown = ArchElementReader.children(arch).flatMap((element) => {
-    const name = element.attrs['name'];
-    const field = name ? fields[name] : undefined;
-    if (element.tag !== 'field' || !name || !field || evaluateModifier(element.attrs['column_invisible'], {})) {
-      return [];
-    }
-    return [{ element, name, field }];
-  });
-  const imageField = shown.find((entry) => entry.field.type === 'image')?.name ?? null;
-  return shown
-    .filter((entry) => entry.field.type !== 'image')
-    .map(({ element, name, field }, index) => {
-      const optional = element.attrs['optional'];
-      return {
-        name,
-        node: element,
-        label: element.attrs['string'] ?? field.string,
-        field,
-        numeric: isNumericFieldType(field.type),
-        optional: optional === 'hide' || optional === 'show' ? optional : null,
-        model,
-        imageField: index === 0 ? imageField : null,
-        widget: element.attrs['widget'] ?? null,
-        colorField: new ArchElementReader(element).optionText('color_field'),
-        presentation: FieldPresentation.of(element, field),
-        aggregate: listAggregate(element, field),
-        editable: editableList && !field.readonly && !evaluateModifier(element.attrs['readonly'], {}),
-      };
-    });
-}
-
-function listAggregate(element: ArchElement, field: FieldDescription): 'sum' | 'avg' | null {
-  if (!isNumericFieldType(field.type)) {
-    return null;
-  }
-  return element.attrs['sum'] !== undefined ? 'sum' : element.attrs['avg'] !== undefined ? 'avg' : null;
-}
-
-/** The value a column's footer or group row shows: its sum, or the average over the records counted. */
-export function aggregatedValue(column: ListColumn, sum: number | undefined, count: number): number | undefined {
-  if (column.aggregate === null || sum === undefined) {
-    return undefined;
-  }
-  return column.aggregate === 'avg' ? (count > 0 ? sum / count : 0) : sum;
 }

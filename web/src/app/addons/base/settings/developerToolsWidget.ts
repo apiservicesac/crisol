@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { matchesSearch } from '../../../core/format/searchText';
+import { SearchText } from '../../../core/format/searchText';
 import { DeveloperModeStore } from '../../../core/preferences/developerModeStore';
 import { LocaleStore } from '../../../core/i18n/localeStore';
 import { Icon } from '../../../design/icon/icon';
@@ -48,6 +48,6 @@ export class DeveloperToolsWidget {
   protected readonly visible = computed(() => {
     this.localeStore.uiLanguage();
     const title = this.transloco.translate('settings.developerTools');
-    return matchesSearch(`${title} ${this.linkLabel()}`, this.context.query());
+    return SearchText.matchesSearch(`${title} ${this.linkLabel()}`, this.context.query());
   });
 }

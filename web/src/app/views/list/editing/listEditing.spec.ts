@@ -1,7 +1,7 @@
 import { ComponentTesting } from '../../../../testing/componentTesting';
 import { ContactsBackend } from '../../../../testing/contactsBackend';
 import { FakeAnswer } from '../../../../testing/fakeServer';
-import { buildListColumns } from '../listColumn';
+import { ListColumnBuilder } from '../listColumnBuilder';
 import { ListEditing } from './listEditing';
 import { ListView } from '../listView';
 
@@ -40,7 +40,7 @@ describe('ListView editable rows', () => {
     const testing = ComponentTesting.create(ListView, {
       model: ContactsBackend.model,
       domain: [],
-      columns: buildListColumns(backend.listArch, backend.fields, ContactsBackend.model),
+      columns: ListColumnBuilder.buildListColumns(backend.listArch, backend.fields, ContactsBackend.model),
       optionalColumns: [],
       shownOptional: [],
       records: backend.records,

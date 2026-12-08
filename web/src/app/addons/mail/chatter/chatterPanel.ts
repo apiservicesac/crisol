@@ -11,7 +11,7 @@ import type { ResolvedStackEntry } from '../../../core/router/resolvedStackEntry
 import { ActionService } from '../../../core/actions/actionService';
 import { AttachmentsButton } from './attachmentsButton';
 import { ChatterComposer } from './chatterComposer';
-import { groupByDay } from './chatterDay';
+import { ChatterDays } from './chatterDays';
 import { FollowersMenu } from './followersMenu';
 import { ThreadActivityItem } from './threadActivityItem';
 import { ThreadMessageItem } from './threadMessageItem';
@@ -61,7 +61,7 @@ export class ChatterPanel {
     enabled: this.recordId() !== null,
   }));
   protected readonly messageDays = computed(() =>
-    groupByDay(this.thread.data()?.messages ?? [], (date) => this.dates.relativeDay(date)),
+    ChatterDays.groupByDay(this.thread.data()?.messages ?? [], (date) => this.dates.relativeDay(date)),
   );
 
   protected toggleComposer(kind: ComposerKind): void {

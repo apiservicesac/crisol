@@ -2,14 +2,14 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, computed, inject, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import { Checkbox } from '../../design/checkbox/checkbox';
 import { Icon } from '../../design/icon/icon';
 import { Tooltip } from '../../design/tooltip/tooltip';
 import { FormContext } from '../form/host/formContext';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import { HighlightText } from './highlightText';
-import { headerField, settingMatches } from './settingsArch';
+import { SettingsArchReader } from './settingsArchReader';
 import { SettingsContext } from './settingsContext';
 
 /**
@@ -86,7 +86,7 @@ export class SearchableSetting {
   /** Shown whatever the search, because its block matched by title. */
   readonly revealed = input(false);
 
-  protected readonly header = computed(() => headerField(this.node(), this.form.fields()));
+  protected readonly header = computed(() => SettingsArchReader.headerField(this.node(), this.form.fields()));
   protected readonly title = computed(() => {
     const header = this.header();
     const label = header ? this.form.fields()[header.attrs['name'] ?? '']?.string : undefined;
@@ -99,7 +99,10 @@ export class SearchableSetting {
   protected readonly headerReadonly = computed(() => {
     const header = this.header();
     const field = header ? this.form.fields()[header.attrs['name'] ?? ''] : undefined;
-    return Boolean(field?.readonly) || evaluateModifier(header?.attrs['readonly'], this.form.state.values());
+    return (
+      Boolean(field?.readonly) ||
+      ExpressionEvaluator.evaluateModifier(header?.attrs['readonly'], this.form.state.values())
+    );
   });
   protected readonly companyDependent = computed(() => new ArchElementReader(this.node()).isTrue('company_dependent'));
   protected readonly documentation = computed(() => {
@@ -108,8 +111,8 @@ export class SearchableSetting {
   });
   protected readonly visible = computed(
     () =>
-      !evaluateModifier(this.node().attrs['invisible'], this.form.state.values()) &&
-      (this.revealed() || settingMatches(this.node(), this.form.fields(), this.context.query())),
+      !ExpressionEvaluator.evaluateModifier(this.node().attrs['invisible'], this.form.state.values()) &&
+      (this.revealed() || SettingsArchReader.settingMatches(this.node(), this.form.fields(), this.context.query())),
   );
 
   /** The header checkbox; the server's onchange runs when one watches it (Enforce two-factor authentication). */

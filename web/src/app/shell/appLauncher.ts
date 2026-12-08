@@ -11,7 +11,7 @@ import { SearchInput } from '../design/searchBox/searchInput';
 import { SearchBox } from '../design/searchBox/searchBox';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { matchesSearch } from '../core/format/searchText';
+import { SearchText } from '../core/format/searchText';
 import { Viewport } from '../core/layout/viewport';
 import { AppTile } from '../design/appTile/appTile';
 import { EmptyState } from '../design/emptyState/emptyState';
@@ -34,14 +34,14 @@ export class AppLauncher {
 
   protected readonly query = signal('');
   protected readonly apps = computed(() =>
-    this.menuStore.apps().filter((app) => matchesSearch(app.name, this.query())),
+    this.menuStore.apps().filter((app) => SearchText.matchesSearch(app.name, this.query())),
   );
   protected readonly menuMatches = computed(() =>
     this.menuStore
       .destinations()
       .filter(
         (destination) =>
-          destination.path !== '' && matchesSearch(`${destination.path} ${destination.label}`, this.query()),
+          destination.path !== '' && SearchText.matchesSearch(`${destination.path} ${destination.label}`, this.query()),
       )
       .slice(0, 8),
   );

@@ -2,7 +2,7 @@ import { computed, signal } from '@angular/core';
 import type { FieldDescriptions } from '../../../core/api/types/fieldDescription';
 import type { FieldValue, RecordValues, ServerRecord } from '../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
 
 /**
@@ -87,7 +87,7 @@ export class FormState {
   /** Visible, editable, required fields that are still empty; hidden branches are skipped. */
   missingRequiredFields(element: ArchElement, fields: FieldDescriptions): string[] {
     const values = this.values();
-    if (evaluateModifier(element.attrs['invisible'], values)) {
+    if (ExpressionEvaluator.evaluateModifier(element.attrs['invisible'], values)) {
       return [];
     }
     if (element.tag === 'field') {
@@ -96,8 +96,10 @@ export class FormState {
       if (!field || field.type === 'boolean') {
         return [];
       }
-      const required = Boolean(field.required) || evaluateModifier(element.attrs['required'], values);
-      const readonly = Boolean(field.readonly) || evaluateModifier(element.attrs['readonly'], values);
+      const required =
+        Boolean(field.required) || ExpressionEvaluator.evaluateModifier(element.attrs['required'], values);
+      const readonly =
+        Boolean(field.readonly) || ExpressionEvaluator.evaluateModifier(element.attrs['readonly'], values);
       return required && !readonly && FormState.isEmpty(values[fieldName]) ? [fieldName] : [];
     }
     return ArchElementReader.children(element).flatMap((child) => this.missingRequiredFields(child, fields));

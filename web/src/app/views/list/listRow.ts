@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, type TemplateRef } from '@angular/core';
-import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import type { ServerRecord } from '../../core/api/types/recordValues';
 import { Checkbox } from '../../design/checkbox/checkbox';
 import type { ListColumn } from './listColumn';
@@ -54,7 +54,7 @@ export class ListRow {
   readonly actions = input<TemplateRef<RowActionsContext> | null>(null);
   /** The list arch's `decoration-muted` (`not active`): the row reads muted when it holds for the record. */
   readonly mutedWhen = input<string | undefined>(undefined);
-  protected readonly muted = computed(() => evaluateModifier(this.mutedWhen(), this.record()));
+  protected readonly muted = computed(() => ExpressionEvaluator.evaluateModifier(this.mutedWhen(), this.record()));
   readonly toggled = output<boolean>();
   readonly opened = output();
 

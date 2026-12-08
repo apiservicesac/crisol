@@ -1,8 +1,5 @@
-import { isRecordObject, trustServerJson } from '../../core/api/narrow';
 import type { Domain } from '../../core/api/types/domain';
-import type { FieldDescriptions, FieldType } from '../../core/api/types/fieldDescription';
-import type { ArchElement } from '../../core/api/types/viewArch';
-import { ArchElementReader } from '../../core/arch/archElementReader';
+import type { FieldType } from '../../core/api/types/fieldDescription';
 import type { GroupBySpec } from '../../core/api/types/groupBySpec';
 
 export interface SearchField {
@@ -32,66 +29,4 @@ export interface SearchArch {
   filterGroups: SearchFilter[][];
   groupBys: GroupBySpec[];
   panelSections: SearchPanelSection[];
-}
-
-export function parseSearchArch(arch: ArchElement | undefined, fields: FieldDescriptions): SearchArch {
-  const result: SearchArch = { fields: [], filterGroups: [[]], groupBys: [], panelSections: [] };
-  for (const element of arch ? ArchElementReader.children(arch) : []) {
-    readElement(element, fields, result);
-  }
-  result.filterGroups = result.filterGroups.filter((group) => group.length > 0);
-  return result;
-}
-
-function readElement(element: ArchElement, fields: FieldDescriptions, result: SearchArch): void {
-  const name = element.attrs['name'] ?? '';
-  switch (element.tag) {
-    case 'field': {
-      const field = fields[name];
-      if (field) {
-        result.fields.push({ name, label: element.attrs['string'] ?? field.string, type: field.type });
-      }
-      break;
-    }
-    case 'separator':
-      result.filterGroups.push([]);
-      break;
-    case 'searchpanel':
-      for (const child of ArchElementReader.children(element)) {
-        const fieldName = child.attrs['name'] ?? '';
-        const field = fields[fieldName];
-        if (child.tag === 'field' && field) {
-          result.panelSections.push({ name: fieldName, label: child.attrs['string'] ?? field.string });
-        }
-      }
-      break;
-    case 'group':
-      for (const child of ArchElementReader.children(element)) {
-        readElement(child, fields, result);
-      }
-      break;
-    case 'filter': {
-      const label = element.attrs['string'] ?? name;
-      const groupBy = element.attrs['group_by'];
-      const domain = parseDomain(element.attrs['domain']);
-      if (groupBy) {
-        result.groupBys.push({ groupBy, label, name });
-      } else if (domain) {
-        result.filterGroups.at(-1)?.push({ name, label, domain });
-      }
-      break;
-    }
-  }
-}
-
-function parseDomain(source: string | undefined): Domain | null {
-  if (!source) {
-    return null;
-  }
-  try {
-    const json: unknown = JSON.parse(source);
-    return Array.isArray(json) && !json.some((term) => isRecordObject(term)) ? trustServerJson<Domain>(json) : null;
-  } catch {
-    return null;
-  }
 }

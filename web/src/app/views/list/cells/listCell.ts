@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FieldWidgetName } from '../../../core/registry/fieldWidgetName';
 import { ContentUrls } from '../../../core/api/contentUrls';
-import { relationIds } from '../../../core/api/narrow';
+import { ServerJson } from '../../../core/api/serverJson';
 import type { ServerRecord } from '../../../core/api/types/recordValues';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { Avatar } from '../../../design/avatar/avatar';
@@ -79,7 +79,7 @@ export class ListCell {
     this.formatter.format(this.value(), this.column().presentation, this.record()),
   );
   protected readonly colorIndex = computed(() => Number(this.value() ?? 0) || 0);
-  protected readonly tagIds = computed(() => relationIds(this.value()));
+  protected readonly tagIds = computed(() => ServerJson.relationIds(this.value()));
   protected readonly presentation = computed<CellPresentation>(() => {
     const column = this.column();
     if (this.imageUrl() && this.text()) {

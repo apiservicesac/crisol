@@ -9,11 +9,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { FormContext } from '../form/host/formContext';
-import { describeFormLayout } from '../form/formLayout';
+import { FormLayoutReader } from '../form/formLayoutReader';
 import { FormSkeleton } from '../form/formSkeleton';
 import { FormNode } from '../form/nodes/formNode';
 import { RecordEditor } from '../form/host/recordEditor';
@@ -57,7 +57,7 @@ export class FormDialog {
   private readonly arch = computed(() => this.loader.arch());
 
   protected readonly title = computed(() => this.request.title || this.arch()?.attrs['string'] || '');
-  protected readonly sheetNodes = computed(() => describeFormLayout(this.arch()).sheetNodes);
+  protected readonly sheetNodes = computed(() => FormLayoutReader.describeFormLayout(this.arch()).sheetNodes);
   protected readonly footerButtons = computed(() => {
     const arch = this.arch();
     return arch ? FormDialog.footerButtons(arch) : [];
@@ -95,7 +95,7 @@ export class FormDialog {
   }
 
   protected visible(button: ArchElement): boolean {
-    return !evaluateModifier(button.attrs['invisible'], this.form.state.values());
+    return !ExpressionEvaluator.evaluateModifier(button.attrs['invisible'], this.form.state.values());
   }
 
   protected highlighted(button: ArchElement): boolean {

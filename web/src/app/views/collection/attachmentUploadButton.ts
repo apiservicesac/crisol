@@ -4,7 +4,7 @@ import { ContentApi } from '../../core/api/contentApi';
 import { RecordMutations } from '../../core/data/recordMutations';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { ToastStore } from '../../core/feedback/toastStore';
-import { pluralKey } from '../../core/i18n/pluralKey';
+import { PluralKey } from '../../core/i18n/pluralKey';
 import { Button } from '../../design/button/button';
 
 /** Upload of the attachments list: the files picked become attachments, of the record it was opened from if any. */
@@ -45,7 +45,7 @@ export class AttachmentUploadButton {
       await this.mutations.refresh(this.model());
       this.toastStore.show(
         'success',
-        this.transloco.translate(pluralKey('files.uploaded', created.length), { count: created.length }),
+        this.transloco.translate(PluralKey.pluralKey('files.uploaded', created.length), { count: created.length }),
       );
     }, this.uploading);
   }

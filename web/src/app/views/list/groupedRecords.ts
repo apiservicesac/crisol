@@ -4,7 +4,7 @@ import { RecordApi } from '../../core/api/recordApi';
 import type { Domain } from '../../core/api/types/domain';
 import type { RecordGroup } from '../../core/api/types/readGroup';
 import { ActionSearchContext } from '../search/actionSearchContext';
-import { domainAnd } from '../../core/arch/domainAlgebra';
+import { DomainAlgebra } from '../../core/arch/domainAlgebra';
 import { CollectionState } from '../search/collectionState';
 
 export interface GroupRecordsSource {
@@ -22,7 +22,7 @@ export function injectGroupRecords(source: GroupRecordsSource) {
   const searchContext = inject(ActionSearchContext, { optional: true });
   const query = injectQuery(() => ({
     ...recordApi.searchReadQuery(source.model(), {
-      domain: domainAnd([source.baseDomain(), source.group().domain]),
+      domain: DomainAlgebra.domainAnd([source.baseDomain(), source.group().domain]),
       fields: source.fieldNames(),
       ...(source.order() ? { order: source.order() } : {}),
       limit: CollectionState.pageSize,

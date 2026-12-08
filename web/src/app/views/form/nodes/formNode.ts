@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FormContext } from '../host/formContext';
 import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
@@ -102,7 +102,7 @@ export class FormNode {
   readonly display = input<WidgetDisplay>('block');
 
   protected readonly invisible = computed(() =>
-    evaluateModifier(this.node().attrs['invisible'], this.form.state.values()),
+    ExpressionEvaluator.evaluateModifier(this.node().attrs['invisible'], this.form.state.values()),
   );
   /**
    * Elements and the text between them (Odoo's wizard sentences); the button box renders in the control panel, not

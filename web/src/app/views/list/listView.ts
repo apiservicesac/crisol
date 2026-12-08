@@ -9,7 +9,8 @@ import type { ServerRecord } from '../../core/api/types/recordValues';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Checkbox } from '../../design/checkbox/checkbox';
 import { SortHeader, type SortDirection } from '../../design/table/sortHeader';
-import { aggregatedValue, type ListColumn } from './listColumn';
+import { type ListColumn } from './listColumn';
+import { ListColumnBuilder } from './listColumnBuilder';
 import { EditableRow } from './editing/editableRow';
 import { ListGroup } from './listGroup';
 import type { ListEditing } from './editing/listEditing';
@@ -83,7 +84,7 @@ export class ListView {
     const sum = grouped
       ? grouped.totals.aggregates[column.name]
       : this.records().reduce((total, record) => total + Number(record[column.name] || 0), 0);
-    return this.formatter.formatAggregate(aggregatedValue(column, sum, count), column.presentation);
+    return this.formatter.formatAggregate(ListColumnBuilder.aggregatedValue(column, sum, count), column.presentation);
   }
 
   protected isEdited(recordId: number): boolean {

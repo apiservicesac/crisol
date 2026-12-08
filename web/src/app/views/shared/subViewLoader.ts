@@ -4,9 +4,10 @@ import { ModelApi } from '../../core/api/modelApi';
 import { RecordApi } from '../../core/api/recordApi';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { ArchElementReader } from '../../core/arch/archElementReader';
-import { buildCardButtons, buildCardFields } from '../kanban/cardFields';
+import { CardFields } from '../kanban/cardFields';
 import type { CardField } from '../kanban/kanbanCard';
-import { buildListColumns, type ListColumn } from '../list/listColumn';
+import { type ListColumn } from '../list/listColumn';
+import { ListColumnBuilder } from '../list/listColumnBuilder';
 
 /** The relational field whose lines a sub-view shows. */
 export interface SubViewSource {
@@ -56,17 +57,19 @@ export class SubViewLoader {
   readonly columns = computed<ListColumn[]>(() => {
     const arch = this.arch();
     return arch && this.fieldsQuery.isSuccess() && !this.kanban()
-      ? buildListColumns(arch, this.fields(), this.relation()).filter((column) => column.optional !== 'hide')
+      ? ListColumnBuilder.buildListColumns(arch, this.fields(), this.relation()).filter(
+          (column) => column.optional !== 'hide',
+        )
       : [];
   });
   readonly cardFields = computed<CardField[]>(() => {
     const arch = this.arch();
-    return arch && this.kanban() ? buildCardFields(arch, this.fields()) : [];
+    return arch && this.kanban() ? CardFields.buildCardFields(arch, this.fields()) : [];
   });
   /** The buttons and links of the kanban's `<footer>`. */
   readonly cardButtons = computed(() => {
     const arch = this.arch();
-    return arch ? buildCardButtons(arch) : [];
+    return arch ? CardFields.buildCardButtons(arch) : [];
   });
 
   private readonly lineFieldNames = computed(() => {

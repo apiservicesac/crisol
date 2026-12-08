@@ -1,8 +1,8 @@
-import { domainAnd, domainOr } from './domainAlgebra';
+import { DomainAlgebra } from './domainAlgebra';
 
 describe('domain algebra', () => {
   it('ANDs by concatenation', () => {
-    expect(domainAnd([[['a', '=', 1]], [['b', '=', 2]]])).toEqual([
+    expect(DomainAlgebra.domainAnd([[['a', '=', 1]], [['b', '=', 2]]])).toEqual([
       ['a', '=', 1],
       ['b', '=', 2],
     ]);
@@ -10,7 +10,7 @@ describe('domain algebra', () => {
 
   it('ORs in prefix notation and makes implicit ANDs explicit', () => {
     expect(
-      domainOr([
+      DomainAlgebra.domainOr([
         [['a', '=', 1]],
         [
           ['b', '=', 2],
@@ -21,6 +21,6 @@ describe('domain algebra', () => {
   });
 
   it('treats an empty operand of OR as "everything"', () => {
-    expect(domainOr([[['a', '=', 1]], []])).toEqual([]);
+    expect(DomainAlgebra.domainOr([[['a', '=', 1]], []])).toEqual([]);
   });
 });

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { QueryClient, queryOptions } from '@tanstack/angular-query';
 import { ApiClient } from '../../../core/api/apiClient';
-import { trustServerJson } from '../../../core/api/narrow';
+import { ServerJson } from '../../../core/api/serverJson';
 import type { ActivityGroup } from './activityGroup';
 import type { InboxFeed } from './inboxFeed';
 import type { FollowerSubtype, ThreadData } from './threadData';
@@ -33,7 +33,7 @@ export class MailApi {
     return queryOptions({
       // Under the model's record keys, so saving the record (which may log tracked changes) refetches its chatter.
       queryKey: QueryKeys.recordQuery(model, MailApi.threadKey, id),
-      queryFn: async () => trustServerJson<ThreadData>(await this.call(model, 'mail_thread_data', [id])),
+      queryFn: async () => ServerJson.trustServerJson<ThreadData>(await this.call(model, 'mail_thread_data', [id])),
       refetchInterval: MailApi.pollMilliseconds,
       retry: false,
       meta: { errorDisplay: 'silent' },
@@ -43,7 +43,8 @@ export class MailApi {
   inboxQuery() {
     return queryOptions({
       queryKey: [...QueryKeys.mail(), 'inbox'] as const,
-      queryFn: async () => trustServerJson<InboxFeed>(await this.call(MailApi.notificationModel, 'inbox_data', [])),
+      queryFn: async () =>
+        ServerJson.trustServerJson<InboxFeed>(await this.call(MailApi.notificationModel, 'inbox_data', [])),
       refetchInterval: MailApi.pollMilliseconds,
       retry: false,
       meta: { errorDisplay: 'silent' },
@@ -54,7 +55,9 @@ export class MailApi {
     return queryOptions({
       queryKey: [...QueryKeys.mail(), 'activities'] as const,
       queryFn: async () =>
-        trustServerJson<ActivityGroup[]>(await this.call(MailApi.activityModel, 'systray_activity_groups', [])),
+        ServerJson.trustServerJson<ActivityGroup[]>(
+          await this.call(MailApi.activityModel, 'systray_activity_groups', []),
+        ),
       refetchInterval: MailApi.pollMilliseconds,
       retry: false,
       meta: { errorDisplay: 'silent' },
@@ -85,7 +88,7 @@ export class MailApi {
   }
 
   async followerSubtypes(model: string, id: number, followerId: number): Promise<FollowerSubtype[]> {
-    return trustServerJson<FollowerSubtype[]>(
+    return ServerJson.trustServerJson<FollowerSubtype[]>(
       await this.call(model, 'mail_follower_subtypes', [id], { follower_id: followerId }),
     );
   }

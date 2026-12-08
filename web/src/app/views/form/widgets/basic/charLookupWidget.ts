@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { isRecordObject, trustServerJson } from '../../../../core/api/narrow';
+import { ServerJson } from '../../../../core/api/serverJson';
 import { RecordApi } from '../../../../core/api/recordApi';
 import { ErrorReporter } from '../../../../core/feedback/errorReporter';
 import type { RecordValues } from '../../../../core/api/types/recordValues';
@@ -73,8 +73,9 @@ export class CharLookupWidget extends FieldWidget {
     this.looking.set(true);
     try {
       const answer = await this.recordApi.call(this.form.model(), method, [], { number: this.text() });
-      const values = isRecordObject(answer) && isRecordObject(answer['values']) ? answer['values'] : {};
-      for (const [fieldName, value] of Object.entries(trustServerJson<RecordValues>(values))) {
+      const values =
+        ServerJson.isRecordObject(answer) && ServerJson.isRecordObject(answer['values']) ? answer['values'] : {};
+      for (const [fieldName, value] of Object.entries(ServerJson.trustServerJson<RecordValues>(values))) {
         this.form.state.setValue(fieldName, value ?? false);
         await this.form.fieldChanged(fieldName);
       }

@@ -3,8 +3,8 @@ import { Router } from '@angular/router';
 import { DeveloperModeStore } from '../preferences/developerModeStore';
 import { SimulationStore } from '../session/simulationStore';
 import { ApiError } from './apiError';
-import { contentDispositionName } from './contentDispositionName';
-import { isRecordObject, trustServerJson } from './narrow';
+import { ContentDisposition } from './contentDisposition';
+import { ServerJson } from './serverJson';
 import type { FileResponse } from './types/fileResponse';
 
 @Injectable({ providedIn: 'root' })
@@ -31,13 +31,13 @@ export class ApiClient {
     const response = await this.perform('GET', path, {});
     if (response.status === 202) {
       const body: unknown = await response.json();
-      const jobId = isRecordObject(body) ? body['job_id'] : null;
+      const jobId = ServerJson.isRecordObject(body) ? body['job_id'] : null;
       return { kind: 'accepted', jobId: typeof jobId === 'number' ? jobId : null };
     }
     return {
       kind: 'file',
       blob: await response.blob(),
-      filename: contentDispositionName(response.headers.get('Content-Disposition'), fallbackName),
+      filename: ContentDisposition.contentDispositionName(response.headers.get('Content-Disposition'), fallbackName),
     };
   }
 
@@ -54,7 +54,7 @@ export class ApiClient {
     body?: BodyInit,
   ): Promise<Result> {
     const response = await this.perform(method, path, headers, body);
-    return trustServerJson<Result>(response.status === 204 ? undefined : await response.json());
+    return ServerJson.trustServerJson<Result>(response.status === 204 ? undefined : await response.json());
   }
 
   /** The response of a successful request; an `ApiError` otherwise (a 401 leads to the login). */
@@ -94,7 +94,7 @@ export class ApiClient {
 
   private async readError(response: Response): Promise<ApiError> {
     const json: unknown = await response.json().catch(() => null);
-    const error = isRecordObject(json) && isRecordObject(json['error']) ? json['error'] : {};
+    const error = ServerJson.isRecordObject(json) && ServerJson.isRecordObject(json['error']) ? json['error'] : {};
     const code = typeof error['code'] === 'string' ? error['code'] : 'internal';
     const message = typeof error['message'] === 'string' ? error['message'] : response.statusText;
     return new ApiError(response.status, code, message);

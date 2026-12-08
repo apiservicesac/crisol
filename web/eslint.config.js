@@ -73,7 +73,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/app/core/api/narrow.ts'],
+    files: ['src/app/core/api/serverJson.ts'],
     rules: {
       '@typescript-eslint/consistent-type-assertions': 'off',
       '@typescript-eslint/no-unnecessary-type-parameters': 'off',

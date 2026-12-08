@@ -58,7 +58,9 @@ export class TimezoneMismatchWidget extends FieldWidget {
     return typeof offset === 'string' ? offset : '';
   });
   protected readonly mismatch = computed(() =>
-    this.selected() === '' ? true : this.userOffset() !== '' && this.userOffset() !== browserOffset(),
+    this.selected() === ''
+      ? true
+      : this.userOffset() !== '' && this.userOffset() !== TimezoneMismatchWidget.browserOffset(),
   );
   protected readonly warning = computed(() =>
     this.selected() === '' ? 'form.timezoneMissing' : 'form.timezoneMismatch',
@@ -85,12 +87,12 @@ export class TimezoneMismatchWidget extends FieldWidget {
     const shifted = new Date(Date.now() + (userMinutes + new Date().getTimezoneOffset()) * 60_000);
     return this.dates.dateTime(shifted);
   }
-}
 
-/** The browser's offset as `+HHMM`. */
-function browserOffset(): string {
-  const minutes = -new Date().getTimezoneOffset();
-  const sign = minutes < 0 ? '-' : '+';
-  const absolute = Math.abs(minutes);
-  return `${sign}${String(Math.floor(absolute / 60)).padStart(2, '0')}${String(absolute % 60).padStart(2, '0')}`;
+  /** The browser's offset as `+HHMM`. */
+  private static browserOffset(): string {
+    const minutes = -new Date().getTimezoneOffset();
+    const sign = minutes < 0 ? '-' : '+';
+    const absolute = Math.abs(minutes);
+    return `${sign}${String(Math.floor(absolute / 60)).padStart(2, '0')}${String(absolute % 60).padStart(2, '0')}`;
+  }
 }

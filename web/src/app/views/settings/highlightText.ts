@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { normalizeSearchText } from '../../core/format/searchText';
+import { SearchText } from '../../core/format/searchText';
 import { SettingsContext } from './settingsContext';
 
 interface TextPart {
@@ -25,14 +25,14 @@ export class HighlightText {
 
   protected readonly parts = computed<TextPart[]>(() => {
     const text = this.text();
-    const query = normalizeSearchText(this.context.query());
+    const query = SearchText.normalizeSearchText(this.context.query());
     if (query === '') {
       return [{ text, match: false }];
     }
     // One folded character per original one, so positions found in the folded text cut the original.
     const folded = text
       .split('')
-      .map((character) => normalizeSearchText(character).charAt(0) || character)
+      .map((character) => SearchText.normalizeSearchText(character).charAt(0) || character)
       .join('');
     const parts: TextPart[] = [];
     let start = 0;

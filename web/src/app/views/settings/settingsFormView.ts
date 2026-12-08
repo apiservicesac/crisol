@@ -13,7 +13,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { ModelApi } from '../../core/api/modelApi';
-import { isRecordObject, trustServerJson } from '../../core/api/narrow';
+import { ServerJson } from '../../core/api/serverJson';
 import { RecordApi } from '../../core/api/recordApi';
 import type { RecordValues, ServerRecord } from '../../core/api/types/recordValues';
 import { Viewport } from '../../core/layout/viewport';
@@ -32,8 +32,9 @@ import { FormSkeleton } from '../form/formSkeleton';
 import type { LeaveConfirmation } from '../form/host/unsavedChangesGuard';
 import type { ModuleChanges } from './moduleChanges';
 import { ModuleChangesDialog } from './moduleChangesDialog';
-import { blockMatches, blocks, hasDeveloperTools, settingsApps, type SettingsApp } from './settingsArch';
-import { matchesSearch } from '../../core/format/searchText';
+import { type SettingsApp } from './settingsArch';
+import { SettingsArchReader } from './settingsArchReader';
+import { SearchText } from '../../core/format/searchText';
 import { SettingsContext } from './settingsContext';
 import { SettingsNode } from './settingsNode';
 
@@ -118,7 +119,7 @@ export class SettingsFormView implements LeaveConfirmation {
 
   protected readonly apps = computed(() => {
     const arch = this.viewQuery.data()?.arch;
-    return arch ? settingsApps(arch) : [];
+    return arch ? SettingsArchReader.settingsApps(arch) : [];
   });
   private readonly fragment = signal(this.currentFragment());
   /** The app of the URL anchor (`#general_settings`), else the action's `module` context, else the first one. */
@@ -144,8 +145,12 @@ export class SettingsFormView implements LeaveConfirmation {
     }
     const developerTools = this.transloco.translate('settings.developerTools');
     return (
-      !matchesSearch(developerTools, query) &&
-      !this.apps().some((app) => blocks(app.element).some((block) => blockMatches(block, this.form.fields(), query)))
+      !SearchText.matchesSearch(developerTools, query) &&
+      !this.apps().some((app) =>
+        SettingsArchReader.blocks(app.element).some((block) =>
+          SettingsArchReader.blockMatches(block, this.form.fields(), query),
+        ),
+      )
     );
   });
   protected readonly loading = computed(
@@ -183,12 +188,14 @@ export class SettingsFormView implements LeaveConfirmation {
     });
   }
 
-  /** An app shows while searching when one of its blocks, or its Developer Tools, matches. */
+  /** An app shows while searching when one of its SettingsArchReader.blocks, or its Developer Tools, matches. */
   private appMatches(app: SettingsApp, query: string): boolean {
     const developerTools = this.transloco.translate('settings.developerTools');
     return (
-      blocks(app.element).some((block) => blockMatches(block, this.form.fields(), query)) ||
-      (hasDeveloperTools(app.element) && matchesSearch(developerTools, query))
+      SettingsArchReader.blocks(app.element).some((block) =>
+        SettingsArchReader.blockMatches(block, this.form.fields(), query),
+      ) ||
+      (SettingsArchReader.hasDeveloperTools(app.element) && SearchText.matchesSearch(developerTools, query))
     );
   }
 
@@ -231,7 +238,7 @@ export class SettingsFormView implements LeaveConfirmation {
     try {
       await this.recordApi.write(this.model(), [recordId], this.form.state.serializedChanges(this.form.fields()));
       const result = await this.recordApi.call(this.model(), 'execute', [recordId]);
-      if (changesModules && isRecordObject(result) && result['tag'] === SettingsFormView.reloadTag) {
+      if (changesModules && ServerJson.isRecordObject(result) && result['tag'] === SettingsFormView.reloadTag) {
         window.location.reload();
         return;
       }
@@ -251,7 +258,7 @@ export class SettingsFormView implements LeaveConfirmation {
     this.loadError.set(null);
     try {
       const current = await this.recordApi.call(this.model(), 'default_get', []);
-      const values = isRecordObject(current) ? trustServerJson<RecordValues>(current) : {};
+      const values = ServerJson.isRecordObject(current) ? ServerJson.trustServerJson<RecordValues>(current) : {};
       const recordId = await this.recordApi.create(this.model(), values);
       const records = await this.queryClient.query(
         this.recordApi.readQuery(this.model(), [recordId], Object.keys(this.form.fields())),
@@ -276,7 +283,7 @@ export class SettingsFormView implements LeaveConfirmation {
     if (install.length === 0 && uninstall.length === 0) {
       return { install: [], uninstall: [] };
     }
-    const changes = trustServerJson<ModuleChanges>(
+    const changes = ServerJson.trustServerJson<ModuleChanges>(
       await this.recordApi.call(this.model(), 'module_changes', [], { install, uninstall }),
     );
     if (changes.install.length === 0 && changes.uninstall.length === 0) {

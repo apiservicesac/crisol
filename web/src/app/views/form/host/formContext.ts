@@ -3,7 +3,7 @@ import { ActionContext } from '../../../core/actions/actionContext';
 import { RecordApi } from '../../../core/api/recordApi';
 import type { FieldDescriptions } from '../../../core/api/types/fieldDescription';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { formFieldNames } from '../formLayout';
+import { FormLayoutReader } from '../formLayoutReader';
 import { FormState } from './formState';
 
 /** Shared by every node and widget of one form; provided by `FormView`, which keeps the signals current. */
@@ -63,7 +63,7 @@ export class FormContext {
     if ((changed?.depends !== undefined && !changed.readonly) || changed?.onchange === true) {
       return true;
     }
-    return formFieldNames(this.arch(), fields).some((shown) =>
+    return FormLayoutReader.formFieldNames(this.arch(), fields).some((shown) =>
       (fields[shown]?.depends ?? []).some((dependency) => dependency.split('.')[0] === fieldName),
     );
   }

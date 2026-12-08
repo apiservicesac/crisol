@@ -1,4 +1,4 @@
-import { isRecordObject } from '../api/narrow';
+import { ServerJson } from '../api/serverJson';
 import type { ArchElement, ArchNode } from '../api/types/viewArch';
 import { PythonLiteralParser } from './pythonLiteralParser';
 
@@ -67,7 +67,7 @@ export class ArchElementReader {
   /** The arch's `options` dict; empty without one or when it cannot be read. */
   options(): Record<string, unknown> {
     const parsed = new PythonLiteralParser(this.attribute('options') ?? '{}').parse();
-    return isRecordObject(parsed) ? parsed : {};
+    return ServerJson.isRecordObject(parsed) ? parsed : {};
   }
 
   /** A text option (`color_field`, `mode`), null when absent or not text. */

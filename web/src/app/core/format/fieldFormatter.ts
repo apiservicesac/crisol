@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import type { FieldValue, RecordValues } from '../api/types/recordValues';
 import { CurrencyStore } from '../data/currencyStore';
-import { pluralKey } from '../i18n/pluralKey';
+import { PluralKey } from '../i18n/pluralKey';
 import { FieldWidgetName } from '../registry/fieldWidgetName';
 import { DateTimeFormatter } from './dateTimeFormatter';
 import type { FieldPresentation } from './fieldPresentation';
@@ -88,6 +88,6 @@ export class FieldFormatter {
 
   private relationCount(value: FieldValue | undefined): string {
     const count = Array.isArray(value) ? value.length : 0;
-    return count > 0 ? this.transloco.translate(pluralKey('values.recordCount', count), { count }) : '';
+    return count > 0 ? this.transloco.translate(PluralKey.pluralKey('values.recordCount', count), { count }) : '';
   }
 }

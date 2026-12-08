@@ -6,17 +6,17 @@ import { FieldPresentation } from '../../core/format/fieldPresentation';
 import { FieldWidgetName } from '../../core/registry/fieldWidgetName';
 import { RecordMutations } from '../../core/data/recordMutations';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
 import { ContentUrls } from '../../core/api/contentUrls';
-import { relationIds } from '../../core/api/narrow';
+import { ServerJson } from '../../core/api/serverJson';
 import type { FieldDescription } from '../../core/api/types/fieldDescription';
 import type { ServerRecord } from '../../core/api/types/recordValues';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Badge } from '../../design/badge/badge';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
-import { mimetypeIcon } from '../../design/icon/mimetypeIcon';
+import { MimetypeIcon } from '../../design/icon/mimetypeIcon';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import { RelatedTags } from '../shared/relatedTags';
 
@@ -143,7 +143,7 @@ export class KanbanCard {
     },
   );
   private readonly shownFields = computed(() =>
-    this.fields().filter((cardField) => !evaluateModifier(cardField.invisible, this.record())),
+    this.fields().filter((cardField) => !ExpressionEvaluator.evaluateModifier(cardField.invisible, this.record())),
   );
   protected readonly busy = signal(false);
   /** Whether clicking the card opens its record (Odoo's `can_open`); `<a type="open">` always does. */
@@ -151,7 +151,7 @@ export class KanbanCard {
   protected readonly visibleButtons = computed(() =>
     this.buttons().filter(
       (button) =>
-        !evaluateModifier(button.attrs['invisible'], this.record()) &&
+        !ExpressionEvaluator.evaluateModifier(button.attrs['invisible'], this.record()) &&
         (button.tag !== 'a' || button.attrs['type'] === 'open' || this.linkOf(button) !== null),
     ),
   );
@@ -184,7 +184,7 @@ export class KanbanCard {
   protected readonly typeIcon = computed(() => {
     const mimetypeField = this.fields().find((cardField) => cardField.widget === FieldWidgetName.ImageMimetype);
     const mimetype = mimetypeField ? this.record()[mimetypeField.name] : null;
-    return typeof mimetype === 'string' ? mimetypeIcon(mimetype) : null;
+    return typeof mimetype === 'string' ? MimetypeIcon.mimetypeIcon(mimetype) : null;
   });
   protected readonly lines = computed(() =>
     this.texts()
@@ -201,7 +201,7 @@ export class KanbanCard {
   /** `many2many_tags` fields: their tags under the lines. */
   protected readonly tagFields = computed(() =>
     this.shownFields().flatMap((cardField) => {
-      const ids = relationIds(this.record()[cardField.name]);
+      const ids = ServerJson.relationIds(this.record()[cardField.name]);
       return cardField.widget === FieldWidgetName.Many2manyTags &&
         cardField.field.type === 'many2many' &&
         ids.length > 0

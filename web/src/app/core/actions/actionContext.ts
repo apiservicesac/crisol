@@ -1,4 +1,4 @@
-import { isRecordObject } from '../api/narrow';
+import { ServerJson } from '../api/serverJson';
 import type { Domain } from '../api/types/domain';
 import type { RecordValues } from '../api/types/recordValues';
 import type { SearchContext } from '../api/types/searchContext';
@@ -16,7 +16,7 @@ export class ActionContext {
 
   /** The context an arch's `context` attribute evaluated to; empty when it is not a dict. */
   static of(evaluated: unknown): ActionContext {
-    return new ActionContext(isRecordObject(evaluated) ? evaluated : {});
+    return new ActionContext(ServerJson.isRecordObject(evaluated) ? evaluated : {});
   }
 
   /** `default_<field>` entries, as the field values of a new record. */

@@ -35,7 +35,7 @@ import { Pager } from '../controlPanel/pager';
 import { StatButtons } from '../controlPanel/statButtons';
 import { FormContext } from './host/formContext';
 import { ArchCapabilities } from '../../core/arch/archCapabilities';
-import { describeFormLayout } from './formLayout';
+import { FormLayoutReader } from './formLayoutReader';
 import { FormSkeleton } from './formSkeleton';
 import { FormNode } from './nodes/formNode';
 import { Statusbar } from './statusbar';
@@ -126,7 +126,7 @@ export class FormView implements LeaveConfirmation {
   private readonly arch = computed(() => this.loader.arch());
   private readonly fields = computed(() => this.loader.fields());
 
-  protected readonly layout = computed(() => describeFormLayout(this.arch()));
+  protected readonly layout = computed(() => FormLayoutReader.describeFormLayout(this.arch()));
   private readonly chatters = (inject(RegistryTokens.formChatter, { optional: true }) ?? []).flat();
   private readonly addons = inject(InstalledAddons);
   /**

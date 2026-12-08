@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { PageTitle } from '../../core/router/pageTitle';
 import { ContentApi } from '../../core/api/contentApi';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { pluralKey } from '../../core/i18n/pluralKey';
+import { PluralKey } from '../../core/i18n/pluralKey';
 import { Viewport } from '../../core/layout/viewport';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { ScreenTrail } from '../../core/router/screenTrail';
@@ -71,7 +71,7 @@ export class ActionPage {
   protected readonly acceptsUploads = computed(() => this.collection.model() === ContentApi.attachmentModel);
   protected readonly selectionLabel = computed(() => {
     const count = this.collection.selection.count();
-    return this.transloco.translate(pluralKey('list.selected', count), { count });
+    return this.transloco.translate(PluralKey.pluralKey('list.selected', count), { count });
   });
   protected readonly bulkActions = injectBulkActions({
     model: this.collection.model,

@@ -3,7 +3,7 @@ import { QueryKeys } from './queryKeys';
 import { queryOptions } from '@tanstack/angular-query';
 import type { Favorite } from './types/favorite';
 import { ApiClient } from './apiClient';
-import { trustServerJson } from './narrow';
+import { ServerJson } from './serverJson';
 import type { Domain } from './types/domain';
 import type { SearchReadResult } from './types/recordValues';
 
@@ -80,7 +80,7 @@ export class FavoriteApi {
     }
     try {
       const parsed: unknown = JSON.parse(value);
-      return Array.isArray(parsed) ? trustServerJson<Domain>(parsed) : [];
+      return Array.isArray(parsed) ? ServerJson.trustServerJson<Domain>(parsed) : [];
     } catch {
       return [];
     }

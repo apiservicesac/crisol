@@ -7,10 +7,10 @@ import { RecordMutations } from '../../../../core/data/recordMutations';
 import { ActionContext } from '../../../../core/actions/actionContext';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ErrorReporter } from '../../../../core/feedback/errorReporter';
-import { relationIds } from '../../../../core/api/narrow';
+import { ServerJson } from '../../../../core/api/serverJson';
 import type { RecordValues } from '../../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../../core/api/types/viewArch';
-import { evaluateExpression } from '../../../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../../../core/arch/expressions/expressionEvaluator';
 import { isIconName, type IconName } from '../../../../design/icon/iconSet';
 import { Button } from '../../../../design/button/button';
 import { IconButton } from '../../../../design/iconButton/iconButton';
@@ -129,7 +129,7 @@ export class One2manyWidget extends FieldWidget {
   protected readonly relation = computed(() => this.field().relation ?? '');
   protected readonly kanban = computed(() => this.node().attrs['mode'] === 'kanban');
 
-  protected readonly ids = computed(() => relationIds(this.value()));
+  protected readonly ids = computed(() => ServerJson.relationIds(this.value()));
   protected readonly subView = inject(SubViewLoader);
   protected readonly subArch = this.subView.arch;
   protected readonly columns = this.subView.columns;
@@ -234,7 +234,9 @@ export class One2manyWidget extends FieldWidget {
 
   /** The field's `context` attribute, evaluated on the record. */
   private fieldContext(): ActionContext {
-    return ActionContext.of(evaluateExpression(this.node().attrs['context'], this.form.state.values()));
+    return ActionContext.of(
+      ExpressionEvaluator.evaluateExpression(this.node().attrs['context'], this.form.state.values()),
+    );
   }
 
   /** Runs a change of the lines, then refreshes them and the record (its computed fields may follow them). */

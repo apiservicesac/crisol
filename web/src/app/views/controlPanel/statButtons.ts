@@ -3,7 +3,7 @@ import { ArchButtonRunner } from '../../core/actions/archButtonRunner';
 import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { FieldPresentation } from '../../core/format/fieldPresentation';
 import type { ArchElement } from '../../core/api/types/viewArch';
-import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import { FormContext } from '../form/host/formContext';
@@ -41,7 +41,9 @@ export class StatButtons {
   protected readonly buttons = computed(() =>
     ArchElementReader.children(this.box())
       .filter(
-        (button) => button.tag === 'button' && !evaluateModifier(button.attrs['invisible'], this.form.state.values()),
+        (button) =>
+          button.tag === 'button' &&
+          !ExpressionEvaluator.evaluateModifier(button.attrs['invisible'], this.form.state.values()),
       )
       .map((button) => {
         const figure = ArchElementReader.fields(button)[0];

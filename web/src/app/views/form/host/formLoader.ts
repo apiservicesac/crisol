@@ -4,7 +4,7 @@ import { ApiError } from '../../../core/api/apiError';
 import { ModelApi } from '../../../core/api/modelApi';
 import { RecordApi } from '../../../core/api/recordApi';
 import type { ArchElement } from '../../../core/api/types/viewArch';
-import { formFieldNames } from '../formLayout';
+import { FormLayoutReader } from '../formLayoutReader';
 
 /** Which form a host loads: the model, the record (null for a new one), the form view, or the arch it already has. */
 export interface FormRequest {
@@ -43,7 +43,7 @@ export class FormLoader {
 
   readonly fields = computed(() => this.fieldsQuery.data() ?? {});
   readonly arch = computed(() => this.inlineArch() ?? this.viewQuery.data()?.arch ?? null);
-  private readonly fieldNames = computed(() => formFieldNames(this.arch(), this.fields()));
+  private readonly fieldNames = computed(() => FormLayoutReader.formFieldNames(this.arch(), this.fields()));
 
   private readonly recordQuery = injectQuery(() => ({
     ...this.recordApi.readQuery(this.model(), [this.recordId() ?? 0], this.fieldNames()),

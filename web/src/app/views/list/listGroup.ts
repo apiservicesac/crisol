@@ -8,7 +8,8 @@ import { Checkbox } from '../../design/checkbox/checkbox';
 import { Icon } from '../../design/icon/icon';
 import { Skeleton } from '../../design/skeleton/skeleton';
 import { injectGroupRecords } from './groupedRecords';
-import { aggregatedValue, type ListColumn } from './listColumn';
+import { type ListColumn } from './listColumn';
+import { ListColumnBuilder } from './listColumnBuilder';
 import { EditableRow } from './editing/editableRow';
 import type { ListEditing } from './editing/listEditing';
 import { ListRow } from './listRow';
@@ -142,7 +143,7 @@ export class ListGroup {
   protected groupTotal(column: ListColumn): string {
     const group = this.group();
     return this.formatter.formatAggregate(
-      aggregatedValue(column, group.aggregates[column.name], group.count),
+      ListColumnBuilder.aggregatedValue(column, group.aggregates[column.name], group.count),
       column.presentation,
     );
   }

@@ -6,7 +6,7 @@ import { ArchButtonRunner } from '../../core/actions/archButtonRunner';
 import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { FieldPresentation } from '../../core/format/fieldPresentation';
 import type { ArchNode } from '../../core/api/types/viewArch';
-import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
+import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
@@ -118,7 +118,7 @@ export class SettingsNode {
     return ArchElementReader.isElement(node) ? '' : node.text;
   });
   protected readonly invisible = computed(() =>
-    evaluateModifier(this.element()?.attrs['invisible'], this.form.state.values()),
+    ExpressionEvaluator.evaluateModifier(this.element()?.attrs['invisible'], this.form.state.values()),
   );
   private readonly field = computed(() => this.form.fields()[this.element()?.attrs['name'] ?? '']);
   protected readonly isReadonly = computed(() => Boolean(this.field()?.readonly));
