@@ -1,6 +1,7 @@
+use crisol_expression::ComparisonOperator;
 use crisol_views::{
-    ComparisonOperator, ViewError, ViewExpression, ViewExpressionCompiler, ViewExpressionParser,
-    ViewLiteral, XmlDocumentParser,
+    ViewError, ViewExpression, ViewExpressionCompiler, ViewExpressionParser, ViewLiteral,
+    XmlDocumentParser,
 };
 use serde_json::{Value, json};
 

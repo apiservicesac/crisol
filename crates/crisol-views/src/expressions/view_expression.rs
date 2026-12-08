@@ -1,6 +1,8 @@
 use serde_json::{Value, json};
 
-use crate::{ComparisonOperator, ViewLiteral};
+use crisol_expression::ComparisonOperator;
+
+use crate::ViewLiteral;
 
 /// A parsed `invisible`/`readonly`/`required`/`column_invisible` expression,
 /// or the `context` dict of a button.

@@ -970,6 +970,7 @@ dependencies = [
 name = "crisol-views"
 version = "0.1.0"
 dependencies = [
+ "crisol-expression",
  "quick-xml 0.42.0",
  "serde_json",
  "thiserror",

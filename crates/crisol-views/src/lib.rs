@@ -12,9 +12,7 @@ pub use data_files::{
     DataField, DataFile, DataFileParser, DataRecord, DataValue, DeclaredField, DeclaredModel,
     SelectionOption,
 };
-pub use expressions::{
-    ComparisonOperator, ViewExpression, ViewExpressionCompiler, ViewExpressionParser, ViewLiteral,
-};
+pub use expressions::{ViewExpression, ViewExpressionCompiler, ViewExpressionParser, ViewLiteral};
 pub use inheritance::{ArchTerms, ViewDefinition, ViewInheritance, ViewResolver};
 pub use view_error::ViewError;
 pub use xml::{XmlAttribute, XmlDocumentParser, XmlDocumentWriter, XmlElement, XmlNode};

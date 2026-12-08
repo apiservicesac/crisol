@@ -1,235 +1,125 @@
-use super::expression_token::ExpressionToken;
-use super::expression_tokenizer::ExpressionTokenizer;
-use crate::{ComparisonOperator, ViewError, ViewExpression, ViewLiteral};
+use crisol_expression::{
+    ComparisonOperator, Expression, ExpressionLiteral, ExpressionParser, UnaryOperator,
+};
 
-/// Parses the safe Python subset of Odoo 17 view attributes, with Python
-/// precedence: `or` < `and` < `not` < comparisons.
+use crate::{ViewError, ViewExpression, ViewLiteral};
+
+/// Reads the safe Python subset of Odoo 17 view attributes: field names
+/// (dotted for `parent.state`), literals, lists and tuples of literals,
+/// dicts with text keys, `not`/`and`/`or` and one comparison. The text is
+/// parsed by `crisol-expression`; calls, subscripts, arithmetic and the
+/// rest of Python are refused here, so the web client never meets them.
 pub struct ViewExpressionParser<'expression> {
     expression: &'expression str,
-    tokens: Vec<ExpressionToken>,
-    position: usize,
 }
 
 impl<'expression> ViewExpressionParser<'expression> {
-    const KEYWORDS: [&'static str; 4] = ["and", "or", "not", "in"];
-
     pub fn parse(expression: &'expression str) -> Result<ViewExpression, ViewError> {
-        let mut parser = Self {
-            expression,
-            tokens: ExpressionTokenizer::tokenize(expression)?,
-            position: 0,
-        };
-        let parsed = parser.parse_or()?;
-        match parser.peek() {
-            None => Ok(parsed),
-            Some(token) => Err(parser.invalid(&format!("unexpected {token:?}"))),
-        }
+        let parsed =
+            ExpressionParser::parse(expression).map_err(|error| ViewError::InvalidExpression {
+                expression: expression.to_owned(),
+                reason: error.to_string(),
+            })?;
+        Self { expression }.view_expression(&parsed)
     }
 
-    fn parse_or(&mut self) -> Result<ViewExpression, ViewError> {
-        let mut left = self.parse_and()?;
-        while self.consume_keyword("or") {
-            left = ViewExpression::Or(Box::new(left), Box::new(self.parse_and()?));
-        }
-        Ok(left)
-    }
-
-    fn parse_and(&mut self) -> Result<ViewExpression, ViewError> {
-        let mut left = self.parse_not()?;
-        while self.consume_keyword("and") {
-            left = ViewExpression::And(Box::new(left), Box::new(self.parse_not()?));
-        }
-        Ok(left)
-    }
-
-    fn parse_not(&mut self) -> Result<ViewExpression, ViewError> {
-        match self.consume_keyword("not") {
-            true => Ok(ViewExpression::Not(Box::new(self.parse_not()?))),
-            false => self.parse_comparison(),
-        }
-    }
-
-    fn parse_comparison(&mut self) -> Result<ViewExpression, ViewError> {
-        let left = self.parse_primary()?;
-        let Some(operator) = self.comparison_operator() else {
-            return Ok(left);
-        };
-        let right = self.parse_primary()?;
-        if self.comparison_operator().is_some() {
-            return Err(self.invalid("chained comparisons are not supported"));
-        }
-        Ok(ViewExpression::Comparison {
-            operator,
-            left: Box::new(left),
-            right: Box::new(right),
+    fn view_expression(&self, expression: &Expression) -> Result<ViewExpression, ViewError> {
+        Ok(match expression {
+            Expression::Name(_) | Expression::Attribute { .. } => {
+                ViewExpression::Field(expression.dotted_name().ok_or_else(|| {
+                    self.invalid("attribute access is only allowed on field names")
+                })?)
+            }
+            Expression::Literal(_)
+            | Expression::Unary {
+                operator: UnaryOperator::Negate,
+                ..
+            } => ViewExpression::Literal(self.literal(expression)?),
+            Expression::List(items) | Expression::Tuple(items) => ViewExpression::List(
+                items
+                    .iter()
+                    .map(|item| self.literal(item))
+                    .collect::<Result<_, _>>()?,
+            ),
+            Expression::Dict(entries) => ViewExpression::Dict(
+                entries
+                    .iter()
+                    .map(|(key, value)| match key {
+                        Expression::Literal(ExpressionLiteral::Text(key)) => {
+                            Ok((key.clone(), self.view_expression(value)?))
+                        }
+                        _ => Err(self.invalid("dict keys must be texts")),
+                    })
+                    .collect::<Result<_, _>>()?,
+            ),
+            Expression::Unary {
+                operator: UnaryOperator::Not,
+                operand,
+            } => ViewExpression::Not(Box::new(self.view_expression(operand)?)),
+            Expression::And(left, right) => ViewExpression::And(
+                Box::new(self.view_expression(left)?),
+                Box::new(self.view_expression(right)?),
+            ),
+            Expression::Or(left, right) => ViewExpression::Or(
+                Box::new(self.view_expression(left)?),
+                Box::new(self.view_expression(right)?),
+            ),
+            Expression::Comparison { first, rest } => self.comparison(first, rest)?,
+            Expression::Call { .. } => return Err(self.invalid("function calls are not supported")),
+            Expression::Subscript { .. } | Expression::Slice { .. } => {
+                return Err(self.invalid("subscripts are not supported"));
+            }
+            Expression::Unary { .. } | Expression::Binary { .. } => {
+                return Err(self.invalid("arithmetic operators are not supported"));
+            }
+            Expression::Conditional { .. } | Expression::Lambda { .. } => {
+                return Err(self.invalid("conditional expressions and lambdas are not supported"));
+            }
         })
     }
 
-    fn comparison_operator(&mut self) -> Option<ComparisonOperator> {
-        if let Some(ExpressionToken::Comparison(operator)) = self.peek() {
-            let operator = *operator;
-            self.position += 1;
-            return Some(operator);
+    fn comparison(
+        &self,
+        first: &Expression,
+        rest: &[(ComparisonOperator, Expression)],
+    ) -> Result<ViewExpression, ViewError> {
+        let [(operator, right)] = rest else {
+            return Err(self.invalid("chained comparisons are not supported"));
+        };
+        if matches!(operator, ComparisonOperator::Is | ComparisonOperator::IsNot) {
+            return Err(self.invalid("`is` comparisons are not supported"));
         }
-        if self.consume_keyword("in") {
-            return Some(ComparisonOperator::In);
-        }
-        let not_in =
-            self.is_keyword(self.position, "not") && self.is_keyword(self.position + 1, "in");
-        if not_in {
-            self.position += 2;
-            return Some(ComparisonOperator::NotIn);
-        }
-        None
+        Ok(ViewExpression::Comparison {
+            operator: *operator,
+            left: Box::new(self.view_expression(first)?),
+            right: Box::new(self.view_expression(right)?),
+        })
     }
 
-    fn parse_primary(&mut self) -> Result<ViewExpression, ViewError> {
-        match self.peek() {
-            Some(ExpressionToken::LeftParenthesis) => {
-                self.position += 1;
-                self.parse_parenthesized()
-            }
-            Some(ExpressionToken::LeftBracket) => {
-                self.position += 1;
-                Ok(ViewExpression::List(
-                    self.parse_literals(&ExpressionToken::RightBracket)?,
-                ))
-            }
-            Some(ExpressionToken::LeftBrace) => {
-                self.position += 1;
-                self.parse_dict()
-            }
-            Some(ExpressionToken::Identifier(name)) if !Self::is_reserved(name) => {
-                let name = name.clone();
-                self.position += 1;
-                match self.peek() {
-                    Some(ExpressionToken::LeftParenthesis) => {
-                        Err(self.invalid("function calls are not supported"))
-                    }
-                    Some(ExpressionToken::LeftBracket) => {
-                        Err(self.invalid("subscripts are not supported"))
-                    }
-                    _ => Ok(ViewExpression::Field(name)),
+    /// A literal, or a number with a minus sign.
+    fn literal(&self, expression: &Expression) -> Result<ViewLiteral, ViewError> {
+        match expression {
+            Expression::Literal(literal) => Ok(ViewLiteral::from(literal)),
+            Expression::Unary {
+                operator: UnaryOperator::Negate,
+                operand,
+            } => match operand.as_ref() {
+                Expression::Literal(ExpressionLiteral::Integer(integer)) => {
+                    Ok(ViewLiteral::Integer(-integer))
                 }
-            }
-            _ => self.parse_literal().map(ViewExpression::Literal),
-        }
-    }
-
-    /// A group `(a)`, or a tuple `()`, `('draft',)`, `('draft', 'sent')`.
-    fn parse_parenthesized(&mut self) -> Result<ViewExpression, ViewError> {
-        if self.consume(&ExpressionToken::RightParenthesis) {
-            return Ok(ViewExpression::List(Vec::new()));
-        }
-        let first = self.parse_or()?;
-        if !self.consume(&ExpressionToken::Comma) {
-            self.expect(&ExpressionToken::RightParenthesis)?;
-            return Ok(first);
-        }
-        let ViewExpression::Literal(first) = first else {
-            return Err(self.invalid("tuple items must be literals"));
-        };
-        let mut items = vec![first];
-        items.extend(self.parse_literals(&ExpressionToken::RightParenthesis)?);
-        Ok(ViewExpression::List(items))
-    }
-
-    /// `{'key': expression, ...}` with text keys, trailing comma allowed.
-    fn parse_dict(&mut self) -> Result<ViewExpression, ViewError> {
-        let mut entries = Vec::new();
-        while !self.consume(&ExpressionToken::RightBrace) {
-            let Some(ExpressionToken::Text(key)) = self.peek().cloned() else {
-                return Err(self.invalid("dict keys must be texts"));
-            };
-            self.position += 1;
-            self.expect(&ExpressionToken::Colon)?;
-            entries.push((key, self.parse_or()?));
-            if !self.consume(&ExpressionToken::Comma) {
-                self.expect(&ExpressionToken::RightBrace)?;
-                break;
-            }
-        }
-        Ok(ViewExpression::Dict(entries))
-    }
-
-    /// Comma separated literals up to `closing`, trailing comma allowed.
-    fn parse_literals(&mut self, closing: &ExpressionToken) -> Result<Vec<ViewLiteral>, ViewError> {
-        let mut items = Vec::new();
-        while !self.consume(closing) {
-            items.push(self.parse_literal()?);
-            if !self.consume(&ExpressionToken::Comma) {
-                self.expect(closing)?;
-                break;
-            }
-        }
-        Ok(items)
-    }
-
-    fn parse_literal(&mut self) -> Result<ViewLiteral, ViewError> {
-        let token = self
-            .peek()
-            .cloned()
-            .ok_or_else(|| self.invalid("unexpected end of expression"))?;
-        self.position += 1;
-        let literal = match token {
-            ExpressionToken::Text(text) => ViewLiteral::Text(text),
-            ExpressionToken::Integer(integer) => ViewLiteral::Integer(integer),
-            ExpressionToken::Float(float) => ViewLiteral::Float(float),
-            ExpressionToken::Minus => match self.parse_literal()? {
-                ViewLiteral::Integer(integer) => ViewLiteral::Integer(-integer),
-                ViewLiteral::Float(float) => ViewLiteral::Float(-float),
-                _ => return Err(self.invalid("`-` is only allowed before a number")),
+                Expression::Literal(ExpressionLiteral::Float(float)) => {
+                    Ok(ViewLiteral::Float(-float))
+                }
+                _ => Err(self.invalid("`-` is only allowed before a number")),
             },
-            ExpressionToken::Identifier(name) => match name.as_str() {
-                "True" => ViewLiteral::Boolean(true),
-                "False" => ViewLiteral::Boolean(false),
-                "None" => ViewLiteral::Null,
-                _ => return Err(self.invalid(&format!("expected a literal, found `{name}`"))),
-            },
-            other => return Err(self.invalid(&format!("expected a literal, found {other:?}"))),
-        };
-        Ok(literal)
-    }
-
-    fn is_reserved(name: &str) -> bool {
-        Self::KEYWORDS.contains(&name) || matches!(name, "True" | "False" | "None")
-    }
-
-    fn is_keyword(&self, position: usize, keyword: &str) -> bool {
-        matches!(self.tokens.get(position), Some(ExpressionToken::Identifier(name)) if name == keyword)
-    }
-
-    fn consume_keyword(&mut self, keyword: &str) -> bool {
-        let matches = self.is_keyword(self.position, keyword);
-        if matches {
-            self.position += 1;
+            _ => Err(self.invalid("list and tuple items must be literals")),
         }
-        matches
-    }
-
-    fn consume(&mut self, expected: &ExpressionToken) -> bool {
-        let matches = self.peek() == Some(expected);
-        if matches {
-            self.position += 1;
-        }
-        matches
-    }
-
-    fn expect(&mut self, expected: &ExpressionToken) -> Result<(), ViewError> {
-        match self.consume(expected) {
-            true => Ok(()),
-            false => Err(self.invalid(&format!("expected {expected:?}"))),
-        }
-    }
-
-    fn peek(&self) -> Option<&ExpressionToken> {
-        self.tokens.get(self.position)
     }
 
     fn invalid(&self, reason: &str) -> ViewError {
         ViewError::InvalidExpression {
-            expression: self.expression.to_string(),
-            reason: reason.to_string(),
+            expression: self.expression.to_owned(),
+            reason: reason.to_owned(),
         }
     }
 }
