@@ -16,17 +16,13 @@ import { KanbanCard, type CardField } from './kanbanCard';
   selector: 'crisol-kanban-column',
   imports: [KanbanCard, Skeleton],
   template: `
-    <h3 class="flex items-center justify-between px-1 pb-2 font-semibold">
-      <span class="truncate">{{ group().label }}</span>
-      <span class="text-sm font-medium text-muted">{{ group().count }}</span>
+    <h3 class="flex h-8 items-center gap-1.5 px-0.5">
+      <span class="truncate text-lg font-semibold">{{ group().label }}</span>
+      <span class="mr-auto text-sm text-subtle">{{ group().count }}</span>
     </h3>
     @if (progress()) {
-      <div class="flex items-center gap-3 px-1 pb-2.5">
-        <div
-          class="flex h-1.5 flex-1 overflow-hidden rounded-full bg-line"
-          role="img"
-          [attr.aria-label]="group().label"
-        >
+      <div class="flex items-center gap-3">
+        <div class="flex h-1 flex-1 overflow-hidden rounded-xs bg-line" role="img" [attr.aria-label]="group().label">
           @for (segment of segments(); track segment.value) {
             <span [class]="segment.classes" [style.width.%]="segment.percent" [attr.title]="segment.count"></span>
           }
@@ -36,7 +32,7 @@ import { KanbanCard, type CardField } from './kanbanCard';
         }
       </div>
     }
-    <div class="flex flex-col gap-2.5">
+    <div class="grid gap-2">
       @if (groupRecords.query.isPending()) {
         <crisol-skeleton class="h-28 rounded-lg" />
       }
@@ -52,7 +48,7 @@ import { KanbanCard, type CardField } from './kanbanCard';
       }
     </div>
   `,
-  host: { class: 'flex w-72 shrink-0 flex-col rounded-lg bg-sunken p-2' },
+  host: { class: 'flex w-75 min-w-0 shrink-0 flex-col gap-2' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KanbanColumn {

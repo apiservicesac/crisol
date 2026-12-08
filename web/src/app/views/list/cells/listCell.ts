@@ -30,7 +30,7 @@ type CellPresentation =
   template: `
     @switch (presentation()) {
       @case ('avatar') {
-        <span class="flex items-center gap-2.5 font-medium">
+        <span class="flex min-w-0 items-center gap-2.5">
           <crisol-avatar size="md" [name]="text()" [src]="imageUrl()" />
           <span class="truncate">{{ text() }}</span>
         </span>
@@ -67,8 +67,10 @@ type CellPresentation =
     }
   `,
   host: {
-    class: 'h-10 max-w-70 truncate border-b border-line px-3 whitespace-nowrap',
+    class: 'h-row overflow-hidden border-b border-line px-2.5 text-ellipsis whitespace-nowrap',
     '[class.text-right]': 'column().numeric',
+    '[class.tabular-nums]': 'column().numeric',
+    '[class.text-muted]': 'secondary()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -80,6 +82,11 @@ export class ListCell {
   private readonly contentUrls = inject(ContentUrls);
   readonly column = input.required<ListColumn>();
   readonly record = input.required<ServerRecord>();
+  /** The first column reads in ink; the texts of the others in grey. */
+  readonly first = input(false);
+  protected readonly secondary = computed(
+    () => !this.first() && ['char', 'text'].includes(this.column().field.type) && this.column().widget === null,
+  );
   protected readonly value = computed(() => this.record()[this.column().name]);
   /** The badge's tone from the column's `decoration-*`. */
   protected readonly badgeTone = computed(() => DecorationTone.of(this.column().node, this.record()));

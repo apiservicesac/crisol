@@ -13,7 +13,7 @@ import type { ListColumn } from './listColumn';
       type="button"
       cdkOverlayOrigin
       #origin="cdkOverlayOrigin"
-      class="grid size-7 place-items-center rounded-sm text-muted hover:bg-sunken hover:text-ink"
+      class="ml-auto grid size-7 place-items-center rounded-md text-ink transition-colors duration-120 hover:bg-hover"
       [attr.aria-expanded]="open()"
       [attr.aria-label]="'list.optionalColumns' | transloco"
       [attr.title]="'list.optionalColumns' | transloco"
@@ -30,10 +30,13 @@ import type { ListColumn } from './listColumn';
       (overlayKeydown)="closeOnEscape($event)"
       (detach)="open.set(false)"
     >
-      <div class="mt-1 w-56 rounded-xl border border-line bg-surface p-2 text-left shadow-overlay">
-        <p class="px-2.5 pt-1 pb-2 text-xs font-semibold text-subtle">{{ 'list.optionalColumns' | transloco }}</p>
+      <div
+        class="mt-1 min-w-45 animate-pop-in rounded-xl border border-line bg-surface py-1.5 text-left text-base
+          shadow-overlay"
+      >
+        <p class="px-4 pt-2 pb-1 text-xs font-medium text-subtle">{{ 'list.optionalColumns' | transloco }}</p>
         @for (column of columns(); track column.name) {
-          <div class="flex items-center gap-2 rounded-sm px-2.5 py-1.75 font-normal text-ink hover:bg-sunken">
+          <div class="flex min-h-8 items-center gap-2.5 px-4 py-1.25 font-normal text-ink hover:bg-hover">
             <crisol-checkbox
               [inputId]="'optional-column-' + column.name"
               [checked]="shown().includes(column.name)"

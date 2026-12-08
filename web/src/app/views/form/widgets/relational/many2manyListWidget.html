@@ -8,6 +8,8 @@
   </div>
 } @else if (ids().length > 0) {
   <crisol-list-view
+    [embedded]="true"
+    [label]="field().string"
     [model]="relation()"
     [domain]="[]"
     [columns]="columns()"

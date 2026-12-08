@@ -26,6 +26,7 @@
   </div>
 } @else {
   <crisol-list-view
+    [label]="collection.action().name"
     [model]="collection.action().model"
     [domain]="collection.domain()"
     [columns]="collection.columns()"

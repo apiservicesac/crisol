@@ -26,6 +26,8 @@
   <p class="px-3 py-4 text-muted">{{ 'values.none' | transloco }}</p>
 } @else {
   <crisol-list-view
+    [embedded]="true"
+    [label]="field().string"
     [model]="relation()"
     [domain]="[]"
     [columns]="columns()"

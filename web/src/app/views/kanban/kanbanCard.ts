@@ -17,7 +17,6 @@ import { Avatar } from '../../design/avatar/avatar';
 import { Badge } from '../../design/badge/badge';
 import { PriorityStars } from '../../design/priorityStars/priorityStars';
 import { Icon } from '../../design/icon/icon';
-import type { IconName } from '../../design/icon/iconSet';
 import { MimetypeIcon } from '../../design/icon/mimetypeIcon';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import { DecorationTone } from '../shared/decorationTone';
@@ -51,18 +50,13 @@ export interface CardField {
   templateUrl: './kanbanCard.html',
   host: {
     class:
-      'flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-shadow hover:shadow-float',
+      'flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface p-3 transition-[border-color,box-shadow] ' +
+      'duration-150 ease-out hover:border-line-strong hover:shadow-float',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KanbanCard {
   private static readonly hrefField = /^record\.(\w+)\.raw_value$/;
-  private static readonly lineIcons: Record<string, IconName | undefined> = {
-    city: 'mapPin',
-    email: 'mail',
-    phone: 'phone',
-    mobile: 'phone',
-  };
 
   private readonly formatter = inject(FieldFormatter);
   private readonly contentUrls = inject(ContentUrls);
@@ -139,7 +133,7 @@ export class KanbanCard {
           entry.widget !== FieldWidgetName.ImageMimetype &&
           !KanbanCard.isRelationList(entry.field),
       )
-      .map((entry) => ({ name: entry.name, text: entry.text, icon: KanbanCard.lineIcons[entry.name] ?? null })),
+      .map((entry) => ({ name: entry.name, text: entry.text })),
   );
   /** `many2many_tags` fields: their tags under the lines. */
   protected readonly tagFields = computed(() =>

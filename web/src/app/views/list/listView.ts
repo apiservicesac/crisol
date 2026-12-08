@@ -63,6 +63,10 @@ export class ListView {
   readonly fields = input<FieldDescriptions>({});
   /** The text of the row that adds a line (a one2many's "Add a line"); null shows none. */
   readonly addLineLabel = input<string | null>(null);
+  /** Inside a form (a one2many, a many2many): the header does not stick and the list keeps no room below. */
+  readonly embedded = input(false);
+  /** The table's accessible name (the action, the field). */
+  readonly label = input<string | null>(null);
   readonly addLineDisabled = input(false);
   /** What each row offers at its end. */
   readonly rowActions = input<TemplateRef<RowActionsContext> | null>(null);

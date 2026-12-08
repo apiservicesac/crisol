@@ -20,14 +20,14 @@ export interface RowActionsContext {
   imports: [Checkbox, ListCell, NgTemplateOutlet],
   template: `
     @if (selectable()) {
-      <td class="h-10 w-11 border-b border-line pl-3.5" (click)="$event.stopPropagation()">
+      <td class="h-row w-11 border-b border-line pl-4" (click)="$event.stopPropagation()">
         <crisol-checkbox [checked]="selected()" [label]="recordName()" (checkedChange)="toggled.emit($event)" />
       </td>
     }
-    @for (column of columns(); track column.name) {
-      <td crisol-list-cell [column]="column" [record]="record()"></td>
+    @for (column of columns(); track column.name; let first = $first) {
+      <td crisol-list-cell [column]="column" [record]="record()" [first]="first"></td>
     }
-    <td class="border-b border-line px-1 text-right whitespace-nowrap" (click)="stopWhenActions($event)">
+    <td class="border-b border-line pr-2.5 text-right whitespace-nowrap" (click)="stopWhenActions($event)">
       @if (actions(); as template) {
         <ng-container *ngTemplateOutlet="template; context: { $implicit: record() }" />
       }
@@ -35,11 +35,11 @@ export interface RowActionsContext {
   `,
   host: {
     class:
-      'cursor-pointer outline-none hover:bg-accent/[5.5%] focus-visible:bg-accent/[5.5%] focus-visible:shadow-[inset_2px_0_var(--color-accent)]',
+      'cursor-pointer outline-none [&>td]:transition-colors [&>td]:duration-75 hover:[&>td]:bg-row-hover ' +
+      'focus-visible:[&>td]:bg-row-hover focus-visible:shadow-[inset_2px_0_var(--color-accent)]',
     tabindex: '0',
     '[attr.aria-label]': 'recordName()',
-    '[class.bg-accent-soft]': 'selected()',
-    '[class.text-muted]': 'muted()',
+    '[class]': 'stateClasses()',
     '(click)': 'opened.emit()',
     '(keydown.enter)': 'openFromKeyboard($event)',
     '(keydown.space)': 'openFromKeyboard($event)',
@@ -55,6 +55,10 @@ export class ListRow {
   /** The list arch's `decoration-muted` (`not active`): the row reads muted when it holds for the record. */
   readonly mutedWhen = input<string | undefined>(undefined);
   protected readonly muted = computed(() => ExpressionEvaluator.evaluateModifier(this.mutedWhen(), this.record()));
+  /** Selected rows take the accent's soft tone, muted ones the subtle text. */
+  protected readonly stateClasses = computed(
+    () => `${this.selected() ? '[&>td]:bg-accent-soft!' : ''} ${this.muted() ? '[&>td]:text-subtle!' : ''}`,
+  );
   readonly toggled = output<boolean>();
   readonly opened = output();
 

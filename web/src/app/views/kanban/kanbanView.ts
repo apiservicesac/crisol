@@ -13,7 +13,7 @@ import type { KanbanProgress } from './kanbanProgress';
   imports: [KanbanCard, KanbanColumn],
   template: `
     @if (grouped(); as groupResult) {
-      <div class="flex items-start gap-3 overflow-x-scroll pb-2">
+      <div class="flex min-h-full items-start gap-3 overflow-x-auto px-4 pt-1 pb-18">
         @for (group of groupResult.groups; track group.label) {
           <crisol-kanban-column
             [model]="model()"
@@ -29,7 +29,10 @@ import type { KanbanProgress } from './kanbanProgress';
         }
       </div>
     } @else {
-      <div class="grid gap-2.5 sm:grid-cols-2 md:gap-3 lg:grid-cols-3 xl:grid-cols-4" [class.opacity-60]="stale()">
+      <div
+        class="grid grid-cols-[repeat(auto-fill,minmax(296px,1fr))] gap-2 px-4 pt-0.5 pb-18 max-sm:grid-cols-1 max-sm:px-3"
+        [class.opacity-60]="stale()"
+      >
         @for (record of records(); track record.id) {
           <crisol-kanban-card
             [model]="model()"
