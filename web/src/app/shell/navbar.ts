@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { MenuItem } from '../core/api/types/menuItem';
+import { AppTile } from '../design/appTile/appTile';
 import { IconButton } from '../design/iconButton/iconButton';
 import { Viewport } from '../core/layout/viewport';
 import { MenuStore } from '../core/menus/menuStore';
@@ -11,7 +12,7 @@ import { Systray } from './systray';
 
 @Component({
   selector: 'crisol-navbar',
-  imports: [IconButton, MobileMenu, NavbarDropdown, RouterLink, RouterLinkActive, Systray, TranslocoPipe],
+  imports: [AppTile, IconButton, MobileMenu, NavbarDropdown, RouterLink, RouterLinkActive, Systray, TranslocoPipe],
   templateUrl: './navbar.html',
   host: { class: 'block shrink-0' },
   changeDetection: ChangeDetectionStrategy.OnPush,

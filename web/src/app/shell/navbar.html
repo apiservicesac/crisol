@@ -12,6 +12,15 @@
       [label]="'shell.openMenu' | transloco"
       (click)="mobileMenuOpen.set(true)"
     ></button>
+  } @else if (app(); as currentApp) {
+    <a
+      class="grid size-10 place-items-center rounded-sm hover:bg-sunken"
+      routerLink="/crisol"
+      [attr.aria-label]="'shell.home' | transloco"
+      [attr.title]="'shell.home' | transloco"
+    >
+      <crisol-app-tile size="sm" [icon]="currentApp.icon" [color]="currentApp.color" />
+    </a>
   } @else {
     <a
       crisol-icon-button
