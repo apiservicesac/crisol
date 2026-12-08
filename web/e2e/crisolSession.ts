@@ -5,6 +5,9 @@ export class CrisolSession {
   static readonly login = 'admin';
   static readonly password = process.env['E2E_PASSWORD'] ?? 'crisol-e2e';
 
+  /** The records this test created, deleted by `cleanUp`. */
+  private readonly created: { model: string; id: number }[] = [];
+
   constructor(private readonly page: Page) {}
 
   /** Signs in through the login page and waits for the apps. */
@@ -31,7 +34,32 @@ export class CrisolSession {
     if (typeof id !== 'number') {
       throw new Error(`creating a ${model} answered no id`);
     }
+    this.remember(model, id);
     return id;
+  }
+
+  /** A record the test created through the screens, for `cleanUp`. */
+  remember(model: string, id: number): void {
+    this.created.push({ model, id });
+  }
+
+  /** The id of the record the page shows (`/crisol/contacts/42`). */
+  shownRecordId(): number {
+    const id = Number(new URL(this.page.url()).pathname.split('/').pop());
+    if (!Number.isInteger(id)) {
+      throw new Error(`${this.page.url()} shows no record`);
+    }
+    return id;
+  }
+
+  /**
+   * Deletes what the test created, newest first, so the database of a server kept running between runs does not grow:
+   * once the contacts outgrow the list's first page, the tests that look for theirs there fail.
+   */
+  async cleanUp(): Promise<void> {
+    for (const record of this.created.splice(0).reverse()) {
+      await this.post(`/models/${record.model}/unlink`, { ids: [record.id] });
+    }
   }
 
   /** A contact with a unique name, for tests that change it. */

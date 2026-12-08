@@ -9,6 +9,10 @@ test.describe('smoke', () => {
     await session.signIn();
   });
 
+  test.afterEach(async () => {
+    await session.cleanUp();
+  });
+
   test('opens a contact from the list, edits and saves it', async ({ page }) => {
     const name = `Smoke ${Date.now().toString()}`;
     await session.createContact(name);
@@ -31,6 +35,7 @@ test.describe('smoke', () => {
     await page.locator('#field-name').fill('Smoke Created');
     await page.keyboard.press('Control+s');
     await expect(page).toHaveURL(/\/crisol\/contacts\/\d+$/);
+    session.remember('res.partner', session.shownRecordId());
   });
 
   test('searches, filters and groups the contacts', async ({ page }) => {

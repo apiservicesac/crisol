@@ -4,16 +4,16 @@ Angular 22 single-page client for the Crisol server. It talks only to the JSON A
 
 Everything runs in Docker through the Makefile at the repository root; nothing is installed on the host.
 
-| Command            | What it does                                                                                                                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `make web-install` | Installs dependencies with pnpm (through corepack, version pinned in `package.json`).                                                            |
-| `make web-dev`     | Angular dev server on `WEB_DEV_PORT` (default 5190), proxying `/api` to `CRISOL_SERVER` (default `http://127.0.0.1:8090`, see `proxy.conf.mjs`). |
-| `make web-build`   | Production build into `web/dist` (`index.html` at its root), which `make serve` hands to the Rust server.                                        |
-| `make web-test`    | Unit tests (Vitest through the Angular CLI).                                                                                                     |
-| `make web-format`  | Formats the sources with Prettier.                                                                                                               |
-| `make web-check`   | Prettier, ESLint, type check, unit tests and production build, with zero warnings.                                                               |
-| `make e2e-server`  | A throwaway database (`E2E_DATABASE`, dropped first) with `base` and `mail`, served with the built client on `E2E_PORT` (default 8091).          |
-| `make web-e2e`     | The Playwright smoke suite (`e2e/`) against that server, in Playwright's image: login, list → form → save, search, a wizard, settings, printing. |
+| Command            | What it does                                                                                                                                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `make web-install` | Installs dependencies with pnpm (through corepack, version pinned in `package.json`).                                                                                                                                                                                           |
+| `make web-dev`     | Angular dev server on `WEB_DEV_PORT` (default 5190), proxying `/api` to `CRISOL_SERVER` (default `http://127.0.0.1:8090`, see `proxy.conf.mjs`).                                                                                                                                |
+| `make web-build`   | Production build into `web/dist` (`index.html` at its root), which `make serve` hands to the Rust server.                                                                                                                                                                       |
+| `make web-test`    | Unit tests (Vitest through the Angular CLI).                                                                                                                                                                                                                                    |
+| `make web-format`  | Formats the sources with Prettier.                                                                                                                                                                                                                                              |
+| `make web-check`   | Prettier, ESLint, type check, unit tests and production build, with zero warnings.                                                                                                                                                                                              |
+| `make e2e-server`  | A throwaway database (`E2E_DATABASE`, dropped first) with `base` and `mail`, served with the built client on `E2E_PORT` (default 8091).                                                                                                                                         |
+| `make web-e2e`     | The Playwright suite (`e2e/`) against that server, in Playwright's image: the smoke tests (login, list → form → save, search, a wizard, settings, printing), which delete the records they create so the server can stay up between runs, and the design catalog's screenshots. |
 
 ## Stack
 
