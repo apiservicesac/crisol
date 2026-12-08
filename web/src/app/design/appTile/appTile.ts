@@ -1,19 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { LucideDynamicIcon } from '@lucide/angular';
-import { appIcons, fallbackAppIcon } from './appIconSet';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import type { IconData } from '../../core/registry/iconData';
+import { IconGlyph } from '../icon/iconGlyph';
+import { LayoutGrid } from 'lucide';
+import { RegistryTokens } from '../../core/registry/registryTokens';
 
 export type AppTileSize = 'lg' | 'md' | 'sm' | 'xs';
 
 /** App icon: a Lucide glyph in white on the app color, as root menus describe it. */
 @Component({
   selector: 'crisol-app-tile',
-  imports: [LucideDynamicIcon],
-  template: `<svg
-    [lucideIcon]="glyph()"
-    [strokeWidth]="1.75"
-    class="size-[46%] text-on-accent"
-    aria-hidden="true"
-  ></svg>`,
+  imports: [IconGlyph],
+  template: `<svg crisol-icon-glyph class="size-[46%] text-on-accent" [data]="glyph()"></svg>`,
   host: {
     '[class]': 'classes()',
     '[style.--tile]': 'tileColor()',
@@ -32,7 +29,12 @@ export class AppTile {
   readonly color = input<string | null | undefined>(null);
   readonly size = input<AppTileSize>('lg');
 
-  protected readonly glyph = computed(() => appIcons[this.icon() ?? ''] ?? fallbackAppIcon);
+  private static readonly fallbackIcon = LayoutGrid;
+  private readonly icons = (inject(RegistryTokens.appIcons, { optional: true }) ?? []).reduce<
+    Record<string, IconData | undefined>
+  >((icons, registered) => ({ ...icons, ...registered }), {});
+
+  protected readonly glyph = computed(() => this.icons[this.icon() ?? ''] ?? AppTile.fallbackIcon);
   protected readonly tileColor = computed(() => this.color() ?? 'var(--color-accent)');
   protected readonly classes = computed(() => `grid shrink-0 place-items-center ${AppTile.sizeClasses[this.size()]}`);
 }

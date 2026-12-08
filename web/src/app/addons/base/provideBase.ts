@@ -1,5 +1,6 @@
 import type { Provider } from '@angular/core';
 import { RegistryTokens } from '../../core/registry/registryTokens';
+import { BaseAppIcons } from './baseAppIcons';
 
 /**
  * The `base` module's own widgets: the user form's access rights and timezone, and the General Settings' Developer
@@ -7,6 +8,7 @@ import { RegistryTokens } from '../../core/registry/registryTokens';
  */
 export function provideBase(): Provider[] {
   return [
+    BaseAppIcons.provide(),
     RegistryTokens.provideFieldWidgets([
       {
         name: 'user_privileges',

@@ -1,4 +1,5 @@
 import { InjectionToken, type Provider } from '@angular/core';
+import type { IconData } from './iconData';
 import type { AddonDefinition } from './addonDefinition';
 import type { FieldWidgetDefinition } from './fieldWidgetDefinition';
 import type { SettingsWidgetDefinition } from './settingsWidgetDefinition';
@@ -17,11 +18,17 @@ export class RegistryTokens {
   static readonly settingsWidgets = new InjectionToken<readonly (readonly SettingsWidgetDefinition[])[]>(
     'SETTINGS_WIDGETS',
   );
+  /** The icons root menus name (`icon` of GET /menus), by name; unknown names show `layout-grid`. */
+  static readonly appIcons = new InjectionToken<readonly Readonly<Record<string, IconData>>[]>('APP_ICONS');
   /** What a form shows beside its sheet when the arch asks for `<chatter/>`: the last installed one. */
   static readonly formChatter = new InjectionToken<readonly (readonly AddonDefinition[])[]>('FORM_CHATTER');
 
   static provideFieldWidgets(definitions: readonly FieldWidgetDefinition[]): Provider {
     return { provide: RegistryTokens.fieldWidgets, useValue: definitions, multi: true };
+  }
+
+  static provideAppIcons(icons: Readonly<Record<string, IconData>>): Provider {
+    return { provide: RegistryTokens.appIcons, useValue: icons, multi: true };
   }
 
   static provideViewTypes(definitions: readonly ViewTypeDefinition[]): Provider {

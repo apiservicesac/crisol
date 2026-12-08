@@ -6,6 +6,5 @@ allowBuilds:
   msgpackr-extract: false
 
 minimumReleaseAgeExclude:
-  - '@lucide/angular@1.88.0'
   - '@tanstack/angular-query@5.108.5'
   - '@tanstack/query-core@5.108.5'

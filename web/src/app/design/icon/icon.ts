@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { LucideDynamicIcon } from '@lucide/angular';
+import { IconGlyph } from './iconGlyph';
 import { uiIcons, type IconName } from './iconSet';
 
 @Component({
   selector: 'crisol-icon',
-  imports: [LucideDynamicIcon],
-  template: `<svg [lucideIcon]="icon()" [size]="size()" [strokeWidth]="1.75" aria-hidden="true"></svg>`,
+  imports: [IconGlyph],
+  template: `<svg crisol-icon-glyph [data]="icon()" [size]="size()"></svg>`,
   host: { class: 'inline-flex shrink-0' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

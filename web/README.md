@@ -17,7 +17,7 @@ Everything runs in Docker through the Makefile at the repository root; nothing i
 
 ## Stack
 
-Angular 22 (standalone components, zoneless, signals, new control flow), TypeScript 6.0 strict, TanStack Query for all server state, `@angular/aria` and the CDK for menus, tabs and dialogs, Lucide icons through `@lucide/angular`, Tailwind CSS 4 restricted to the design tokens, Transloco for the UI chrome (Spanish by default, English).
+Angular 22 (standalone components, zoneless, signals, new control flow), TypeScript 6.0 strict, TanStack Query for all server state, `@angular/aria` and the CDK for menus, tabs and dialogs, Lucide icons as data (the `lucide` package) drawn by one component (`design/icon/iconGlyph.ts`), Tailwind CSS 4 restricted to the design tokens, Transloco for the UI chrome (Spanish by default, English).
 
 ## Layout
 
