@@ -1,33 +1,27 @@
 @if (subView.pending()) {
   <crisol-skeleton class="my-3 h-4 w-1/2" />
 } @else if (kanban()) {
-  @if (addable()) {
-    <button
-      crisol-button
-      type="button"
-      variant="secondary"
-      class="mb-2.5"
-      [disabled]="busy() || form.recordId() === null"
-      (click)="openLine(null)"
-    >
-      {{ 'form.add' | transloco }}
-    </button>
-  }
-  @if (ids().length === 0) {
-    <p class="px-3 py-4 text-muted">{{ 'values.none' | transloco }}</p>
-  } @else {
-    <div class="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-      @for (record of subView.lines(); track record.id) {
-        <crisol-kanban-card
-          [model]="relation()"
-          [record]="record"
-          [fields]="cardFields()"
-          [buttons]="cardButtons()"
-          (opened)="openable() && openLine(record.id)"
-        />
-      }
-    </div>
-  }
+  <div class="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+    @for (record of subView.lines(); track record.id) {
+      <crisol-kanban-card
+        [model]="relation()"
+        [record]="record"
+        [fields]="cardFields()"
+        [buttons]="cardButtons()"
+        (opened)="openable() && openLine(record.id)"
+      />
+    }
+    @if (addable()) {
+      <button
+        type="button"
+        class="flex items-center justify-center gap-1 rounded-lg border border-line bg-surface px-3 py-6 text-accent hover:bg-canvas focus-visible:bg-canvas disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="busy() || form.recordId() === null"
+        (click)="openLine(null)"
+      >
+        <crisol-icon name="plus" [size]="16" />{{ addLabel() }}
+      </button>
+    }
+  </div>
 } @else if (ids().length === 0 && !editing()) {
   <p class="px-3 py-4 text-muted">{{ 'values.none' | transloco }}</p>
 } @else {

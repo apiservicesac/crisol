@@ -202,7 +202,7 @@
     "sendSms": "Send SMS",
     "saveAndClose": "Save & Close",
     "dialogDiscard": "Discard",
-    "add": "Add"
+    "addField": "Add {{field}}"
   },
   "chatter": {
     "sendMessage": "Send message",

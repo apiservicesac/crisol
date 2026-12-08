@@ -12,7 +12,7 @@ import type { RecordValues } from '../../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../../core/api/types/viewArch';
 import { ExpressionEvaluator } from '../../../../core/arch/expressions/expressionEvaluator';
 import { isIconName, type IconName } from '../../../../design/icon/iconSet';
-import { Button } from '../../../../design/button/button';
+import { Icon } from '../../../../design/icon/icon';
 import { IconButton } from '../../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../../design/skeleton/skeleton';
 import { ToastStore } from '../../../../core/feedback/toastStore';
@@ -27,7 +27,8 @@ import { FieldWidget } from '../fieldWidget';
 /**
  * A one2many as Odoo draws it: with `mode="kanban"` the lines are cards (with the object buttons of the kanban's
  * `<footer>`, such as a device's Log out) that open in a dialog with the field's own `<form>` (else the related
- * model's), and "Add" opens a new line there with the field's `context` defaults; otherwise a list with the object buttons of the list on each line (an API
+ * model's), and the last card ("Add <field>", or the field's `add-label`) opens a new line there with the field's
+ * `context` defaults; otherwise a list with the object buttons of the list on each line (an API
  * key's trash). The sub-view is the field's own `<list>` or `<kanban>`, else the related model's primary one. An
  * editable list (`editable="bottom"`) edits its lines in place, adds them with "Add a line" (the record pointing back
  * and the field's `context` defaults given) and deletes them with their trash; lines are saved at once, so the record
@@ -35,7 +36,7 @@ import { FieldWidget } from '../fieldWidget';
  */
 @Component({
   selector: 'crisol-one2many-widget',
-  imports: [Button, IconButton, KanbanCard, ListView, Skeleton, TranslocoPipe],
+  imports: [Icon, IconButton, KanbanCard, ListView, Skeleton, TranslocoPipe],
   templateUrl: './one2manyWidget.html',
   providers: [SubViewLoader],
   host: { class: 'block' },
@@ -88,11 +89,15 @@ export class One2manyWidget extends FieldWidget {
   );
   /** Odoo's `can_open="0"` keeps the cards closed (a device). */
   protected readonly openable = computed(() => ArchCapabilities.of(this.subArch()).open);
-  /** "Add" above the cards, when the record may change and the kanban allows creating. */
+  /** Odoo 20's last card adding a line, when the record may change and the kanban allows creating. */
   protected readonly addable = computed(() => {
     const arch = this.subArch();
     return this.kanban() && !this.readonly() && arch !== null && ArchCapabilities.of(arch).create;
   });
+  /** The add card's text: the field's `add-label`, else "Add" and the field's label, as Odoo's. */
+  protected readonly addLabel = computed(
+    () => this.node().attrs['add-label'] ?? this.transloco.translate('form.addField', { field: this.field().string }),
+  );
   protected readonly hasRowActions = computed(() => this.buttons().length > 0 || this.deletable());
   protected readonly busy = signal(false);
 
