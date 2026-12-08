@@ -10,6 +10,20 @@
   }
 } @else {
   <div class="flex items-center gap-1">
+    @if (text()) {
+      <a
+        class="grid size-7 shrink-0 place-items-center rounded-sm text-accent hover:bg-sunken"
+        [attr.href]="href()"
+        [attr.aria-label]="text()"
+        [attr.title]="text()"
+      >
+        <crisol-icon [name]="kind().icon" [size]="15" />
+      </a>
+    } @else {
+      <span class="grid size-7 shrink-0 place-items-center text-subtle" aria-hidden="true">
+        <crisol-icon [name]="kind().icon" [size]="15" />
+      </span>
+    }
     <input
       crisolInput
       [type]="inputType()"
@@ -22,18 +36,8 @@
       (input)="type(inputValue($event))"
       (change)="commit()"
     />
-    @if (text()) {
-      <a
-        class="grid size-7 shrink-0 place-items-center rounded-sm text-accent hover:bg-sunken"
-        [attr.href]="href()"
-        [attr.aria-label]="text()"
-        [attr.title]="text()"
-      >
-        <crisol-icon [name]="kind().icon" [size]="15" />
-      </a>
-      @if (smsEnabled()) {
-        <ng-container [ngTemplateOutlet]="smsButton" />
-      }
+    @if (text() && smsEnabled()) {
+      <ng-container [ngTemplateOutlet]="smsButton" />
     }
   </div>
 }
