@@ -14,7 +14,7 @@ export class UserActions {
   private readonly actionService = inject(ActionService);
   private readonly errorReporter = inject(ErrorReporter);
 
-  /** My Preferences: the dialog of the user's own preferences (Odoo's `res.users.action_get`). */
+  /** My Preferences: the dialog of the user's own preferences (`res.users.action_get`). */
   async openPreferences(): Promise<void> {
     await this.errorReporter.attempt(async () => {
       await this.actionService.run(await this.recordApi.call('res.users', 'action_get', []));

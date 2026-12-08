@@ -36,7 +36,7 @@ import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormDialog {
-  /** Odoo's `dialog_size` of an action's context and the frame's size. */
+  /** The `dialog_size` of an action's context and the frame's size. */
   static readonly sizes: Readonly<Record<string, DialogSize>> = {
     'extra-large': 'xl',
     large: 'lg',

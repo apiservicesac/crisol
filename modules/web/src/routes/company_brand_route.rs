@@ -9,7 +9,7 @@ use crisol_orm::{
 use crisol_transport::MimeSniffer;
 use serde_json::{Value as Json, json};
 
-/// `GET /web/company_brand` (Odoo's `/web/binary/company_logo`): the name
+/// `GET /web/company_brand`: the name
 /// and the logo of the main company, for the sign-in pages before anyone
 /// signs in. Public and read-only: it answers nothing else of the company.
 /// The logo is its 180 pixel copy (`logo_web`) as a data URI, null when the

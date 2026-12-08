@@ -74,7 +74,7 @@ export class KanbanView {
   readonly grouped = input<ReadGroupResult | null>(null);
   /** The arch's `<progressbar>` of the columns. */
   readonly progress = input<KanbanProgress | null>(null);
-  /** Odoo's `o_modules_kanban` arch: the cards of apps, three to a row. */
+  /** An `o_modules_kanban` arch: the cards of apps, three to a row. */
   readonly appCards = input(false);
   readonly order = input.required<string>();
   /** The buttons and links of the arch's `<footer>`, on every card. */

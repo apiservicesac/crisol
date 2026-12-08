@@ -165,7 +165,7 @@ export class CollectionController {
   });
   /** Odoo's `can_open="0"` (the Apps): a card opens its record only through its Module Info link. */
   readonly cardsOpen = computed(() => this.capabilities().open);
-  /** Odoo's `o_modules_kanban` (the Apps): cards of apps, with their icon tile and ⋮ menu. */
+  /** An `o_modules_kanban` arch (the Apps): cards of apps, with their icon tile and ⋮ menu. */
   readonly appCards = computed(() => {
     const arch = this.viewQuery.data()?.arch;
     return (

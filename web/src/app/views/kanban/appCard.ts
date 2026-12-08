@@ -13,7 +13,7 @@ import { MenuPanel } from '../../design/menu/menuPanel';
 import { KanbanCard } from './kanbanCard';
 
 /**
- * The card of an app (Odoo's `o_modules_kanban`, the Apps): the app's icon on a 64 pixel tile in a tint of its
+ * The card of an app (an `o_modules_kanban` arch, the Apps): the app's icon on a 64 pixel tile in a tint of its
  * color (`widget="app_icon"`), its name, the technical name in monospace (`class="font-monospace"`), the summary on
  * two lines, the footer's buttons under it and its state badge at the bottom right; footer buttons marked
  * `dropdown-item` (Upgrade, Uninstall) go to the ⋮ menu at the top right.

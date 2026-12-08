@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { Icon } from '../icon/icon';
 
 /**
- * A tag chip in one of Odoo's twelve tag colors (`tokens.css`, 0 is grey): a pale tint of the color with a darker
+ * A tag chip in one of the twelve tag colors (`tokens.css`, 0 is grey): a pale tint of the color with a darker
  * text and a hairline of it. With `removeLabel` it ends in a small × that emits `removed`.
  */
 @Component({

@@ -54,7 +54,7 @@ Administrators logging in save the address they reached the server at as `web.ba
 
 ### Company brand (`web`)
 
-`GET /api/v1/web/company_brand` (`CompanyBrandRoute`, as Odoo's `/web/binary/company_logo`), without a session: `{ "name", "logo" }` of the main company (`base.main_company`), the logo as a data URI of its 180 px copy (`logo_web`) or `null` without one. The sign-in pages show it; it answers nothing else of the company.
+`GET /api/v1/web/company_brand` (`CompanyBrandRoute`), without a session: `{ "name", "logo" }` of the main company (`base.main_company`), the logo as a data URI of its 180 px copy (`logo_web`) or `null` without one. The sign-in pages show it; it answers nothing else of the company.
 
 ### Signup links (`auth_signup`)
 

@@ -4,7 +4,7 @@ import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import type { RangeRole } from '../../../../design/datePicker/datePicker';
 
 /**
- * Odoo's date range (`widget="daterange"` with `options="{'end_date_field': 'date_end'}"` on the start, or
+ * A date range (`widget="daterange"` with `options="{'end_date_field': 'date_end'}"` on the start, or
  * `start_date_field` on the end): which end a field is and both dates, for the picker to shade the days between.
  */
 export class DateRange {
