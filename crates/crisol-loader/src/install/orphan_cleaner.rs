@@ -146,7 +146,7 @@ impl OrphanCleaner {
 
     /// Deletes the record inside a savepoint; a refused deletion is rolled
     /// back to it and returned as the reason.
-    async fn remove(
+    pub(crate) async fn remove(
         environment: &mut Environment,
         model: &str,
         record_id: i64,

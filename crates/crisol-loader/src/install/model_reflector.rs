@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 
 use crisol_core::{
@@ -7,7 +7,8 @@ use crisol_core::{
 use crisol_orm::sql::TranslatedText;
 use crisol_orm::{Environment, ModelSchema, SearchOptions};
 
-use crate::{ExternalIdentifier, ExternalIdentifierStore, LoaderError};
+use super::ReflectionCleaner;
+use crate::{ExternalIdentifier, ExternalIdentifierStore, InstallReport, LoaderError};
 
 /// Writes the registry into `ir.model`, `ir.model.fields` and
 /// `ir.model.fields.selection` at every install and update, with Odoo's
@@ -15,6 +16,8 @@ use crate::{ExternalIdentifier, ExternalIdentifierStore, LoaderError};
 /// `base.field_res_partner__city`, `base.selection__res_partner__type__contact`)
 /// in every module that declares or extends the model or the field. Labels
 /// are written in `en_US`; the `.po` files translate them like any record.
+/// The rows of models, fields and options that left the registry are
+/// deleted (`ReflectionCleaner`).
 pub struct ModelReflector;
 
 impl ModelReflector {
@@ -23,7 +26,10 @@ impl ModelReflector {
     pub const SELECTION_MODEL: &'static str = "ir.model.fields.selection";
 
     /// Does nothing when the registry has no reflection models (no `base`).
-    pub async fn reflect(environment: &mut Environment) -> Result<(), LoaderError> {
+    pub async fn reflect(
+        environment: &mut Environment,
+        report: &mut InstallReport,
+    ) -> Result<(), LoaderError> {
         if environment.registry().model(Self::SELECTION_MODEL).is_err() {
             return Ok(());
         }
@@ -31,7 +37,7 @@ impl ModelReflector {
         environment
             .context_mut()
             .set_language(TranslatedText::SOURCE_LANGUAGE);
-        let reflected = Self::reflect_registry(environment).await;
+        let reflected = Self::reflect_registry(environment, report).await;
         environment.context_mut().set_language(&language);
         reflected
     }
@@ -52,15 +58,47 @@ impl ModelReflector {
         )
     }
 
-    async fn reflect_registry(environment: &mut Environment) -> Result<(), LoaderError> {
+    async fn reflect_registry(
+        environment: &mut Environment,
+        report: &mut InstallReport,
+    ) -> Result<(), LoaderError> {
         let registry = environment.registry().clone();
         let schemas: Vec<&ModelSchema> = registry.models().collect();
         let mut identifiers = Vec::new();
-        let model_ids = Self::reflect_models(environment, &schemas, &mut identifiers).await?;
-        let field_ids =
-            Self::reflect_fields(environment, &schemas, &model_ids, &mut identifiers).await?;
-        Self::reflect_selections(environment, &schemas, &field_ids, &mut identifiers).await?;
-        ExternalIdentifierStore::register_all(environment, &identifiers).await
+        let (mut stale_models, mut stale_fields, mut stale_options) =
+            (Vec::new(), Vec::new(), Vec::new());
+        let model_ids =
+            Self::reflect_models(environment, &schemas, &mut identifiers, &mut stale_models)
+                .await?;
+        let field_ids = Self::reflect_fields(
+            environment,
+            &schemas,
+            &model_ids,
+            &mut identifiers,
+            &mut stale_fields,
+        )
+        .await?;
+        Self::reflect_selections(
+            environment,
+            &schemas,
+            &field_ids,
+            &mut identifiers,
+            &mut stale_options,
+        )
+        .await?;
+        ExternalIdentifierStore::register_all(environment, &identifiers).await?;
+        for (model, stale) in [
+            (Self::SELECTION_MODEL, stale_options),
+            (Self::FIELD_MODEL, stale_fields),
+            (Self::MODEL_MODEL, stale_models),
+        ] {
+            report.reflection_removed += stale.len();
+            for (id, reason) in ReflectionCleaner::remove(environment, model, &stale).await? {
+                report.reflection_removed -= 1;
+                report.orphans_kept.push((format!("{model}({id})"), reason));
+            }
+        }
+        Ok(())
     }
 
     /// One `ir.model` per model, named in every module that declares or extends it.
@@ -68,6 +106,7 @@ impl ModelReflector {
         environment: &mut Environment,
         schemas: &[&ModelSchema],
         identifiers: &mut Vec<(ExternalIdentifier, &'static str, i64)>,
+        stale: &mut Vec<i64>,
     ) -> Result<HashMap<String, i64>, LoaderError> {
         let model_ids = Self::synchronize(
             environment,
@@ -85,6 +124,7 @@ impl ModelReflector {
                     (schema.name.clone(), values)
                 })
                 .collect(),
+            stale,
         )
         .await?;
         for schema in schemas {
@@ -109,6 +149,7 @@ impl ModelReflector {
         schemas: &[&ModelSchema],
         model_ids: &HashMap<String, i64>,
         identifiers: &mut Vec<(ExternalIdentifier, &'static str, i64)>,
+        stale: &mut Vec<i64>,
     ) -> Result<HashMap<(String, String), i64>, LoaderError> {
         let mut desired_fields = Vec::new();
         for schema in schemas {
@@ -173,6 +214,7 @@ impl ModelReflector {
                 Some((model.to_owned(), name.to_owned()))
             },
             desired_fields,
+            stale,
         )
         .await?;
 
@@ -200,6 +242,7 @@ impl ModelReflector {
         schemas: &[&ModelSchema],
         field_ids: &HashMap<(String, String), i64>,
         identifiers: &mut Vec<(ExternalIdentifier, &'static str, i64)>,
+        stale: &mut Vec<i64>,
     ) -> Result<(), LoaderError> {
         let registry = environment.registry().clone();
         let mut desired_options = Vec::new();
@@ -236,6 +279,7 @@ impl ModelReflector {
                 .iter()
                 .map(|(key, values, _)| (key.clone(), values.clone()))
                 .collect(),
+            stale,
         )
         .await?;
         for ((field_id, value), _, (model, field_name)) in &desired_options {
@@ -345,6 +389,7 @@ impl ModelReflector {
         fields: &[&str],
         key_of: impl Fn(&FieldValues) -> Option<Key>,
         desired: Vec<(Key, FieldValues)>,
+        stale: &mut Vec<i64>,
     ) -> Result<HashMap<Key, i64>, LoaderError> {
         let rows = environment
             .search_read(model, &Domain::all(), fields, &SearchOptions::new())
@@ -356,6 +401,13 @@ impl ModelReflector {
                 existing.insert(key, (id, row));
             }
         }
+        let desired_keys: HashSet<&Key> = desired.iter().map(|(key, _)| key).collect();
+        stale.extend(
+            existing
+                .iter()
+                .filter(|(key, _)| !desired_keys.contains(key))
+                .map(|(_, (id, _))| *id),
+        );
         let mut ids = HashMap::with_capacity(desired.len());
         let mut missing = Vec::new();
         for (key, values) in desired {

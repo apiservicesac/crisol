@@ -41,7 +41,7 @@ impl ModuleInstaller {
             migrations_run,
             ..InstallReport::default()
         };
-        ModelReflector::reflect(environment).await?;
+        ModelReflector::reflect(environment, &mut report).await?;
         let catalog = TranslationCatalog::from_modules(available)?;
         let mut languages = LanguageInstaller::active_codes(environment).await?;
         let mut loaded = LoadedIdentifiers::new();
