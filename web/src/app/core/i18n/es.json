@@ -162,11 +162,20 @@
     "more": "Más"
   },
   "datePicker": {
-    "previousMonth": "Mes anterior",
-    "nextMonth": "Mes siguiente",
+    "label": "Elegir fecha",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "climb": "Ver meses o años",
     "today": "Hoy",
+    "clear": "Borrar",
+    "apply": "Aplicar",
     "hour": "Hora",
-    "minute": "Minuto"
+    "minute": "Minutos",
+    "earlier": "Restar 5 minutos",
+    "later": "Sumar 5 minutos",
+    "chooseStart": "Elija la fecha de inicio",
+    "chooseEnd": "Elija la fecha de fin",
+    "open": "Abrir el calendario"
   },
   "autocomplete": {
     "error": "No se pudo buscar.",

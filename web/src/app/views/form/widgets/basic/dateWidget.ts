@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { DateInput } from '../../../../design/datePicker/dateInput';
 import { FieldWidget } from '../fieldWidget';
+import { DateRange } from './dateRange';
 
 /** A date (`2026-12-07`) in the language's pattern, with the date picker. */
 @Component({
@@ -12,6 +13,9 @@ import { FieldWidget } from '../fieldWidget';
       [value]="date()"
       [readonly]="readonly()"
       [invalid]="invalid()"
+      [rangeStart]="range().start"
+      [rangeEnd]="range().end"
+      [rangeRole]="range().role"
       (changed)="update($event)"
     />
   `,
@@ -19,14 +23,8 @@ import { FieldWidget } from '../fieldWidget';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DateWidget extends FieldWidget {
-  protected readonly date = computed(() => {
-    const value = this.value();
-    if (typeof value !== 'string' || value === '') {
-      return null;
-    }
-    const [year, month, day] = value.split('-').map(Number);
-    return new Date(year ?? 1970, (month ?? 1) - 1, day ?? 1);
-  });
+  protected readonly date = computed(() => DateRange.parsed(this.value()));
+  protected readonly range = computed(() => DateRange.of(this.node(), this.date(), this.form.state.values()));
 
   protected update(date: Date | null): void {
     this.setValue(date ? DateWidget.isoDate(date) : false);

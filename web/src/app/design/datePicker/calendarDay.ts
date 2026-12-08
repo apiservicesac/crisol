@@ -6,4 +6,10 @@ export interface CalendarDay {
   outside: boolean;
   today: boolean;
   selected: boolean;
+  /** The day the keyboard is on. */
+  focused: boolean;
+  /** Between the start and the end of a range, or one of its ends. */
+  inRange: boolean;
+  rangeStart: boolean;
+  rangeEnd: boolean;
 }
