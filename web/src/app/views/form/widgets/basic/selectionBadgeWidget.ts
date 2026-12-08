@@ -24,7 +24,7 @@ interface BadgeOption {
         <button
           type="button"
           role="radio"
-          class="rounded-md border px-3 py-1 text-sm"
+          class="rounded-sm border px-3 py-1 text-sm"
           [class]="
             option.value === selected()
               ? 'border-accent bg-accent-soft font-semibold text-accent'

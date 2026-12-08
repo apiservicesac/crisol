@@ -7,6 +7,8 @@
   --color-line: #e2e6ea;
   --color-line-strong: #ccd3d9;
   --color-ink: #15191d;
+  /* Field labels and list headers read in ink, as Odoo's. */
+  --color-label: #15191d;
   --color-muted: #5a6570;
   /* 4.7:1 on the surface: placeholders and hints pass WCAG AA. */
   --color-subtle: #6b7580;
@@ -20,6 +22,10 @@
   --color-warning-soft: #fcf1d8;
   --color-success: #1f7a4d;
   --color-success-soft: #e3f4ea;
+  --color-info: #1d5f8c;
+  --color-info-soft: #e4f0f8;
+  /* Loading placeholders: visible on the canvas and on surfaces. */
+  --color-skeleton: #e2e6ea;
   --color-badge: #d6283c;
   --color-on-accent: #ffffff;
   --color-brand: #12161a;
@@ -50,30 +56,25 @@
   --color-home-middle: #eef3f3;
   --color-home-end: #f4f1ec;
 
+  /* The type scale: captions, small text, the body (labels, values, cells), headings, the form title, the home. */
   --text-*: initial;
-  --text-2xs: 11px;
   --text-xs: 12px;
-  --text-sm: 12.5px;
-  --text-md: 13px;
-  --text-ui: 13.5px;
+  --text-sm: 13px;
   --text-base: 14px;
-  --text-lg: 15px;
-  --text-xl: 16px;
-  --text-2xl: 20px;
-  --text-3xl: 26px;
-  --text-4xl: 28px;
-  --text-5xl: 42px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+  --text-3xl: 42px;
 
+  /* Radii of a dense ERP, as Odoo Enterprise: controls 4 px, menus and small cards 6 px, cards and dialogs 8 px, app
+     icons 16 to 18 px. */
   --radius-*: initial;
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 7px;
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
   --radius-lg: 8px;
-  --radius-xl: 10px;
-  --radius-2xl: 12px;
-  --radius-3xl: 14px;
-  --radius-4xl: 18px;
   --radius-tile: 16px;
+  --radius-tile-lg: 18px;
 
   --shadow-*: initial;
   --shadow-overlay: 0 10px 32px rgb(21 25 29 / 0.14);
@@ -90,4 +91,6 @@
   --size-dialog-md: 760px;
   --size-dialog-lg: 1000px;
   --size-dialog-xl: 1240px;
+  /* The height of buttons, inputs, selects, the search box and the pager, so a bar of controls lines up. */
+  --spacing-control: 32px;
 }

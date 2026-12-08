@@ -1,7 +1,7 @@
 <div class="relative">
   <button
     type="button"
-    class="inline-flex h-8 items-center gap-1 rounded-md px-2 text-md text-muted hover:bg-sunken hover:text-ink"
+    class="inline-flex h-8 items-center gap-1 rounded-sm px-2 text-sm text-muted hover:bg-sunken hover:text-ink"
     [attr.aria-label]="'mail.followers' | transloco"
     [attr.title]="'mail.followers' | transloco"
     [attr.aria-expanded]="open()"
@@ -13,7 +13,7 @@
   @if (open()) {
     <div class="fixed inset-0 z-20" aria-hidden="true" (click)="open.set(false)"></div>
     <div
-      class="absolute top-full right-0 z-30 mt-1 w-72 rounded-xl border border-line bg-surface p-2 shadow-overlay"
+      class="absolute top-full right-0 z-30 mt-1 w-72 rounded-lg border border-line bg-surface p-2 shadow-overlay"
       role="dialog"
       [attr.aria-label]="'mail.followers' | transloco"
     >

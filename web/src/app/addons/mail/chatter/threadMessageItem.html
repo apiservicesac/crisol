@@ -8,7 +8,7 @@
     <b class="font-semibold">{{ authorName() }}</b>
     <time class="text-xs text-subtle" [attr.datetime]="message().date" [attr.title]="fullDate()">{{ time() }}</time>
     @if (isNote()) {
-      <span class="rounded-xs bg-warning-soft px-1 text-2xs font-medium text-warning">{{
+      <span class="rounded-xs bg-warning-soft px-1 text-xs font-medium text-warning">{{
         'mail.note' | transloco
       }}</span>
     }
@@ -16,7 +16,7 @@
   @if (message().body; as body) {
     <div
       class="mt-0.5 break-words text-ink [&_a]:text-accent [&_a]:underline [&_p]:my-0.5"
-      [class.rounded-lg]="bubble()"
+      [class.rounded-md]="bubble()"
       [class.bg-sunken]="bubble()"
       [class.px-2.5]="bubble()"
       [class.py-1.5]="bubble()"
@@ -38,7 +38,7 @@
       @for (attachment of message().attachments; track attachment.id) {
         <li>
           <a
-            class="inline-flex max-w-64 items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1 text-sm hover:bg-sunken"
+            class="inline-flex max-w-64 items-center gap-1.5 rounded-sm border border-line bg-surface px-2 py-1 text-sm hover:bg-sunken"
             [href]="attachmentUrl(attachment.id)"
             target="_blank"
             rel="noopener"

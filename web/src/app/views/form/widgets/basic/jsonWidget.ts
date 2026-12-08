@@ -4,7 +4,7 @@ import { FieldWidget } from '../fieldWidget';
 /** JSON values are shown read-only. */
 @Component({
   selector: 'crisol-json-widget',
-  template: `<pre class="max-h-80 overflow-auto rounded-lg bg-sunken p-3 text-sm whitespace-pre-wrap">{{
+  template: `<pre class="max-h-80 overflow-auto rounded-md bg-sunken p-3 text-sm whitespace-pre-wrap">{{
     text()
   }}</pre>`,
   host: { class: 'block' },

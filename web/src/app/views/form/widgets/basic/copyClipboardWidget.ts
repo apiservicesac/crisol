@@ -9,7 +9,7 @@ import { FieldWidget } from '../fieldWidget';
   selector: 'crisol-copy-clipboard-widget',
   imports: [Button, TranslocoPipe],
   template: `
-    <div class="flex items-center gap-2 rounded-md border border-line bg-sunken px-2 py-1.5">
+    <div class="flex items-center gap-2 rounded-sm border border-line bg-sunken px-2 py-1.5">
       <code class="min-w-0 flex-1 font-mono text-sm break-all text-ink" [id]="inputId()">{{ text() }}</code>
       <button crisol-button type="button" icon="copy" [disabled]="text() === ''" (click)="copy()">
         {{ 'form.copy' | transloco }}

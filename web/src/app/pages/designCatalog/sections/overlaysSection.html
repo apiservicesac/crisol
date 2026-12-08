@@ -1,7 +1,7 @@
 <crisol-catalog-section sectionId="overlays">
   <div class="grid gap-4 xl:grid-cols-2">
-    <div class="rounded-xl border border-line bg-surface p-4">
-      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.dialogs' | transloco }}</h3>
+    <div class="rounded-lg border border-line bg-surface p-4">
+      <h3 class="mb-3 text-sm font-semibold">{{ 'designCatalog.groups.dialogs' | transloco }}</h3>
       <div class="flex flex-wrap gap-2">
         <button crisol-button type="button" data-catalog-open="confirm" (click)="confirm(false)">
           {{ 'designCatalog.open.confirm' | transloco }}
@@ -31,8 +31,8 @@
       </div>
     </div>
 
-    <div class="rounded-xl border border-line bg-surface p-4">
-      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.toasts' | transloco }}</h3>
+    <div class="rounded-lg border border-line bg-surface p-4">
+      <h3 class="mb-3 text-sm font-semibold">{{ 'designCatalog.groups.toasts' | transloco }}</h3>
       <div class="flex flex-wrap gap-2">
         @for (tone of toastTones; track tone) {
           <button crisol-button type="button" [attr.data-catalog-open]="'toast-' + tone" (click)="toast(tone)">
@@ -42,7 +42,7 @@
       </div>
       <p class="mt-2 text-sm text-muted">{{ 'designCatalog.notes.toasts' | transloco }}</p>
 
-      <h3 class="mt-6 mb-3 text-md font-semibold">{{ 'designCatalog.groups.menus' | transloco }}</h3>
+      <h3 class="mt-6 mb-3 text-sm font-semibold">{{ 'designCatalog.groups.menus' | transloco }}</h3>
       <div class="flex gap-6 pb-48">
         <crisol-catalog-specimen label="gear">
           <crisol-gear-menu data-catalog-open="gear" [actions]="gearActions" />

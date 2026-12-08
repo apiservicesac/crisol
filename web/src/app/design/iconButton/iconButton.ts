@@ -25,7 +25,11 @@ export class IconButton {
     accent: 'border-transparent bg-transparent text-accent hover:bg-accent-soft',
   };
 
-  private static readonly sizeClasses: Record<IconButtonSize, string> = { sm: 'size-6', md: 'size-8', lg: 'size-10' };
+  private static readonly sizeClasses: Record<IconButtonSize, string> = {
+    sm: 'size-6',
+    md: 'size-control',
+    lg: 'size-10',
+  };
 
   readonly icon = input.required<IconName>();
   readonly label = input.required<string>();
@@ -35,7 +39,7 @@ export class IconButton {
 
   protected readonly classes = computed(
     () =>
-      `inline-grid shrink-0 place-items-center rounded-md border transition-colors disabled:cursor-not-allowed ` +
+      `inline-grid shrink-0 place-items-center rounded-sm border transition-colors disabled:cursor-not-allowed ` +
       `disabled:opacity-50 ${IconButton.sizeClasses[this.size()]} ${IconButton.variantClasses[this.variant()]}`,
   );
 }

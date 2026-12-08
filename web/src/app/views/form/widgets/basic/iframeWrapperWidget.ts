@@ -9,7 +9,7 @@ import { FieldWidget } from '../fieldWidget';
 @Component({
   selector: 'crisol-iframe-wrapper-widget',
   template: `
-    <div class="h-[700px] w-[496px] overflow-hidden rounded-md border border-line bg-surface shadow-sm">
+    <div class="h-[700px] w-[496px] overflow-hidden rounded-sm border border-line bg-surface shadow-sm">
       <iframe
         class="h-[1123px] w-[794px] origin-top-left scale-[0.625] border-0"
         sandbox=""

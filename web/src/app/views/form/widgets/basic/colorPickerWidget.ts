@@ -20,7 +20,7 @@ import { FieldWidget } from '../fieldWidget';
         type="button"
         cdkOverlayOrigin
         #origin="cdkOverlayOrigin"
-        class="grid size-7 place-items-center rounded-md hover:bg-sunken"
+        class="grid size-7 place-items-center rounded-sm hover:bg-sunken"
         data-color-picker-toggle
         [attr.aria-label]="field().string"
         [attr.aria-expanded]="open()"
@@ -36,7 +36,7 @@ import { FieldWidget } from '../fieldWidget';
         (detach)="open.set(false)"
       >
         <crisol-color-palette
-          class="mt-1 w-44 rounded-lg border border-line bg-surface p-2 shadow-overlay"
+          class="mt-1 w-44 rounded-md border border-line bg-surface p-2 shadow-overlay"
           [selected]="selected()"
           [label]="field().string"
           (picked)="pick($event)"

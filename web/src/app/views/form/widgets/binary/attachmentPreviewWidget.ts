@@ -17,12 +17,12 @@ import { FieldWidget } from '../fieldWidget';
       <div class="mb-4 flex flex-wrap items-end gap-4">
         @if (isImage()) {
           <img
-            class="max-h-60 max-w-full rounded-lg border border-line bg-sunken object-contain"
+            class="max-h-60 max-w-full rounded-md border border-line bg-sunken object-contain"
             [src]="contentUrl(id)"
             [alt]="'files.preview' | transloco"
           />
         } @else {
-          <span class="grid size-24 place-items-center rounded-xl border border-line bg-sunken text-muted">
+          <span class="grid size-24 place-items-center rounded-lg border border-line bg-sunken text-muted">
             <crisol-icon name="file" [size]="32" />
           </span>
         }

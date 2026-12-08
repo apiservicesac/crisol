@@ -71,7 +71,7 @@ export class Select {
     [
       'w-full appearance-none pr-7 text-base text-ink outline-none',
       'disabled:cursor-not-allowed disabled:text-muted',
-      this.inline() ? 'h-8 border-0 border-b pl-0.5' : 'h-8 rounded-md border pl-2.5 focus:ring-3',
+      this.inline() ? 'h-control border-0 border-b pl-0.5' : 'h-control rounded-sm border pl-2.5 focus:ring-3',
       this.borderClasses(),
       this.background(),
     ].join(' '),

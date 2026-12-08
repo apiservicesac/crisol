@@ -57,7 +57,7 @@
       @for (app of apps(); track app.name) {
         <button
           type="button"
-          class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-medium"
+          class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left font-medium"
           [class]="app.name === selectedApp()?.name ? 'bg-accent-soft text-accent' : 'hover:bg-sunken'"
           [attr.aria-current]="app.name === selectedApp()?.name ? 'page' : null"
           (click)="selectApp(app.name)"
@@ -84,7 +84,7 @@
       @for (app of shownApps(); track app.name) {
         <section [attr.id]="app.name" [attr.aria-label]="app.string">
           @if (context.query().trim() !== '') {
-            <h2 class="flex items-center gap-2.5 px-4 pt-4 pb-2 text-xl font-semibold md:px-8">
+            <h2 class="flex items-center gap-2.5 px-4 pt-4 pb-2 text-lg font-semibold md:px-8">
               <crisol-app-tile size="sm" [icon]="app.logo" [color]="appColor(app.logo)" />{{ app.string }}
             </h2>
           }

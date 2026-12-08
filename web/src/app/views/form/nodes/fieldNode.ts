@@ -19,8 +19,8 @@ import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
       <div [class]="containerClasses()">
         @if (labeled()) {
           <label
-            class="text-ui max-md:text-xs"
-            [class]="invalid() ? 'text-danger' : 'text-muted'"
+            class="text-base max-md:text-sm"
+            [class]="invalid() ? 'text-danger' : 'text-label'"
             [for]="inputId()"
             [attr.title]="labelHint()"
           >
@@ -32,7 +32,7 @@ import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
         } @else if (showsText()) {
           <div
             class="flex min-h-8 items-center px-0.5"
-            [class.text-4xl]="display() === 'title'"
+            [class.text-2xl]="display() === 'title'"
             [class.font-semibold]="display() === 'title'"
             [class.tracking-tight]="display() === 'title'"
             [class.text-subtle]="readonlyText() === ''"

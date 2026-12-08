@@ -24,7 +24,7 @@ export class MenuPanel {
 
   protected readonly classes = computed(
     () =>
-      `absolute top-full z-30 mt-1 max-h-[70vh] overflow-y-auto rounded-xl border border-line bg-surface p-2 ` +
+      `absolute top-full z-30 mt-1 max-h-[70vh] overflow-y-auto rounded-lg border border-line bg-surface p-2 ` +
       `shadow-overlay outline-none ${this.width()} ${this.align() === 'end' ? 'right-0' : 'left-0'}`,
   );
 }

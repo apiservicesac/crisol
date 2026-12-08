@@ -10,7 +10,7 @@ import type { ListColumn } from './listColumn';
   template: `
     <button
       type="button"
-      class="grid size-7 place-items-center rounded-md text-muted hover:bg-sunken hover:text-ink"
+      class="grid size-7 place-items-center rounded-sm text-muted hover:bg-sunken hover:text-ink"
       [attr.aria-expanded]="open()"
       [attr.aria-label]="'list.optionalColumns' | transloco"
       [attr.title]="'list.optionalColumns' | transloco"
@@ -19,7 +19,7 @@ import type { ListColumn } from './listColumn';
       <crisol-icon name="chevronDown" [size]="16" />
     </button>
     @if (open()) {
-      <div class="absolute top-full right-0 z-30 mt-1 w-56 rounded-xl border border-line bg-surface p-2 shadow-overlay">
+      <div class="absolute top-full right-0 z-30 mt-1 w-56 rounded-lg border border-line bg-surface p-2 shadow-overlay">
         <p class="px-2.5 pt-1 pb-2 text-xs font-semibold text-subtle">{{ 'list.optionalColumns' | transloco }}</p>
         @for (column of columns(); track column.name) {
           <div class="flex items-center gap-2 rounded-sm px-2.5 py-1.75 font-normal text-ink hover:bg-sunken">

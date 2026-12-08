@@ -17,8 +17,8 @@ export type SearchBoxAppearance = 'boxed' | 'pill' | 'bare';
 export class SearchBox {
   private static readonly appearanceClasses: Record<SearchBoxAppearance, string> = {
     boxed:
-      'h-9 gap-1.5 rounded-lg border border-line-strong bg-surface px-2.5 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft',
-    pill: 'h-11 gap-2 rounded-2xl bg-surface px-3.5 text-lg shadow-float focus-within:ring-3 focus-within:ring-accent-soft',
+      'h-control gap-1.5 rounded-sm border border-line-strong bg-surface px-2.5 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft',
+    pill: 'h-11 gap-2 rounded-lg bg-surface px-3.5 text-lg shadow-float focus-within:ring-3 focus-within:ring-accent-soft',
     bare: 'h-13 gap-2.5 border-b border-line px-4',
   };
 

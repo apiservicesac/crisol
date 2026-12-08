@@ -33,7 +33,7 @@ import { ActionResolver } from '../core/router/actionResolver';
         <button
           type="button"
           ngMenuTrigger
-          class="flex rounded-lg"
+          class="flex rounded-md"
           [menu]="panel.menu"
           [attr.aria-label]="'shell.userMenu' | transloco"
         >

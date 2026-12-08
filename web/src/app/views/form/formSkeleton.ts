@@ -6,7 +6,7 @@ import { Skeleton } from '../../design/skeleton/skeleton';
   imports: [Skeleton],
   template: `
     <div class="mb-5 grid grid-cols-[56px_minmax(0,1fr)] gap-3 md:grid-cols-[88px_minmax(0,1fr)] md:gap-4.5">
-      <crisol-skeleton class="size-14 rounded-3xl md:size-22" />
+      <crisol-skeleton class="size-14 rounded-lg md:size-22" />
       <crisol-skeleton class="h-8 w-2/3 self-center" />
     </div>
     <div class="grid gap-x-9 gap-y-3 md:grid-cols-2">

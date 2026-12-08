@@ -25,11 +25,11 @@ export type AvatarSize = 'initial' | 'user' | 'entry' | 'portraitSmall' | 'portr
 })
 export class Avatar {
   private static readonly sizeClasses: Record<AvatarSize, string> = {
-    initial: 'size-6 rounded-sm text-2xs',
-    user: 'size-7.5 rounded-lg text-xs',
-    entry: 'size-8 rounded-lg text-xs',
-    portraitSmall: 'size-13 rounded-2xl text-2xl',
-    portrait: 'size-full text-3xl',
+    initial: 'size-6 rounded-sm text-xs',
+    user: 'size-7.5 rounded-md text-xs',
+    entry: 'size-8 rounded-md text-xs',
+    portraitSmall: 'size-13 rounded-lg text-xl',
+    portrait: 'size-full text-2xl',
   };
 
   readonly name = input.required<string>();

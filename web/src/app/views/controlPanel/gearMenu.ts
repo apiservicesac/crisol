@@ -33,8 +33,8 @@ export interface GearAction {
         ngMenuTrigger
         [class]="
           boxed()
-            ? 'grid size-8 place-items-center rounded-md bg-sunken text-ink hover:bg-line'
-            : 'grid size-7 place-items-center rounded-md text-muted hover:bg-sunken hover:text-ink'
+            ? 'grid size-control place-items-center rounded-sm bg-sunken text-ink hover:bg-line'
+            : 'grid size-7 place-items-center rounded-sm text-muted hover:bg-sunken hover:text-ink'
         "
         [menu]="panel.menu"
         [attr.aria-label]="'controlPanel.actions' | transloco"

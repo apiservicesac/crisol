@@ -42,7 +42,7 @@
         </div>
       }
       @if (node().attrs['help']; as help) {
-        <p class="mt-0.5 text-md text-muted"><crisol-highlight-text [text]="help" /></p>
+        <p class="mt-0.5 text-sm text-muted"><crisol-highlight-text [text]="help" /></p>
       }
       <div class="mt-1.5">
         @for (child of body(); track $index) {

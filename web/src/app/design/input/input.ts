@@ -16,9 +16,9 @@ export type InputAppearance = 'boxed' | 'inline' | 'title';
 })
 export class Input {
   private static readonly appearanceClasses: Record<InputAppearance, string> = {
-    boxed: 'h-8 rounded-md border px-2.5 text-base focus:ring-3',
-    inline: 'h-8 border-0 border-b px-0.5 text-base',
-    title: 'border-0 border-b px-0 py-0.5 text-4xl font-semibold tracking-tight',
+    boxed: 'h-control rounded-sm border px-2.5 text-base focus:ring-3',
+    inline: 'h-control border-0 border-b px-0.5 text-base',
+    title: 'border-0 border-b px-0 py-0.5 text-2xl font-semibold tracking-tight',
   };
   private static readonly validClasses: Record<InputAppearance, string> = {
     boxed: 'border-line-strong focus:border-accent focus:ring-accent-soft',

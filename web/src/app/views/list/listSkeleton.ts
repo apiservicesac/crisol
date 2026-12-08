@@ -19,7 +19,7 @@ import { Skeleton } from '../../design/skeleton/skeleton';
       </div>
     }
   `,
-  host: { class: 'block overflow-hidden rounded-xl border border-line bg-surface', 'aria-busy': 'true' },
+  host: { class: 'block overflow-hidden rounded-lg border border-line bg-surface', 'aria-busy': 'true' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListSkeleton {

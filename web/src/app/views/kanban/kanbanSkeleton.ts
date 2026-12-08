@@ -7,7 +7,7 @@ import { Skeleton } from '../../design/skeleton/skeleton';
   template: `
     @for (card of cards; track card) {
       <div
-        class="grid min-h-28 grid-cols-[76px_minmax(0,1fr)] overflow-hidden rounded-xl border border-line bg-surface"
+        class="grid min-h-28 grid-cols-[76px_minmax(0,1fr)] overflow-hidden rounded-lg border border-line bg-surface"
       >
         <crisol-skeleton class="h-full rounded-none" />
         <div class="flex flex-col gap-2 p-3">

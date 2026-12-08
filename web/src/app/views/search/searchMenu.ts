@@ -18,7 +18,7 @@ import type { SearchArch } from './searchArch';
   templateUrl: './searchMenu.html',
   host: {
     class:
-      'absolute top-full right-0 left-0 z-30 mt-1 grid rounded-xl border border-line bg-surface px-1.5 py-3 ' +
+      'absolute top-full right-0 left-0 z-30 mt-1 grid rounded-lg border border-line bg-surface px-1.5 py-3 ' +
       'shadow-overlay md:right-auto md:w-160 md:grid-cols-3',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -44,7 +44,7 @@ import { CatalogSpecimen } from '../catalogSpecimen';
 })
 export class ControlsSection {
   protected readonly appearances: InputAppearance[] = ['boxed', 'inline'];
-  protected readonly tones: BadgeTone[] = ['neutral', 'accent', 'success', 'warning', 'danger'];
+  protected readonly tones: BadgeTone[] = ['neutral', 'accent', 'info', 'success', 'warning', 'danger'];
   protected readonly colors = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   private readonly transloco = inject(TranslocoService);
   protected readonly options: SelectOption[] = [

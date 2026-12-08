@@ -24,7 +24,7 @@ import { isIconName, type IconName } from '../../design/icon/iconSet';
     }
   `,
   host: {
-    class: 'inline-flex overflow-hidden rounded-md border border-line-strong',
+    class: 'inline-flex overflow-hidden rounded-sm border border-line-strong',
     role: 'group',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,

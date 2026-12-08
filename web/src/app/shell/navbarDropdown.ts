@@ -15,7 +15,7 @@ import type { NavigationSection } from '../core/menus/navigationEntry';
       type="button"
       ngMenuTrigger
       #trigger="ngMenuTrigger"
-      class="flex h-8.5 items-center gap-1 rounded-md px-2.5 font-medium hover:bg-sunken"
+      class="flex h-8.5 items-center gap-1 rounded-sm px-2.5 font-medium hover:bg-sunken"
       [class.bg-accent-soft]="trigger.expanded()"
       [class.text-accent]="trigger.expanded()"
       [menu]="panel.menu"

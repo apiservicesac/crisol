@@ -25,7 +25,7 @@
   @for (destination of results(); track destination.url; let index = $index) {
     <li
       role="option"
-      class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2"
+      class="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2"
       [id]="'command-palette-option-' + index"
       [attr.aria-selected]="index === activeIndex()"
       [class.bg-accent-soft]="index === activeIndex()"

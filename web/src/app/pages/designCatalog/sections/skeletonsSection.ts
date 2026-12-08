@@ -26,22 +26,22 @@ import { CatalogSpecimen } from '../catalogSpecimen';
   template: `
     <crisol-catalog-section sectionId="skeletons">
       <div class="grid gap-4 xl:grid-cols-2">
-        <div class="rounded-xl border border-line bg-canvas p-4">
+        <div class="rounded-lg border border-line bg-canvas p-4">
           <crisol-catalog-specimen label="listSkeleton"
             ><crisol-list-skeleton class="w-full"
           /></crisol-catalog-specimen>
         </div>
-        <div class="rounded-xl border border-line bg-canvas p-4">
+        <div class="rounded-lg border border-line bg-canvas p-4">
           <crisol-catalog-specimen label="kanbanSkeleton">
             <crisol-kanban-skeleton class="w-full" />
           </crisol-catalog-specimen>
         </div>
-        <div class="rounded-xl border border-line bg-canvas p-4 xl:col-span-2">
+        <div class="rounded-lg border border-line bg-canvas p-4 xl:col-span-2">
           <crisol-catalog-specimen label="formSkeleton"
             ><crisol-form-skeleton class="w-full"
           /></crisol-catalog-specimen>
         </div>
-        <div class="rounded-xl border border-line bg-surface p-4">
+        <div class="rounded-lg border border-line bg-surface p-4">
           <crisol-catalog-specimen label="lines">
             <div class="flex w-full flex-col gap-2">
               <crisol-skeleton class="h-4 w-2/3" />
@@ -50,7 +50,7 @@ import { CatalogSpecimen } from '../catalogSpecimen';
             </div>
           </crisol-catalog-specimen>
         </div>
-        <div class="rounded-xl border border-line bg-surface">
+        <div class="rounded-lg border border-line bg-surface">
           <crisol-empty-state
             [title]="'designCatalog.sample.help.title' | transloco"
             [description]="'designCatalog.sample.help.description' | transloco"
@@ -58,7 +58,7 @@ import { CatalogSpecimen } from '../catalogSpecimen';
             <button crisol-button type="button" variant="primary" icon="plus">{{ 'common.new' | transloco }}</button>
           </crisol-empty-state>
         </div>
-        <div class="rounded-xl border border-line bg-surface">
+        <div class="rounded-lg border border-line bg-surface">
           <crisol-empty-state
             icon="error"
             tone="danger"

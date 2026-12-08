@@ -83,7 +83,7 @@ export class SearchPanelSectionList {
 
   protected itemClasses(active: boolean): string {
     return (
-      'flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left hover:bg-sunken ' +
+      'flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-sunken ' +
       (active ? 'bg-sunken font-semibold text-ink' : 'text-ink')
     );
   }

@@ -9,7 +9,7 @@ import { ToastStore } from '../../core/feedback/toastStore';
   template: `
     @for (toast of toastStore.toasts(); track toast.id) {
       <div
-        class="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3 text-ui shadow-overlay"
+        class="flex items-start gap-2.5 rounded-lg border border-line bg-surface p-3 text-base shadow-overlay"
         [attr.role]="toast.tone === 'danger' ? 'alert' : 'status'"
       >
         <span

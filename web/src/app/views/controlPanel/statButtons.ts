@@ -21,14 +21,14 @@ import { FormContext } from '../form/host/formContext';
       >
         <span>
           @if (button.figure) {
-            <b class="block text-md text-ink">{{ button.figure }}</b>
+            <b class="block text-sm text-ink">{{ button.figure }}</b>
           }
           {{ button.label }}
         </span>
       </button>
     }
   `,
-  host: { class: 'flex overflow-hidden rounded-lg border border-line bg-surface empty:hidden' },
+  host: { class: 'flex overflow-hidden rounded-md border border-line bg-surface empty:hidden' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatButtons {

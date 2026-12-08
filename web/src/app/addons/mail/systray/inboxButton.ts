@@ -13,14 +13,14 @@ import { Icon } from '../../../design/icon/icon';
     @if (inbox.isSuccess()) {
       <a
         routerLink="/crisol/inbox"
-        class="relative grid size-8 place-items-center rounded-md hover:bg-sunken hover:text-ink"
+        class="relative grid size-8 place-items-center rounded-sm hover:bg-sunken hover:text-ink"
         [attr.aria-label]="'mail.inboxUnread' | transloco: { count: unread() }"
         [attr.title]="'mail.inbox' | transloco"
       >
         <crisol-icon name="bell" [size]="18" />
         @if (unread() > 0) {
           <span
-            class="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-badge px-1 text-2xs font-semibold text-on-accent"
+            class="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-badge px-1 text-xs font-semibold text-on-accent"
             >{{ unread() }}</span
           >
         }

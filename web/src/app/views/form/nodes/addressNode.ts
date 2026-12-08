@@ -17,7 +17,7 @@ import { FieldNode } from './fieldNode';
   imports: [FieldNode],
   template: `
     <div class="flex flex-col border-b border-line py-2 md:grid md:label-row md:items-start md:border-b-0 md:py-1">
-      <span class="text-ui text-muted max-md:text-xs md:pt-1.5">{{ label() }}</span>
+      <span class="text-base text-label max-md:text-sm md:pt-1.5">{{ label() }}</span>
       <div class="flex min-w-0 flex-col gap-0.5">
         @for (line of lines(); track $index) {
           <div

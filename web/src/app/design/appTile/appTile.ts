@@ -19,9 +19,9 @@ export type AppTileSize = 'lg' | 'md' | 'sm' | 'xs';
 })
 export class AppTile {
   private static readonly sizeClasses: Record<AppTileSize, string> = {
-    lg: 'size-17 rounded-4xl app-tile',
+    lg: 'size-17 rounded-tile-lg app-tile',
     md: 'size-15 rounded-tile app-tile',
-    sm: 'size-6.5 rounded-md app-tile-flat',
+    sm: 'size-6.5 rounded-sm app-tile-flat',
     xs: 'size-6 rounded-sm app-tile-flat',
   };
 

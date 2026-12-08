@@ -46,7 +46,7 @@ import { ToastStore } from '../../../core/feedback/toastStore';
           <p class="mt-3 mb-1 text-sm font-medium text-muted">{{ 'settings.pendingInvitations' | transloco }}</p>
           <ul class="flex flex-wrap gap-1.5">
             @for (user of users; track user.id) {
-              <li class="rounded-md bg-sunken px-2 py-0.5 text-sm text-ink">{{ user['login'] }}</li>
+              <li class="rounded-sm bg-sunken px-2 py-0.5 text-sm text-ink">{{ user['login'] }}</li>
             }
           </ul>
         }

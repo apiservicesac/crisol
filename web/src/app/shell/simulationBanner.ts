@@ -12,7 +12,7 @@ import { Icon } from '../design/icon/icon';
   imports: [Button, Icon, TranslocoPipe],
   template: `
     @if (simulation.user(); as user) {
-      <div class="flex items-center gap-2 bg-warning-soft px-4 py-1.5 text-ui text-warning" role="status">
+      <div class="flex items-center gap-2 bg-warning-soft px-4 py-1.5 text-base text-warning" role="status">
         <crisol-icon name="eye" [size]="16" />
         <span class="min-w-0 flex-1 truncate">{{ 'simulation.active' | transloco: { name: user.name } }}</span>
         <button crisol-button type="button" variant="secondary" (click)="stop()">

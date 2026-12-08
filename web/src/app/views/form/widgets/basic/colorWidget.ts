@@ -8,7 +8,7 @@ import { FieldWidget } from '../fieldWidget';
     <label class="inline-flex items-center gap-2">
       <input
         type="color"
-        class="size-7 cursor-pointer rounded-md border border-line bg-surface p-0.5 disabled:cursor-default"
+        class="size-7 cursor-pointer rounded-sm border border-line bg-surface p-0.5 disabled:cursor-default"
         [id]="inputId()"
         [value]="color() || '#000000'"
         [disabled]="readonly()"

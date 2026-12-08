@@ -6,7 +6,7 @@ import { IconButton } from '../../design/iconButton/iconButton';
   selector: 'crisol-pager',
   imports: [IconButton, TranslocoPipe],
   template: `
-    <span class="hidden text-md whitespace-nowrap text-muted sm:inline" aria-live="polite">{{ label() }}</span>
+    <span class="hidden text-sm whitespace-nowrap text-muted sm:inline" aria-live="polite">{{ label() }}</span>
     <button
       crisol-icon-button
       type="button"

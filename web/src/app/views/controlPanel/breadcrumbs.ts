@@ -30,7 +30,7 @@ export interface Breadcrumb {
         </ol>
       }
       <div class="flex min-w-0 items-center gap-1.5">
-        <h1 class="truncate text-xl font-semibold" aria-current="page">{{ current()?.label }}</h1>
+        <h1 class="truncate text-lg font-semibold" aria-current="page">{{ current()?.label }}</h1>
         <ng-content />
       </div>
     </nav>

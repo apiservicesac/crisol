@@ -22,7 +22,7 @@ import { ShellSection } from './sections/shellSection';
           @for (section of sections; track section) {
             <button
               type="button"
-              class="block w-full rounded-sm px-2 py-1.5 text-left text-ui text-ink hover:bg-sunken"
+              class="block w-full rounded-sm px-2 py-1.5 text-left text-base text-ink hover:bg-sunken"
               (click)="show(section)"
             >
               {{ 'designCatalog.sections.' + section | transloco }}
@@ -30,8 +30,8 @@ import { ShellSection } from './sections/shellSection';
           }
         </nav>
         <div class="min-w-0 flex-1 overflow-y-auto px-4 py-6 md:px-8" data-catalog-scroll>
-          <h1 class="text-3xl font-semibold tracking-tight">{{ 'designCatalog.title' | transloco }}</h1>
-          <p class="mt-1 mb-8 max-w-3xl text-ui text-muted">{{ 'designCatalog.intro' | transloco }}</p>
+          <h1 class="text-2xl font-semibold tracking-tight">{{ 'designCatalog.title' | transloco }}</h1>
+          <p class="mt-1 mb-8 max-w-3xl text-base text-muted">{{ 'designCatalog.intro' | transloco }}</p>
           <crisol-sample-sections />
           <crisol-shell-section class="mt-10 block" />
         </div>

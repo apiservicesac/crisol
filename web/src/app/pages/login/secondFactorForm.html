@@ -1,5 +1,5 @@
 <form (submit)="submit($event)">
-  <h1 class="mb-4.5 text-2xl font-semibold md:mb-1 md:text-3xl">{{ 'login.secondFactor.title' | transloco }}</h1>
+  <h1 class="mb-4.5 text-xl font-semibold md:mb-1 md:text-2xl">{{ 'login.secondFactor.title' | transloco }}</h1>
   <p class="mb-6 flex items-start gap-2 text-muted">
     @if (kind() === 'totp_mail') {
       <crisol-icon name="mail" [size]="16" class="mt-1" />{{ 'login.secondFactor.emailHelp' | transloco }}
@@ -9,12 +9,12 @@
   </p>
 
   @if (errorMessage(); as message) {
-    <p class="mb-4 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-danger" role="alert">
+    <p class="mb-4 flex items-start gap-2 rounded-md bg-danger-soft px-3 py-2 text-danger" role="alert">
       <crisol-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
     </p>
   }
   @if (resent()) {
-    <p class="mb-4 rounded-lg bg-sunken px-3 py-2 text-sm" role="status">
+    <p class="mb-4 rounded-md bg-sunken px-3 py-2 text-sm" role="status">
       {{ 'login.secondFactor.resent' | transloco }}
     </p>
   }

@@ -17,7 +17,7 @@
     <div class="grid grid-cols-4 justify-items-center gap-x-1 gap-y-5 md:grid-cols-6 md:gap-x-2 md:gap-y-6.5">
       @for (placeholder of [1, 2, 3, 4]; track placeholder) {
         <div class="flex w-21 flex-col items-center gap-2.25 md:w-30">
-          <crisol-skeleton class="size-15 rounded-tile md:size-17 md:rounded-4xl" />
+          <crisol-skeleton class="size-15 rounded-tile md:size-17 md:rounded-tile-lg" />
           <crisol-skeleton class="h-4 w-16" />
         </div>
       }
@@ -31,7 +31,7 @@
     >
       @for (app of apps(); track app.id) {
         <a
-          class="group flex w-21 flex-col items-center gap-2.25 rounded-xl p-1 text-center text-sm font-medium text-ink md:w-30 md:text-base"
+          class="group flex w-21 flex-col items-center gap-2.25 rounded-lg p-1 text-center text-sm font-medium text-ink md:w-30 md:text-base"
           [routerLink]="menuStore.appUrl(app)"
         >
           <crisol-app-tile
@@ -46,7 +46,7 @@
     </nav>
     @if (query() !== '') {
       <ul
-        class="mt-8 overflow-hidden rounded-xl border border-line bg-surface"
+        class="mt-8 overflow-hidden rounded-lg border border-line bg-surface"
         [attr.aria-label]="'home.menus' | transloco"
       >
         @for (destination of menuMatches(); track destination.url) {

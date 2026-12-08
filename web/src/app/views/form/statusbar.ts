@@ -41,7 +41,7 @@ export class Statusbar {
   protected stepClasses(active: boolean, first: boolean): string {
     return (
       'flex h-8 items-center pr-4 font-medium disabled:cursor-default ' +
-      (first ? 'status-arrow-first rounded-l-md pl-3.5 ' : '-ml-1.5 status-arrow pl-5.5 ') +
+      (first ? 'status-arrow-first rounded-l-sm pl-3.5 ' : '-ml-1.5 status-arrow pl-5.5 ') +
       (active ? 'bg-accent text-on-accent' : 'bg-sunken text-muted')
     );
   }

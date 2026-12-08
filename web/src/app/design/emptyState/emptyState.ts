@@ -7,14 +7,14 @@ import type { IconName } from '../icon/iconSet';
   imports: [Icon],
   template: `
     <span
-      class="grid size-12 place-items-center rounded-2xl"
+      class="grid size-12 place-items-center rounded-lg"
       [class]="tone() === 'danger' ? 'bg-danger-soft text-danger' : 'bg-accent-soft text-accent'"
     >
       <crisol-icon [name]="icon()" [size]="22" />
     </span>
-    <p class="mt-3 text-xl font-semibold">{{ title() }}</p>
+    <p class="mt-3 text-lg font-semibold">{{ title() }}</p>
     @if (description(); as text) {
-      <p class="mt-1 max-w-md text-ui text-muted">{{ text }}</p>
+      <p class="mt-1 max-w-md text-base text-muted">{{ text }}</p>
     }
     <div class="mt-4 flex gap-2 empty:hidden"><ng-content /></div>
   `,

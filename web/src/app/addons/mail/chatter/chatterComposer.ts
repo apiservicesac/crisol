@@ -28,7 +28,7 @@ import { MentionFinder } from './mentionFinder';
   selector: 'crisol-chatter-composer',
   imports: [Avatar, Button, Icon, IconButton, Input, TranslocoPipe],
   templateUrl: './chatterComposer.html',
-  host: { class: 'block rounded-xl border border-line bg-surface p-3' },
+  host: { class: 'block rounded-lg border border-line bg-surface p-3' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChatterComposer {

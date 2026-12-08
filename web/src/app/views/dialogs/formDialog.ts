@@ -32,7 +32,7 @@ import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
   providers: [FormContext, FormLoader, FormSync, RecordEditor, { provide: ArchButtonHost, useClass: FormButtonHost }],
   templateUrl: './formDialog.html',
   host: {
-    class: 'flex max-h-[90vh] flex-col overflow-hidden rounded-xl bg-surface shadow-overlay',
+    class: 'flex max-h-[90vh] flex-col overflow-hidden rounded-lg bg-surface shadow-overlay',
     '[class]': 'widthClass',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,

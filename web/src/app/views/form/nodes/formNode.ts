@@ -45,8 +45,8 @@ export class FormNode {
    * Security tab).
    */
   private static readonly classStyles: Readonly<Record<string, string>> = {
-    'alert-warning': 'mb-3 block rounded-lg bg-warning-soft px-3 py-2 text-ink',
-    alert: 'mb-3 block rounded-lg bg-accent-soft px-3 py-2 text-ink',
+    'alert-warning': 'mb-3 block rounded-md bg-warning-soft px-3 py-2 text-ink',
+    alert: 'mb-3 block rounded-md bg-accent-soft px-3 py-2 text-ink',
     'text-muted': 'mb-2 block text-sm text-muted',
     o_setting_row:
       'mb-4 flex flex-col gap-2 border-b border-line pb-4 last:border-b-0 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-start md:gap-6',

@@ -47,7 +47,7 @@ export interface CardField {
   templateUrl: './kanbanCard.html',
   host: {
     class:
-      'flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface transition-shadow hover:shadow-float',
+      'flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-shadow hover:shadow-float',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

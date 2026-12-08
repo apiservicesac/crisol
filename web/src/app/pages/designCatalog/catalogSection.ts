@@ -6,8 +6,10 @@ import { TranslocoPipe } from '@jsverse/transloco';
   selector: 'crisol-catalog-section',
   imports: [TranslocoPipe],
   template: `
-    <h2 class="text-2xl font-semibold tracking-tight">{{ 'designCatalog.sections.' + sectionId() | transloco }}</h2>
-    <p class="mt-1 mb-4 max-w-3xl text-ui text-muted">{{ 'designCatalog.descriptions.' + sectionId() | transloco }}</p>
+    <h2 class="text-xl font-semibold tracking-tight">{{ 'designCatalog.sections.' + sectionId() | transloco }}</h2>
+    <p class="mt-1 mb-4 max-w-3xl text-base text-muted">
+      {{ 'designCatalog.descriptions.' + sectionId() | transloco }}
+    </p>
     <ng-content />
   `,
   host: {

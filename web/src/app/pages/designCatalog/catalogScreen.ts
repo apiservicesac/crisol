@@ -8,7 +8,7 @@ export type CatalogScreenHeight = 'md' | 'lg' | 'xl';
   selector: 'crisol-catalog-screen',
   imports: [TranslocoPipe],
   template: `
-    <p class="mb-1.5 text-2xs font-medium tracking-wide text-subtle uppercase">
+    <p class="mb-1.5 text-xs font-medium tracking-wide text-subtle uppercase">
       {{ 'designCatalog.screens.' + label() | transloco }}
     </p>
     <div [class]="frameClasses()">
@@ -30,7 +30,7 @@ export class CatalogScreen {
 
   protected readonly frameClasses = computed(
     () =>
-      'flex flex-col overflow-hidden rounded-xl border border-line bg-canvas ' +
+      'flex flex-col overflow-hidden rounded-lg border border-line bg-canvas ' +
       CatalogScreen.heightClasses[this.height()],
   );
 }

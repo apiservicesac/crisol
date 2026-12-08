@@ -11,8 +11,8 @@ import { FieldStates, type FieldStatesMode } from '../fieldStates';
     <crisol-catalog-section sectionId="fields">
       <div class="grid gap-4 xl:grid-cols-2">
         @for (mode of modes; track mode) {
-          <div class="rounded-xl border border-line bg-surface p-4">
-            <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.fieldModes.' + mode | transloco }}</h3>
+          <div class="rounded-lg border border-line bg-surface p-4">
+            <h3 class="mb-3 text-sm font-semibold">{{ 'designCatalog.fieldModes.' + mode | transloco }}</h3>
             <crisol-field-states [mode]="mode" />
           </div>
         }

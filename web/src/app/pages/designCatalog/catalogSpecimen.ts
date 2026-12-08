@@ -10,7 +10,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
   imports: [TranslocoPipe],
   template: `
     <div class="flex min-h-10 flex-wrap items-center gap-2"><ng-content /></div>
-    <p class="mt-1.5 text-2xs font-medium tracking-wide text-subtle uppercase">
+    <p class="mt-1.5 text-xs font-medium text-subtle">
       {{ 'designCatalog.states.' + label() | transloco }}
     </p>
   `,

@@ -1,8 +1,8 @@
 <crisol-catalog-section sectionId="buttons">
-  <div class="overflow-x-auto rounded-xl border border-line bg-surface p-4">
+  <div class="overflow-x-auto rounded-lg border border-line bg-surface p-4">
     <div class="grid min-w-[760px] grid-cols-[120px_repeat(6,minmax(0,1fr))] items-start gap-x-4 gap-y-5">
       @for (variant of variants; track variant) {
-        <p class="pt-2 text-md font-semibold">{{ 'designCatalog.variants.' + variant | transloco }}</p>
+        <p class="pt-2 text-sm font-semibold">{{ 'designCatalog.variants.' + variant | transloco }}</p>
         <crisol-catalog-specimen label="normal">
           <button crisol-button type="button" [variant]="variant">
             {{ 'designCatalog.sample.buttons.save' | transloco }}
@@ -38,8 +38,8 @@
   </div>
 
   <div class="mt-4 grid gap-4 md:grid-cols-2">
-    <div class="rounded-xl border border-line bg-surface p-4">
-      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.sizes' | transloco }}</h3>
+    <div class="rounded-lg border border-line bg-surface p-4">
+      <h3 class="mb-3 text-sm font-semibold">{{ 'designCatalog.groups.sizes' | transloco }}</h3>
       <div class="flex flex-wrap items-end gap-6">
         <crisol-catalog-specimen label="sizeMd">
           <button crisol-button type="button" variant="primary">
@@ -61,11 +61,11 @@
         </crisol-catalog-specimen>
       </div>
     </div>
-    <div class="rounded-xl border border-line bg-surface p-4">
-      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.iconButtons' | transloco }}</h3>
+    <div class="rounded-lg border border-line bg-surface p-4">
+      <h3 class="mb-3 text-sm font-semibold">{{ 'designCatalog.groups.iconButtons' | transloco }}</h3>
       <div class="grid grid-cols-[90px_minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] items-start gap-x-3 gap-y-4">
         @for (variant of iconVariants; track variant) {
-          <p class="pt-1.5 text-md font-semibold">{{ 'designCatalog.variants.' + variant | transloco }}</p>
+          <p class="pt-1.5 text-sm font-semibold">{{ 'designCatalog.variants.' + variant | transloco }}</p>
           <crisol-catalog-specimen label="normal">
             <button
               crisol-icon-button

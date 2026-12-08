@@ -13,7 +13,7 @@
   ></textarea>
   @if (mention() !== null && (suggestions.data() ?? []).length > 0) {
     <ul
-      class="absolute top-full left-0 z-30 mt-1 w-72 rounded-xl border border-line bg-surface p-1.5 shadow-overlay"
+      class="absolute top-full left-0 z-30 mt-1 w-72 rounded-lg border border-line bg-surface p-1.5 shadow-overlay"
       role="listbox"
       [attr.aria-label]="'mail.mentionSuggestions' | transloco"
     >
@@ -35,7 +35,7 @@
 @if (attachments().length > 0) {
   <ul class="mt-2 flex flex-wrap gap-1.5" [attr.aria-label]="'files.attachments' | transloco">
     @for (attachment of attachments(); track attachment.id) {
-      <li class="inline-flex items-center gap-1 rounded-md bg-sunken py-1 pr-1 pl-2 text-sm">
+      <li class="inline-flex items-center gap-1 rounded-sm bg-sunken py-1 pr-1 pl-2 text-sm">
         <crisol-icon [name]="fileIcon(attachment.mimetype)" [size]="14" />
         <span class="max-w-48 truncate">{{ attachment.name }}</span>
         <button

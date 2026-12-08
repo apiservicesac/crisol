@@ -11,7 +11,7 @@ import type { SearchFacet } from './searchFacet';
       <crisol-icon [name]="icon" [size]="13" />
     }
     @if (facet().label; as label) {
-      <span class="rounded-xs bg-accent px-1.25 py-px text-2xs text-on-accent">{{ label }}</span>
+      <span class="rounded-xs bg-accent px-1.25 py-px text-xs text-on-accent">{{ label }}</span>
     }
     @for (value of facet().values; track $index) {
       @if (!$first) {

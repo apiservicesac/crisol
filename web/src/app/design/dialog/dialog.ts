@@ -4,13 +4,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   selector: 'crisol-dialog',
   template: `
-    <h2 class="px-5 pt-5 text-xl font-semibold" [id]="titleId()">{{ title() }}</h2>
-    <div class="px-5 pt-2 pb-5 text-ui text-muted"><ng-content /></div>
+    <h2 class="px-5 pt-5 text-lg font-semibold" [id]="titleId()">{{ title() }}</h2>
+    <div class="px-5 pt-2 pb-5 text-base text-muted"><ng-content /></div>
     <div class="flex justify-end gap-2 border-t border-line bg-sunken px-5 py-3">
       <ng-content select="[dialogActions]" />
     </div>
   `,
-  host: { class: 'block dialog-sm overflow-hidden rounded-xl bg-surface shadow-overlay' },
+  host: { class: 'block dialog-sm overflow-hidden rounded-lg bg-surface shadow-overlay' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dialog {

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-export type BadgeTone = 'neutral' | 'accent' | 'warning' | 'success' | 'danger';
+export type BadgeTone = 'neutral' | 'accent' | 'info' | 'warning' | 'success' | 'danger';
 
 @Component({
   selector: 'crisol-badge',
@@ -12,6 +12,7 @@ export class Badge {
   private static readonly toneClasses: Record<BadgeTone, string> = {
     neutral: 'bg-sunken text-muted',
     accent: 'bg-accent-soft text-accent',
+    info: 'bg-info-soft text-info',
     warning: 'bg-warning-soft text-warning',
     success: 'bg-success-soft text-success',
     danger: 'bg-danger-soft text-danger',

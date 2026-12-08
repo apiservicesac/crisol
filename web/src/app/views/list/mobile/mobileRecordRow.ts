@@ -32,7 +32,7 @@ import type { ListColumn } from '../listColumn';
         }
       </span>
       @for (line of lines(); track $index) {
-        <span class="col-span-2 truncate text-md text-muted">{{ line }}</span>
+        <span class="col-span-2 truncate text-sm text-muted">{{ line }}</span>
       }
     </button>
   `,

@@ -2,10 +2,10 @@
   class="relative flex min-h-57.5 flex-col justify-between gap-6 overflow-hidden bg-brand px-5.5 py-7 text-on-accent md:min-h-dvh md:p-14"
 >
   <div class="flex items-center gap-2">
-    <span class="grid size-10 place-items-center rounded-xl bg-accent text-lg font-bold" aria-hidden="true">C</span>
+    <span class="grid size-10 place-items-center rounded-lg bg-accent text-lg font-bold" aria-hidden="true">C</span>
     <b class="text-lg">Crisol</b>
   </div>
-  <p class="max-w-[12ch] text-4xl leading-[1.08] font-semibold tracking-tight md:text-5xl">
+  <p class="max-w-[12ch] text-2xl leading-[1.08] font-semibold tracking-tight md:text-3xl">
     {{ 'login.claim' | transloco }}
   </p>
   <p class="hidden text-brand-muted md:block">{{ 'login.tagline' | transloco }}</p>
@@ -14,7 +14,7 @@
     aria-hidden="true"
   >
     @for (tile of decorativeTiles; track tile) {
-      <span class="size-18 rounded-4xl bg-surface"></span>
+      <span class="size-18 rounded-tile-lg bg-surface"></span>
     }
   </div>
 </section>
@@ -30,11 +30,11 @@
     />
   } @else {
     <form class="w-full md:w-90" (submit)="submit($event)">
-      <h1 class="mb-4.5 text-2xl font-semibold md:mb-1 md:text-3xl">{{ 'login.title' | transloco }}</h1>
+      <h1 class="mb-4.5 text-xl font-semibold md:mb-1 md:text-2xl">{{ 'login.title' | transloco }}</h1>
       <p class="mb-6 hidden text-muted md:block">{{ 'login.subtitle' | transloco }}</p>
 
       @if (errorMessage(); as message) {
-        <p class="mb-4 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-danger" role="alert">
+        <p class="mb-4 flex items-start gap-2 rounded-md bg-danger-soft px-3 py-2 text-danger" role="alert">
           <crisol-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
         </p>
       }

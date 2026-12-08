@@ -33,7 +33,7 @@ export class SortHeader {
 
   protected readonly classes = computed(
     () =>
-      `h-9.5 border-b border-line px-3 text-sm font-semibold whitespace-nowrap text-muted ` +
+      `h-9.5 border-b border-line px-3 text-base font-medium whitespace-nowrap text-label ` +
       (this.numeric() ? 'text-right' : 'text-left'),
   );
 }

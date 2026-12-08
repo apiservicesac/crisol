@@ -18,7 +18,7 @@ import { KanbanCard, type CardField } from './kanbanCard';
     </h3>
     <div class="flex flex-col gap-2.5">
       @if (groupRecords.query.isPending()) {
-        <crisol-skeleton class="h-28 rounded-xl" />
+        <crisol-skeleton class="h-28 rounded-lg" />
       }
       @for (record of groupRecords.records(); track record.id) {
         <crisol-kanban-card
@@ -32,7 +32,7 @@ import { KanbanCard, type CardField } from './kanbanCard';
       }
     </div>
   `,
-  host: { class: 'flex w-80 shrink-0 flex-col rounded-xl bg-sunken p-2' },
+  host: { class: 'flex w-80 shrink-0 flex-col rounded-lg bg-sunken p-2' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KanbanColumn {

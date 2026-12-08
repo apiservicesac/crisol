@@ -14,7 +14,7 @@ import type { MenuDestination } from '../core/menus/navigationEntry';
   selector: 'crisol-command-palette',
   imports: [SearchInput, SearchBox, AppTile, TranslocoPipe],
   templateUrl: './commandPalette.html',
-  host: { class: 'block w-[min(94vw,600px)] overflow-hidden rounded-2xl bg-surface shadow-overlay' },
+  host: { class: 'block w-[min(94vw,600px)] overflow-hidden rounded-lg bg-surface shadow-overlay' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommandPalette {

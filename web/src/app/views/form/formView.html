@@ -65,7 +65,7 @@
       <div class="flex min-h-0 min-w-0 flex-col">
         @if (form.state.serverError(); as message) {
           <p
-            class="mx-3 mt-3 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-danger md:mx-0 md:mt-0 md:mb-2.5"
+            class="mx-3 mt-3 flex items-start gap-2 rounded-md bg-danger-soft px-3 py-2 text-danger md:mx-0 md:mt-0 md:mb-2.5"
             role="alert"
           >
             <crisol-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
@@ -73,7 +73,7 @@
         }
         @if (missingLabels().length > 0) {
           <p
-            class="mx-3 mt-3 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-danger md:mx-0 md:mt-0 md:mb-2.5"
+            class="mx-3 mt-3 flex items-start gap-2 rounded-md bg-danger-soft px-3 py-2 text-danger md:mx-0 md:mt-0 md:mb-2.5"
             role="alert"
           >
             <crisol-icon name="error" [size]="16" class="mt-0.5" />{{
@@ -82,7 +82,7 @@
           </p>
         }
         <div
-          class="relative flex-1 bg-surface p-3 md:rounded-xl md:border md:border-line md:px-7 md:py-6 xl:overflow-auto"
+          class="relative flex-1 bg-surface p-3 md:rounded-lg md:border md:border-line md:px-7 md:py-6 xl:overflow-auto"
         >
           @if (layout().headerButtons.length > 0 || layout().statusbarFields.length > 0) {
             <div
@@ -120,7 +120,7 @@
       </div>
       @if (chatter(); as chatter) {
         <div
-          class="border-t border-line bg-surface p-3 md:rounded-xl md:border md:p-4 xl:overflow-auto xl:border-0 xl:bg-transparent xl:p-0"
+          class="border-t border-line bg-surface p-3 md:rounded-lg md:border md:p-4 xl:overflow-auto xl:border-0 xl:bg-transparent xl:p-0"
         >
           <crisol-addon-outlet
             [definition]="chatter"
