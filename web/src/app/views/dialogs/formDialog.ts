@@ -1,4 +1,5 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { ActionContext } from '../../core/actions/actionContext';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
@@ -37,8 +38,6 @@ import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
 })
 export class FormDialog {
   static readonly cancelSpecial = 'cancel';
-  /** Odoo's `dialog_size` context key: the dialog's width. */
-  static readonly sizeContextKey = 'dialog_size';
   static readonly widths: Readonly<Record<string, string>> = {
     'extra-large': 'w-[min(96vw,1240px)]',
     large: 'w-[min(94vw,1000px)]',
@@ -46,7 +45,7 @@ export class FormDialog {
   static readonly defaultWidth = 'w-[min(94vw,760px)]';
 
   protected readonly request = inject<FormDialogRequest>(DIALOG_DATA);
-  protected readonly widthClass = FormDialog.widthOf(this.request.context[FormDialog.sizeContextKey]);
+  protected readonly widthClass = FormDialog.widthOf(new ActionContext(this.request.context).dialogSize());
   private readonly dialogRef = inject(DialogRef);
   protected readonly form = inject(FormContext);
   private readonly editor = inject(RecordEditor);
@@ -155,7 +154,7 @@ export class FormDialog {
     );
   }
 
-  private static widthOf(size: unknown): string {
-    return (typeof size === 'string' ? FormDialog.widths[size] : undefined) ?? FormDialog.defaultWidth;
+  private static widthOf(size: string | null): string {
+    return (size === null ? undefined : FormDialog.widths[size]) ?? FormDialog.defaultWidth;
   }
 }

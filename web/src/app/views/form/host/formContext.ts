@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { ActionContext } from '../../../core/actions/actionContext';
 import { RecordApi } from '../../../core/api/recordApi';
 import type { FieldDescriptions } from '../../../core/api/types/fieldDescription';
-import type { RecordValues } from '../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { formFieldNames } from '../formLayout';
 import { FormState } from './formState';
@@ -9,7 +9,6 @@ import { FormState } from './formState';
 /** Shared by every node and widget of one form; provided by `FormView`, which keeps the signals current. */
 @Injectable()
 export class FormContext {
-  static readonly defaultPrefix = 'default_';
   private readonly recordApi = inject(RecordApi);
   readonly state = new FormState();
   readonly model = signal('');
@@ -44,26 +43,13 @@ export class FormContext {
    */
   async startNewRecord(context: Record<string, unknown>): Promise<void> {
     this.state.defaults.set({});
-    this.state.given.set(FormContext.contextDefaults(context));
+    this.state.given.set(new ActionContext(context).defaults());
     try {
       const values = await this.recordApi.onchange(this.model(), this.state.serializedValues(this.fields()), null);
       this.state.defaults.set(values);
     } catch {
       // The form still opens; saving applies the defaults.
     }
-  }
-
-  /** `default_<field>` entries of a context, as field values. */
-  static contextDefaults(context: Record<string, unknown>): RecordValues {
-    const values: RecordValues = {};
-    for (const [key, value] of Object.entries(context)) {
-      const isFieldValue =
-        typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' || value === null;
-      if (key.startsWith(FormContext.defaultPrefix) && isFieldValue) {
-        values[key.slice(FormContext.defaultPrefix.length)] = value;
-      }
-    }
-    return values;
   }
 
   /** A writable computed field (its inverse), a field an onchange method watches, or a field a computed field of the form depends on. */

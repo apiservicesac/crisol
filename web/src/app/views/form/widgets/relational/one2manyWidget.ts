@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ActionContext } from '../../../../core/actions/actionContext';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
 import { ErrorDescriber } from '../../../../core/api/errorDescriber';
 import { ModelApi } from '../../../../core/api/modelApi';
-import { isRecordObject, relationIds } from '../../../../core/api/narrow';
+import { relationIds } from '../../../../core/api/narrow';
 import { RecordApi } from '../../../../core/api/recordApi';
 import type { RecordValues } from '../../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../../core/api/types/viewArch';
@@ -21,7 +22,6 @@ import { ListEditing } from '../../../list/editing/listEditing';
 import { ListView } from '../../../list/listView';
 import { ArchCapabilities } from '../../../../core/arch/archCapabilities';
 import { ArchElementReader } from '../../../../core/arch/archElementReader';
-import { FormContext } from '../../host/formContext';
 import { FieldWidget } from '../fieldWidget';
 
 /**
@@ -249,8 +249,7 @@ export class One2manyWidget extends FieldWidget {
 
   /** A new line: the record it belongs to, and the `default_<field>` values of the field's `context`. */
   private newLineValues(): RecordValues {
-    const context = evaluateExpression(this.node().attrs['context'], this.form.state.values());
-    const values = isRecordObject(context) ? FormContext.contextDefaults(context) : {};
+    const values = this.fieldContext().defaults();
     const inverse = this.field().relation_field;
     const recordId = this.form.recordId();
     return inverse && recordId !== null ? { ...values, [inverse]: recordId } : values;
@@ -258,13 +257,15 @@ export class One2manyWidget extends FieldWidget {
 
   /** The context of a new line: the field's `context` and the record it belongs to, as `default_` values. */
   private newLineContext(): Record<string, unknown> {
-    const context = evaluateExpression(this.node().attrs['context'], this.form.state.values());
     const inverse = this.field().relation_field;
     const recordId = this.form.recordId();
-    return {
-      ...(isRecordObject(context) ? context : {}),
-      ...(inverse && recordId !== null ? { [`${FormContext.defaultPrefix}${inverse}`]: recordId } : {}),
-    };
+    const context = this.fieldContext();
+    return (inverse && recordId !== null ? context.withDefaults({ [inverse]: recordId }) : context).values;
+  }
+
+  /** The field's `context` attribute, evaluated on the record. */
+  private fieldContext(): ActionContext {
+    return ActionContext.of(evaluateExpression(this.node().attrs['context'], this.form.state.values()));
   }
 
   private async run(operation: () => Promise<void>): Promise<void> {

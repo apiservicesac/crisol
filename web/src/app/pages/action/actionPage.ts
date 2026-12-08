@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ActionContext } from '../../core/actions/actionContext';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
@@ -46,7 +47,6 @@ import { ListSkeleton } from '../../views/list/listSkeleton';
 import { ListView, type RecordOpening } from '../../views/list/listView';
 import { MobileListGroup } from '../../views/list/mobile/mobileListGroup';
 import { MobileRecordRow } from '../../views/list/mobile/mobileRecordRow';
-import { FormContext } from '../../views/form/host/formContext';
 import { ArchCapabilities } from '../../core/arch/archCapabilities';
 import { buildCardButtons, buildCardFields } from '../../views/kanban/cardFields';
 import { ActionSearchContext } from '../../views/search/actionSearchContext';
@@ -117,6 +117,7 @@ export class ActionPage {
     computed(() => this.action().name),
   );
   private readonly model = computed(() => this.action().model);
+  private readonly actionContext = computed(() => new ActionContext(this.action().context));
   private readonly searchContext = inject(ActionSearchContext);
   protected readonly viewTypes = computed<CollectionViewType[]>(() => {
     const modes = this.action().view_modes;
@@ -197,7 +198,7 @@ export class ActionPage {
   protected readonly editing = computed(() => {
     const position = this.capabilities().editable;
     return position && this.viewType() === 'list' && this.capabilities().edit
-      ? new ListEditing(position, () => FormContext.contextDefaults(this.action().context))
+      ? new ListEditing(position, () => this.actionContext().defaults())
       : null;
   });
   /** The buttons and links of the kanban arch's `<footer>`. */
@@ -238,17 +239,7 @@ export class ActionPage {
    * Opened from a record, an action whose context names `active_model_field` and `active_id_field` shows only the
    * records pointing at it (the attachments of a contact).
    */
-  private readonly activeDomain = computed<Domain>(() => {
-    const record = this.activeRecord();
-    const modelField = this.action().context['active_model_field'];
-    const idField = this.action().context['active_id_field'];
-    return record && typeof modelField === 'string' && typeof idField === 'string'
-      ? [
-          [modelField, '=', record.model],
-          [idField, '=', record.id],
-        ]
-      : [];
-  });
+  private readonly activeDomain = computed<Domain>(() => this.actionContext().activeDomain(this.activeRecord()));
   protected readonly domain = computed(() =>
     this.state().domain(this.searchArch(), domainAnd([this.action().domain, this.activeDomain()])),
   );
@@ -359,7 +350,7 @@ export class ActionPage {
       if (chosen) {
         state.applyFavorite(chosen);
       } else {
-        state.applySearchDefaults(this.action().context, this.searchArch());
+        state.applySearchDefaults(this.actionContext(), this.searchArch());
       }
     });
     effect(() => {

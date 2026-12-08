@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import type { ActionContext } from '../../core/actions/actionContext';
 import type { Domain } from '../../core/api/types/domain';
 import { domainAnd, domainOr } from '../../core/arch/domainAlgebra';
 import type { Favorite } from '../../core/api/types/favorite';
@@ -21,7 +22,6 @@ export class CollectionState {
   static readonly pageSize = 80;
   /** Lists count their records up to this many, then show `10000+` (Odoo's `count_limit`). */
   static readonly countLimit = 10000;
-  static readonly searchDefaultPrefix = 'search_default_';
 
   /** null until the user switches views: the action's first view mode applies. */
   readonly viewType = signal<CollectionViewType | null>(null);
@@ -86,10 +86,8 @@ export class CollectionState {
    * The filters (and the grouping) an action turns on by its context, Odoo's `search_default_<filter name>`, when it
    * opens without a default favorite.
    */
-  applySearchDefaults(context: Record<string, unknown>, arch: SearchArch): void {
-    const wanted = Object.entries(context)
-      .filter(([key, value]) => key.startsWith(CollectionState.searchDefaultPrefix) && Boolean(value))
-      .map(([key]) => key.slice(CollectionState.searchDefaultPrefix.length));
+  applySearchDefaults(context: ActionContext, arch: SearchArch): void {
+    const wanted = context.searchDefaults();
     const filters = arch.filterGroups.flat().filter((filter) => wanted.includes(filter.name));
     this.activeFilters.set(filters.map((filter) => filter.name));
     const grouping = arch.groupBys.find((spec) => spec.name !== undefined && wanted.includes(spec.name));

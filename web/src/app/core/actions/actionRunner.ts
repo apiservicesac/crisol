@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { ActionContext } from './actionContext';
 import { Router } from '@angular/router';
 import { QueryClient } from '@tanstack/angular-query';
 import { isRecordObject, trustServerJson } from '../api/narrow';
@@ -24,8 +25,6 @@ export class ActionRunner {
   static readonly seeAsUserTag = 'see_as_user';
   static readonly notificationTag = 'display_notification';
   static readonly dialogTarget = 'new';
-  /** Context key naming the field of a bound action's wizard that receives the record it was opened from. */
-  static readonly activeIdField = 'active_id_field';
 
   private readonly formDialog = inject(FormDialogOpener);
   private readonly simulation = inject(SimulationStore);
@@ -56,11 +55,7 @@ export class ActionRunner {
    * behind it changes.
    */
   async openAction(action: WindowAction, activeId: number | null = null): Promise<void> {
-    const activeField = action.context[ActionRunner.activeIdField];
-    const context =
-      typeof activeField === 'string' && activeId !== null
-        ? { ...action.context, [`default_${activeField}`]: activeId }
-        : action.context;
+    const context = new ActionContext(action.context).withActiveId(activeId).values;
     await this.run(
       {
         type: 'ir.actions.act_window',

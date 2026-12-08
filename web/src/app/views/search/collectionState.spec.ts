@@ -1,4 +1,5 @@
 import { CollectionState } from './collectionState';
+import { ActionContext } from '../../core/actions/actionContext';
 import type { Favorite } from '../../core/api/types/favorite';
 import type { SearchArch } from './searchArch';
 
@@ -60,7 +61,7 @@ describe('collection state search defaults', () => {
     };
     const state = new CollectionState();
     state.applySearchDefaults(
-      { search_default_app: 1, search_default_extra: 0, search_default_category: 1, module: 'x' },
+      new ActionContext({ search_default_app: 1, search_default_extra: 0, search_default_category: 1, module: 'x' }),
       arch,
     );
     expect(state.activeFilters()).toEqual(['app']);

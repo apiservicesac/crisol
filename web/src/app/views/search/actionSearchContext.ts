@@ -1,4 +1,5 @@
 import { Injectable, computed, signal, type Signal } from '@angular/core';
+import { ActionContext } from '../../core/actions/actionContext';
 import type { SearchContext } from '../../core/api/types/searchContext';
 
 /**
@@ -10,12 +11,7 @@ import type { SearchContext } from '../../core/api/types/searchContext';
 export class ActionSearchContext {
   private readonly actionContext = signal<Signal<Record<string, unknown>>>(signal({}));
 
-  readonly context = computed<SearchContext>(() => ActionSearchContext.fromAction(this.actionContext()()));
-
-  static fromAction(context: Record<string, unknown>): SearchContext {
-    const activeTest = context['active_test'];
-    return activeTest === false || activeTest === 0 ? { active_test: false } : {};
-  }
+  readonly context = computed<SearchContext>(() => new ActionContext(this.actionContext()()).searchContext());
 
   /** Follows the context of the action shown. */
   follow(actionContext: Signal<Record<string, unknown>>): void {

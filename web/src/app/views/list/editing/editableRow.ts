@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, untracked } from '@angular/core';
+import { ActionContext } from '../../../core/actions/actionContext';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { FieldDescriptions } from '../../../core/api/types/fieldDescription';
 import type { ServerRecord } from '../../../core/api/types/recordValues';
@@ -93,11 +94,7 @@ export class EditableRow {
         this.form.state.record.set(record);
         if (record === null) {
           const defaults = this.editing().defaults();
-          void this.form.startNewRecord(
-            Object.fromEntries(
-              Object.entries(defaults).map(([name, value]) => [`${FormContext.defaultPrefix}${name}`, value]),
-            ),
-          );
+          void this.form.startNewRecord(new ActionContext().withDefaults(defaults).values);
         }
       });
     });

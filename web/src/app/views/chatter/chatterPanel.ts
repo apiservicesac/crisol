@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ActionContext } from '../../core/actions/actionContext';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { MailApi } from '../../core/api/mailApi';
@@ -77,7 +78,7 @@ export class ChatterPanel {
       model: ChatterPanel.activityModel,
       resId: null,
       title: this.transloco.translate('mail.scheduleActivity'),
-      context: { default_res_model: this.model(), default_res_id: recordId },
+      context: new ActionContext().withDefaults({ res_model: this.model(), res_id: recordId }).values,
       viewXmlId: ChatterPanel.activityForm,
     });
     await this.mailApi.refresh();
