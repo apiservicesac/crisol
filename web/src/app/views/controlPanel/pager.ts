@@ -1,17 +1,21 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { ButtonGroup } from '../../design/buttonGroup/buttonGroup';
 import { Icon } from '../../design/icon/icon';
 
-/** Odoo's pager: the range shown, then the previous and next buttons joined in one box. */
+/** The pager: the range shown in grey, then the previous and next buttons joined in one box. */
 @Component({
   selector: 'crisol-pager',
-  imports: [Icon, TranslocoPipe],
+  imports: [ButtonGroup, Icon, TranslocoPipe],
   template: `
-    <span class="hidden text-sm whitespace-nowrap sm:inline" aria-live="polite">{{ label() }}</span>
-    <div class="inline-flex overflow-hidden rounded-md border border-line-strong bg-surface" role="group">
+    <span
+      class="hidden rounded-sm px-1 py-0.5 text-sm whitespace-nowrap text-muted tabular-nums sm:inline"
+      aria-live="polite"
+      >{{ label() }}</span
+    >
+    <crisol-button-group>
       <button
         type="button"
-        class="grid h-7.5 w-9 place-items-center hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
         [attr.aria-label]="'pager.previous' | transloco"
         [attr.title]="'pager.previous' | transloco"
         [disabled]="!hasPrevious()"
@@ -21,7 +25,6 @@ import { Icon } from '../../design/icon/icon';
       </button>
       <button
         type="button"
-        class="grid h-7.5 w-9 place-items-center border-l border-line-strong hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
         [attr.aria-label]="'pager.next' | transloco"
         [attr.title]="'pager.next' | transloco"
         [disabled]="!hasNext()"
@@ -29,9 +32,9 @@ import { Icon } from '../../design/icon/icon';
       >
         <crisol-icon name="chevronRight" />
       </button>
-    </div>
+    </crisol-button-group>
   `,
-  host: { class: 'flex items-center gap-2' },
+  host: { class: 'flex items-center gap-2.5' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Pager {

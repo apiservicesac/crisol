@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { SearchInput } from '../../design/searchBox/searchInput';
 import { SearchBox } from '../../design/searchBox/searchBox';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -10,15 +20,19 @@ import type { FavoriteChoice } from '../../core/api/types/favoriteChoice';
 import type { SearchArch } from './searchArch';
 import { SearchMenu } from './searchMenu';
 
-/** Facet chips, free text that becomes a field search, and the toggle of the search menu. */
+/**
+ * The search pill: facet chips, then free text that becomes a field search («Search Name for: …»). A click in it
+ * opens the filters, groupings and favorites, centred under it.
+ */
 @Component({
   selector: 'crisol-search-bar',
   imports: [SearchInput, SearchBox, FacetChip, SearchMenu, TranslocoPipe],
   templateUrl: './searchBar.html',
   host: {
-    class: 'relative block',
+    class: 'relative block w-full',
     '(document:pointerdown)': 'closeOnOutsideClick($event)',
     '(keydown.escape)': 'closeAll()',
+    '(click)': 'focusInput($event)',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -31,6 +45,7 @@ export class SearchBar {
   readonly favoriteSaved = output<FavoriteChoice>();
   readonly favoriteRemoved = output<number>();
 
+  private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
   protected readonly menuOpen = signal(false);
   protected readonly text = signal('');
   protected readonly activeIndex = signal(0);
@@ -45,10 +60,15 @@ export class SearchBar {
     }
   }
 
-  /** A click in the empty field opens the filters, groupings and favorites, as Odoo 20's search. */
-  protected openMenuWhenEmpty(): void {
+  /** A click in the pill (not on a facet's ×) focuses the text and, without text, opens the panel. */
+  protected focusInput(event: MouseEvent): void {
+    const target = event.target;
+    if (!(target instanceof Element) || !target.closest('[crisol-search-box]') || target.closest('button')) {
+      return;
+    }
+    this.searchInput().nativeElement.focus();
     if (this.text() === '') {
-      this.menuOpen.set(true);
+      this.menuOpen.set(!this.menuOpen());
     }
   }
 

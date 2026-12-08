@@ -46,7 +46,7 @@ test.describe('smoke', () => {
     await page.getByRole('combobox', { name: 'Search' }).fill(stamp);
     await page.keyboard.press('Enter');
     await expect(page.getByRole('row', { name: /Searched/ })).toHaveCount(2);
-    await page.getByRole('button', { name: 'Filters, grouping and favorites' }).click();
+    await page.getByRole('combobox', { name: 'Search' }).click();
     await page.getByRole('region', { name: 'Filters' }).getByRole('button', { name: 'Companies' }).click();
     await expect(page.getByRole('row', { name: /Searched/ })).toHaveCount(1);
     await page.getByRole('region', { name: 'Group by' }).getByRole('button', { name: 'Country' }).click();

@@ -1,13 +1,10 @@
-<section
-  class="border-b border-line px-2 pb-3 md:border-r md:border-b-0"
-  [attr.aria-label]="'search.filters' | transloco"
->
-  <h3 class="flex items-center gap-2 px-2.5 pt-1 pb-2 font-semibold">
+<section class="pt-3.5 pb-2.5" [attr.aria-label]="'search.filters' | transloco">
+  <h3 class="mb-1.5 flex items-center gap-2 px-4 text-base font-medium">
     <crisol-icon class="text-accent" name="filter" />{{ 'search.filters' | transloco }}
   </h3>
   @for (group of arch().filterGroups; track $index) {
     @if (!$first) {
-      <div class="mx-2.5 my-1.5 h-px bg-line"></div>
+      <div class="mx-4 my-1.5 h-px bg-line"></div>
     }
     @for (filter of group; track filter.name) {
       <button
@@ -17,21 +14,18 @@
         (click)="state().toggleFilter(filter.name)"
       >
         @if (isFilterActive(filter.name)) {
-          <crisol-icon name="check" [size]="14" />
+          <span [class]="tickClasses"></span>
         }
         {{ filter.label }}
       </button>
     }
   } @empty {
-    <p class="px-2.5 py-1.5 text-muted">{{ 'search.noFilters' | transloco }}</p>
+    <p class="px-4 py-1.5 text-sm text-muted">{{ 'search.noFilters' | transloco }}</p>
   }
 </section>
-<section
-  class="border-b border-line px-2 pb-3 md:border-r md:border-b-0"
-  [attr.aria-label]="'search.groupBy' | transloco"
->
-  <h3 class="flex items-center gap-2 px-2.5 pt-1 pb-2 font-semibold">
-    <crisol-icon class="text-success" name="groupBy" />{{ 'search.groupBy' | transloco }}
+<section class="border-line pt-3.5 pb-2.5 max-md:border-t md:border-l" [attr.aria-label]="'search.groupBy' | transloco">
+  <h3 class="mb-1.5 flex items-center gap-2 px-4 text-base font-medium">
+    <crisol-icon class="text-accent" name="groupBy" />{{ 'search.groupBy' | transloco }}
   </h3>
   @for (spec of arch().groupBys; track spec.groupBy) {
     <button
@@ -41,18 +35,20 @@
       (click)="state().toggleGroupBy(spec)"
     >
       @if (isGroupActive(spec.groupBy)) {
-        <crisol-icon name="check" [size]="14" />
+        <span [class]="tickClasses"></span>
       }
       {{ spec.label }}
     </button>
   }
   @if (arch().groupBys.length > 0) {
-    <div class="mx-2.5 my-1.5 h-px bg-line"></div>
+    <div class="mx-4 my-1.5 h-px bg-line"></div>
   }
-  <div class="px-2.5 pt-1">
+  <div class="pr-3 pl-10">
     <crisol-combobox
       inputId="search-custom-group"
-      appearance="boxed"
+      appearance="bare"
+      class="text-sm"
+      [caret]="false"
       [options]="groupableFields()"
       [filterLocally]="true"
       [placeholder]="'search.customGroup' | transloco"
@@ -63,12 +59,15 @@
     />
   </div>
 </section>
-<section class="px-2 pb-3" [attr.aria-label]="'search.favorites' | transloco">
-  <h3 class="flex items-center gap-2 px-2.5 pt-1 pb-2 font-semibold">
-    <crisol-icon class="text-warning" name="star" />{{ 'search.favorites' | transloco }}
+<section
+  class="border-line pt-3.5 pb-2.5 max-md:border-t md:border-l"
+  [attr.aria-label]="'search.favorites' | transloco"
+>
+  <h3 class="mb-1.5 flex items-center gap-2 px-4 text-base font-medium">
+    <crisol-icon class="text-star" name="star" />{{ 'search.favorites' | transloco }}
   </h3>
   @for (favorite of favorites(); track favorite.id) {
-    <div class="group flex items-center rounded-sm hover:bg-sunken">
+    <div class="group/favorite relative flex items-center">
       <button
         type="button"
         [class]="itemClasses(isFavoriteActive(favorite.id))"
@@ -76,18 +75,20 @@
         (click)="state().applyFavorite(favorite)"
       >
         @if (isFavoriteActive(favorite.id)) {
-          <crisol-icon name="check" [size]="14" />
+          <span [class]="tickClasses"></span>
         }
         <span class="truncate">{{ favorite.name }}</span>
         @if (favorite.isDefault) {
-          <span class="text-xs text-subtle">{{ 'search.defaultFavorite' | transloco }}</span>
+          <span class="ml-1.5 text-xs text-subtle">{{ 'search.defaultFavorite' | transloco }}</span>
         }
       </button>
       <button
         crisol-icon-button
         type="button"
         icon="trash"
-        size="sm"
+        variant="muted"
+        size="xs"
+        class="mr-2 opacity-0 group-hover/favorite:opacity-100 focus-visible:opacity-100"
         [iconSize]="14"
         [label]="'search.deleteFavorite' | transloco"
         (click)="favoriteRemoved.emit(favorite.id)"
@@ -95,13 +96,15 @@
     </div>
   }
   @if (favorites().length > 0) {
-    <div class="mx-2.5 my-1.5 h-px bg-line"></div>
+    <div class="mx-4 my-1.5 h-px bg-line"></div>
   }
   @if (saving()) {
-    <form class="flex flex-col gap-2 px-2.5 pt-1" (submit)="save($event)">
+    <form class="flex flex-col gap-2 px-4 pt-1" (submit)="save($event)">
       <input
         crisolInput
+        appearance="inline"
         type="text"
+        class="border-line-strong"
         [attr.aria-label]="'search.favoriteName' | transloco"
         [placeholder]="'search.favoriteName' | transloco"
         [value]="favoriteName()"
@@ -115,7 +118,14 @@
         <crisol-checkbox inputId="favorite-shared" [(checked)]="favoriteShared" />
         <label for="favorite-shared">{{ 'search.sharedFavorite' | transloco }}</label>
       </div>
-      <button crisol-button type="submit" variant="primary" [disabled]="favoriteName().trim() === ''">
+      <button
+        crisol-button
+        type="submit"
+        variant="primary"
+        size="sm"
+        class="self-start"
+        [disabled]="favoriteName().trim() === ''"
+      >
         {{ 'common.save' | transloco }}
       </button>
     </form>

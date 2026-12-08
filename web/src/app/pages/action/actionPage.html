@@ -44,19 +44,27 @@
   </div>
   <ng-template #selectionPill>
     <span
-      class="inline-flex h-8 items-center gap-1 rounded-full bg-accent-soft pr-1 pl-3 text-sm font-semibold whitespace-nowrap text-accent"
+      class="inline-flex h-control items-center gap-2 rounded-md border border-accent-line bg-accent-soft pr-1.5 pl-3 font-medium whitespace-nowrap text-accent"
     >
       {{ selectionLabel() }}
+      @if (collection.selection.count() < collection.records().length) {
+        <button
+          type="button"
+          class="h-5.5 rounded-sm px-1.5 font-normal underline underline-offset-2 hover:bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)]"
+          (click)="selectAll()"
+        >
+          {{ 'list.selectAllCount' | transloco: { count: collection.records().length } }}
+        </button>
+      }
       <button
-        crisol-icon-button
         type="button"
-        icon="close"
-        variant="accent"
-        size="sm"
-        [iconSize]="14"
-        [label]="'list.clearSelection' | transloco"
+        class="grid size-5.5 place-items-center rounded-sm hover:bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)]"
+        [attr.aria-label]="'list.clearSelection' | transloco"
+        [attr.title]="'list.clearSelection' | transloco"
         (click)="collection.selection.clear()"
-      ></button>
+      >
+        <crisol-icon name="close" [size]="14" />
+      </button>
     </span>
   </ng-template>
   <div panelEnd class="flex items-center gap-2">

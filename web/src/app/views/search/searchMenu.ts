@@ -12,15 +12,18 @@ import type { Favorite } from '../../core/api/types/favorite';
 import type { FavoriteChoice } from '../../core/api/types/favoriteChoice';
 import type { SearchArch } from './searchArch';
 
-/** Filters, Group by and Favorites (saved searches, `ir.filters`), opened from the search bar toggle. */
+/**
+ * Filters, Group by and Favorites (saved searches, `ir.filters`) in three columns centred under the search pill; a
+ * chosen entry is in the accent with a tick at its left.
+ */
 @Component({
   selector: 'crisol-search-menu',
   imports: [Button, Checkbox, Icon, IconButton, Input, Combobox, TranslocoPipe],
   templateUrl: './searchMenu.html',
   host: {
     class:
-      'absolute top-full right-0 left-0 z-30 mt-1 grid rounded-xl border border-line bg-surface px-1.5 py-3 ' +
-      'shadow-overlay md:right-auto md:w-160 md:grid-cols-3',
+      'absolute top-full left-1/2 z-30 mt-1 grid w-172.5 max-w-[calc(100vw-32px)] -translate-x-1/2 animate-pop-in ' +
+      'overflow-hidden rounded-xl border border-line bg-surface text-base shadow-overlay md:grid-cols-3',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -84,11 +87,14 @@ export class SearchMenu {
     }
   }
 
+  protected readonly tickClasses =
+    'absolute top-1/2 left-5 h-1.5 w-2.5 -translate-y-[70%] -rotate-45 border-b-[1.6px] border-l-[1.6px] border-accent';
+
   protected itemClasses(active: boolean): string {
     return (
-      'flex w-full items-center gap-1.5 rounded-sm px-2.5 py-1.75 text-left hover:bg-sunken disabled:cursor-not-allowed ' +
-      'disabled:text-subtle disabled:hover:bg-transparent ' +
-      (active ? 'font-semibold text-accent' : 'text-ink')
+      'relative flex min-h-8 w-full items-center py-1.25 pr-3 pl-10 text-left transition-colors duration-100 ' +
+      'hover:bg-hover ' +
+      (active ? 'text-accent' : 'text-ink')
     );
   }
 }

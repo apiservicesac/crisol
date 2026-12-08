@@ -101,14 +101,13 @@
   "search": {
     "label": "Search",
     "placeholder": "Search…",
-    "toggleMenu": "Filters, grouping and favorites",
     "searchFieldFor": "Search {{field}} for:",
     "removeFacet": "Remove",
     "or": "or",
     "filters": "Filters",
     "noFilters": "This view has no filters.",
     "groupBy": "Group by",
-    "customGroup": "Custom group",
+    "customGroup": "Add Custom Group",
     "favorites": "Favorites",
     "saveCurrent": "Save current search",
     "groupingFailed": "Grouping failed; the list is shown ungrouped.",
@@ -141,7 +140,8 @@
     "saveLine": "Save the line",
     "discardLine": "Discard the changes",
     "addLine": "Add a line",
-    "saveRecordFirst": "Save the record first"
+    "saveRecordFirst": "Save the record first",
+    "selectAllCount": "Select all ({{count}})"
   },
   "values": {
     "recordCount": {

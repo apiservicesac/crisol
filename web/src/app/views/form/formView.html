@@ -1,10 +1,10 @@
 @if (action(); as current) {
   <crisol-control-panel centerWidth="auto">
-    <div panelStart class="flex min-w-0 items-center gap-1">
+    <div panelStart class="flex min-w-0 items-center gap-2">
       @if (viewport.isPhone()) {
         <a crisol-icon-button icon="chevronLeft" [routerLink]="parentUrl()" [label]="current.name"></a>
       } @else if (canCreate()) {
-        <button crisol-button type="button" variant="outline" class="mr-1" [disabled]="busy()" (click)="createRecord()">
+        <button crisol-button type="button" variant="outline" [disabled]="busy()" (click)="createRecord()">
           {{ 'common.new' | transloco }}
         </button>
       }
@@ -19,16 +19,16 @@
         }
       </crisol-breadcrumbs>
       <div
-        class="flex gap-1 self-end border-l border-line pl-1 xl:pl-2"
-        [class.invisible]="!(form.state.dirty() || isNew())"
+        class="ml-1 flex h-6 items-center gap-0.5 border-l border-line pl-1.5 transition-opacity duration-150 ease-out"
+        [class]="form.state.dirty() || isNew() ? 'visible opacity-100' : 'invisible opacity-0'"
       >
         <button
           crisol-icon-button
           type="button"
           icon="save"
-          variant="light"
+          variant="accent"
           size="sm"
-          [iconSize]="16"
+          [iconSize]="18"
           [label]="'form.saveShortcut' | transloco"
           [disabled]="busy()"
           (click)="save()"
@@ -37,9 +37,8 @@
           crisol-icon-button
           type="button"
           icon="close"
-          variant="light"
           size="sm"
-          [iconSize]="16"
+          [iconSize]="18"
           [label]="'form.discard' | transloco"
           [disabled]="busy()"
           (click)="discard()"

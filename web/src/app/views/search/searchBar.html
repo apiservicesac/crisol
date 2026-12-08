@@ -1,54 +1,46 @@
-<div crisol-search-box appearance="pill" class="overflow-hidden">
-  <div class="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
-    @for (facet of facets(); track facet.key) {
-      <crisol-facet-chip [facet]="facet" (removed)="state().removeFacet(facet.key, arch())" />
-    }
-    <input
-      crisolSearchInput
-      class="h-full min-w-24"
-      type="text"
-      role="combobox"
-      autocomplete="off"
-      aria-autocomplete="list"
-      aria-controls="search-suggestions"
-      [attr.aria-expanded]="suggestions().length > 0"
-      [attr.aria-activedescendant]="suggestions().length > 0 ? 'search-suggestion-' + activeIndex() : null"
-      [attr.aria-label]="'search.label' | transloco"
-      [placeholder]="'search.placeholder' | transloco"
-      [value]="text()"
-      (click)="openMenuWhenEmpty()"
-      (input)="updateText($event)"
-      (keydown)="onKeydown($event)"
-    />
-  </div>
-  <button
-    type="button"
-    class="h-full w-4 shrink-0"
-    [attr.aria-expanded]="menuOpen()"
-    [attr.aria-label]="'search.toggleMenu' | transloco"
-    (click)="menuOpen.set(!menuOpen())"
-  ></button>
+<div crisol-search-box appearance="pill">
+  @for (facet of facets(); track facet.key) {
+    <crisol-facet-chip [facet]="facet" (removed)="state().removeFacet(facet.key, arch())" />
+  }
+  <input
+    #searchInput
+    crisolSearchInput
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    aria-haspopup="dialog"
+    aria-controls="search-suggestions"
+    [attr.aria-expanded]="suggestions().length > 0 || menuOpen()"
+    [attr.aria-activedescendant]="suggestions().length > 0 ? 'search-suggestion-' + activeIndex() : null"
+    [attr.aria-label]="'search.label' | transloco"
+    [placeholder]="facets().length > 0 ? '' : ('search.placeholder' | transloco)"
+    [value]="text()"
+    (input)="updateText($event)"
+    (keydown)="onKeydown($event)"
+  />
 </div>
 
 @if (suggestions().length > 0) {
   <ul
     id="search-suggestions"
     role="listbox"
-    class="absolute top-full right-0 left-0 z-30 mt-1 rounded-xl border border-line bg-surface p-2 shadow-overlay"
+    class="absolute top-full right-0 left-0 z-30 mt-1 animate-pop-in rounded-xl border border-line bg-surface py-1 shadow-overlay"
   >
     @for (field of suggestions(); track field.name; let index = $index) {
       <li
         role="option"
-        class="cursor-pointer rounded-sm px-2.5 py-1.75"
+        class="flex min-h-8 cursor-pointer items-center px-4 py-1.25"
         [id]="'search-suggestion-' + index"
         [attr.aria-selected]="index === activeIndex()"
-        [class.bg-sunken]="index === activeIndex()"
+        [class.bg-hover]="index === activeIndex()"
         (mousedown)="$event.preventDefault()"
+        (mousemove)="activeIndex.set(index)"
         tabindex="-1"
         (click)="addSearch(field.name, field.label)"
         (keydown.enter)="addSearch(field.name, field.label)"
       >
-        {{ 'search.searchFieldFor' | transloco: { field: field.label } }} <b>{{ text() }}</b>
+        {{ 'search.searchFieldFor' | transloco: { field: field.label } }}&nbsp;<b class="font-medium">{{ text() }}</b>
       </li>
     }
   </ul>

@@ -18,7 +18,7 @@ export interface GearAction {
 }
 
 /**
- * Odoo 20's actions menu (⋮) next to the title: the reports printing the current record (`printModel`, `printIds`)
+ * The actions menu (⋮) next to the title: the reports printing the current record (`printModel`, `printIds`)
  * first, then the actions on it. `boxed` draws the phone's button; `labeled` draws Odoo's Actions button of a
  * selection, with its gear and its name. Hidden when it has nothing to offer.
  */
@@ -34,22 +34,19 @@ export interface GearAction {
       <button
         type="button"
         ngMenuTrigger
-        [class]="
-          boxed()
-            ? 'grid size-control place-items-center rounded-md bg-sunken text-ink hover:bg-line'
-            : 'grid size-7 place-items-center rounded-full text-ink hover:bg-sunken'
-        "
+        class="grid place-items-center rounded-md text-ink transition-colors duration-120 hover:bg-hover"
+        [class]="boxed() ? 'size-control' : 'size-7'"
         [menu]="panel.menu"
         [attr.aria-label]="'controlPanel.actions' | transloco"
         [attr.title]="'controlPanel.actions' | transloco"
       >
-        <crisol-icon name="moreVertical" [size]="boxed() ? 18 : 16" />
+        <crisol-icon name="moreVertical" />
       </button>
     }
-    <crisol-menu-panel #panel width="w-56" [align]="boxed() ? 'end' : 'start'" (itemSelected)="choose($event)">
+    <crisol-menu-panel #panel width="min-w-56" [align]="boxed() ? 'end' : 'start'" (itemSelected)="choose($event)">
       @for (report of reports.reports(); track report.id) {
         <crisol-menu-item [value]="reportValue(report)"
-          ><crisol-icon name="print" [size]="16" />{{ report.name }}</crisol-menu-item
+          ><crisol-icon name="print" class="text-muted" />{{ report.name }}</crisol-menu-item
         >
       }
       @if (reports.reports().length > 0 && actions().length > 0) {
@@ -57,7 +54,7 @@ export interface GearAction {
       }
       @for (action of actions(); track action.value) {
         <crisol-menu-item [value]="action.value" [disabled]="action.disabled" [attr.title]="action.hint ?? null">
-          <crisol-icon [name]="action.icon" [size]="16" />{{ action.label }}
+          <crisol-icon class="text-muted" [name]="action.icon" />{{ action.label }}
         </crisol-menu-item>
       }
     </crisol-menu-panel>

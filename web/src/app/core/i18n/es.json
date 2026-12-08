@@ -101,14 +101,13 @@
   "search": {
     "label": "Buscar",
     "placeholder": "Buscar…",
-    "toggleMenu": "Filtros, agrupación y favoritos",
-    "searchFieldFor": "Buscar {{field}} por:",
+    "searchFieldFor": "Buscar {{field}} para:",
     "removeFacet": "Quitar",
     "or": "o",
     "filters": "Filtros",
     "noFilters": "Esta vista no tiene filtros.",
     "groupBy": "Agrupar por",
-    "customGroup": "Agrupación personalizada",
+    "customGroup": "Agregar grupo personalizado",
     "favorites": "Favoritos",
     "saveCurrent": "Guardar búsqueda actual",
     "groupingFailed": "No se pudo agrupar; se muestra la lista sin agrupar.",
@@ -141,7 +140,8 @@
     "saveLine": "Guardar la línea",
     "discardLine": "Descartar los cambios",
     "addLine": "Agregar una línea",
-    "saveRecordFirst": "Guarde el registro primero"
+    "saveRecordFirst": "Guarde el registro primero",
+    "selectAllCount": "Seleccionar todo ({{count}})"
   },
   "values": {
     "recordCount": {

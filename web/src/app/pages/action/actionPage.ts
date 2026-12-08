@@ -9,6 +9,7 @@ import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { ScreenTrail } from '../../core/router/screenTrail';
 import { Button } from '../../design/button/button';
 import { isIconName, type IconName } from '../../design/icon/iconSet';
+import { Icon } from '../../design/icon/icon';
 import { IconButton } from '../../design/iconButton/iconButton';
 import { AttachmentUploadButton } from '../../views/collection/attachmentUploadButton';
 import { CollectionBody } from '../../views/collection/collectionBody';
@@ -40,6 +41,7 @@ import { SearchPanel } from '../../views/search/searchPanel';
     CollectionBody,
     ControlPanel,
     GearMenu,
+    Icon,
     IconButton,
     Pager,
     PrintMenu,
@@ -71,6 +73,13 @@ export class ActionPage {
   );
   /** Attachments are added by uploading files, of the active record when there is one. */
   protected readonly acceptsUploads = computed(() => this.collection.model() === ContentApi.attachmentModel);
+  protected selectAll(): void {
+    this.collection.selection.setMany(
+      this.collection.records().map((record) => record.id),
+      true,
+    );
+  }
+
   protected readonly selectionLabel = computed(() => {
     const count = this.collection.selection.count();
     return this.transloco.translate(PluralKey.pluralKey('list.selected', count), { count });
