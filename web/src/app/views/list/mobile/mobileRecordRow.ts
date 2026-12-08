@@ -7,23 +7,25 @@ import { Avatar } from '../../../design/avatar/avatar';
 import { Badge } from '../../../design/badge/badge';
 import { FieldWidgetName } from '../../../core/registry/fieldWidgetName';
 import type { ListColumn } from '../listColumn';
+import { ServerJson } from '../../../core/api/serverJson';
+import { RelatedTags } from '../../shared/relatedTags';
 
 /**
- * Phone row of a list: the portrait when the arch has an image, name, the first `widget="badge"` column as a badge
- * and up to two lines of the other columns.
+ * Phone row of a list: the portrait when the arch has an image (initials without one), name, the first
+ * `widget="badge"` column as a badge, up to two lines of the other columns and the `many2many_tags` in their colors.
  */
 @Component({
   selector: 'crisol-mobile-record-row',
-  imports: [Avatar, Badge],
+  imports: [Avatar, Badge, RelatedTags],
   template: `
     <button
       type="button"
       class="grid w-full items-center gap-x-3 gap-y-0.5 p-3 text-left"
-      [class]="imageUrl() ? 'grid-cols-[52px_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]'"
+      [class]="hasPortrait() ? 'grid-cols-[52px_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]'"
       (click)="opened.emit()"
     >
-      @if (imageUrl(); as url) {
-        <crisol-avatar class="row-span-3" size="portraitSmall" [name]="title()" [src]="url" />
+      @if (hasPortrait()) {
+        <crisol-avatar class="row-span-3" size="portraitSmall" [name]="title()" [src]="imageUrl()" />
       }
       <b class="truncate font-semibold">{{ title() }}</b>
       <span>
@@ -33,6 +35,16 @@ import type { ListColumn } from '../listColumn';
       </span>
       @for (line of lines(); track $index) {
         <span class="col-span-2 truncate text-sm text-muted">{{ line }}</span>
+      }
+      @for (tags of tagColumns(); track tags.column.name) {
+        <crisol-related-tags
+          class="col-span-2"
+          [class.col-start-2]="hasPortrait()"
+          [singleLine]="true"
+          [relation]="tags.column.field.relation ?? ''"
+          [ids]="tags.ids"
+          [colorField]="tags.column.colorField"
+        />
       }
     </button>
   `,
@@ -55,6 +67,7 @@ export class MobileRecordRow {
       text: this.formatter.format(this.record()[column.name], column.presentation, this.record()),
     })),
   );
+  protected readonly hasPortrait = computed(() => Boolean(this.columns()[0]?.imageField));
   protected readonly imageUrl = computed(() => {
     const first = this.columns()[0];
     return first ? this.contentUrls.recordImage(first.model, this.record(), first.imageField) : null;
@@ -66,10 +79,23 @@ export class MobileRecordRow {
   protected readonly lines = computed(() => {
     const rest = this.texts()
       .slice(1)
-      .filter((entry) => !MobileRecordRow.isBadge(entry.column) && entry.text !== '')
+      .filter((entry) => !MobileRecordRow.isBadge(entry.column) && !MobileRecordRow.isTags(entry.column))
+      .filter((entry) => entry.text !== '')
       .map((entry) => entry.text);
     return [rest[0], rest.slice(1, 3).join(' · ')].filter((line): line is string => Boolean(line));
   });
+
+  /** The `many2many_tags` columns holding tags, drawn as tags instead of a count. */
+  protected readonly tagColumns = computed(() =>
+    this.columns()
+      .filter((column) => MobileRecordRow.isTags(column))
+      .map((column) => ({ column, ids: ServerJson.relationIds(this.record()[column.name]) }))
+      .filter((entry) => entry.ids.length > 0),
+  );
+
+  private static isTags(column: ListColumn): boolean {
+    return column.widget === FieldWidgetName.Many2manyTags && column.field.type === 'many2many';
+  }
 
   private static isBadge(column: ListColumn): boolean {
     return column.widget === FieldWidgetName.Badge;
