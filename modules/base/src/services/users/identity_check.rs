@@ -70,7 +70,7 @@ impl IdentityCheck {
     /// Checks the user's password and marks the session as checked now.
     pub async fn confirm(environment: &mut Environment, password: &str) -> Result<(), OrmError> {
         let session_id = Self::session(environment)?;
-        let user_id = environment.user_id().unwrap_or_default();
+        let user_id = environment.context().user_id().unwrap_or_default();
         Authenticator::verify_password(environment, user_id, password)
             .await
             .map_err(|_| Self::refused(Self::WRONG_PASSWORD))?;
@@ -90,6 +90,7 @@ impl IdentityCheck {
 
     fn session(environment: &Environment) -> Result<i64, OrmError> {
         environment
+            .context()
             .session_id()
             .ok_or_else(|| Self::refused(Self::HTTP_ONLY))
     }

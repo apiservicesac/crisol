@@ -34,12 +34,12 @@ impl QwebTemplateStore {
         if let Some(template) = QwebTemplateCache::get(&key, &stamp) {
             return Ok(template);
         }
-        let previous = environment.language().to_owned();
-        environment.set_language(language);
+        let previous = environment.context().language().to_owned();
+        environment.context_mut().set_language(language);
         let compiled = environment
             .as_superuser(async |environment| Self::compile(environment, name, view_id).await)
             .await;
-        environment.set_language(&previous);
+        environment.context_mut().set_language(&previous);
         let template = Arc::new(compiled?);
         QwebTemplateCache::put(key, stamp, template.clone());
         Ok(template)

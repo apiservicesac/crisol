@@ -27,7 +27,7 @@ impl ActivityStates {
     /// Today's date in the environment's timezone (UTC without one).
     pub async fn today(environment: &mut Environment) -> Result<NaiveDate, OrmError> {
         let mut parameters = SqlParameters::new();
-        let timezone = parameters.push_text(environment.timezone().unwrap_or("UTC"));
+        let timezone = parameters.push_text(environment.context().timezone().unwrap_or("UTC"));
         let rows = environment
             .fetch_all(SqlStatement::new(
                 format!("SELECT (now() AT TIME ZONE {timezone})::date"),

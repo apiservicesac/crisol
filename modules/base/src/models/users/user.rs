@@ -136,7 +136,7 @@ impl User {
         Ok(json!({
             "type": WindowAction::NAME,
             "res_model": Self::NAME,
-            "res_id": environment.user_id(),
+            "res_id": environment.context().user_id(),
             "target": "new",
             "views": [[Self::PREFERENCES_VIEW, "form"]],
         }))
@@ -155,7 +155,7 @@ impl User {
             .ensure_operation(Grant::NAME, Operation::READ, &[])
             .await?;
         tracing::info!(
-            user_id = environment.user_id(),
+            user_id = environment.context().user_id(),
             seen_as = ?records.ids(),
             "simulation of another user started"
         );

@@ -18,7 +18,7 @@ impl JobQueue {
         }
         let mut values = job.values();
         if job.user_id.is_none()
-            && let Some(user_id) = environment.user_id()
+            && let Some(user_id) = environment.context().user_id()
         {
             values = values.with("user_id", user_id);
         }

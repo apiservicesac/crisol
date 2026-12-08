@@ -125,13 +125,15 @@ impl CronScheduler {
         cron_id: i64,
         now: DateTime<Utc>,
     ) -> Result<i64, JobsError> {
-        let language = environment.language().to_owned();
-        environment.set_language(TranslatedText::SOURCE_LANGUAGE);
+        let language = environment.context().language().to_owned();
+        environment
+            .context_mut()
+            .set_language(TranslatedText::SOURCE_LANGUAGE);
         let crons = environment
             .browse(Cron::NAME, vec![cron_id])
             .read(environment, &Self::FIELDS)
             .await;
-        environment.set_language(&language);
+        environment.context_mut().set_language(&language);
         let crons = crons?;
         let Some(cron) = crons.first() else {
             return Err(JobsError::Orm(crisol_orm::OrmError::MissingRecords {

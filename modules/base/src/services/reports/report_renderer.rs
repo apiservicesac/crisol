@@ -112,8 +112,9 @@ impl ReportRenderer {
         ids: &[i64],
     ) -> Result<Vec<u8>, OrmError> {
         let engine = environment
-            .pdf_engine()
-            .cloned()
+            .services()
+            .pdf_engine
+            .clone()
             .ok_or_else(|| CrisolError::Validation(environment.translate(&Self::NO_ENGINE)))?;
         if let Some(wanted) = report.engine()
             && wanted != engine.name()
@@ -182,7 +183,7 @@ impl ReportRenderer {
     ) -> Result<(), OrmError> {
         if environment.enforces_access()
             && !report.group_ids.is_empty()
-            && let Some(user_id) = environment.user_id()
+            && let Some(user_id) = environment.context().user_id()
         {
             let user = UserContextLoader::load(environment, user_id)
                 .await

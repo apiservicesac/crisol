@@ -404,13 +404,14 @@ impl CreateExecutor {
             .filter(|field| rows.iter().any(|row| row.contains(&field.name)))
             .collect();
         let user = environment
+            .context()
             .user_id()
             .map(Value::Integer)
             .unwrap_or(Value::Null);
         let mut parameters = SqlParameters::new();
         let mut names = Vec::with_capacity(columns.len() + 2);
         let mut arrays = Vec::with_capacity(columns.len() + 2);
-        let language = environment.language().to_owned();
+        let language = environment.context().language().to_owned();
         for field in &columns {
             let mut values = ColumnValues::for_field(field)?;
             for row in rows {

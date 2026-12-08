@@ -22,7 +22,7 @@ impl JobHandler for AttachmentFilesCleanup {
     ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = job;
         Box::pin(async move {
-            let Some(store) = environment.attachment_store().cloned() else {
+            let Some(store) = environment.services().attachment_store.clone() else {
                 return Ok(());
             };
             let removed = AttachmentGarbageCollector::collect(

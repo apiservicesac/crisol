@@ -11,7 +11,7 @@ pub(crate) struct RequestContext {
 impl RequestContext {
     pub(crate) fn apply(&self, environment: &mut Environment) {
         if let Some(active_test) = self.active_test {
-            environment.set_active_test(active_test);
+            environment.context_mut().set_active_test(active_test);
         }
     }
 }

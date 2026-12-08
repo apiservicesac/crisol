@@ -90,7 +90,7 @@ async fn binary_fields_keep_a_reference_and_the_content_in_the_store() {
     let mut environment = database
         .environment()
         .await
-        .with_attachment_store(store.clone());
+        .with_services(|services| services.with_attachment_store(store.clone()));
     let files = environment
         .create(
             "document.file",
@@ -152,7 +152,7 @@ async fn binary_fields_live_in_attachments_linked_by_res_field() {
     let mut environment = database
         .environment()
         .await
-        .with_attachment_store(store("orm2_binary_attachments"));
+        .with_services(|services| services.with_attachment_store(store("orm2_binary_attachments")));
     let files = environment
         .create(
             "document.file",
@@ -266,7 +266,7 @@ async fn deleting_records_deletes_their_attachments() {
     let mut environment = database
         .environment()
         .await
-        .with_attachment_store(store("orm2_binary_unlink"));
+        .with_services(|services| services.with_attachment_store(store("orm2_binary_unlink")));
     let files = environment
         .create(
             "document.file",
@@ -299,7 +299,7 @@ async fn images_respect_their_size_limit() {
     let mut environment = database
         .environment()
         .await
-        .with_attachment_store(store("orm2_image_size"));
+        .with_services(|services| services.with_attachment_store(store("orm2_image_size")));
     let error = environment
         .create(
             "document.file",
@@ -351,7 +351,7 @@ async fn garbage_collection_deletes_unreferenced_contents_only() {
     let mut environment = database
         .environment()
         .await
-        .with_attachment_store(store.clone());
+        .with_services(|services| services.with_attachment_store(store.clone()));
     let files = environment
         .create(
             "document.file",

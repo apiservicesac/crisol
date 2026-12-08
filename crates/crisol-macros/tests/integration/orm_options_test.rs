@@ -345,10 +345,9 @@ async fn macro_declared_options_work_against_the_database() {
     ));
 
     let directory = std::env::temp_dir().join(format!("crisol_orm2_macros_{}", std::process::id()));
-    let mut environment = database
-        .environment()
-        .await
-        .with_attachment_store(Arc::new(DiskAttachmentStore::new(directory)));
+    let mut environment = database.environment().await.with_services(|services| {
+        services.with_attachment_store(Arc::new(DiskAttachmentStore::new(directory)))
+    });
     let peru = environment
         .create(
             Country::NAME,
@@ -399,7 +398,10 @@ async fn macro_declared_options_work_against_the_database() {
     );
     environment.rollback().await.unwrap();
 
-    let mut environment = database.environment().await.with_user(1);
+    let mut environment = database
+        .environment()
+        .await
+        .with_context(|context| context.with_user(1));
     let partner = environment
         .create(Partner::NAME, vec![FieldValues::new().with("name", "Bob")])
         .await

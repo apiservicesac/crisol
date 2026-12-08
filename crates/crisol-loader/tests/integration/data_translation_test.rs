@@ -49,7 +49,11 @@ async fn data_files_load_translations_of_record_values() {
         ModuleInstaller::install(&mut environment, &modules)
             .await
             .unwrap();
-        assert_eq!(environment.language(), "en_US", "the language is restored");
+        assert_eq!(
+            environment.context().language(),
+            "en_US",
+            "the language is restored"
+        );
         environment.commit().await.unwrap();
     }
 
@@ -65,7 +69,7 @@ async fn data_files_load_translations_of_record_values() {
         ("pt_BR", "Peru (pt)"),
         ("de_DE", "Peru"),
     ] {
-        environment.set_language(language);
+        environment.context_mut().set_language(language);
         let row = &environment
             .browse("test.country", vec![id])
             .read(&mut environment, &["name"])

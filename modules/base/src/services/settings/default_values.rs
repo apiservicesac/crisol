@@ -158,11 +158,17 @@ impl DefaultValues {
         let model_placeholder = parameters.push_text(model);
         let user = parameters.push_value(
             &FieldKind::Integer,
-            &environment.user_id().map_or(Value::Null, Value::Integer),
+            &environment
+                .context()
+                .user_id()
+                .map_or(Value::Null, Value::Integer),
         )?;
         let company = parameters.push_value(
             &FieldKind::Integer,
-            &environment.company_id().map_or(Value::Null, Value::Integer),
+            &environment
+                .context()
+                .company_id()
+                .map_or(Value::Null, Value::Integer),
         )?;
         let sql = format!(
             "SELECT field.\"name\", stored.\"json_value\" FROM {defaults} stored \

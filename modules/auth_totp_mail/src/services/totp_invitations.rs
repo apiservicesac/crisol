@@ -22,7 +22,7 @@ impl TotpInvitations {
 
     pub async fn invite(environment: &mut Environment, user_ids: &[i64]) -> Result<Json, OrmError> {
         let base = ConfigParameters::base_url(environment).await?;
-        let inviter = match environment.user_id() {
+        let inviter = match environment.context().user_id() {
             Some(user_id) => environment
                 .display_names(User::NAME, &[user_id])
                 .await?

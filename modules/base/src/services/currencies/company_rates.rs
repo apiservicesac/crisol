@@ -55,7 +55,7 @@ impl CompanyRates {
         environment: &mut Environment,
         arguments: &Json,
     ) -> Result<Json, OrmError> {
-        let company = environment.company_id();
+        let company = environment.context().company_id();
         let divisor = Self::last_rate(environment, company).await?;
         let records = ComputeArguments::records(arguments);
         let currencies: Vec<i64> = records
@@ -88,7 +88,7 @@ impl CompanyRates {
         environment: &mut Environment,
         arguments: &Json,
     ) -> Result<Json, OrmError> {
-        let company_currency = match environment.company_id() {
+        let company_currency = match environment.context().company_id() {
             Some(company) => Self::currency_of(environment, company).await?,
             None => None,
         };
@@ -106,7 +106,7 @@ impl CompanyRates {
     fn company(environment: &Environment, record: &Json) -> Option<i64> {
         record["company_id"]
             .as_i64()
-            .or_else(|| environment.company_id())
+            .or_else(|| environment.context().company_id())
     }
 
     async fn cached_rate(

@@ -74,7 +74,10 @@ async fn company_in_soles(database: &TestDatabase) -> (Environment, i64) {
         )
         .await
         .unwrap();
-    (environment.with_company(company), company)
+    (
+        environment.with_context(|context| context.with_company(company)),
+        company,
+    )
 }
 
 #[tokio::test]

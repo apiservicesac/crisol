@@ -35,7 +35,7 @@ impl ActivityObserver {
                     .await
             })
             .await;
-        let current_user = environment.user_id();
+        let current_user = environment.context().user_id();
         for row in rows? {
             let (Some(model), Some(res_id), Some(user_id)) = (
                 row.get("res_model")
@@ -70,7 +70,7 @@ impl ActivityObserver {
         environment: &mut Environment,
         activity: &FieldValues,
     ) -> Result<String, OrmError> {
-        let assigner = match environment.user_id() {
+        let assigner = match environment.context().user_id() {
             Some(user_id) => environment
                 .display_names(User::NAME, &[user_id])
                 .await?

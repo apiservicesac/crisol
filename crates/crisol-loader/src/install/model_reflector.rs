@@ -27,10 +27,12 @@ impl ModelReflector {
         if environment.registry().model(Self::SELECTION_MODEL).is_err() {
             return Ok(());
         }
-        let language = environment.language().to_owned();
-        environment.set_language(TranslatedText::SOURCE_LANGUAGE);
+        let language = environment.context().language().to_owned();
+        environment
+            .context_mut()
+            .set_language(TranslatedText::SOURCE_LANGUAGE);
         let reflected = Self::reflect_registry(environment).await;
-        environment.set_language(&language);
+        environment.context_mut().set_language(&language);
         reflected
     }
 

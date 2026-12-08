@@ -69,7 +69,7 @@ impl ApiKeyDescription {
         {
             return Ok(check);
         }
-        let user_id = environment.user_id().unwrap_or_default();
+        let user_id = environment.context().user_id().unwrap_or_default();
         Self::ensure_internal(environment, user_id).await?;
         let description = records
             .read(environment, &["name", "expiration_date"])

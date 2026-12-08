@@ -174,7 +174,7 @@ async fn models_fields_and_options_are_reflected_with_odoo_identifiers() {
     )
     .await
     .unwrap();
-    environment.set_language("es_PE");
+    environment.context_mut().set_language("es_PE");
     let peruvian = reflected_field(&mut environment, note).await;
     assert_eq!(
         peruvian.get("field_description"),
@@ -184,7 +184,7 @@ async fn models_fields_and_options_are_reflected_with_odoo_identifiers() {
         peruvian.get("help"),
         Some(&crisol_core::Value::from("Nota breve para el equipo"))
     );
-    environment.set_language("es_ES");
+    environment.context_mut().set_language("es_ES");
     let spanish = reflected_field(&mut environment, note).await;
     assert_eq!(
         spanish.get("field_description"),

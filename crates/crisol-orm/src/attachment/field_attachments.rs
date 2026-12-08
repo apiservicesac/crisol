@@ -134,7 +134,7 @@ impl FieldAttachments {
         if filled.is_empty() {
             return Ok(());
         }
-        let user = environment.user_id();
+        let user = environment.context().user_id();
         let mut parameters = SqlParameters::new();
         let model_parameter = parameters.push_text(model);
         let field_parameter = parameters.push_text(field_name);

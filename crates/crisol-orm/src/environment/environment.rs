@@ -1,41 +1,32 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crisol_core::{BoxFuture, CodeTerm, CrisolError, Domain, FieldValues};
+use crisol_core::{CodeTerm, CrisolError, Domain, FieldValues};
 use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
-use super::{
-    EnvironmentServices, ExternalReference, LanguageLoader, MessageTranslator, SearchOptions,
-};
+use super::{EnvironmentContext, EnvironmentServices, ExternalReference, SearchOptions};
 use crate::access::{
-    AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, Operation, RecordGuard,
+    AccessPolicy, AccessRule, FieldAccess, FieldAccessResolver, Operation, RecordGuard,
 };
 use crate::records::{
     CreateExecutor, DisplayNameResolver, GroupExecutor, HierarchyResolver, OnchangeExecutor,
     SearchExecutor,
 };
-use crate::sql::{SqlStatement, TranslatedText};
-use crate::{AttachmentStore, GroupRow, OrmError, PdfEngine, RecordSet, Registry};
+use crate::sql::SqlStatement;
+use crate::{GroupRow, OrmError, RecordSet, Registry};
 
 /// Everything one request works with: the registry, one short database
-/// transaction, the user and the companies they may see.
+/// transaction, its context (`EnvironmentContext`: user, companies,
+/// language), the process's services and the access policy. Records are
+/// read and written through it, as through Odoo's `env`.
 pub struct Environment {
     registry: Arc<Registry>,
     transaction: Transaction<'static, Postgres>,
-    user_id: Option<i64>,
-    company_ids: Vec<i64>,
-    company_id: Option<i64>,
-    timezone: Option<String>,
-    language: String,
-    session_id: Option<i64>,
-    attachment_store: Option<Arc<dyn AttachmentStore>>,
-    pdf_engine: Option<Arc<dyn PdfEngine>>,
+    context: EnvironmentContext,
+    services: EnvironmentServices,
     access_policy: Option<Arc<dyn AccessPolicy>>,
-    translator: Option<Arc<dyn MessageTranslator>>,
-    language_loader: Option<Arc<dyn LanguageLoader>>,
     sudo_depth: u32,
-    active_test: bool,
     query_count: u64,
 }
 
@@ -47,19 +38,10 @@ impl Environment {
         Ok(Self {
             registry,
             transaction: pool.begin().await?,
-            user_id: None,
-            company_ids: Vec::new(),
-            company_id: None,
-            timezone: None,
-            language: TranslatedText::SOURCE_LANGUAGE.to_owned(),
-            session_id: None,
-            attachment_store: None,
-            pdf_engine: None,
+            context: EnvironmentContext::default(),
+            services: EnvironmentServices::default(),
             access_policy: None,
-            translator: None,
-            language_loader: None,
             sudo_depth: 0,
-            active_test: true,
             query_count: 0,
         })
     }
@@ -72,109 +54,47 @@ impl Environment {
         services: &EnvironmentServices,
     ) -> Result<Self, OrmError> {
         let mut environment = Self::begin(registry, pool).await?;
-        environment.attachment_store = services.attachment_store.clone();
-        environment.pdf_engine = services.pdf_engine.clone();
-        environment.translator = services.translator.clone();
-        environment.language_loader = services.language_loader.clone();
+        environment.services = services.clone();
         Ok(environment)
     }
 
-    pub fn with_user(mut self, user_id: i64) -> Self {
-        self.user_id = Some(user_id);
+    /// Changes the context: `.with_context(|context| context.with_user(2))`.
+    pub fn with_context(
+        mut self,
+        change: impl FnOnce(EnvironmentContext) -> EnvironmentContext,
+    ) -> Self {
+        self.context = change(self.context);
         self
     }
 
-    pub fn with_companies(mut self, company_ids: Vec<i64>) -> Self {
-        self.company_ids = company_ids;
+    /// Changes the services: `.with_services(|services| services.with_pdf_engine(engine))`.
+    pub fn with_services(
+        mut self,
+        change: impl FnOnce(EnvironmentServices) -> EnvironmentServices,
+    ) -> Self {
+        self.services = change(self.services);
         self
     }
 
-    /// The user's IANA timezone (`America/Lima`, `Europe/Madrid`); dates such
-    /// as `default_today` follow it. Without one, UTC applies.
-    pub fn with_timezone(mut self, timezone: &str) -> Self {
-        self.timezone = Some(timezone.to_owned());
-        self
+    pub fn context(&self) -> &EnvironmentContext {
+        &self.context
     }
 
-    /// Odoo's `active_test` context key: while true (the default), searches
-    /// whose domain does not mention `active` leave archived records out;
-    /// false (an action's `{'active_test': False}`) shows them as well.
-    pub fn set_active_test(&mut self, active_test: bool) {
-        self.active_test = active_test;
+    pub fn context_mut(&mut self) -> &mut EnvironmentContext {
+        &mut self.context
     }
 
-    pub fn active_test(&self) -> bool {
-        self.active_test
-    }
-
-    pub fn timezone(&self) -> Option<&str> {
-        self.timezone.as_deref()
-    }
-
-    /// The interactive session (`auth.session` id) the request runs in, as
-    /// Odoo's `request.session`; requests with an API key have none.
-    pub fn with_session(mut self, session_id: i64) -> Self {
-        self.session_id = Some(session_id);
-        self
-    }
-
-    pub fn session_id(&self) -> Option<i64> {
-        self.session_id
-    }
-
-    /// The language of translatable fields (`es_PE`); `en_US` by default.
-    pub fn with_language(mut self, language: &str) -> Self {
-        self.language = language.to_owned();
-        self
-    }
-
-    /// Switches the language for the following operations (data loading).
-    pub fn set_language(&mut self, language: &str) {
-        self.language = language.to_owned();
-    }
-
-    pub fn language(&self) -> &str {
-        &self.language
-    }
-
-    /// Where binary and image fields keep their content.
-    /// Translates the messages modules write, see `MessageTranslator`.
-    /// What loads the terms of languages turned on, when the process has one.
-    pub fn language_loader(&self) -> Option<Arc<dyn LanguageLoader>> {
-        self.language_loader.clone()
-    }
-
-    pub fn with_translator(mut self, translator: Arc<dyn MessageTranslator>) -> Self {
-        self.translator = Some(translator);
-        self
+    pub fn services(&self) -> &EnvironmentServices {
+        &self.services
     }
 
     /// A message of a module in the environment's language (its English
     /// source without a translator), Odoo's `_()`.
     pub fn translate(&self, term: &CodeTerm) -> String {
-        match &self.translator {
-            Some(translator) => translator.translate(term, &self.language),
+        match &self.services.translator {
+            Some(translator) => translator.translate(term, self.context.language()),
             None => term.source.to_owned(),
         }
-    }
-
-    pub fn with_attachment_store(mut self, store: Arc<dyn AttachmentStore>) -> Self {
-        self.attachment_store = Some(store);
-        self
-    }
-
-    pub fn attachment_store(&self) -> Option<&Arc<dyn AttachmentStore>> {
-        self.attachment_store.as_ref()
-    }
-
-    /// What turns reports into PDF; without one, reports print as HTML only.
-    pub fn with_pdf_engine(mut self, engine: Arc<dyn PdfEngine>) -> Self {
-        self.pdf_engine = Some(engine);
-        self
-    }
-
-    pub fn pdf_engine(&self) -> Option<&Arc<dyn PdfEngine>> {
-        self.pdf_engine.as_ref()
     }
 
     /// Who decides what the user may do. Without a policy the environment
@@ -226,57 +146,13 @@ impl Environment {
         };
         policy.rule(self, model, operation).await.map(Some)
     }
-
-    /// Hidden and read-only fields, `None` when access is not enforced.
-    /// Sensitive fields (password hashes, secrets, tokens) are hidden from
-    /// everyone: no read, search, order, grouping or write reaches them
-    /// outside `as_superuser`. Fields delegated from an `_inherits` parent
-    /// carry the parent's access as well.
-    pub fn field_access<'a>(
-        &'a mut self,
-        model: &'a str,
-    ) -> BoxFuture<'a, Result<Option<Arc<FieldAccess>>, OrmError>> {
-        Box::pin(async move {
-            if !self.enforces_access() {
-                return Ok(None);
-            }
-            let Some(policy) = self.access_policy.clone() else {
-                return Ok(None);
-            };
-            let granted = policy.field_access(self, model).await?;
-            let registry = self.registry.clone();
-            let Ok(schema) = registry.model(model) else {
-                return Ok(Some(granted));
-            };
-            let mut restrictions: Vec<(&str, FieldAccessLevel)> = schema
-                .fields()
-                .iter()
-                .filter(|field| field.sensitive)
-                .map(|field| (field.name.as_str(), FieldAccessLevel::Hidden))
-                .collect();
-            let mut parent_accesses = Vec::new();
-            for delegation in &schema.delegations {
-                if let Some(parent_access) = self.field_access(&delegation.parent_model).await? {
-                    parent_accesses.push((delegation.link_field.as_str(), parent_access));
-                }
-            }
-            for (link, parent_access) in &parent_accesses {
-                for (field_name, level) in parent_access.restricted() {
-                    let delegated = schema.field(field_name).is_ok_and(|field| {
-                        field.related.as_ref().is_some_and(|related| {
-                            related.delegated_through.as_deref() == Some(*link)
-                        })
-                    });
-                    if delegated {
-                        restrictions.push((field_name, level));
-                    }
-                }
-            }
-            if restrictions.is_empty() {
-                return Ok(Some(granted));
-            }
-            Ok(Some(Arc::new(granted.restricting(restrictions))))
-        })
+    /// Hidden and read-only fields, `None` when access is not enforced,
+    /// see `FieldAccessResolver`.
+    pub async fn field_access(
+        &mut self,
+        model: &str,
+    ) -> Result<Option<Arc<FieldAccess>>, OrmError> {
+        FieldAccessResolver::resolve(self, model).await
     }
 
     /// Fails when the user may not do `operation` on `model` at all.
@@ -326,26 +202,6 @@ impl Environment {
 
     pub fn registry(&self) -> &Arc<Registry> {
         &self.registry
-    }
-
-    pub fn user_id(&self) -> Option<i64> {
-        self.user_id
-    }
-
-    pub fn company_ids(&self) -> &[i64] {
-        &self.company_ids
-    }
-
-    /// The company the user works in now; without one, the first allowed company.
-    pub fn with_company(mut self, company_id: i64) -> Self {
-        self.company_id = Some(company_id);
-        self
-    }
-
-    /// The current company (`default_company`), see `with_company`.
-    pub fn company_id(&self) -> Option<i64> {
-        self.company_id
-            .or_else(|| self.company_ids.first().copied())
     }
 
     /// Statements executed so far; tests use it as a query budget.

@@ -22,7 +22,7 @@ impl ReportPaper {
     ) -> Result<PdfPaper, OrmError> {
         let paperformat_id = match paperformat_id {
             Some(id) => Some(id),
-            None => match environment.company_id() {
+            None => match environment.context().company_id() {
                 Some(company_id) => environment
                     .browse(Company::NAME, vec![company_id])
                     .read(environment, &["paperformat_id"])

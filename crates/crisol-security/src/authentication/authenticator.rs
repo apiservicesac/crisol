@@ -263,7 +263,7 @@ impl Authenticator {
         user_ids: &[i64],
     ) -> Result<(), SecurityError> {
         let mut domain = Domain::is_in("user_id", json!(user_ids));
-        if let Some(current) = environment.session_id() {
+        if let Some(current) = environment.context().session_id() {
             domain = domain.and(Domain::condition(
                 "id",
                 DomainOperator::NotEqual,

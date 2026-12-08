@@ -92,7 +92,10 @@ async fn new_api_keys_ask_for_the_password_then_show_the_key_once() {
         crisol_security::Authenticator::login(&mut environment, "admin", "secret-password")
             .await
             .unwrap();
-    let mut without_session = database.environment().await.with_user(admin);
+    let mut without_session = database
+        .environment()
+        .await
+        .with_context(|context| context.with_user(admin));
     assert!(
         without_session
             .browse("res.users", vec![admin])
@@ -103,9 +106,9 @@ async fn new_api_keys_ask_for_the_password_then_show_the_key_once() {
     );
     without_session.rollback().await.unwrap();
 
-    let mut environment = environment
-        .with_user(admin)
-        .with_session(context.session_id.expect("a session"));
+    let session_id = context.session_id.expect("a session");
+    let mut environment =
+        environment.with_context(|context| context.with_user(admin).with_session(session_id));
     let check = environment
         .browse("res.users", vec![admin])
         .call(&mut environment, "api_key_wizard", json!({}))

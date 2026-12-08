@@ -47,18 +47,30 @@ impl DefaultResolver {
         let needs_today = schema
             .column_fields()
             .any(|field| field.dynamic_default == Some(DynamicDefault::Today));
-        let today = match (needs_today, environment.timezone().map(str::to_owned)) {
+        let today = match (
+            needs_today,
+            environment.context().timezone().map(str::to_owned),
+        ) {
             (true, Some(timezone)) => Self::today_in(environment, &timezone).await?,
             _ => now.date_naive(),
         };
         Ok(Self {
             provided,
-            user: environment.user_id().map_or(Value::Null, Value::Integer),
-            company: environment.company_id().map_or(Value::Null, Value::Integer),
+            user: environment
+                .context()
+                .user_id()
+                .map_or(Value::Null, Value::Integer),
+            company: environment
+                .context()
+                .company_id()
+                .map_or(Value::Null, Value::Integer),
             today: Value::Date(today),
             now: Value::DateTime(now),
-            language: Value::from(environment.language()),
-            timezone: environment.timezone().map_or(Value::Null, Value::from),
+            language: Value::from(environment.context().language()),
+            timezone: environment
+                .context()
+                .timezone()
+                .map_or(Value::Null, Value::from),
         })
     }
 

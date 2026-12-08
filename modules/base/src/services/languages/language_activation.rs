@@ -19,7 +19,7 @@ impl LanguageActivation {
         if values.get(Self::ACTIVE_FIELD) != Some(&Value::Boolean(true)) {
             return Ok(());
         }
-        let Some(loader) = environment.language_loader() else {
+        let Some(loader) = environment.services().language_loader.clone() else {
             return Ok(());
         };
         let turned_on: Vec<i64> = previous

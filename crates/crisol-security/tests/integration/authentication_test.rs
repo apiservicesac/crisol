@@ -55,7 +55,7 @@ async fn changing_the_password_closes_the_other_sessions() {
 
     let mut environment = fixture.superuser().await;
     let current_id = session_id(&mut environment, &current).await;
-    let mut environment = environment.with_session(current_id);
+    let mut environment = environment.with_context(|context| context.with_session(current_id));
     Authenticator::set_password(&mut environment, "bob", "bob-new-password")
         .await
         .unwrap();

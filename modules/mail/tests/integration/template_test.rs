@@ -9,7 +9,10 @@ async fn templates_render_placeholders_for_the_record() {
     let mut admin = fixture.superuser().await;
     let administrator = fixture.reference(&mut admin, "base.user_admin").await;
     admin.rollback().await.unwrap();
-    let mut environment = fixture.superuser().await.with_user(administrator);
+    let mut environment = fixture
+        .superuser()
+        .await
+        .with_context(|context| context.with_user(administrator));
     let partner = environment
         .create(
             "res.partner",

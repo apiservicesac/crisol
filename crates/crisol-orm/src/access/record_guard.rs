@@ -110,9 +110,12 @@ impl RecordGuard {
         parameters: &mut SqlParameters,
     ) -> Result<Option<String>, OrmError> {
         let mut conditions = Vec::new();
-        if let Some(company) =
-            CompanyRule::condition(schema, Self::ALIAS, environment.company_ids(), parameters)?
-        {
+        if let Some(company) = CompanyRule::condition(
+            schema,
+            Self::ALIAS,
+            environment.context().company_ids(),
+            parameters,
+        )? {
             conditions.push(company);
         }
         for rule in rules {

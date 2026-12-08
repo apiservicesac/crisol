@@ -196,12 +196,16 @@ impl ValuesNormalizer {
         schema: &ModelSchema,
         field: &FieldDefinition,
     ) -> Result<Arc<dyn AttachmentStore>, OrmError> {
-        environment.attachment_store().cloned().ok_or_else(|| {
-            OrmError::Attachment(format!(
-                "`{}.{}` needs an attachment store in the environment",
-                schema.name, field.name
-            ))
-        })
+        environment
+            .services()
+            .attachment_store
+            .clone()
+            .ok_or_else(|| {
+                OrmError::Attachment(format!(
+                    "`{}.{}` needs an attachment store in the environment",
+                    schema.name, field.name
+                ))
+            })
     }
 
     fn check_size(

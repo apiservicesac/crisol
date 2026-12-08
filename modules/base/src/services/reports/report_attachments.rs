@@ -100,8 +100,12 @@ impl ReportAttachments {
     }
 
     fn store(environment: &Environment) -> Result<Arc<dyn AttachmentStore>, OrmError> {
-        environment.attachment_store().cloned().ok_or_else(|| {
-            CrisolError::Validation("No attachment store is configured.".to_owned()).into()
-        })
+        environment
+            .services()
+            .attachment_store
+            .clone()
+            .ok_or_else(|| {
+                CrisolError::Validation("No attachment store is configured.".to_owned()).into()
+            })
     }
 }

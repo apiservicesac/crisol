@@ -48,13 +48,13 @@ async fn database(label: &str) -> (TestDatabase, i64, i64) {
 }
 
 async fn as_user(database: &TestDatabase, user_id: i64, session: i64) -> Environment {
-    database
-        .environment()
-        .await
-        .with_user(user_id)
-        .with_companies(vec![1])
-        .with_company(1)
-        .with_session(session)
+    database.environment().await.with_context(|context| {
+        context
+            .with_user(user_id)
+            .with_companies(vec![1])
+            .with_company(1)
+            .with_session(session)
+    })
 }
 
 fn current_code(secret: &str) -> String {

@@ -81,7 +81,7 @@ impl ConfigSettings {
             "name": "My Company",
             "view_mode": "form",
             "res_model": Company::NAME,
-            "res_id": environment.company_id(),
+            "res_id": environment.context().company_id(),
             "target": "current",
         }))
     }

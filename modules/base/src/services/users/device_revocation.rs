@@ -51,7 +51,10 @@ impl DeviceRevocation {
         let users = parameters.push_ids(user_ids);
         let current = parameters.push_value(
             &FieldKind::Integer,
-            &environment.session_id().map_or(Value::Null, Value::Integer),
+            &environment
+                .context()
+                .session_id()
+                .map_or(Value::Null, Value::Integer),
         )?;
         let length = parameters.push_value(
             &FieldKind::Integer,

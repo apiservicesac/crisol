@@ -255,7 +255,7 @@ impl MailQueue {
         let Some(Value::Ids(ids)) = mail.get("attachment_ids") else {
             return Ok(Vec::new());
         };
-        let Some(store) = environment.attachment_store().cloned() else {
+        let Some(store) = environment.services().attachment_store.clone() else {
             return Ok(Vec::new());
         };
         let rows = environment

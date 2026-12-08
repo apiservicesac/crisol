@@ -26,7 +26,7 @@ impl SmsFixture {
         .await;
         let mut environment = database.company_environment().await;
         let admin = environment.reference("base.user_admin").await.unwrap();
-        let mut environment = environment.with_user(admin);
+        let mut environment = environment.with_context(|context| context.with_user(admin));
         let peru = Self::peru(&mut environment).await;
         let company_partner = environment
             .browse("res.company", vec![1])

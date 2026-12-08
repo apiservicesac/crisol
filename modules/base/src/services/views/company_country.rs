@@ -14,7 +14,7 @@ impl CompanyCountry {
         environment: &mut Environment,
         field_name: &str,
     ) -> Result<Option<Value>, OrmError> {
-        let Some(company_id) = environment.company_id() else {
+        let Some(company_id) = environment.context().company_id() else {
             return Ok(None);
         };
 

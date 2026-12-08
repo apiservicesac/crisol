@@ -15,7 +15,7 @@ pub struct ActivityGroups;
 
 impl ActivityGroups {
     pub async fn of(environment: &mut Environment) -> Result<Json, OrmError> {
-        let Some(user_id) = environment.user_id() else {
+        let Some(user_id) = environment.context().user_id() else {
             return Ok(json!([]));
         };
         let domain = Domain::equal("user_id", json!(user_id));

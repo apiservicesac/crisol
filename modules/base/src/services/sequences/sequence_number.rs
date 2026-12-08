@@ -27,9 +27,9 @@ impl SequenceNumber {
     ) -> Result<String, OrmError> {
         let mut parameters = SqlParameters::new();
         let code_parameter = parameters.push_value(&FieldKind::Char, &code.into())?;
-        let companies = match environment.company_id() {
+        let companies = match environment.context().company_id() {
             Some(company) => vec![company],
-            None => environment.company_ids().to_vec(),
+            None => environment.context().company_ids().to_vec(),
         };
         let companies = parameters.push_ids(&companies);
         let sql = format!(

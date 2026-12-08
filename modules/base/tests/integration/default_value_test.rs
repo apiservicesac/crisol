@@ -100,8 +100,7 @@ async fn stored_defaults_apply_by_user_then_company_then_everyone() {
     let mut environment = database
         .environment()
         .await
-        .with_user(admin)
-        .with_companies(vec![company]);
+        .with_context(|context| context.with_user(admin).with_companies(vec![company]));
     assert_eq!(
         new_partner_city(&mut environment).await,
         Some(Value::from("Cusco"))

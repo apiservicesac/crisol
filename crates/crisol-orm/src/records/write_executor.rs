@@ -246,7 +246,7 @@ impl WriteExecutor {
     ) -> Result<(), OrmError> {
         let mut parameters = SqlParameters::new();
         let mut assignments = Vec::with_capacity(values.len() + 2);
-        let language = environment.language().to_owned();
+        let language = environment.context().language().to_owned();
         for (field_name, value) in values.iter() {
             let field = schema.field(field_name)?;
             let column = SqlIdentifier::quote(field_name)?;
@@ -274,6 +274,7 @@ impl WriteExecutor {
         }
         assignments.push("\"write_date\" = now()".to_owned());
         let user = environment
+            .context()
             .user_id()
             .map(Value::Integer)
             .unwrap_or(Value::Null);

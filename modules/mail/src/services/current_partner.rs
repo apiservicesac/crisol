@@ -10,7 +10,7 @@ pub struct CurrentPartner;
 impl CurrentPartner {
     /// None without a user (the superuser of installs and commands).
     pub async fn of(environment: &mut Environment) -> Result<Option<i64>, OrmError> {
-        let Some(user_id) = environment.user_id() else {
+        let Some(user_id) = environment.context().user_id() else {
             return Ok(None);
         };
         Self::of_user(environment, user_id).await

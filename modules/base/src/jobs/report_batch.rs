@@ -44,9 +44,13 @@ impl ReportBatch {
             .filter_map(serde_json::Value::as_i64)
             .collect();
         let output = ReportRenderer::render(environment, report, &ids, converter).await?;
-        let store = environment.attachment_store().cloned().ok_or_else(|| {
-            CrisolError::Validation("No attachment store is configured.".to_owned())
-        })?;
+        let store = environment
+            .services()
+            .attachment_store
+            .clone()
+            .ok_or_else(|| {
+                CrisolError::Validation("No attachment store is configured.".to_owned())
+            })?;
         let checksum = store.store(&output.content).await?;
         let created = environment
             .as_superuser(async |environment| {

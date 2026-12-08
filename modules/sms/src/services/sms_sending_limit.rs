@@ -26,7 +26,7 @@ impl SmsSendingLimit {
     pub async fn ensure(environment: &mut Environment, count: usize) -> Result<(), OrmError> {
         let Some(user_id) = environment
             .enforces_access()
-            .then(|| environment.user_id())
+            .then(|| environment.context().user_id())
             .flatten()
         else {
             return Ok(());

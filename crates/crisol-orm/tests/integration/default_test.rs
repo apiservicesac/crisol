@@ -98,8 +98,7 @@ async fn dynamic_defaults_come_from_the_environment() {
     let mut environment = database
         .environment()
         .await
-        .with_user(user)
-        .with_companies(vec![company]);
+        .with_context(|context| context.with_user(user).with_companies(vec![company]));
     let tasks = environment
         .create(
             "project.task",
@@ -181,7 +180,10 @@ async fn today_follows_the_user_timezone() {
         TestDatabase::synchronized("orm2_defaults_timezone", &[&ProjectModule], &["project"]).await;
     for timezone in ["Pacific/Kiritimati", "Pacific/Pago_Pago"] {
         let before = Utc::now();
-        let mut environment = database.environment().await.with_timezone(timezone);
+        let mut environment = database
+            .environment()
+            .await
+            .with_context(|context| context.with_timezone(timezone));
         let tasks = environment
             .create(
                 "project.task",
@@ -256,8 +258,7 @@ async fn language_and_timezone_follow_the_user() {
     let mut environment = database
         .environment()
         .await
-        .with_language("es_PE")
-        .with_timezone("America/Lima");
+        .with_context(|context| context.with_language("es_PE").with_timezone("America/Lima"));
     let tasks = environment
         .create(
             "project.task",

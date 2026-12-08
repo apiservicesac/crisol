@@ -166,7 +166,7 @@ impl QwebFieldFormatter {
         environment: &mut Environment,
         moment: DateTime<Utc>,
     ) -> Result<NaiveDateTime, OrmError> {
-        let Some(timezone) = environment.timezone().map(str::to_owned) else {
+        let Some(timezone) = environment.context().timezone().map(str::to_owned) else {
             return Ok(moment.naive_utc());
         };
         let mut parameters = SqlParameters::new();
@@ -370,7 +370,7 @@ impl QwebFieldFormatter {
     }
 
     async fn company_currency(environment: &mut Environment) -> Result<Option<i64>, OrmError> {
-        match environment.company_id() {
+        match environment.context().company_id() {
             Some(company_id) => Self::currency_of_company(environment, company_id).await,
             None => Ok(None),
         }

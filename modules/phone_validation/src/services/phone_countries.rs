@@ -38,7 +38,7 @@ impl PhoneCountries {
     pub async fn of_company(
         environment: &mut Environment,
     ) -> Result<Option<PhoneCountry>, OrmError> {
-        let Some(company_id) = environment.company_id() else {
+        let Some(company_id) = environment.context().company_id() else {
             return Ok(None);
         };
         let rows = environment

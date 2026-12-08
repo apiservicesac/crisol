@@ -24,8 +24,8 @@ impl LanguageFormats {
         let domain = Domain::equal("code", json!(code));
         let rows = environment
             .as_superuser(async |environment| {
-                let active_test = environment.active_test();
-                environment.set_active_test(false);
+                let active_test = environment.context().active_test();
+                environment.context_mut().set_active_test(false);
                 let rows = environment
                     .search_read(
                         Language::NAME,
@@ -40,7 +40,7 @@ impl LanguageFormats {
                         &SearchOptions::new().limit(1),
                     )
                     .await;
-                environment.set_active_test(active_test);
+                environment.context_mut().set_active_test(active_test);
                 rows
             })
             .await;

@@ -110,9 +110,9 @@ impl TemplateMailer {
         template_id: i64,
         language: Option<&str>,
     ) -> Result<FieldValues, OrmError> {
-        let previous = environment.language().to_owned();
+        let previous = environment.context().language().to_owned();
         if let Some(language) = language {
-            environment.set_language(language);
+            environment.context_mut().set_language(language);
         }
         let rows = environment
             .as_superuser(async |environment| {
@@ -137,7 +137,7 @@ impl TemplateMailer {
                     .await
             })
             .await;
-        environment.set_language(&previous);
+        environment.context_mut().set_language(&previous);
         rows?.into_iter().next().ok_or_else(|| {
             CrisolError::Validation(format!("Template {template_id} not found.")).into()
         })

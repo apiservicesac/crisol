@@ -33,7 +33,7 @@ impl MethodHandler for FakeSecondFactor {
         arguments: Value,
         _next: NextMethod,
     ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
-        let answer = (self.answer)(&arguments, environment.language());
+        let answer = (self.answer)(&arguments, environment.context().language());
         Box::pin(async move { Ok(answer) })
     }
 }

@@ -42,20 +42,20 @@ impl GrantLoader {
             Some(Operation::ALL.to_owned()),
         ]));
         let filter = format!("g.\"active\" AND g.\"model\" = ANY({models})");
-        let language = environment.language().to_owned();
+        let language = environment.context().language().to_owned();
         Self::load(environment, &filter, parameters, &language).await
     }
 
     /// Every active grant.
     pub async fn active(environment: &mut Environment) -> Result<Vec<GrantRow>, SecurityError> {
-        let language = environment.language().to_owned();
+        let language = environment.context().language().to_owned();
         Self::load(environment, "g.\"active\"", SqlParameters::new(), &language).await
     }
 
     /// The active grants created or written by the current transaction:
     /// their `write_date` is the transaction's `now()`.
     pub async fn changed(environment: &mut Environment) -> Result<Vec<GrantRow>, SecurityError> {
-        let language = environment.language().to_owned();
+        let language = environment.context().language().to_owned();
         let filter = "g.\"active\" AND g.\"write_date\" = now()";
         Self::load(environment, filter, SqlParameters::new(), &language).await
     }

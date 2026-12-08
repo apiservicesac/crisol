@@ -146,12 +146,11 @@ async fn binary_fields_give_their_content_to_templates() {
     use base64::Engine;
     let database = TestDatabase::with_modules("base_qweb_binary", &[&BaseModule]).await;
     let filestore = std::env::temp_dir().join(format!("crisol-qweb-binary-{}", std::process::id()));
-    let mut environment = database
-        .environment()
-        .await
-        .with_attachment_store(std::sync::Arc::new(crisol_orm::DiskAttachmentStore::new(
+    let mut environment = database.environment().await.with_services(|services| {
+        services.with_attachment_store(std::sync::Arc::new(crisol_orm::DiskAttachmentStore::new(
             &filestore,
-        )));
+        )))
+    });
     let pixel = base64::engine::general_purpose::STANDARD
         .decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=")
         .unwrap();

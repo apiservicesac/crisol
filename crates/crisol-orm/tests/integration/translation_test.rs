@@ -94,19 +94,22 @@ async fn translatable_fields_read_write_search_and_order_by_language() {
     let ids = countries.ids().to_vec();
     environment.commit().await.unwrap();
 
-    let mut spanish = database.environment().await.with_language("es_PE");
+    let mut spanish = database
+        .environment()
+        .await
+        .with_context(|context| context.with_language("es_PE"));
     spanish
         .browse("res.country", vec![ids[0]])
         .write(&mut spanish, FieldValues::new().with("name", "Alemania"))
         .await
         .unwrap();
-    spanish.set_language("es");
+    spanish.context_mut().set_language("es");
     spanish
         .browse("res.country", vec![ids[1]])
         .write(&mut spanish, FieldValues::new().with("name", "Perú"))
         .await
         .unwrap();
-    spanish.set_language("es_PE");
+    spanish.context_mut().set_language("es_PE");
     spanish
         .browse("res.country", vec![ids[2]])
         .write(
@@ -162,14 +165,20 @@ async fn translatable_fields_read_write_search_and_order_by_language() {
         .unwrap();
     assert_eq!(groups[0].value, Value::from("Germany"));
 
-    let mut french = database.environment().await.with_language("fr_FR");
+    let mut french = database
+        .environment()
+        .await
+        .with_context(|context| context.with_language("fr_FR"));
     assert_eq!(
         names(&mut french, json!([])).await,
         ["Germany", "Peru", "Spain"],
         "missing languages fall back to English"
     );
 
-    let mut created_in_spanish = database.environment().await.with_language("es_PE");
+    let mut created_in_spanish = database
+        .environment()
+        .await
+        .with_context(|context| context.with_language("es_PE"));
     let chile = created_in_spanish
         .create(
             "res.country",
@@ -231,7 +240,7 @@ async fn term_translated_fields_drop_other_languages_when_the_source_changes() {
         )
         .await
         .unwrap();
-    environment.set_language("es_PE");
+    environment.context_mut().set_language("es_PE");
     view.write(
         &mut environment,
         FieldValues::new().with("arch_db", "<form string=\"Contacto\"/>"),
@@ -242,14 +251,14 @@ async fn term_translated_fields_drop_other_languages_when_the_source_changes() {
         arch(&mut environment, &view).await,
         Some(Value::from("<form string=\"Contacto\"/>"))
     );
-    environment.set_language("en_US");
+    environment.context_mut().set_language("en_US");
     view.write(
         &mut environment,
         FieldValues::new().with("arch_db", "<form string=\"Partner\"/>"),
     )
     .await
     .unwrap();
-    environment.set_language("es_PE");
+    environment.context_mut().set_language("es_PE");
     assert_eq!(
         arch(&mut environment, &view).await,
         Some(Value::from("<form string=\"Partner\"/>")),
@@ -294,7 +303,7 @@ async fn a_field_that_becomes_translatable_keeps_its_text_as_english() {
         .await
         .unwrap();
     assert!(again.columns_translated.is_empty());
-    environment.set_language("es_PE");
+    environment.context_mut().set_language("es_PE");
     let row = &environment
         .browse("res.country", peru.ids().to_vec())
         .read(&mut environment, &["name"])

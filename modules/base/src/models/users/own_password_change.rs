@@ -74,7 +74,7 @@ impl OwnPasswordChange {
         {
             return Ok(check);
         }
-        let user_id = environment.user_id().unwrap_or_default();
+        let user_id = environment.context().user_id().unwrap_or_default();
         let changed = environment
             .as_superuser(async |environment| {
                 Self::set_password(environment, user_id, new_password).await

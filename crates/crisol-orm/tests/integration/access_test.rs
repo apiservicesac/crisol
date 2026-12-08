@@ -35,7 +35,10 @@ async fn company_rule_applies_to_read_write_and_unlink_by_id() {
     environment.commit().await.unwrap();
     let (mine, theirs, shared) = (partners.ids()[0], partners.ids()[1], partners.ids()[2]);
 
-    let mut scoped = database.environment().await.with_companies(vec![one]);
+    let mut scoped = database
+        .environment()
+        .await
+        .with_context(|context| context.with_companies(vec![one]));
     let allowed = scoped.browse("res.partner", vec![mine, shared]);
     assert_eq!(allowed.read(&mut scoped, &["name"]).await.unwrap().len(), 2);
     allowed

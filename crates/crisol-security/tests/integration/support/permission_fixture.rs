@@ -52,9 +52,12 @@ impl PermissionFixture {
             .unwrap();
         let policy = self.engine.policy(&mut environment, &user).await.unwrap();
         let environment = environment
-            .with_user(user_id)
-            .with_companies(user.company_ids.clone())
-            .with_company(user.company_id)
+            .with_context(|context| {
+                context
+                    .with_user(user_id)
+                    .with_companies(user.company_ids.clone())
+                    .with_company(user.company_id)
+            })
             .with_access_policy(policy.clone());
         (environment, policy)
     }

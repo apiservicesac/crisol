@@ -83,17 +83,17 @@ impl QwebRendering {
                 "user",
                 QwebValue::Records(QwebRecords::new(
                     User::NAME,
-                    environment.user_id().into_iter().collect(),
+                    environment.context().user_id().into_iter().collect(),
                 )),
             ),
             (
                 "res_company",
                 QwebValue::Records(QwebRecords::new(
                     Company::NAME,
-                    environment.company_id().into_iter().collect(),
+                    environment.context().company_id().into_iter().collect(),
                 )),
             ),
-            ("lang", QwebValue::from(environment.language())),
+            ("lang", QwebValue::from(environment.context().language())),
             ("time", QwebValue::Module(ValueMethods::TIME_MODULE.into())),
         ];
         for (name, value) in globals {

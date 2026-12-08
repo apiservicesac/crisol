@@ -78,7 +78,7 @@ async fn execute_saves_each_kind_of_setting_where_odoo_does() {
         .await
         .unwrap()
         .ids()[0];
-    let mut environment = environment.with_companies(vec![company]);
+    let mut environment = environment.with_context(|context| context.with_companies(vec![company]));
     let current = environment
         .browse("res.config.settings", vec![])
         .call(&mut environment, "default_get", json!({}))
@@ -236,7 +236,7 @@ async fn execute_saves_each_kind_of_setting_where_odoo_does() {
 async fn general_settings_count_users_languages_and_companies() {
     let database = TestDatabase::with_modules("base_general_settings", &[&BaseModule]).await;
     let environment = database.environment().await;
-    let mut environment = environment.with_companies(vec![1]);
+    let mut environment = environment.with_context(|context| context.with_companies(vec![1]));
     let peru = environment
         .search(
             "res.country",

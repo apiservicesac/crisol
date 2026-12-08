@@ -41,7 +41,7 @@ impl EmailLayout {
     }
 
     async fn company_name(environment: &mut Environment) -> Result<String, OrmError> {
-        let Some(company_id) = environment.company_id() else {
+        let Some(company_id) = environment.context().company_id() else {
             return Ok(String::new());
         };
         let rows = environment

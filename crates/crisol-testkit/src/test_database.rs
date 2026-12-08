@@ -81,10 +81,11 @@ impl TestDatabase {
 
     /// An environment working in the main company, as most tests do.
     pub async fn company_environment(&self) -> Environment {
-        self.environment()
-            .await
-            .with_companies(vec![Self::MAIN_COMPANY])
-            .with_company(Self::MAIN_COMPANY)
+        self.environment().await.with_context(|context| {
+            context
+                .with_companies(vec![Self::MAIN_COMPANY])
+                .with_company(Self::MAIN_COMPANY)
+        })
     }
 
     /// The name of the database, unique in the run.

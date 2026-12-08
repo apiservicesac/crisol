@@ -70,7 +70,7 @@ impl TotpActivation {
         {
             return Ok(check);
         }
-        let user_id = environment.user_id().unwrap_or_default();
+        let user_id = environment.context().user_id().unwrap_or_default();
         if records.ids() != [user_id] {
             return Err(Self::refused(environment, Self::ONLY_YOURSELF));
         }
@@ -172,7 +172,7 @@ impl TotpActivation {
                 .and_then(Value::as_text)
                 .unwrap_or_default(),
         );
-        if environment.user_id() != Some(user_id)
+        if environment.context().user_id() != Some(user_id)
             || TotpLogin::secret(environment, user_id).await?.0.is_some()
         {
             return Err(Self::refused(environment, TotpLogin::WRONG_CODE));
@@ -221,7 +221,7 @@ impl TotpActivation {
         {
             return Ok(check);
         }
-        let user_id = environment.user_id().unwrap_or_default();
+        let user_id = environment.context().user_id().unwrap_or_default();
         if records.ids() != [user_id] && !Self::is_admin(environment, user_id).await? {
             return Err(Self::refused(environment, Self::NOT_ALLOWED));
         }

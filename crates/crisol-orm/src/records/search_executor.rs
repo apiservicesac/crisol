@@ -36,7 +36,7 @@ impl SearchExecutor {
             &access,
             &mut parameters,
         )?;
-        let language = environment.language().to_owned();
+        let language = environment.context().language().to_owned();
         let mut order_clause = OrderClause::new(&registry, &mut parameters, &language);
         let order = order_clause.compile(
             schema,
@@ -151,7 +151,7 @@ impl SearchExecutor {
             };
             access.relate(comodel, predicate);
         }
-        access.enforce(environment.company_ids());
+        access.enforce(environment.context().company_ids());
         Ok(access)
     }
 
@@ -166,7 +166,7 @@ impl SearchExecutor {
         let registry = environment.registry();
         let schema = registry.model(model)?;
         let hides_archived = !include_archived
-            && environment.active_test()
+            && environment.context().active_test()
             && !domain.mentions(Self::ACTIVE_FIELD)
             && schema
                 .field(Self::ACTIVE_FIELD)
@@ -178,12 +178,16 @@ impl SearchExecutor {
         } else {
             domain.clone()
         };
-        let mut condition = DomainCompiler::new(registry, parameters, environment.language())
-            .with_read_access(access)
-            .compile(schema, Self::ALIAS, domain)?;
-        if let Some(rule) =
-            CompanyRule::condition(schema, Self::ALIAS, environment.company_ids(), parameters)?
-        {
+        let mut condition =
+            DomainCompiler::new(registry, parameters, environment.context().language())
+                .with_read_access(access)
+                .compile(schema, Self::ALIAS, domain)?;
+        if let Some(rule) = CompanyRule::condition(
+            schema,
+            Self::ALIAS,
+            environment.context().company_ids(),
+            parameters,
+        )? {
             condition = format!("{condition} AND {rule}");
         }
         if let Some(predicate) = access.record_predicate() {

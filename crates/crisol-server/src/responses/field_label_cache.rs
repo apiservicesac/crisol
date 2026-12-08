@@ -35,7 +35,7 @@ impl FieldLabelCache {
         environment: &mut Environment,
         schema: &ModelSchema,
     ) -> Result<Arc<FieldLabels>, ApiError> {
-        let key = format!("{}|{}", schema.name, environment.language());
+        let key = format!("{}|{}", schema.name, environment.context().language());
         if let Some(found) = self.cached(environment.registry(), &key) {
             return Ok(found);
         }

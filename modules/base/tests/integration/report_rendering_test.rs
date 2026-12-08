@@ -36,8 +36,11 @@ async fn reports_print_html_and_pdf_with_attachments() {
     let mut environment = database
         .company_environment()
         .await
-        .with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore)))
-        .with_pdf_engine(engine.clone());
+        .with_services(|services| {
+            services
+                .with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore)))
+                .with_pdf_engine(engine.clone())
+        });
     let file = ModuleDataFile::new(
         "views/test_report.xml",
         r#"<odoo>
@@ -191,8 +194,11 @@ async fn many_records_print_through_a_job() {
     let mut environment = database
         .company_environment()
         .await
-        .with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore)))
-        .with_pdf_engine(engine.clone());
+        .with_services(|services| {
+            services
+                .with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore)))
+                .with_pdf_engine(engine.clone())
+        });
     let file = ModuleDataFile::new(
         "views/test_report.xml",
         r#"<odoo>

@@ -43,7 +43,11 @@ impl GroupExecutor {
         let mut parameters = SqlParameters::new();
         let mut column = SqlIdentifier::qualified(SearchExecutor::ALIAS, field_name)?;
         if field.translate {
-            column = TranslatedText::expression(&column, environment.language(), &mut parameters);
+            column = TranslatedText::expression(
+                &column,
+                environment.context().language(),
+                &mut parameters,
+            );
         }
         let group_expression = Self::group_expression(field, &column, granularity)?;
         let sums: Vec<&FieldDefinition> = aggregates

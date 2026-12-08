@@ -215,7 +215,10 @@ async fn company_rule_filters_other_companies() {
         .await
         .unwrap();
     environment.commit().await.unwrap();
-    let mut scoped = database.environment().await.with_companies(vec![one]);
+    let mut scoped = database
+        .environment()
+        .await
+        .with_context(|context| context.with_companies(vec![one]));
     let visible = names(
         &mut scoped,
         "res.partner",

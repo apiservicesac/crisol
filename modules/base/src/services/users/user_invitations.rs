@@ -40,7 +40,7 @@ impl UserInvitations {
         if emails.is_empty() {
             return Ok(Vec::new());
         }
-        let company_id = environment.company_id();
+        let company_id = environment.context().company_id();
         let rows = emails
             .iter()
             .map(|email| {

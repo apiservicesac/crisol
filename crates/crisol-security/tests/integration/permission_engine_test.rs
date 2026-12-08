@@ -135,7 +135,10 @@ async fn scopes_company_own_and_related() {
     admin.commit().await.unwrap();
     let mut created = Vec::new();
     for user in [ana, luis, rosa] {
-        let mut environment = fixture.superuser().await.with_user(user);
+        let mut environment = fixture
+            .superuser()
+            .await
+            .with_context(|context| context.with_user(user));
         created.push(
             environment
                 .create(

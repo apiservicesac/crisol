@@ -85,7 +85,7 @@ async fn environment(
     let environment = database
         .environment()
         .await
-        .with_attachment_store(store.clone());
+        .with_services(|services| services.with_attachment_store(store.clone()));
     (environment, store)
 }
 

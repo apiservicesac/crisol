@@ -416,7 +416,7 @@ impl ReadExecutor {
                 ));
             }
         }
-        let language = environment.language();
+        let language = environment.context().language();
         let mut records = HashMap::with_capacity(rows.len());
         for row in &rows {
             let id: i64 = row.try_get(0)?;

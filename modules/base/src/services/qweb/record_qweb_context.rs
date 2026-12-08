@@ -177,7 +177,7 @@ impl<'e> RecordQwebContext<'e> {
         if let Some(content) = self.contents.get(key) {
             return Ok(content.clone());
         }
-        let Some(store) = self.environment.attachment_store().cloned() else {
+        let Some(store) = self.environment.services().attachment_store.clone() else {
             return Ok(QwebValue::Boolean(false));
         };
         let content = QwebValue::from(STANDARD.encode(store.load(reference).await?));
@@ -186,7 +186,7 @@ impl<'e> RecordQwebContext<'e> {
     }
 
     async fn formats(&mut self) -> Result<LanguageFormats, OrmError> {
-        let language = self.environment.language().to_owned();
+        let language = self.environment.context().language().to_owned();
         if let Some(formats) = self.formats.get(&language) {
             return Ok(formats.clone());
         }
@@ -329,7 +329,7 @@ impl<'e> RecordQwebContext<'e> {
     /// Odoo's `groups="a,b,!c"`: one of the groups without `!` (when there
     /// are some) and none of those with it. The superuser passes.
     async fn user_has_groups(&mut self, groups: &str) -> Result<bool, OrmError> {
-        let Some(user_id) = self.environment.user_id() else {
+        let Some(user_id) = self.environment.context().user_id() else {
             return Ok(true);
         };
         if self.user.is_none() {
@@ -351,7 +351,7 @@ impl QwebContext for RecordQwebContext<'_> {
         name: &'a str,
     ) -> BoxFuture<'a, Result<Arc<CompiledTemplate>, QwebError>> {
         Box::pin(async move {
-            let language = self.environment.language().to_owned();
+            let language = self.environment.context().language().to_owned();
             let template = QwebTemplateStore::compiled(self.environment, name, &language).await;
             template.map_err(|error| self.fail(error))
         })
@@ -423,10 +423,10 @@ impl QwebContext for RecordQwebContext<'_> {
     }
 
     fn language(&self) -> String {
-        self.environment.language().to_owned()
+        self.environment.context().language().to_owned()
     }
 
     fn set_language(&mut self, language: &str) {
-        self.environment.set_language(language);
+        self.environment.context_mut().set_language(language);
     }
 }

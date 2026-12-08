@@ -20,7 +20,8 @@ pub use attachment::{
     StoredContent,
 };
 pub use environment::{
-    Environment, EnvironmentServices, LanguageLoader, MessageTranslator, SearchOptions,
+    Environment, EnvironmentContext, EnvironmentServices, LanguageLoader, MessageTranslator,
+    SearchOptions,
 };
 pub use error::OrmError;
 pub use method::{

@@ -64,10 +64,13 @@ impl BenchCommand {
                 let mut environment = environment;
                 let policy = engine.policy(&mut environment, user).await?;
                 Ok(environment
-                    .with_user(user.user_id)
-                    .with_companies(user.company_ids.clone())
-                    .with_company(user.company_id)
-                    .with_language(&user.language)
+                    .with_context(|context| {
+                        context
+                            .with_user(user.user_id)
+                            .with_companies(user.company_ids.clone())
+                            .with_company(user.company_id)
+                            .with_language(&user.language)
+                    })
                     .with_access_policy(policy))
             };
 

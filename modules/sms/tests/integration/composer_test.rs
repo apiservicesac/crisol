@@ -246,9 +246,12 @@ async fn users_send_a_limited_number_of_sms_and_only_to_their_records() {
             .unwrap();
         let policy = engine.policy(&mut environment, &user).await.unwrap();
         environment
-            .with_user(ana)
-            .with_companies(vec![1])
-            .with_company(1)
+            .with_context(|context| {
+                context
+                    .with_user(ana)
+                    .with_companies(vec![1])
+                    .with_company(1)
+            })
             .with_access_policy(policy)
     };
     let mut environment = as_ana().await;

@@ -143,13 +143,13 @@ async fn record_id(environment: &mut Environment, xml_id: &str) -> i64 {
 }
 
 async fn name(environment: &mut Environment, id: i64, language: &str) -> Value {
-    environment.set_language(language);
+    environment.context_mut().set_language(language);
     let rows = environment
         .browse("test.country", vec![id])
         .read(environment, &["name"])
         .await
         .unwrap();
-    environment.set_language("en_US");
+    environment.context_mut().set_language("en_US");
     rows[0].get("name").cloned().unwrap()
 }
 
@@ -187,7 +187,7 @@ async fn module_terms_follow_the_chain_noupdate_and_language_activation() {
     );
 
     let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
-    environment.set_language("es_PE");
+    environment.context_mut().set_language("es_PE");
     for (id, text) in [(peru, "Mi Perú"), (chile, "Mi Chile")] {
         environment
             .browse("test.country", vec![id])
@@ -195,7 +195,7 @@ async fn module_terms_follow_the_chain_noupdate_and_language_activation() {
             .await
             .unwrap();
     }
-    environment.set_language("en_US");
+    environment.context_mut().set_language("en_US");
     ModuleInstaller::install(&mut environment, &modules)
         .await
         .unwrap();
@@ -209,7 +209,7 @@ async fn module_terms_follow_the_chain_noupdate_and_language_activation() {
         Value::from("Mi Chile"),
         "noupdate records keep their translations"
     );
-    environment.set_language("es_PE");
+    environment.context_mut().set_language("es_PE");
     let form = XmlDocumentWriter::write(
         &ViewArchService::resolve(&mut environment, "country_po.view_country_form")
             .await
@@ -219,7 +219,7 @@ async fn module_terms_follow_the_chain_noupdate_and_language_activation() {
         form,
         r#"<form string="País"><group string="Identidad"><field name="name" placeholder="Denominación"/></group><div>Complete <b>ambos</b> campos</div></form>"#
     );
-    environment.set_language("en_US");
+    environment.context_mut().set_language("en_US");
     let form = XmlDocumentWriter::write(
         &ViewArchService::resolve(&mut environment, "country_po.view_country_form")
             .await
@@ -277,13 +277,13 @@ async fn module_terms_follow_the_chain_noupdate_and_language_activation() {
 
 async fn state_name(environment: &mut Environment, xml_id: &str, language: &str) -> Value {
     let id = record_id(environment, xml_id).await;
-    environment.set_language(language);
+    environment.context_mut().set_language(language);
     let rows = environment
         .browse("res.country.state", vec![id])
         .read(environment, &["name"])
         .await
         .unwrap();
-    environment.set_language("en_US");
+    environment.context_mut().set_language("en_US");
     rows[0].get("name").cloned().unwrap()
 }
 
@@ -331,7 +331,7 @@ async fn peru_turns_on_spanish_with_its_own_department_names() {
         "l10n_pe.field_res_country_state__l10n_pe_ubigeo",
     )
     .await;
-    environment.set_language("es_PE");
+    environment.context_mut().set_language("es_PE");
     let help = environment
         .browse("ir.model.fields", vec![ubigeo])
         .read(&mut environment, &["help"])
@@ -359,7 +359,9 @@ async fn environments_translate_module_messages_with_the_catalog() {
         term.source,
         "English without a catalog"
     );
-    let environment = environment.with_translator(catalog).with_language("es_PE");
+    let environment = environment
+        .with_services(|services| services.with_translator(catalog))
+        .with_context(|context| context.with_language("es_PE"));
     let spanish = environment.translate(&term);
     assert_ne!(spanish, term.source);
     assert!(spanish.contains("reservad"), "{spanish}");

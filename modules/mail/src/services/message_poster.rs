@@ -189,7 +189,7 @@ impl MessagePoster {
         }
         let uploader = environment
             .enforces_access()
-            .then(|| environment.user_id())
+            .then(|| environment.context().user_id())
             .flatten();
         let rows = environment
             .as_superuser(async |environment| {
