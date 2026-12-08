@@ -5,8 +5,9 @@ export type TabAppearance = 'underline' | 'boxed';
 
 /**
  * A tab of an `ngTabs` / `ngTabList` set (@angular/aria handles roles, selection and arrow keys). `underline` marks
- * the selected tab with the accent line (settings, dialogs); `boxed` is the form notebook's, as Odoo 20's: every tab
- * a bordered box on the canvas, the selected one on the view color with a 2 px accent top and text, joined to its page.
+ * the selected tab with the accent line (settings, dialogs); `boxed` is the form notebook's: every tab a bordered box
+ * on the canvas, its label centred, the selected one on the view color with a 2 px accent top and text, joined to its
+ * page.
  */
 @Component({
   selector: 'crisol-tab',
@@ -21,7 +22,7 @@ export class Tab {
       'px-3.5 py-2.25 font-medium text-muted hover:text-ink aria-selected:text-ink ' +
       'aria-selected:shadow-[inset_0_-2px_var(--color-accent)]',
     boxed:
-      'relative top-px -ml-px h-9.5 border border-b-0 border-line bg-canvas px-4 text-ink transition-colors duration-120 ' +
+      'relative top-px -ml-px inline-flex h-9.5 items-center border border-b-0 border-line bg-canvas px-4 text-ink transition-colors duration-120 ' +
       'first:ml-0 first:rounded-tl-md last:rounded-tr-md hover:bg-sunken hover:text-accent ' +
       'aria-selected:z-1 aria-selected:h-[39px] aria-selected:border-t-transparent aria-selected:bg-surface ' +
       'aria-selected:text-accent aria-selected:before:absolute aria-selected:before:-inset-x-px ' +
