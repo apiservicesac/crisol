@@ -1,4 +1,5 @@
-//! A QWeb template engine compatible with Odoo 20: Python-like expressions,
+//! A QWeb template engine compatible with Odoo 20: Python-like expressions
+//! (parsed by `crisol-expression`),
 //! the `t-*` directives, escaping with Markup, `t-call` with its content as
 //! `0`, and Odoo's `inline_template` for one-line texts. Records, fields and
 //! templates are reached through a `QwebContext`; the engine knows nothing
@@ -10,11 +11,7 @@ mod rendering;
 mod templates;
 mod values;
 
-pub use expressions::{
-    BinaryOperator, BuiltinFunction, ComparisonOperator, Expression, ExpressionEvaluator,
-    ExpressionParser, FormatPart, FormatString, QwebLambda, UnaryOperator,
-};
-use expressions::{ExpressionLexer, ExpressionToken};
+pub use expressions::{BuiltinFunction, ExpressionEvaluator, FormatPart, FormatString, QwebLambda};
 pub use qweb_error::QwebError;
 use rendering::TextFormatter;
 pub use rendering::{HtmlEscaper, QwebContext, QwebRenderer, QwebScope};

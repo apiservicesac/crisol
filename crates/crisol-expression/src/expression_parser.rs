@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
 use crate::{
-    BinaryOperator, ComparisonOperator, Expression, ExpressionLexer, ExpressionToken, QwebError,
-    QwebValue, UnaryOperator,
+    BinaryOperator, ComparisonOperator, Expression, ExpressionError, ExpressionLexer,
+    ExpressionLiteral, ExpressionToken, UnaryOperator,
 };
 
-/// Parses the Python subset of QWeb expressions: literals, lists, tuples
+/// Parses the Python subset: literals, lists, tuples
 /// and dicts, names, attributes, subscripts and slices, calls with keyword
 /// arguments, arithmetic, comparisons, `not`/`and`/`or`, `a if c else b`
 /// and `lambda`.
@@ -20,7 +20,7 @@ impl ExpressionParser {
     /// `safe_eval` refuses them, and so does Crisol.
     pub const PRIVATE_PREFIX: &'static str = "__";
 
-    pub fn parse(source: &str) -> Result<Expression, QwebError> {
+    pub fn parse(source: &str) -> Result<Expression, ExpressionError> {
         let mut parser = Self {
             source: source.to_owned(),
             tokens: ExpressionLexer::tokenize(source)?,
@@ -36,7 +36,7 @@ impl ExpressionParser {
         }
     }
 
-    fn expression(&mut self) -> Result<Expression, QwebError> {
+    fn expression(&mut self) -> Result<Expression, ExpressionError> {
         if self.accept_keyword("lambda") {
             return self.lambda();
         }
@@ -54,7 +54,7 @@ impl ExpressionParser {
         })
     }
 
-    fn lambda(&mut self) -> Result<Expression, QwebError> {
+    fn lambda(&mut self) -> Result<Expression, ExpressionError> {
         let mut parameters = Vec::new();
         while !self.accept_symbol(":") {
             if !parameters.is_empty() {
@@ -69,7 +69,7 @@ impl ExpressionParser {
         })
     }
 
-    fn or_test(&mut self) -> Result<Expression, QwebError> {
+    fn or_test(&mut self) -> Result<Expression, ExpressionError> {
         let mut left = self.and_test()?;
         while self.accept_keyword("or") {
             left = Expression::Or(Box::new(left), Box::new(self.and_test()?));
@@ -77,7 +77,7 @@ impl ExpressionParser {
         Ok(left)
     }
 
-    fn and_test(&mut self) -> Result<Expression, QwebError> {
+    fn and_test(&mut self) -> Result<Expression, ExpressionError> {
         let mut left = self.not_test()?;
         while self.accept_keyword("and") {
             left = Expression::And(Box::new(left), Box::new(self.not_test()?));
@@ -85,7 +85,7 @@ impl ExpressionParser {
         Ok(left)
     }
 
-    fn not_test(&mut self) -> Result<Expression, QwebError> {
+    fn not_test(&mut self) -> Result<Expression, ExpressionError> {
         if self.accept_keyword("not") {
             return Ok(Expression::Unary {
                 operator: UnaryOperator::Not,
@@ -95,7 +95,7 @@ impl ExpressionParser {
         self.comparison()
     }
 
-    fn comparison(&mut self) -> Result<Expression, QwebError> {
+    fn comparison(&mut self) -> Result<Expression, ExpressionError> {
         let first = self.arithmetic()?;
         let mut rest = Vec::new();
         while let Some(operator) = self.comparison_operator() {
@@ -141,7 +141,7 @@ impl ExpressionParser {
         Some(operator)
     }
 
-    fn arithmetic(&mut self) -> Result<Expression, QwebError> {
+    fn arithmetic(&mut self) -> Result<Expression, ExpressionError> {
         let mut left = self.term()?;
         loop {
             let operator = if self.accept_symbol("+") {
@@ -155,7 +155,7 @@ impl ExpressionParser {
         }
     }
 
-    fn term(&mut self) -> Result<Expression, QwebError> {
+    fn term(&mut self) -> Result<Expression, ExpressionError> {
         let mut left = self.factor()?;
         loop {
             let operator = if self.accept_symbol("*") {
@@ -173,7 +173,7 @@ impl ExpressionParser {
         }
     }
 
-    fn factor(&mut self) -> Result<Expression, QwebError> {
+    fn factor(&mut self) -> Result<Expression, ExpressionError> {
         let operator = if self.accept_symbol("-") {
             UnaryOperator::Negate
         } else if self.accept_symbol("+") {
@@ -187,7 +187,7 @@ impl ExpressionParser {
         })
     }
 
-    fn power(&mut self) -> Result<Expression, QwebError> {
+    fn power(&mut self) -> Result<Expression, ExpressionError> {
         let base = self.primary()?;
         if self.accept_symbol("**") {
             return Ok(Self::binary(BinaryOperator::Power, base, self.factor()?));
@@ -195,7 +195,7 @@ impl ExpressionParser {
         Ok(base)
     }
 
-    fn primary(&mut self) -> Result<Expression, QwebError> {
+    fn primary(&mut self) -> Result<Expression, ExpressionError> {
         let mut expression = self.atom()?;
         loop {
             if self.accept_symbol(".") {
@@ -219,7 +219,7 @@ impl ExpressionParser {
         }
     }
 
-    fn call(&mut self, function: Expression) -> Result<Expression, QwebError> {
+    fn call(&mut self, function: Expression) -> Result<Expression, ExpressionError> {
         let mut arguments = Vec::new();
         let mut keywords = Vec::new();
         while !self.accept_symbol(")") {
@@ -251,7 +251,7 @@ impl ExpressionParser {
         })
     }
 
-    fn subscript(&mut self, object: Expression) -> Result<Expression, QwebError> {
+    fn subscript(&mut self, object: Expression) -> Result<Expression, ExpressionError> {
         let start = match self.peek() {
             Some(ExpressionToken::Symbol(":")) => None,
             _ => Some(Box::new(self.expression()?)),
@@ -276,24 +276,28 @@ impl ExpressionParser {
         })
     }
 
-    fn atom(&mut self) -> Result<Expression, QwebError> {
+    fn atom(&mut self) -> Result<Expression, ExpressionError> {
         let token = self
             .next()
             .ok_or_else(|| self.error("unexpected end of the expression"))?;
         match token {
-            ExpressionToken::Integer(number) => Ok(Expression::Literal(QwebValue::Integer(number))),
-            ExpressionToken::Float(number) => Ok(Expression::Literal(QwebValue::Float(number))),
+            ExpressionToken::Integer(number) => {
+                Ok(Expression::Literal(ExpressionLiteral::Integer(number)))
+            }
+            ExpressionToken::Float(number) => {
+                Ok(Expression::Literal(ExpressionLiteral::Float(number)))
+            }
             ExpressionToken::Text(mut text) => {
                 while let Some(ExpressionToken::Text(next)) = self.peek() {
                     text.push_str(next);
                     self.position += 1;
                 }
-                Ok(Expression::Literal(QwebValue::from(text)))
+                Ok(Expression::Literal(ExpressionLiteral::Text(text)))
             }
             ExpressionToken::Name(name) => match name.as_str() {
-                "True" => Ok(Expression::Literal(QwebValue::Boolean(true))),
-                "False" => Ok(Expression::Literal(QwebValue::Boolean(false))),
-                "None" => Ok(Expression::Literal(QwebValue::None)),
+                "True" => Ok(Expression::Literal(ExpressionLiteral::Boolean(true))),
+                "False" => Ok(Expression::Literal(ExpressionLiteral::Boolean(false))),
+                "None" => Ok(Expression::Literal(ExpressionLiteral::None)),
                 "and" | "or" | "not" | "in" | "is" | "if" | "else" | "lambda" | "for" => {
                     Err(self.error(&format!("unexpected `{name}`")))
                 }
@@ -309,7 +313,7 @@ impl ExpressionParser {
         }
     }
 
-    fn parenthesized(&mut self) -> Result<Expression, QwebError> {
+    fn parenthesized(&mut self) -> Result<Expression, ExpressionError> {
         if self.accept_symbol(")") {
             return Ok(Expression::Tuple(Vec::new()));
         }
@@ -324,7 +328,7 @@ impl ExpressionParser {
     }
 
     /// Comma-separated expressions up to `closing`, a trailing comma allowed.
-    fn items(&mut self, closing: &'static str) -> Result<Vec<Expression>, QwebError> {
+    fn items(&mut self, closing: &'static str) -> Result<Vec<Expression>, ExpressionError> {
         let mut items = Vec::new();
         while !self.accept_symbol(closing) {
             if !items.is_empty() {
@@ -341,7 +345,7 @@ impl ExpressionParser {
         Ok(items)
     }
 
-    fn dict(&mut self) -> Result<Expression, QwebError> {
+    fn dict(&mut self) -> Result<Expression, ExpressionError> {
         let mut entries = Vec::new();
         while !self.accept_symbol("}") {
             if !entries.is_empty() {
@@ -365,7 +369,7 @@ impl ExpressionParser {
         }
     }
 
-    fn name(&mut self) -> Result<String, QwebError> {
+    fn name(&mut self) -> Result<String, ExpressionError> {
         match self.next() {
             Some(ExpressionToken::Name(name)) => Ok(name),
             Some(token) => Err(self.error(&format!(
@@ -394,7 +398,7 @@ impl ExpressionParser {
         found
     }
 
-    fn expect_symbol(&mut self, symbol: &str) -> Result<(), QwebError> {
+    fn expect_symbol(&mut self, symbol: &str) -> Result<(), ExpressionError> {
         if self.accept_symbol(symbol) {
             return Ok(());
         }
@@ -412,7 +416,7 @@ impl ExpressionParser {
         found
     }
 
-    fn expect_keyword(&mut self, keyword: &str) -> Result<(), QwebError> {
+    fn expect_keyword(&mut self, keyword: &str) -> Result<(), ExpressionError> {
         if self.accept_keyword(keyword) {
             return Ok(());
         }
@@ -429,10 +433,7 @@ impl ExpressionParser {
         }
     }
 
-    fn error(&self, reason: &str) -> QwebError {
-        QwebError::Syntax {
-            expression: self.source.clone(),
-            reason: reason.to_owned(),
-        }
+    fn error(&self, reason: &str) -> ExpressionError {
+        ExpressionError::syntax(&self.source, reason)
     }
 }

@@ -9,6 +9,7 @@ workspace = true
 
 [dependencies]
 crisol-core.workspace = true
+crisol-expression.workspace = true
 chrono.workspace = true
 crisol-views.workspace = true
 rust_decimal.workspace = true

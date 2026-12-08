@@ -1,8 +1,9 @@
+use crisol_expression::ComparisonOperator;
 use std::cmp::Ordering;
 
 use crate::{
-    ComparisonOperator, ExpressionEvaluator, QwebContext, QwebError, QwebRecords, QwebValue,
-    ValueComparison, ValueDisplay,
+    ExpressionEvaluator, QwebContext, QwebError, QwebRecords, QwebValue, ValueComparison,
+    ValueDisplay,
 };
 
 /// The recordset methods templates use without reaching the database

@@ -11,6 +11,7 @@ workspace = true
 base64.workspace = true
 chrono.workspace = true
 crisol-core.workspace = true
+crisol-expression.workspace = true
 crisol-jobs.workspace = true
 crisol-macros.workspace = true
 crisol-orm.workspace = true

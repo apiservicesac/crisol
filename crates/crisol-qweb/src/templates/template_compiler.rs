@@ -1,9 +1,10 @@
+use crisol_expression::{Expression, ExpressionParser};
 use crisol_views::{XmlElement, XmlNode};
 
 use crate::{
     AttributeInstruction, CallDirective, CompiledTemplate, ConditionalBranch, DynamicValue,
-    Expression, ExpressionParser, FormatString, HtmlEscaper, LoopDirective, OutputDirective,
-    QwebError, QwebRenderer, SetDirective, TemplateElement, TemplateNode,
+    FormatString, HtmlEscaper, LoopDirective, OutputDirective, QwebError, QwebRenderer,
+    SetDirective, TemplateElement, TemplateNode,
 };
 
 /// Compiles the arch of a QWeb view (`<t t-name>`, its extensions already

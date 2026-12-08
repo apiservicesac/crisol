@@ -1,5 +1,3 @@
-use crate::Expression;
-
 /// A piece of an inline template: text, or `{{ expression || default }}`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum InlinePart {
@@ -9,3 +7,4 @@ pub enum InlinePart {
         default: String,
     },
 }
+use crisol_expression::Expression;

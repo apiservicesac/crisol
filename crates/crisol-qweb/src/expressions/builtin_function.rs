@@ -1,11 +1,9 @@
+use crisol_expression::{BinaryOperator, ComparisonOperator};
 use std::cmp::Ordering;
 
 use rust_decimal::prelude::ToPrimitive;
 
-use crate::{
-    BinaryOperator, ComparisonOperator, QwebError, QwebValue, ValueArithmetic, ValueComparison,
-    ValueDisplay, ValueIterator,
-};
+use crate::{QwebError, QwebValue, ValueArithmetic, ValueComparison, ValueDisplay, ValueIterator};
 
 /// The Python builtins templates may call: `len`, `range`, `str`, `int`,
 /// `float`, `bool`, `round`, `abs`, `min`, `max`, `sum`, `any`, `all`,

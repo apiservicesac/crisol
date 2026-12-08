@@ -1,4 +1,5 @@
-use crate::{ExpressionParser, FormatPart, QwebError};
+use crate::{FormatPart, QwebError};
+use crisol_expression::{ExpressionError, ExpressionParser};
 
 /// A string with `{{ expression }}` or `#{ expression }` insertions, as
 /// `t-attf-*`, `t-valuef` and dynamic `t-call` names write them.
@@ -23,9 +24,8 @@ impl FormatString {
             }
             let closing = if opening == "{{" { "}}" } else { "}" };
             let after = &rest[start + opening.len()..];
-            let end = after.find(closing).ok_or_else(|| QwebError::Syntax {
-                expression: source.to_owned(),
-                reason: format!("`{opening}` is not closed"),
+            let end = after.find(closing).ok_or_else(|| {
+                ExpressionError::syntax(source, &format!("`{opening}` is not closed"))
             })?;
             parts.push(FormatPart::Expression(ExpressionParser::parse(
                 after[..end].trim(),

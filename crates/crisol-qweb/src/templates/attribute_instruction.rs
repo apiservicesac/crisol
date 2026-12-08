@@ -1,4 +1,5 @@
-use crate::{DynamicValue, Expression};
+use crate::DynamicValue;
+use crisol_expression::Expression;
 
 /// How an attribute of an element is produced.
 #[derive(Debug, Clone, PartialEq)]

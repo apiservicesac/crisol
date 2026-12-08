@@ -1,11 +1,12 @@
+use crisol_expression::ExpressionError;
 use thiserror::Error;
 
 /// Every error of parsing, compiling and rendering QWeb templates and
 /// expressions.
 #[derive(Debug, Clone, PartialEq, Error)]
 pub enum QwebError {
-    #[error("invalid expression `{expression}`: {reason}")]
-    Syntax { expression: String, reason: String },
+    #[error(transparent)]
+    Syntax(#[from] ExpressionError),
     #[error("template `{template}`: {reason}")]
     Template { template: String, reason: String },
     #[error("{0}")]

@@ -1,8 +1,9 @@
 use crisol_core::CrisolError;
+use crisol_expression::ExpressionParser;
 use crisol_orm::{Environment, OrmError};
 use crisol_qweb::{
-    ExpressionEvaluator, ExpressionParser, InlineTemplate, QwebError, QwebRecords, QwebRenderer,
-    QwebScope, QwebValue, TemplateCompiler, ValueMethods,
+    ExpressionEvaluator, InlineTemplate, QwebError, QwebRecords, QwebRenderer, QwebScope,
+    QwebValue, TemplateCompiler, ValueMethods,
 };
 
 use crate::models::{Company, User};
@@ -66,7 +67,8 @@ impl QwebRendering {
         expression: &str,
         scope: QwebScope,
     ) -> Result<QwebValue, OrmError> {
-        let expression = ExpressionParser::parse(expression).map_err(Self::invalid)?;
+        let expression =
+            ExpressionParser::parse(expression).map_err(|error| Self::invalid(error.into()))?;
         let scope = Self::with_globals(environment, scope);
         let mut context = RecordQwebContext::new(environment);
         let result = ExpressionEvaluator::evaluate(&expression, &scope, &mut context).await;

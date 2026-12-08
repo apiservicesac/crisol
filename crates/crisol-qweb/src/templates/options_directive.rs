@@ -1,5 +1,3 @@
-use crate::Expression;
-
 /// `t-options` (a dict) and its `t-options-key` entries.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct OptionsDirective {
@@ -12,3 +10,4 @@ impl OptionsDirective {
         self.base.is_none() && self.entries.is_empty()
     }
 }
+use crisol_expression::Expression;

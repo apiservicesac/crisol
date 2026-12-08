@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "crates/crisol-core",
+    "crates/crisol-expression",
     "crates/crisol-orm",
     "crates/crisol-views",
     "crates/crisol-qweb",
@@ -33,6 +34,7 @@ license = "MPL-2.0"
 
 [workspace.dependencies]
 crisol-core = { version = "0.1.0", path = "crates/crisol-core" }
+crisol-expression = { version = "0.1.0", path = "crates/crisol-expression" }
 crisol-jobs = { version = "0.1.0", path = "crates/crisol-jobs" }
 crisol-loader = { version = "0.1.0", path = "crates/crisol-loader" }
 crisol-macros = { version = "0.1.0", path = "crates/crisol-macros" }

@@ -605,6 +605,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "crisol-expression"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
 name = "crisol-jobs"
 version = "0.1.0"
 dependencies = [
@@ -722,6 +729,7 @@ dependencies = [
  "base64 0.23.1",
  "chrono",
  "crisol-core",
+ "crisol-expression",
  "crisol-jobs",
  "crisol-loader",
  "crisol-macros",
@@ -865,6 +873,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "crisol-core",
+ "crisol-expression",
  "crisol-views",
  "rust_decimal",
  "thiserror",

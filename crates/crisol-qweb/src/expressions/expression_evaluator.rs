@@ -1,11 +1,11 @@
+use crisol_expression::{Expression, UnaryOperator};
 use std::sync::Arc;
 
 use crisol_core::BoxFuture;
 
 use crate::{
-    BuiltinFunction, Expression, QwebContext, QwebError, QwebLambda, QwebRecords, QwebScope,
-    QwebValue, RecordsMethods, UnaryOperator, ValueArithmetic, ValueComparison, ValueIterator,
-    ValueMethods,
+    BuiltinFunction, QwebContext, QwebError, QwebLambda, QwebRecords, QwebScope, QwebValue,
+    RecordsMethods, ValueArithmetic, ValueComparison, ValueIterator, ValueMethods,
 };
 
 /// Evaluates expressions against a scope, reaching records through the
@@ -20,7 +20,7 @@ impl ExpressionEvaluator {
     ) -> BoxFuture<'a, Result<QwebValue, QwebError>> {
         Box::pin(async move {
             match expression {
-                Expression::Literal(value) => Ok(value.clone()),
+                Expression::Literal(literal) => Ok(QwebValue::from(literal)),
                 Expression::Name(name) => Ok(scope.get(name).cloned().unwrap_or(QwebValue::None)),
                 Expression::List(items) | Expression::Tuple(items) => Ok(QwebValue::list(
                     Self::evaluate_all(items, scope, context).await?,

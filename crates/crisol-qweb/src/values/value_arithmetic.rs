@@ -1,7 +1,8 @@
+use crisol_expression::BinaryOperator;
 use rust_decimal::Decimal;
 use rust_decimal::prelude::{FromPrimitive, ToPrimitive};
 
-use crate::{BinaryOperator, HtmlEscaper, QwebError, QwebValue, TextFormatter};
+use crate::{HtmlEscaper, QwebError, QwebValue, TextFormatter};
 
 /// Python's arithmetic on values: numbers (`int`, `float`, `Decimal`),
 /// string concatenation, repetition and `%` formatting, list concatenation.
@@ -39,7 +40,7 @@ impl ValueArithmetic {
             (operator, left, right) => Self::numeric(operator, left, right).ok_or_else(|| {
                 QwebError::evaluation(format!(
                     "unsupported operand types for {}: '{}' and '{}'",
-                    Self::symbol(operator),
+                    operator.symbol(),
                     left.type_name(),
                     right.type_name()
                 ))
@@ -181,18 +182,6 @@ impl ValueArithmetic {
         match divisor == 0.0 {
             true => Err(QwebError::evaluation("division by zero")),
             false => Ok(()),
-        }
-    }
-
-    fn symbol(operator: BinaryOperator) -> &'static str {
-        match operator {
-            BinaryOperator::Add => "+",
-            BinaryOperator::Subtract => "-",
-            BinaryOperator::Multiply => "*",
-            BinaryOperator::Divide => "/",
-            BinaryOperator::FloorDivide => "//",
-            BinaryOperator::Modulo => "%",
-            BinaryOperator::Power => "**",
         }
     }
 }

@@ -1,6 +1,6 @@
-use crate::{ExpressionToken, QwebError};
+use crate::{ExpressionError, ExpressionToken};
 
-/// Splits a Python expression into tokens.
+/// Splits an expression into tokens.
 pub(crate) struct ExpressionLexer;
 
 impl ExpressionLexer {
@@ -10,7 +10,7 @@ impl ExpressionLexer {
         "*", "/", "%", "<", ">", "=",
     ];
 
-    pub(crate) fn tokenize(source: &str) -> Result<Vec<ExpressionToken>, QwebError> {
+    pub(crate) fn tokenize(source: &str) -> Result<Vec<ExpressionToken>, ExpressionError> {
         let characters: Vec<char> = source.chars().collect();
         let mut tokens = Vec::new();
         let mut position = 0;
@@ -61,7 +61,7 @@ impl ExpressionLexer {
         characters: &[char],
         start: usize,
         tokens: &mut Vec<ExpressionToken>,
-    ) -> Result<usize, QwebError> {
+    ) -> Result<usize, ExpressionError> {
         let mut position = start;
         let mut is_float = false;
         while position < characters.len() {
@@ -103,7 +103,7 @@ impl ExpressionLexer {
         characters: &[char],
         start: usize,
         tokens: &mut Vec<ExpressionToken>,
-    ) -> Result<usize, QwebError> {
+    ) -> Result<usize, ExpressionError> {
         let quote = characters[start];
         let mut position = start + 1;
         let mut text = String::new();
@@ -138,10 +138,7 @@ impl ExpressionLexer {
         Ok(position)
     }
 
-    fn error(source: &str, reason: &str) -> QwebError {
-        QwebError::Syntax {
-            expression: source.to_owned(),
-            reason: reason.to_owned(),
-        }
+    fn error(source: &str, reason: &str) -> ExpressionError {
+        ExpressionError::syntax(source, reason)
     }
 }

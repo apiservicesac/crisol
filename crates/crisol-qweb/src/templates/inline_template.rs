@@ -1,7 +1,5 @@
-use crate::{
-    ExpressionEvaluator, ExpressionParser, InlinePart, QwebContext, QwebError, QwebScope,
-    ValueDisplay,
-};
+use crate::{ExpressionEvaluator, InlinePart, QwebContext, QwebError, QwebScope, ValueDisplay};
+use crisol_expression::{ExpressionError, ExpressionParser};
 
 /// Odoo's `inline_template` engine, for one-line texts such as an email's
 /// subject and recipients: `{{ expression }}` inserts a value as plain text,
@@ -24,10 +22,9 @@ impl InlineTemplate {
                 parts.push(InlinePart::Literal(rest[..start].to_owned()));
             }
             let after = &rest[start + Self::OPEN.len()..];
-            let end = after.find(Self::CLOSE).ok_or_else(|| QwebError::Syntax {
-                expression: source.to_owned(),
-                reason: "`{{` is not closed".to_owned(),
-            })?;
+            let end = after
+                .find(Self::CLOSE)
+                .ok_or_else(|| ExpressionError::syntax(source, "`{{` is not closed"))?;
             let (expression, default) = Self::split_default(after[..end].trim());
             parts.push(InlinePart::Expression {
                 expression: ExpressionParser::parse(expression)?,

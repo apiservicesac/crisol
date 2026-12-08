@@ -1,3 +1,4 @@
+use crisol_expression::ExpressionLiteral;
 use std::sync::Arc;
 
 use chrono::{DateTime, NaiveDate, Utc};
@@ -118,6 +119,18 @@ impl From<&str> for QwebValue {
 impl From<String> for QwebValue {
     fn from(text: String) -> Self {
         Self::Text(Arc::from(text))
+    }
+}
+
+impl From<&ExpressionLiteral> for QwebValue {
+    fn from(literal: &ExpressionLiteral) -> Self {
+        match literal {
+            ExpressionLiteral::None => Self::None,
+            ExpressionLiteral::Boolean(flag) => Self::Boolean(*flag),
+            ExpressionLiteral::Integer(number) => Self::Integer(*number),
+            ExpressionLiteral::Float(number) => Self::Float(*number),
+            ExpressionLiteral::Text(text) => Self::from(text.as_str()),
+        }
     }
 }
 

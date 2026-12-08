@@ -1,6 +1,6 @@
+use crisol_expression::{ExpressionError, ExpressionParser};
 use crisol_qweb::{
-    ExpressionEvaluator, ExpressionParser, QwebError, QwebRecords, QwebScope, QwebValue,
-    ValueDisplay,
+    ExpressionEvaluator, QwebError, QwebRecords, QwebScope, QwebValue, ValueDisplay,
 };
 
 use crate::support::FakeContext;
@@ -81,11 +81,11 @@ async fn unknown_names_are_none_and_errors_are_reported() {
     assert_eq!(error, QwebError::Evaluation("division by zero".to_owned()));
     assert!(matches!(
         ExpressionParser::parse("[x for x in y]"),
-        Err(QwebError::Syntax { .. })
+        Err(ExpressionError::Syntax { .. })
     ));
     assert!(matches!(
         ExpressionParser::parse("1 +"),
-        Err(QwebError::Syntax { .. })
+        Err(ExpressionError::Syntax { .. })
     ));
 }
 

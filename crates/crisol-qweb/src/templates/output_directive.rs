@@ -1,5 +1,3 @@
-use crate::Expression;
-
 /// What replaces an element's content: `t-out` or `t-field`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum OutputDirective {
@@ -9,3 +7,4 @@ pub enum OutputDirective {
         field_name: String,
     },
 }
+use crisol_expression::Expression;

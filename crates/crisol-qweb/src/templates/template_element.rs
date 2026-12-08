@@ -1,7 +1,8 @@
 use crate::{
-    AttributeInstruction, CallDirective, Expression, LoopDirective, OptionsDirective,
-    OutputDirective, SetDirective, TemplateNode,
+    AttributeInstruction, CallDirective, LoopDirective, OptionsDirective, OutputDirective,
+    SetDirective, TemplateNode,
 };
+use crisol_expression::Expression;
 
 /// An element with directives, applied in Odoo's order: groups, foreach,
 /// if, call, set, out/field, then the tag with its attributes and content.

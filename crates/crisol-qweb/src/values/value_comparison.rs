@@ -1,6 +1,7 @@
+use crisol_expression::ComparisonOperator;
 use std::cmp::Ordering;
 
-use crate::{ComparisonOperator, QwebError, QwebValue, ValueArithmetic};
+use crate::{QwebError, QwebValue, ValueArithmetic};
 
 /// Python's comparisons of values: equality across number types, ordering
 /// of numbers, strings and dates, `in` and `is`.
