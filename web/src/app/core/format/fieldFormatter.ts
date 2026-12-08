@@ -44,10 +44,25 @@ export class FieldFormatter {
     return this.text(value, presentation, record);
   }
 
-  /** A column's sum or average in a footer or group row. */
-  formatAggregate(value: number | undefined, presentation: FieldPresentation): string {
+  /**
+   * A column's sum or average in a footer or group row. An amount takes the currency of the records it adds up when
+   * they all share one (the symbol is left out otherwise, as sums of several currencies mean nothing).
+   */
+  formatAggregate(
+    value: number | undefined,
+    presentation: FieldPresentation,
+    records: readonly RecordValues[] = [],
+  ): string {
     if (value === undefined) {
       return '';
+    }
+    const currencyField = presentation.currencyField;
+    if (presentation.field.type === 'monetary' && currencyField && records.length > 0) {
+      const currencies = new Set(records.map((record) => FieldFormatter.relationId(record[currencyField])));
+      const [currencyRecord] = records;
+      if (currencies.size === 1 && currencyRecord) {
+        return this.amount(value, presentation, currencyRecord);
+      }
     }
     return presentation.field.type === 'integer'
       ? this.numbers.format(value, 0)
@@ -80,10 +95,17 @@ export class FieldFormatter {
   }
 
   private amount(amount: number, presentation: FieldPresentation, record: RecordValues): string {
-    const currencyValue = presentation.currencyField ? record[presentation.currencyField] : null;
-    const currencyId = Array.isArray(currencyValue) ? currencyValue[0] : currencyValue;
-    const currency = typeof currencyId === 'number' ? this.currencies.format(currencyId) : null;
+    const currencyId = presentation.currencyField
+      ? FieldFormatter.relationId(record[presentation.currencyField])
+      : null;
+    const currency = currencyId !== null ? this.currencies.format(currencyId) : null;
     return this.amounts.format(amount, currency, presentation.digits);
+  }
+
+  /** The id of a many2one value (`[id, name]` or a bare id); null without one. */
+  private static relationId(value: FieldValue | undefined): number | null {
+    const id = Array.isArray(value) ? value[0] : value;
+    return typeof id === 'number' ? id : null;
   }
 
   private relationCount(value: FieldValue | undefined): string {

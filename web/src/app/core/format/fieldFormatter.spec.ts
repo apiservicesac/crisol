@@ -5,7 +5,9 @@ import { FakeServer } from '../../../testing/fakeServer';
 import { QueryKeys } from '../api/queryKeys';
 import type { FieldDescription } from '../api/types/fieldDescription';
 import type { SessionInfo } from '../api/types/sessionInfo';
+import type { RecordValues } from '../api/types/recordValues';
 import { DateTimeFormatter } from './dateTimeFormatter';
+import { NumberFormatter } from './numberFormatter';
 import { FieldFormatter } from './fieldFormatter';
 import { FieldPresentation } from './fieldPresentation';
 
@@ -81,6 +83,16 @@ describe('FieldFormatter', () => {
     TestBed.tick();
     expect(formatter.format(1500, amount, { currency_id: [3, 'PEN'] })).toBe(`S/${String.fromCharCode(0xa0)}1,500.00`);
     expect(formatter.format(1500, amount, {})).toBe('1,500.00');
+    const soles: RecordValues = { currency_id: [3, 'PEN'] };
+    expect(formatter.formatAggregate(3000, amount, [soles, soles])).toBe(`S/${String.fromCharCode(0xa0)}3,000.00`);
+    expect(formatter.formatAggregate(3000, amount, [soles, { currency_id: [4, 'USD'] }])).toBe('3,000.00');
+  });
+
+  it('reads numbers typed in the locale', () => {
+    const numbers = TestBed.inject(NumberFormatter);
+    expect(numbers.parse('12,450.5')).toBe(12450.5);
+    expect(numbers.parse('-3')).toBe(-3);
+    expect(numbers.parse('doce')).toBeNull();
   });
 
   it('writes dates and times in the formats of the user language', () => {

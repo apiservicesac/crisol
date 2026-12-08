@@ -1,5 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, type TemplateRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  type TemplateRef,
+} from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { Domain } from '../../core/api/types/domain';
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
@@ -62,6 +71,8 @@ export class ListView {
   readonly optionalToggled = output<string>();
 
   protected readonly groups = computed(() => this.grouped()?.groups ?? null);
+  /** The records each group read, by its label: the grouped footer's amounts take their currency. */
+  private readonly groupRecords = signal<ReadonlyMap<string, ServerRecord[]>>(new Map());
   protected readonly editingState = computed(() => {
     const editing = this.editing();
     if (!editing) {
@@ -84,7 +95,16 @@ export class ListView {
     const sum = grouped
       ? grouped.totals.aggregates[column.name]
       : this.records().reduce((total, record) => total + Number(record[column.name] || 0), 0);
-    return this.formatter.formatAggregate(ListColumnBuilder.aggregatedValue(column, sum, count), column.presentation);
+    const records = grouped ? [...this.groupRecords().values()].flat() : this.records();
+    return this.formatter.formatAggregate(
+      ListColumnBuilder.aggregatedValue(column, sum, count),
+      column.presentation,
+      records,
+    );
+  }
+
+  protected groupLoaded(label: string, records: ServerRecord[]): void {
+    this.groupRecords.update((groups) => new Map(groups).set(label, records));
   }
 
   protected isEdited(recordId: number): boolean {

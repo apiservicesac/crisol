@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import type { ServerRecord } from '../../core/api/types/recordValues';
 import type { Domain } from '../../core/api/types/domain';
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
 import type { ArchElement } from '../../core/api/types/viewArch';
@@ -35,6 +36,8 @@ export class ListGroup {
   readonly arch = input<ArchElement | null>(null);
   readonly fields = input<FieldDescriptions>({});
   readonly opened = output<{ recordId: number; recordIds: number[] }>();
+  /** The group's records once read, for the totals of the whole list. */
+  readonly loaded = output<ServerRecord[]>();
 
   protected readonly expanded = signal(true);
   protected readonly groupRecords = injectGroupRecords({
@@ -45,6 +48,12 @@ export class ListGroup {
     order: this.order,
     expanded: this.expanded,
   });
+  constructor() {
+    effect(() => {
+      this.loaded.emit(this.groupRecords.records());
+    });
+  }
+
   protected readonly recordIds = computed(() => this.groupRecords.records().map((record) => record.id));
 
   /** The group label spans the leading columns; columns the arch sums or averages show the group's value. */
@@ -81,6 +90,7 @@ export class ListGroup {
     return this.formatter.formatAggregate(
       ListColumnBuilder.aggregatedValue(column, group.aggregates[column.name], group.count),
       column.presentation,
+      this.groupRecords.records(),
     );
   }
 }

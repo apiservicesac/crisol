@@ -49,6 +49,7 @@
           [arch]="arch()"
           [fields]="fields()"
           (opened)="opened.emit($event)"
+          (loaded)="groupLoaded(group.label, $event)"
         ></tbody>
       }
     } @else {
