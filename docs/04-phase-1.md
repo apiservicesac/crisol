@@ -1,5 +1,7 @@
 # 04 · Phase 1: complete base, API and web client
 
+> **Historical record.** Phase 1 as it was built, kept as written. Since then permissions became `crisol.grant` records (`docs/08-permissions.md`; Odoo's `ir.model.access.csv` is imported, not shipped), the base grew through phase 2 (`docs/05-roadmap-base-and-permissions.md`), and the "Try it" steps below are replaced by the README's quick start, which creates the database and passes the password into the container.
+
 ## What is built
 
 | Piece | Where | What it does |
