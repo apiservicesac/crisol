@@ -25,7 +25,6 @@ import { DatePicker } from './datePicker';
       data-date-input
       [id]="inputId()"
       [value]="typed() ?? text()"
-      [placeholder]="pattern()"
       [readOnly]="readonly()"
       [invalid]="invalid()"
       [attr.aria-expanded]="open()"
@@ -63,7 +62,7 @@ export class DateInput {
 
   protected readonly open = signal(false);
   protected readonly typed = signal<string | null>(null);
-  /** The language's pattern, shown as placeholder (`%d/%m/%Y` reads `dd/mm/aaaa`-like to the user). */
+  /** The language's pattern (`%d/%m/%Y`), in which the value is written and typed text is read. */
   protected readonly pattern = computed(() =>
     this.withTime() ? this.dates.dateTimePattern() : this.dates.datePattern(),
   );
