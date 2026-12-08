@@ -7,7 +7,10 @@ export interface Breadcrumb {
   url: string | null;
 }
 
-/** Parent links on a small line and the current screen in bold, followed by projected controls (gear, save). */
+/**
+ * Odoo 20's breadcrumbs: parent links on a small line, then the current screen in normal weight (larger when it has no
+ * parents), followed by projected controls (the actions menu).
+ */
 @Component({
   selector: 'crisol-breadcrumbs',
   imports: [RouterLink, TranslocoPipe],
@@ -30,7 +33,9 @@ export interface Breadcrumb {
         </ol>
       }
       <div class="flex min-w-0 items-center gap-1.5">
-        <h1 class="truncate text-lg font-semibold" aria-current="page">{{ current()?.label }}</h1>
+        <h1 class="truncate" [class]="parents().length > 0 ? 'text-base' : 'text-lg'" aria-current="page">
+          {{ current()?.label }}
+        </h1>
         <ng-content />
       </div>
     </nav>

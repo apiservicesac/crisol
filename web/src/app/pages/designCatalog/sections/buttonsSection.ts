@@ -14,5 +14,5 @@ import { CatalogSpecimen } from '../catalogSpecimen';
 })
 export class ButtonsSection {
   protected readonly variants: ButtonVariant[] = ['primary', 'secondary', 'soft', 'ghost', 'link', 'danger'];
-  protected readonly iconVariants: IconButtonVariant[] = ['soft', 'ghost', 'secondary', 'accent'];
+  protected readonly iconVariants: IconButtonVariant[] = ['soft', 'ghost', 'light', 'secondary', 'accent'];
 }

@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { Icon } from '../icon/icon';
 import type { IconName } from '../icon/iconSet';
 
-export type IconButtonVariant = 'soft' | 'ghost' | 'secondary' | 'accent';
-export type IconButtonSize = 'sm' | 'md' | 'lg';
+export type IconButtonVariant = 'soft' | 'ghost' | 'light' | 'secondary' | 'accent';
+export type IconButtonSize = 'sm' | 'compact' | 'md' | 'lg';
 
 /** Square icon-only button; `label` is its accessible name and tooltip. */
 @Component({
@@ -21,12 +21,14 @@ export class IconButton {
   private static readonly variantClasses: Record<IconButtonVariant, string> = {
     soft: 'border-transparent bg-sunken text-ink hover:bg-line active:bg-line-strong',
     ghost: 'border-transparent bg-transparent text-muted hover:bg-sunken hover:text-ink active:bg-line',
+    light: 'border-transparent bg-transparent text-ink hover:bg-sunken active:bg-line',
     secondary: 'border-line-strong bg-surface text-ink hover:bg-sunken active:bg-line',
     accent: 'border-transparent bg-transparent text-accent hover:bg-accent-soft active:bg-accent-line',
   };
 
   private static readonly sizeClasses: Record<IconButtonSize, string> = {
     sm: 'size-6',
+    compact: 'size-7',
     md: 'size-control',
     lg: 'size-10',
   };

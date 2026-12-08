@@ -1,6 +1,6 @@
 @if (action(); as current) {
   <crisol-control-panel centerWidth="auto">
-    <div panelStart class="flex min-w-0 items-center gap-2.5">
+    <div panelStart class="flex min-w-0 items-center gap-1">
       @if (viewport.isPhone()) {
         <a crisol-icon-button icon="chevronLeft" [routerLink]="parentUrl()" [label]="current.name"></a>
       } @else if (canCreate()) {
@@ -17,27 +17,34 @@
             (selected)="runGearAction($event)"
           />
         }
-        @if (form.state.dirty() || isNew()) {
-          <button
-            crisol-icon-button
-            type="button"
-            icon="save"
-            variant="accent"
-            [label]="'form.saveShortcut' | transloco"
-            [disabled]="busy()"
-            (click)="save()"
-          ></button>
-          <button
-            crisol-icon-button
-            type="button"
-            icon="undo"
-            variant="ghost"
-            [label]="'form.discard' | transloco"
-            [disabled]="busy()"
-            (click)="discard()"
-          ></button>
-        }
       </crisol-breadcrumbs>
+      <div
+        class="flex gap-1 self-end border-l border-line pl-1 xl:pl-2"
+        [class.invisible]="!(form.state.dirty() || isNew())"
+      >
+        <button
+          crisol-icon-button
+          type="button"
+          icon="save"
+          variant="light"
+          size="compact"
+          [iconSize]="16"
+          [label]="'form.saveShortcut' | transloco"
+          [disabled]="busy()"
+          (click)="save()"
+        ></button>
+        <button
+          crisol-icon-button
+          type="button"
+          icon="close"
+          variant="light"
+          size="compact"
+          [iconSize]="16"
+          [label]="'form.discard' | transloco"
+          [disabled]="busy()"
+          (click)="discard()"
+        ></button>
+      </div>
     </div>
     <div panelCenter class="flex items-center gap-2">
       @if (layout().buttonBox; as box) {

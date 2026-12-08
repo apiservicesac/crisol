@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 /**
- * The bar under the navbar of every view, in Odoo's three fixed zones: actions and breadcrumbs, search (or stat
+ * The bar under the navbar of every view, on the canvas without a border as in Odoo 20, in Odoo's three fixed zones: actions and breadcrumbs, search (or stat
  * buttons), pager and view switcher. An empty zone keeps its column, so the end zone always sits on the right. On
  * phones the zones wrap into rows.
  */
@@ -20,7 +20,7 @@ export class ControlPanel {
 
   protected readonly classes = computed(
     () =>
-      'relative flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-2.5 md:grid md:gap-4 ' +
+      'relative flex shrink-0 flex-wrap items-center gap-2 px-3 py-2 md:grid md:gap-4 ' +
       'md:px-4 ' +
       (this.centerWidth() === 'search'
         ? 'md:grid-cols-[minmax(0,1fr)_minmax(0,480px)_minmax(0,1fr)]'

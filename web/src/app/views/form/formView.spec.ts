@@ -64,7 +64,8 @@ describe('FormView', () => {
     expect(backend.server.bodies('/models/res.partner/write')).toEqual([
       { ids: [5], values: { email: 'ana@crisol.dev' } },
     ]);
-    expect(testing.button('form.saveShortcut')).toBeNull();
+    // Saved: the status indicator keeps its place, hidden.
+    expect(testing.button('form.saveShortcut')?.parentElement?.classList.contains('invisible')).toBe(true);
     expect(input(testing, 'email').value).toBe('ana@crisol.dev');
   });
 
@@ -74,7 +75,7 @@ describe('FormView', () => {
     await testing.type(input(testing, 'email'), 'not an email');
     await testing.click(testing.button('form.saveShortcut'));
     expect(testing.query('[role=alert]')?.textContent).toContain('The email is not valid.');
-    expect(testing.button('form.saveShortcut')).not.toBeNull();
+    expect(testing.button('form.saveShortcut')?.parentElement?.classList.contains('invisible')).toBe(false);
   });
 
   it('asks for the required fields before saving', async () => {
