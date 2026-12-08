@@ -4,6 +4,7 @@ import { DeveloperModeStore } from '../preferences/developerModeStore';
 import { SimulationStore } from '../session/simulationStore';
 import { ApiError } from './apiError';
 import { ContentDisposition } from './contentDisposition';
+import { PendingRequests } from './pendingRequests';
 import { ServerJson } from './serverJson';
 import type { FileResponse } from './types/fileResponse';
 
@@ -12,6 +13,7 @@ export class ApiClient {
   private readonly router = inject(Router);
   private readonly simulation = inject(SimulationStore);
   private readonly developerMode = inject(DeveloperModeStore);
+  private readonly pendingRequests = inject(PendingRequests);
 
   get<Result>(path: string): Promise<Result> {
     return this.request<Result>('GET', path);
@@ -27,18 +29,20 @@ export class ApiClient {
   }
 
   /** A file (a printed report): its content and name, or the job a `202 Accepted` names (`{"job_id"}`). */
-  async getFile(path: string, fallbackName: string): Promise<FileResponse> {
-    const response = await this.perform('GET', path, {});
-    if (response.status === 202) {
-      const body: unknown = await response.json();
-      const jobId = ServerJson.isRecordObject(body) ? body['job_id'] : null;
-      return { kind: 'accepted', jobId: typeof jobId === 'number' ? jobId : null };
-    }
-    return {
-      kind: 'file',
-      blob: await response.blob(),
-      filename: ContentDisposition.contentDispositionName(response.headers.get('Content-Disposition'), fallbackName),
-    };
+  getFile(path: string, fallbackName: string): Promise<FileResponse> {
+    return this.pendingRequests.track(async () => {
+      const response = await this.perform('GET', path, {});
+      if (response.status === 202) {
+        const body: unknown = await response.json();
+        const jobId = ServerJson.isRecordObject(body) ? body['job_id'] : null;
+        return { kind: 'accepted', jobId: typeof jobId === 'number' ? jobId : null };
+      }
+      return {
+        kind: 'file',
+        blob: await response.blob(),
+        filename: ContentDisposition.contentDispositionName(response.headers.get('Content-Disposition'), fallbackName),
+      };
+    });
   }
 
   private request<Result>(method: string, path: string, body?: unknown): Promise<Result> {
@@ -47,14 +51,16 @@ export class ApiClient {
       : this.send<Result>(method, path, { 'Content-Type': 'application/json' }, JSON.stringify(body));
   }
 
-  private async send<Result>(
+  private send<Result>(
     method: string,
     path: string,
     headers: Record<string, string>,
     body?: BodyInit,
   ): Promise<Result> {
-    const response = await this.perform(method, path, headers, body);
-    return ServerJson.trustServerJson<Result>(response.status === 204 ? undefined : await response.json());
+    return this.pendingRequests.track(async () => {
+      const response = await this.perform(method, path, headers, body);
+      return ServerJson.trustServerJson<Result>(response.status === 204 ? undefined : await response.json());
+    });
   }
 
   /** The response of a successful request; an `ApiError` otherwise (a 401 leads to the login). */

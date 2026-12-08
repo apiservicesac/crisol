@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { injectIsFetching, injectIsMutating } from '@tanstack/angular-query';
+import { PendingRequests } from '../../core/api/pendingRequests';
 import { Icon } from '../icon/icon';
 
 /**
- * "Loading…" in the bottom right corner while the server is answering: shown only when a load lasts longer than
- * `delayMs`, so quick answers don't flicker it.
+ * "Loading…" in the bottom right corner while any request to the server is on its way (`PendingRequests`): shown
+ * only when the server takes longer than `delayMs`, so quick answers don't flicker it.
  */
 @Component({
   selector: 'crisol-loading-indicator',
@@ -26,9 +26,7 @@ import { Icon } from '../icon/icon';
 })
 export class LoadingIndicator {
   static readonly delayMs = 400;
-  private readonly fetching = injectIsFetching();
-  private readonly mutating = injectIsMutating();
-  private readonly busy = computed(() => this.fetching() + this.mutating() > 0);
+  private readonly busy = inject(PendingRequests).active;
   protected readonly visible = signal(false);
 
   constructor() {

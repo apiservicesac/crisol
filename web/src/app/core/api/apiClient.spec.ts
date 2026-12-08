@@ -6,6 +6,7 @@ import { DeveloperModeStore } from '../preferences/developerModeStore';
 import { SimulationStore } from '../session/simulationStore';
 import { ApiClient } from './apiClient';
 import { ApiError } from './apiError';
+import { PendingRequests } from './pendingRequests';
 
 describe('ApiClient', () => {
   let server: FakeServer;
@@ -42,6 +43,17 @@ describe('ApiClient', () => {
     expect(request?.method).toBe('POST');
     expect(request?.headers.get('Content-Type')).toBe('application/json');
     expect(request?.body).toEqual({ ids: [5], fields: ['name'] });
+  });
+
+  it('counts every request, JSON or file, until it is answered', async () => {
+    const pending = TestBed.inject(PendingRequests);
+    const client = TestBed.inject(ApiClient);
+    const read = client.post('/models/res.partner/read', { ids: [5], fields: ['name'] });
+    const failing = client.post('/models/res.partner/write', {}).catch(() => null);
+    const file = client.getFile('/report/pdf/base.report_partner?ids=1', 'report.pdf');
+    expect(pending.active()).toBe(true);
+    await Promise.all([read, failing, file]);
+    expect(pending.active()).toBe(false);
   });
 
   it('answers nothing for a 204', async () => {
