@@ -5,7 +5,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import type { MenuItem } from '../core/api/types/menuItem';
 import { Icon } from '../design/icon/icon';
 import { IconButton } from '../design/iconButton/iconButton';
-import type { NavigationEntry } from './navigationEntry';
+import type { NavigationEntry } from '../core/menus/navigationEntry';
 
 /** Phone drawer with the menus the desktop navbar shows as links and dropdowns. */
 @Component({

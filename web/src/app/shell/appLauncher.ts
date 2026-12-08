@@ -15,7 +15,7 @@ import { AppTile } from '../design/appTile/appTile';
 import { EmptyState } from '../design/emptyState/emptyState';
 import { Icon } from '../design/icon/icon';
 import { Skeleton } from '../design/skeleton/skeleton';
-import { MenuStore } from './menuStore';
+import { MenuStore } from '../core/menus/menuStore';
 
 /** Home grid of apps. Typing anywhere on the page starts a search over apps and their menus. */
 @Component({

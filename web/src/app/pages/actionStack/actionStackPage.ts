@@ -8,7 +8,7 @@ import { SettingsFormView } from '../../views/settings/settingsFormView';
 import { ActionRunner } from '../../core/actions/actionRunner';
 import { DialogActionPage } from '../dialogAction/dialogActionPage';
 import { AppShell } from '../../shell/appShell';
-import { MenuStore } from '../../shell/menuStore';
+import { MenuStore } from '../../core/menus/menuStore';
 import { ActionResolver } from '../../core/router/actionResolver';
 import { CrisolUrl } from '../../core/router/crisolUrl';
 

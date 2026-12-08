@@ -5,8 +5,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { matchesSearch } from '../core/format/searchText';
 import { AppTile } from '../design/appTile/appTile';
 import { Icon } from '../design/icon/icon';
-import { MenuStore } from './menuStore';
-import type { MenuDestination } from './navigationEntry';
+import { MenuStore } from '../core/menus/menuStore';
+import type { MenuDestination } from '../core/menus/navigationEntry';
 
 /** Ctrl K: jump to any app or menu by name. */
 @Component({

@@ -5,7 +5,7 @@ import { Icon } from '../design/icon/icon';
 import { MenuHeading } from '../design/menu/menuHeading';
 import { MenuItem } from '../design/menu/menuItem';
 import { MenuPanel } from '../design/menu/menuPanel';
-import type { NavigationSection } from './navigationEntry';
+import type { NavigationSection } from '../core/menus/navigationEntry';
 
 @Component({
   selector: 'crisol-navbar-dropdown',

@@ -4,7 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import type { MenuItem } from '../core/api/types/menuItem';
 import { IconButton } from '../design/iconButton/iconButton';
 import { Viewport } from '../core/layout/viewport';
-import { MenuStore } from './menuStore';
+import { MenuStore } from '../core/menus/menuStore';
 import { MobileMenu } from './mobileMenu';
 import { NavbarDropdown } from './navbarDropdown';
 import { Systray } from './systray';

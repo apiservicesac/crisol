@@ -15,7 +15,7 @@ import { ToastStore } from '../core/feedback/toastStore';
 import { ActionRunner } from '../core/actions/actionRunner';
 import { ActivityMenu } from './activityMenu';
 import { InboxButton } from './inboxButton';
-import { MenuStore } from './menuStore';
+import { MenuStore } from '../core/menus/menuStore';
 import { ActionResolver } from '../core/router/actionResolver';
 
 @Component({

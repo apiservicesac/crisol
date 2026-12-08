@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
-import type { MenuItem, WindowAction } from '../core/api/types/menuItem';
+import type { MenuItem, WindowAction } from '../api/types/menuItem';
 import { MenuStore } from './menuStore';
 
 function action(id: number, path: string, model: string): WindowAction {
