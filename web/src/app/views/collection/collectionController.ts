@@ -8,12 +8,12 @@ import { ListSelection } from '../list/listSelection';
 import type { RecordOpening } from '../list/listView';
 import { Injectable, computed, effect, inject, signal, untracked, type Signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { injectQuery } from '@tanstack/angular-query';
+import { QueryClient, injectQuery } from '@tanstack/angular-query';
 import { ActionContext } from '../../core/actions/actionContext';
 import { ModelApi } from '../../core/api/modelApi';
 import { RecordApi } from '../../core/api/recordApi';
 import type { Domain } from '../../core/api/types/domain';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement, ViewType } from '../../core/api/types/viewArch';
 import { ArchCapabilities } from '../../core/arch/archCapabilities';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import { DomainAlgebra } from '../../core/arch/domainAlgebra';
@@ -25,6 +25,7 @@ import { CardFields } from '../kanban/cardFields';
 import { KanbanProgress } from '../kanban/kanbanProgress';
 import type { CardField } from '../kanban/kanbanCard';
 import { ListEditing } from '../list/editing/listEditing';
+import type { ListColumn } from '../list/listColumn';
 import { ListColumnBuilder } from '../list/listColumnBuilder';
 import { ActionSearchContext } from '../search/actionSearchContext';
 import { CollectionState } from '../search/collectionState';
@@ -48,6 +49,7 @@ export class CollectionController {
   private readonly crisolUrl = inject(CrisolUrl);
   private readonly actionStack = inject(ActionStack);
   private readonly viewport = inject(Viewport);
+  private readonly queryClient = inject(QueryClient);
   private readonly trailSource = signal<Signal<readonly ResolvedStackEntry[]>>(signal([]));
   private readonly trail = computed(() => this.trailSource()());
 
@@ -121,18 +123,16 @@ export class CollectionController {
 
   private readonly allColumns = computed(() => {
     const arch = this.viewQuery.data()?.arch;
-    return arch && this.viewType() === 'list' && this.fieldsQuery.data()
-      ? ListColumnBuilder.buildListColumns(arch, this.fields(), this.model())
-      : [];
+    return arch && this.viewType() === 'list' && this.fieldsQuery.data() ? this.allColumnsOf(arch) : [];
   });
   readonly optionalColumns = computed(() => this.allColumns().filter((column) => column.optional !== null));
   readonly shownOptional = computed(() =>
     this.optionalColumns()
-      .filter((column) => (column.optional === 'show') !== this.state().shownOptionalColumns().includes(column.name))
+      .filter((column) => this.optionalColumnShown(column))
       .map((column) => column.name),
   );
   readonly columns = computed(() =>
-    this.allColumns().filter((column) => column.optional === null || this.shownOptional().includes(column.name)),
+    this.allColumns().filter((column) => column.optional === null || this.optionalColumnShown(column)),
   );
   readonly skeletonColumnCount = computed(() => Math.max(this.columns().length, 3));
   readonly cardFields = computed<CardField[]>(() => {
@@ -172,25 +172,9 @@ export class CollectionController {
       this.viewType() === 'kanban' && arch !== undefined && new ArchElementReader(arch).hasClass('o_modules_kanban')
     );
   });
-  /** The columns (with their image and what computed columns depend on, for in-place edits), or the card fields. */
   private readonly fieldNames = computed(() => {
-    if (this.viewType() !== 'list') {
-      return this.cardFields().map((entry) => entry.name);
-    }
-    const names = new Set<string>();
-    for (const column of this.columns()) {
-      names.add(column.name);
-      if (column.imageField) {
-        names.add(column.imageField);
-      }
-      if (column.presentation.currencyField) {
-        names.add(column.presentation.currencyField);
-      }
-      for (const dependency of column.field.depends ?? []) {
-        names.add(dependency.split('.')[0] ?? dependency);
-      }
-    }
-    return [...names].filter((name) => this.fields()[name] !== undefined);
+    const arch = this.viewQuery.data()?.arch;
+    return arch ? this.fieldNamesOf(this.viewType(), arch) : [];
   });
   private readonly ready = computed(() => this.fieldNames().length > 0 && !this.searchViewQuery.isPending());
 
@@ -214,42 +198,21 @@ export class CollectionController {
   readonly panelBaseDomain = computed(() =>
     DomainAlgebra.domainAnd([this.action().domain, this.activeDomain(), this.state().searchDomain(this.searchArch())]),
   );
-  private readonly groupsQuery = injectQuery(() => {
-    const groupBy = this.state().groupBy();
-    return {
-      ...this.recordApi.readGroupQuery(this.model(), {
-        domain: this.domain(),
-        groupby: groupBy?.groupBy ?? '',
-        aggregates: this.columns()
-          .filter((column) => column.aggregate !== null)
-          .map((column) => column.name),
-        context: this.searchContext.context(),
-      }),
-      enabled: groupBy !== null && this.ready(),
-      meta: { errorDisplay: 'inline' },
-    };
-  });
+  private readonly groupsQuery = injectQuery(() => ({
+    ...this.groupsQueryOf(this.columns()),
+    enabled: this.state().groupBy() !== null && this.ready(),
+    meta: { errorDisplay: 'inline' },
+  }));
   readonly grouping = computed(() =>
     this.state().groupBy() && !this.groupsQuery.isError() ? (this.groupsQuery.data() ?? null) : null,
   );
   private readonly ungrouped = computed(() => this.state().groupBy() === null || this.groupsQuery.isError());
 
-  readonly recordsQuery = injectQuery(() => {
-    const order = this.state().order();
-    return {
-      ...this.recordApi.searchReadQuery(this.model(), {
-        domain: this.domain(),
-        fields: this.fieldNames(),
-        ...(order ? { order } : {}),
-        limit: CollectionState.pageSize,
-        offset: this.state().offset(),
-        count_limit: CollectionState.countLimit,
-        context: this.searchContext.context(),
-      }),
-      enabled: this.ready() && this.ungrouped(),
-      meta: { errorDisplay: 'inline' },
-    };
-  });
+  readonly recordsQuery = injectQuery(() => ({
+    ...this.recordsQueryOf(this.fieldNames()),
+    enabled: this.ready() && this.ungrouped(),
+    meta: { errorDisplay: 'inline' },
+  }));
 
   readonly records = computed(() => (this.ungrouped() ? (this.recordsQuery.data()?.records ?? []) : []));
   readonly recordIds = computed(() => this.records().map((record) => record.id));
@@ -297,9 +260,95 @@ export class CollectionController {
     this.trailSource.set(trail);
   }
 
+  /**
+   * Shows the records in another view type once its arch and records have loaded, so the current view stays until
+   * the next one can show at once.
+   */
+  async switchView(viewType: ViewType): Promise<void> {
+    const definition = this.viewDefinitions().find((candidate) => candidate.viewType === viewType);
+    try {
+      if (definition) {
+        await this.addons.load(definition);
+      }
+      const view = await this.queryClient.query({
+        ...this.modelApi.viewQuery(this.model(), viewType),
+        staleTime: 'static',
+      });
+      if (this.ready()) {
+        await (this.state().groupBy() === null
+          ? this.queryClient.query({
+              ...this.recordsQueryOf(this.fieldNamesOf(viewType, view.arch)),
+              staleTime: 'static',
+            })
+          : this.queryClient.query({
+              ...this.groupsQueryOf(viewType === 'list' ? this.shownColumnsOf(view.arch) : []),
+              staleTime: 'static',
+            }));
+      }
+    } catch {
+      // The view shows why it cannot load.
+    }
+    this.state().viewType.set(viewType);
+  }
+
   retrySetup(): void {
     void this.fieldsQuery.refetch();
     void this.viewQuery.refetch();
+  }
+
+  private allColumnsOf(arch: ArchElement): ListColumn[] {
+    return ListColumnBuilder.buildListColumns(arch, this.fields(), this.model());
+  }
+
+  private shownColumnsOf(arch: ArchElement): ListColumn[] {
+    return this.allColumnsOf(arch).filter((column) => column.optional === null || this.optionalColumnShown(column));
+  }
+
+  private optionalColumnShown(column: ListColumn): boolean {
+    return (column.optional === 'show') !== this.state().shownOptionalColumns().includes(column.name);
+  }
+
+  /** The columns (with their image and what computed columns depend on, for in-place edits), or the card fields. */
+  private fieldNamesOf(viewType: string, arch: ArchElement): string[] {
+    if (viewType !== 'list') {
+      return CardFields.buildCardFields(arch, this.fields()).map((entry) => entry.name);
+    }
+    const names = new Set<string>();
+    for (const column of this.shownColumnsOf(arch)) {
+      names.add(column.name);
+      if (column.imageField) {
+        names.add(column.imageField);
+      }
+      if (column.presentation.currencyField) {
+        names.add(column.presentation.currencyField);
+      }
+      for (const dependency of column.field.depends ?? []) {
+        names.add(dependency.split('.')[0] ?? dependency);
+      }
+    }
+    return [...names].filter((name) => this.fields()[name] !== undefined);
+  }
+
+  private recordsQueryOf(fieldNames: string[]) {
+    const order = this.state().order();
+    return this.recordApi.searchReadQuery(this.model(), {
+      domain: this.domain(),
+      fields: fieldNames,
+      ...(order ? { order } : {}),
+      limit: CollectionState.pageSize,
+      offset: this.state().offset(),
+      count_limit: CollectionState.countLimit,
+      context: this.searchContext.context(),
+    });
+  }
+
+  private groupsQueryOf(columns: readonly ListColumn[]) {
+    return this.recordApi.readGroupQuery(this.model(), {
+      domain: this.domain(),
+      groupby: this.state().groupBy()?.groupBy ?? '',
+      aggregates: columns.filter((column) => column.aggregate !== null).map((column) => column.name),
+      context: this.searchContext.context(),
+    });
   }
 
   movePage(step: number): void {

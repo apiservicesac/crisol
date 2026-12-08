@@ -86,14 +86,14 @@
             type="button"
             [icon]="iconOf(next.icon)"
             [label]="next.label | transloco"
-            (click)="collection.state().viewType.set(next.viewType)"
+            (click)="collection.switchView(next.viewType)"
           ></button>
         }
       } @else {
         <crisol-view-switcher
           [views]="collection.viewDefinitions()"
           [active]="collection.viewType()"
-          (selected)="collection.state().viewType.set($event)"
+          (selected)="collection.switchView($event)"
         />
       }
     }

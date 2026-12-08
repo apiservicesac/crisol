@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ComponentTesting } from '../../../testing/componentTesting';
 import { ContactsBackend } from '../../../testing/contactsBackend';
+import { CollectionController } from '../../views/collection/collectionController';
 import { CollectionStateStore } from '../../views/search/collectionStateStore';
 import { ActionPage } from './actionPage';
 
@@ -89,6 +90,37 @@ describe('ActionPage', () => {
     await testing.click(testing.queryAll('tr[crisol-list-row]')[1] ?? null);
     expect(navigate).toHaveBeenCalledWith('/crisol/contacts/6');
     expect(TestBed.inject(CollectionStateStore).for(backend.action.id).recordIds()).toEqual([5, 6]);
+  });
+
+  it('keeps the list until the kanban arch and its records have loaded', async () => {
+    let answerView: () => void = () => undefined;
+    backend.server.route(
+      '/models/res.partner/views/kanban',
+      () =>
+        new Promise((resolve) => {
+          answerView = () => {
+            resolve({
+              xml_id: null,
+              arch: { tag: 'kanban', attrs: {}, children: [{ tag: 'field', attrs: { name: 'name' }, children: [] }] },
+            });
+          };
+        }),
+    );
+    const testing = await open();
+    const switching = testing.fixture.debugElement.injector.get(CollectionController).switchView('kanban');
+    while (!backend.server.received.some((request) => request.path === '/models/res.partner/views/kanban')) {
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+    testing.fixture.detectChanges();
+    expect(testing.queryAll('tr[crisol-list-row]')).toHaveLength(2);
+    expect(testing.query('crisol-list-skeleton')).toBeNull();
+    answerView();
+    await switching;
+    expect(searches().at(-1)).toMatchObject({ fields: ['name'] });
+    await testing.settle();
+    expect(testing.queryAll('tr[crisol-list-row]')).toHaveLength(0);
+    expect(testing.query('crisol-kanban-skeleton')).toBeNull();
+    expect(testing.queryAll('crisol-kanban-card')).toHaveLength(2);
   });
 
   it('opens a record from the keyboard', async () => {
