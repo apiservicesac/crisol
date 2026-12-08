@@ -86,7 +86,7 @@ describe('FieldFormatter', () => {
   it('writes dates and times in the formats of the user language', () => {
     const dates = TestBed.inject(DateTimeFormatter);
     expect(formatter.format('2026-12-07', field('date'))).toBe('07/12/2026');
-    expect(dates.dateTime(new Date(2026, 11, 7, 9, 5))).toBe('07/12/2026 09:05:00');
+    expect(dates.dateTime(new Date(2026, 11, 7, 9, 5))).toBe('07/12/2026 09:05');
     expect(dates.timeOfDay(new Date(2026, 11, 7, 9, 5))).toBe('09:05');
     expect(dates.relativeDay(new Date(2026, 11, 7, 9), new Date(2026, 11, 7, 18))).toContain('chatter.today');
     expect(dates.relativeDay(new Date(2026, 11, 6, 9), new Date(2026, 11, 7, 18))).toContain('chatter.yesterday');

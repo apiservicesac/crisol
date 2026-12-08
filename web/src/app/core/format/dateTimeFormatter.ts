@@ -3,7 +3,10 @@ import { TranslocoService } from '@jsverse/transloco';
 import { LocaleStore } from '../i18n/localeStore';
 import { StrftimeFormatter } from './strftimeFormatter';
 
-/** Dates and times in the formats of the user's language (`res.lang.date_format` and `time_format`), as Odoo. */
+/**
+ * Dates and times in the formats of the user's language (`res.lang.date_format` and `time_format`), as Odoo; times
+ * leave the seconds out, as Odoo 17+ does unless a field asks for them.
+ */
 @Injectable({ providedIn: 'root' })
 export class DateTimeFormatter {
   private readonly localeStore = inject(LocaleStore);
@@ -16,12 +19,26 @@ export class DateTimeFormatter {
   }
 
   dateTime(moment: Date): string {
-    return this.strftime(moment, `${this.localeStore.dateFormat()} ${this.localeStore.timeFormat()}`);
+    return this.strftime(moment, this.dateTimePattern());
   }
 
-  /** The time of a message: the language's time format without seconds. */
+  /** The time of a message. */
   timeOfDay(moment: Date): string {
-    return this.strftime(moment, this.localeStore.timeFormat().replace(/:%S/, ''));
+    return this.strftime(moment, this.timePattern());
+  }
+
+  /** The strftime pattern of dates (`%d/%m/%Y`), which date inputs also read. */
+  datePattern(): string {
+    return this.localeStore.dateFormat();
+  }
+
+  /** The strftime pattern of a date and time, without seconds. */
+  dateTimePattern(): string {
+    return `${this.datePattern()} ${this.timePattern()}`;
+  }
+
+  private timePattern(): string {
+    return this.localeStore.timeFormat().replace(/:%S/, '');
   }
 
   /** Today, yesterday, or the date, as the chatter heads its days. */
