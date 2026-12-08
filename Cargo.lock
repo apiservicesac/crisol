@@ -836,6 +836,7 @@ dependencies = [
  "crisol-qweb",
  "crisol-security",
  "crisol-testkit",
+ "crisol-transport",
  "lopdf",
  "serde_json",
  "tokio",

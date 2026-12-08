@@ -52,6 +52,10 @@ The same form's Theme (`color_scheme`, module `web`, as Odoo's `web_enterprise`)
 
 Administrators logging in save the address they reached the server at as `web.base.url` (through `X-Forwarded-Host` and `X-Forwarded-Proto`), unless `web.base.url.freeze` is set, as Odoo does: links in emails use it.
 
+### Company brand (`web`)
+
+`GET /api/v1/web/company_brand` (`CompanyBrandRoute`, as Odoo's `/web/binary/company_logo`), without a session: `{ "name", "logo" }` of the main company (`base.main_company`), the logo as a data URI of its 180 px copy (`logo_web`) or `null` without one. The sign-in pages show it; it answers nothing else of the company.
+
 ### Signup links (`auth_signup`)
 
 Routes of `auth_signup` (`SignupInfoRoute`, `SignupRoute`, `PasswordResetRoute`), without a session; 404 when the module is not installed (`docs/11-messaging.md`):

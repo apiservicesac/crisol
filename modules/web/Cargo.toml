@@ -12,11 +12,12 @@ crisol-core.workspace = true
 crisol-macros.workspace = true
 crisol-module-base.workspace = true
 crisol-orm.workspace = true
+base64.workspace = true
 crisol-qweb.workspace = true
+crisol-transport.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
-base64.workspace = true
 crisol-loader.workspace = true
 crisol-pdf.workspace = true
 crisol-security.workspace = true
