@@ -1,7 +1,4 @@
-<nav
-  class="flex h-13 items-center gap-1 border-b border-line bg-surface pr-3 pl-2 md:h-12"
-  [attr.aria-label]="'shell.mainMenu' | transloco"
->
+<nav class="flex h-13 items-center gap-px pr-3 pl-2 md:h-11.5" [attr.aria-label]="'shell.mainMenu' | transloco">
   @if (viewport.isPhone()) {
     <button
       crisol-icon-button
@@ -32,14 +29,14 @@
     ></a>
   }
   @if (app(); as currentApp) {
-    <a class="flex items-center pr-2.5 pl-1 text-lg font-semibold" [routerLink]="appUrl()">{{ currentApp.name }}</a>
+    <a class="flex items-center pr-2 pl-1 text-lg" [routerLink]="appUrl()">{{ currentApp.name }}</a>
     <div class="flex min-w-0 items-center gap-0.5 max-md:hidden">
       @for (entry of entries(); track entry.label) {
         @switch (entry.kind) {
           @case ('link') {
             <a
-              class="flex h-8.5 items-center rounded-sm px-2.5 font-medium whitespace-nowrap hover:bg-sunken"
-              routerLinkActive="text-accent"
+              class="flex h-6.5 items-center rounded-md px-2 whitespace-nowrap hover:bg-sunken"
+              routerLinkActive
               ariaCurrentWhenActive="page"
               [routerLink]="entry.url"
               >{{ entry.label }}</a

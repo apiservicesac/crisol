@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { MenuTrigger } from '@angular/aria/menu';
 import { Router } from '@angular/router';
-import { Icon } from '../design/icon/icon';
 import { MenuHeading } from '../design/menu/menuHeading';
 import { MenuItem } from '../design/menu/menuItem';
 import { MenuPanel } from '../design/menu/menuPanel';
@@ -9,19 +8,18 @@ import type { NavigationSection } from '../core/menus/navigationEntry';
 
 @Component({
   selector: 'crisol-navbar-dropdown',
-  imports: [Icon, MenuHeading, MenuItem, MenuPanel, MenuTrigger],
+  imports: [MenuHeading, MenuItem, MenuPanel, MenuTrigger],
   template: `
     <button
       type="button"
       ngMenuTrigger
       #trigger="ngMenuTrigger"
-      class="flex h-8.5 items-center gap-1 rounded-sm px-2.5 font-medium hover:bg-sunken"
+      class="flex h-6.5 items-center rounded-md border border-transparent px-2 whitespace-nowrap hover:bg-sunken"
+      [class.border-accent]="trigger.expanded()"
       [class.bg-accent-soft]="trigger.expanded()"
-      [class.text-accent]="trigger.expanded()"
       [menu]="panel.menu"
     >
       {{ label() }}
-      <crisol-icon name="chevronDown" [size]="14" />
     </button>
     <crisol-menu-panel #panel width="w-70" (itemSelected)="open($event)">
       @for (section of sections(); track $index) {
