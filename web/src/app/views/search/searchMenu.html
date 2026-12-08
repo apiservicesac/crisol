@@ -59,79 +59,81 @@
     />
   </div>
 </section>
-<section
-  class="border-line pt-3.5 pb-2.5 max-md:border-t md:border-l"
-  [attr.aria-label]="'search.favorites' | transloco"
->
-  <h3 class="mb-1.5 flex items-center gap-2 px-4 text-base font-medium">
-    <crisol-icon class="text-star" name="star" />{{ 'search.favorites' | transloco }}
-  </h3>
-  @for (favorite of favorites(); track favorite.id) {
-    <div class="group/favorite relative flex items-center">
-      <button
-        type="button"
-        [class]="itemClasses(isFavoriteActive(favorite.id))"
-        [attr.aria-pressed]="isFavoriteActive(favorite.id)"
-        (click)="state().applyFavorite(favorite)"
-      >
-        @if (isFavoriteActive(favorite.id)) {
-          <span [class]="tickClasses"></span>
-        }
-        <span class="truncate">{{ favorite.name }}</span>
-        @if (favorite.isDefault) {
-          <span class="ml-1.5 text-xs text-subtle">{{ 'search.defaultFavorite' | transloco }}</span>
-        }
-      </button>
-      <button
-        crisol-icon-button
-        type="button"
-        icon="trash"
-        variant="muted"
-        size="xs"
-        class="mr-2 opacity-0 group-hover/favorite:opacity-100 focus-visible:opacity-100"
-        [iconSize]="14"
-        [label]="'search.deleteFavorite' | transloco"
-        (click)="favoriteRemoved.emit(favorite.id)"
-      ></button>
-    </div>
-  }
-  @if (favorites().length > 0) {
-    <div class="mx-4 my-1.5 h-px bg-line"></div>
-  }
-  @if (saving()) {
-    <form class="flex flex-col gap-2 px-4 pt-1" (submit)="save($event)">
-      <input
-        crisolInput
-        appearance="inline"
-        type="text"
-        class="border-line-strong"
-        [attr.aria-label]="'search.favoriteName' | transloco"
-        [placeholder]="'search.favoriteName' | transloco"
-        [value]="favoriteName()"
-        (input)="favoriteName.set(inputText($event))"
-      />
-      <div class="flex items-center gap-2 text-sm">
-        <crisol-checkbox inputId="favorite-default" [(checked)]="favoriteDefault" />
-        <label for="favorite-default">{{ 'search.defaultFavorite' | transloco }}</label>
+@if (favoritesShown()) {
+  <section
+    class="border-line pt-3.5 pb-2.5 max-md:border-t md:border-l"
+    [attr.aria-label]="'search.favorites' | transloco"
+  >
+    <h3 class="mb-1.5 flex items-center gap-2 px-4 text-base font-medium">
+      <crisol-icon class="text-star" name="star" />{{ 'search.favorites' | transloco }}
+    </h3>
+    @for (favorite of favorites(); track favorite.id) {
+      <div class="group/favorite relative flex items-center">
+        <button
+          type="button"
+          [class]="itemClasses(isFavoriteActive(favorite.id))"
+          [attr.aria-pressed]="isFavoriteActive(favorite.id)"
+          (click)="state().applyFavorite(favorite)"
+        >
+          @if (isFavoriteActive(favorite.id)) {
+            <span [class]="tickClasses"></span>
+          }
+          <span class="truncate">{{ favorite.name }}</span>
+          @if (favorite.isDefault) {
+            <span class="ml-1.5 text-xs text-subtle">{{ 'search.defaultFavorite' | transloco }}</span>
+          }
+        </button>
+        <button
+          crisol-icon-button
+          type="button"
+          icon="trash"
+          variant="muted"
+          size="xs"
+          class="mr-2 opacity-0 group-hover/favorite:opacity-100 focus-visible:opacity-100"
+          [iconSize]="14"
+          [label]="'search.deleteFavorite' | transloco"
+          (click)="favoriteRemoved.emit(favorite.id)"
+        ></button>
       </div>
-      <div class="flex items-center gap-2 text-sm">
-        <crisol-checkbox inputId="favorite-shared" [(checked)]="favoriteShared" />
-        <label for="favorite-shared">{{ 'search.sharedFavorite' | transloco }}</label>
-      </div>
-      <button
-        crisol-button
-        type="submit"
-        variant="primary"
-        size="sm"
-        class="self-start"
-        [disabled]="favoriteName().trim() === ''"
-      >
-        {{ 'common.save' | transloco }}
+    }
+    @if (favorites().length > 0) {
+      <div class="mx-4 my-1.5 h-px bg-line"></div>
+    }
+    @if (saving()) {
+      <form class="flex flex-col gap-2 px-4 pt-1" (submit)="save($event)">
+        <input
+          crisolInput
+          appearance="inline"
+          type="text"
+          class="border-line-strong"
+          [attr.aria-label]="'search.favoriteName' | transloco"
+          [placeholder]="'search.favoriteName' | transloco"
+          [value]="favoriteName()"
+          (input)="favoriteName.set(inputText($event))"
+        />
+        <div class="flex items-center gap-2 text-sm">
+          <crisol-checkbox inputId="favorite-default" [(checked)]="favoriteDefault" />
+          <label for="favorite-default">{{ 'search.defaultFavorite' | transloco }}</label>
+        </div>
+        <div class="flex items-center gap-2 text-sm">
+          <crisol-checkbox inputId="favorite-shared" [(checked)]="favoriteShared" />
+          <label for="favorite-shared">{{ 'search.sharedFavorite' | transloco }}</label>
+        </div>
+        <button
+          crisol-button
+          type="submit"
+          variant="primary"
+          size="sm"
+          class="self-start"
+          [disabled]="favoriteName().trim() === ''"
+        >
+          {{ 'common.save' | transloco }}
+        </button>
+      </form>
+    } @else {
+      <button type="button" [class]="itemClasses(false)" (click)="saving.set(true)">
+        {{ 'search.saveCurrent' | transloco }}
       </button>
-    </form>
-  } @else {
-    <button type="button" [class]="itemClasses(false)" (click)="saving.set(true)">
-      {{ 'search.saveCurrent' | transloco }}
-    </button>
-  }
-</section>
+    }
+  </section>
+}

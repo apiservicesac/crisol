@@ -107,12 +107,12 @@ export class Many2oneWidget extends FieldWidget {
 
   protected async searchMore(text: string): Promise<void> {
     const { SelectRecordDialog } = await import('../../../dialogs/selectRecordDialog');
-    const picked = await this.dialogs.open<Many2oneValue, SelectRecordRequest>(SelectRecordDialog, {
+    const picked = await this.dialogs.open<Many2oneValue[], SelectRecordRequest>(SelectRecordDialog, {
       label: this.field().string,
       data: { model: this.relation(), title: this.field().string, query: text },
     });
-    if (picked) {
-      this.setValue(picked);
+    if (picked?.[0]) {
+      this.setValue(picked[0]);
     }
   }
 

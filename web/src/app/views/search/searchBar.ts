@@ -42,6 +42,8 @@ export class SearchBar {
   readonly arch = input.required<SearchArch>();
   readonly groupableFields = input.required<ComboboxOption[]>();
   readonly favorites = input<Favorite[]>([]);
+  /** The Favorites column of the panel; a dialog's search has none. */
+  readonly favoritesShown = input(true);
   readonly favoriteSaved = output<FavoriteChoice>();
   readonly favoriteRemoved = output<number>();
 

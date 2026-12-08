@@ -3,6 +3,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { ServerJson } from '../../../../core/api/serverJson';
 import { RecordApi } from '../../../../core/api/recordApi';
+import { DialogService } from '../../../../design/dialog/dialogService';
+import type { SelectRecordRequest } from '../../../dialogs/selectRecordRequest';
 import type { Many2oneValue } from '../../../../core/api/types/recordValues';
 import { Tag } from '../../../../design/tag/tag';
 import { ArchElementReader } from '../../../../core/arch/archElementReader';
@@ -39,7 +41,9 @@ import { FieldWidget } from '../fieldWidget';
           [inputId]="inputId()"
           [excludedIds]="ids()"
           [placeholder]="tags().length ? '' : ('many2many.add' | transloco)"
+          [searchable]="true"
           (selected)="add($event)"
+          (searchMoreRequested)="searchMore($event)"
         />
       }
     </div>
@@ -49,6 +53,7 @@ import { FieldWidget } from '../fieldWidget';
 })
 export class Many2manyTagsWidget extends FieldWidget {
   private readonly recordApi = inject(RecordApi);
+  private readonly dialogs = inject(DialogService);
   protected readonly ids = computed(() => ServerJson.relationIds(this.value()));
   private readonly names = injectQuery(() => ({
     ...this.recordApi.readQuery(this.field().relation ?? '', this.ids(), []),
@@ -86,6 +91,24 @@ export class Many2manyTagsWidget extends FieldWidget {
   protected add(record: Many2oneValue): void {
     this.pickedNames.update((names) => new Map(names).set(record[0], record[1]));
     this.setValue([...this.ids(), record[0]]);
+  }
+
+  /** Search more…: the related records to check, added together. */
+  protected async searchMore(text: string): Promise<void> {
+    const { SelectRecordDialog } = await import('../../../dialogs/selectRecordDialog');
+    const picked = await this.dialogs.open<Many2oneValue[], SelectRecordRequest>(SelectRecordDialog, {
+      label: this.field().string,
+      data: {
+        model: this.field().relation ?? '',
+        title: this.field().string,
+        query: text,
+        multiple: true,
+        excludedIds: this.ids(),
+      },
+    });
+    for (const record of picked ?? []) {
+      this.add(record);
+    }
   }
 
   protected remove(id: number): void {

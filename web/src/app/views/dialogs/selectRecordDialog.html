@@ -1,42 +1,73 @@
-<div class="flex dialog-md max-h-[80vh] flex-col overflow-hidden rounded-lg bg-surface shadow-overlay">
-  <h2 class="px-5 pt-5 pb-3 text-lg font-semibold">
-    {{ 'autocomplete.searchMoreTitle' | transloco: { field: data.title } }}
-  </h2>
-  <label crisol-search-box class="mx-5 mb-3">
-    <input
-      crisolSearchInput
-      cdkFocusInitial
-      [value]="query()"
-      [attr.aria-label]="'autocomplete.placeholder' | transloco"
-      [placeholder]="'autocomplete.placeholder' | transloco"
-      (input)="type($event)"
+<crisol-dialog size="select" [title]="title" [flush]="true" [closeOnDismiss]="false" (dismissed)="close()">
+  <div class="sticky top-0 z-3 flex items-center gap-4 border-b border-line bg-surface px-5 pt-3.5 pb-3">
+    <crisol-search-bar
+      class="max-w-140 flex-1"
+      [state]="collection.state()"
+      [arch]="collection.searchArch()"
+      [groupableFields]="collection.groupableFields()"
+      [favoritesShown]="false"
     />
-  </label>
-  <div class="min-h-40 flex-1 overflow-y-auto border-y border-line">
-    @if (search.isPending()) {
-      <div class="flex flex-col gap-2 p-5">
-        <crisol-skeleton class="h-4 w-2/3" /><crisol-skeleton class="h-4 w-1/2" />
+    <crisol-pager
+      class="ml-auto"
+      [label]="collection.pagerLabel()"
+      [hasPrevious]="collection.state().offset() > 0"
+      [hasNext]="
+        !collection.grouping() &&
+        (collection.totalLimited() || collection.state().offset() + collection.pageSize < collection.total())
+      "
+      (previous)="collection.movePage(-1)"
+      (next)="collection.movePage(1)"
+    />
+  </div>
+  <div class="min-h-55">
+    @if (collection.loading()) {
+      <crisol-list-skeleton [columnCount]="collection.skeletonColumnCount()" />
+    } @else if (collection.records().length === 0 && !collection.grouping()) {
+      <div class="px-6 py-14 text-center text-muted">
+        <b class="mb-1 block text-lg font-medium text-ink">{{ 'autocomplete.noRecordsTitle' | transloco }}</b>
+        {{ 'autocomplete.noRecordsHint' | transloco }}
       </div>
     } @else {
-      <ul role="listbox" [attr.aria-label]="data.title">
-        @for (result of search.data() ?? []; track result[0]) {
-          <li
-            role="option"
-            tabindex="0"
-            class="cursor-pointer border-b border-line px-5 py-2 last:border-b-0 hover:bg-canvas focus-visible:bg-canvas"
-            [attr.aria-selected]="false"
-            (click)="dialogRef.close(result)"
-            (keydown.enter)="dialogRef.close(result)"
-          >
-            {{ result[1] }}
-          </li>
-        } @empty {
-          <li class="px-5 py-4 text-muted">{{ 'autocomplete.noResults' | transloco }}</li>
-        }
-      </ul>
+      <crisol-list-view
+        class="[&_td:first-child]:pl-5 [&_th:first-child]:pl-5"
+        [label]="data.title"
+        [model]="data.model"
+        [domain]="collection.domain()"
+        [columns]="collection.columns()"
+        [optionalColumns]="[]"
+        [shownOptional]="[]"
+        [records]="collection.records()"
+        [grouped]="collection.grouping()"
+        [order]="collection.state().order()"
+        [selection]="multiple ? collection.selection : null"
+        [stale]="collection.recordsQuery.isPlaceholderData()"
+        [arch]="collection.listArch()"
+        [fields]="collection.fields()"
+        [embedded]="true"
+        (opened)="open($event)"
+        (orderChange)="collection.changeOrder($event)"
+      />
     }
   </div>
-  <div class="flex gap-2 px-5 py-3">
-    <button crisol-button type="button" (click)="dialogRef.close(null)">{{ 'common.cancel' | transloco }}</button>
-  </div>
-</div>
+  <ng-container dialogActions>
+    @if (multiple) {
+      <button
+        crisol-button
+        type="button"
+        variant="primary"
+        [disabled]="collection.selection.count() === 0"
+        (click)="selectChecked()"
+      >
+        {{ selectLabel() }}
+      </button>
+    }
+    @if (collection.canCreate()) {
+      <button crisol-button type="button" [variant]="multiple ? 'secondary' : 'primary'" (click)="create()">
+        {{ 'common.new' | transloco }}
+      </button>
+    }
+    <button crisol-button type="button" (click)="close()">
+      {{ (multiple ? 'form.dialogDiscard' : 'common.close') | transloco }}
+    </button>
+  </ng-container>
+</crisol-dialog>

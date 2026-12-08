@@ -20,6 +20,9 @@ export interface DialogOptions<Data> {
 @Injectable({ providedIn: 'root' })
 export class DialogService {
   private static readonly topOffsets = { top: '48px', raised: 'calc(48px + 8vh)' };
+  /** The focus on opening: the element marked for it, else the first field, else the first button. */
+  private static readonly initialFocus =
+    '[cdkFocusInitial], input:not([type=hidden]):not([disabled]), textarea:not([disabled]), button[crisol-button]';
 
   private readonly dialog = inject(CdkDialog);
   private readonly overlay = inject(Overlay);
@@ -31,6 +34,7 @@ export class DialogService {
       closeOnNavigation: !options.keepOnNavigation,
       ...(options.data === undefined ? {} : { data: options.data }),
       maxHeight: 'calc(100vh - 48px)',
+      autoFocus: DialogService.initialFocus,
       positionStrategy: this.overlay
         .position()
         .global()

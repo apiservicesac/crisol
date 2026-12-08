@@ -176,8 +176,10 @@
     "open": "Abrir {{name}}",
     "searchMoreTitle": "Buscar: {{field}}",
     "select": "Seleccionar",
-    "placeholder": "Buscar…",
-    "noResults": "Sin coincidencias"
+    "selectCount": "Seleccionar ({{count}})",
+    "nameField": "Nombre",
+    "noRecordsTitle": "No se encontraron registros",
+    "noRecordsHint": "Pruebe con otra búsqueda o quite los filtros."
   },
   "many2many": {
     "add": "Agregar…",

@@ -176,8 +176,10 @@
     "open": "Open {{name}}",
     "searchMoreTitle": "Search: {{field}}",
     "select": "Select",
-    "placeholder": "Search…",
-    "noResults": "No matches"
+    "selectCount": "Select ({{count}})",
+    "nameField": "Name",
+    "noRecordsTitle": "No records found",
+    "noRecordsHint": "Try another search or remove the filters."
   },
   "many2many": {
     "add": "Add…",

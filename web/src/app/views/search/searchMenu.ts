@@ -22,8 +22,9 @@ import type { SearchArch } from './searchArch';
   templateUrl: './searchMenu.html',
   host: {
     class:
-      'absolute top-full left-1/2 z-30 mt-1 grid w-172.5 max-w-[calc(100vw-32px)] -translate-x-1/2 animate-pop-in ' +
-      'overflow-hidden rounded-xl border border-line bg-surface text-base shadow-overlay md:grid-cols-3',
+      'absolute top-full left-1/2 z-30 mt-1 grid max-w-[calc(100vw-32px)] -translate-x-1/2 animate-pop-in ' +
+      'overflow-hidden rounded-xl border border-line bg-surface text-base shadow-overlay',
+    '[class]': "favoritesShown() ? 'w-172.5 md:grid-cols-3' : 'w-115 md:grid-cols-2'",
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -32,6 +33,7 @@ export class SearchMenu {
   readonly arch = input.required<SearchArch>();
   readonly groupableFields = input.required<ComboboxOption[]>();
   readonly favorites = input.required<Favorite[]>();
+  readonly favoritesShown = input(true);
   readonly favoriteSaved = output<FavoriteChoice>();
   readonly favoriteRemoved = output<number>();
 
