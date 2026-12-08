@@ -82,8 +82,11 @@
   --shadow-float: 0 2px 10px rgb(21 25 29 / 0.08);
 
   --font-*: initial;
-  --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Odoo 20's system fonts (`$o-system-fonts`): each platform's own interface font, nothing to download. */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
   /* Fixed widths of the layout: a field's label column, a list's checkbox column, and the dialogs (on a phone they
      take the screen's width less a margin). */
   --size-label-column: 150px;

@@ -26,10 +26,7 @@
             "index": "src/index.html",
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
-            "styles": ["src/styles.css"],
-            "assets": [
-              { "glob": "LICENSE", "input": "node_modules/@fontsource-variable/inter", "output": "media/inter" }
-            ]
+            "styles": ["src/styles.css"]
           },
           "configurations": {
             "production": {
