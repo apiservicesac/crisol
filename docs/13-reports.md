@@ -16,7 +16,7 @@ Phase 2.8 prints records as Odoo 20 does: a QWeb template (`ir.ui.view` of type 
 
 ## QWeb
 
-Templates are XML. In data files they are written as Odoo's `<template id inherit_id priority active>`: a template becomes an `ir.ui.view` whose arch is `<t t-name="id">` around its content (type `qweb`, no model), an extension one whose arch holds its `xpath` specs; both keep their whitespace, which QWeb outputs. Extensions apply as for other views (`docs/02-phase-0.md`); `primary` templates are not supported.
+Templates are XML. In data files they are written as Odoo's `<template id inherit_id priority active>`: a template becomes an `ir.ui.view` whose arch is `<t t-name="id">` around its content (type `qweb`, no model), an extension one whose arch holds its `xpath` specs; both keep their whitespace, which QWeb outputs. Extensions apply as for other views (`docs/15-writing-a-module.md`); `primary` templates are not supported.
 
 Directives, as Odoo 20:
 
