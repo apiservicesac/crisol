@@ -13,6 +13,6 @@ import { CatalogSpecimen } from '../catalogSpecimen';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ButtonsSection {
-  protected readonly variants: ButtonVariant[] = ['primary', 'secondary', 'soft', 'ghost', 'link', 'danger'];
+  protected readonly variants: ButtonVariant[] = ['primary', 'outline', 'secondary', 'soft', 'ghost', 'link', 'danger'];
   protected readonly iconVariants: IconButtonVariant[] = ['soft', 'ghost', 'light', 'secondary', 'accent'];
 }

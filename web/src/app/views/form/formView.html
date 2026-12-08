@@ -4,7 +4,7 @@
       @if (viewport.isPhone()) {
         <a crisol-icon-button icon="chevronLeft" [routerLink]="parentUrl()" [label]="current.name"></a>
       } @else if (canCreate()) {
-        <button crisol-button type="button" [disabled]="busy()" (click)="createRecord()">
+        <button crisol-button type="button" variant="outline" class="mr-1" [disabled]="busy()" (click)="createRecord()">
           {{ 'common.new' | transloco }}
         </button>
       }
