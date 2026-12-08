@@ -1,4 +1,4 @@
-<div crisol-search-box class="overflow-hidden pr-0">
+<div crisol-search-box appearance="pill" class="overflow-hidden">
   <div class="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
     @for (facet of facets(); track facet.key) {
       <crisol-facet-chip [facet]="facet" (removed)="state().removeFacet(facet.key, arch())" />
@@ -16,21 +16,18 @@
       [attr.aria-label]="'search.label' | transloco"
       [placeholder]="'search.placeholder' | transloco"
       [value]="text()"
+      (click)="openMenuWhenEmpty()"
       (input)="updateText($event)"
       (keydown)="onKeydown($event)"
     />
   </div>
   <button
     type="button"
-    class="grid h-full w-9 shrink-0 place-items-center border-l border-line text-muted hover:text-ink"
-    [class.bg-accent-soft]="menuOpen()"
-    [class.text-accent]="menuOpen()"
+    class="h-full w-4 shrink-0"
     [attr.aria-expanded]="menuOpen()"
     [attr.aria-label]="'search.toggleMenu' | transloco"
     (click)="menuOpen.set(!menuOpen())"
-  >
-    <crisol-icon [name]="menuOpen() ? 'chevronUp' : 'chevronDown'" />
-  </button>
+  ></button>
 </div>
 
 @if (suggestions().length > 0) {

@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input
 import { SearchInput } from '../../design/searchBox/searchInput';
 import { SearchBox } from '../../design/searchBox/searchBox';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Icon } from '../../design/icon/icon';
 import type { SelectOption } from '../../design/select/select';
 import type { CollectionState } from './collectionState';
 import { FacetChip } from './facetChip';
@@ -14,7 +13,7 @@ import { SearchMenu } from './searchMenu';
 /** Facet chips, free text that becomes a field search, and the toggle of the search menu. */
 @Component({
   selector: 'crisol-search-bar',
-  imports: [SearchInput, SearchBox, FacetChip, Icon, SearchMenu, TranslocoPipe],
+  imports: [SearchInput, SearchBox, FacetChip, SearchMenu, TranslocoPipe],
   templateUrl: './searchBar.html',
   host: {
     class: 'relative block',
@@ -43,6 +42,13 @@ export class SearchBar {
       this.text.set(event.target.value);
       this.activeIndex.set(0);
       this.menuOpen.set(false);
+    }
+  }
+
+  /** A click in the empty field opens the filters, groupings and favorites, as Odoo 20's search. */
+  protected openMenuWhenEmpty(): void {
+    if (this.text() === '') {
+      this.menuOpen.set(true);
     }
   }
 
