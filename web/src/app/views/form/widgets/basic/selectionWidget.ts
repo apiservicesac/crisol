@@ -30,7 +30,6 @@ import { FieldWidget } from '../fieldWidget';
         [value]="selected()"
         [disabled]="readonly()"
         [invalid]="invalid()"
-        [dirty]="changed()"
         (valueChange)="choose($event)"
       />
     }

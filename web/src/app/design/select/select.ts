@@ -45,7 +45,6 @@ export class Select {
   readonly disabled = input(false);
   readonly invalid = input(false);
   readonly inline = input(false);
-  readonly dirty = input(false);
 
   protected choose(event: Event): void {
     if (event.target instanceof HTMLSelectElement) {
@@ -64,9 +63,6 @@ export class Select {
   private readonly background = computed(() => {
     if (this.invalid()) {
       return 'bg-danger-soft';
-    }
-    if (this.dirty()) {
-      return 'bg-dirty';
     }
     return this.inline() ? 'bg-transparent' : 'bg-surface';
   });

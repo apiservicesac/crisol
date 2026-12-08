@@ -29,14 +29,10 @@ export class Input {
 
   readonly appearance = input<InputAppearance>('boxed');
   readonly invalid = input(false);
-  readonly dirty = input(false);
 
   private readonly background = computed(() => {
     if (this.invalid()) {
       return 'bg-danger-soft';
-    }
-    if (this.dirty()) {
-      return 'bg-dirty';
     }
     return this.appearance() === 'boxed' ? 'bg-surface' : 'bg-transparent';
   });

@@ -394,7 +394,6 @@
       "empty": "Vacío",
       "readonly": "Solo lectura",
       "invalid": "Inválido",
-      "dirty": "Editado",
       "select": "Selección",
       "selectDisabled": "Selección desactivada",
       "selectInvalid": "Selección inválida",

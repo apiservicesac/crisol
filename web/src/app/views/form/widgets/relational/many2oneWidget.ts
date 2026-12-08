@@ -12,7 +12,6 @@ import { FieldWidget } from '../fieldWidget';
       [displayText]="displayText()"
       [placeholder]="placeholder()"
       [invalid]="invalid()"
-      [dirty]="changed()"
       [clearable]="!field().required"
       (selected)="setValue($event)"
       (cleared)="setValue(false)"

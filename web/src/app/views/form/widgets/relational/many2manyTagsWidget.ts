@@ -83,7 +83,7 @@ export class Many2manyTagsWidget extends FieldWidget {
     if (this.invalid()) {
       return 'border-danger bg-danger-soft';
     }
-    return `border-transparent hover:border-line-strong focus-within:border-accent ${this.changed() ? 'bg-dirty' : ''}`;
+    return 'border-transparent hover:border-line-strong focus-within:border-accent';
   });
 
   protected add(record: Many2oneValue): void {

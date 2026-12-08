@@ -26,7 +26,6 @@ import { FieldWidget } from '../../../views/form/widgets/fieldWidget';
         [value]="selected()"
         [disabled]="readonly()"
         [invalid]="invalid()"
-        [dirty]="changed()"
         (valueChange)="choose($event)"
       />
       @if (mismatch()) {

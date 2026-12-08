@@ -17,7 +17,6 @@ import { FieldWidget } from '../fieldWidget';
       [placeholder]="placeholder()"
       [readOnly]="readonly()"
       [invalid]="invalid()"
-      [dirty]="changed()"
       [attr.aria-required]="field().required || null"
       (input)="setValue(inputValue($event))"
     />

@@ -26,7 +26,6 @@ export class RecordAutocomplete {
   readonly excludedIds = input<number[]>([]);
   readonly placeholder = input('');
   readonly invalid = input(false);
-  readonly dirty = input(false);
   readonly clearable = input(false);
   readonly selected = output<Many2oneValue>();
   readonly cleared = output();

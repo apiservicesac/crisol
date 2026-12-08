@@ -19,7 +19,6 @@
             [options]="options(privilege)"
             [value]="chosen(privilege)"
             [placeholder]="privilege.placeholder || ('privileges.none' | transloco)"
-            [dirty]="changed()"
             [ariaLabel]="privilege.name"
             (valueChange)="choose(privilege, $event)"
           />

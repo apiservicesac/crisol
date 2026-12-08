@@ -394,7 +394,6 @@
       "empty": "Empty",
       "readonly": "Read-only",
       "invalid": "Invalid",
-      "dirty": "Edited",
       "select": "Select",
       "selectDisabled": "Select disabled",
       "selectInvalid": "Select invalid",

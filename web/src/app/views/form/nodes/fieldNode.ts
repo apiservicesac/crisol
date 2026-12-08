@@ -25,9 +25,6 @@ import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
             [attr.title]="labelHint()"
           >
             {{ label() }}
-            @if (required() && !readonly()) {
-              <span class="text-danger" aria-hidden="true"> *</span>
-            }
           </label>
         }
         @if (showsText() && display() === 'inline') {
@@ -82,11 +79,6 @@ export class FieldNode {
       !this.form.editable() ||
       Boolean(this.field()?.readonly) ||
       ExpressionEvaluator.evaluateModifier(this.node().attrs['readonly'], this.form.state.values()),
-  );
-  protected readonly required = computed(
-    () =>
-      Boolean(this.field()?.required) ||
-      ExpressionEvaluator.evaluateModifier(this.node().attrs['required'], this.form.state.values()),
   );
   protected readonly invalid = computed(() => this.form.invalidFieldNames().has(this.fieldName()));
   protected readonly labelHint = computed(() => {

@@ -18,7 +18,6 @@
       [value]="text()"
       [placeholder]="placeholder()"
       [invalid]="invalid()"
-      [dirty]="changed()"
       [attr.aria-required]="field().required || null"
       (input)="type(inputValue($event))"
       (change)="commit()"

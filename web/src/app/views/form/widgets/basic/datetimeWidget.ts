@@ -15,7 +15,6 @@ import { FieldWidget } from '../fieldWidget';
       [value]="localText()"
       [readOnly]="readonly()"
       [invalid]="invalid()"
-      [dirty]="changed()"
       (input)="update($event)"
     />
   `,

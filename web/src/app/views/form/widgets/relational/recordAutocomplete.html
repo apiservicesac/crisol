@@ -12,7 +12,6 @@
   [value]="typedText() ?? displayText()"
   [placeholder]="placeholder() || ('autocomplete.placeholder' | transloco)"
   [invalid]="invalid()"
-  [dirty]="dirty()"
   (focus)="openList($event)"
   (blur)="close()"
   (input)="type($event)"
