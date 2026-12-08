@@ -30,7 +30,6 @@ import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
 import { CollectionStateStore } from '../search/collectionStateStore';
 import { ControlPanel } from '../controlPanel/controlPanel';
 import { GearMenu, type GearAction } from '../controlPanel/gearMenu';
-import { PrintMenu } from '../controlPanel/printMenu';
 import { Pager } from '../controlPanel/pager';
 import { StatButtons } from '../controlPanel/statButtons';
 import { FormContext } from './host/formContext';
@@ -58,7 +57,6 @@ import type { LeaveConfirmation } from './host/unsavedChangesGuard';
     HeaderOverflow,
     GearMenu,
     Icon,
-    PrintMenu,
     IconButton,
     Pager,
     RouterLink,

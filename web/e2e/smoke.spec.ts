@@ -78,7 +78,7 @@ test.describe('smoke', () => {
     await session.createLetterheadReport();
     const id = await session.createContact('Printed Contact');
     await page.goto(`/crisol/contacts/${id.toString()}`);
-    await page.getByRole('button', { name: 'Print' }).click();
+    await page.getByRole('button', { name: 'Actions' }).click();
     const printed = context.waitForEvent('page');
     await page.getByRole('menuitem', { name: 'Letterhead' }).first().click();
     const report = await printed;

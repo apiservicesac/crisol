@@ -9,11 +9,13 @@
         </button>
       }
       <crisol-breadcrumbs [crumbs]="breadcrumbs()">
-        @if (!viewport.isPhone() && gearActions().length > 0) {
-          <crisol-gear-menu [actions]="gearActions()" (selected)="runGearAction($event)" />
-        }
         @if (!viewport.isPhone()) {
-          <crisol-print-menu [model]="current.model" [ids]="printedIds()" [singleRecord]="true" />
+          <crisol-gear-menu
+            [actions]="gearActions()"
+            [printModel]="current.model"
+            [printIds]="printedIds()"
+            (selected)="runGearAction($event)"
+          />
         }
         @if (form.state.dirty() || isNew()) {
           <button
@@ -44,10 +46,13 @@
     </div>
     <div panelEnd class="flex items-center gap-2">
       @if (viewport.isPhone()) {
-        <crisol-print-menu [model]="current.model" [ids]="printedIds()" [singleRecord]="true" [boxed]="true" />
-        @if (gearActions().length > 0) {
-          <crisol-gear-menu [actions]="gearActions()" [boxed]="true" (selected)="runGearAction($event)" />
-        }
+        <crisol-gear-menu
+          [actions]="gearActions()"
+          [printModel]="current.model"
+          [printIds]="printedIds()"
+          [boxed]="true"
+          (selected)="runGearAction($event)"
+        />
       } @else if (position() >= 0) {
         <crisol-pager
           [label]="position() + 1 + ' / ' + recordIds().length"
