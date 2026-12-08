@@ -3,7 +3,11 @@ import type { ArchElement } from '../../core/api/types/viewArch';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import { FormContext } from './host/formContext';
 
-/** `<field widget="statusbar">` in the header: the selection as arrow steps, clickable with `clickable="1"`. */
+/**
+ * `<field widget="statusbar">` in the header: the selection as arrow steps, clickable with `clickable="1"`. As in
+ * Odoo, every step is outlined and the current one is tinted with the accent; the outline is the step's own shape
+ * drawn one pixel larger than its fill.
+ */
 @Component({
   selector: 'crisol-statusbar',
   template: `
@@ -15,7 +19,8 @@ import { FormContext } from './host/formContext';
         [attr.aria-current]="step.value === current() ? 'step' : null"
         (click)="choose(step.value)"
       >
-        {{ step.label }}
+        <span [class]="fillClasses(step.value === current(), first)"></span>
+        <span class="relative">{{ step.label }}</span>
       </button>
     }
   `,
@@ -40,9 +45,17 @@ export class Statusbar {
 
   protected stepClasses(active: boolean, first: boolean): string {
     return (
-      'flex h-8 items-center pr-4 font-medium disabled:cursor-default ' +
+      'relative flex h-control items-center pr-4 whitespace-nowrap disabled:cursor-default ' +
       (first ? 'status-arrow-first rounded-l-sm pl-3.5 ' : '-ml-1.5 status-arrow pl-5.5 ') +
-      (active ? 'bg-accent text-on-accent' : 'bg-sunken text-muted')
+      (active ? 'z-10 bg-accent-line font-semibold text-accent' : 'bg-line text-muted hover:text-ink')
+    );
+  }
+
+  protected fillClasses(active: boolean, first: boolean): string {
+    return (
+      'absolute inset-px ' +
+      (first ? 'status-arrow-first rounded-l-xs ' : 'status-arrow ') +
+      (active ? 'bg-accent-soft' : 'bg-surface')
     );
   }
 
