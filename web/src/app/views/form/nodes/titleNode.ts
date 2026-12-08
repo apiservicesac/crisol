@@ -19,7 +19,7 @@ import { FieldNode } from './fieldNode';
       }
     </h1>
   `,
-  host: { class: 'mb-5 block' },
+  host: { class: 'mb-3 block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TitleNode {

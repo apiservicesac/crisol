@@ -113,7 +113,7 @@ export class FieldNode {
     loader: ({ params }) => this.widgets.load(params),
   });
   protected readonly widget = computed(() => (this.loadedWidget.hasValue() ? this.loadedWidget.value() : null));
-  /** Odoo's `oe_avatar`: the record's picture floats to the top right of the sheet. */
+  /** Odoo's `oe_avatar`: the record's picture sits left of the title, as Odoo 19 and 20 Enterprise. */
   private readonly isAvatar = computed(() => new ArchElementReader(this.node()).hasClass('oe_avatar'));
   protected readonly widgetInputs = computed(() => ({
     fieldName: this.fieldName(),
@@ -138,7 +138,7 @@ export class FieldNode {
       case 'inline':
         return 'inline';
       default:
-        return this.isAvatar() ? 'float-right mb-2 ml-4 block' : 'block py-1';
+        return this.isAvatar() ? 'float-left mr-5 mb-3 block' : 'block py-1';
     }
   });
 }

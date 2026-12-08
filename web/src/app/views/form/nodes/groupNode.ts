@@ -40,7 +40,7 @@ interface GroupEntry {
       }
     </div>
   `,
-  host: { class: 'block' },
+  host: { class: 'block clear-both' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupNode {
