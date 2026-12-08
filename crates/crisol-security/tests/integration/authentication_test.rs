@@ -83,23 +83,23 @@ async fn changing_the_password_closes_the_other_sessions() {
 #[test]
 fn the_attempt_limiter_counts_per_kind_and_key() {
     let limiter = AttemptLimiter::new();
-    let kind = AttemptKind::FailedLoginByLogin;
-    for _ in 0..kind.limit() {
+    let kind = AttemptKind::FAILED_LOGIN_BY_LOGIN;
+    for _ in 0..kind.limit {
         limiter.check(kind, "Ana").unwrap();
         limiter.record(kind, "Ana");
     }
     assert!(matches!(
         limiter.check(kind, " ana "),
-        Err(SecurityError::TooManyAttempts { retry_after }) if retry_after <= kind.window()
+        Err(SecurityError::TooManyAttempts { retry_after }) if retry_after <= kind.window
     ));
     limiter.check(kind, "bob").unwrap();
     limiter
-        .check(AttemptKind::FailedLoginByAddress, "ana")
+        .check(AttemptKind::FAILED_LOGIN_BY_ADDRESS, "ana")
         .unwrap();
     limiter.clear(kind, "ana");
     limiter.check(kind, "ana").unwrap();
-    let reset = AttemptKind::PasswordResetByLogin;
-    for _ in 0..reset.limit() {
+    let reset = AttemptKind::new("module.reset_by_login", 3, AttemptKind::FIFTEEN_MINUTES);
+    for _ in 0..reset.limit {
         limiter.attempt(reset, "ana").unwrap();
     }
     assert!(limiter.attempt(reset, "ana").is_err());

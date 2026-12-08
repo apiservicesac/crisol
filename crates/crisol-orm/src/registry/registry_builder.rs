@@ -11,7 +11,7 @@ use super::{
     ModelResolver, ModelSchema, PrecisionProvider, RecordObserver, Registry, RegistryValidator,
     RelatedResolver, SignInObserver, TriggerIndex, ViewProcessor,
 };
-use crate::{MethodDefinition, MethodHandler, Module};
+use crate::{MethodDefinition, MethodHandler, Module, ModuleRoute};
 
 /// Collects what each module registers, in dependency order, and merges it
 /// into a `Registry`: `ModelResolver` resolves inheritance,
@@ -32,6 +32,7 @@ pub struct RegistryBuilder {
     view_processors: Vec<Arc<dyn ViewProcessor>>,
     sign_in_observers: Vec<Arc<dyn SignInObserver>>,
     precision_provider: Option<Arc<dyn PrecisionProvider>>,
+    routes: Vec<Arc<dyn ModuleRoute>>,
     job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
     errors: Vec<CrisolError>,
 }
@@ -134,6 +135,24 @@ impl RegistryBuilder {
         self.view_processors.push(processor);
     }
 
+    /// Adds an HTTP route under `/api/v1` (`ModuleRoute`); a method and path
+    /// belong to one route.
+    pub fn route(&mut self, route: impl ModuleRoute + 'static) {
+        let taken = self
+            .routes
+            .iter()
+            .any(|existing| existing.method() == route.method() && existing.path() == route.path());
+        if taken {
+            self.errors.push(CrisolError::InvalidDefinition(format!(
+                "the route {:?} {} is registered twice",
+                route.method(),
+                route.path()
+            )));
+            return;
+        }
+        self.routes.push(Arc::new(route));
+    }
+
     /// Registers what reads the digits of named decimal precisions.
     pub fn precision_provider(&mut self, provider: Arc<dyn PrecisionProvider>) {
         self.precision_provider = Some(provider);
@@ -203,6 +222,7 @@ impl RegistryBuilder {
             view_processors: self.view_processors,
             sign_in_observers: self.sign_in_observers,
             precision_provider: self.precision_provider,
+            routes: self.routes,
             job_handlers: self.job_handlers,
             module_order: order,
             available_modules: Vec::new(),

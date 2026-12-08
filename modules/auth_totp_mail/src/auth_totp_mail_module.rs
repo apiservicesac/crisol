@@ -5,6 +5,7 @@ use crisol_macros::module;
 use crisol_orm::{Module, RegistryBuilder};
 
 use crate::models::{TotpMailSettings, UserTotpMail};
+use crate::routes::SecondFactorResendRoute;
 use crate::services::{SecurityUpdateNotifier, TotpInvitations, TotpMailLogin};
 
 /// Registers the second factor by email, its policy setting, the security
@@ -22,6 +23,7 @@ impl Module for AuthTotpMailModule {
         UserTotpMail::register_methods(registry);
         TotpMailSettings::register_methods(registry);
         registry.record_observer(Arc::new(SecurityUpdateNotifier));
+        registry.route(SecondFactorResendRoute);
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

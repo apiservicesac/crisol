@@ -5,6 +5,7 @@ use crisol_macros::module;
 use crisol_orm::{Module, RegistryBuilder};
 
 use crate::models::{RateLimitLog, TotpWizard, TrustedDevice, UserTotp};
+use crate::routes::SecondFactorRoute;
 use crate::services::{TotpActivation, TotpLogin, TotpRateLimit, TrustedDeviceRevoker};
 
 /// Registers two-factor authentication: the users' secret, the activation
@@ -21,6 +22,7 @@ impl Module for AuthTotpModule {
         UserTotp::register_methods(registry);
         TotpWizard::register_methods(registry);
         registry.record_observer(Arc::new(TrustedDeviceRevoker));
+        registry.route(SecondFactorRoute);
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

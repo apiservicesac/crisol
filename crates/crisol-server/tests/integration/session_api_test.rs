@@ -260,7 +260,7 @@ async fn administrators_logging_in_save_the_base_url_and_signup_needs_its_module
 async fn wrong_passwords_lock_the_login_for_a_while() {
     let server = TestServer::start("api_login_attempts").await;
     let wrong = json!({ "login": "admin", "password": "wrong-password" });
-    for _ in 0..AttemptKind::FailedLoginByLogin.limit() {
+    for _ in 0..AttemptKind::FAILED_LOGIN_BY_LOGIN.limit {
         let (status, _, _) = server
             .call("POST", "/api/v1/session/login", None, wrong.clone())
             .await;
@@ -276,26 +276,6 @@ async fn wrong_passwords_lock_the_login_for_a_while() {
         .await;
     assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "{body}");
     assert_eq!(body["error"]["code"], "too_many_requests");
-    for _ in 0..AttemptKind::PasswordResetByLogin.limit() {
-        let (status, _, _) = server
-            .call(
-                "POST",
-                "/api/v1/auth/reset_password",
-                None,
-                json!({ "login": "nobody" }),
-            )
-            .await;
-        assert_ne!(status, StatusCode::TOO_MANY_REQUESTS);
-    }
-    let (status, _, _) = server
-        .call(
-            "POST",
-            "/api/v1/auth/reset_password",
-            None,
-            json!({ "login": "nobody" }),
-        )
-        .await;
-    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
 }
 
 #[tokio::test]

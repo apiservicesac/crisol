@@ -9,7 +9,7 @@ use crate::services::{TotpActivation, TotpLogin, TrustedDevices};
 /// Two-factor authentication of users (Odoo's `res.users` in
 /// `auth_totp`): the secret never leaves the server, the buttons of My
 /// Preferences and of the user form, and the methods the login's second
-/// step calls (`SecondFactor` in `crisol-server`).
+/// step calls (the server's `SecondFactor` and `SecondFactorRoute`).
 #[extend(model = "res.users")]
 pub struct UserTotp {
     #[field(string = "TOTP Secret", sensitive, readonly)]
@@ -64,7 +64,7 @@ impl UserTotp {
         })
     }
 
-    /// `{"key"}` of the browser's `td_id` cookie → whether it is trusted.
+    /// `{"cookies"}` of the browser → whether its `td_id` cookie is a trusted device.
     #[api(private)]
     async fn mfa_trusted_device(
         environment: &mut Environment,
@@ -73,7 +73,8 @@ impl UserTotp {
     ) -> Result<Json, OrmError> {
         let user_id = records.ids().first().copied().unwrap_or_default();
         let key = arguments
-            .get("key")
+            .get("cookies")
+            .and_then(|cookies| cookies.get(TrustedDevices::COOKIE))
             .and_then(Json::as_str)
             .unwrap_or_default();
         Ok(Json::Bool(

@@ -14,6 +14,8 @@ pub struct TrustedDevices;
 
 impl TrustedDevices {
     pub const AGE_PARAMETER: &'static str = "auth_totp.trusted_device_age";
+    /// Odoo's cookie of a trusted browser.
+    pub const COOKIE: &'static str = "td_id";
     pub const DEFAULT_AGE_DAYS: i64 = 90;
 
     /// Trusts a new browser of the user: answers `{"key", "max_age"}`, the

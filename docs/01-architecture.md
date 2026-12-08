@@ -136,14 +136,14 @@ crisol-server (security, loader, orm; never a module) ◄── crisol-cli (comp
 
 - **The kernel does not know `base`.** No crate under `crates/` depends on a module (`crisol-testkit` included); tests that need `base` list it as their own dev-dependency. Where kernel SQL must touch a table `base` declares, the crate owns the model (`crisol-jobs` declares `crisol.job` and `ir.cron`; base registers them and adds its relations with `#[extend]`) or names the table through a checked contract (`SecuritySchema`, tested against base's registry).
 - **`base` holds no infrastructure.** HTTP, SMTP, PDF merging, images and MIME live in `crisol-transport`; `base` reads its settings (`MailServerSettings`) and calls it.
-- **The server only transports.** Business rules of modules reach requests through registry extension points: record observers (language activation, the chatter), view processors (tax ID label, address format) and sign-in observers (`web.base.url`). The server keeps authentication, sessions, (de)serialization and the generic endpoints.
+- **The server only transports.** Business rules of modules reach requests through registry extension points: record observers (language activation, the chatter), view processors (tax ID label, address format), sign-in observers (`web.base.url`) and module routes (`ModuleRoute`: signup links, the second factor; `docs/03-api.md`). The server keeps authentication, sessions and cookies, attempt limits, (de)serialization and the generic endpoints.
 - **Modules depend on modules through their crates** (`crisol-module-mail` depends on `crisol-module-base`) and name each other's models with `Model::NAME`.
 
 ### Folder conventions
 
 - One type per file, named after the type; a folder groups the files of one concern and its `mod.rs` only declares and re-exports.
 - A crate's `lib.rs` re-exports its API from the root: other crates write `crisol_loader::ModuleInstaller`, never `crisol_loader::install::...`.
-- Modules: `src/models/<domain>/`, `src/services/<domain>/`, `src/jobs/`; the data, views, security and i18n files next to `src/`, declared in `manifest.toml`.
+- Modules: `src/models/<domain>/`, `src/services/<domain>/`, `src/jobs/`, `src/routes/`, `src/migrations/`; the data, views, security and i18n files next to `src/`, declared in `manifest.toml`.
 - Crate-internal items are `pub(crate)`; the workspace warns on `unreachable_pub`.
 
 ### Structure of a module
@@ -171,6 +171,8 @@ modules/sale/
 │   │   └── send_quotation.rs     # impl JobHandler { fn name() -> "sale.send_quotation" }
 │   ├── migrations/
 │   │   └── rename_order_note.rs  # impl ModuleMigration (docs/14-migrations.md)
+│   ├── routes/
+│   │   └── portal_order_route.rs # impl ModuleRoute, when the module adds HTTP endpoints
 │   └── views/
 │       └── order_view_processor.rs    # impl ViewProcessor, when views need it
 ├── data/  views/  security/  report/

@@ -1,41 +1,32 @@
 use std::time::Duration;
 
-/// What an `AttemptLimiter` counts, each with its own limit in a sliding
-/// window.
+/// What an `AttemptLimiter` counts, with its limit in a sliding window:
+/// the server's sign-in limits below, and the limits module routes declare
+/// (`RouteAttemptLimit`), told apart by name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum AttemptKind {
-    /// Wrong passwords for one login.
-    FailedLoginByLogin,
-    /// Wrong passwords from one address, whatever the login.
-    FailedLoginByAddress,
-    /// Reset links asked for one login or email.
-    PasswordResetByLogin,
-    /// Reset links asked from one address.
-    PasswordResetByAddress,
-    /// Second factor codes given or sent again from one address.
-    SecondFactorByAddress,
+pub struct AttemptKind {
+    pub name: &'static str,
+    pub limit: usize,
+    pub window: Duration,
 }
 
 impl AttemptKind {
     pub const FIFTEEN_MINUTES: Duration = Duration::from_secs(15 * 60);
-    pub const ONE_HOUR: Duration = Duration::from_secs(3600);
+    /// Wrong passwords for one login.
+    pub const FAILED_LOGIN_BY_LOGIN: Self =
+        Self::new("failed_login_by_login", 10, Self::FIFTEEN_MINUTES);
+    /// Wrong passwords from one address, whatever the login.
+    pub const FAILED_LOGIN_BY_ADDRESS: Self =
+        Self::new("failed_login_by_address", 50, Self::FIFTEEN_MINUTES);
+    /// Second factor codes given or sent again from one address.
+    pub const SECOND_FACTOR_BY_ADDRESS: Self =
+        Self::new("second_factor_by_address", 30, Self::FIFTEEN_MINUTES);
 
-    pub fn limit(self) -> usize {
-        match self {
-            Self::FailedLoginByLogin => 10,
-            Self::FailedLoginByAddress => 50,
-            Self::PasswordResetByLogin => 3,
-            Self::PasswordResetByAddress => 10,
-            Self::SecondFactorByAddress => 30,
-        }
-    }
-
-    pub fn window(self) -> Duration {
-        match self {
-            Self::FailedLoginByLogin | Self::FailedLoginByAddress | Self::SecondFactorByAddress => {
-                Self::FIFTEEN_MINUTES
-            }
-            Self::PasswordResetByLogin | Self::PasswordResetByAddress => Self::ONE_HOUR,
+    pub const fn new(name: &'static str, limit: usize, window: Duration) -> Self {
+        Self {
+            name,
+            limit,
+            window,
         }
     }
 }

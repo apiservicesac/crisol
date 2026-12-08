@@ -1,9 +1,10 @@
 use chrono::Utc;
 use crisol_core::{DomainParser, FieldValues, Value};
 use crisol_module_auth_signup::AuthSignupModule;
+use crisol_module_auth_signup::routes::{PasswordResetRoute, SignupInfoRoute};
 use crisol_module_base::BaseModule;
 use crisol_module_mail::MailModule;
-use crisol_orm::{Environment, SearchOptions};
+use crisol_orm::{Environment, ModuleRoute, RouteRequest, RouteResponse, SearchOptions};
 use crisol_security::Authenticator;
 use crisol_testkit::{SmtpCatcher, TestDatabase};
 use crisol_transport::EgressPolicy;
@@ -256,4 +257,27 @@ async fn users_who_logged_in_get_a_reset_link_that_expires() {
         .await
         .unwrap();
     assert_eq!(expired, json!(false));
+}
+
+#[tokio::test]
+async fn the_signup_routes_answer_a_bad_link_with_not_found_and_limit_resets() {
+    let catcher = SmtpCatcher::start().await;
+    let (_database, mut environment) = database("signup_routes", &catcher).await;
+    let request = RouteRequest {
+        query: [("token".to_owned(), "nonsense".to_owned())].into(),
+        ..RouteRequest::default()
+    };
+    let answer = SignupInfoRoute
+        .handle(&mut environment, &request)
+        .await
+        .unwrap();
+    assert_eq!(
+        answer,
+        RouteResponse::NotFound(SignupInfoRoute::INVALID.to_owned())
+    );
+    assert!(PasswordResetRoute.runs_after_answer());
+    assert_eq!(
+        PasswordResetRoute.attempt_limits(),
+        [PasswordResetRoute::BY_ADDRESS, PasswordResetRoute::BY_LOGIN]
+    );
 }

@@ -3,6 +3,7 @@
 //! with its QR code, the login's second step and trusted browsers.
 
 pub mod models;
+pub mod routes;
 pub mod services;
 
 mod auth_totp_module;

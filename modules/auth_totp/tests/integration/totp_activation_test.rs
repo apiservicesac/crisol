@@ -1,10 +1,11 @@
 use chrono::Utc;
 use crisol_core::{FieldValues, Value};
 use crisol_module_auth_totp::AuthTotpModule;
+use crisol_module_auth_totp::routes::SecondFactorRoute;
 use crisol_module_auth_totp::services::{Base32, Totp, TrustedDevices};
 use crisol_module_base::BaseModule;
-use crisol_orm::Environment;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::{Environment, ModuleRoute, RouteAccess, RouteRequest, RouteResponse};
 use crisol_security::Authenticator;
 use crisol_testkit::TestDatabase;
 use serde_json::{Value as Json, json};
@@ -234,7 +235,7 @@ async fn trusted_browsers_skip_the_code_until_the_password_changes() {
             &mut environment,
             ann,
             "mfa_trusted_device",
-            json!({"key": key})
+            json!({"cookies": {"td_id": key}})
         )
         .await,
         json!(true)
@@ -244,7 +245,7 @@ async fn trusted_browsers_skip_the_code_until_the_password_changes() {
             &mut environment,
             ann,
             "mfa_trusted_device",
-            json!({"key": "forged"})
+            json!({"cookies": {"td_id": "forged"}})
         )
         .await,
         json!(false)
@@ -261,7 +262,7 @@ async fn trusted_browsers_skip_the_code_until_the_password_changes() {
             &mut environment,
             ann,
             "mfa_trusted_device",
-            json!({"key": key})
+            json!({"cookies": {"td_id": key}})
         )
         .await,
         json!(false)
@@ -419,5 +420,26 @@ async fn the_code_limit_lifts_after_an_hour() {
     assert!(
         again["error"].as_str().unwrap().contains("double-check"),
         "attempts older than an hour no longer count: {again}"
+    );
+}
+
+#[tokio::test]
+async fn the_second_factor_route_refuses_a_wrong_code_in_the_users_words() {
+    let (database, ann, session) = database("totp_route").await;
+    let mut environment = as_user(&database, ann, session).await;
+    enable(&mut environment, ann).await;
+    let request = RouteRequest {
+        body: json!({"code": "000000", "remember": true}),
+        user_id: Some(ann),
+        ..RouteRequest::default()
+    };
+    assert_eq!(SecondFactorRoute.access(), RouteAccess::PendingSession);
+    let answer = SecondFactorRoute
+        .handle(&mut environment, &request)
+        .await
+        .unwrap();
+    assert!(
+        matches!(&answer, RouteResponse::Refused(reason) if reason.contains("double-check")),
+        "{answer:?}"
     );
 }

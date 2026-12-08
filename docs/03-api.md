@@ -38,7 +38,7 @@ When an installed module asks for a second factor (`auth_totp`, `docs/12-phone-s
 - `POST /api/v1/session/mfa` `{ "code": "123456", "remember": true }` → 200 + session info: the session opens (and the login is logged); with `remember`, a `td_id` cookie trusts the browser for `auth_totp.trusted_device_age` days. A wrong code → 422 with the reason; the session stays pending. Without a pending session → 401.
 - `POST /api/v1/session/mfa/resend` → 204: sends the code again (by email for `totp_mail`); 422 with the reason when it cannot (the hourly limit, the mail server).
 
-The server only calls private methods modules declare on `res.users` (`mfa_type`, `mfa_trusted_device`, `mfa_prepare`, `mfa_check`, `mfa_trust_device`, described on `SecondFactor`), so without such a module login is one step.
+The login only calls private methods modules declare on `res.users` (`mfa_type`, `mfa_trusted_device` with the browser's cookies, `mfa_prepare`, described on `SecondFactor`), so without such a module login is one step. The two endpoints above are routes of the modules (`auth_totp`'s `SecondFactorRoute`, `auth_totp_mail`'s `SecondFactorResendRoute`, see "Module routes" below): 404 without them.
 
 `POST /api/v1/session/logout` → 204, cookie cleared.
 
@@ -52,7 +52,7 @@ Administrators logging in save the address they reached the server at as `web.ba
 
 ### Signup links (`auth_signup`)
 
-Without a session; 404 when `auth_signup` is not installed (`docs/11-messaging.md`):
+Routes of `auth_signup` (`SignupInfoRoute`, `SignupRoute`, `PasswordResetRoute`), without a session; 404 when the module is not installed (`docs/11-messaging.md`):
 
 - `GET /api/v1/auth/signup?token=…` → `{ "token", "name", "login" }` of a valid invitation or reset link, 404 for an invalid, expired or spent one.
 - `POST /api/v1/auth/signup` `{ "token", "password" }`: sets the password (ending every session the user had), spends the link and answers like `POST /api/v1/session/login`: the session (cookie and session body), or `{ "mfa": "<kind>" }` with a pending session when the user has a second factor, which `POST /api/v1/session/mfa` completes. A link never skips the second factor.
@@ -72,6 +72,11 @@ Without a session; 404 when `auth_signup` is not installed (`docs/11-messaging.m
 ```
 
 `lang_parameters` are the strftime formats of the user's language (`res.lang`), which the web client formats dates and times with, as Odoo. `modules` are the installed modules in load order: the web client turns on the addons of those it has one for (`mail`'s chatter, inbox and activity menu) instead of probing for them.
+
+
+### Module routes
+
+A module adds HTTP endpoints under `/api/v1` with `registry.route(..)` and a type implementing `ModuleRoute` (Odoo's `@http.route` in a module's controllers), kept in its `src/routes/` folder: a method, an exact path, a summary for `GET /api/openapi.json`, who may call it (`RouteAccess::Public`, or `PendingSession` for a session waiting for its second factor, whose calls count against the address's second factor attempts) and its attempt limits (`RouteAttemptLimit`, per address or per a text of the body). The server reaches them through the API's fallback, so a module installed while it runs answers at once, and keeps what every route shares: the limits, one transaction as the superuser, and the sessions and cookies. A route answers `RouteResponse`: JSON, 204, 404, a refusal (422, the transaction still commits), `SignIn { user_id }` (the server asks for the second factor or opens the session) or `SessionCompleted { cookies }` (the pending session opens, with the route's cookies set `HttpOnly`, `SameSite=Lax`, `Secure` behind HTTPS). A route that `runs_after_answer` gets 204 at once and runs afterwards, its failures going to the log.
 
 ## Menus and actions
 

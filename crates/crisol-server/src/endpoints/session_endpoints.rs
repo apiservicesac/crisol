@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::State;
-use axum::http::{HeaderMap, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use crisol_core::{Domain, ServerDateFormat, Value};
 use crisol_orm::{Environment, SearchOptions};
@@ -10,7 +10,7 @@ use serde_json::{Value as JsonValue, json};
 use crate::http::SessionCookie;
 use crate::http::{RequestBaseUrl, RequestClient};
 use crate::request_scope::RequestScope;
-use crate::requests::{LoginRequest, SecondFactorRequest};
+use crate::requests::LoginRequest;
 use crate::responses::DisplayNames;
 use crate::second_factor::SecondFactor;
 use crate::{ApiError, ApiResult, ServerState};
@@ -55,41 +55,33 @@ impl SessionEndpoints {
         let address = RequestClient::describe(headers).ip_address;
         state
             .attempts
-            .check(AttemptKind::FailedLoginByLogin, login)?;
+            .check(AttemptKind::FAILED_LOGIN_BY_LOGIN, login)?;
         if let Some(address) = &address {
             state
                 .attempts
-                .check(AttemptKind::FailedLoginByAddress, address)?;
+                .check(AttemptKind::FAILED_LOGIN_BY_ADDRESS, address)?;
         }
         match Authenticator::verify_credentials(environment, login, password).await {
             Ok(user_id) => {
-                state.attempts.clear(AttemptKind::FailedLoginByLogin, login);
+                state
+                    .attempts
+                    .clear(AttemptKind::FAILED_LOGIN_BY_LOGIN, login);
                 Ok(user_id)
             }
             Err(error) => {
                 if matches!(error, SecurityError::InvalidCredentials) {
                     state
                         .attempts
-                        .record(AttemptKind::FailedLoginByLogin, login);
+                        .record(AttemptKind::FAILED_LOGIN_BY_LOGIN, login);
                     if let Some(address) = &address {
                         state
                             .attempts
-                            .record(AttemptKind::FailedLoginByAddress, address);
+                            .record(AttemptKind::FAILED_LOGIN_BY_ADDRESS, address);
                     }
                 }
                 Err(error.into())
             }
         }
-    }
-
-    /// Counts a second factor request of the address, failing past its limit.
-    fn limit_second_factor(state: &ServerState, headers: &HeaderMap) -> Result<(), ApiError> {
-        if let Some(address) = RequestClient::describe(headers).ip_address {
-            state
-                .attempts
-                .attempt(AttemptKind::SecondFactorByAddress, &address)?;
-        }
-        Ok(())
     }
 
     /// The user proved their password (login, signup link): the second
@@ -117,53 +109,7 @@ impl SessionEndpoints {
             return Ok(response);
         }
         let (token, user) = Authenticator::open_session(&mut environment, user_id).await?;
-        Self::opened(state, environment, headers, token, user, None).await
-    }
-
-    /// `POST /session/mfa`: the second factor of a pending session. A wrong
-    /// code is refused (and counted by the module) without ending it.
-    pub(crate) async fn second_factor(
-        State(state): State<ServerState>,
-        headers: HeaderMap,
-        Json(request): Json<SecondFactorRequest>,
-    ) -> Result<Response, ApiError> {
-        let token = SessionCookie::read(&headers).ok_or_else(ApiError::not_authenticated)?;
-        Self::limit_second_factor(&state, &headers)?;
-        let mut environment = Self::environment(&state).await?;
-        let (session_id, user_id) = Authenticator::pending(&mut environment, &token).await?;
-        SecondFactor::speak_language_of(&mut environment, user_id).await?;
-        if let Some(reason) =
-            SecondFactor::check(&mut environment, user_id, request.code.trim(), &headers).await?
-        {
-            environment.commit().await?;
-            return Err(ApiError::validation(reason));
-        }
-        let trusted = if request.remember {
-            SecondFactor::trust_device(&mut environment, user_id, &headers, state.secure_cookie)
-                .await?
-        } else {
-            None
-        };
-        let user = Authenticator::complete_pending(&mut environment, session_id, user_id).await?;
-        Self::opened(state, environment, headers, token, user, trusted).await
-    }
-
-    /// `POST /session/mfa/resend`: sends the second factor's email again.
-    pub(crate) async fn resend_second_factor(
-        State(state): State<ServerState>,
-        headers: HeaderMap,
-    ) -> Result<StatusCode, ApiError> {
-        let token = SessionCookie::read(&headers).ok_or_else(ApiError::not_authenticated)?;
-        Self::limit_second_factor(&state, &headers)?;
-        let mut environment = Self::environment(&state).await?;
-        let (_, user_id) = Authenticator::pending(&mut environment, &token).await?;
-        SecondFactor::speak_language_of(&mut environment, user_id).await?;
-        let problem = SecondFactor::prepare(&mut environment, user_id, &headers).await?;
-        environment.commit().await?;
-        match problem {
-            Some(problem) => Err(ApiError::validation(problem)),
-            None => Ok(StatusCode::NO_CONTENT),
-        }
+        Self::opened(state, environment, headers, token, user, Vec::new()).await
     }
 
     async fn environment(state: &ServerState) -> Result<Environment, ApiError> {
@@ -176,14 +122,15 @@ impl SessionEndpoints {
     }
 
     /// A session just opened: its device, the base URL an administrator
-    /// reached, the session cookie (and the trusted browser's).
-    async fn opened(
+    /// reached, the session cookie and the cookies a module route adds
+    /// (a trusted browser's).
+    pub(crate) async fn opened(
         state: ServerState,
         mut environment: Environment,
         headers: HeaderMap,
         token: crisol_security::SessionToken,
         user: UserContext,
-        trusted_device: Option<axum::http::HeaderValue>,
+        cookies: Vec<HeaderValue>,
     ) -> Result<Response, ApiError> {
         DeviceTracker::register(
             &mut environment,
@@ -207,7 +154,7 @@ impl SessionEndpoints {
             header::SET_COOKIE,
             SessionCookie::set(&token, state.secure_cookie),
         );
-        if let Some(cookie) = trusted_device {
+        for cookie in cookies {
             response.headers_mut().append(header::SET_COOKIE, cookie);
         }
         Ok(response)

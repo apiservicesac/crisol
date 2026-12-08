@@ -3,6 +3,7 @@
 //! factor changed, and the invitation to use one (Odoo's `auth_totp_mail`).
 
 pub mod models;
+pub mod routes;
 pub mod services;
 
 mod auth_totp_mail_module;

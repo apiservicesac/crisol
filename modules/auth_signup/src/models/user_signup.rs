@@ -51,7 +51,7 @@ impl UserSignup {
 
     /// What the signup page shows for a token (`{"token"}`): the name and
     /// login, or `false` when the link is invalid or expired (Odoo's
-    /// `_signup_retrieve_info`). Called by the server without a session.
+    /// `_signup_retrieve_info`). Called by the signup routes, without a session.
     #[api(private)]
     async fn signup_retrieve_info(
         environment: &mut Environment,
@@ -64,7 +64,7 @@ impl UserSignup {
 
     /// Sets the password of the user of a valid token (`{"token",
     /// "password"}`) and spends the token; answers the login (Odoo's
-    /// `signup`). Called by the server without a session.
+    /// `signup`). Called by the signup routes, without a session.
     #[api(private)]
     async fn signup(
         environment: &mut Environment,

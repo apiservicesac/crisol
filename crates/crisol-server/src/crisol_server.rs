@@ -9,10 +9,10 @@ use tower_http::services::{ServeDir, ServeFile};
 
 use crate::endpoints::{
     ActionEndpoints, AttachmentEndpoints, ContentEndpoints, GroupEndpoints, ImageEndpoints,
-    MenuEndpoints, MetadataEndpoints, OpenApiEndpoints, PermissionEndpoints, RecordEndpoints,
-    ReportEndpoints, SessionEndpoints, SignupEndpoints,
+    MenuEndpoints, MetadataEndpoints, ModuleRouteEndpoints, OpenApiEndpoints, PermissionEndpoints,
+    RecordEndpoints, ReportEndpoints, SessionEndpoints,
 };
-use crate::{ApiError, CrossSiteGuard, ForwardedHeaders, SecurityHeaders, ServerState};
+use crate::{CrossSiteGuard, ForwardedHeaders, SecurityHeaders, ServerState};
 
 /// Builds the router and serves it.
 pub struct CrisolServer;
@@ -25,21 +25,8 @@ impl CrisolServer {
         let upload_limit = state.max_upload_bytes + Self::MULTIPART_OVERHEAD;
         let api = Router::new()
             .route("/session/login", post(SessionEndpoints::login))
-            .route("/session/mfa", post(SessionEndpoints::second_factor))
-            .route(
-                "/session/mfa/resend",
-                post(SessionEndpoints::resend_second_factor),
-            )
             .route("/session/logout", post(SessionEndpoints::logout))
             .route("/session", get(SessionEndpoints::current))
-            .route(
-                "/auth/signup",
-                get(SignupEndpoints::info).post(SignupEndpoints::signup),
-            )
-            .route(
-                "/auth/reset_password",
-                post(SignupEndpoints::reset_password),
-            )
             .route("/menus", get(MenuEndpoints::list))
             .route("/actions", get(ActionEndpoints::list))
             .route("/models/{model}/fields", get(MetadataEndpoints::fields))
@@ -109,7 +96,7 @@ impl CrisolServer {
                 "/image/{model}/{id}/{field}/{size}",
                 get(ImageEndpoints::sized),
             )
-            .fallback(|| async { ApiError::not_found("unknown endpoint") });
+            .fallback(ModuleRouteEndpoints::dispatch);
         let secure = state.secure_cookie;
         let api = api.layer(middleware::from_fn(CrossSiteGuard::check)).layer(
             middleware::from_fn_with_state(state.clone(), ForwardedHeaders::normalize),

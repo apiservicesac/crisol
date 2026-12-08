@@ -9,7 +9,9 @@ use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, Tran
 use crisol_module_base::BaseModule;
 use crisol_orm::{
     DiskAttachmentStore, Environment, MethodDefinition, MethodExposure, MethodHandler, Module,
-    NextMethod, OrmError, RecordSet, RegistryBuilder, RegistryHandle, SearchOptions,
+    ModuleRoute, NextMethod, OrmError, RecordSet, RegistryBuilder, RegistryHandle, RouteAccess,
+    RouteAttemptKey, RouteAttemptLimit, RouteCookie, RouteMethod, RouteRequest, RouteResponse,
+    SearchOptions,
 };
 use crisol_security::{AttemptLimiter, Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, FieldLabelCache, RequestStatistics, ServerState};
@@ -18,23 +20,118 @@ use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-/// A second factor that wants the code 123456, trusts the browser holding
-/// `trusted-key` and cannot send its code, as `auth_totp` declares its
-/// methods; its signup links all open the administrator's account.
+/// The login hooks of a second factor, as `auth_totp` declares them: a
+/// `totp` second factor whose code cannot be sent, the browser holding
+/// `td_id=trusted-key` being trusted.
 struct FakeSecondFactor {
-    answer: fn(&Value, &str) -> Value,
+    answer: fn(&Value) -> Value,
 }
 
 impl MethodHandler for FakeSecondFactor {
     fn call<'a>(
         &'a self,
-        environment: &'a mut Environment,
+        _environment: &'a mut Environment,
         _records: RecordSet,
         arguments: Value,
         _next: NextMethod,
     ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
-        let answer = (self.answer)(&arguments, environment.context().language());
+        let answer = (self.answer)(&arguments);
         Box::pin(async move { Ok(answer) })
+    }
+}
+
+/// What a route of the fake module answers.
+#[derive(Clone, Copy)]
+enum FakeAnswer {
+    /// The code 123456 completes the session (trusting the browser when
+    /// asked), any other is refused in the user's language.
+    Code,
+    /// The code cannot be sent again.
+    Resend,
+    /// Every signup link opens the administrator's account.
+    Signup,
+    /// Answers nothing, after the server answered.
+    Limited,
+}
+
+/// A route of the fake module, as `auth_totp` and `auth_signup` add theirs.
+struct FakeRoute {
+    method: RouteMethod,
+    path: &'static str,
+    access: RouteAccess,
+    answer: FakeAnswer,
+}
+
+impl FakeRoute {
+    const LIMIT: RouteAttemptLimit = RouteAttemptLimit {
+        name: "fake.limited_by_login",
+        key: RouteAttemptKey::BodyText("login"),
+        attempts: 3,
+        window: std::time::Duration::from_secs(3600),
+    };
+}
+
+impl ModuleRoute for FakeRoute {
+    fn method(&self) -> RouteMethod {
+        self.method
+    }
+
+    fn path(&self) -> &'static str {
+        self.path
+    }
+
+    fn summary(&self) -> &'static str {
+        "A route for tests"
+    }
+
+    fn access(&self) -> RouteAccess {
+        self.access
+    }
+
+    fn attempt_limits(&self) -> Vec<RouteAttemptLimit> {
+        match self.answer {
+            FakeAnswer::Limited => vec![Self::LIMIT],
+            _ => Vec::new(),
+        }
+    }
+
+    fn runs_after_answer(&self) -> bool {
+        matches!(self.answer, FakeAnswer::Limited)
+    }
+
+    fn handle<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        request: &'a RouteRequest,
+    ) -> BoxFuture<'a, Result<RouteResponse, OrmError>> {
+        Box::pin(async move {
+            Ok(match self.answer {
+                FakeAnswer::Code if request.body_text("code") == "123456" => {
+                    let remember = request.body.get("remember") == Some(&Value::Bool(true));
+                    RouteResponse::SessionCompleted {
+                        cookies: remember
+                            .then(|| RouteCookie {
+                                name: "td_id".to_owned(),
+                                value: "trusted-key".to_owned(),
+                                max_age_seconds: 7_776_000,
+                            })
+                            .into_iter()
+                            .collect(),
+                    }
+                }
+                FakeAnswer::Code => RouteResponse::Refused(format!(
+                    "Verification failed, please double-check the 6-digit code ({})",
+                    environment.context().language()
+                )),
+                FakeAnswer::Resend => {
+                    RouteResponse::Refused("No outgoing mail server is configured.".to_owned())
+                }
+                FakeAnswer::Signup => RouteResponse::SignIn {
+                    user_id: environment.reference("base.user_admin").await?,
+                },
+                FakeAnswer::Limited => RouteResponse::NoContent,
+            })
+        })
     }
 }
 
@@ -43,7 +140,7 @@ struct FakeSecondFactorModule;
 impl FakeSecondFactorModule {
     const NAME: &'static str = "fake_second_factor";
 
-    fn method(registry: &mut RegistryBuilder, name: &str, answer: fn(&Value, &str) -> Value) {
+    fn method(registry: &mut RegistryBuilder, name: &str, answer: fn(&Value) -> Value) {
         registry.method(
             "res.users",
             name,
@@ -54,6 +151,20 @@ impl FakeSecondFactorModule {
             ),
         );
     }
+
+    fn route(
+        registry: &mut RegistryBuilder,
+        path: &'static str,
+        access: RouteAccess,
+        answer: FakeAnswer,
+    ) {
+        registry.route(FakeRoute {
+            method: RouteMethod::Post,
+            path,
+            access,
+            answer,
+        });
+    }
 }
 
 impl Module for FakeSecondFactorModule {
@@ -62,27 +173,38 @@ impl Module for FakeSecondFactorModule {
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
-        Self::method(registry, "mfa_type", |_, _| json!("totp"));
-        Self::method(registry, "mfa_trusted_device", |arguments, _| {
-            json!(arguments["key"] == "trusted-key")
+        Self::method(registry, "mfa_type", |_| json!("totp"));
+        Self::method(registry, "mfa_trusted_device", |arguments| {
+            json!(arguments["cookies"]["td_id"] == "trusted-key")
         });
         Self::method(
             registry,
             "mfa_prepare",
-            |_, _| json!({"error": "No outgoing mail server is configured."}),
+            |_| json!({"error": "No outgoing mail server is configured."}),
         );
-        Self::method(registry, "mfa_check", |arguments, language| {
-            if arguments["code"] == "123456" {
-                json!({"ok": true})
-            } else {
-                json!({"error": format!("Verification failed, please double-check the 6-digit code ({language})")})
-            }
-        });
-        Self::method(registry, "signup", |_, _| json!("admin"));
-        Self::method(
+        Self::route(
             registry,
-            "mfa_trust_device",
-            |_, _| json!({"key": "trusted-key", "max_age": 7_776_000}),
+            "/session/mfa",
+            RouteAccess::PendingSession,
+            FakeAnswer::Code,
+        );
+        Self::route(
+            registry,
+            "/session/mfa/resend",
+            RouteAccess::PendingSession,
+            FakeAnswer::Resend,
+        );
+        Self::route(
+            registry,
+            "/auth/signup",
+            RouteAccess::Public,
+            FakeAnswer::Signup,
+        );
+        Self::route(
+            registry,
+            "/fake/limited",
+            RouteAccess::Public,
+            FakeAnswer::Limited,
         );
     }
 }
@@ -325,4 +447,29 @@ async fn a_signup_link_asks_for_the_second_factor_too() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["user"]["login"], "admin");
     assert_eq!(get_session(&router, &pending).await, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn module_routes_count_their_attempts_and_may_answer_first() {
+    let (router, _database) = router("module_route_limits").await;
+    for _ in 0..FakeRoute::LIMIT.attempts {
+        let (status, _, _) = post(
+            &router,
+            "/api/v1/fake/limited",
+            &[],
+            json!({"login": "Nobody"}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::NO_CONTENT);
+    }
+    let (status, body, _) = post(
+        &router,
+        "/api/v1/fake/limited",
+        &[],
+        json!({"login": "nobody "}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "{body}");
+    let (status, _, _) = post(&router, "/api/v1/fake/missing", &[], json!({})).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "a path no module routes");
 }

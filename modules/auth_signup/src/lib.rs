@@ -2,6 +2,7 @@
 //! signup link (Odoo's `auth_signup` without portal sign up).
 
 pub mod models;
+pub mod routes;
 pub mod services;
 
 mod auth_signup_module;

@@ -7,7 +7,7 @@ use super::{
     AggregateTrigger, ChangeObserver, DefaultsProvider, JobHandler, ModelSchema, PrecisionProvider,
     RecordObserver, RelatedTrigger, SignInObserver, ViewProcessor,
 };
-use crate::MethodChain;
+use crate::{MethodChain, ModuleRoute, RouteMethod};
 
 /// Every model, method chain and trigger of one set of installed modules.
 /// Built once and shared (behind an `Arc`) by every database with that set.
@@ -25,6 +25,7 @@ pub struct Registry {
     pub(crate) view_processors: Vec<Arc<dyn ViewProcessor>>,
     pub(crate) sign_in_observers: Vec<Arc<dyn SignInObserver>>,
     pub(crate) precision_provider: Option<Arc<dyn PrecisionProvider>>,
+    pub(crate) routes: Vec<Arc<dyn ModuleRoute>>,
     /// Job handlers by name (`base.autovacuum`).
     pub(crate) job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
     pub(crate) module_order: Vec<String>,
@@ -103,6 +104,18 @@ impl Registry {
     /// The observers of users signing in, in module order.
     pub fn sign_in_observers(&self) -> &[Arc<dyn SignInObserver>] {
         &self.sign_in_observers
+    }
+
+    /// The route of a method and path, among the modules' routes.
+    pub fn route(&self, method: RouteMethod, path: &str) -> Option<&Arc<dyn ModuleRoute>> {
+        self.routes
+            .iter()
+            .find(|route| route.method() == method && route.path() == path)
+    }
+
+    /// Every route of the installed modules, in module order.
+    pub fn routes(&self) -> &[Arc<dyn ModuleRoute>] {
+        &self.routes
     }
 
     /// What reads the digits of named decimal precisions, when a module registers one.

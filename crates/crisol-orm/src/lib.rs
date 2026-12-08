@@ -9,6 +9,7 @@ mod module;
 mod pdf;
 mod records;
 mod registry;
+mod route;
 mod schema;
 /// Raw SQL for the kernel crates (jobs, security, loader): statements,
 /// parameters and identifier quoting. Modules use the ORM's API.
@@ -37,5 +38,9 @@ pub use registry::{
     AggregateTrigger, ChangeObserver, DefaultsProvider, DependencyPath, JobHandler, JobRun,
     ModelSchema, PrecisionProvider, RecordObserver, Registry, RegistryBuilder, RegistryHandle,
     RelatedTrigger, SignInObserver, ViewProcessor,
+};
+pub use route::{
+    ModuleRoute, RouteAccess, RouteAttemptKey, RouteAttemptLimit, RouteCookie, RouteMethod,
+    RouteRequest, RouteResponse,
 };
 pub use schema::{SchemaReport, SchemaSynchronizer};

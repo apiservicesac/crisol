@@ -4,8 +4,9 @@ use std::time::{Duration, Instant};
 
 use crate::{AttemptKind, SecurityError};
 
-/// The one limiter of the sign-in paths (login, password reset, second
-/// factor): attempts per kind and key (a login, an address) in a sliding
+/// The one limiter of the sign-in paths (login, second factor, the routes
+/// of modules such as password resets): attempts per kind and key (a
+/// login, an address) in a sliding
 /// window, kept in the server's memory. Checking and recording happen
 /// under one lock, so parallel requests cannot pass a limit together.
 #[derive(Debug, Default)]
@@ -30,8 +31,8 @@ impl AttemptLimiter {
         };
         Self::expire(moments, kind, now);
         match moments.front() {
-            Some(oldest) if moments.len() >= kind.limit() => Err(SecurityError::TooManyAttempts {
-                retry_after: kind.window().saturating_sub(now.duration_since(*oldest)),
+            Some(oldest) if moments.len() >= kind.limit => Err(SecurityError::TooManyAttempts {
+                retry_after: kind.window.saturating_sub(now.duration_since(*oldest)),
             }),
             _ => Ok(()),
         }
@@ -71,7 +72,7 @@ impl AttemptLimiter {
     }
 
     fn expire(moments: &mut VecDeque<Instant>, kind: AttemptKind, now: Instant) {
-        let window: Duration = kind.window();
+        let window: Duration = kind.window;
         while moments
             .front()
             .is_some_and(|moment| now.duration_since(*moment) >= window)
