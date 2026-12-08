@@ -90,4 +90,14 @@ describe('ActionPage', () => {
     expect(navigate).toHaveBeenCalledWith('/crisol/contacts/6');
     expect(TestBed.inject(CollectionStateStore).for(backend.action.id).recordIds()).toEqual([5, 6]);
   });
+
+  it('opens a record from the keyboard', async () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const testing = await open();
+    const row = testing.queryAll('tr[crisol-list-row]')[0];
+    expect(row?.getAttribute('tabindex')).toBe('0');
+    row?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await testing.settle();
+    expect(navigate).toHaveBeenCalledWith('/crisol/contacts/5');
+  });
 });
