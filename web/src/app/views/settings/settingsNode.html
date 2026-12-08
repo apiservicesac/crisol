@@ -18,11 +18,11 @@
         @if (isLink()) {
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline disabled:opacity-50"
+            class="mt-2 inline-flex w-fit items-center gap-1.5 text-accent hover:text-accent-hover disabled:opacity-50"
             [disabled]="form.busy()"
             (click)="run()"
           >
-            <crisol-icon name="arrowRight" [size]="15" /><crisol-highlight-text [text]="label()" />
+            <crisol-icon name="arrowRight" [size]="14" /><crisol-highlight-text [text]="label()" />
           </button>
         } @else {
           <button crisol-button type="button" [disabled]="form.busy()" (click)="run()">

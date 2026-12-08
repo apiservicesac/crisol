@@ -18,10 +18,12 @@ import { ToastStore } from '../../../core/feedback/toastStore';
   template: `
     <div class="md:col-span-2">
       <p class="mb-1.5 font-medium text-ink">{{ 'settings.inviteUsers' | transloco }}</p>
-      <div class="flex gap-2">
+      <div class="flex items-center gap-2">
         <input
           #emails
           crisolInput
+          appearance="inline"
+          class="flex-1 border-line-strong"
           type="text"
           [placeholder]="'settings.inviteEmails' | transloco"
           [attr.aria-label]="'settings.inviteEmails' | transloco"

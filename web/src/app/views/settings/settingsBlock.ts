@@ -15,14 +15,16 @@ import { SettingsContext } from './settingsContext';
   template: `
     @if (visible()) {
       @if (node().attrs['title']; as title) {
-        <h2 class="border-b border-line bg-sunken px-4 py-2.25 text-lg font-semibold md:px-8">
+        <h2
+          class="-mt-px flex h-10.5 items-center border-y border-line bg-sunken px-6 text-lg font-medium tracking-[-0.01em]"
+        >
           <crisol-highlight-text [text]="title" />
         </h2>
       }
       @if (node().attrs['help']; as help) {
-        <p class="px-4 pt-3 text-muted md:px-8"><crisol-highlight-text [text]="help" /></p>
+        <p class="px-8 pt-4 text-sm text-muted"><crisol-highlight-text [text]="help" /></p>
       }
-      <div class="grid gap-x-12 gap-y-1 px-4 pt-3.5 pb-4 md:grid-cols-2 md:px-8 md:pt-5 md:pb-6.5">
+      <div class="grid gap-x-8 gap-y-7 px-8 pt-6 pb-7 max-md:px-4 md:grid-cols-2">
         @for (child of children(); track $index) {
           <ng-container *ngTemplateOutlet="childTemplate(); context: { $implicit: child, revealed: titleMatches() }" />
         }

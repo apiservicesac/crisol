@@ -1,5 +1,5 @@
 <crisol-control-panel>
-  <div panelStart class="flex min-w-0 items-center gap-1">
+  <div panelStart class="flex min-w-0 items-center gap-2">
     <button crisol-button type="button" variant="primary" [loading]="form.busy()" (click)="save()">
       {{ 'form.save' | transloco }}
     </button>
@@ -8,11 +8,11 @@
     </button>
     <crisol-breadcrumbs [crumbs]="breadcrumbs()" />
     @if (form.state.dirty()) {
-      <span class="whitespace-nowrap text-muted">{{ 'settings.unsaved' | transloco }}</span>
+      <span class="ml-1 text-sm whitespace-nowrap text-warning">{{ 'settings.unsaved' | transloco }}</span>
     }
   </div>
   <div panelCenter>
-    <label crisol-search-box>
+    <label crisol-search-box appearance="pill">
       <input
         crisolSearchInput
         type="search"
@@ -45,14 +45,14 @@
   </nav>
 }
 
-<div class="grid min-h-0 flex-1 md:grid-cols-[232px_minmax(0,1fr)]">
+<div class="grid min-h-0 flex-1 md:grid-cols-[200px_minmax(0,1fr)]">
   @if (!viewport.isPhone()) {
-    <nav class="overflow-y-auto border-r border-line bg-surface p-2" [attr.aria-label]="'settings.apps' | transloco">
+    <nav class="overflow-y-auto px-2 pt-1 pb-4" [attr.aria-label]="'settings.apps' | transloco">
       @for (app of apps(); track app.name) {
         <button
           type="button"
-          class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left font-medium"
-          [class]="app.name === selectedApp()?.name ? 'bg-accent-soft text-accent' : 'hover:bg-sunken'"
+          class="flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left transition-colors duration-120"
+          [class]="app.name === selectedApp()?.name ? 'bg-accent-soft text-accent' : 'text-ink hover:bg-hover'"
           [attr.aria-current]="app.name === selectedApp()?.name ? 'page' : null"
           (click)="selectApp(app.name)"
         >
@@ -62,31 +62,33 @@
       }
     </nav>
   }
-  <main class="overflow-y-auto bg-surface md:bg-canvas">
-    @if (setupError(); as message) {
-      <crisol-empty-state
-        icon="error"
-        tone="danger"
-        [title]="'errors.recordTitle' | transloco"
-        [description]="message"
-      />
-    } @else if (loading()) {
-      <crisol-form-skeleton class="m-4 block" />
-    } @else if (noMatches()) {
-      <crisol-empty-state icon="search" [title]="'settings.noMatches' | transloco" />
-    } @else {
-      @for (app of shownApps(); track app.name) {
-        <section [attr.id]="app.name" [attr.aria-label]="app.string">
-          @if (context.query().trim() !== '') {
-            <h2 class="flex items-center gap-2.5 px-4 pt-4 pb-2 text-lg font-semibold md:px-8">
-              <crisol-app-tile size="glyph" [icon]="app.logo" [color]="appColor(app.logo)" />{{ app.string }}
-            </h2>
-          }
-          @for (child of app.element.children; track $index) {
-            <crisol-settings-node [node]="child" />
-          }
-        </section>
+  <main class="overflow-y-auto pr-4 pb-8 pl-2 max-md:px-0">
+    <div class="max-w-310 overflow-hidden border-line bg-surface md:rounded-lg md:border">
+      @if (setupError(); as message) {
+        <crisol-empty-state
+          icon="error"
+          tone="danger"
+          [title]="'errors.recordTitle' | transloco"
+          [description]="message"
+        />
+      } @else if (loading()) {
+        <crisol-form-skeleton class="m-4 block" />
+      } @else if (noMatches()) {
+        <crisol-empty-state icon="search" [title]="'settings.noMatches' | transloco" />
+      } @else {
+        @for (app of shownApps(); track app.name) {
+          <section [attr.id]="app.name" [attr.aria-label]="app.string">
+            @if (context.query().trim() !== '') {
+              <h2 class="flex items-center gap-2.5 px-6 pt-4 pb-2 text-lg font-medium">
+                <crisol-app-tile size="glyph" [icon]="app.logo" [color]="appColor(app.logo)" />{{ app.string }}
+              </h2>
+            }
+            @for (child of app.element.children; track $index) {
+              <crisol-settings-node [node]="child" />
+            }
+          </section>
+        }
       }
-    }
+    </div>
   </main>
 </div>

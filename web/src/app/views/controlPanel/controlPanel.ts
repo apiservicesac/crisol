@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   selector: 'crisol-control-panel',
   template: `
     <div class="flex min-h-control min-w-0 items-center gap-2"><ng-content select="[panelStart]" /></div>
-    <div class="hidden min-w-0 items-center justify-center gap-2 md:flex"><ng-content select="[panelCenter]" /></div>
+    <div class="hidden min-w-0 md:block"><ng-content select="[panelCenter]" /></div>
     <div class="ml-auto flex items-center justify-end gap-2"><ng-content select="[panelEnd]" /></div>
   `,
   host: { '[class]': 'classes()' },

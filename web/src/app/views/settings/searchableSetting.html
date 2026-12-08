@@ -1,12 +1,13 @@
 @if (visible()) {
   <div
-    class="flex gap-3 border-l-2 border-line py-2 pl-4"
+    class="grid gap-x-2.5 border-l border-line pl-3.5"
+    [class]="header() ? 'grid-cols-[24px_minmax(0,1fr)]' : 'grid-cols-1'"
     [attr.id]="node().attrs['id']"
     [attr.title]="node().attrs['title']"
   >
     @if (header(); as field) {
       <crisol-checkbox
-        class="mt-1"
+        class="mt-0.5"
         [inputId]="'setting-' + field.attrs['name']"
         [checked]="checked()"
         [disabled]="headerReadonly()"
@@ -17,7 +18,7 @@
     <div class="min-w-0 flex-1">
       @if (title()) {
         <div class="flex items-center gap-1.5">
-          <label class="font-semibold" [attr.for]="header() ? 'setting-' + header()?.attrs['name'] : null">
+          <label class="font-medium" [attr.for]="header() ? 'setting-' + header()?.attrs['name'] : null">
             <crisol-highlight-text [text]="title()" />
           </label>
           @if (companyDependent()) {
@@ -42,9 +43,9 @@
         </div>
       }
       @if (node().attrs['help']; as help) {
-        <p class="mt-0.5 text-sm text-muted"><crisol-highlight-text [text]="help" /></p>
+        <p class="mt-0.5 text-sm leading-normal text-muted"><crisol-highlight-text [text]="help" /></p>
       }
-      <div class="mt-1.5">
+      <div class="mt-1.5 empty:hidden">
         @for (child of body(); track $index) {
           <ng-container *ngTemplateOutlet="childTemplate(); context: { $implicit: child }" />
         }
