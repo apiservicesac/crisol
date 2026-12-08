@@ -35,7 +35,7 @@ export interface RowActionsContext {
   `,
   host: {
     class:
-      'cursor-pointer outline-none hover:bg-canvas focus-visible:bg-canvas focus-visible:shadow-[inset_2px_0_var(--color-accent)]',
+      'cursor-pointer outline-none hover:bg-accent/[5.5%] focus-visible:bg-accent/[5.5%] focus-visible:shadow-[inset_2px_0_var(--color-accent)]',
     tabindex: '0',
     '[attr.aria-label]': 'recordName()',
     '[class.bg-accent-soft]': 'selected()',
