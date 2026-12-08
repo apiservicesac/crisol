@@ -26,13 +26,13 @@ pub struct ModuleCategory {
         help = "Category containing this one",
         index
     )]
-    pub parent_id: Many2one<ModuleCategory>,
+    pub parent_id: Many2one<Self>,
     #[field(
         string = "Child Applications",
         help = "Categories inside this one",
         inverse = "parent_id"
     )]
-    pub child_ids: One2many<ModuleCategory>,
+    pub child_ids: One2many<Self>,
     #[field(
         string = "Visible",
         help = "Hidden categories are not shown in the Apps screen",

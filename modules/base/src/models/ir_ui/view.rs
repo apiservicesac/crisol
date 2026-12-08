@@ -18,7 +18,7 @@ pub struct View {
         help = "View this one extends",
         on_delete = "cascade"
     )]
-    pub inherit_id: Many2one<View>,
+    pub inherit_id: Many2one<Self>,
     #[field(string = "Sequence", help = "Lower applies first", default = 16)]
     pub priority: i64,
     #[field(
@@ -65,7 +65,7 @@ pub struct View {
         help = "Extensions of this view",
         inverse = "inherit_id"
     )]
-    pub inherit_children_ids: One2many<View>,
+    pub inherit_children_ids: One2many<Self>,
     #[field(
         string = "Arch Blob",
         help = "XML of the view or of the extension, translated term by term; \

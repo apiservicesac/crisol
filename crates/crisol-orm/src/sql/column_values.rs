@@ -28,14 +28,14 @@ impl ColumnValues {
             | FieldKind::Html
             | FieldKind::Binary
             | FieldKind::Image { .. }
-            | FieldKind::Selection(_) => ColumnValues::Text(Vec::new()),
-            FieldKind::Boolean => ColumnValues::Boolean(Vec::new()),
-            FieldKind::Integer | FieldKind::Many2one { .. } => ColumnValues::Integer(Vec::new()),
-            FieldKind::Float => ColumnValues::Float(Vec::new()),
-            FieldKind::Monetary => ColumnValues::Decimal(Vec::new()),
-            FieldKind::Date => ColumnValues::Date(Vec::new()),
-            FieldKind::DateTime => ColumnValues::DateTime(Vec::new()),
-            FieldKind::Json | FieldKind::Properties => ColumnValues::Json(Vec::new()),
+            | FieldKind::Selection(_) => Self::Text(Vec::new()),
+            FieldKind::Boolean => Self::Boolean(Vec::new()),
+            FieldKind::Integer | FieldKind::Many2one { .. } => Self::Integer(Vec::new()),
+            FieldKind::Float => Self::Float(Vec::new()),
+            FieldKind::Monetary => Self::Decimal(Vec::new()),
+            FieldKind::Date => Self::Date(Vec::new()),
+            FieldKind::DateTime => Self::DateTime(Vec::new()),
+            FieldKind::Json | FieldKind::Properties => Self::Json(Vec::new()),
             FieldKind::One2many { .. } | FieldKind::Many2many { .. } => {
                 return Err(OrmError::Binding(format!(
                     "`{}` fields have no column",
@@ -48,13 +48,13 @@ impl ColumnValues {
     /// The column of a field: translatable fields bind `jsonb` translations.
     pub fn for_field(field: &FieldDefinition) -> Result<Self, OrmError> {
         if field.translation.is_translated() {
-            return Ok(ColumnValues::Json(Vec::new()));
+            return Ok(Self::Json(Vec::new()));
         }
         Self::for_kind(&field.kind)
     }
 
     pub fn ids(ids: &[i64]) -> Self {
-        ColumnValues::Integer(ids.iter().copied().map(Some).collect())
+        Self::Integer(ids.iter().copied().map(Some).collect())
     }
 
     pub fn single(kind: &FieldKind, value: &Value) -> Result<Self, OrmError> {
@@ -72,36 +72,34 @@ impl ColumnValues {
             ))
         };
         match (&mut *self, value) {
-            (ColumnValues::Boolean(values), Value::Null) => values.push(None),
-            (ColumnValues::Boolean(values), Value::Boolean(flag)) => values.push(Some(*flag)),
-            (ColumnValues::Integer(values), Value::Null) => values.push(None),
-            (ColumnValues::Integer(values), Value::Integer(number)) => values.push(Some(*number)),
-            (ColumnValues::Float(values), Value::Null) => values.push(None),
-            (ColumnValues::Float(values), Value::Float(number)) => values.push(Some(*number)),
-            (ColumnValues::Float(values), Value::Integer(number)) => {
-                values.push(Some(*number as f64))
-            }
-            (ColumnValues::Decimal(values), Value::Null) => values.push(None),
-            (ColumnValues::Decimal(values), Value::Decimal(number)) => values.push(Some(*number)),
-            (ColumnValues::Decimal(values), Value::Integer(number)) => {
+            (Self::Boolean(values), Value::Null) => values.push(None),
+            (Self::Boolean(values), Value::Boolean(flag)) => values.push(Some(*flag)),
+            (Self::Integer(values), Value::Null) => values.push(None),
+            (Self::Integer(values), Value::Integer(number)) => values.push(Some(*number)),
+            (Self::Float(values), Value::Null) => values.push(None),
+            (Self::Float(values), Value::Float(number)) => values.push(Some(*number)),
+            (Self::Float(values), Value::Integer(number)) => values.push(Some(*number as f64)),
+            (Self::Decimal(values), Value::Null) => values.push(None),
+            (Self::Decimal(values), Value::Decimal(number)) => values.push(Some(*number)),
+            (Self::Decimal(values), Value::Integer(number)) => {
                 values.push(Some(Decimal::from(*number)))
             }
-            (ColumnValues::Decimal(values), Value::Float(number)) => {
+            (Self::Decimal(values), Value::Float(number)) => {
                 values.push(Some(Decimal::try_from(*number).map_err(|_| mismatch())?))
             }
-            (ColumnValues::Decimal(values), Value::Text(text)) => {
+            (Self::Decimal(values), Value::Text(text)) => {
                 values.push(Some(text.parse::<Decimal>().map_err(|_| mismatch())?))
             }
-            (ColumnValues::Text(values), Value::Null) => values.push(None),
-            (ColumnValues::Text(values), Value::Text(text)) => values.push(Some(text.clone())),
-            (ColumnValues::Date(values), Value::Null) => values.push(None),
-            (ColumnValues::Date(values), Value::Date(date)) => values.push(Some(*date)),
-            (ColumnValues::Date(values), Value::Text(text)) => {
+            (Self::Text(values), Value::Null) => values.push(None),
+            (Self::Text(values), Value::Text(text)) => values.push(Some(text.clone())),
+            (Self::Date(values), Value::Null) => values.push(None),
+            (Self::Date(values), Value::Date(date)) => values.push(Some(*date)),
+            (Self::Date(values), Value::Text(text)) => {
                 values.push(Some(text.parse::<NaiveDate>().map_err(|_| mismatch())?))
             }
-            (ColumnValues::DateTime(values), Value::Null) => values.push(None),
-            (ColumnValues::DateTime(values), Value::DateTime(moment)) => values.push(Some(*moment)),
-            (ColumnValues::DateTime(values), Value::Text(text)) => {
+            (Self::DateTime(values), Value::Null) => values.push(None),
+            (Self::DateTime(values), Value::DateTime(moment)) => values.push(Some(*moment)),
+            (Self::DateTime(values), Value::Text(text)) => {
                 let moment = DateTime::parse_from_rfc3339(text)
                     .map(|moment| moment.with_timezone(&Utc))
                     .or_else(|_| {
@@ -111,8 +109,8 @@ impl ColumnValues {
                     .map_err(|_| mismatch())?;
                 values.push(Some(moment))
             }
-            (ColumnValues::Json(values), Value::Null) => values.push(None),
-            (ColumnValues::Json(values), other) => values.push(Some(other.to_json())),
+            (Self::Json(values), Value::Null) => values.push(None),
+            (Self::Json(values), other) => values.push(Some(other.to_json())),
             _ => return Err(mismatch()),
         }
         Ok(())
@@ -120,14 +118,14 @@ impl ColumnValues {
 
     pub fn len(&self) -> usize {
         match self {
-            ColumnValues::Boolean(values) => values.len(),
-            ColumnValues::Integer(values) => values.len(),
-            ColumnValues::Float(values) => values.len(),
-            ColumnValues::Decimal(values) => values.len(),
-            ColumnValues::Text(values) => values.len(),
-            ColumnValues::Date(values) => values.len(),
-            ColumnValues::DateTime(values) => values.len(),
-            ColumnValues::Json(values) => values.len(),
+            Self::Boolean(values) => values.len(),
+            Self::Integer(values) => values.len(),
+            Self::Float(values) => values.len(),
+            Self::Decimal(values) => values.len(),
+            Self::Text(values) => values.len(),
+            Self::Date(values) => values.len(),
+            Self::DateTime(values) => values.len(),
+            Self::Json(values) => values.len(),
         }
     }
 
@@ -137,42 +135,42 @@ impl ColumnValues {
 
     pub fn bind_scalar(self, arguments: &mut PgArguments) -> Result<(), OrmError> {
         let bound = match self {
-            ColumnValues::Boolean(values) => arguments.add(values.into_iter().next().flatten()),
-            ColumnValues::Integer(values) => arguments.add(values.into_iter().next().flatten()),
-            ColumnValues::Float(values) => arguments.add(values.into_iter().next().flatten()),
-            ColumnValues::Decimal(values) => arguments.add(values.into_iter().next().flatten()),
-            ColumnValues::Text(values) => arguments.add(values.into_iter().next().flatten()),
-            ColumnValues::Date(values) => arguments.add(values.into_iter().next().flatten()),
-            ColumnValues::DateTime(values) => arguments.add(values.into_iter().next().flatten()),
-            ColumnValues::Json(values) => arguments.add(values.into_iter().next().flatten()),
+            Self::Boolean(values) => arguments.add(values.into_iter().next().flatten()),
+            Self::Integer(values) => arguments.add(values.into_iter().next().flatten()),
+            Self::Float(values) => arguments.add(values.into_iter().next().flatten()),
+            Self::Decimal(values) => arguments.add(values.into_iter().next().flatten()),
+            Self::Text(values) => arguments.add(values.into_iter().next().flatten()),
+            Self::Date(values) => arguments.add(values.into_iter().next().flatten()),
+            Self::DateTime(values) => arguments.add(values.into_iter().next().flatten()),
+            Self::Json(values) => arguments.add(values.into_iter().next().flatten()),
         };
         bound.map_err(|error| OrmError::Binding(error.to_string()))
     }
 
     pub fn bind_array(self, arguments: &mut PgArguments) -> Result<(), OrmError> {
         let bound = match self {
-            ColumnValues::Boolean(values) => arguments.add(values),
-            ColumnValues::Integer(values) => arguments.add(values),
-            ColumnValues::Float(values) => arguments.add(values),
-            ColumnValues::Decimal(values) => arguments.add(values),
-            ColumnValues::Text(values) => arguments.add(values),
-            ColumnValues::Date(values) => arguments.add(values),
-            ColumnValues::DateTime(values) => arguments.add(values),
-            ColumnValues::Json(values) => arguments.add(values),
+            Self::Boolean(values) => arguments.add(values),
+            Self::Integer(values) => arguments.add(values),
+            Self::Float(values) => arguments.add(values),
+            Self::Decimal(values) => arguments.add(values),
+            Self::Text(values) => arguments.add(values),
+            Self::Date(values) => arguments.add(values),
+            Self::DateTime(values) => arguments.add(values),
+            Self::Json(values) => arguments.add(values),
         };
         bound.map_err(|error| OrmError::Binding(error.to_string()))
     }
 
     fn type_label(&self) -> &'static str {
         match self {
-            ColumnValues::Boolean(_) => "boolean",
-            ColumnValues::Integer(_) => "integer",
-            ColumnValues::Float(_) => "float",
-            ColumnValues::Decimal(_) => "decimal",
-            ColumnValues::Text(_) => "text",
-            ColumnValues::Date(_) => "date",
-            ColumnValues::DateTime(_) => "datetime",
-            ColumnValues::Json(_) => "json",
+            Self::Boolean(_) => "boolean",
+            Self::Integer(_) => "integer",
+            Self::Float(_) => "float",
+            Self::Decimal(_) => "decimal",
+            Self::Text(_) => "text",
+            Self::Date(_) => "date",
+            Self::DateTime(_) => "datetime",
+            Self::Json(_) => "json",
         }
     }
 }

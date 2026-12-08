@@ -20,13 +20,13 @@ pub enum SecurityError {
 
 impl From<CrisolError> for SecurityError {
     fn from(error: CrisolError) -> Self {
-        SecurityError::Orm(OrmError::Core(error))
+        Self::Orm(OrmError::Core(error))
     }
 }
 
 impl From<sqlx::Error> for SecurityError {
     fn from(error: sqlx::Error) -> Self {
-        SecurityError::Orm(OrmError::Database(error))
+        Self::Orm(OrmError::Database(error))
     }
 }
 
@@ -34,7 +34,7 @@ impl From<SecurityError> for OrmError {
     fn from(error: SecurityError) -> Self {
         match error {
             SecurityError::Orm(orm) => orm,
-            other => OrmError::Core(CrisolError::Validation(other.to_string())),
+            other => Self::Core(CrisolError::Validation(other.to_string())),
         }
     }
 }

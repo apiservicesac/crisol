@@ -10,50 +10,50 @@ use crate::{BinaryOperator, ComparisonOperator, ExpressionLiteral, UnaryOperator
 pub enum Expression {
     Literal(ExpressionLiteral),
     Name(String),
-    List(Vec<Expression>),
-    Tuple(Vec<Expression>),
-    Dict(Vec<(Expression, Expression)>),
+    List(Vec<Self>),
+    Tuple(Vec<Self>),
+    Dict(Vec<(Self, Self)>),
     Attribute {
-        object: Box<Expression>,
+        object: Box<Self>,
         name: String,
     },
     Subscript {
-        object: Box<Expression>,
-        index: Box<Expression>,
+        object: Box<Self>,
+        index: Box<Self>,
     },
     Slice {
-        object: Box<Expression>,
-        start: Option<Box<Expression>>,
-        stop: Option<Box<Expression>>,
+        object: Box<Self>,
+        start: Option<Box<Self>>,
+        stop: Option<Box<Self>>,
     },
     Call {
-        function: Box<Expression>,
-        arguments: Vec<Expression>,
-        keywords: Vec<(String, Expression)>,
+        function: Box<Self>,
+        arguments: Vec<Self>,
+        keywords: Vec<(String, Self)>,
     },
     Unary {
         operator: UnaryOperator,
-        operand: Box<Expression>,
+        operand: Box<Self>,
     },
     Binary {
         operator: BinaryOperator,
-        left: Box<Expression>,
-        right: Box<Expression>,
+        left: Box<Self>,
+        right: Box<Self>,
     },
     Comparison {
-        first: Box<Expression>,
-        rest: Vec<(ComparisonOperator, Expression)>,
+        first: Box<Self>,
+        rest: Vec<(ComparisonOperator, Self)>,
     },
-    And(Box<Expression>, Box<Expression>),
-    Or(Box<Expression>, Box<Expression>),
+    And(Box<Self>, Box<Self>),
+    Or(Box<Self>, Box<Self>),
     Conditional {
-        condition: Box<Expression>,
-        then: Box<Expression>,
-        otherwise: Box<Expression>,
+        condition: Box<Self>,
+        then: Box<Self>,
+        otherwise: Box<Self>,
     },
     Lambda {
         parameters: Vec<String>,
-        body: Arc<Expression>,
+        body: Arc<Self>,
     },
 }
 
@@ -92,7 +92,7 @@ impl Expression {
         }
     }
 
-    fn write_items(items: &[Expression], formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn write_items(items: &[Self], formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         for (position, item) in items.iter().enumerate() {
             if position > 0 {
                 formatter.write_str(", ")?;

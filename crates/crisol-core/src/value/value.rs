@@ -36,11 +36,11 @@ impl Value {
         let invalid =
             || CrisolError::Validation(format!("{json} is not a valid {} value", kind.type_name()));
         Ok(match (kind, json) {
-            (FieldKind::Boolean, Json::Bool(flag)) => Value::Boolean(*flag),
-            (FieldKind::Boolean, Json::Null) => Value::Boolean(false),
-            (_, Json::Null) | (_, Json::Bool(false)) => Value::Null,
+            (FieldKind::Boolean, Json::Bool(flag)) => Self::Boolean(*flag),
+            (FieldKind::Boolean, Json::Null) => Self::Boolean(false),
+            (_, Json::Null) | (_, Json::Bool(false)) => Self::Null,
             (FieldKind::Char | FieldKind::Text | FieldKind::Html, Json::String(text)) => {
-                Value::Text(text.clone())
+                Self::Text(text.clone())
             }
             (FieldKind::Selection(options), Json::String(text)) => {
                 // A selection without options takes them from a method; the
@@ -50,40 +50,38 @@ impl Value {
                         "`{text}` is not an allowed option"
                     )));
                 }
-                Value::Text(text.clone())
+                Self::Text(text.clone())
             }
             (FieldKind::Integer | FieldKind::Many2one { .. }, Json::Number(number)) => {
-                Value::Integer(number.as_i64().ok_or_else(invalid)?)
+                Self::Integer(number.as_i64().ok_or_else(invalid)?)
             }
             (FieldKind::Many2one { .. }, Json::Array(pair)) => {
-                Value::Integer(pair.first().and_then(Json::as_i64).ok_or_else(invalid)?)
+                Self::Integer(pair.first().and_then(Json::as_i64).ok_or_else(invalid)?)
             }
             (FieldKind::Float, Json::Number(number)) => {
-                Value::Float(number.as_f64().ok_or_else(invalid)?)
+                Self::Float(number.as_f64().ok_or_else(invalid)?)
             }
-            (FieldKind::Monetary, Json::Number(number)) => Value::Decimal(
+            (FieldKind::Monetary, Json::Number(number)) => Self::Decimal(
                 number
                     .to_string()
                     .parse::<Decimal>()
                     .map_err(|_| invalid())?,
             ),
             (FieldKind::Monetary, Json::String(text)) => {
-                Value::Decimal(text.parse::<Decimal>().map_err(|_| invalid())?)
+                Self::Decimal(text.parse::<Decimal>().map_err(|_| invalid())?)
             }
-            (FieldKind::Date | FieldKind::DateTime, Json::String(text)) => {
-                Value::Text(text.clone())
-            }
-            (FieldKind::Json, other) => Value::Json(other.clone()),
-            (FieldKind::Properties, Json::Object(_)) => Value::Json(json.clone()),
+            (FieldKind::Date | FieldKind::DateTime, Json::String(text)) => Self::Text(text.clone()),
+            (FieldKind::Json, other) => Self::Json(other.clone()),
+            (FieldKind::Properties, Json::Object(_)) => Self::Json(json.clone()),
             (FieldKind::Binary | FieldKind::Image { .. }, Json::String(text)) => {
                 if ContentHash::is_valid(text) {
-                    Value::Text(text.clone())
+                    Self::Text(text.clone())
                 } else {
-                    Value::Bytes(STANDARD.decode(text).map_err(|_| invalid())?)
+                    Self::Bytes(STANDARD.decode(text).map_err(|_| invalid())?)
                 }
             }
             (FieldKind::One2many { .. } | FieldKind::Many2many { .. }, Json::Array(items)) => {
-                Value::Ids(
+                Self::Ids(
                     items
                         .iter()
                         .map(|item| item.as_i64().ok_or_else(invalid))
@@ -106,27 +104,27 @@ impl Value {
     }
 
     pub fn is_null(&self) -> bool {
-        matches!(self, Value::Null)
+        matches!(self, Self::Null)
     }
 
     pub fn as_integer(&self) -> Option<i64> {
         match self {
-            Value::Integer(number) => Some(*number),
+            Self::Integer(number) => Some(*number),
             _ => None,
         }
     }
 
     pub fn as_text(&self) -> Option<&str> {
         match self {
-            Value::Text(text) => Some(text),
+            Self::Text(text) => Some(text),
             _ => None,
         }
     }
 
     pub fn as_decimal(&self) -> Option<Decimal> {
         match self {
-            Value::Decimal(number) => Some(*number),
-            Value::Integer(number) => Some(Decimal::from(*number)),
+            Self::Decimal(number) => Some(*number),
+            Self::Integer(number) => Some(Decimal::from(*number)),
             _ => None,
         }
     }
@@ -135,18 +133,18 @@ impl Value {
     /// bytes become base64).
     pub fn to_json(&self) -> serde_json::Value {
         match self {
-            Value::Null => serde_json::Value::Bool(false),
-            Value::Boolean(flag) => serde_json::Value::Bool(*flag),
-            Value::Integer(number) => serde_json::Value::from(*number),
-            Value::Float(number) => serde_json::Value::from(*number),
-            Value::Decimal(number) => serde_json::Value::String(number.normalize().to_string()),
-            Value::Text(text) => serde_json::Value::String(text.clone()),
-            Value::Date(date) => serde_json::Value::String(date.to_string()),
-            Value::DateTime(moment) => serde_json::Value::String(moment.to_rfc3339()),
-            Value::Json(json) => json.clone(),
-            Value::Bytes(content) => serde_json::Value::String(STANDARD.encode(content)),
-            Value::Ids(ids) => serde_json::Value::from(ids.clone()),
-            Value::Children(children) => {
+            Self::Null => serde_json::Value::Bool(false),
+            Self::Boolean(flag) => serde_json::Value::Bool(*flag),
+            Self::Integer(number) => serde_json::Value::from(*number),
+            Self::Float(number) => serde_json::Value::from(*number),
+            Self::Decimal(number) => serde_json::Value::String(number.normalize().to_string()),
+            Self::Text(text) => serde_json::Value::String(text.clone()),
+            Self::Date(date) => serde_json::Value::String(date.to_string()),
+            Self::DateTime(moment) => serde_json::Value::String(moment.to_rfc3339()),
+            Self::Json(json) => json.clone(),
+            Self::Bytes(content) => serde_json::Value::String(STANDARD.encode(content)),
+            Self::Ids(ids) => serde_json::Value::from(ids.clone()),
+            Self::Children(children) => {
                 serde_json::Value::Array(children.iter().map(FieldValues::to_json).collect())
             }
         }
@@ -155,36 +153,36 @@ impl Value {
 
 impl From<&str> for Value {
     fn from(text: &str) -> Self {
-        Value::Text(text.to_owned())
+        Self::Text(text.to_owned())
     }
 }
 
 impl From<String> for Value {
     fn from(text: String) -> Self {
-        Value::Text(text)
+        Self::Text(text)
     }
 }
 
 impl From<i64> for Value {
     fn from(number: i64) -> Self {
-        Value::Integer(number)
+        Self::Integer(number)
     }
 }
 
 impl From<bool> for Value {
     fn from(flag: bool) -> Self {
-        Value::Boolean(flag)
+        Self::Boolean(flag)
     }
 }
 
 impl From<Vec<u8>> for Value {
     fn from(content: Vec<u8>) -> Self {
-        Value::Bytes(content)
+        Self::Bytes(content)
     }
 }
 
 impl From<Decimal> for Value {
     fn from(number: Decimal) -> Self {
-        Value::Decimal(number)
+        Self::Decimal(number)
     }
 }

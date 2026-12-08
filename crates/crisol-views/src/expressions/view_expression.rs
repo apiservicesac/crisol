@@ -15,14 +15,14 @@ pub enum ViewExpression {
     List(Vec<ViewLiteral>),
     /// A Python dict with text keys, such as a button's
     /// `context="{'password': password}"`.
-    Dict(Vec<(String, ViewExpression)>),
-    Not(Box<ViewExpression>),
-    And(Box<ViewExpression>, Box<ViewExpression>),
-    Or(Box<ViewExpression>, Box<ViewExpression>),
+    Dict(Vec<(String, Self)>),
+    Not(Box<Self>),
+    And(Box<Self>, Box<Self>),
+    Or(Box<Self>, Box<Self>),
     Comparison {
         operator: ComparisonOperator,
-        left: Box<ViewExpression>,
-        right: Box<ViewExpression>,
+        left: Box<Self>,
+        right: Box<Self>,
     },
 }
 

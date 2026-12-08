@@ -25,7 +25,7 @@ impl PoFile {
     /// get outdated): an entry with the same context and source takes them,
     /// an entry whose source the template no longer has is obsolete and
     /// dropped, and an entry with its own context keeps its references.
-    pub fn merge_template(&mut self, template: &PoFile) {
+    pub fn merge_template(&mut self, template: &Self) {
         let current: HashMap<(Option<String>, String), &PoEntry> = template
             .entries
             .iter()

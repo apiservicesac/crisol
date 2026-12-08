@@ -41,7 +41,7 @@ pub struct Group {
         column = "gid",
         comodel_column = "hid"
     )]
-    pub implied_ids: Many2many<Group>,
+    pub implied_ids: Many2many<Self>,
     #[field(
         string = "Users",
         help = "Direct members",

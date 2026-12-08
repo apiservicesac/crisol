@@ -105,6 +105,13 @@ unreachable_pub = "warn"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+# A cheap subset of pedantic and nursery lints that says something about
+# the design; unused_async stays off: #[methods] gives every method the
+# same async signature, and so does needless_pass_by_ref_mut;
+# match_same_arms would merge arms that only agree by chance (limits, MIME types).
+format_push_string = "warn"
+redundant_clone = "warn"
+use_self = "warn"
 
 [profile.test]
 opt-level = 1

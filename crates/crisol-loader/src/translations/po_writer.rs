@@ -1,3 +1,5 @@
+use std::fmt::Write;
+
 use crate::{PoEntry, PoFile, PoReader, PoString};
 
 /// Writes `.po`/`.pot` files the way Odoo exports them: one `#:` line per
@@ -13,7 +15,7 @@ impl PoWriter {
             if comment.is_empty() {
                 output.push_str("#\n");
             } else {
-                output.push_str(&format!("# {comment}\n"));
+                let _ = writeln!(output, "# {comment}");
             }
         }
         let metadata: String = file
@@ -37,16 +39,16 @@ impl PoWriter {
             } else {
                 PoReader::MODULE_COMMENT
             };
-            output.push_str(&format!("#. {label} {}\n", entry.modules.join(", ")));
+            let _ = writeln!(output, "#. {label} {}", entry.modules.join(", "));
         }
         for comment in &entry.comments {
-            output.push_str(&format!("#. {comment}\n"));
+            let _ = writeln!(output, "#. {comment}");
         }
         for reference in &entry.references {
-            output.push_str(&format!("#: {reference}\n"));
+            let _ = writeln!(output, "#: {reference}");
         }
         if !entry.flags.is_empty() {
-            output.push_str(&format!("#, {}\n", entry.flags.join(", ")));
+            let _ = writeln!(output, "#, {}", entry.flags.join(", "));
         }
         if let Some(context) = &entry.context {
             Self::field(output, "msgctxt", context);
@@ -65,12 +67,12 @@ impl PoWriter {
         } else if escaped.chars().count() > Self::WRAP_WIDTH - keyword.len() - 3 {
             Self::wrap(&escaped, Self::WRAP_WIDTH - 2)
         } else {
-            output.push_str(&format!("{keyword} \"{escaped}\"\n"));
+            let _ = writeln!(output, "{keyword} \"{escaped}\"");
             return;
         };
-        output.push_str(&format!("{keyword} \"\"\n"));
+        let _ = writeln!(output, "{keyword} \"\"");
         for line in lines {
-            output.push_str(&format!("\"{line}\"\n"));
+            let _ = writeln!(output, "\"{line}\"");
         }
     }
 

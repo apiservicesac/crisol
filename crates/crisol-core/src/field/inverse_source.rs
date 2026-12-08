@@ -16,8 +16,8 @@ pub enum InverseSource {
 impl fmt::Debug for InverseSource {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            InverseSource::Function(_) => write!(formatter, "Function"),
-            InverseSource::Method(method) => write!(formatter, "Method({method})"),
+            Self::Function(_) => write!(formatter, "Function"),
+            Self::Method(method) => write!(formatter, "Method({method})"),
         }
     }
 }
@@ -25,10 +25,8 @@ impl fmt::Debug for InverseSource {
 impl PartialEq for InverseSource {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
-            (InverseSource::Function(left), InverseSource::Function(right)) => {
-                Arc::ptr_eq(left, right)
-            }
-            (InverseSource::Method(left), InverseSource::Method(right)) => left == right,
+            (Self::Function(left), Self::Function(right)) => Arc::ptr_eq(left, right),
+            (Self::Method(left), Self::Method(right)) => left == right,
             _ => false,
         }
     }

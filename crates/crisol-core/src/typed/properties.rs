@@ -34,6 +34,6 @@ impl FromFieldValue for Properties {
 
 impl From<Properties> for Value {
     fn from(properties: Properties) -> Self {
-        Value::Json(Json::Object(properties.0))
+        Self::Json(Json::Object(properties.0))
     }
 }

@@ -12,9 +12,9 @@ pub enum OdooPermissionSource {
 impl OdooPermissionSource {
     pub fn model(self) -> &'static str {
         match self {
-            OdooPermissionSource::ModelAccess => "ir.model.access",
-            OdooPermissionSource::RecordRule => "ir.rule",
-            OdooPermissionSource::Access => "ir.access",
+            Self::ModelAccess => "ir.model.access",
+            Self::RecordRule => "ir.rule",
+            Self::Access => "ir.access",
         }
     }
 

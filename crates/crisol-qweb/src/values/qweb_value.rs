@@ -19,9 +19,9 @@ pub enum QwebValue {
     Markup(Arc<str>),
     Date(NaiveDate),
     DateTime(DateTime<Utc>),
-    List(Arc<Vec<QwebValue>>),
+    List(Arc<Vec<Self>>),
     /// Python dict: keys in insertion order.
-    Dict(Arc<Vec<(QwebValue, QwebValue)>>),
+    Dict(Arc<Vec<(Self, Self)>>),
     Records(QwebRecords),
     Lambda(Arc<QwebLambda>),
     /// A module given to expressions, such as `time`.
@@ -33,11 +33,11 @@ impl QwebValue {
         Self::Markup(html.into())
     }
 
-    pub fn list(items: Vec<QwebValue>) -> Self {
+    pub fn list(items: Vec<Self>) -> Self {
         Self::List(Arc::new(items))
     }
 
-    pub fn dict(entries: Vec<(QwebValue, QwebValue)>) -> Self {
+    pub fn dict(entries: Vec<(Self, Self)>) -> Self {
         Self::Dict(Arc::new(entries))
     }
 
@@ -79,7 +79,7 @@ impl QwebValue {
     }
 
     /// The value of a key of a dict.
-    pub fn get(&self, key: &str) -> Option<&QwebValue> {
+    pub fn get(&self, key: &str) -> Option<&Self> {
         match self {
             Self::Dict(entries) => entries
                 .iter()

@@ -9,7 +9,7 @@ pub struct PaperSize {
 
 impl PaperSize {
     pub const CUSTOM: &'static str = "custom";
-    pub const SIZES: [PaperSize; 30] = [
+    pub const SIZES: [Self; 30] = [
         Self::new("A0", 841.0, 1189.0),
         Self::new("A1", 594.0, 841.0),
         Self::new("A2", 420.0, 594.0),
@@ -46,7 +46,7 @@ impl PaperSize {
         Self { key, width, height }
     }
 
-    pub fn of(key: &str) -> Option<PaperSize> {
+    pub fn of(key: &str) -> Option<Self> {
         Self::SIZES.iter().find(|size| size.key == key).copied()
     }
 }

@@ -22,22 +22,20 @@ impl AttemptKind {
 
     pub fn limit(self) -> usize {
         match self {
-            AttemptKind::FailedLoginByLogin => 10,
-            AttemptKind::FailedLoginByAddress => 50,
-            AttemptKind::PasswordResetByLogin => 3,
-            AttemptKind::PasswordResetByAddress => 10,
-            AttemptKind::SecondFactorByAddress => 30,
+            Self::FailedLoginByLogin => 10,
+            Self::FailedLoginByAddress => 50,
+            Self::PasswordResetByLogin => 3,
+            Self::PasswordResetByAddress => 10,
+            Self::SecondFactorByAddress => 30,
         }
     }
 
     pub fn window(self) -> Duration {
         match self {
-            AttemptKind::FailedLoginByLogin
-            | AttemptKind::FailedLoginByAddress
-            | AttemptKind::SecondFactorByAddress => Self::FIFTEEN_MINUTES,
-            AttemptKind::PasswordResetByLogin | AttemptKind::PasswordResetByAddress => {
-                Self::ONE_HOUR
+            Self::FailedLoginByLogin | Self::FailedLoginByAddress | Self::SecondFactorByAddress => {
+                Self::FIFTEEN_MINUTES
             }
+            Self::PasswordResetByLogin | Self::PasswordResetByAddress => Self::ONE_HOUR,
         }
     }
 }

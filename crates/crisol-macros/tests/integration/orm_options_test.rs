@@ -86,7 +86,7 @@ pub struct SaleSettings {
 #[model(name = "product.category", description = "Category", parent_store)]
 pub struct Category {
     pub name: String,
-    pub parent_id: Option<Many2one<Category>>,
+    pub parent_id: Option<Many2one<Self>>,
 }
 
 #[model(
@@ -96,7 +96,7 @@ pub struct Category {
     parent_name = "group_parent_id"
 )]
 pub struct AccountGroup {
-    pub group_parent_id: Option<Many2one<AccountGroup>>,
+    pub group_parent_id: Option<Many2one<Self>>,
 }
 
 #[model(name = "project.task", description = "Task")]

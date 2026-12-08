@@ -86,9 +86,9 @@ pub struct CatalogItem {
     #[field(on_delete = "restrict", index = "none")]
     pub partner_id: Many2one<Partner>,
     #[field(on_delete = "cascade")]
-    pub parent_id: Option<Many2one<CatalogItem>>,
+    pub parent_id: Option<Many2one<Self>>,
     #[field(inverse = "parent_id")]
-    pub child_ids: One2many<CatalogItem>,
+    pub child_ids: One2many<Self>,
     #[field(
         relation = "catalog_item_tag_rel",
         column = "item_id",

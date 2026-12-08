@@ -1,3 +1,4 @@
+use std::fmt::Write;
 use std::path::Path;
 use std::process::{ExitStatus, Stdio};
 
@@ -119,7 +120,7 @@ impl<'a> PaperMuncherSession<'a> {
     ) -> Result<(), OrmError> {
         let mut response = format!("HTTP/1.1 {status}\r\nContent-Length: {}\r\n", body.len());
         if !content_type.is_empty() {
-            response.push_str(&format!("Content-Type: {content_type}\r\n"));
+            let _ = writeln!(response, "Content-Type: {content_type}\r");
         }
         response.push_str("\r\n");
         let mut bytes = response.into_bytes();

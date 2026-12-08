@@ -13,10 +13,10 @@ pub(crate) enum ServerRole {
 
 impl ServerRole {
     pub(crate) fn serves_web(self) -> bool {
-        matches!(self, ServerRole::Web | ServerRole::All)
+        matches!(self, Self::Web | Self::All)
     }
 
     pub(crate) fn runs_jobs(self) -> bool {
-        matches!(self, ServerRole::Worker | ServerRole::All)
+        matches!(self, Self::Worker | Self::All)
     }
 }

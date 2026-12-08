@@ -65,7 +65,7 @@ pub struct Partner {
         help = "Organization this contact works for",
         index
     )]
-    pub parent_id: Many2one<Partner>,
+    pub parent_id: Many2one<Self>,
     #[field(string = "Parent name", related = "parent_id.name", store)]
     pub parent_name: Option<String>,
     #[field(
@@ -73,7 +73,7 @@ pub struct Partner {
         help = "People and addresses of this organization",
         inverse = "parent_id"
     )]
-    pub child_ids: One2many<Partner>,
+    pub child_ids: One2many<Self>,
     #[field(
         string = "Reference",
         help = "Internal reference of the contact",
@@ -126,13 +126,13 @@ pub struct Partner {
         compute = "compute_same_vat_partner_id",
         depends = ["vat", "company_id", "country_id", "parent_id"]
     )]
-    pub same_vat_partner_id: Many2one<Partner>,
+    pub same_vat_partner_id: Many2one<Self>,
     #[field(
         string = "Partner with same Company Registry",
         compute = "compute_same_company_registry_partner_id",
         depends = ["company_registry", "company_id", "parent_id"]
     )]
-    pub same_company_registry_partner_id: Many2one<Partner>,
+    pub same_company_registry_partner_id: Many2one<Self>,
     #[field(
         string = "Banks",
         help = "Bank accounts of the contact",
@@ -219,13 +219,13 @@ pub struct Partner {
         depends = ["id", "is_company", "parent_id", "parent_commercial_partner_id"],
         index
     )]
-    pub commercial_partner_id: Many2one<Partner>,
+    pub commercial_partner_id: Many2one<Self>,
     #[field(
         string = "Parent's Commercial Entity",
         related = "parent_id.commercial_partner_id",
         store
     )]
-    pub parent_commercial_partner_id: Many2one<Partner>,
+    pub parent_commercial_partner_id: Many2one<Self>,
     #[field(
         string = "Company Name Entity",
         help = "Name of the company the contact belongs to",

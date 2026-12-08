@@ -109,13 +109,13 @@ fn expression() -> impl Strategy<Value = Expression> {
                 .prop_map(|(first, rest)| Expression::Comparison { first, rest }),
             (boxed.clone(), boxed.clone()).prop_map(|(left, right)| Expression::And(left, right)),
             (boxed.clone(), boxed.clone()).prop_map(|(left, right)| Expression::Or(left, right)),
-            (boxed.clone(), boxed.clone(), boxed.clone()).prop_map(
-                |(condition, then, otherwise)| Expression::Conditional {
+            (boxed.clone(), boxed.clone(), boxed).prop_map(|(condition, then, otherwise)| {
+                Expression::Conditional {
                     condition,
                     then,
-                    otherwise
+                    otherwise,
                 }
-            ),
+            }),
             (prop::collection::vec(name(), 0..3), inner).prop_map(|(parameters, body)| {
                 Expression::Lambda {
                     parameters,

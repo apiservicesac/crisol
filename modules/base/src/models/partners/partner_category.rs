@@ -22,13 +22,13 @@ pub struct PartnerCategory {
         index,
         on_delete = "cascade"
     )]
-    pub parent_id: Many2one<PartnerCategory>,
+    pub parent_id: Many2one<Self>,
     #[field(
         string = "Child Tags",
         help = "Tags inside this one",
         inverse = "parent_id"
     )]
-    pub child_ids: One2many<PartnerCategory>,
+    pub child_ids: One2many<Self>,
     #[field(
         help = "The active field allows you to hide the category without removing it.",
         default = true

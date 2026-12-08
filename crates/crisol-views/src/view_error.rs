@@ -17,7 +17,7 @@ pub enum ViewError {
     Extension {
         xml_id: String,
         #[source]
-        source: Box<ViewError>,
+        source: Box<Self>,
     },
     #[error("view `{xml_id}` does not exist")]
     UnknownView { xml_id: String },

@@ -28,7 +28,7 @@ pub enum FieldComputation {
 impl fmt::Debug for FieldComputation {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            FieldComputation::SameRecord {
+            Self::SameRecord {
                 depends, stored, ..
             } => {
                 write!(
@@ -36,7 +36,7 @@ impl fmt::Debug for FieldComputation {
                     "SameRecord(depends: {depends:?}, stored: {stored})"
                 )
             }
-            FieldComputation::Aggregate(aggregate) => write!(formatter, "Aggregate({aggregate:?})"),
+            Self::Aggregate(aggregate) => write!(formatter, "Aggregate({aggregate:?})"),
         }
     }
 }
@@ -45,14 +45,14 @@ impl PartialEq for FieldComputation {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
             (
-                FieldComputation::SameRecord {
+                Self::SameRecord {
                     depends: left,
                     computer: left_computer,
                     stored: left_stored,
                     inverse: left_inverse,
                     search: left_search,
                 },
-                FieldComputation::SameRecord {
+                Self::SameRecord {
                     depends: right,
                     computer: right_computer,
                     stored: right_stored,
@@ -70,9 +70,7 @@ impl PartialEq for FieldComputation {
                         _ => false,
                     }
             }
-            (FieldComputation::Aggregate(left), FieldComputation::Aggregate(right)) => {
-                left == right
-            }
+            (Self::Aggregate(left), Self::Aggregate(right)) => left == right,
             _ => false,
         }
     }

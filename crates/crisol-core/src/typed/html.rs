@@ -29,7 +29,7 @@ impl FromFieldValue for Html {
 
 impl From<Html> for Value {
     fn from(markup: Html) -> Self {
-        Value::Text(markup.0)
+        Self::Text(markup.0)
     }
 }
 

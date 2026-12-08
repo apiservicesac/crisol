@@ -31,7 +31,7 @@ impl OpenApiEndpoints {
         paths.insert("/api/v1/session/logout".into(), json!({ "post": { "summary": "Log out", "responses": { "204": { "description": "Logged out" } } } }));
         paths.insert("/api/v1/session".into(), json!({ "get": { "summary": "Current session", "responses": { "200": { "description": "Session" } } } }));
         let developer_mode_parameter = json!({ "name": "X-Crisol-Debug", "in": "header", "required": false, "description": "1 in developer mode: menus and view elements of Technical Features (base.group_no_one) show to internal users", "schema": { "type": "string", "enum": ["1"] } });
-        paths.insert("/api/v1/menus".into(), json!({ "get": { "summary": "Menu tree", "parameters": [developer_mode_parameter.clone()], "responses": { "200": { "description": "Menus" } } } }));
+        paths.insert("/api/v1/menus".into(), json!({ "get": { "summary": "Menu tree", "parameters": [developer_mode_parameter], "responses": { "200": { "description": "Menus" } } } }));
         paths.insert("/api/v1/actions".into(), json!({ "get": { "summary": "Window actions the user may open", "responses": { "200": { "description": "Actions" } } } }));
         paths.insert("/api/v1/models/{model}/fields".into(), json!({ "get": { "summary": "Field metadata", "parameters": [model_parameter.clone()], "responses": { "200": { "description": "Fields" } } } }));
         paths.insert("/api/v1/models/{model}/views/{type}".into(), json!({ "get": { "summary": "Resolved view", "parameters": [model_parameter.clone(), { "name": "type", "in": "path", "required": true, "schema": { "type": "string", "enum": ["list", "form", "kanban", "search"] } }], "responses": { "200": { "description": "View" } } } }));
@@ -105,7 +105,7 @@ impl OpenApiEndpoints {
                 content_parameters[0].clone(), content_parameters[1].clone(),
                 { "name": "access_token", "in": "query", "schema": { "type": "string" } }
             ],
-            "responses": file_responses.clone()
+            "responses": file_responses
         }}));
         paths.insert("/api/v1/content".into(), json!({ "post": {
             "summary": "Store one file and get its checksum, to write on a binary or image field",
@@ -128,14 +128,14 @@ impl OpenApiEndpoints {
         paths.insert("/api/v1/content/{model}/{id}/{field}".into(), json!({ "get": {
             "summary": "Download the content of a binary or image field",
             "parameters": field_parameters(json!({ "name": "filename_field", "in": "query", "schema": { "type": "string" } })),
-            "responses": file_responses.clone()
+            "responses": file_responses
         }}));
         paths.insert(
             "/api/v1/image/{model}/{id}/{field}".into(),
             json!({ "get": {
                 "summary": "An image field; a generated avatar when empty",
                 "parameters": field_parameters(JsonValue::Null),
-                "responses": file_responses.clone()
+                "responses": file_responses
             }}),
         );
         let mut sized_parameters = field_parameters(JsonValue::Null);
@@ -177,7 +177,7 @@ impl OpenApiEndpoints {
         let job_parameter = json!([{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }]);
         paths.insert("/api/v1/report/jobs/{id}".into(), json!({ "get": {
             "summary": "The state of a print job of the user: {state, error, ready}",
-            "parameters": job_parameter.clone(),
+            "parameters": job_parameter,
             "responses": { "200": { "description": "The job" }, "404": { "description": "No such job of the user" } }
         }}));
         paths.insert("/api/v1/report/jobs/{id}/content".into(), json!({ "get": {

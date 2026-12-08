@@ -9,9 +9,9 @@ pub enum OnDelete {
 impl OnDelete {
     pub fn sql(self) -> &'static str {
         match self {
-            OnDelete::SetNull => "SET NULL",
-            OnDelete::Restrict => "RESTRICT",
-            OnDelete::Cascade => "CASCADE",
+            Self::SetNull => "SET NULL",
+            Self::Restrict => "RESTRICT",
+            Self::Cascade => "CASCADE",
         }
     }
 }

@@ -13,7 +13,7 @@ pub struct PdfPaper {
 
 impl PdfPaper {
     /// A4 portrait with Odoo's default margins.
-    pub const A4: PdfPaper = PdfPaper {
+    pub const A4: Self = Self {
         width: 210.0,
         height: 297.0,
         margin_top: 40.0,

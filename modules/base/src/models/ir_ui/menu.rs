@@ -14,13 +14,13 @@ pub struct Menu {
         help = "Menu containing this one",
         on_delete = "cascade"
     )]
-    pub parent_id: Many2one<Menu>,
+    pub parent_id: Many2one<Self>,
     #[field(
         string = "Child IDs",
         help = "Menus inside this one",
         inverse = "parent_id"
     )]
-    pub child_id: One2many<Menu>,
+    pub child_id: One2many<Self>,
     #[field(help = "Lower appears first", default = 10)]
     pub sequence: i64,
     #[field(string = "Active", help = "Archived menus are hidden", default = true)]

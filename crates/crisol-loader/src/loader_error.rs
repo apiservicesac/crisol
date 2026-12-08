@@ -34,12 +34,12 @@ pub enum LoaderError {
 
 impl From<CrisolError> for LoaderError {
     fn from(error: CrisolError) -> Self {
-        LoaderError::Orm(OrmError::Core(error))
+        Self::Orm(OrmError::Core(error))
     }
 }
 
 impl From<sqlx::Error> for LoaderError {
     fn from(error: sqlx::Error) -> Self {
-        LoaderError::Orm(OrmError::Database(error))
+        Self::Orm(OrmError::Database(error))
     }
 }

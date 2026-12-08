@@ -1,3 +1,5 @@
+use std::fmt::Write;
+
 use chrono::{DateTime, NaiveDateTime, Utc};
 use crisol_core::{FieldDefinition, FieldKind, ServerDateFormat, Value};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
@@ -318,7 +320,7 @@ impl QwebFieldFormatter {
                         .map(HtmlEscaper::escape),
                 };
                 if let Some(line) = line.filter(|line| !line.is_empty()) {
-                    html.push_str(&format!("<div class=\"o_contact_{field}\">{line}</div>"));
+                    let _ = write!(html, "<div class=\"o_contact_{field}\">{line}</div>");
                 }
             }
             html.push_str("</address>");

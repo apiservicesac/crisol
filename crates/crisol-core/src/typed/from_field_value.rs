@@ -44,7 +44,7 @@ impl FromFieldValue for f64 {
     fn from_field_value(value: &Value) -> Result<Self, CrisolError> {
         match value {
             Value::Float(number) => Ok(*number),
-            Value::Integer(number) => Ok(*number as f64),
+            Value::Integer(number) => Ok(*number as Self),
             other => Err(ValueMismatch::error("a float", other)),
         }
     }
@@ -54,7 +54,7 @@ impl FromFieldValue for Decimal {
     fn from_field_value(value: &Value) -> Result<Self, CrisolError> {
         match value {
             Value::Decimal(number) => Ok(*number),
-            Value::Integer(number) => Ok(Decimal::from(*number)),
+            Value::Integer(number) => Ok(Self::from(*number)),
             other => Err(ValueMismatch::error("a decimal", other)),
         }
     }
@@ -83,7 +83,7 @@ impl FromFieldValue for serde_json::Value {
     fn from_field_value(value: &Value) -> Result<Self, CrisolError> {
         match value {
             Value::Json(json) => Ok(json.clone()),
-            Value::Null => Ok(serde_json::Value::Null),
+            Value::Null => Ok(Self::Null),
             other => Err(ValueMismatch::error("JSON", other)),
         }
     }

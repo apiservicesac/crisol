@@ -53,7 +53,7 @@ impl XmlElement {
         Some(self.attributes.remove(index).value)
     }
 
-    pub fn child_elements(&self) -> impl Iterator<Item = &XmlElement> {
+    pub fn child_elements(&self) -> impl Iterator<Item = &Self> {
         self.children.iter().filter_map(XmlNode::as_element)
     }
 
@@ -68,20 +68,20 @@ impl XmlElement {
             .collect()
     }
 
-    pub fn element_at(&self, path: &[usize]) -> Option<&XmlElement> {
+    pub fn element_at(&self, path: &[usize]) -> Option<&Self> {
         path.iter().try_fold(self, |element, &index| {
             element.children.get(index)?.as_element()
         })
     }
 
-    pub fn element_at_mut(&mut self, path: &[usize]) -> Option<&mut XmlElement> {
+    pub fn element_at_mut(&mut self, path: &[usize]) -> Option<&mut Self> {
         path.iter().try_fold(self, |element, &index| {
             element.children.get_mut(index)?.as_element_mut()
         })
     }
 
     /// Detaches the element at `path`; the root itself cannot be removed.
-    pub fn remove_element(&mut self, path: &[usize]) -> Option<XmlElement> {
+    pub fn remove_element(&mut self, path: &[usize]) -> Option<Self> {
         let (&index, parent_path) = path.split_last()?;
         let parent = self.element_at_mut(parent_path)?;
         parent.children.get(index)?.as_element()?;

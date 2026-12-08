@@ -13,7 +13,7 @@ fn predicate(sql: &str) -> SqlFragment {
 fn predicates_fold_constants_and_treat_unknown_as_false() {
     let city = predicate("r0.\"city\" = 'Lima'");
     let (always, never) = (SqlFragment::constant(true), SqlFragment::constant(false));
-    assert!(PredicateAlgebra::all(&[city.clone(), never.clone()]).is_false());
+    assert!(PredicateAlgebra::all(&[city.clone(), never]).is_false());
     assert!(PredicateAlgebra::any(&[city.clone(), always.clone()]).is_true());
     assert!(
         PredicateAlgebra::all(&[]).is_true(),
@@ -30,7 +30,7 @@ fn predicates_fold_constants_and_treat_unknown_as_false() {
         "a NULL comparison must not turn into a match: {}",
         negated.sql
     );
-    let both = PredicateAlgebra::all(&[city.clone(), always, predicate("r0.\"active\"")]);
+    let both = PredicateAlgebra::all(&[city, always, predicate("r0.\"active\"")]);
     assert_eq!(both.sql.matches("COALESCE").count(), 2, "{}", both.sql);
 }
 

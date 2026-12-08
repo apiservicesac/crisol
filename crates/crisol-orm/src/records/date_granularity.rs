@@ -11,9 +11,9 @@ pub enum DateGranularity {
 impl DateGranularity {
     pub fn parse(text: &str) -> Result<Self, CrisolError> {
         match text {
-            "day" => Ok(DateGranularity::Day),
-            "month" => Ok(DateGranularity::Month),
-            "year" => Ok(DateGranularity::Year),
+            "day" => Ok(Self::Day),
+            "month" => Ok(Self::Month),
+            "year" => Ok(Self::Year),
             other => Err(CrisolError::InvalidDomain(format!(
                 "unknown date grouping `{other}`"
             ))),
@@ -23,9 +23,9 @@ impl DateGranularity {
     /// `to_char` pattern of the bucket label, e.g. `2026-12` for months.
     pub fn pattern(self) -> &'static str {
         match self {
-            DateGranularity::Day => "YYYY-MM-DD",
-            DateGranularity::Month => "YYYY-MM",
-            DateGranularity::Year => "YYYY",
+            Self::Day => "YYYY-MM-DD",
+            Self::Month => "YYYY-MM",
+            Self::Year => "YYYY",
         }
     }
 }

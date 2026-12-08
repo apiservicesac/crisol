@@ -33,13 +33,13 @@ pub struct Company {
         index,
         on_delete = "restrict"
     )]
-    pub parent_id: Many2one<Company>,
+    pub parent_id: Many2one<Self>,
     #[field(
         string = "Branches",
         help = "Branches of the company",
         inverse = "parent_id"
     )]
-    pub child_ids: One2many<Company>,
+    pub child_ids: One2many<Self>,
     #[field(string = "Partner", help = "Contact holding the company's data", index)]
     pub partner_id: Many2one<Partner>,
     #[field(

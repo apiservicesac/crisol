@@ -20,13 +20,13 @@ pub enum JobsError {
 
 impl From<CrisolError> for JobsError {
     fn from(error: CrisolError) -> Self {
-        JobsError::Orm(OrmError::Core(error))
+        Self::Orm(OrmError::Core(error))
     }
 }
 
 impl From<sqlx::Error> for JobsError {
     fn from(error: sqlx::Error) -> Self {
-        JobsError::Orm(OrmError::Database(error))
+        Self::Orm(OrmError::Database(error))
     }
 }
 
@@ -35,7 +35,7 @@ impl From<JobsError> for OrmError {
         match error {
             JobsError::Orm(orm) => orm,
             JobsError::Security(security) => security.into(),
-            other => OrmError::Core(CrisolError::Validation(other.to_string())),
+            other => Self::Core(CrisolError::Validation(other.to_string())),
         }
     }
 }
@@ -44,7 +44,7 @@ impl JobsError {
     /// Whether PostgreSQL answered the given SQLSTATE (`40001`, `55P03`).
     pub fn has_code(&self, code: &str) -> bool {
         match self {
-            JobsError::Orm(OrmError::Database(sqlx::Error::Database(error))) => {
+            Self::Orm(OrmError::Database(sqlx::Error::Database(error))) => {
                 error.code().as_deref() == Some(code)
             }
             _ => false,

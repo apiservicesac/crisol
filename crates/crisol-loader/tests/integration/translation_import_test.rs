@@ -1,3 +1,4 @@
+use std::fmt::Write;
 use std::sync::Arc;
 
 use crisol_core::{FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value};
@@ -25,9 +26,10 @@ impl CountryPoModule {
             "msgid \"\"\nmsgstr \"\"\n\"Language: {language}\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n"
         );
         for (reference, source, translation) in entries {
-            content.push_str(&format!(
+            let _ = write!(
+                content,
                 "\n#. module: country_po\n#: {reference}\nmsgid \"{source}\"\nmsgstr \"{translation}\"\n"
-            ));
+            );
         }
         content
     }

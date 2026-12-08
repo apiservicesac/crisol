@@ -61,12 +61,12 @@ fn compiled_modules_match_their_manifest_files() {
             }
         }
         on_disk.sort();
-        let mut sorted = translations.clone();
+        let mut sorted = translations;
         sorted.sort();
         assert_eq!(
             ModuleManifest {
-                data: data.clone(),
-                renamed_identifiers: renamed.clone(),
+                data,
+                renamed_identifiers: renamed,
                 ..declared.clone()
             },
             file,

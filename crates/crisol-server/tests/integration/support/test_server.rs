@@ -78,7 +78,7 @@ impl TestServer {
             pdf_engine: None,
             max_upload_bytes: 1024 * 1024,
             attempts: Arc::new(AttemptLimiter::new()),
-            trusted_proxies: Arc::new(vec![TestServer::PROXY.parse().unwrap()]),
+            trusted_proxies: Arc::new(vec![Self::PROXY.parse().unwrap()]),
             statistics: Arc::new(RequestStatistics::default()),
             field_labels: Arc::new(FieldLabelCache::default()),
         };

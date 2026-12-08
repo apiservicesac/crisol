@@ -22,9 +22,9 @@ pub struct Invoice {
     pub sent_at: Option<chrono::DateTime<Utc>>,
     pub payload: serde_json::Value,
     pub partner_id: Many2one<Partner>,
-    pub reversed_id: Option<Many2one<Invoice>>,
+    pub reversed_id: Option<Many2one<Self>>,
     #[field(inverse = "reversed_id")]
-    pub reversal_ids: One2many<Invoice>,
+    pub reversal_ids: One2many<Self>,
     #[field(
         relation = "move_partner_rel",
         column = "move_id",

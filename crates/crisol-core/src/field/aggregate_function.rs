@@ -10,10 +10,10 @@ pub enum AggregateFunction {
 impl AggregateFunction {
     pub fn sql(self) -> &'static str {
         match self {
-            AggregateFunction::Sum => "sum",
-            AggregateFunction::Count => "count",
-            AggregateFunction::Min => "min",
-            AggregateFunction::Max => "max",
+            Self::Sum => "sum",
+            Self::Count => "count",
+            Self::Min => "min",
+            Self::Max => "max",
         }
     }
 }

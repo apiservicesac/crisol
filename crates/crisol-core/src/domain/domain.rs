@@ -5,15 +5,15 @@ use super::DomainCondition;
 pub enum Domain {
     True,
     False,
-    And(Vec<Domain>),
-    Or(Vec<Domain>),
-    Not(Box<Domain>),
+    And(Vec<Self>),
+    Or(Vec<Self>),
+    Not(Box<Self>),
     Condition(DomainCondition),
 }
 
 impl Domain {
     pub fn all() -> Self {
-        Domain::True
+        Self::True
     }
 
     pub fn condition(
@@ -21,7 +21,7 @@ impl Domain {
         operator: super::DomainOperator,
         value: serde_json::Value,
     ) -> Self {
-        Domain::Condition(DomainCondition::new(path, operator, value))
+        Self::Condition(DomainCondition::new(path, operator, value))
     }
 
     /// `[path, "=", value]`.
@@ -35,29 +35,29 @@ impl Domain {
     }
 
     /// Records matching either domain (`["|", self, other]`).
-    pub fn or(self, other: Domain) -> Self {
+    pub fn or(self, other: Self) -> Self {
         match (self, other) {
-            (Domain::False, domain) | (domain, Domain::False) => domain,
-            (Domain::Or(mut left), domain) => {
+            (Self::False, domain) | (domain, Self::False) => domain,
+            (Self::Or(mut left), domain) => {
                 left.push(domain);
-                Domain::Or(left)
+                Self::Or(left)
             }
-            (left, right) => Domain::Or(vec![left, right]),
+            (left, right) => Self::Or(vec![left, right]),
         }
     }
 
-    pub fn and(self, other: Domain) -> Self {
+    pub fn and(self, other: Self) -> Self {
         match (self, other) {
-            (Domain::True, domain) | (domain, Domain::True) => domain,
-            (Domain::And(mut left), Domain::And(right)) => {
+            (Self::True, domain) | (domain, Self::True) => domain,
+            (Self::And(mut left), Self::And(right)) => {
                 left.extend(right);
-                Domain::And(left)
+                Self::And(left)
             }
-            (Domain::And(mut left), domain) => {
+            (Self::And(mut left), domain) => {
                 left.push(domain);
-                Domain::And(left)
+                Self::And(left)
             }
-            (left, right) => Domain::And(vec![left, right]),
+            (left, right) => Self::And(vec![left, right]),
         }
     }
 
@@ -70,19 +70,19 @@ impl Domain {
 
     fn push_json(&self, items: &mut Vec<serde_json::Value>) {
         match self {
-            Domain::True => items.push(serde_json::json!([1, "=", 1])),
-            Domain::False => items.push(serde_json::json!([0, "=", 1])),
-            Domain::And(terms) | Domain::Or(terms) => {
-                let symbol = if matches!(self, Domain::And(_)) {
+            Self::True => items.push(serde_json::json!([1, "=", 1])),
+            Self::False => items.push(serde_json::json!([0, "=", 1])),
+            Self::And(terms) | Self::Or(terms) => {
+                let symbol = if matches!(self, Self::And(_)) {
                     "&"
                 } else {
                     "|"
                 };
                 if terms.is_empty() {
-                    let neutral = if matches!(self, Domain::And(_)) {
-                        Domain::True
+                    let neutral = if matches!(self, Self::And(_)) {
+                        Self::True
                     } else {
-                        Domain::False
+                        Self::False
                     };
                     return neutral.push_json(items);
                 }
@@ -93,11 +93,11 @@ impl Domain {
                     term.push_json(items);
                 }
             }
-            Domain::Not(term) => {
+            Self::Not(term) => {
                 items.push(serde_json::Value::from("!"));
                 term.push_json(items);
             }
-            Domain::Condition(condition) => items.push(serde_json::json!([
+            Self::Condition(condition) => items.push(serde_json::json!([
                 condition.path.join("."),
                 condition.operator.symbol(),
                 condition.value
@@ -108,12 +108,12 @@ impl Domain {
     /// Whether any condition starts with this field.
     pub fn mentions(&self, field_name: &str) -> bool {
         match self {
-            Domain::True | Domain::False => false,
-            Domain::And(terms) | Domain::Or(terms) => {
+            Self::True | Self::False => false,
+            Self::And(terms) | Self::Or(terms) => {
                 terms.iter().any(|term| term.mentions(field_name))
             }
-            Domain::Not(term) => term.mentions(field_name),
-            Domain::Condition(condition) => condition
+            Self::Not(term) => term.mentions(field_name),
+            Self::Condition(condition) => condition
                 .path
                 .first()
                 .is_some_and(|first| first == field_name),

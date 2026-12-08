@@ -13,11 +13,11 @@ pub enum IntervalUnit {
 impl IntervalUnit {
     pub fn from_name(name: &str) -> Result<Self, JobsError> {
         match name {
-            "minutes" => Ok(IntervalUnit::Minutes),
-            "hours" => Ok(IntervalUnit::Hours),
-            "days" => Ok(IntervalUnit::Days),
-            "weeks" => Ok(IntervalUnit::Weeks),
-            "months" => Ok(IntervalUnit::Months),
+            "minutes" => Ok(Self::Minutes),
+            "hours" => Ok(Self::Hours),
+            "days" => Ok(Self::Days),
+            "weeks" => Ok(Self::Weeks),
+            "months" => Ok(Self::Months),
             other => Err(JobsError::UnknownIntervalUnit(other.to_owned())),
         }
     }

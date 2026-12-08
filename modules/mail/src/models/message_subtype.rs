@@ -34,7 +34,7 @@ pub struct MessageSubtype {
         on_delete = "set_null",
         help = "Parent subtype, used for automatic subscription. This field is not correctly named. For example on a project, the parent_id of project subtypes refers to task-related subtypes."
     )]
-    pub parent_id: Option<Many2one<MessageSubtype>>,
+    pub parent_id: Option<Many2one<Self>>,
     #[field(
         string = "Relation field",
         help = "Field used to link the related model to the subtype model when using automatic subscription on a related document. The field is used to compute getattr(related_document.relation_field)."

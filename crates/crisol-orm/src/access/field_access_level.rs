@@ -12,17 +12,17 @@ pub enum FieldAccessLevel {
 impl FieldAccessLevel {
     pub fn code(self) -> &'static str {
         match self {
-            FieldAccessLevel::Hidden => "hidden",
-            FieldAccessLevel::ReadOnly => "readonly",
-            FieldAccessLevel::Editable => "editable",
+            Self::Hidden => "hidden",
+            Self::ReadOnly => "readonly",
+            Self::Editable => "editable",
         }
     }
 
     pub fn parse(code: &str) -> Option<Self> {
         match code {
-            "hidden" => Some(FieldAccessLevel::Hidden),
-            "readonly" => Some(FieldAccessLevel::ReadOnly),
-            "editable" => Some(FieldAccessLevel::Editable),
+            "hidden" => Some(Self::Hidden),
+            "readonly" => Some(Self::ReadOnly),
+            "editable" => Some(Self::Editable),
             _ => None,
         }
     }

@@ -1,3 +1,5 @@
+use std::fmt::Write;
+
 use crisol_core::{Domain, FieldKind, Value};
 use sqlx::Row;
 
@@ -51,16 +53,18 @@ impl SearchExecutor {
             Self::ALIAS
         );
         if let Some(limit) = options.limit {
-            sql.push_str(&format!(
+            let _ = write!(
+                sql,
                 " LIMIT {}",
                 parameters.push_value(&crisol_core::FieldKind::Integer, &limit.into())?
-            ));
+            );
         }
         if let Some(offset) = options.offset {
-            sql.push_str(&format!(
+            let _ = write!(
+                sql,
                 " OFFSET {}",
                 parameters.push_value(&crisol_core::FieldKind::Integer, &offset.into())?
-            ));
+            );
         }
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))

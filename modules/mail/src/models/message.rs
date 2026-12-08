@@ -37,7 +37,7 @@ pub struct Message {
         on_delete = "set_null",
         index
     )]
-    pub parent_id: Option<Many2one<Message>>,
+    pub parent_id: Option<Many2one<Self>>,
     #[field(string = "Related Document Model", index)]
     pub model: Option<String>,
     #[field(string = "Related Document ID", index, model_field = "model")]

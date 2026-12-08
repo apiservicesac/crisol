@@ -21,7 +21,7 @@ pub enum QwebError {
         template: String,
         location: String,
         #[source]
-        source: Box<QwebError>,
+        source: Box<Self>,
     },
 }
 

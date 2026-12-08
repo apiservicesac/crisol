@@ -50,18 +50,15 @@ impl FieldKind {
     pub fn has_column(&self) -> bool {
         !matches!(
             self,
-            FieldKind::One2many { .. }
-                | FieldKind::Many2many { .. }
-                | FieldKind::Binary
-                | FieldKind::Image { .. }
+            Self::One2many { .. } | Self::Many2many { .. } | Self::Binary | Self::Image { .. }
         )
     }
 
     pub fn comodel(&self) -> Option<&str> {
         match self {
-            FieldKind::Many2one { comodel, .. }
-            | FieldKind::One2many { comodel, .. }
-            | FieldKind::Many2many { comodel, .. } => Some(comodel),
+            Self::Many2one { comodel, .. }
+            | Self::One2many { comodel, .. }
+            | Self::Many2many { comodel, .. } => Some(comodel),
             _ => None,
         }
     }
@@ -72,36 +69,36 @@ impl FieldKind {
 
     /// Whether values are references to content in the attachment store.
     pub fn is_binary(&self) -> bool {
-        matches!(self, FieldKind::Binary | FieldKind::Image { .. })
+        matches!(self, Self::Binary | Self::Image { .. })
     }
 
     pub fn is_textual(&self) -> bool {
         matches!(
             self,
-            FieldKind::Char | FieldKind::Text | FieldKind::Html | FieldKind::Selection(_)
+            Self::Char | Self::Text | Self::Html | Self::Selection(_)
         )
     }
 
     /// Short type name, as written in XML data files and shown by `crisol inspect`.
     pub fn type_name(&self) -> &'static str {
         match self {
-            FieldKind::Char => "char",
-            FieldKind::Text => "text",
-            FieldKind::Boolean => "boolean",
-            FieldKind::Integer => "integer",
-            FieldKind::Float => "float",
-            FieldKind::Monetary => "monetary",
-            FieldKind::Date => "date",
-            FieldKind::DateTime => "datetime",
-            FieldKind::Selection(_) => "selection",
-            FieldKind::Many2one { .. } => "many2one",
-            FieldKind::One2many { .. } => "one2many",
-            FieldKind::Many2many { .. } => "many2many",
-            FieldKind::Json => "json",
-            FieldKind::Html => "html",
-            FieldKind::Binary => "binary",
-            FieldKind::Image { .. } => "image",
-            FieldKind::Properties => "properties",
+            Self::Char => "char",
+            Self::Text => "text",
+            Self::Boolean => "boolean",
+            Self::Integer => "integer",
+            Self::Float => "float",
+            Self::Monetary => "monetary",
+            Self::Date => "date",
+            Self::DateTime => "datetime",
+            Self::Selection(_) => "selection",
+            Self::Many2one { .. } => "many2one",
+            Self::One2many { .. } => "one2many",
+            Self::Many2many { .. } => "many2many",
+            Self::Json => "json",
+            Self::Html => "html",
+            Self::Binary => "binary",
+            Self::Image { .. } => "image",
+            Self::Properties => "properties",
         }
     }
 }

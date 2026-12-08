@@ -1,3 +1,5 @@
+use std::fmt::Write;
+
 use crisol_core::{CodeTerm, FieldValues, Value};
 use crisol_orm::{Environment, OrmError};
 
@@ -118,7 +120,7 @@ impl ActivityCompletion {
             EmailLayout::escape(&environment.translate(&Self::DONE).replace("%s", &type_name))
         );
         if let Some(summary) = activity.get("summary").and_then(Value::as_text) {
-            body.push_str(&format!(": {}", EmailLayout::escape(summary)));
+            let _ = write!(body, ": {}", EmailLayout::escape(summary));
         }
         body.push_str("</p>");
         let note = activity
@@ -126,18 +128,20 @@ impl ActivityCompletion {
             .and_then(Value::as_text)
             .unwrap_or_default();
         if !note.trim().is_empty() && note.trim() != "<p><br></p>" {
-            body.push_str(&format!(
+            let _ = write!(
+                body,
                 "<p><b>{}</b></p>{note}",
                 EmailLayout::escape(&environment.translate(&Self::ORIGINAL_NOTE))
-            ));
+            );
         }
         if let Some(feedback) = feedback.filter(|feedback| !feedback.trim().is_empty()) {
             let lines: Vec<String> = feedback.lines().map(EmailLayout::escape).collect();
-            body.push_str(&format!(
+            let _ = write!(
+                body,
                 "<p><b>{}</b></p><p>{}</p>",
                 EmailLayout::escape(&environment.translate(&Self::FEEDBACK)),
                 lines.join("<br>")
-            ));
+            );
         }
         Ok(body)
     }

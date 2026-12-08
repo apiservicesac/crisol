@@ -28,7 +28,7 @@ impl NextMethod {
                 method: self.chain.method.clone(),
             })?;
             let handler = self.chain.link(position).handler.clone();
-            let next = NextMethod {
+            let next = Self {
                 chain: self.chain,
                 position: position.checked_sub(1),
             };
