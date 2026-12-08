@@ -1,10 +1,11 @@
 import { Directive, computed, input } from '@angular/core';
 
-export type InputAppearance = 'boxed' | 'inline' | 'title';
+export type InputAppearance = 'boxed' | 'inline' | 'title' | 'bare';
 
 /**
  * Text control look. `boxed` is the toolbar/dialog input; `inline` is the form field as Odoo draws it: no box, a line
- * under it on hover and focus, plain text when read-only; `title` is the same in the title's large type. A boxed
+ * under it on hover and focus, plain text when read-only; `title` is the same in the title's large type; `bare` has
+ * no line, for a control that draws its own (the many2many tags). A boxed
  * input keeps its box when read-only and dashes it when disabled, so neither reads as plain text. An invalid
  * control (after a failed save) has the danger line on a pink background, as Odoo's, instead of its normal border.
  */
@@ -20,11 +21,13 @@ export class Input {
     boxed: 'h-control rounded-sm border px-2.5 text-base focus:ring-3',
     inline: 'h-control border-0 border-b px-0.5 text-base',
     title: 'border-0 border-b px-0 py-0.5 text-2xl font-semibold tracking-tight',
+    bare: 'h-control border-0 px-0.5 text-base',
   };
   private static readonly validClasses: Record<InputAppearance, string> = {
     boxed: 'border-line-strong focus:border-accent focus:ring-accent-soft',
     inline: 'border-transparent hover:border-line-strong focus:border-accent',
     title: 'border-transparent hover:border-line-strong focus:border-accent',
+    bare: '',
   };
   private static readonly invalidClasses = 'border-danger focus:ring-danger-soft';
 

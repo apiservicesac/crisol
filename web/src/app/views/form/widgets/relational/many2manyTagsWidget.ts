@@ -38,6 +38,7 @@ import { FieldWidget } from '../fieldWidget';
       @if (!readonly()) {
         <crisol-record-autocomplete
           class="min-w-20 flex-1"
+          appearance="bare"
           [relation]="field().relation ?? ''"
           [inputId]="inputId()"
           [excludedIds]="ids()"
