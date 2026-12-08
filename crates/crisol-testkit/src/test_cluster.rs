@@ -47,7 +47,7 @@ impl TestCluster {
             .expect("DATABASE_URL names a database");
         let cluster = Self {
             server_url: server_url.to_owned(),
-            fingerprint: SourceFingerprint::of_workspace(),
+            fingerprint: SourceFingerprint::of_workspace().build_sources().to_owned(),
             run: RunLease::acquire(&admin_url),
             admin_url,
             prefix,

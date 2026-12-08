@@ -12,5 +12,6 @@ workspace = true
 [dependencies]
 crisol-loader.workspace = true
 crisol-orm.workspace = true
+sha2.workspace = true
 sqlx = { workspace = true, features = ["postgres", "runtime-tokio"] }
 tokio = { workspace = true, features = ["rt", "net", "io-util"] }

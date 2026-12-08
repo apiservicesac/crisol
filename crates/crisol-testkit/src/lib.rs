@@ -21,4 +21,5 @@ pub use database_template::DatabaseTemplate;
 pub use disposable_database::DisposableDatabase;
 pub use query_budget::QueryBudget;
 pub use smtp_catcher::SmtpCatcher;
+pub use source_fingerprint::SourceFingerprint;
 pub use test_database::TestDatabase;
