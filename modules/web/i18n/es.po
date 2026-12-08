@@ -91,6 +91,12 @@ msgid "Choose the layout of your documents"
 msgstr "Elija el diseño de sus documentos"
 
 #. module: web
+#: model:ir.model.fields,field_description:web.field_res_users__color_scheme
+#: model:ir.model.fields,field_description:web.field_res_users_settings__color_scheme
+msgid "Color Scheme"
+msgstr "Esquema de colores"
+
+#. module: web
 #: model:ir.model.fields,field_description:web.field_base_document_layout__company_id
 msgid "Company"
 msgstr "Compañía"
@@ -131,6 +137,12 @@ msgstr "Creado el"
 #: model:ir.model.fields.selection,name:web.selection__base_document_layout__layout_background__custom
 msgid "Custom"
 msgstr "Personalizado"
+
+#. module: web
+#: model:ir.model.fields.selection,name:web.selection__res_users__color_scheme__dark
+#: model:ir.model.fields.selection,name:web.selection__res_users_settings__color_scheme__dark
+msgid "Dark"
+msgstr "Oscuro"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -217,6 +229,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout
 msgid "Layout"
 msgstr "Diseño"
+
+#. module: web
+#: model:ir.model.fields.selection,name:web.selection__res_users__color_scheme__light
+#: model:ir.model.fields.selection,name:web.selection__res_users_settings__color_scheme__light
+msgid "Light"
+msgstr "Claro"
 
 #. module: web
 #: model:ir.model.fields,field_description:web.field_base_document_layout__logo
@@ -319,6 +337,12 @@ msgid "Sequence"
 msgstr "Secuencia"
 
 #. module: web
+#: model:ir.model.fields.selection,name:web.selection__res_users__color_scheme__system
+#: model:ir.model.fields.selection,name:web.selection__res_users_settings__color_scheme__system
+msgid "System"
+msgstr "Sistema"
+
+#. module: web
 #: model:ir.model.fields,field_description:web.field_base_document_layout__report_header
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout
 msgid "Tagline"
@@ -343,7 +367,14 @@ msgstr "Texto"
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout
 msgid "The font shows on screen only: printed PDFs always use Arimo."
-msgstr "La fuente solo se ve en pantalla: los PDF siempre se imprimen en Arimo."
+msgstr ""
+"La fuente solo se ve en pantalla: los PDF siempre se imprimen en Arimo."
+
+#. module: web
+#: model_terms:ir.ui.view,arch_db:web.view_users_form_color_scheme
+#: model_terms:ir.ui.view,arch_db:web.view_users_form_simple_modif_color_scheme
+msgid "Theme"
+msgstr "Tema"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -359,6 +390,16 @@ msgstr "Precio unitario"
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
 msgid "Untaxed Amount"
 msgstr "Base imponible"
+
+#. module: web
+#: model:ir.model,name:web.model_res_users
+msgid "User"
+msgstr "Usuario"
+
+#. module: web
+#: model:ir.model,name:web.model_res_users_settings
+msgid "User Settings"
+msgstr "Ajustes de usuario"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout

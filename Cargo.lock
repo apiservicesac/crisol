@@ -834,6 +834,7 @@ dependencies = [
  "crisol-orm",
  "crisol-pdf",
  "crisol-qweb",
+ "crisol-security",
  "crisol-testkit",
  "lopdf",
  "serde_json",

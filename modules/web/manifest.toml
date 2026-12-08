@@ -1,8 +1,8 @@
 name = "web"
 version = "0.1.0"
-summary = "Document layouts of the printed reports"
+summary = "Document layouts of the printed reports and the theme of the web client"
 shortdesc = "Web"
-description = "The layouts of printed documents and the Configure Document Layout wizard."
+description = "The layouts of printed documents, the Configure Document Layout wizard and the users' color scheme."
 author = "Crisol"
 category = "Hidden"
 license = "Other OSI approved licence"
@@ -14,4 +14,5 @@ data = [
     "views/report_templates.xml",
     "data/report_layout_data.xml",
     "views/base_document_layout_views.xml",
+    "views/res_users_views.xml",
 ]

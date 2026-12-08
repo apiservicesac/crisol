@@ -88,6 +88,12 @@ msgid "Choose the layout of your documents"
 msgstr ""
 
 #. module: web
+#: model:ir.model.fields,field_description:web.field_res_users__color_scheme
+#: model:ir.model.fields,field_description:web.field_res_users_settings__color_scheme
+msgid "Color Scheme"
+msgstr ""
+
+#. module: web
 #: model:ir.model.fields,field_description:web.field_base_document_layout__company_id
 msgid "Company"
 msgstr ""
@@ -127,6 +133,12 @@ msgstr ""
 #. module: web
 #: model:ir.model.fields.selection,name:web.selection__base_document_layout__layout_background__custom
 msgid "Custom"
+msgstr ""
+
+#. module: web
+#: model:ir.model.fields.selection,name:web.selection__res_users__color_scheme__dark
+#: model:ir.model.fields.selection,name:web.selection__res_users_settings__color_scheme__dark
+msgid "Dark"
 msgstr ""
 
 #. module: web
@@ -213,6 +225,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:web.field_base_document_layout__report_layout_id
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout
 msgid "Layout"
+msgstr ""
+
+#. module: web
+#: model:ir.model.fields.selection,name:web.selection__res_users__color_scheme__light
+#: model:ir.model.fields.selection,name:web.selection__res_users_settings__color_scheme__light
+msgid "Light"
 msgstr ""
 
 #. module: web
@@ -316,6 +334,12 @@ msgid "Sequence"
 msgstr ""
 
 #. module: web
+#: model:ir.model.fields.selection,name:web.selection__res_users__color_scheme__system
+#: model:ir.model.fields.selection,name:web.selection__res_users_settings__color_scheme__system
+msgid "System"
+msgstr ""
+
+#. module: web
 #: model:ir.model.fields,field_description:web.field_base_document_layout__report_header
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout
 msgid "Tagline"
@@ -343,6 +367,12 @@ msgid "The font shows on screen only: printed PDFs always use Arimo."
 msgstr ""
 
 #. module: web
+#: model_terms:ir.ui.view,arch_db:web.view_users_form_color_scheme
+#: model_terms:ir.ui.view,arch_db:web.view_users_form_simple_modif_color_scheme
+msgid "Theme"
+msgstr ""
+
+#. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
 msgid "Total"
 msgstr ""
@@ -355,6 +385,16 @@ msgstr ""
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
 msgid "Untaxed Amount"
+msgstr ""
+
+#. module: web
+#: model:ir.model,name:web.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: web
+#: model:ir.model,name:web.model_res_users_settings
+msgid "User Settings"
 msgstr ""
 
 #. module: web
