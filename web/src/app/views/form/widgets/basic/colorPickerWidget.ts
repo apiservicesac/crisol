@@ -1,53 +1,60 @@
-import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ColorDot } from '../../../../design/colorDot/colorDot';
+import { ColorPalette } from '../../../../design/colorPalette/colorPalette';
 import { FieldWidget } from '../fieldWidget';
 
-/** Odoo's `color_picker` of an integer color index: the color's dot, and the twelve colors to pick from. */
+/**
+ * Odoo's `color_picker` of an integer color index: the color's dot, and the twelve colors to pick from, in the form's
+ * row or, in a list cell, in a popover the dot opens (so the row keeps its columns).
+ */
 @Component({
   selector: 'crisol-color-picker-widget',
-  imports: [ColorDot, TranslocoPipe],
+  imports: [CdkConnectedOverlay, CdkOverlayOrigin, ColorDot, ColorPalette, TranslocoPipe],
   template: `
     @if (readonly()) {
       <crisol-color-dot [color]="selected()" />
+    } @else if (display() === 'cell') {
+      <button
+        type="button"
+        cdkOverlayOrigin
+        #origin="cdkOverlayOrigin"
+        class="grid size-7 place-items-center rounded-md hover:bg-sunken"
+        data-color-picker-toggle
+        [attr.aria-label]="field().string"
+        [attr.aria-expanded]="open()"
+        (click)="open.set(!open())"
+      >
+        <crisol-color-dot [color]="selected()" [label]="'colors.' + selected() | transloco" />
+      </button>
+      <ng-template
+        cdkConnectedOverlay
+        [cdkConnectedOverlayOrigin]="origin"
+        [cdkConnectedOverlayOpen]="open()"
+        (overlayOutsideClick)="open.set(false)"
+        (detach)="open.set(false)"
+      >
+        <crisol-color-palette
+          class="mt-1 w-44 rounded-lg border border-line bg-surface p-2 shadow-overlay"
+          [selected]="selected()"
+          [label]="field().string"
+          (picked)="pick($event)"
+        />
+      </ng-template>
     } @else {
-      <div class="flex flex-wrap items-center gap-1.5" role="radiogroup" [attr.aria-label]="field().string">
-        @for (color of colors; track color; let index = $index) {
-          <button
-            type="button"
-            role="radio"
-            class="grid size-6 place-items-center rounded-full"
-            [class.ring-2]="color === selected()"
-            [class.ring-accent]="color === selected()"
-            [attr.aria-checked]="color === selected()"
-            [attr.aria-label]="colorLabels[index] ?? '' | transloco"
-            (click)="setValue(color)"
-          >
-            <crisol-color-dot [color]="color" />
-          </button>
-        }
-      </div>
+      <crisol-color-palette [selected]="selected()" [label]="field().string" (picked)="pick($event)" />
     }
   `,
-  host: { class: 'flex min-h-7.5 items-center' },
+  host: { class: 'flex min-h-7.5 items-center', '[class.justify-end]': "display() === 'cell'" },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColorPickerWidget extends FieldWidget {
-  /** The names of Odoo's twelve tag colors, by index. */
-  protected readonly colorLabels = [
-    'colors.0',
-    'colors.1',
-    'colors.2',
-    'colors.3',
-    'colors.4',
-    'colors.5',
-    'colors.6',
-    'colors.7',
-    'colors.8',
-    'colors.9',
-    'colors.10',
-    'colors.11',
-  ];
-  protected readonly colors = Array.from({ length: ColorDot.colorCount }, (_, index) => index);
+  protected readonly open = signal(false);
   protected readonly selected = computed(() => Number(this.value() ?? 0) || 0);
+
+  protected pick(color: number): void {
+    this.open.set(false);
+    this.setValue(color);
+  }
 }

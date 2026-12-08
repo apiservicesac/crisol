@@ -5,6 +5,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import type { FieldDescriptions } from '../../../core/api/types/fieldDescription';
 import type { ServerRecord } from '../../../core/api/types/recordValues';
 import type { ArchElement } from '../../../core/api/types/viewArch';
+import { Checkbox } from '../../../design/checkbox/checkbox';
 import { IconButton } from '../../../design/iconButton/iconButton';
 import { ToastStore } from '../../../core/feedback/toastStore';
 import { FormContext } from '../../form/host/formContext';
@@ -21,14 +22,18 @@ import type { ListEditing } from './listEditing';
  */
 @Component({
   selector: 'tr[crisol-editable-row]',
-  imports: [FieldNode, IconButton, TranslocoPipe],
+  imports: [Checkbox, FieldNode, IconButton, TranslocoPipe],
   providers: [FormContext, FormSync, RecordEditor],
   template: `
     @if (leadingCell()) {
-      <td class="h-10 w-11 border-b border-line"></td>
+      <td class="h-10 w-11 border-b border-line pl-3.5">
+        @if (record() !== null) {
+          <crisol-checkbox [checked]="selected()" (checkedChange)="toggled.emit($event)" />
+        }
+      </td>
     }
     @for (column of columns(); track column.name) {
-      <td class="border-b border-line px-1.5 py-0.5 align-middle">
+      <td class="border-b border-line px-2.5 py-0.5 align-middle">
         <crisol-field-node [node]="column.node" display="cell" />
       </td>
     }
@@ -74,8 +79,10 @@ export class EditableRow {
   /** The record edited; null for the new line. */
   readonly record = input.required<ServerRecord | null>();
   readonly editing = input.required<ListEditing>();
-  /** An empty first cell, under the selection column of the list. */
+  /** A first cell under the selection column of the list, with the record's checkbox (none on a new line). */
   readonly leadingCell = input(false);
+  readonly selected = input(false);
+  readonly toggled = output<boolean>();
   readonly saved = output<number>();
 
   private readonly recordId = computed(() => this.record()?.id ?? null);

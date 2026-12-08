@@ -67,6 +67,8 @@
               [record]="record"
               [editing]="editingState()"
               [leadingCell]="selection() !== null"
+              [selected]="selection()?.has(record.id) ?? false"
+              (toggled)="selection()?.toggle(record.id, $event)"
             ></tr>
           } @else {
             <tr
