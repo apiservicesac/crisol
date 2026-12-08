@@ -150,6 +150,13 @@
     "none": "No records",
     "file": "File"
   },
+  "datePicker": {
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "today": "Today",
+    "hour": "Hour",
+    "minute": "Minute"
+  },
   "autocomplete": {
     "placeholder": "Search…",
     "clear": "Clear value",

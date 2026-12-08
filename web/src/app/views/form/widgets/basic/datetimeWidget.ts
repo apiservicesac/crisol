@@ -1,39 +1,27 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
-import { Input } from '../../../../design/input/input';
+import { DateInput } from '../../../../design/datePicker/dateInput';
 import { FieldWidget } from '../fieldWidget';
 
-/** Datetimes travel as RFC 3339 UTC and are edited in the browser's local time. */
+/** Datetimes travel as RFC 3339 UTC and are edited in the browser's local time, in the language's pattern. */
 @Component({
   selector: 'crisol-datetime-widget',
-  imports: [Input],
+  imports: [DateInput],
   template: `
-    <input
-      crisolInput
-      appearance="inline"
-      type="datetime-local"
-      [id]="inputId()"
-      [value]="localText()"
-      [readOnly]="readonly()"
+    <crisol-date-input
+      [inputId]="inputId()"
+      [value]="moment()"
+      [withTime]="true"
+      [readonly]="readonly()"
       [invalid]="invalid()"
-      (input)="update($event)"
+      (changed)="setValue($event ? $event.toISOString() : false)"
     />
   `,
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DatetimeWidget extends FieldWidget {
-  protected readonly localText = computed(() => {
+  protected readonly moment = computed(() => {
     const value = this.value();
-    if (typeof value !== 'string' || value === '') {
-      return '';
-    }
-    const date = new Date(value);
-    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-    return local.toISOString().slice(0, 16);
+    return typeof value === 'string' && value !== '' ? new Date(value) : null;
   });
-
-  protected update(event: Event): void {
-    const text = this.inputValue(event);
-    this.setValue(text === '' ? false : new Date(text).toISOString());
-  }
 }

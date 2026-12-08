@@ -1,0 +1,65 @@
+<div class="flex items-center justify-between pb-1">
+  <button
+    crisol-icon-button
+    type="button"
+    icon="chevronLeft"
+    variant="ghost"
+    [label]="'datePicker.previousMonth' | transloco"
+    (click)="moveMonth(-1)"
+  ></button>
+  <span class="font-semibold first-letter:uppercase">{{ monthTitle() }}</span>
+  <button
+    crisol-icon-button
+    type="button"
+    icon="chevronRight"
+    variant="ghost"
+    [label]="'datePicker.nextMonth' | transloco"
+    (click)="moveMonth(1)"
+  ></button>
+</div>
+<div class="grid grid-cols-7 text-center" role="grid" [attr.aria-label]="monthTitle()">
+  @for (weekday of weekdays(); track $index) {
+    <span class="py-1 text-xs font-semibold text-muted uppercase" role="columnheader">{{ weekday }}</span>
+  }
+  @for (day of days(); track day.date.getTime()) {
+    <button
+      type="button"
+      role="gridcell"
+      class="m-0.5 grid h-8 place-items-center rounded-sm tabular-nums"
+      [class]="
+        day.selected
+          ? 'bg-accent font-semibold text-on-accent'
+          : (day.outside ? 'text-subtle' : 'text-ink') +
+            ' hover:bg-sunken' +
+            (day.today ? ' ring-1 ring-accent ring-inset' : '')
+      "
+      [attr.aria-selected]="day.selected"
+      (click)="pickDay(day.date)"
+    >
+      {{ day.label }}
+    </button>
+  }
+</div>
+<div class="mt-1 flex items-center gap-2 border-t border-line pt-2">
+  @if (withTime()) {
+    <crisol-icon name="clock" [size]="16" class="text-muted" />
+    <crisol-select
+      class="w-16"
+      [ariaLabel]="'datePicker.hour' | transloco"
+      [options]="hours"
+      [value]="hour()"
+      (valueChange)="pickTime(+$event, +minute())"
+    />
+    <span>:</span>
+    <crisol-select
+      class="w-16"
+      [ariaLabel]="'datePicker.minute' | transloco"
+      [options]="minutes"
+      [value]="minute()"
+      (valueChange)="pickTime(+hour(), +$event)"
+    />
+  }
+  <button type="button" class="ml-auto px-2 py-1 font-medium text-accent hover:underline" (click)="pickToday()">
+    {{ 'datePicker.today' | transloco }}
+  </button>
+</div>
