@@ -116,7 +116,7 @@
       }
       <div
         class="relative overflow-hidden bg-surface px-6 pt-5.5 pb-7 md:rounded-lg md:border md:border-line max-md:px-4 [&>crisol-form-node:last-child>crisol-notebook-node]:-mb-7"
-        [class]="chatter() ? 'mx-auto max-w-285' : ''"
+        [class]="(chatter() ? 'mx-auto max-w-285 ' : '') + (layout().buttonBox ? 'has-stat-buttons' : '')"
       >
         @if (layout().buttonBox; as box) {
           <crisol-stat-buttons [box]="box" />
