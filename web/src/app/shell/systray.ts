@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { AddonOutlet } from '../views/shared/addonOutlet';
+import { RegistryTokens } from '../core/registry/registryTokens';
+import { InstalledAddons } from '../core/registry/installedAddons';
 import { MenuTrigger } from '@angular/aria/menu';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -12,17 +15,16 @@ import { MenuItem } from '../design/menu/menuItem';
 import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
 import { ActionService } from '../core/actions/actionService';
-import { ActivityMenu } from './activityMenu';
-import { InboxButton } from './inboxButton';
 import { MenuStore } from '../core/menus/menuStore';
 import { ActionResolver } from '../core/router/actionResolver';
 
 @Component({
   selector: 'crisol-systray',
-  imports: [ActivityMenu, Avatar, Icon, InboxButton, MenuItem, MenuPanel, MenuSeparator, MenuTrigger, TranslocoPipe],
+  imports: [AddonOutlet, Avatar, Icon, MenuItem, MenuPanel, MenuSeparator, MenuTrigger, TranslocoPipe],
   template: `
-    <crisol-activity-menu />
-    <crisol-inbox-button />
+    @for (item of items(); track item.name) {
+      <crisol-addon-outlet [definition]="item" />
+    }
     @if (sessionStore.company(); as company) {
       <span class="hidden items-center gap-1.5 font-medium text-ink sm:flex">{{ company.name }}</span>
     }
@@ -71,6 +73,13 @@ export class Systray {
   private readonly recordApi = inject(RecordApi);
   private readonly actionService = inject(ActionService);
   private readonly errorReporter = inject(ErrorReporter);
+
+  private readonly addons = inject(InstalledAddons);
+  private readonly registeredItems = (inject(RegistryTokens.systrayItems, { optional: true }) ?? []).flat();
+  /** The icons the installed modules add, by sequence. */
+  protected readonly items = computed(() =>
+    this.addons.filter(this.registeredItems).sort((left, right) => left.sequence - right.sequence),
+  );
 
   /** General Settings, for administrators: the settings action when they may open it. */
   protected readonly settingsUrl = computed(() => {

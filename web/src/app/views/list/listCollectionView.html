@@ -1,0 +1,45 @@
+@if (collection.loading()) {
+  <crisol-list-skeleton [columnCount]="collection.skeletonColumnCount()" />
+} @else if (viewport.isPhone()) {
+  <div>
+    @if (collection.grouping(); as groupResult) {
+      @for (group of groupResult.groups; track group.label) {
+        <crisol-mobile-list-group
+          [model]="collection.action().model"
+          [baseDomain]="collection.domain()"
+          [group]="group"
+          [columns]="collection.columns()"
+          [order]="collection.state().order()"
+          (opened)="collection.openRecord($event)"
+        />
+      }
+    } @else {
+      @for (record of collection.records(); track record.id) {
+        <crisol-mobile-record-row
+          [record]="record"
+          [columns]="collection.columns()"
+          (opened)="collection.openRecord({ recordId: record.id, recordIds: collection.recordIds() })"
+        />
+      }
+    }
+  </div>
+} @else {
+  <crisol-list-view
+    [model]="collection.action().model"
+    [domain]="collection.domain()"
+    [columns]="collection.columns()"
+    [optionalColumns]="collection.optionalColumns()"
+    [shownOptional]="collection.shownOptional()"
+    [records]="collection.records()"
+    [grouped]="collection.grouping()"
+    [order]="collection.state().order()"
+    [selection]="collection.selection"
+    [stale]="collection.recordsQuery.isPlaceholderData()"
+    [editing]="collection.editing()"
+    [arch]="collection.listArch()"
+    [fields]="collection.fields()"
+    (opened)="collection.openRecord($event)"
+    (orderChange)="collection.changeOrder($event)"
+    (optionalToggled)="collection.toggleOptionalColumn($event)"
+  />
+}

@@ -35,13 +35,15 @@ export default defineConfig(
       '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
     },
   },
-  // Imports point down the layers only: core ← design ← views ← shell ← addons ← pages and the app.
+  // Imports point down the layers only: core ← design ← views ← shell ← addons ← pages and the app; an addon never
+  // imports another (add each new addon here).
   ...[
     ['core', ['design', 'views', 'shell', 'addons', 'pages']],
     ['design', ['views', 'shell', 'addons', 'pages']],
     ['views', ['shell', 'addons', 'pages']],
     ['shell', ['addons', 'pages']],
-    ['addons', ['pages']],
+    ['addons/base', ['pages', 'addons/mail']],
+    ['addons/mail', ['pages', 'addons/base']],
   ].map(([layer, above]) => ({
     files: [`src/app/${layer}/**/*.ts`],
     rules: {

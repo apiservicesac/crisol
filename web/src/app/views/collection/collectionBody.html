@@ -7,12 +7,6 @@
   >
     <button crisol-button type="button" (click)="collection.retrySetup()">{{ 'common.retry' | transloco }}</button>
   </crisol-empty-state>
-} @else if (collection.loading()) {
-  @if (collection.viewType() === 'kanban') {
-    <crisol-kanban-skeleton />
-  } @else {
-    <crisol-list-skeleton [columnCount]="collection.skeletonColumnCount()" />
-  }
 } @else if (collection.recordsQuery.isError() && !collection.grouping()) {
   <crisol-empty-state
     icon="error"
@@ -24,7 +18,7 @@
       {{ 'common.retry' | transloco }}
     </button>
   </crisol-empty-state>
-} @else if (collection.isEmpty()) {
+} @else if (!collection.loading() && collection.isEmpty()) {
   @if (collection.hasFacets()) {
     <crisol-empty-state
       icon="search"
@@ -43,65 +37,12 @@
       "
     >
       @if (collection.canCreate()) {
-        <button crisol-button type="button" variant="primary" icon="plus" (click)="created.emit()">
+        <button crisol-button type="button" variant="primary" icon="plus" (click)="collection.createRecord()">
           {{ 'common.new' | transloco }}
         </button>
       }
     </crisol-empty-state>
   }
-} @else if (collection.viewType() === 'kanban') {
-  <crisol-kanban-view
-    [model]="collection.action().model"
-    [domain]="collection.domain()"
-    [fields]="collection.cardFields()"
-    [buttons]="collection.cardButtons()"
-    [openable]="collection.cardsOpen()"
-    [records]="collection.records()"
-    [grouped]="collection.grouping()"
-    [order]="collection.state().order()"
-    [stale]="collection.recordsQuery.isPlaceholderData()"
-    (opened)="opened.emit($event)"
-  />
-} @else if (viewport.isPhone()) {
-  <div>
-    @if (collection.grouping(); as groupResult) {
-      @for (group of groupResult.groups; track group.label) {
-        <crisol-mobile-list-group
-          [model]="collection.action().model"
-          [baseDomain]="collection.domain()"
-          [group]="group"
-          [columns]="collection.columns()"
-          [order]="collection.state().order()"
-          (opened)="opened.emit($event)"
-        />
-      }
-    } @else {
-      @for (record of collection.records(); track record.id) {
-        <crisol-mobile-record-row
-          [record]="record"
-          [columns]="collection.columns()"
-          (opened)="opened.emit({ recordId: record.id, recordIds: collection.recordIds() })"
-        />
-      }
-    }
-  </div>
-} @else {
-  <crisol-list-view
-    [model]="collection.action().model"
-    [domain]="collection.domain()"
-    [columns]="collection.columns()"
-    [optionalColumns]="collection.optionalColumns()"
-    [shownOptional]="collection.shownOptional()"
-    [records]="collection.records()"
-    [grouped]="collection.grouping()"
-    [order]="collection.state().order()"
-    [selection]="selection()"
-    [stale]="collection.recordsQuery.isPlaceholderData()"
-    [editing]="collection.editing()"
-    [arch]="collection.listArch()"
-    [fields]="collection.fields()"
-    (opened)="opened.emit($event)"
-    (orderChange)="collection.changeOrder($event)"
-    (optionalToggled)="collection.toggleOptionalColumn($event)"
-  />
+} @else if (collection.viewDefinition(); as view) {
+  <crisol-addon-outlet [definition]="view" />
 }

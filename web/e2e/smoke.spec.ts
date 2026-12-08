@@ -77,4 +77,12 @@ test.describe('smoke', () => {
     const report = await printed;
     await expect(report.locator('body')).toContainText('My Company');
   });
+
+  test('shows the mail addon: the chatter of a contact and the inbox', async ({ page }) => {
+    const id = await session.createContact('Chatter Contact');
+    await page.goto(`/crisol/contacts/${id.toString()}`);
+    await expect(page.getByRole('button', { name: 'Log note' })).toBeVisible();
+    await page.getByRole('link', { name: 'Inbox' }).click();
+    await expect(page).toHaveURL(/\/crisol\/inbox$/);
+  });
 });

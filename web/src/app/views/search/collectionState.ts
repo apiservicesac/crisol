@@ -8,12 +8,6 @@ import type { SearchArch } from './searchArch';
 import type { FieldSearch, SearchFacet } from './searchFacet';
 
 /** How an action shows its records: from a list or a kanban arch. */
-export type CollectionViewType = 'list' | 'kanban';
-
-export function isCollectionViewType(mode: string): mode is CollectionViewType {
-  return mode === 'list' || mode === 'kanban';
-}
-
 /**
  * What the user did on one action: view type, search facets, grouping, order, page and the ids last shown
  * (the form pager walks them). It outlives the screen so going back from a record restores it.
@@ -24,14 +18,8 @@ export class CollectionState {
   static readonly countLimit = 10000;
 
   /** null until the user switches views: the action's first view mode applies. */
-  readonly viewType = signal<CollectionViewType | null>(null);
+  readonly viewType = signal<string | null>(null);
 
-  /** The view type shown for an action: the one chosen, else the action's first. */
-  activeViewType(viewModes: readonly string[]): CollectionViewType {
-    const available = viewModes.filter(isCollectionViewType);
-    const chosen = this.viewType();
-    return chosen && available.includes(chosen) ? chosen : (available[0] ?? 'list');
-  }
   readonly fieldSearches = signal<FieldSearch[]>([]);
   readonly activeFilters = signal<string[]>([]);
   readonly groupBy = signal<GroupBySpec | null>(null);

@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { AddonOutlet } from '../shared/addonOutlet';
+import { RegistryTokens } from '../../core/registry/registryTokens';
+import { InstalledAddons } from '../../core/registry/installedAddons';
 import { ArchButtonRunner } from '../../core/actions/archButtonRunner';
 import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { FieldPresentation } from '../../core/format/fieldPresentation';
@@ -10,9 +13,6 @@ import { Icon } from '../../design/icon/icon';
 import { FormContext } from '../form/host/formContext';
 import { FieldNode } from '../form/nodes/fieldNode';
 import { ArchElementReader } from '../../core/arch/archElementReader';
-import { DeveloperToolsWidget } from './developerToolsWidget';
-import { InviteUsersWidget } from './inviteUsersWidget';
-import { EditionWidget } from './editionWidget';
 import { HighlightText } from './highlightText';
 import { SearchableSetting } from './searchableSetting';
 import { SettingsBlock } from './settingsBlock';
@@ -24,17 +24,7 @@ import { SettingsBlock } from './settingsBlock';
  */
 @Component({
   selector: 'crisol-settings-node',
-  imports: [
-    Button,
-    DeveloperToolsWidget,
-    InviteUsersWidget,
-    EditionWidget,
-    FieldNode,
-    HighlightText,
-    Icon,
-    SearchableSetting,
-    SettingsBlock,
-  ],
+  imports: [AddonOutlet, Button, FieldNode, HighlightText, Icon, SearchableSetting, SettingsBlock],
   template: `
     @if (element(); as current) {
       @if (!invisible()) {
@@ -69,16 +59,8 @@ import { SettingsBlock } from './settingsBlock';
             }
           }
           @case ('widget') {
-            @switch (current.attrs['name']) {
-              @case ('res_config_dev_tool') {
-                <crisol-developer-tools-widget />
-              }
-              @case ('res_config_edition') {
-                <crisol-edition-widget />
-              }
-              @case ('res_config_invite_users') {
-                <crisol-invite-users-widget />
-              }
+            @if (settingsWidget(); as widget) {
+              <crisol-addon-outlet [definition]="widget" />
             }
           }
           @case ('label') {
@@ -119,6 +101,8 @@ import { SettingsBlock } from './settingsBlock';
 export class SettingsNode {
   protected readonly form = inject(FormContext);
   private readonly runner = inject(ArchButtonRunner);
+  private readonly addons = inject(InstalledAddons);
+  private readonly settingsWidgets = (inject(RegistryTokens.settingsWidgets, { optional: true }) ?? []).flat();
   private readonly host = inject(ArchButtonHost);
   private readonly formatter = inject(FieldFormatter);
   readonly node = input.required<ArchNode>();
@@ -160,6 +144,11 @@ export class SettingsNode {
     return [reader?.hasClass('fw-bold') ? 'font-semibold' : '', reader?.hasClass('text-muted') ? 'text-muted' : '']
       .filter(Boolean)
       .join(' ');
+  });
+  /** The settings widget the arch names (`<widget name="res_config_dev_tool"/>`), when its module is installed. */
+  protected readonly settingsWidget = computed(() => {
+    const name = this.element()?.attrs['name'];
+    return this.addons.filter(this.settingsWidgets).findLast((definition) => definition.name === name) ?? null;
   });
   protected readonly label = computed(() => this.element()?.attrs['string'] ?? this.element()?.attrs['name'] ?? '');
   /** `<label for="field"/>`: its `string`, else the field's label, as Odoo's settings rows. */

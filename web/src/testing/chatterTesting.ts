@@ -1,5 +1,5 @@
 import type { ComponentFixture } from '@angular/core/testing';
-import type { ThreadData } from '../app/core/api/types/threadData';
+import type { ThreadData } from '../app/addons/mail/api/threadData';
 import { ComponentTesting } from './componentTesting';
 import { FakeServer, type FakeRoute, type ReceivedRequest } from './fakeServer';
 

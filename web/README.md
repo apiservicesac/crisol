@@ -24,14 +24,80 @@ Angular 22 (standalone components, zoneless, signals, new control flow), TypeScr
 ```
 src/
   styles/        tokens.css (the only colors, type scale, radii and shadows) and utilities.css
+  testing/       test helpers: fake server, component testing, the Contacts backend of the specs
   app/
-    core/        api (client, errors, endpoint services, response types), session, i18n,
-                 expressions (invisible/readonly/required), format, layout, preferences
-    design/      presentational components without business logic (button, input, menu, tabs, toast…)
-    shell/       app shell, navbar, systray, home launcher, command palette (Ctrl K), menu store
-    views/       control panel and search, list, kanban, form (nodes, widgets, statusbar), chatter, settings form
-    pages/       one component per route; actionStack renders every /crisol/… URL
+    core/        no UI: api (client, endpoints, response types, query keys), actions (ActionService,
+                 ArchButtonRunner, ActionContext), arch (ArchElementReader, expressions, domains), data
+                 (RecordMutations, related tags, currencies), feedback (ErrorReporter, toasts), format, hotkeys,
+                 i18n, layout, menus, preferences, registry (the extension tokens), router, session
+    design/      presentational components without business logic (button, input, search box, menu, dialog…)
+    views/       the generic view engines: collection (an action's records), search, controlPanel, list, kanban,
+                 form (host, nodes, widgets/basic|relational|binary), settings, dialogs, shared
+    shell/       app shell, navbar, systray, home launcher, command palette (Ctrl K)
+    addons/      one folder per server module with screens of its own, each with its provideX():
+                 base (access rights, timezone, the settings widgets), mail (chatter, inbox, activities)
+    pages/       one component per route: login, reset password, home, action stack, not found
 ```
+
+Imports point down the layers only, `core ← design ← views ← shell ← addons ← pages` (and the app), and an addon
+never imports another; ESLint's `no-restricted-imports` fails the build otherwise (`eslint.config.js`). State lives in
+three places only: what the server knows in TanStack Query (keys in `core/api/queryKeys.ts`, writes through
+`RecordMutations`), what a screen knows in a service provided by its component (`FormContext`,
+`CollectionController`), and the session's preferences in root services.
+
+## Extending the client
+
+Apps add to the client without touching its core, through the tokens of `core/registry/registryTokens.ts`. Every
+entry names the server module it belongs to (`module`), so it only shows while that module is installed (the session's
+`modules`), and loads its component in its own chunk on first use:
+
+| Token             | What it adds                                                                                     | Drawn by                            |
+| ----------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| `fieldWidgets`    | A field widget: `widget="..."` in archs, or the editor of field types                            | `FieldNode` (`FieldWidgetResolver`) |
+| `viewTypes`       | A way to show an action's records (`list`, `kanban`; `calendar`, `pivot`…) and its switcher icon | `CollectionBody`                    |
+| `settingsWidgets` | A `<widget name="..."/>` of the settings form                                                    | `SettingsNode`                      |
+| `systrayItems`    | An icon of the navbar's systray                                                                  | `Systray`                           |
+| `formChatter`     | What a form shows beside its sheet for `<chatter/>`                                              | `FormView`                          |
+
+Routes go to Angular's `ROUTES` with `canMatch: [ModuleGuard.installed('<module>')]`, before `provideRouter`.
+
+A future `sale` addon would be `addons/sale/provideSale.ts`, listed in `appConfig.ts` beside `provideMail()` (and
+its folder in the ESLint list of addons):
+
+```ts
+export function provideSale(): Provider[] {
+  const module = 'sale';
+  return [
+    RegistryTokens.provideFieldWidgets([
+      {
+        module,
+        name: 'sale_order_lines',
+        load: () => import('./widgets/orderLines').then((loaded) => loaded.OrderLines),
+      },
+    ]),
+    RegistryTokens.provideViewTypes([
+      {
+        module,
+        viewType: 'pivot',
+        icon: 'grid',
+        label: 'views.pivot',
+        load: () => import('./pivot/pivotView').then((loaded) => loaded.PivotView),
+      },
+    ]),
+    RegistryTokens.provideSystrayItems([
+      {
+        module,
+        name: 'sale.quotations',
+        sequence: 30,
+        load: () => import('./systray/quotations').then((loaded) => loaded.Quotations),
+      },
+    ]),
+  ];
+}
+```
+
+A view type component injects `CollectionController` (records, groups, columns, `openRecord`, `createRecord`) and
+shows its own skeleton while `loading()`; a field widget extends `FieldWidget`.
 
 ## URLs
 
@@ -74,7 +140,7 @@ The navbar shows the menus of `GET /api/v1/menus` as the server sends them (`cor
 
 An action whose `target` is `new` (a wizard such as Explain Access) opens in a dialog over the screen the user came from (`pages/dialogAction/dialogActionPage.ts`), and the actions bound to a model (`binding_model`) are entries of its form's gear, opened with the record in the field their context's `active_id_field` names. The user form's See as this user answers the `see_as_user` client action: while it is active, every request carries `X-Crisol-Simulate-User` (`core/session/simulationStore.ts`) and a banner offers the way back.
 
-The buttons and statusbar of the arch's `<header>` form the bar at the top of the sheet, as in Odoo; buttons elsewhere in the sheet flow inline. Fields look as in Odoo: no box, a line under them on hover and focus (`design/input`, `design/select` with `inline`), and read-only values as plain text. Form views are metadata driven: the chatter shows only when the arch has Odoo 19's `<chatter/>` after the sheet, as the contact form does, and the model inherits `mail.thread`: Odoo's chatter (messages, notes with mentions, followers, activities, `views/chatter/`, `docs/11-messaging.md`), polled every 30 seconds until the real-time bus exists; on any other model nothing shows, as in Odoo. Every form host (form view, form dialog, settings, edited list row) shares one lifecycle: `views/form/host/formLoader.ts` loads the fields, arch and record, `formSync.ts` keeps them in the host's `FormContext` (another record drops the edits, a new record starts with its defaults), `unsavedChanges.ts` asks before leaving or closing the tab, and Ctrl+S goes through `core/hotkeys/hotkeyRegistry.ts`. The edited values are one signal map keyed by field name (`views/form/host/formState.ts`) and each field type has a widget registered by `views/form/widgets/provideFormWidgets.ts` (checked against the API's field types at compile time) and resolved by `core/registry/fieldWidgetResolver.ts`; `widget="..."` picks a named one instead (`user_privileges`, `image`, `binary`, `attachment_preview`, `code` (with `options="{'mode': 'xml'}"` a view architecture shows one element per line, indented), `boolean_toggle`, `color_picker`, `image_url` (an image whose address a char field holds, as the QR code of the two-factor activation), `char_lookup` (a text input with a button that sends it to the model method `options` names and fills the form with the values it answers, as `l10n_pe`'s Look up RUC/DNI), `timezone_mismatch` (the timezone with a warning when it is not the browser's, and the time it is there), `many2many_tags` (the tags in their colors with `options="{'color_field': 'color'}"`, also in lists and kanban cards, read in one batch per related model by `core/data/relatedTagsLoader.ts` and cached under the related model, so renaming a tag shows at once), and `email`, `phone` and `url`, whose icon sends, calls or visits and which ask the server's onchange once the input loses the focus (a phone is formatted when complete), a phone with `options="{'enable_sms': True}"` adding Odoo's SMS button (saves the record and opens Send SMS)). As in Odoo, a many2many without widget is a list of its records (the users of a group) with a remove button per row and Add a line, and `mode="kanban"` shows them as cards; in an edited list row it shows its tags. Arch attributes are read by `core/arch/archElementReader.ts` (one reading of booleans, classes, `options` as a Python dict and `digits`): `digits="[12, 6]"` sets the decimals of a number, and a list arch's `decoration-muted` mutes the rows it holds for (an inactive currency). In lists and kanban cards a selection reads as text and becomes a badge only with `widget="badge"`, as in Odoo. `binary_size` writes a byte count as a size (`32 bytes`, `1.21 KB`) wherever it shows, and a kanban's `image_mimetype` field is the card's portrait as the icon of the file's type (`design/icon/mimetypeIcon.ts`). In lists, booleans show a read-only checkbox, `boolean_toggle` a switch that saves the record at once and `color_picker` the color's dot (Odoo's twelve tag colors are tokens).
+The buttons and statusbar of the arch's `<header>` form the bar at the top of the sheet, as in Odoo; buttons elsewhere in the sheet flow inline. Fields look as in Odoo: no box, a line under them on hover and focus (`design/input`, `design/select` with `inline`), and read-only values as plain text. Form views are metadata driven: the chatter shows only when the arch has Odoo 19's `<chatter/>` after the sheet, as the contact form does, and the model inherits `mail.thread`: Odoo's chatter (messages, notes with mentions, followers, activities, `addons/mail/chatter/`, `docs/11-messaging.md`), polled every 30 seconds until the real-time bus exists; on any other model nothing shows, as in Odoo. Every form host (form view, form dialog, settings, edited list row) shares one lifecycle: `views/form/host/formLoader.ts` loads the fields, arch and record, `formSync.ts` keeps them in the host's `FormContext` (another record drops the edits, a new record starts with its defaults), `unsavedChanges.ts` asks before leaving or closing the tab, and Ctrl+S goes through `core/hotkeys/hotkeyRegistry.ts`. The edited values are one signal map keyed by field name (`views/form/host/formState.ts`) and each field type has a widget registered by `views/form/widgets/provideFormWidgets.ts` (checked against the API's field types at compile time) and resolved by `core/registry/fieldWidgetResolver.ts`; `widget="..."` picks a named one instead (`user_privileges`, `image`, `binary`, `attachment_preview`, `code` (with `options="{'mode': 'xml'}"` a view architecture shows one element per line, indented), `boolean_toggle`, `color_picker`, `image_url` (an image whose address a char field holds, as the QR code of the two-factor activation), `char_lookup` (a text input with a button that sends it to the model method `options` names and fills the form with the values it answers, as `l10n_pe`'s Look up RUC/DNI), `timezone_mismatch` (the timezone with a warning when it is not the browser's, and the time it is there), `many2many_tags` (the tags in their colors with `options="{'color_field': 'color'}"`, also in lists and kanban cards, read in one batch per related model by `core/data/relatedTagsLoader.ts` and cached under the related model, so renaming a tag shows at once), and `email`, `phone` and `url`, whose icon sends, calls or visits and which ask the server's onchange once the input loses the focus (a phone is formatted when complete), a phone with `options="{'enable_sms': True}"` adding Odoo's SMS button (saves the record and opens Send SMS)). As in Odoo, a many2many without widget is a list of its records (the users of a group) with a remove button per row and Add a line, and `mode="kanban"` shows them as cards; in an edited list row it shows its tags. Arch attributes are read by `core/arch/archElementReader.ts` (one reading of booleans, classes, `options` as a Python dict and `digits`): `digits="[12, 6]"` sets the decimals of a number, and a list arch's `decoration-muted` mutes the rows it holds for (an inactive currency). In lists and kanban cards a selection reads as text and becomes a badge only with `widget="badge"`, as in Odoo. `binary_size` writes a byte count as a size (`32 bytes`, `1.21 KB`) wherever it shows, and a kanban's `image_mimetype` field is the card's portrait as the icon of the file's type (`design/icon/mimetypeIcon.ts`). In lists, booleans show a read-only checkbox, `boolean_toggle` a switch that saves the record at once and `color_picker` the color's dot (Odoo's twelve tag colors are tokens).
 
 An address block of a group (`<span class="o_td_label">` or `<label>` followed by `<div class="o_address_format">`, as Odoo's contact, company and bank forms) is one row (`views/form/nodes/addressNode.ts`): the label beside the fields, one per line except city, state and zip, which share a line in the order the server gave them after the company's country.
 
@@ -82,7 +148,7 @@ When the user changes a field that a computed field of the form depends on (`dep
 
 Every arch button (form header and sheet, dialog footer, kanban card, one2many line, settings) runs through `core/actions/archButtonRunner.ts` on the `ArchButtonHost` of where it sits (`FormButtonHost`, `RecordButtonHost`, `SettingsButtonHost`), so each kind of button behaves the same everywhere. Object buttons (`<button type="object">`) save the record, call the method with their `context` dict as arguments (Odoo's `context="{'password': password}"`, compiled by the server) and follow the action it answers through `core/actions/actionService.ts`, as Odoo's action service: `reload` reloads the page, a window action with `target: new` opens its form in a dialog (`views/dialogs/formDialog.ts`: the sheet, the `<footer>` buttons, `default_<field>` context values on a new record, the form view the action names in `views`), and any other window action opens above the screen of the button in the breadcrumbs (a kanban card's too). A dialog's object button saves its record, calls the method and closes the dialog with the answer, which is followed in turn (a wizard leading to the next one); `special="cancel"` closes it. Texts between elements (`<p>`, `<h3>`, `<strong>`, `<code>`) render in forms, so wizards keep their sentences.
 
-Files and images go through `core/api/contentApi.ts` (multipart uploads) and `core/api/contentUrls.ts` (URLs of `docs/03-api.md`, "Files and images"). Image and binary widgets store a picked file with `POST /api/v1/content` and keep its checksum as the field value, saved with the record; `class="oe_avatar"` floats the image to the top right of the sheet. An image field in a list arch is the avatar of the first column, `widget="many2one_avatar"` the avatar of the linked record, the first image field of a kanban arch the card's portrait, and the user menu shows the user's `image_128`; images load at 128 px with the checksum as cache key, and `crisol-avatar` falls back to initials. As in Odoo, a model whose arch has no image gets no avatar nor portrait. The chatter's paperclip counts the attachments of a saved record and opens them (`views/chatter/attachmentsButton.ts`).
+Files and images go through `core/api/contentApi.ts` (multipart uploads) and `core/api/contentUrls.ts` (URLs of `docs/03-api.md`, "Files and images"). Image and binary widgets store a picked file with `POST /api/v1/content` and keep its checksum as the field value, saved with the record; `class="oe_avatar"` floats the image to the top right of the sheet. An image field in a list arch is the avatar of the first column, `widget="many2one_avatar"` the avatar of the linked record, the first image field of a kanban arch the card's portrait, and the user menu shows the user's `image_128`; images load at 128 px with the checksum as cache key, and `crisol-avatar` falls back to initials. As in Odoo, a model whose arch has no image gets no avatar nor portrait. The chatter's paperclip counts the attachments of a saved record and opens them (`addons/mail/chatter/attachmentsButton.ts`).
 
 A list sums a numeric column only when its arch says `sum="..."` (or averages it with `avg="..."`), in the footer and in each group's row, as Odoo does. A list or kanban without records shows its action's `help` (Odoo's `o_view_nocontent`: the first paragraph as title, the rest below, `core/format/actionHelp.ts`); with search facets it offers to remove them instead. The root of a list, kanban or form arch decides what its screen offers, as Odoo's: `create="0"` hides New, `edit="0"` shows every field read-only (and leaves archiving out), `delete="0"` takes Delete out of the gear (`core/arch/archCapabilities.ts`). The server already removes what the user's permissions refuse, so the arch only takes more away.
 
@@ -94,6 +160,6 @@ Change password in My Preferences ▸ Security asks for the password (identity c
 
 ## Settings
 
-`views/settings/` draws Odoo's settings form (`js_class="base_settings"`, `docs/09-settings.md`): `settingsFormView.ts` loads the arch and fields of `res.config.settings`, creates the settings record from `default_get` and reads it back into a `FormContext`, so settings reuse the form's field widgets. `settingsArch.ts` finds the `<app>` sections and decides what the search matches; `settingsNode.ts` renders an app recursively (`settingsBlock.ts` for `<block>`, `searchableSetting.ts` for `<setting>` with its header checkbox, `highlightText.ts` for every text, `developerToolsWidget.ts` and `editionWidget.ts` for Odoo's two widgets). Save confirms the module changes `module_changes` lists (`moduleChangesDialog.ts`), writes the changes, calls `execute` and reloads the page when modules changed; leaving with unsaved changes asks first. Buttons open the action they name (`type="action"`, by id) or the action their method answers (`type="object"`). The UI language follows the user's language. Dates and times read in the formats of the user's language (`lang_parameters` of the session, `res.lang.date_format` and `time_format`, written by `core/format/strftimeFormatter.ts`), as Odoo shows them.
+`views/settings/` draws Odoo's settings form (`js_class="base_settings"`, `docs/09-settings.md`): `settingsFormView.ts` loads the arch and fields of `res.config.settings`, creates the settings record from `default_get` and reads it back into a `FormContext`, so settings reuse the form's field widgets. `settingsArch.ts` finds the `<app>` sections and decides what the search matches; `settingsNode.ts` renders an app recursively (`settingsBlock.ts` for `<block>`, `searchableSetting.ts` for `<setting>` with its header checkbox, `highlightText.ts` for every text, Odoo's settings widgets come from `addons/base` (`res_config_dev_tool`, `res_config_edition`, `res_config_invite_users`)). Save confirms the module changes `module_changes` lists (`moduleChangesDialog.ts`), writes the changes, calls `execute` and reloads the page when modules changed; leaving with unsaved changes asks first. Buttons open the action they name (`type="action"`, by id) or the action their method answers (`type="object"`). The UI language follows the user's language. Dates and times read in the formats of the user's language (`lang_parameters` of the session, `res.lang.date_format` and `time_format`, written by `core/format/strftimeFormatter.ts`), as Odoo shows them.
 
 Values read the same in every view (list cell, mobile row, kanban card, read-only field, settings): each field gets a `FieldPresentation` once from its arch element (widget, `digits`, the `currency_field` of an amount) and `core/format/fieldFormatter.ts` writes it by type through `NumberFormatter`, `DateTimeFormatter` (also the chatter's times and days), `SizeFormatter` and `MonetaryFormatter` (the record's currency symbol, side and decimals from `core/data/currencyStore.ts`).

@@ -16,6 +16,7 @@ describe('FieldFormatter', () => {
     companies: [{ id: 1, name: 'My Company' }],
     groups: [],
     lang_parameters: { date_format: '%d/%m/%Y', time_format: '%H:%M:%S' },
+    modules: ['base'],
   };
   let formatter: FieldFormatter;
 

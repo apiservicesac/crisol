@@ -1,0 +1,16 @@
+@if (collection.loading()) {
+  <crisol-kanban-skeleton />
+} @else {
+  <crisol-kanban-view
+    [model]="collection.action().model"
+    [domain]="collection.domain()"
+    [fields]="collection.cardFields()"
+    [buttons]="collection.cardButtons()"
+    [openable]="collection.cardsOpen()"
+    [records]="collection.records()"
+    [grouped]="collection.grouping()"
+    [order]="collection.state().order()"
+    [stale]="collection.recordsQuery.isPlaceholderData()"
+    (opened)="collection.openRecord($event)"
+  />
+}

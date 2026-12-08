@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
+import { InstalledAddons } from '../../core/registry/installedAddons';
+import { RegistryTokens } from '../../core/registry/registryTokens';
+import { AddonOutlet } from '../shared/addonOutlet';
 import { HotkeyRegistry } from '../../core/hotkeys/hotkeyRegistry';
 import { FormLoader } from './host/formLoader';
 import { FormSync } from './host/formSync';
@@ -20,7 +23,6 @@ import { ActionStack } from '../../core/router/actionStack';
 import { CrisolUrl } from '../../core/router/crisolUrl';
 import type { RecordReference } from '../../core/router/actionStackEntry';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
-import { ChatterPanel } from '../chatter/chatterPanel';
 import { Breadcrumbs } from '../controlPanel/breadcrumbs';
 import { ActionService } from '../../core/actions/actionService';
 import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
@@ -45,7 +47,7 @@ import type { LeaveConfirmation } from './host/unsavedChangesGuard';
   imports: [
     Breadcrumbs,
     Button,
-    ChatterPanel,
+    AddonOutlet,
     ControlPanel,
     EmptyState,
     FormNode,
@@ -124,8 +126,17 @@ export class FormView implements LeaveConfirmation {
   private readonly fields = computed(() => this.loader.fields());
 
   protected readonly layout = computed(() => describeFormLayout(this.arch()));
-  /** Odoo's `<chatter/>`: shown on records of `mail.thread` models, nothing on the others. */
-  protected readonly showsChatter = computed(() => this.layout().chatter && FormView.threadField in this.fields());
+  private readonly chatters = (inject(RegistryTokens.formChatter, { optional: true }) ?? []).flat();
+  private readonly addons = inject(InstalledAddons);
+  /**
+   * Odoo's `<chatter/>`: shown on records of `mail.thread` models by the module that brings it (`mail`), nothing on
+   * the others.
+   */
+  protected readonly chatter = computed(() =>
+    this.layout().chatter && FormView.threadField in this.fields()
+      ? (this.addons.filter(this.chatters).at(-1) ?? null)
+      : null,
+  );
   /** Odoo's `create`, `edit` and `delete` of the form arch: New, editing, archiving and deleting. */
   private readonly capabilities = computed(() => ArchCapabilities.of(this.arch()));
   protected readonly canCreate = computed(() => this.capabilities().create);

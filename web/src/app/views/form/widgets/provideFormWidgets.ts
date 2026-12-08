@@ -1,7 +1,7 @@
 import type { Provider, Type } from '@angular/core';
 import type { FieldType } from '../../../core/api/types/fieldDescription';
 import type { FieldWidgetDefinition } from '../../../core/registry/fieldWidgetDefinition';
-import { provideFieldWidgets } from '../../../core/registry/fieldWidgets';
+import { RegistryTokens } from '../../../core/registry/registryTokens';
 
 type WidgetLoader = () => Promise<Type<unknown>>;
 
@@ -53,9 +53,9 @@ export function provideFormWidgets(): Provider {
     many2many_tags: tags,
     phone: link,
     selection_badge: () => import('./basic/selectionBadgeWidget').then((module) => module.SelectionBadgeWidget),
-    timezone_mismatch: () => import('./basic/timezoneMismatchWidget').then((module) => module.TimezoneMismatchWidget),
+    timezone_mismatch: () =>
+      import('../../../addons/base/widgets/timezoneMismatchWidget').then((module) => module.TimezoneMismatchWidget),
     url: link,
-    user_privileges: () => import('./basic/userPrivilegesWidget').then((module) => module.UserPrivilegesWidget),
   };
   const isFieldType = (name: string): name is FieldType => Object.hasOwn(typeEditors, name);
   const definitions: FieldWidgetDefinition[] = [
@@ -66,5 +66,5 @@ export function provideFormWidgets(): Provider {
     { fieldTypes: ['many2many'], displays: ['cell'], load: tags },
     ...Object.entries(named).map(([name, load]) => ({ name, load })),
   ];
-  return provideFieldWidgets(definitions);
+  return RegistryTokens.provideFieldWidgets(definitions);
 }

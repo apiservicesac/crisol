@@ -1,24 +1,25 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../../design/icon/icon';
-import type { CollectionViewType } from '../search/collectionState';
+import type { ViewTypeDefinition } from '../../core/registry/viewTypeDefinition';
+import { isIconName, type IconName } from '../../design/icon/iconSet';
 
 @Component({
   selector: 'crisol-view-switcher',
   imports: [Icon, TranslocoPipe],
   template: `
-    @for (viewType of viewTypes(); track viewType) {
+    @for (view of views(); track view.viewType) {
       <button
         type="button"
         class="grid h-7.5 w-8.5 place-items-center text-muted hover:text-ink"
-        [class.bg-accent-soft]="viewType === active()"
-        [class.text-accent]="viewType === active()"
-        [attr.aria-pressed]="viewType === active()"
-        [attr.aria-label]="'views.' + viewType | transloco"
-        [attr.title]="'views.' + viewType | transloco"
-        (click)="selected.emit(viewType)"
+        [class.bg-accent-soft]="view.viewType === active()"
+        [class.text-accent]="view.viewType === active()"
+        [attr.aria-pressed]="view.viewType === active()"
+        [attr.aria-label]="view.label | transloco"
+        [attr.title]="view.label | transloco"
+        (click)="selected.emit(view.viewType)"
       >
-        <crisol-icon [name]="viewType" />
+        <crisol-icon [name]="iconOf(view)" />
       </button>
     }
   `,
@@ -29,7 +30,11 @@ import type { CollectionViewType } from '../search/collectionState';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ViewSwitcher {
-  readonly viewTypes = input.required<CollectionViewType[]>();
-  readonly active = input.required<CollectionViewType>();
-  readonly selected = output<CollectionViewType>();
+  readonly views = input.required<ViewTypeDefinition[]>();
+  readonly active = input.required<string>();
+  readonly selected = output<string>();
+
+  protected iconOf(view: ViewTypeDefinition): IconName {
+    return isIconName(view.icon) ? view.icon : 'list';
+  }
 }

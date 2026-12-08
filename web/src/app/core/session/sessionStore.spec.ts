@@ -10,6 +10,7 @@ const ana: SessionInfo = {
   companies: [{ id: 1, name: 'My Company' }],
   groups: ['base.group_user'],
   lang_parameters: { date_format: '%d/%m/%Y', time_format: '%H:%M:%S' },
+  modules: ['base'],
 };
 
 describe('SessionStore', () => {

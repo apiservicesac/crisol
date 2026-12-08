@@ -1,3 +1,11 @@
+import { Router } from '@angular/router';
+import { Viewport } from '../../core/layout/viewport';
+import { InstalledAddons } from '../../core/registry/installedAddons';
+import { RegistryTokens } from '../../core/registry/registryTokens';
+import { ActionStack } from '../../core/router/actionStack';
+import { CrisolUrl } from '../../core/router/crisolUrl';
+import { ListSelection } from '../list/listSelection';
+import type { RecordOpening } from '../list/listView';
 import { Injectable, computed, effect, inject, signal, untracked, type Signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
@@ -17,7 +25,7 @@ import type { CardField } from '../kanban/kanbanCard';
 import { ListEditing } from '../list/editing/listEditing';
 import { buildListColumns } from '../list/listColumn';
 import { ActionSearchContext } from '../search/actionSearchContext';
-import { CollectionState, isCollectionViewType, type CollectionViewType } from '../search/collectionState';
+import { CollectionState } from '../search/collectionState';
 import { CollectionStateStore } from '../search/collectionStateStore';
 import { parseSearchArch } from '../search/searchArch';
 
@@ -34,6 +42,10 @@ export class CollectionController {
   private readonly toastStore = inject(ToastStore);
   private readonly transloco = inject(TranslocoService);
   private readonly searchContext = inject(ActionSearchContext);
+  private readonly router = inject(Router);
+  private readonly crisolUrl = inject(CrisolUrl);
+  private readonly actionStack = inject(ActionStack);
+  private readonly viewport = inject(Viewport);
   private readonly trailSource = signal<Signal<readonly ResolvedStackEntry[]>>(signal([]));
   private readonly trail = computed(() => this.trailSource()());
 
@@ -47,16 +59,34 @@ export class CollectionController {
   });
   readonly model = computed(() => this.action().model);
   readonly actionContext = computed(() => new ActionContext(this.action().context));
-  readonly viewTypes = computed<CollectionViewType[]>(() => {
-    const collectionModes = this.action().view_modes.filter(isCollectionViewType);
-    return collectionModes.length > 0 ? collectionModes : ['list'];
+  private readonly addons = inject(InstalledAddons);
+  private readonly registeredViewTypes = (inject(RegistryTokens.viewTypes, { optional: true }) ?? []).flat();
+  /** The view types of the action an installed module draws, in the action's order; the list without any. */
+  readonly viewDefinitions = computed(() => {
+    const available = this.addons.filter(this.registeredViewTypes);
+    const definitions = this.action().view_modes.flatMap((mode) =>
+      available.filter((definition) => definition.viewType === mode).slice(-1),
+    );
+    const list = available.filter((definition) => definition.viewType === 'list').slice(-1);
+    return definitions.length > 0 ? definitions : list;
   });
+  readonly viewTypes = computed(() => this.viewDefinitions().map((definition) => definition.viewType));
   readonly state = computed(() => this.stateStore.for(this.action().id));
   readonly viewType = computed(() => {
     const chosen = this.state().viewType();
     return chosen && this.viewTypes().includes(chosen) ? chosen : (this.viewTypes()[0] ?? 'list');
   });
-  readonly otherViewType = computed<CollectionViewType>(() => (this.viewType() === 'list' ? 'kanban' : 'list'));
+  readonly viewDefinition = computed(
+    () => this.viewDefinitions().find((definition) => definition.viewType === this.viewType()) ?? null,
+  );
+  /** The phone's switch button: the next view type of the action. */
+  readonly nextViewDefinition = computed(() => {
+    const definitions = this.viewDefinitions();
+    const index = definitions.findIndex((definition) => definition.viewType === this.viewType());
+    return definitions[(index + 1) % definitions.length] ?? null;
+  });
+  /** The checked records of a list, which the gear and Print menus act on. */
+  readonly selection = new ListSelection();
 
   private readonly fieldsQuery = injectQuery(() => ({
     ...this.modelApi.fieldsQuery(this.model()),
@@ -269,6 +299,26 @@ export class CollectionController {
   toggleOptionalColumn(columnName: string): void {
     this.state().shownOptionalColumns.update((names) =>
       names.includes(columnName) ? names.filter((name) => name !== columnName) : [...names, columnName],
+    );
+  }
+
+  /** Opens a record of the collection above it in the breadcrumbs; the form's pager walks `recordIds`. */
+  openRecord(opening: RecordOpening): void {
+    this.state().recordIds.set(opening.recordIds);
+    void this.router.navigateByUrl(
+      this.crisolUrl.serialize(this.actionStack.withRecord(this.trail(), opening.recordId)),
+    );
+  }
+
+  /** New: a line edited in place in an editable list, else the form of a new record. */
+  createRecord(): void {
+    const editing = this.editing();
+    if (editing && !this.grouping() && !this.viewport.isPhone()) {
+      void editing.edit('new');
+      return;
+    }
+    void this.router.navigateByUrl(
+      this.crisolUrl.serialize(this.actionStack.withRecord(this.trail(), CrisolUrl.newRecord)),
     );
   }
 }

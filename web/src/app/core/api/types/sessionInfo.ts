@@ -22,4 +22,6 @@ export interface SessionInfo {
   companies: SessionCompany[];
   groups: string[];
   lang_parameters: LanguageParameters;
+  /** The modules installed on the server, in load order: the client turns on their addons. */
+  modules: string[];
 }

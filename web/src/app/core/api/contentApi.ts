@@ -6,6 +6,9 @@ import type { UploadedAttachment } from './types/uploadedAttachment';
 /** File uploads: a content for a binary or image field, or attachments of a record. */
 @Injectable({ providedIn: 'root' })
 export class ContentApi {
+  /** The model of the files attached to records. */
+  static readonly attachmentModel = 'ir.attachment';
+
   private readonly client = inject(ApiClient);
 
   /** Stores the file; the returned checksum is then written on the field with the record. */

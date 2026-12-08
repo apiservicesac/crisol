@@ -1,7 +1,8 @@
-import { Injectable, inject, type Type } from '@angular/core';
+import { Injectable, computed, inject, type Type } from '@angular/core';
 import type { FieldType } from '../api/types/fieldDescription';
 import type { FieldWidgetDefinition } from './fieldWidgetDefinition';
-import { FIELD_WIDGETS } from './fieldWidgets';
+import { RegistryTokens } from './registryTokens';
+import { InstalledAddons } from './installedAddons';
 import type { WidgetDisplay } from './widgetDisplay';
 
 /**
@@ -10,12 +11,14 @@ import type { WidgetDisplay } from './widgetDisplay';
  */
 @Injectable({ providedIn: 'root' })
 export class FieldWidgetResolver {
-  private readonly definitions = (inject(FIELD_WIDGETS, { optional: true }) ?? []).flat().reverse();
-  private readonly loaded = new Map<FieldWidgetDefinition, Promise<Type<unknown>>>();
+  private readonly addons = inject(InstalledAddons);
+  private readonly registered = (inject(RegistryTokens.fieldWidgets, { optional: true }) ?? []).flat().reverse();
+  /** The widgets of installed modules, the last registered first. */
+  private readonly definitions = computed(() => this.addons.filter(this.registered));
 
   /** Whether the arch's `widget` names a registered widget (it then draws read-only values itself). */
   isNamed(widgetName: string | null | undefined): boolean {
-    return widgetName ? this.definitions.some((definition) => definition.name === widgetName) : false;
+    return widgetName ? this.definitions().some((definition) => definition.name === widgetName) : false;
   }
 
   find(
@@ -23,7 +26,7 @@ export class FieldWidgetResolver {
     widgetName: string | null | undefined,
     display: WidgetDisplay,
   ): FieldWidgetDefinition | null {
-    const candidates = this.definitions.filter(
+    const candidates = this.definitions().filter(
       (definition) =>
         (definition.fieldTypes === undefined || definition.fieldTypes.includes(fieldType)) &&
         (definition.displays === undefined || definition.displays.includes(display)),
@@ -35,11 +38,6 @@ export class FieldWidgetResolver {
 
   /** The widget's component, loaded once. */
   load(definition: FieldWidgetDefinition): Promise<Type<unknown>> {
-    let component = this.loaded.get(definition);
-    if (!component) {
-      component = definition.load();
-      this.loaded.set(definition, component);
-    }
-    return component;
+    return this.addons.load(definition);
   }
 }

@@ -1,7 +1,7 @@
 <crisol-control-panel>
   <div panelStart class="flex min-w-0 items-center gap-2.5">
     @if (collection.canCreate()) {
-      <button crisol-button type="button" variant="primary" (click)="createRecord()">
+      <button crisol-button type="button" variant="primary" (click)="collection.createRecord()">
         {{ 'common.new' | transloco }}
       </button>
     }
@@ -9,19 +9,19 @@
       <crisol-attachment-upload-button [model]="collection.model()" [activeRecord]="collection.activeRecord()" />
     }
     @if (viewport.isPhone()) {
-      @if (selection.count() > 0) {
+      @if (collection.selection.count() > 0) {
         <crisol-print-menu [model]="collection.action().model" [ids]="selectedIds()" [boxed]="true" />
       }
       <crisol-gear-menu [actions]="bulkActions.actions()" [boxed]="true" (selected)="bulkActions.run($event)" />
     } @else {
       <crisol-breadcrumbs [crumbs]="breadcrumbs()">
         <crisol-gear-menu [actions]="bulkActions.actions()" (selected)="bulkActions.run($event)" />
-        @if (selection.count() > 0) {
+        @if (collection.selection.count() > 0) {
           <crisol-print-menu [model]="collection.action().model" [ids]="selectedIds()" />
         }
       </crisol-breadcrumbs>
     }
-    @if (selection.count() > 0) {
+    @if (collection.selection.count() > 0) {
       <span
         class="inline-flex h-7 items-center gap-1 rounded-full bg-accent-soft pr-1 pl-3 text-sm font-semibold whitespace-nowrap text-accent"
       >
@@ -34,7 +34,7 @@
           size="sm"
           [iconSize]="14"
           [label]="'list.clearSelection' | transloco"
-          (click)="selection.clear()"
+          (click)="collection.selection.clear()"
         ></button>
       </span>
     }
@@ -64,16 +64,18 @@
     />
     @if (collection.viewTypes().length > 1) {
       @if (viewport.isPhone()) {
-        <button
-          crisol-icon-button
-          type="button"
-          [icon]="collection.otherViewType()"
-          [label]="'views.' + collection.otherViewType() | transloco"
-          (click)="collection.state().viewType.set(collection.otherViewType())"
-        ></button>
+        @if (collection.nextViewDefinition(); as next) {
+          <button
+            crisol-icon-button
+            type="button"
+            [icon]="iconOf(next.icon)"
+            [label]="next.label | transloco"
+            (click)="collection.state().viewType.set(next.viewType)"
+          ></button>
+        }
       } @else {
         <crisol-view-switcher
-          [viewTypes]="collection.viewTypes()"
+          [views]="collection.viewDefinitions()"
           [active]="collection.viewType()"
           (selected)="collection.state().viewType.set($event)"
         />
@@ -120,6 +122,6 @@
     />
   }
   <div class="min-h-0 min-w-0 flex-1 overflow-auto md:p-4" [class.p-2.5]="collection.viewType() === 'kanban'">
-    <crisol-collection-body [selection]="selection" (opened)="openRecord($event)" (created)="createRecord()" />
+    <crisol-collection-body />
   </div>
 </div>
