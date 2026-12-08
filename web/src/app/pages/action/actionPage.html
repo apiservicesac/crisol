@@ -15,32 +15,23 @@
       <crisol-gear-menu [actions]="bulkActions.actions()" [boxed]="true" (selected)="bulkActions.run($event)" />
     } @else {
       <crisol-breadcrumbs [crumbs]="breadcrumbs()">
-        <crisol-gear-menu [actions]="bulkActions.actions()" (selected)="bulkActions.run($event)" />
-        @if (collection.selection.count() > 0) {
-          <crisol-print-menu [model]="collection.action().model" [ids]="selectedIds()" />
+        @if (collection.selection.count() === 0) {
+          <crisol-gear-menu [actions]="bulkActions.actions()" (selected)="bulkActions.run($event)" />
         }
       </crisol-breadcrumbs>
     }
-    @if (collection.selection.count() > 0) {
-      <span
-        class="inline-flex h-7 items-center gap-1 rounded-full bg-accent-soft pr-1 pl-3 text-sm font-semibold whitespace-nowrap text-accent"
-      >
-        {{ selectionLabel() }}
-        <button
-          crisol-icon-button
-          type="button"
-          icon="close"
-          variant="accent"
-          size="sm"
-          [iconSize]="14"
-          [label]="'list.clearSelection' | transloco"
-          (click)="collection.selection.clear()"
-        ></button>
-      </span>
+    @if (viewport.isPhone() && collection.selection.count() > 0) {
+      <ng-container *ngTemplateOutlet="selectionPill" />
     }
   </div>
   <div panelCenter>
-    @if (!viewport.isPhone()) {
+    @if (!viewport.isPhone() && collection.selection.count() > 0) {
+      <div class="flex items-center justify-center gap-2">
+        <ng-container *ngTemplateOutlet="selectionPill" />
+        <crisol-print-menu [model]="collection.action().model" [ids]="selectedIds()" [boxed]="true" />
+        <crisol-gear-menu [actions]="bulkActions.actions()" [labeled]="true" (selected)="bulkActions.run($event)" />
+      </div>
+    } @else if (!viewport.isPhone()) {
       <crisol-search-bar
         [state]="collection.state()"
         [arch]="collection.searchArch()"
@@ -51,6 +42,23 @@
       />
     }
   </div>
+  <ng-template #selectionPill>
+    <span
+      class="inline-flex h-8 items-center gap-1 rounded-full bg-accent-soft pr-1 pl-3 text-sm font-semibold whitespace-nowrap text-accent"
+    >
+      {{ selectionLabel() }}
+      <button
+        crisol-icon-button
+        type="button"
+        icon="close"
+        variant="accent"
+        size="sm"
+        [iconSize]="14"
+        [label]="'list.clearSelection' | transloco"
+        (click)="collection.selection.clear()"
+      ></button>
+    </span>
+  </ng-template>
   <div panelEnd class="flex items-center gap-2">
     <crisol-pager
       [label]="collection.pagerLabel()"

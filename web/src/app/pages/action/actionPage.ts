@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { PageTitle } from '../../core/router/pageTitle';
 import { ContentApi } from '../../core/api/contentApi';
@@ -32,6 +33,7 @@ import { SearchPanel } from '../../views/search/searchPanel';
 @Component({
   selector: 'crisol-action-page',
   imports: [
+    NgTemplateOutlet,
     AttachmentUploadButton,
     Breadcrumbs,
     Button,
