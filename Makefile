@@ -4,12 +4,16 @@ RUST_BASE_IMAGE ?= rust:1-slim-bookworm
 RUST_IMAGE ?= crisol-toolchain
 HOST_UID ?= $(shell id -u)
 HOST_GID ?= $(shell id -g)
-DATABASE_URL ?= postgres://crisol:crisol@127.0.0.1:55432/crisol
+# The database `make crisol` and `make serve` work on (make db-create creates it).
+DATABASE ?= crisol
+DATABASE_URL ?= postgres://crisol:crisol@127.0.0.1:55432/$(DATABASE)
 DEV_DATABASE_CONTAINER ?= crisol-dev-postgres
 # Each checkout (main, worktrees) gets its own test databases, so parallel runs never drop each other's.
 # Tests run in parallel: each one clones its own database (see crates/crisol-testkit).
 TEST_DATABASE_PREFIX ?= $(subst -,_,$(notdir $(CURDIR)))_test
 NODE_IMAGE ?= node:24
+# make serve listens on SERVER_HOST:SERVER_PORT (loopback: the dev server's cookies are not Secure).
+SERVER_HOST ?= 127.0.0.1
 SERVER_PORT ?= 8090
 CARGO_DENY_VERSION ?= 0.22.3
 # cargo-deny fetches the RustSec database with git, which the slim image lacks.
@@ -32,7 +36,7 @@ DOCKER_RUN = docker run --rm --network host \
 	-v $(CURDIR):/workspace -w /workspace \
 	$(RUST_IMAGE)
 
-.PHONY: toolchain build test lint fmt deny bench cargo db-up db-down serve web-install web-dev web-build web-test web-format web-check web-audit e2e-server web-e2e
+.PHONY: toolchain build test lint fmt deny bench cargo crisol db-up db-create db-down serve web-install web-dev web-build web-test web-format web-check web-audit e2e-server web-e2e
 
 # Builds the toolchain image; Docker's cache makes it instant once built.
 toolchain:
@@ -64,18 +68,26 @@ bench: toolchain
 cargo: toolchain
 	$(DOCKER_RUN) cargo $(ARGS)
 
+# Any command of the crisol binary on DATABASE: make crisol ARGS="module-install base,mail"
+crisol: toolchain
+	$(DOCKER_RUN) cargo run -q -p crisol-cli -- $(ARGS)
+
 db-up:
 	docker start $(DEV_DATABASE_CONTAINER) >/dev/null 2>&1 || docker run -d --name $(DEV_DATABASE_CONTAINER) \
 		-e POSTGRES_USER=crisol -e POSTGRES_PASSWORD=crisol -e POSTGRES_DB=crisol \
 		-p 127.0.0.1:55432:5432 postgres:17 -c shared_buffers=1GB -c max_wal_size=4GB
 
+# Creates DATABASE on the development PostgreSQL unless it exists.
+db-create:
+	docker exec $(DEV_DATABASE_CONTAINER) sh -c "until pg_isready -q -U crisol; do sleep 1; done; psql -U crisol -d postgres -tAc \"SELECT 1 FROM pg_database WHERE datname = '$(DATABASE)'\" | grep -q 1 || createdb -U crisol '$(DATABASE)'"
+
 db-down:
 	docker stop $(DEV_DATABASE_CONTAINER)
 
-# Runs the server on SERVER_PORT with the built web client (make web-build first);
+# Runs the server on SERVER_PORT for DATABASE with the built web client (make web-build first);
 # reports print as PDF with the toolchain's Paper Muncher.
 serve: toolchain
-	$(DOCKER_RUN) cargo run -p crisol-cli -- serve --listen 0.0.0.0:$(SERVER_PORT) --web-dir web/dist --insecure-cookie $(ARGS)
+	$(DOCKER_RUN) cargo run -p crisol-cli -- serve --listen $(SERVER_HOST):$(SERVER_PORT) --web-dir web/dist --insecure-cookie $(ARGS)
 
 NODE_RUN = docker run --rm --network host \
 	-u $(HOST_UID):$(HOST_GID) \
