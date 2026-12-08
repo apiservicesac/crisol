@@ -1,15 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
+import { HotkeyRegistry } from '../../core/hotkeys/hotkeyRegistry';
+import { FormLoader } from './host/formLoader';
+import { FormSync } from './host/formSync';
 import { UnsavedChanges } from './host/unsavedChanges';
 import { FormButtonHost } from './host/formButtonHost';
 import { ScreenTrail } from '../../core/router/screenTrail';
 import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { injectQuery } from '@tanstack/angular-query';
-import { ApiError } from '../../core/api/apiError';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
-import { ModelApi } from '../../core/api/modelApi';
-import { RecordApi } from '../../core/api/recordApi';
 import { Viewport } from '../../core/layout/viewport';
 import { Button } from '../../design/button/button';
 import { EmptyState } from '../../design/emptyState/emptyState';
@@ -33,7 +32,7 @@ import { Pager } from '../controlPanel/pager';
 import { StatButtons } from '../controlPanel/statButtons';
 import { FormContext } from './host/formContext';
 import { ArchCapabilities } from '../../core/arch/archCapabilities';
-import { describeFormLayout, formFieldNames } from './formLayout';
+import { describeFormLayout } from './formLayout';
 import { FormSkeleton } from './formSkeleton';
 import { FormNode } from './nodes/formNode';
 import { Statusbar } from './statusbar';
@@ -63,17 +62,15 @@ import type { LeaveConfirmation } from './host/unsavedChangesGuard';
   ],
   providers: [
     FormContext,
+    FormLoader,
+    FormSync,
     RecordEditor,
     UnsavedChanges,
     ScreenTrail,
     { provide: ArchButtonHost, useClass: FormButtonHost },
   ],
   templateUrl: './formView.html',
-  host: {
-    class: 'flex min-h-0 flex-1 flex-col',
-    '(document:keydown)': 'saveOnShortcut($event)',
-    '(window:beforeunload)': 'warnBeforeUnload($event)',
-  },
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormView implements LeaveConfirmation {
@@ -83,13 +80,12 @@ export class FormView implements LeaveConfirmation {
   private static readonly threadField = 'message_is_follower';
 
   protected readonly form = inject(FormContext);
+  private readonly loader = inject(FormLoader);
   private readonly editor = inject(RecordEditor);
   protected readonly viewport = inject(Viewport);
   private readonly stateStore = inject(CollectionStateStore);
   private readonly crisolUrl = inject(CrisolUrl);
   private readonly actionStack = inject(ActionStack);
-  private readonly modelApi = inject(ModelApi);
-  private readonly recordApi = inject(RecordApi);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly toastStore = inject(ToastStore);
@@ -124,26 +120,8 @@ export class FormView implements LeaveConfirmation {
   /** The previous breadcrumb: the list or kanban the record was opened from. */
   protected readonly parentUrl = computed(() => this.crisolUrl.serialize(this.actionStack.parent(this.trail())));
 
-  private readonly fieldsQuery = injectQuery(() => ({
-    ...this.modelApi.fieldsQuery(this.model()),
-    meta: { errorDisplay: 'inline' },
-    enabled: this.model() !== '',
-  }));
-  private readonly viewQuery = injectQuery(() => ({
-    ...this.modelApi.viewQuery(this.model(), 'form'),
-    meta: { errorDisplay: 'inline' },
-    enabled: this.model() !== '',
-  }));
-  private readonly arch = computed(() => this.viewQuery.data()?.arch ?? null);
-  private readonly fields = computed(() => this.fieldsQuery.data() ?? {});
-
-  private readonly fieldNames = computed(() => formFieldNames(this.arch(), this.fields()));
-
-  private readonly recordQuery = injectQuery(() => ({
-    ...this.recordApi.readQuery(this.model(), [this.recordId() ?? 0], this.fieldNames()),
-    meta: { errorDisplay: 'inline' },
-    enabled: this.recordId() !== null && this.fieldNames().length > 0,
-  }));
+  private readonly arch = computed(() => this.loader.arch());
+  private readonly fields = computed(() => this.loader.fields());
 
   protected readonly layout = computed(() => describeFormLayout(this.arch()));
   /** Odoo's `<chatter/>`: shown on records of `mail.thread` models, nothing on the others. */
@@ -153,17 +131,10 @@ export class FormView implements LeaveConfirmation {
   protected readonly canCreate = computed(() => this.capabilities().create);
 
   protected readonly busy = computed(() => this.form.busy());
-  protected readonly setupError = computed(() => {
-    const recordError = this.recordQuery.error();
-    const missingRecord = recordError instanceof ApiError && recordError.isNotFound;
-    return this.fieldsQuery.error() ?? this.viewQuery.error() ?? (missingRecord ? null : recordError);
-  });
-  protected readonly notFound = computed(
-    () => !this.isNew() && this.recordQuery.isSuccess() && this.recordQuery.data().length === 0,
-  );
-  protected readonly loading = computed(
-    () => this.fieldsQuery.isPending() || this.viewQuery.isPending() || (!this.isNew() && this.recordQuery.isPending()),
-  );
+  protected readonly setupError = computed(() => this.loader.setupError());
+
+  protected readonly notFound = computed(() => this.loader.notFound());
+  protected readonly loading = computed(() => this.loader.loading());
 
   protected readonly recordName = computed(() => {
     const name = this.form.state.values()['name'];
@@ -221,44 +192,17 @@ export class FormView implements LeaveConfirmation {
   });
 
   constructor() {
-    effect(() => {
-      this.form.model.set(this.model());
-      this.form.fields.set(this.fields());
-      this.form.arch.set(this.arch());
-      this.form.recordId.set(this.recordId());
-      this.form.editable.set(this.capabilities().edit || this.isNew());
+    this.loader.load({ model: this.model, recordId: this.recordId });
+    inject(FormSync).follow({
+      model: this.model,
+      fields: this.fields,
+      arch: this.arch,
+      recordId: this.recordId,
+      record: this.loader.record,
+      newRecordContext: computed(() => (this.loader.ready() && this.isNew() ? this.action().context : null)),
+      editable: computed(() => this.capabilities().edit || this.isNew()),
     });
-    effect(() => {
-      const record = this.recordQuery.data()?.[0] ?? null;
-      untracked(() => {
-        this.form.state.record.set(record);
-      });
-    });
-    effect(() => {
-      this.recordId();
-      untracked(() => {
-        this.form.state.discard();
-        this.form.state.defaults.set({});
-        this.form.state.given.set({});
-        this.form.invalidFieldNames.set(new Set());
-      });
-    });
-    effect(() => {
-      const ready = this.fieldsQuery.isSuccess() && this.viewQuery.isSuccess();
-      if (ready && this.isNew()) {
-        const context = this.action().context;
-        untracked(() => void this.form.startNewRecord(context));
-      }
-    });
-    effect(() => {
-      const arch = this.arch();
-      if (arch && this.form.state.validationRequested()) {
-        const missing = this.form.state.missingRequiredFields(arch, this.fields());
-        untracked(() => {
-          this.form.invalidFieldNames.set(new Set(missing));
-        });
-      }
-    });
+    inject(HotkeyRegistry).register('s', () => void this.save());
     effect(() => {
       this.screenTrail.entries.set(this.trail());
     });
@@ -279,9 +223,7 @@ export class FormView implements LeaveConfirmation {
   }
 
   protected retry(): void {
-    void this.fieldsQuery.refetch();
-    void this.viewQuery.refetch();
-    void this.recordQuery.refetch();
+    this.loader.retry();
   }
 
   protected async save(): Promise<void> {
@@ -333,17 +275,6 @@ export class FormView implements LeaveConfirmation {
       this.stateStore.peek(this.action().id)?.recordIds.update((ids) => ids.filter((id) => id !== recordId));
       await this.router.navigateByUrl(this.parentUrl(), { replaceUrl: true });
     }
-  }
-
-  protected saveOnShortcut(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      void this.save();
-    }
-  }
-
-  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
-    this.unsavedChanges.warnBeforeUnload(event);
   }
 
   /** A record created by this form gets its own URL (and a place in the pager). */

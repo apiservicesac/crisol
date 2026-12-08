@@ -1,11 +1,13 @@
-import { InjectionToken, Injectable, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { DestroyRef, InjectionToken, Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Confirmation } from '../../../design/confirmDialog/confirmation';
 import { FormContext } from './formContext';
 
 /**
  * Leaving a form with unsaved changes, the same in every host (form, settings): asks first and drops the changes
- * when the user leaves. The settings ask their own question (`messageKey`).
+ * when the user leaves, and has the browser ask before the tab closes. The settings ask their own question
+ * (`messageKey`).
  */
 @Injectable()
 export class UnsavedChanges {
@@ -18,6 +20,17 @@ export class UnsavedChanges {
   private readonly confirmation = inject(Confirmation);
   private readonly transloco = inject(TranslocoService);
   private readonly question = inject(UnsavedChanges.messageKey);
+
+  constructor() {
+    const window = inject(DOCUMENT).defaultView;
+    const warn = (event: BeforeUnloadEvent): void => {
+      this.warnBeforeUnload(event);
+    };
+    window?.addEventListener('beforeunload', warn);
+    inject(DestroyRef).onDestroy(() => {
+      window?.removeEventListener('beforeunload', warn);
+    });
+  }
 
   async canLeave(): Promise<boolean> {
     if (!this.form.state.dirty()) {
@@ -37,7 +50,7 @@ export class UnsavedChanges {
   }
 
   /** The browser's own question when the tab closes or reloads with changes. */
-  warnBeforeUnload(event: BeforeUnloadEvent): void {
+  private warnBeforeUnload(event: BeforeUnloadEvent): void {
     if (this.form.state.dirty()) {
       event.preventDefault();
     }

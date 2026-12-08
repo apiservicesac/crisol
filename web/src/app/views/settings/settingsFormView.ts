@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { HotkeyRegistry } from '../../core/hotkeys/hotkeyRegistry';
+import { FormSync } from '../form/host/formSync';
 import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { ScreenTrail } from '../../core/router/screenTrail';
 import { UnsavedChanges } from '../form/host/unsavedChanges';
@@ -12,7 +14,7 @@ import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { ModelApi } from '../../core/api/modelApi';
 import { isRecordObject, trustServerJson } from '../../core/api/narrow';
 import { RecordApi } from '../../core/api/recordApi';
-import type { RecordValues } from '../../core/api/types/recordValues';
+import type { RecordValues, ServerRecord } from '../../core/api/types/recordValues';
 import { Viewport } from '../../core/layout/viewport';
 import { AppTile } from '../../design/appTile/appTile';
 import { Button } from '../../design/button/button';
@@ -56,6 +58,7 @@ import { SettingsNode } from './settingsNode';
   ],
   providers: [
     FormContext,
+    FormSync,
     SettingsContext,
     UnsavedChanges,
     { provide: UnsavedChanges.messageKey, useValue: 'settings.unsavedMessage' },
@@ -65,8 +68,6 @@ import { SettingsNode } from './settingsNode';
   templateUrl: './settingsFormView.html',
   host: {
     class: 'flex min-h-0 flex-1 flex-col',
-    '(document:keydown)': 'saveOnShortcut($event)',
-    '(window:beforeunload)': 'warnBeforeUnload($event)',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -110,6 +111,9 @@ export class SettingsFormView implements LeaveConfirmation {
   }));
   private readonly loadError = signal<string | null>(null);
   private loadStarted = false;
+  /** The settings record of this visit, created from `default_get`. */
+  private readonly settingsRecordId = signal<number | null>(null);
+  private readonly settingsRecord = signal<ServerRecord | null>(null);
 
   protected readonly apps = computed(() => {
     const arch = this.viewQuery.data()?.arch;
@@ -154,21 +158,21 @@ export class SettingsFormView implements LeaveConfirmation {
   protected readonly breadcrumbs = injectTrailBreadcrumbs(this.trail, this.title);
 
   constructor() {
-    effect(() => {
-      const fields = this.fieldsQuery.data();
-      const arch = this.viewQuery.data()?.arch ?? null;
-      untracked(() => {
-        this.form.model.set(this.model());
-        this.form.arch.set(arch);
-        if (fields) {
-          this.form.fields.set(fields);
-          if (!this.loadStarted) {
-            this.loadStarted = true;
-            void this.load();
-          }
-        }
-      });
+    inject(FormSync).follow({
+      model: this.model,
+      fields: computed(() => this.fieldsQuery.data() ?? {}),
+      arch: computed(() => this.viewQuery.data()?.arch ?? null),
+      recordId: this.settingsRecordId,
+      record: this.settingsRecord,
+      newRecordContext: signal(null),
     });
+    effect(() => {
+      if (this.fieldsQuery.isSuccess() && !this.loadStarted) {
+        this.loadStarted = true;
+        untracked(() => void this.load());
+      }
+    });
+    inject(HotkeyRegistry).register('s', () => void this.save());
     effect(() => {
       this.screenTrail.entries.set(this.trail());
     });
@@ -237,17 +241,6 @@ export class SettingsFormView implements LeaveConfirmation {
     }
   }
 
-  protected saveOnShortcut(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      void this.save();
-    }
-  }
-
-  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
-    this.unsavedChanges.warnBeforeUnload(event);
-  }
-
   /** Creates the settings record from the current values, then reads it back with every field. */
   private async load(): Promise<void> {
     this.loadError.set(null);
@@ -258,8 +251,8 @@ export class SettingsFormView implements LeaveConfirmation {
       const records = await this.queryClient.query(
         this.recordApi.readQuery(this.model(), [recordId], Object.keys(this.form.fields())),
       );
-      this.form.state.record.set(records[0] ?? null);
-      this.form.recordId.set(recordId);
+      this.settingsRecord.set(records[0] ?? null);
+      this.settingsRecordId.set(recordId);
     } catch (error) {
       this.loadError.set(this.errorReporter.describe(error));
     }

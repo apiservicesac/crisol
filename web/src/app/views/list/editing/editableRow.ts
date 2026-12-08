@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, untracked } from '@angular/core';
+import { FormSync } from '../../form/host/formSync';
 import { ActionContext } from '../../../core/actions/actionContext';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { FieldDescriptions } from '../../../core/api/types/fieldDescription';
@@ -21,7 +22,7 @@ import type { ListEditing } from './listEditing';
 @Component({
   selector: 'tr[crisol-editable-row]',
   imports: [FieldNode, IconButton, TranslocoPipe],
-  providers: [FormContext, RecordEditor],
+  providers: [FormContext, FormSync, RecordEditor],
   template: `
     @if (leadingCell()) {
       <td class="h-10 w-11 border-b border-line"></td>
@@ -80,23 +81,18 @@ export class EditableRow {
   private readonly recordId = computed(() => this.record()?.id ?? null);
 
   constructor() {
-    effect(() => {
-      const recordId = this.recordId();
-      this.form.model.set(this.model());
-      this.form.fields.set(this.fields());
-      this.form.arch.set(this.arch());
-      this.form.recordId.set(recordId);
-      this.form.idPrefix.set(`line-${recordId ?? 'new'}-`);
+    inject(FormSync).follow({
+      model: this.model,
+      fields: this.fields,
+      arch: this.arch,
+      recordId: this.recordId,
+      record: this.record,
+      newRecordContext: computed(() =>
+        this.record() === null ? new ActionContext().withDefaults(this.editing().defaults()).values : null,
+      ),
     });
     effect(() => {
-      const record = this.record();
-      untracked(() => {
-        this.form.state.record.set(record);
-        if (record === null) {
-          const defaults = this.editing().defaults();
-          void this.form.startNewRecord(new ActionContext().withDefaults(defaults).values);
-        }
-      });
+      this.form.idPrefix.set(`line-${this.recordId()?.toString() ?? 'new'}-`);
     });
     effect(() => {
       const message = this.form.state.serverError();

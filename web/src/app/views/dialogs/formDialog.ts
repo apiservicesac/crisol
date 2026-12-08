@@ -1,20 +1,19 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { FormLoader } from '../form/host/formLoader';
+import { FormSync } from '../form/host/formSync';
 import { FormButtonHost } from '../form/host/formButtonHost';
 import { ArchButtonRunner } from '../../core/actions/archButtonRunner';
 import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { ActionContext } from '../../core/actions/actionContext';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { injectQuery } from '@tanstack/angular-query';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
-import { ModelApi } from '../../core/api/modelApi';
-import { RecordApi } from '../../core/api/recordApi';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { FormContext } from '../form/host/formContext';
-import { describeFormLayout, formFieldNames } from '../form/formLayout';
+import { describeFormLayout } from '../form/formLayout';
 import { FormSkeleton } from '../form/formSkeleton';
 import { FormNode } from '../form/nodes/formNode';
 import { RecordEditor } from '../form/host/recordEditor';
@@ -30,7 +29,7 @@ import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
 @Component({
   selector: 'crisol-form-dialog',
   imports: [Button, FormNode, FormSkeleton, Icon, TranslocoPipe],
-  providers: [FormContext, RecordEditor, { provide: ArchButtonHost, useClass: FormButtonHost }],
+  providers: [FormContext, FormLoader, FormSync, RecordEditor, { provide: ArchButtonHost, useClass: FormButtonHost }],
   templateUrl: './formDialog.html',
   host: {
     class: 'flex max-h-[90vh] flex-col overflow-hidden rounded-xl bg-surface shadow-overlay',
@@ -49,30 +48,13 @@ export class FormDialog {
   protected readonly widthClass = FormDialog.widthOf(new ActionContext(this.request.context).dialogSize());
   private readonly dialogRef = inject(DialogRef);
   protected readonly form = inject(FormContext);
+  private readonly loader = inject(FormLoader);
   private readonly editor = inject(RecordEditor);
   private readonly runner = inject(ArchButtonRunner);
   private readonly host = inject(ArchButtonHost);
-  private readonly modelApi = inject(ModelApi);
-  private readonly recordApi = inject(RecordApi);
   private readonly errorReporter = inject(ErrorReporter);
 
-  private readonly fieldsQuery = injectQuery(() => ({
-    ...this.modelApi.fieldsQuery(this.request.model),
-    meta: { errorDisplay: 'inline' },
-  }));
-  private readonly viewQuery = injectQuery(() => ({
-    ...this.modelApi.viewQuery(this.request.model, 'form', this.request.viewXmlId),
-    meta: { errorDisplay: 'inline' },
-    enabled: !this.request.arch,
-  }));
-  private readonly arch = computed(() => this.request.arch ?? this.viewQuery.data()?.arch ?? null);
-  private readonly fields = computed(() => this.fieldsQuery.data() ?? {});
-  private readonly fieldNames = computed(() => formFieldNames(this.arch(), this.fields()));
-  private readonly recordQuery = injectQuery(() => ({
-    ...this.recordApi.readQuery(this.request.model, [this.request.resId ?? 0], this.fieldNames()),
-    meta: { errorDisplay: 'inline' },
-    enabled: this.request.resId !== null && this.fieldNames().length > 0,
-  }));
+  private readonly arch = computed(() => this.loader.arch());
 
   protected readonly title = computed(() => this.request.title || this.arch()?.attrs['string'] || '');
   protected readonly sheetNodes = computed(() => describeFormLayout(this.arch()).sheetNodes);
@@ -84,34 +66,27 @@ export class FormDialog {
   protected readonly savesRecord = computed(
     () => this.request.recordDialog === true && this.footerButtons().length === 0,
   );
-  protected readonly loading = computed(
-    () =>
-      this.fieldsQuery.isPending() ||
-      (!this.request.arch && this.viewQuery.isPending()) ||
-      (this.request.resId !== null && this.recordQuery.isPending()),
-  );
-  protected readonly setupError = computed(
-    () => this.fieldsQuery.error() ?? this.viewQuery.error() ?? this.recordQuery.error(),
-  );
+  protected readonly loading = computed(() => this.loader.loading());
+  protected readonly setupError = computed(() => this.loader.setupError());
 
   constructor() {
-    effect(() => {
-      this.form.model.set(this.request.model);
-      this.form.fields.set(this.fields());
-      this.form.arch.set(this.arch());
-      this.form.recordId.set(this.request.resId);
+    const model = signal(this.request.model);
+    const recordId = signal(this.request.resId);
+    this.loader.load({
+      model,
+      recordId,
+      viewXmlId: signal(this.request.viewXmlId),
+      inlineArch: signal(this.request.arch ?? null),
     });
-    effect(() => {
-      const record = this.recordQuery.data()?.[0] ?? null;
-      untracked(() => {
-        this.form.state.record.set(record);
-      });
-    });
-    effect(() => {
-      const ready = this.fieldsQuery.isSuccess();
-      if (ready && this.request.resId === null) {
-        untracked(() => void this.form.startNewRecord(this.request.context));
-      }
+    inject(FormSync).follow({
+      model,
+      fields: this.loader.fields,
+      arch: this.arch,
+      recordId,
+      record: this.loader.record,
+      newRecordContext: computed(() =>
+        this.loader.ready() && this.request.resId === null ? this.request.context : null,
+      ),
     });
   }
 
