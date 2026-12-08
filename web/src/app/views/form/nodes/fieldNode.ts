@@ -1,15 +1,13 @@
 import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, resource } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { DeveloperModeStore } from '../../../core/preferences/developerModeStore';
 import { archDigits } from '../../../core/arch/archQueries';
 import { FormContext } from '../host/formContext';
-import type { WidgetDisplay } from '../widgets/fieldWidget';
-import { Many2manyTagsWidget } from '../widgets/relational/many2manyTagsWidget';
-import { namedWidgets } from '../widgets/namedWidgets';
-import { widgetRegistry } from '../widgets/widgetRegistry';
+import { FieldWidgetResolver } from '../../../core/registry/fieldWidgetResolver';
+import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
 
 /** A field with its label (in groups) and the widget of its type; read-only simple values render as text. */
 @Component({
@@ -69,6 +67,7 @@ export class FieldNode {
   private readonly form = inject(FormContext);
   private readonly formatter = inject(FieldFormatter);
   private readonly developerMode = inject(DeveloperModeStore);
+  private readonly widgets = inject(FieldWidgetResolver);
 
   readonly node = input.required<ArchElement>();
   readonly display = input<WidgetDisplay>('block');
@@ -97,7 +96,7 @@ export class FieldNode {
       this.readonly() &&
       field !== undefined &&
       FieldNode.textWhenReadonly.has(field.type) &&
-      namedWidgets[this.node().attrs['widget'] ?? ''] === undefined
+      !this.widgets.isNamed(this.node().attrs['widget'])
     );
   });
   protected readonly readonlyText = computed(() => {
@@ -111,15 +110,15 @@ export class FieldNode {
         )
       : '';
   });
-  /** The arch's widget, else the field type's; a many2many in a cell of an edited list shows its tags, as Odoo. */
-  protected readonly widget = computed(() => {
-    const named = namedWidgets[this.node().attrs['widget'] ?? ''];
-    const type = this.field()?.type ?? 'char';
-    if (named) {
-      return named;
-    }
-    return type === 'many2many' && this.display() === 'cell' ? Many2manyTagsWidget : widgetRegistry[type];
+  /** The arch's widget, else the field type's (a many2many in a cell of an edited list shows its tags, as Odoo). */
+  private readonly widgetDefinition = computed(() =>
+    this.widgets.find(this.field()?.type ?? 'char', this.node().attrs['widget'], this.display()),
+  );
+  private readonly loadedWidget = resource({
+    params: () => this.widgetDefinition() ?? undefined,
+    loader: ({ params }) => this.widgets.load(params),
   });
+  protected readonly widget = computed(() => (this.loadedWidget.hasValue() ? this.loadedWidget.value() : null));
   /** Odoo's `oe_avatar`: the record's picture floats to the top right of the sheet. */
   private readonly isAvatar = computed(() => (this.node().attrs['class'] ?? '').split(/\s+/).includes('oe_avatar'));
   protected readonly widgetInputs = computed(() => ({
