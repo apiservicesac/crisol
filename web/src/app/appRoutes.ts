@@ -8,16 +8,15 @@ import { actionStackMatcher } from './core/router/actionStackMatcher';
 import { unsavedChangesGuard } from './views/form/host/unsavedChangesGuard';
 
 export const appRoutes: Routes = [
-  { path: 'login', component: LoginPage, title: 'Crisol' },
+  { path: 'login', component: LoginPage, title: 'login.title' },
   { path: '', pathMatch: 'full', redirectTo: 'crisol' },
-  { path: 'crisol', pathMatch: 'full', component: HomePage, canActivate: [sessionGuard], title: 'Crisol' },
-  { path: 'reset-password', component: ResetPasswordPage, title: 'Crisol' },
+  { path: 'crisol', pathMatch: 'full', component: HomePage, canActivate: [sessionGuard], title: '' },
+  { path: 'reset-password', component: ResetPasswordPage, title: 'signup.title' },
   {
     matcher: actionStackMatcher,
     loadComponent: () => import('./pages/actionStack/actionStackPage').then((module) => module.ActionStackPage),
     canActivate: [sessionGuard],
     canDeactivate: [unsavedChangesGuard],
-    title: 'Crisol',
   },
-  { path: '**', component: NotFoundPage },
+  { path: '**', component: NotFoundPage, title: 'notFound.title' },
 ];

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { PageTitle } from '../../core/router/pageTitle';
 import { ContentApi } from '../../core/api/contentApi';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { pluralKey } from '../../core/i18n/pluralKey';
@@ -81,6 +82,10 @@ export class ActionPage {
 
   constructor() {
     this.collection.follow(this.trail);
+    const pageTitle = inject(PageTitle);
+    effect(() => {
+      pageTitle.show(this.collection.action().name);
+    });
     const screenTrail = inject(ScreenTrail);
     effect(() => {
       screenTrail.entries.set(this.trail());

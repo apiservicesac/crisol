@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
+import { PageTitle } from '../../core/router/pageTitle';
 import { InstalledAddons } from '../../core/registry/installedAddons';
 import { RegistryTokens } from '../../core/registry/registryTokens';
 import { AddonOutlet } from '../shared/addonOutlet';
@@ -214,6 +215,10 @@ export class FormView implements LeaveConfirmation {
       editable: computed(() => this.capabilities().edit || this.isNew()),
     });
     inject(HotkeyRegistry).register('s', () => void this.save());
+    const pageTitle = inject(PageTitle);
+    effect(() => {
+      pageTitle.show(this.recordName());
+    });
     effect(() => {
       this.screenTrail.entries.set(this.trail());
     });

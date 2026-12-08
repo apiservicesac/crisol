@@ -14,12 +14,14 @@ export function provideMail(): Provider[] {
   const routes: Routes = [
     {
       path: 'crisol/inbox',
+      title: 'mail.inbox',
       canMatch: [ModuleGuard.installed(module)],
       canActivate: [sessionGuard],
       loadComponent: () => import('./inbox/inboxPage').then((loaded) => loaded.InboxPage),
     },
     {
       path: 'crisol/my-activities',
+      title: 'mail.myActivities',
       canMatch: [ModuleGuard.installed(module)],
       canActivate: [sessionGuard],
       loadComponent: () => import('./myActivities/myActivitiesPage').then((loaded) => loaded.MyActivitiesPage),

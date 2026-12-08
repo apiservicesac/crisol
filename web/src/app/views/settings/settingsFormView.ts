@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { PageTitle } from '../../core/router/pageTitle';
 import { HotkeyRegistry } from '../../core/hotkeys/hotkeyRegistry';
 import { FormSync } from '../form/host/formSync';
 import { ArchButtonHost } from '../../core/actions/archButtonHost';
@@ -173,6 +174,10 @@ export class SettingsFormView implements LeaveConfirmation {
       }
     });
     inject(HotkeyRegistry).register('s', () => void this.save());
+    const pageTitle = inject(PageTitle);
+    effect(() => {
+      pageTitle.show(this.title());
+    });
     effect(() => {
       this.screenTrail.entries.set(this.trail());
     });

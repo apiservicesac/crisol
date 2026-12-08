@@ -13,8 +13,10 @@ test.describe('smoke', () => {
     const name = `Smoke ${Date.now().toString()}`;
     await session.createContact(name);
     await page.goto('/crisol/contacts');
+    await expect(page).toHaveTitle('Contacts - Crisol');
     await page.getByRole('row', { name: new RegExp(name) }).click();
     await expect(page).toHaveURL(/\/crisol\/contacts\/\d+$/);
+    await expect(page).toHaveTitle(`${name} - Crisol`);
     await page.locator('#field-email').fill('smoke@crisol.dev');
     await page.getByRole('button', { name: 'Save (Ctrl+S)' }).click();
     await expect(page.getByText('Changes saved.')).toBeVisible();
