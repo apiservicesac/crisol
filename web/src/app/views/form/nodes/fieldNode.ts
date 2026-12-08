@@ -1,4 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
+import { HelpTip } from '../../../design/helpTip/helpTip';
 import { FieldPresentation } from '../../../core/format/fieldPresentation';
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
@@ -13,19 +14,17 @@ import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
 /** A field with its label (in groups) and the widget of its type; read-only simple values render as text. */
 @Component({
   selector: 'crisol-field-node',
-  imports: [NgComponentOutlet],
+  imports: [HelpTip, NgComponentOutlet],
   template: `
     @if (field(); as currentField) {
       <div [class]="containerClasses()">
         @if (labeled()) {
-          <label
-            class="text-base max-md:text-sm"
-            [class]="invalid() ? 'text-danger' : 'text-label'"
-            [for]="inputId()"
-            [attr.title]="labelHint()"
-          >
-            {{ label() }}
-          </label>
+          <span class="text-base max-md:text-sm" [class]="tallWidget() ? 'md:pt-1.5' : ''">
+            <label [class]="invalid() ? 'text-danger' : 'text-label'" [for]="inputId()">{{ label() }}</label>
+            @if (help() || technicalName()) {
+              <crisol-help-tip [help]="help()" [technicalName]="technicalName()" />
+            }
+          </span>
         }
         @if (showsText() && display() === 'inline') {
           <span class="font-semibold" [id]="inputId()">{{ readonlyText() }}</span>
@@ -38,7 +37,7 @@ import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
             [class.text-subtle]="readonlyText() === ''"
             [id]="inputId()"
           >
-            {{ readonlyText() || '—' }}
+            {{ readonlyText() }}
           </div>
         } @else {
           <ng-container *ngComponentOutlet="widget(); inputs: widgetInputs()" />
@@ -62,6 +61,8 @@ export class FieldNode {
     'selection',
     'many2one',
   ]);
+  private static readonly tallTypes = new Set(['text', 'html', 'image', 'one2many', 'many2many']);
+  private static readonly tallWidgets = new Set(['code', 'attachment_preview']);
   private readonly form = inject(FormContext);
   private readonly formatter = inject(FieldFormatter);
   private readonly developerMode = inject(DeveloperModeStore);
@@ -81,9 +82,13 @@ export class FieldNode {
       ExpressionEvaluator.evaluateModifier(this.node().attrs['readonly'], this.form.state.values()),
   );
   protected readonly invalid = computed(() => this.form.invalidFieldNames().has(this.fieldName()));
-  protected readonly labelHint = computed(() => {
-    const help = this.field()?.help ?? '';
-    return this.developerMode.enabled() ? `${this.fieldName()}${help ? ` · ${help}` : ''}` : help || null;
+  protected readonly help = computed(() => this.field()?.help ?? '');
+  /** The field's technical name, shown with its help in developer mode. */
+  protected readonly technicalName = computed(() => (this.developerMode.enabled() ? this.fieldName() : ''));
+  /** Widgets taller than a line (texts, code, images, lists): their label sits at the top, as Odoo's. */
+  protected readonly tallWidget = computed(() => {
+    const widget = this.node().attrs['widget'] ?? '';
+    return FieldNode.tallTypes.has(this.field()?.type ?? '') || FieldNode.tallWidgets.has(widget);
   });
   protected readonly showsText = computed(() => {
     const field = this.field();
@@ -131,7 +136,10 @@ export class FieldNode {
   protected readonly containerClasses = computed(() => {
     switch (this.labeled() ? 'row' : this.display() === 'row' ? 'block' : this.display()) {
       case 'row':
-        return 'flex flex-col border-b border-line py-2 md:grid md:min-h-9 md:label-row md:items-center md:border-b-0 md:py-0';
+        return (
+          'flex flex-col border-b border-line py-2 md:grid md:min-h-9 md:label-row md:border-b-0 md:py-0 ' +
+          (this.tallWidget() ? 'md:items-start' : 'md:items-center')
+        );
       case 'title':
       case 'cell':
         return 'block';
