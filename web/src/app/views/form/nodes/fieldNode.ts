@@ -1,13 +1,14 @@
 import { NgComponentOutlet } from '@angular/common';
 import { HelpTip } from '../../../design/helpTip/helpTip';
 import { FieldPresentation } from '../../../core/format/fieldPresentation';
-import { ChangeDetectionStrategy, Component, computed, inject, input, resource } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { DeveloperModeStore } from '../../../core/preferences/developerModeStore';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FormContext } from '../host/formContext';
+import { AddonComponent } from '../../../core/registry/addonComponent';
 import { FieldWidgetResolver } from '../../../core/registry/fieldWidgetResolver';
 import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
 
@@ -115,11 +116,8 @@ export class FieldNode {
   private readonly widgetDefinition = computed(() =>
     this.widgets.find(this.field()?.type ?? 'char', this.node().attrs['widget'], this.display()),
   );
-  private readonly loadedWidget = resource({
-    params: () => this.widgetDefinition() ?? undefined,
-    loader: ({ params }) => this.widgets.load(params),
-  });
-  protected readonly widget = computed(() => (this.loadedWidget.hasValue() ? this.loadedWidget.value() : null));
+  private readonly loadedWidget = new AddonComponent(this.widgetDefinition);
+  protected readonly widget = this.loadedWidget.component;
   /** Odoo's `oe_avatar`: the record's picture sits left of the title, as Odoo 19 and 20 Enterprise. */
   private readonly isAvatar = computed(() => new ArchElementReader(this.node()).hasClass('oe_avatar'));
   protected readonly widgetInputs = computed(() => ({

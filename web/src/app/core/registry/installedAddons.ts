@@ -13,6 +13,7 @@ export class InstalledAddons {
   // Reads the session the guard loads; it never fetches it itself.
   private readonly session = injectQuery(() => ({ ...this.sessionApi.sessionQuery(), enabled: false }));
   private readonly loaded = new Map<AddonDefinition['load'], Promise<Type<unknown>>>();
+  private readonly components = new Map<AddonDefinition['load'], Type<unknown>>();
 
   readonly modules = computed(() => new Set(this.session.data()?.modules ?? []));
 
@@ -28,9 +29,17 @@ export class InstalledAddons {
   load(definition: Pick<AddonDefinition, 'load'>): Promise<Type<unknown>> {
     let component = this.loaded.get(definition.load);
     if (!component) {
-      component = definition.load();
+      component = definition.load().then((loaded) => {
+        this.components.set(definition.load, loaded);
+        return loaded;
+      });
       this.loaded.set(definition.load, component);
     }
     return component;
+  }
+
+  /** The component of an entry loaded before, at once, so a screen drawn again needs no wait; null otherwise. */
+  loadedComponent(definition: Pick<AddonDefinition, 'load'>): Type<unknown> | null {
+    return this.components.get(definition.load) ?? null;
   }
 }
