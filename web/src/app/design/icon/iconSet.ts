@@ -72,12 +72,14 @@ import {
   Receipt,
   CreditCard,
   CircleCheck,
+  SlidersHorizontal,
 } from 'lucide';
 import type { IconData } from '../../core/registry/iconData';
 
 /** The interface icons. Only these are bundled; templates name them through `IconName`. */
 export const uiIcons = {
   apps: LayoutGrid,
+  optionalColumns: SlidersHorizontal,
   user: UserRound,
   eye: Eye,
   help: CircleQuestionMark,
