@@ -9,7 +9,7 @@ import { FieldWidget } from '../fieldWidget';
   selector: 'crisol-image-url-widget',
   template: `
     @if (source(); as url) {
-      <img class="mx-auto block size-50 rounded-md bg-white p-2" [src]="url" alt="" />
+      <img class="mx-auto block size-50 rounded-md bg-surface p-2" [src]="url" alt="" />
     }
   `,
   host: { class: 'block' },

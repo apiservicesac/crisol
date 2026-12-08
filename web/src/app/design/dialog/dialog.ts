@@ -10,7 +10,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       <ng-content select="[dialogActions]" />
     </div>
   `,
-  host: { class: 'block w-[min(92vw,440px)] overflow-hidden rounded-xl bg-surface shadow-overlay' },
+  host: { class: 'block dialog-sm overflow-hidden rounded-xl bg-surface shadow-overlay' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dialog {

@@ -39,10 +39,10 @@ import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
 })
 export class FormDialog {
   static readonly widths: Readonly<Record<string, string>> = {
-    'extra-large': 'w-[min(96vw,1240px)]',
-    large: 'w-[min(94vw,1000px)]',
+    'extra-large': 'dialog-xl',
+    large: 'dialog-lg',
   };
-  static readonly defaultWidth = 'w-[min(94vw,760px)]';
+  static readonly defaultWidth = 'dialog-md';
 
   protected readonly request = inject<FormDialogRequest>(DIALOG_DATA);
   protected readonly widthClass = FormDialog.widthOf(new ActionContext(this.request.context).dialogSize());

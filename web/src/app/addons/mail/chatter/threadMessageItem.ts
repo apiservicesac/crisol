@@ -20,7 +20,7 @@ import { TrackingValue } from './trackingValue';
   selector: 'crisol-thread-message-item',
   imports: [Avatar, Icon, TranslocoPipe],
   templateUrl: './threadMessageItem.html',
-  host: { class: 'grid grid-cols-[32px_minmax(0,1fr)] gap-2.5 py-2' },
+  host: { class: 'grid check-row gap-2.5 py-2' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ThreadMessageItem {

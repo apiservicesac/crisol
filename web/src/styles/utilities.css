@@ -26,3 +26,18 @@
     var(--color-home-end) 100%
   );
 }
+
+/* A field row: its label column, then the field. */
+@utility label-row {
+  grid-template-columns: var(--size-label-column) minmax(0, 1fr);
+}
+
+/* A row led by a checkbox or an avatar, then its content. */
+@utility check-row {
+  grid-template-columns: var(--size-check-column) minmax(0, 1fr);
+}
+
+/* A dialog's width: its size, at most the screen's less a margin. */
+@utility dialog-* {
+  width: min(94vw, --value(--size-dialog-*));
+}

@@ -18,7 +18,7 @@ import { ActivityIcon } from './activityIcon';
   selector: 'crisol-thread-activity-item',
   imports: [Button, Icon, Input, TranslocoPipe],
   templateUrl: './threadActivityItem.html',
-  host: { class: 'grid grid-cols-[32px_minmax(0,1fr)] gap-2.5 py-2' },
+  host: { class: 'grid check-row gap-2.5 py-2' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ThreadActivityItem {

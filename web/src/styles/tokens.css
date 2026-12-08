@@ -83,4 +83,12 @@
   --font-*: initial;
   --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Fixed widths of the layout: a field's label column, a list's checkbox column, and the dialogs (on a phone they
+     take the screen's width less a margin). */
+  --size-label-column: 150px;
+  --size-check-column: 32px;
+  --size-dialog-sm: 440px;
+  --size-dialog-md: 760px;
+  --size-dialog-lg: 1000px;
+  --size-dialog-xl: 1240px;
 }

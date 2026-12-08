@@ -139,7 +139,7 @@ export class FieldNode {
   protected readonly containerClasses = computed(() => {
     switch (this.labeled() ? 'row' : this.display() === 'row' ? 'block' : this.display()) {
       case 'row':
-        return 'flex flex-col border-b border-line py-2 md:grid md:min-h-9 md:grid-cols-[150px_minmax(0,1fr)] md:items-center md:border-b-0 md:py-0';
+        return 'flex flex-col border-b border-line py-2 md:grid md:min-h-9 md:label-row md:items-center md:border-b-0 md:py-0';
       case 'title':
       case 'cell':
         return 'block';

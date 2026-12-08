@@ -55,7 +55,7 @@
   <p class="py-6 text-center text-muted">{{ 'chatter.newRecord' | transloco }}</p>
 } @else if (thread.isPending()) {
   @for (placeholder of [1, 2, 3]; track placeholder) {
-    <div class="grid grid-cols-[32px_minmax(0,1fr)] gap-2.5 py-2">
+    <div class="grid check-row gap-2.5 py-2">
       <crisol-skeleton class="size-8 rounded-lg" />
       <div class="flex flex-col gap-1.5">
         <crisol-skeleton class="h-3.5 w-1/3" /><crisol-skeleton class="h-3.5 w-2/3" />
