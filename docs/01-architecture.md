@@ -169,6 +169,8 @@ modules/sale/
 │   │       └── order_amounts.rs       # FieldComputer of the totals
 │   ├── jobs/
 │   │   └── send_quotation.rs     # impl JobHandler { fn name() -> "sale.send_quotation" }
+│   ├── migrations/
+│   │   └── rename_order_note.rs  # impl ModuleMigration (docs/14-migrations.md)
 │   └── views/
 │       └── order_view_processor.rs    # impl ViewProcessor, when views need it
 ├── data/  views/  security/  report/

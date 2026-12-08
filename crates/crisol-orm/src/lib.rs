@@ -28,7 +28,7 @@ pub use method::{
     ComputeArguments, MethodChain, MethodDefinition, MethodExposure, MethodHandler, MethodLink,
     NextMethod,
 };
-pub use module::{Module, ModuleDataFile, ModuleTranslationFile};
+pub use module::{Module, ModuleDataFile, ModuleMigration, ModuleTranslationFile};
 pub use pdf::{PdfDocument, PdfEngine, PdfPaper};
 pub use records::{
     DateGranularity, GroupRow, HtmlSanitizer, RecordSet, SelectionResolver, TransientVacuum,

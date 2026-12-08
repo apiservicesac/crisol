@@ -1,6 +1,8 @@
+use std::sync::Arc;
+
 use crisol_core::{CodeTerm, ModuleManifest};
 
-use super::{ModuleDataFile, ModuleTranslationFile};
+use super::{ModuleDataFile, ModuleMigration, ModuleTranslationFile};
 use crate::RegistryBuilder;
 
 /// A Crisol module compiled into the binary: it declares its manifest and
@@ -21,6 +23,13 @@ pub trait Module: Send + Sync {
     /// its record, as Odoo's pre-migration `rename_xmlid` does, so the
     /// records linked to it survive the update.
     fn renamed_identifiers(&self) -> Vec<ModuleDataFile> {
+        Vec::new()
+    }
+
+    /// The versioned migrations of its data (`ModuleMigration`), run when
+    /// an installed module is updated to a newer version; see
+    /// `docs/14-migrations.md`.
+    fn migrations(&self) -> Vec<Arc<dyn ModuleMigration>> {
         Vec::new()
     }
 

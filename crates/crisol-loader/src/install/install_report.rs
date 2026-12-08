@@ -7,6 +7,8 @@ pub struct InstallReport {
     pub modules: Vec<String>,
     /// External identifiers that took their new name (`ExternalIdentifierRenamer`).
     pub identifiers_renamed: u64,
+    /// Versioned migrations that ran (`MigrationRunner`).
+    pub migrations_run: usize,
     pub records_created: usize,
     pub records_updated: usize,
     /// Records the modules no longer ship, deleted (`OrphanCleaner`).

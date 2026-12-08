@@ -29,7 +29,7 @@ pub use model::{
     CheckConstraint, ConstraintDefinition, Delegation, ModelConstraint, ModelDefinition,
     ModelExtension, OnchangeMethod,
 };
-pub use module::{CodeTerm, ModuleGraph, ModuleManifest};
+pub use module::{CodeTerm, ModuleGraph, ModuleManifest, ModuleVersion};
 pub use typed::{
     Binary, ContentHash, FromFieldValue, Html, Image, Many2many, Many2one, ModelName, One2many,
     TypedModel,
