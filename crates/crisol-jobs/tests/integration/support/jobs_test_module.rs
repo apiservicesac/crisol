@@ -1,12 +1,13 @@
 use crisol_core::{FieldDefinition, ModelDefinition, ModuleManifest};
 use crisol_orm::{Module, RegistryBuilder};
 
-use super::{FailingJob, GuardedJob, RecordingJob, SleepingJob};
+use super::{FailingJob, GuardedJob, PanickingJob, RecordingJob, SleepingJob};
 
 /// A module with job handlers to test the queue: `jobs_test.record` writes
 /// a `jobs_test.run` row per run, `jobs_test.guarded` too with the job
 /// user's permissions, `jobs_test.fail` always fails and `jobs_test.sleep`
-/// waits `{"milliseconds": n}` before recording its run.
+/// waits `{"milliseconds": n}` before recording its run, and
+/// `jobs_test.panic` panics.
 pub(crate) struct JobsTestModule;
 
 impl JobsTestModule {
@@ -16,6 +17,7 @@ impl JobsTestModule {
     pub(crate) const GUARDED: &'static str = "jobs_test.guarded";
     pub(crate) const FAIL: &'static str = "jobs_test.fail";
     pub(crate) const SLEEP: &'static str = "jobs_test.sleep";
+    pub(crate) const PANIC: &'static str = "jobs_test.panic";
 }
 
 impl Module for JobsTestModule {
@@ -33,5 +35,6 @@ impl Module for JobsTestModule {
         registry.job(GuardedJob);
         registry.job(FailingJob);
         registry.job(SleepingJob);
+        registry.job(PanickingJob);
     }
 }

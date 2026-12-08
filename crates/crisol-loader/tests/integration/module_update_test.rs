@@ -175,3 +175,77 @@ async fn an_update_deletes_the_records_a_module_no_longer_ships() {
         "reflection is not an orphan"
     );
 }
+
+#[tokio::test]
+async fn a_record_another_module_also_names_survives_when_one_drops_it() {
+    let database = DisposableDatabase::create("loader_shared_identifier").await;
+    let pool = database.pool.clone();
+    let first = CatalogModule {
+        data: r#"<crisol>
+            <record id="menu_shared" model="ir.ui.menu"><field name="name">Shared</field></record>
+        </crisol>"#,
+    };
+    install(&pool, &first).await;
+    let mut environment = open_environment(&pool, &first).await;
+    let shared = record_of(&mut environment, "menu_shared").await.unwrap();
+    let other = ExternalIdentifier::parse("studio.menu_shared_too", "studio").unwrap();
+    ExternalIdentifierStore::register(&mut environment, &other, "ir.ui.menu", shared, false)
+        .await
+        .unwrap();
+    environment.commit().await.unwrap();
+
+    let second = CatalogModule {
+        data: "<crisol></crisol>",
+    };
+    let report = install(&pool, &second).await;
+    assert!(report.orphans_removed.is_empty(), "{report:?}");
+    let mut environment = open_environment(&pool, &second).await;
+    assert_eq!(record_of(&mut environment, "menu_shared").await, None);
+    let menus = environment
+        .search_count(
+            "ir.ui.menu",
+            &Domain::equal("id", serde_json::json!(shared)),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        menus, 1,
+        "a module not updated (a customization) still names the record"
+    );
+}
+
+#[tokio::test]
+async fn a_failing_install_leaves_nothing_behind() {
+    let database = DisposableDatabase::create("loader_failed_install").await;
+    let pool = database.pool.clone();
+    let broken = CatalogModule {
+        data: r#"<crisol>
+            <record id="tag_first" model="catalog.tag"><field name="name">First</field></record>
+            <record id="item_broken" model="catalog.item">
+                <field name="name">Broken</field>
+                <field name="tag_id" ref="tag_that_does_not_exist"/>
+            </record>
+        </crisol>"#,
+    };
+    let modules: Vec<&dyn Module> = vec![&BaseModule, &broken];
+    let registry = Arc::new(RegistryBuilder::build(&modules, &["catalog".to_owned()]).unwrap());
+    let mut environment = Environment::begin(registry, &pool).await.unwrap();
+    assert!(
+        ModuleInstaller::install(&mut environment, &modules)
+            .await
+            .is_err()
+    );
+    environment.rollback().await.unwrap();
+
+    let mut connection = pool.acquire().await.unwrap();
+    let tables: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM information_schema.tables WHERE table_name IN ('catalog_tag', 'ir_model_data')",
+    )
+    .fetch_one(&mut *connection)
+    .await
+    .unwrap();
+    assert_eq!(
+        tables, 0,
+        "the schema, the data and the reflection roll back together"
+    );
+}

@@ -293,3 +293,38 @@ async fn crons_run_through_the_workers_and_record_their_outcome() {
     assert_eq!(record.get("first_failure_date"), Some(&Value::Null));
     assert!(matches!(record.get("lastcall"), Some(Value::DateTime(_))));
 }
+
+#[tokio::test]
+async fn a_panicking_handler_fails_its_job_and_the_worker_goes_on() {
+    let fixture = JobsFixture::new("jobs_handler_panic").await;
+    let panicking = fixture
+        .enqueue(NewJob::new(JobsTestModule::PANIC).max_attempts(1))
+        .await;
+    let (stop, shutdown) = Shutdown::channel();
+    let pool = tokio::spawn(
+        JobWorkerPool::new(fixture.runtime.clone(), fixture.settings(1)).run(shutdown),
+    );
+    wait_for(
+        &fixture,
+        &format!("SELECT count(*) FROM crisol_job WHERE id = {panicking} AND state = 'failed'"),
+        1,
+    )
+    .await;
+    let after = fixture.enqueue(NewJob::new(JobsTestModule::RECORD)).await;
+    wait_for(
+        &fixture,
+        &format!("SELECT count(*) FROM crisol_job WHERE id = {after} AND state = 'done'"),
+        1,
+    )
+    .await;
+    stop.send(true).unwrap();
+    pool.await.unwrap();
+    let error = fixture.read(Job::NAME, panicking, &["error"]).await;
+    assert!(
+        error
+            .get("error")
+            .and_then(Value::as_text)
+            .is_some_and(|error| error.contains("The job handler stopped")),
+        "{error:?}"
+    );
+}

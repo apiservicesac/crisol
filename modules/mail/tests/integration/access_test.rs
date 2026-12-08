@@ -191,3 +191,49 @@ async fn posting_takes_only_the_poster_s_own_unattached_files() {
         Some(&Value::Ids(vec![own]))
     );
 }
+
+#[tokio::test]
+async fn posted_bodies_are_sanitized_and_empty_messages_refused() {
+    let fixture = MailFixture::create("mail_post_sanitized").await;
+    let mut admin = fixture.superuser().await;
+    let (ana, _) = fixture.user(&mut admin, "ana", "inbox").await;
+    admin.commit().await.unwrap();
+
+    let mut environment = fixture.as_user(ana).await;
+    let contact = environment
+        .create("res.partner", vec![FieldValues::new().with("name", "Eve")])
+        .await
+        .unwrap()
+        .ids()[0];
+    let posted = environment
+        .browse("res.partner", vec![contact])
+        .call(
+            &mut environment,
+            "message_post",
+            json!({"body": "<p onclick=\"steal()\">hi<script>steal()</script></p>"}),
+        )
+        .await
+        .unwrap();
+    let message_id = posted
+        .as_i64()
+        .unwrap_or_else(|| posted[0].as_i64().unwrap());
+    let body = environment
+        .browse("mail.message", vec![message_id])
+        .read(&mut environment, &["body"])
+        .await
+        .unwrap()[0]
+        .get("body")
+        .and_then(Value::as_text)
+        .unwrap_or_default()
+        .to_owned();
+    assert!(body.contains("hi"), "{body}");
+    assert!(
+        !body.contains("script") && !body.contains("onclick"),
+        "{body}"
+    );
+    let empty = environment
+        .browse("res.partner", vec![contact])
+        .call(&mut environment, "message_post", json!({"body": "  "}))
+        .await;
+    assert!(empty.is_err(), "an empty message is refused");
+}
