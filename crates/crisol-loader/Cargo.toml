@@ -18,6 +18,7 @@ sqlx = { workspace = true, features = ["postgres", "runtime-tokio"] }
 thiserror.workspace = true
 
 [dev-dependencies]
+proptest.workspace = true
 crisol-module-base.workspace = true
 crisol-module-l10n-pe.workspace = true
 crisol-testkit.workspace = true

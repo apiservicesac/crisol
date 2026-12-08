@@ -132,7 +132,12 @@ impl fmt::Display for Expression {
                 formatter.write_str("}")
             }
             Self::Attribute { object, name } => {
-                object.write_operand(formatter)?;
+                match object.as_ref() {
+                    Self::Literal(ExpressionLiteral::Integer(_) | ExpressionLiteral::Float(_)) => {
+                        write!(formatter, "({object})")?;
+                    }
+                    _ => object.write_operand(formatter)?,
+                }
                 write!(formatter, ".{name}")
             }
             Self::Subscript { object, index } => {

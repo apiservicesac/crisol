@@ -8,4 +8,5 @@ pub mod view_inheritance_test;
 pub mod view_resolver_test;
 pub mod xml_document_test;
 pub mod xml_element_test;
+pub mod xml_property_test;
 pub mod xpath_expression_test;

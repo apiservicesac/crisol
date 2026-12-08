@@ -6,6 +6,7 @@ pub mod identifier_rename_test;
 pub mod module_installer_test;
 pub mod module_update_test;
 pub mod odoo_permission_import_test;
+pub mod po_property_test;
 pub mod translation_import_test;
 pub mod translation_test;
 pub mod window_action_path_test;
