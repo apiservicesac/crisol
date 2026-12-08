@@ -27,6 +27,6 @@ describe('ChatterPanel', () => {
     expect(shown).toContain('mail.note');
     expect(shown).toContain('Confirm the order');
     expect(shown).toContain('mail.dueToday');
-    expect(shown).toContain('mail.following');
+    expect(shown).toContain('mail.activity');
   });
 });

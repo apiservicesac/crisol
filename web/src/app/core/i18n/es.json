@@ -291,6 +291,7 @@
   },
   "mail": {
     "activities": "Actividades",
+    "activity": "Actividad",
     "plannedActivities": "Actividades planificadas",
     "scheduleActivity": "Programar actividad",
     "messages": "Mensajes",
@@ -323,7 +324,7 @@
     "feedbackPlaceholder": "Escribir comentarios",
     "followers": "Seguidores",
     "follow": "Seguir",
-    "following": "Siguiendo",
+    "unfollow": "Dejar de seguir",
     "noFollowers": "Todavía no hay seguidores.",
     "addFollowers": "Añadir seguidores",
     "addFollowersConfirm": "Añadir seguidores",

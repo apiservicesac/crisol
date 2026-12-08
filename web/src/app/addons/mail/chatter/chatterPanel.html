@@ -1,8 +1,8 @@
-<div class="mb-3 flex flex-wrap items-center gap-1.5">
+<div class="mb-3 flex items-center gap-1">
   <button
     crisol-button
     type="button"
-    [variant]="composer() === 'note' ? 'soft' : 'primary'"
+    [variant]="composer() === 'note' ? 'secondary' : 'primary'"
     [disabled]="recordId() === null"
     [attr.aria-pressed]="composer() === 'message'"
     (click)="toggleComposer('message')"
@@ -12,18 +12,18 @@
   <button
     crisol-button
     type="button"
-    [variant]="composer() === 'note' ? 'primary' : 'soft'"
+    [variant]="composer() === 'note' ? 'primary' : 'secondary'"
     [disabled]="recordId() === null"
     [attr.aria-pressed]="composer() === 'note'"
     (click)="toggleComposer('note')"
   >
     {{ 'chatter.logNote' | transloco }}
   </button>
-  <button crisol-button type="button" variant="soft" [disabled]="recordId() === null" (click)="scheduleActivity()">
-    <crisol-icon name="activity" [size]="14" />{{ 'mail.activities' | transloco }}
+  <button crisol-button type="button" [disabled]="recordId() === null" (click)="scheduleActivity()">
+    {{ 'mail.activity' | transloco }}
   </button>
   @if (recordId(); as id) {
-    <span class="ml-auto flex items-center gap-1">
+    <span class="ml-auto flex items-center">
       <crisol-attachments-button [trail]="trail()" [model]="model()" [recordId]="id" />
       @if (thread.data(); as data) {
         <crisol-followers-menu

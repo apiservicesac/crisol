@@ -1,7 +1,7 @@
 <div class="relative">
   <button
     type="button"
-    class="inline-flex h-8 items-center gap-1 rounded-sm px-2 text-sm text-muted hover:bg-sunken hover:text-ink"
+    class="inline-flex h-8 items-center gap-0.5 rounded-md px-1 text-sm text-ink hover:bg-sunken"
     [attr.aria-label]="'mail.followers' | transloco"
     [attr.title]="'mail.followers' | transloco"
     [attr.aria-expanded]="open()"
@@ -17,15 +17,27 @@
       role="dialog"
       [attr.aria-label]="'mail.followers' | transloco"
     >
+      <button
+        type="button"
+        class="flex w-full items-center rounded-sm px-2.5 py-1.75 text-base hover:bg-sunken"
+        [class]="isFollower() ? 'font-bold text-danger' : 'text-success'"
+        [attr.aria-pressed]="isFollower()"
+        (click)="toggleFollow()"
+      >
+        {{ (isFollower() ? 'mail.unfollow' : 'mail.follow') | transloco }}
+      </button>
+      <div class="my-1 h-px bg-line"></div>
       @if (canWrite()) {
         <button
           type="button"
-          class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.75 text-base text-accent hover:bg-sunken"
+          class="flex w-full items-center rounded-sm px-2.5 py-1.75 text-base hover:bg-sunken"
           (click)="addFollowers()"
         >
-          <crisol-icon name="invite" [size]="16" />{{ 'mail.addFollowers' | transloco }}
+          {{ 'mail.addFollowers' | transloco }}
         </button>
-        <div class="my-1 h-px bg-line"></div>
+        @if (followers().length > 0) {
+          <div class="my-1 h-px bg-line"></div>
+        }
       }
       @for (follower of followers(); track follower.id) {
         <div class="flex items-center gap-2 rounded-sm px-2 py-1.5 hover:bg-sunken">
@@ -55,15 +67,10 @@
           }
         </div>
       } @empty {
-        <p class="px-2.5 py-1.5 text-muted">{{ 'mail.noFollowers' | transloco }}</p>
+        @if (!canWrite()) {
+          <p class="px-2.5 py-1.5 text-muted">{{ 'mail.noFollowers' | transloco }}</p>
+        }
       }
     </div>
   }
 </div>
-<button crisol-button type="button" variant="ghost" [attr.aria-pressed]="isFollower()" (click)="toggleFollow()">
-  @if (isFollower()) {
-    <crisol-icon name="check" [size]="14" />{{ 'mail.following' | transloco }}
-  } @else {
-    {{ 'mail.follow' | transloco }}
-  }
-</button>

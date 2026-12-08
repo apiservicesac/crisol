@@ -5,7 +5,6 @@ import { ErrorReporter } from '../../../core/feedback/errorReporter';
 import { MailApi } from '../api/mailApi';
 import type { ThreadFollower } from '../api/threadData';
 import { Avatar } from '../../../design/avatar/avatar';
-import { Button } from '../../../design/button/button';
 import { DialogService } from '../../../design/dialog/dialogService';
 import { Icon } from '../../../design/icon/icon';
 import { IconButton } from '../../../design/iconButton/iconButton';
@@ -13,12 +12,12 @@ import { AddFollowersDialog } from './addFollowersDialog';
 import { FollowerSubtypesDialog, type FollowerSubtypesRequest } from './followerSubtypesDialog';
 
 /**
- * The followers of the chatter header, as Odoo's: their count opening the list (Add Followers, and each follower's
- * subtypes and removal for those who may change them), and the user's Follow / Following button.
+ * The followers of the chatter header, as Odoo 20's: their count opening the list, with Follow or Unfollow first,
+ * then Add Followers and each follower's subtypes and removal for those who may change them.
  */
 @Component({
   selector: 'crisol-followers-menu',
-  imports: [Avatar, Button, Icon, IconButton, TranslocoPipe],
+  imports: [Avatar, Icon, IconButton, TranslocoPipe],
   templateUrl: './followersMenu.html',
   host: { class: 'flex items-center gap-1' },
   changeDetection: ChangeDetectionStrategy.OnPush,
