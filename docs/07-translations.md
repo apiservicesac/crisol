@@ -16,7 +16,7 @@ modules/sale/
     └── es_PE.po
 ```
 
-Compiled modules embed their files with `include_str!` in `Module::translation_files()` (path inside the module and content); XML-only modules (`--addons-path`) are read from both folders. `ModuleTranslationFile::language()` is the file name without `.po`; a `.pot` has none.
+Compiled modules get `Module::translation_files()` (path inside the module and content) from `#[module(manifest = "manifest.toml")]`, which embeds every `.po` and `.pot` of both folders when the crate compiles, so a new file only needs a rebuild; XML-only modules (`--addons-path`) are read from both folders at run time. `ModuleTranslationFile::language()` is the file name without `.po`; a `.pot` has none.
 
 ## Entries
 
@@ -149,7 +149,7 @@ Modules load in dependency order and later modules win, so for `es_PE` the depar
 ## Writing a new module's translations
 
 1. Declare labels in English in the models, data files and views.
-2. `crisol i18n-export my_module > i18n/my_module.pot`.
+2. `crisol i18n-export my_module > i18n/my_module.pot` (from a checkout: `make -s crisol ARGS="i18n-export my_module" > modules/my_module/i18n/my_module.pot`, `-s` keeping make's own lines out of the file; the module must be in the binary's catalog or the addons path).
 3. Translate in a copy named after the language (`es.po`), or with any gettext tool.
 4. After changing the code, export again with `--lang es` to refresh references and keep the translations; untranslated new entries appear with an empty `msgstr`.
 5. Install or update the module; active languages get the terms.
