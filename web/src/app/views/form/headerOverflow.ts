@@ -29,7 +29,7 @@ import { FormNode } from './nodes/formNode';
       (detach)="open.set(false)"
     >
       <div
-        class="mt-1 flex w-56 flex-col items-stretch gap-1 rounded-xl border border-line bg-surface p-2 shadow-overlay [&_button]:w-full"
+        class="mt-1 flex w-56 flex-col items-stretch gap-1 animate-pop-in rounded-xl border border-line bg-surface p-2 shadow-overlay [&_button]:w-full"
         (click)="open.set(false)"
         (keydown.escape)="open.set(false)"
         role="presentation"

@@ -1,6 +1,8 @@
 <div
-  class="group relative h-26 overflow-hidden rounded-lg"
-  [class]="previewUrl() ? 'w-40 shadow-[inset_0_0_0_1px_var(--color-line)] bg-image-backdrop' : 'w-26'"
+  class="group relative h-26 overflow-hidden rounded-lg in-[crisol-dialog]:h-22"
+  [class]="
+    previewUrl() ? 'w-40 shadow-[inset_0_0_0_1px_var(--color-line)] bg-image-backdrop' : 'w-26 in-[crisol-dialog]:w-22'
+  "
   [id]="inputId()"
 >
   @if (upload.busy()) {

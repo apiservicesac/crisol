@@ -17,13 +17,13 @@
     (overlayOutsideClick)="open.set(false)"
     (detach)="open.set(false)"
   >
-    <div class="mt-1 w-56 rounded-xl border border-line bg-surface p-1 shadow-overlay" role="menu">
+    <div class="mt-1 w-56 animate-pop-in rounded-xl border border-line bg-surface py-1.5 shadow-overlay" role="menu">
       @for (step of steps(); track step.value) {
         <button
           type="button"
           role="menuitemradio"
-          class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-left disabled:cursor-default"
-          [class]="step.value === current() ? 'font-semibold text-accent' : 'text-ink hover:bg-sunken'"
+          class="flex min-h-8 w-full items-center gap-2 px-4 py-1.25 text-left disabled:cursor-default"
+          [class]="step.value === current() ? 'font-semibold text-accent' : 'text-ink hover:bg-hover'"
           [attr.aria-checked]="step.value === current()"
           [disabled]="!clickable() || form.busy()"
           (click)="choose(step.value)"

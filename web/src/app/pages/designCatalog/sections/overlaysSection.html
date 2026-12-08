@@ -53,4 +53,58 @@
       </div>
     </div>
   </div>
+  <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <div class="rounded-lg border border-line bg-surface p-4">
+      <h3 class="mb-3 text-sm font-semibold">{{ 'designCatalog.groups.datePicker' | transloco }}</h3>
+      <div class="flex flex-wrap items-start gap-6">
+        <crisol-catalog-specimen label="date">
+          <crisol-date-picker [selected]="pickedDay" />
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="dateTimeRange">
+          <crisol-date-picker
+            rangeRole="end"
+            [withTime]="true"
+            [selected]="pickedDay"
+            [rangeStart]="rangeStart"
+            [rangeEnd]="rangeEnd"
+          />
+        </crisol-catalog-specimen>
+      </div>
+    </div>
+    <div class="rounded-lg border border-line bg-surface p-4">
+      <h3 class="mb-3 text-sm font-semibold">{{ 'designCatalog.groups.navigation' | transloco }}</h3>
+      <crisol-catalog-specimen label="navEntries">
+        <button crisol-nav-entry type="button">{{ 'designCatalog.sample.menus.contacts' | transloco }}</button>
+        <button crisol-nav-entry type="button" [active]="true">
+          {{ 'designCatalog.sample.menus.configuration' | transloco }}
+        </button>
+        <button
+          crisol-nav-entry
+          type="button"
+          icon="messages"
+          aria-label="messages"
+          [iconOnly]="true"
+          [badge]="2"
+        ></button>
+        <button
+          crisol-nav-entry
+          type="button"
+          icon="clock"
+          aria-label="activities"
+          [iconOnly]="true"
+          [badge]="7"
+        ></button>
+      </crisol-catalog-specimen>
+      <crisol-catalog-specimen label="buttonGroup">
+        <crisol-button-group>
+          <button type="button" aria-label="previous" disabled><crisol-icon name="chevronLeft" /></button>
+          <button type="button" aria-label="next"><crisol-icon name="chevronRight" /></button>
+        </crisol-button-group>
+        <crisol-button-group [wide]="true">
+          <button type="button" aria-label="list" aria-pressed="true"><crisol-icon name="list" /></button>
+          <button type="button" aria-label="kanban"><crisol-icon name="kanban" /></button>
+        </crisol-button-group>
+      </crisol-catalog-specimen>
+    </div>
+  </div>
 </crisol-catalog-section>

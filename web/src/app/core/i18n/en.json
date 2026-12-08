@@ -483,7 +483,11 @@
       "combobox": "Combobox",
       "comboboxOpen": "Combobox open",
       "comboboxLinked": "Many2one with a record",
-      "authFields": "Sign-in fields"
+      "authFields": "Sign-in fields",
+      "date": "Date",
+      "dateTimeRange": "Date and time in a range",
+      "navEntries": "Navbar entries",
+      "buttonGroup": "Button group"
     },
     "screens": {
       "formDocument": "Document: header, statusbar, smart buttons, tabs",
@@ -528,7 +532,9 @@
       "dialogs": "Dialogs",
       "toasts": "Toasts",
       "menus": "Dropdown menus",
-      "combobox": "Combobox"
+      "combobox": "Combobox",
+      "datePicker": "Date picker",
+      "navigation": "Navigation"
     },
     "fieldModes": {
       "editable": "Editable",
@@ -706,6 +712,10 @@
       },
       "wizard": {
         "text": "Say why the opportunity was lost; it is logged in the history."
+      },
+      "menus": {
+        "contacts": "Contacts",
+        "configuration": "Configuration"
       }
     }
   },

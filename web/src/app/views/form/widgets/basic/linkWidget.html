@@ -12,7 +12,7 @@
   <div class="flex items-center gap-1">
     @if (text()) {
       <a
-        class="grid size-7 shrink-0 place-items-center rounded-sm text-accent hover:bg-sunken"
+        class="grid size-7 shrink-0 place-items-center rounded-sm text-accent hover:bg-hover"
         [attr.href]="href()"
         [attr.aria-label]="text()"
         [attr.title]="text()"
@@ -44,7 +44,7 @@
 <ng-template #smsButton>
   <button
     type="button"
-    class="inline-flex h-7 shrink-0 items-center gap-1 rounded-sm px-1.5 text-sm text-accent hover:bg-sunken disabled:opacity-50"
+    class="inline-flex h-7 shrink-0 items-center gap-1 rounded-sm px-1.5 text-sm text-accent hover:bg-hover disabled:opacity-50"
     [disabled]="form.busy()"
     [attr.aria-label]="'form.sendSms' | transloco"
     [attr.title]="'form.sendSms' | transloco"

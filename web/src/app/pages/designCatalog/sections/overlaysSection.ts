@@ -6,6 +6,10 @@ import { ToastStore, type ToastTone } from '../../../core/feedback/toastStore';
 import { Button } from '../../../design/button/button';
 import { Confirmation } from '../../../design/confirmDialog/confirmation';
 import { Dialog } from '../../../design/dialog/dialog';
+import { DatePicker } from '../../../design/datePicker/datePicker';
+import { ButtonGroup } from '../../../design/buttonGroup/buttonGroup';
+import { Icon } from '../../../design/icon/icon';
+import { NavEntry } from '../../../design/navEntry/navEntry';
 import { GearMenu, type GearAction } from '../../../views/controlPanel/gearMenu';
 import { CatalogSection } from '../catalogSection';
 import { CatalogSpecimen } from '../catalogSpecimen';
@@ -17,7 +21,18 @@ import { SampleTranslator } from '../sample/sampleTranslator';
 /** What opens above the screen: dialogs (confirmation, a record's form, a wizard), toasts and dropdown menus. */
 @Component({
   selector: 'crisol-overlays-section',
-  imports: [Button, CatalogSection, CatalogSpecimen, Dialog, GearMenu, TranslocoPipe],
+  imports: [
+    Button,
+    ButtonGroup,
+    CatalogSection,
+    CatalogSpecimen,
+    DatePicker,
+    Dialog,
+    GearMenu,
+    Icon,
+    NavEntry,
+    TranslocoPipe,
+  ],
   templateUrl: './overlaysSection.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -31,6 +46,10 @@ export class OverlaysSection {
   private readonly translator = inject(SampleTranslator);
 
   protected readonly toastTones: ToastTone[] = ['success', 'info', 'warning', 'danger'];
+  /** Fixed days, so the pickers draw the same month whatever the day the catalog is seen. */
+  protected readonly pickedDay = new Date(2026, 2, 12, 9, 30);
+  protected readonly rangeStart = new Date(2026, 2, 9);
+  protected readonly rangeEnd = new Date(2026, 2, 19);
   protected readonly gearActions: GearAction[] = [
     { value: 'duplicate', label: this.translate('designCatalog.sample.menu.duplicate'), icon: 'copy', disabled: false },
     { value: 'archive', label: this.translate('designCatalog.sample.menu.archive'), icon: 'archive', disabled: false },

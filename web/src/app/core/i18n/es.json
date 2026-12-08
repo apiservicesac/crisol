@@ -483,7 +483,11 @@
       "combobox": "Lista desplegable",
       "comboboxOpen": "Lista abierta",
       "comboboxLinked": "Many2one con registro",
-      "authFields": "Campos de inicio de sesión"
+      "authFields": "Campos de inicio de sesión",
+      "date": "Fecha",
+      "dateTimeRange": "Fecha y hora en un rango",
+      "navEntries": "Entradas de la barra",
+      "buttonGroup": "Grupo de botones"
     },
     "screens": {
       "formDocument": "Documento: cabecera, barra de estado, botones inteligentes, pestañas",
@@ -528,7 +532,9 @@
       "dialogs": "Diálogos",
       "toasts": "Avisos",
       "menus": "Menús desplegables",
-      "combobox": "Lista desplegable"
+      "combobox": "Lista desplegable",
+      "datePicker": "Selector de fecha",
+      "navigation": "Navegación"
     },
     "fieldModes": {
       "editable": "Editable",
@@ -706,6 +712,10 @@
       },
       "wizard": {
         "text": "Indica por qué se perdió la oportunidad; quedará registrado en el historial."
+      },
+      "menus": {
+        "contacts": "Contactos",
+        "configuration": "Configuración"
       }
     }
   },

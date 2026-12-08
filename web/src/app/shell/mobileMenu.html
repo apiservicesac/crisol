@@ -29,7 +29,7 @@
   </div>
   <a
     routerLink="/crisol"
-    class="flex h-11 items-center gap-2.5 rounded-md px-2.5 font-medium hover:bg-sunken"
+    class="flex h-11 items-center gap-2.5 rounded-md px-2.5 font-medium hover:bg-hover"
     (click)="closed.emit()"
   >
     <crisol-icon name="apps" />{{ 'shell.home' | transloco }}
@@ -38,7 +38,7 @@
     @if (entry.kind === 'link') {
       <a
         [routerLink]="entry.url"
-        class="flex h-11 items-center rounded-md px-2.5 font-medium hover:bg-sunken"
+        class="flex h-11 items-center rounded-md px-2.5 font-medium hover:bg-hover"
         (click)="closed.emit()"
       >
         {{ entry.label }}
@@ -52,7 +52,7 @@
         @for (link of section.links; track link.url) {
           <a
             [routerLink]="link.url"
-            class="flex h-11 items-center rounded-md px-2.5 hover:bg-sunken"
+            class="flex h-11 items-center rounded-md px-2.5 hover:bg-hover"
             (click)="closed.emit()"
           >
             {{ link.label }}

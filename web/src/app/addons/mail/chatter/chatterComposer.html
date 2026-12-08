@@ -34,7 +34,7 @@
           <li
             role="option"
             class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-base"
-            [class.bg-sunken]="index === highlighted()"
+            [class.bg-hover]="index === highlighted()"
             [attr.aria-selected]="index === highlighted()"
             (mousedown)="$event.preventDefault(); choose(partner, editor)"
           >

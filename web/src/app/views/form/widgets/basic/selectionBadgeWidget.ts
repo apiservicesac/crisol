@@ -28,7 +28,7 @@ interface BadgeOption {
           [class]="
             option.value === selected()
               ? 'border-accent bg-accent-soft font-semibold text-accent'
-              : 'border-line bg-surface text-ink hover:bg-sunken'
+              : 'border-line bg-surface text-ink hover:bg-hover'
           "
           [attr.aria-checked]="option.value === selected()"
           [disabled]="readonly()"
