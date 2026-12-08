@@ -3,7 +3,7 @@
   [attr.aria-label]="'search.filters' | transloco"
 >
   <h3 class="flex items-center gap-2 px-2.5 pt-1 pb-2 font-semibold">
-    <crisol-icon name="filter" />{{ 'search.filters' | transloco }}
+    <crisol-icon class="text-accent" name="filter" />{{ 'search.filters' | transloco }}
   </h3>
   @for (group of arch().filterGroups; track $index) {
     @if (!$first) {
@@ -31,7 +31,7 @@
   [attr.aria-label]="'search.groupBy' | transloco"
 >
   <h3 class="flex items-center gap-2 px-2.5 pt-1 pb-2 font-semibold">
-    <crisol-icon name="groupBy" />{{ 'search.groupBy' | transloco }}
+    <crisol-icon class="text-success" name="groupBy" />{{ 'search.groupBy' | transloco }}
   </h3>
   @for (spec of arch().groupBys; track spec.groupBy) {
     <button
@@ -61,7 +61,7 @@
 </section>
 <section class="px-2 pb-3" [attr.aria-label]="'search.favorites' | transloco">
   <h3 class="flex items-center gap-2 px-2.5 pt-1 pb-2 font-semibold">
-    <crisol-icon name="star" />{{ 'search.favorites' | transloco }}
+    <crisol-icon class="text-warning" name="star" />{{ 'search.favorites' | transloco }}
   </h3>
   @for (favorite of favorites(); track favorite.id) {
     <div class="group flex items-center rounded-sm hover:bg-sunken">
