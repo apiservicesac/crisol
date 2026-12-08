@@ -42,10 +42,10 @@ export interface FollowerSubtypesRequest {
         </ul>
       }
       <ng-container dialogActions>
-        <button crisol-button type="button" (click)="dialogRef.close()">{{ 'common.cancel' | transloco }}</button>
         <button crisol-button type="button" variant="primary" (click)="dialogRef.close([...chosen()])">
           {{ 'mail.apply' | transloco }}
         </button>
+        <button crisol-button type="button" (click)="dialogRef.close()">{{ 'common.cancel' | transloco }}</button>
       </ng-container>
     </crisol-dialog>
   `,

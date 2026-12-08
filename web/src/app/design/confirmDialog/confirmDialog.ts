@@ -18,7 +18,6 @@ export interface ConfirmDialogData {
     <crisol-dialog [title]="data.title">
       {{ data.message }}
       <ng-container dialogActions>
-        <button crisol-button type="button" (click)="dialogRef.close(false)">{{ data.cancelLabel }}</button>
         <button
           crisol-button
           type="button"
@@ -28,6 +27,7 @@ export interface ConfirmDialogData {
         >
           {{ data.confirmLabel }}
         </button>
+        <button crisol-button type="button" (click)="dialogRef.close(false)">{{ data.cancelLabel }}</button>
       </ng-container>
     </crisol-dialog>
   `,

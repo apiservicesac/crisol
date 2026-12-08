@@ -37,7 +37,6 @@ import type { ModuleChanges } from './moduleChanges';
         <p>{{ 'settings.modulesUninstallWarning' | transloco }}</p>
       }
       <ng-container dialogActions>
-        <button crisol-button type="button" (click)="dialogRef.close(false)">{{ 'common.cancel' | transloco }}</button>
         <button
           crisol-button
           type="button"
@@ -47,6 +46,7 @@ import type { ModuleChanges } from './moduleChanges';
         >
           {{ 'settings.modulesConfirm' | transloco }}
         </button>
+        <button crisol-button type="button" (click)="dialogRef.close(false)">{{ 'common.cancel' | transloco }}</button>
       </ng-container>
     </crisol-dialog>
   `,

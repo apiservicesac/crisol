@@ -44,7 +44,6 @@
     </ul>
   }
   <ng-container dialogActions>
-    <button crisol-button type="button" (click)="dialogRef.close()">{{ 'common.cancel' | transloco }}</button>
     <button
       crisol-button
       type="button"
@@ -54,5 +53,6 @@
     >
       {{ 'mail.addFollowersConfirm' | transloco }}
     </button>
+    <button crisol-button type="button" (click)="dialogRef.close()">{{ 'common.cancel' | transloco }}</button>
   </ng-container>
 </crisol-dialog>
