@@ -10,8 +10,8 @@ use crisol_module_base::BaseModule;
 use crisol_orm::{
     DiskAttachmentStore, Environment, MethodDefinition, MethodExposure, MethodHandler, Module,
     ModuleRoute, NextMethod, OrmError, RecordSet, RegistryBuilder, RegistryHandle, RouteAccess,
-    RouteAttemptKey, RouteAttemptLimit, RouteCookie, RouteMethod, RouteRequest, RouteResponse,
-    SearchOptions,
+    RouteAnswer, RouteAttemptKey, RouteAttemptLimit, RouteContract, RouteCookie, RouteMethod,
+    RouteRequest, RouteResponse, SearchOptions,
 };
 use crisol_security::{AttemptLimiter, Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, FieldLabelCache, RequestStatistics, ServerState};
@@ -82,6 +82,10 @@ impl ModuleRoute for FakeRoute {
 
     fn summary(&self) -> &'static str {
         "A route for tests"
+    }
+
+    fn contract(&self) -> RouteContract {
+        RouteContract::new(None, RouteAnswer::NoContent)
     }
 
     fn access(&self) -> RouteAccess {

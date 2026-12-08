@@ -40,7 +40,7 @@ pub use registry::{
     RelatedTrigger, SignInObserver, ViewProcessor,
 };
 pub use route::{
-    ModuleRoute, RouteAccess, RouteAttemptKey, RouteAttemptLimit, RouteCookie, RouteMethod,
-    RouteRequest, RouteResponse,
+    ModuleRoute, RouteAccess, RouteAnswer, RouteAttemptKey, RouteAttemptLimit, RouteContract,
+    RouteCookie, RouteMethod, RouteRequest, RouteResponse,
 };
 pub use schema::{SchemaReport, SchemaSynchronizer};

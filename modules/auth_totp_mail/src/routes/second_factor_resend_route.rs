@@ -1,7 +1,8 @@
 use crisol_core::BoxFuture;
 use crisol_module_base::models::User;
 use crisol_orm::{
-    Environment, ModuleRoute, OrmError, RouteAccess, RouteMethod, RouteRequest, RouteResponse,
+    Environment, ModuleRoute, OrmError, RouteAccess, RouteAnswer, RouteContract, RouteMethod,
+    RouteRequest, RouteResponse,
 };
 use serde_json::{Value as Json, json};
 
@@ -24,6 +25,10 @@ impl ModuleRoute for SecondFactorResendRoute {
 
     fn summary(&self) -> &'static str {
         "Send the second factor's email again"
+    }
+
+    fn contract(&self) -> RouteContract {
+        RouteContract::new(None, RouteAnswer::NoContent).refusing(&[422])
     }
 
     fn access(&self) -> RouteAccess {

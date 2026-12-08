@@ -1,6 +1,9 @@
 use crisol_core::BoxFuture;
 use crisol_module_base::models::User;
-use crisol_orm::{Environment, ModuleRoute, OrmError, RouteMethod, RouteRequest, RouteResponse};
+use crisol_orm::{
+    Environment, ModuleRoute, OrmError, RouteAnswer, RouteContract, RouteMethod, RouteRequest,
+    RouteResponse,
+};
 use serde_json::json;
 
 /// `GET /auth/signup?token=` (Odoo's `/web/signup` page): the name and
@@ -23,6 +26,26 @@ impl ModuleRoute for SignupInfoRoute {
 
     fn summary(&self) -> &'static str {
         "The name and login of a signup or reset link"
+    }
+
+    fn contract(&self) -> RouteContract {
+        RouteContract::new(
+            Some(json!({
+                "type": "object",
+                "required": ["token"],
+                "properties": { "token": { "type": "string", "description": "The token of the signup or reset link" } }
+            })),
+            RouteAnswer::Json(json!({
+                "type": "object",
+                "required": ["token", "name", "login"],
+                "properties": {
+                    "token": { "type": "string" },
+                    "name": { "type": "string" },
+                    "login": { "type": "string" }
+                }
+            })),
+        )
+        .refusing(&[404])
     }
 
     fn handle<'a>(

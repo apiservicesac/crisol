@@ -3,8 +3,8 @@ use std::time::Duration;
 use crisol_core::BoxFuture;
 use crisol_module_base::models::User;
 use crisol_orm::{
-    Environment, ModuleRoute, OrmError, RouteAttemptKey, RouteAttemptLimit, RouteMethod,
-    RouteRequest, RouteResponse,
+    Environment, ModuleRoute, OrmError, RouteAnswer, RouteAttemptKey, RouteAttemptLimit,
+    RouteContract, RouteMethod, RouteRequest, RouteResponse,
 };
 use serde_json::json;
 
@@ -43,6 +43,17 @@ impl ModuleRoute for PasswordResetRoute {
 
     fn summary(&self) -> &'static str {
         "Email a password reset link"
+    }
+
+    fn contract(&self) -> RouteContract {
+        RouteContract::new(
+            Some(json!({
+                "type": "object",
+                "required": ["login"],
+                "properties": { "login": { "type": "string", "description": "The login or email of the account" } }
+            })),
+            RouteAnswer::NoContent,
+        )
     }
 
     fn attempt_limits(&self) -> Vec<RouteAttemptLimit> {

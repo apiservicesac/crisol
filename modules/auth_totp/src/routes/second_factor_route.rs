@@ -1,8 +1,8 @@
 use crisol_core::BoxFuture;
 use crisol_module_base::models::User;
 use crisol_orm::{
-    Environment, ModuleRoute, OrmError, RouteAccess, RouteCookie, RouteMethod, RouteRequest,
-    RouteResponse,
+    Environment, ModuleRoute, OrmError, RouteAccess, RouteAnswer, RouteContract, RouteCookie,
+    RouteMethod, RouteRequest, RouteResponse,
 };
 use serde_json::{Value as Json, json};
 
@@ -51,6 +51,21 @@ impl ModuleRoute for SecondFactorRoute {
 
     fn summary(&self) -> &'static str {
         "Give the second factor of a pending login (code, remember this browser)"
+    }
+
+    fn contract(&self) -> RouteContract {
+        RouteContract::new(
+            Some(json!({
+                "type": "object",
+                "required": ["code"],
+                "properties": {
+                    "code": { "type": "string", "description": "The six digits of the authenticator app or the email" },
+                    "remember": { "type": "boolean", "description": "Trust this browser (the td_id cookie)" }
+                }
+            })),
+            RouteAnswer::Session,
+        )
+        .refusing(&[422])
     }
 
     fn access(&self) -> RouteAccess {

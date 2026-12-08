@@ -1,6 +1,9 @@
 use crisol_core::BoxFuture;
 use crisol_module_base::models::User;
-use crisol_orm::{Environment, ModuleRoute, OrmError, RouteMethod, RouteRequest, RouteResponse};
+use crisol_orm::{
+    Environment, ModuleRoute, OrmError, RouteAnswer, RouteContract, RouteMethod, RouteRequest,
+    RouteResponse,
+};
 use crisol_security::Authenticator;
 use serde_json::json;
 
@@ -20,6 +23,21 @@ impl ModuleRoute for SignupRoute {
 
     fn summary(&self) -> &'static str {
         "Set the password of a signup or reset link and sign in"
+    }
+
+    fn contract(&self) -> RouteContract {
+        RouteContract::new(
+            Some(json!({
+                "type": "object",
+                "required": ["token", "password"],
+                "properties": {
+                    "token": { "type": "string", "description": "The token of the signup or reset link" },
+                    "password": { "type": "string", "format": "password" }
+                }
+            })),
+            RouteAnswer::Session,
+        )
+        .refusing(&[422])
     }
 
     fn handle<'a>(

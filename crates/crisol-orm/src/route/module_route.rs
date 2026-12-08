@@ -1,6 +1,8 @@
 use crisol_core::BoxFuture;
 
-use super::{RouteAccess, RouteAttemptLimit, RouteMethod, RouteRequest, RouteResponse};
+use super::{
+    RouteAccess, RouteAttemptLimit, RouteContract, RouteMethod, RouteRequest, RouteResponse,
+};
 use crate::{Environment, OrmError};
 
 /// An HTTP endpoint a module adds under `/api/v1` (Odoo's `@http.route`
@@ -17,6 +19,10 @@ pub trait ModuleRoute: Send + Sync {
 
     /// One line for the API's OpenAPI document.
     fn summary(&self) -> &'static str;
+
+    /// What it reads and answers, for the OpenAPI document: every route
+    /// describes its request and answer.
+    fn contract(&self) -> RouteContract;
 
     fn access(&self) -> RouteAccess {
         RouteAccess::Public
