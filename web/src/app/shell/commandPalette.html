@@ -11,6 +11,7 @@
     [attr.aria-activedescendant]="activeOptionId()"
     [placeholder]="'palette.placeholder' | transloco"
     [value]="query()"
+    (focus)="placeCaretAtEnd($event)"
     (input)="updateQuery($event)"
     (keydown)="navigate($event)"
   />

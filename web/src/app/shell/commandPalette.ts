@@ -1,4 +1,4 @@
-import { DialogRef } from '@angular/cdk/dialog';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { SearchInput } from '../design/searchBox/searchInput';
 import { SearchBox } from '../design/searchBox/searchBox';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
@@ -22,7 +22,7 @@ export class CommandPalette {
   private readonly router = inject(Router);
   private readonly dialogRef = inject(DialogRef);
 
-  protected readonly query = signal('');
+  protected readonly query = signal(inject<string | null>(DIALOG_DATA, { optional: true }) ?? '');
   protected readonly activeIndex = signal(0);
   protected readonly results = computed(() =>
     this.menuStore
@@ -33,6 +33,13 @@ export class CommandPalette {
   protected readonly activeOptionId = computed(() =>
     this.results().length > 0 ? `command-palette-option-${this.activeIndex()}` : null,
   );
+
+  /** Typing goes on after the text the palette opened with. */
+  protected placeCaretAtEnd(event: FocusEvent): void {
+    if (event.target instanceof HTMLInputElement) {
+      event.target.setSelectionRange(event.target.value.length, event.target.value.length);
+    }
+  }
 
   protected updateQuery(event: Event): void {
     if (event.target instanceof HTMLInputElement) {

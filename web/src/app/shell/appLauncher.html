@@ -1,69 +1,41 @@
-<div class="mx-3.5 mt-3.5 md:mx-auto md:mt-7 md:w-205">
-  <label crisol-search-box appearance="pill" class="mb-6 md:mb-8.5">
+<div class="mx-auto px-4 md:max-w-212.5 md:px-0">
+  @if (viewport.isPhone()) {
     <input
-      #searchInput
-      crisolSearchInput
-      type="search"
+      class="mt-2 mb-4 w-full rounded-md bg-sunken p-2 outline-none"
+      type="text"
       autocomplete="off"
+      [attr.aria-label]="'home.search' | transloco"
       [placeholder]="'home.search' | transloco"
-      [value]="query()"
-      (input)="updateQuery($event)"
-      (keydown.enter)="openFirst()"
+      (input)="searchMenus($event)"
     />
-    <kbd class="hidden font-sans text-xs text-subtle md:inline">Ctrl K</kbd>
-  </label>
-
+  }
   @if (menuStore.isPending()) {
-    <div class="grid grid-cols-4 justify-items-center gap-x-1 gap-y-5 md:grid-cols-6 md:gap-x-2 md:gap-y-6.5">
+    <div class="grid grid-cols-4 md:mt-6 md:grid-cols-6">
       @for (placeholder of [1, 2, 3, 4]; track placeholder) {
-        <div class="flex w-21 flex-col items-center gap-2.25 md:w-30">
-          <crisol-skeleton class="size-15 rounded-tile md:size-17 md:rounded-tile-lg" />
+        <div class="mb-4 flex flex-col items-center gap-2 p-1 md:p-2">
+          <crisol-skeleton class="size-15 rounded-lg md:size-17.5" />
           <crisol-skeleton class="h-4 w-16" />
         </div>
       }
     </div>
-  } @else if (apps().length === 0 && query() === '') {
+  } @else if (menuStore.apps().length === 0) {
     <crisol-empty-state [title]="'home.emptyTitle' | transloco" [description]="'home.emptyHint' | transloco" />
   } @else {
-    <nav
-      class="grid grid-cols-4 justify-items-center gap-x-1 gap-y-5 md:grid-cols-6 md:gap-x-2 md:gap-y-6.5"
-      [attr.aria-label]="'home.apps' | transloco"
-    >
-      @for (app of apps(); track app.id) {
+    <nav class="grid grid-cols-4 md:mt-6 md:grid-cols-6" [attr.aria-label]="'home.apps' | transloco">
+      @for (app of menuStore.apps(); track app.id) {
         <a
-          class="group flex w-21 flex-col items-center gap-2.25 rounded-lg p-1 text-center text-sm font-medium text-ink md:w-30 md:text-base"
+          class="group mb-4 flex min-w-0 flex-col items-center rounded-xl p-1 text-center font-medium text-ink md:p-2"
           [routerLink]="menuStore.appUrl(app)"
         >
           <crisol-app-tile
-            class="transition-transform group-hover:-translate-y-0.5"
+            class="group-hover:shadow-app-hover group-active:-translate-y-0.5 group-active:scale-98"
             [size]="viewport.isPhone() ? 'md' : 'lg'"
             [icon]="app.icon"
             [color]="app.color"
           />
-          <span>{{ app.name }}</span>
+          <span class="mt-2 w-full truncate">{{ app.name }}</span>
         </a>
       }
     </nav>
-    @if (query() !== '') {
-      <ul
-        class="mt-8 overflow-hidden rounded-lg border border-line bg-surface"
-        [attr.aria-label]="'home.menus' | transloco"
-      >
-        @for (destination of menuMatches(); track destination.url) {
-          <li>
-            <a
-              class="flex items-center gap-3 border-b border-line px-4 py-2.5 last:border-b-0 hover:bg-sunken"
-              [routerLink]="destination.url"
-            >
-              <crisol-app-tile size="xs" [icon]="destination.icon" [color]="destination.color" />
-              <span class="font-medium">{{ destination.label }}</span>
-              <span class="truncate text-sm text-subtle">{{ destination.path }}</span>
-            </a>
-          </li>
-        } @empty {
-          <li class="px-4 py-3 text-muted">{{ 'home.noMatches' | transloco }}</li>
-        }
-      </ul>
-    }
   }
 </div>

@@ -6,11 +6,15 @@ import { RegistryTokens } from '../../core/registry/registryTokens';
 
 export type AppTileSize = 'lg' | 'md' | 'sm' | 'xs';
 
-/** App icon: a Lucide glyph in white on the app color, as root menus describe it. */
+/**
+ * App icon: the app's glyph in its color, as root menus describe it. On the home (`lg`, `md`) it sits on Odoo 20's
+ * app tile, a view-colored square with 8 px corners and a soft layered shadow; in the navbar and lists (`sm`, `xs`)
+ * the glyph stands alone, as Odoo's app images do.
+ */
 @Component({
   selector: 'crisol-app-tile',
   imports: [IconGlyph],
-  template: `<svg crisol-icon-glyph class="size-[46%] text-on-accent" [data]="glyph()"></svg>`,
+  template: `<svg crisol-icon-glyph class="size-full text-(--tile)" [data]="glyph()"></svg>`,
   host: {
     '[class]': 'classes()',
     '[style.--tile]': 'tileColor()',
@@ -19,10 +23,10 @@ export type AppTileSize = 'lg' | 'md' | 'sm' | 'xs';
 })
 export class AppTile {
   private static readonly sizeClasses: Record<AppTileSize, string> = {
-    lg: 'size-17 rounded-tile-lg app-tile',
-    md: 'size-15 rounded-tile app-tile',
-    sm: 'size-6.5 rounded-sm app-tile-flat',
-    xs: 'size-6 rounded-sm app-tile-flat',
+    lg: 'size-17.5 rounded-lg bg-surface p-4.5 shadow-app',
+    md: 'size-15 rounded-lg bg-surface p-4 shadow-app',
+    sm: 'size-6.5',
+    xs: 'size-5',
   };
 
   readonly icon = input<string | null | undefined>(null);

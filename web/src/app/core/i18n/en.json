@@ -47,10 +47,8 @@
     "preferences": "My Preferences"
   },
   "home": {
-    "search": "Search apps and menus…",
+    "search": "Search for a menu...",
     "apps": "Apps",
-    "menus": "Menus",
-    "noMatches": "No menu matches.",
     "emptyTitle": "Nothing to show yet",
     "emptyHint": "Your user has no access to any app. Ask an administrator to assign you groups."
   },

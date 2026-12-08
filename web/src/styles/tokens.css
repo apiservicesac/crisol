@@ -53,9 +53,9 @@
   --color-tag-10: #30c381;
   --color-tag-11: #9365b8;
   --color-overlay: rgb(21 25 29 / 0.4);
-  --color-home-start: #dff0f0;
-  --color-home-middle: #eef3f3;
-  --color-home-end: #f4f1ec;
+  /* The home's dot grid (Odoo 20's `.o_home_menu_background`): its dots and the veil that fades them. */
+  --color-home-dots: #000000;
+  --color-home-veil: rgb(230 232 236 / 0.95);
 
   /* The type scale: captions, small text, the body (labels, values, cells), headings, the form title, the home. */
   --text-*: initial;
@@ -75,13 +75,17 @@
   --radius-md: 6px;
   --radius-lg: 8px;
   --radius-xl: 12px;
-  --radius-tile: 16px;
-  --radius-tile-lg: 18px;
 
   --shadow-*: initial;
   /* Menus, popovers and dialogs (Odoo 20's `$dropdown-box-shadow`). */
   --shadow-overlay: 0 0.3rem 1rem rgb(0 0 0 / 0.1);
   --shadow-float: 0 2px 10px rgb(21 25 29 / 0.08);
+  /* The home's app icons, at rest and under the pointer (Odoo 20's `--AppSwitcherIcon-box-shadow`). */
+  --shadow-app:
+    rgb(0 0 0 / 0.075) 0 0 0 1px, rgb(42 51 70 / 0.03) 0 1px 1px -0.5px, rgb(42 51 70 / 0.04) 0 2px 2px -1px,
+    rgb(42 51 70 / 0.04) 0 3px 3px -1.5px, rgb(42 51 70 / 0.03) 0 5px 5px -2.5px, rgb(42 51 70 / 0.03) 0 10px 10px -5px,
+    rgb(42 51 70 / 0.03) 0 24px 24px -8px;
+  --shadow-app-hover: rgb(0 0 0 / 0.15) 0 0 0 1px, rgb(9 30 66 / 0.25) 0 4px 8px -2px, rgb(9 30 66 / 0.08) 0 0 0 1px;
 
   --font-*: initial;
   /* Odoo 20's system fonts (`$o-system-fonts`): each platform's own interface font, nothing to download. */

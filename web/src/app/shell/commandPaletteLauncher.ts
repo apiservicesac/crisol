@@ -10,12 +10,14 @@ export class CommandPaletteLauncher {
   private readonly overlay = inject(Overlay);
   private readonly transloco = inject(TranslocoService);
 
-  open(): void {
+  /** Opens the palette, searching `query` already (the home's typing). */
+  open(query = ''): void {
     if (this.dialogs.isOpen(CommandPalette)) {
       return;
     }
     void this.dialogs.open(CommandPalette, {
       label: this.transloco.translate('palette.title'),
+      data: query,
       positionStrategy: this.overlay.position().global().centerHorizontally().top('12vh'),
     });
   }

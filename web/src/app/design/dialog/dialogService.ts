@@ -28,6 +28,11 @@ export class DialogService {
     return (await firstValueFrom(dialogRef.closed)) ?? null;
   }
 
+  /** Whether any dialog is open. */
+  anyOpen(): boolean {
+    return this.dialog.openDialogs.length > 0;
+  }
+
   /** Whether a dialog of this component is open. */
   isOpen(component: Type<unknown>): boolean {
     return this.dialog.openDialogs.some((dialogRef) => dialogRef.componentInstance instanceof component);
