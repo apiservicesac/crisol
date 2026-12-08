@@ -65,7 +65,8 @@ test.describe('smoke', () => {
 
   test('saves a setting', async ({ page }) => {
     await page.goto('/crisol/settings');
-    await page.locator('#field-sms_provider').selectOption({ label: 'HTTP gateway' });
+    await page.locator('#field-sms_provider').click();
+    await page.getByRole('option', { name: 'HTTP gateway' }).click();
     const url = `https://sms.example.com/${Date.now().toString()}`;
     await page.locator('#field-sms_http_url').fill(url);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -89,7 +90,8 @@ test.describe('smoke', () => {
     const id = await session.createContact('Chatter Contact');
     await page.goto(`/crisol/contacts/${id.toString()}`);
     await expect(page.getByRole('button', { name: 'Log note' })).toBeVisible();
-    await page.getByRole('link', { name: 'Inbox' }).click();
+    await page.getByRole('button', { name: /^Inbox/ }).click();
+    await page.getByRole('link', { name: 'Open Inbox' }).click();
     await expect(page).toHaveURL(/\/crisol\/inbox$/);
   });
 });
