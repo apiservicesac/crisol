@@ -4,7 +4,7 @@
   role="combobox"
   autocomplete="off"
   aria-autocomplete="list"
-  [class.pr-7]="clearable() && displayText() !== ''"
+  [class]="clearable() && displayText() !== '' ? 'pr-12' : caret() ? 'pr-6' : ''"
   [id]="inputId()"
   [attr.aria-expanded]="open()"
   [attr.aria-controls]="inputId() + '-options'"
@@ -20,7 +20,8 @@
 @if (clearable() && displayText() !== '') {
   <button
     type="button"
-    class="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-xs p-0.5 text-subtle opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:text-ink focus-visible:opacity-100"
+    class="absolute top-1/2 -translate-y-1/2 rounded-xs p-0.5 text-subtle opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:text-ink focus-visible:opacity-100"
+    [class]="caret() ? 'right-6' : 'right-1.5'"
     [attr.aria-label]="'autocomplete.clear' | transloco"
     (mousedown)="$event.preventDefault()"
     (click)="cleared.emit()"
@@ -28,10 +29,17 @@
     <crisol-icon name="close" [size]="14" />
   </button>
 }
+@if (caret()) {
+  <crisol-icon
+    name="chevronDown"
+    [size]="14"
+    class="pointer-events-none absolute top-1/2 right-1 -translate-y-1/2 text-muted opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
+  />
+}
 @if (open()) {
   <ul
     role="listbox"
-    class="absolute top-full right-0 left-0 z-30 mt-1 max-h-64 overflow-y-auto rounded-lg border border-line bg-surface p-1.5 shadow-overlay"
+    class="absolute top-full right-0 left-0 z-30 mt-1 max-h-96 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-overlay"
     [id]="inputId() + '-options'"
   >
     @if (search.isPending()) {
@@ -45,7 +53,7 @@
       @for (result of results(); track result[0]; let index = $index) {
         <li
           role="option"
-          class="cursor-pointer rounded-sm px-2.5 py-1.75"
+          class="cursor-pointer rounded-sm px-2.5 py-1.5"
           [id]="inputId() + '-option-' + index"
           [attr.aria-selected]="index === activeIndex()"
           [class.bg-sunken]="index === activeIndex()"
@@ -59,6 +67,44 @@
         </li>
       } @empty {
         <li class="px-2.5 py-2 text-muted">{{ 'autocomplete.noResults' | transloco }}</li>
+      }
+      @if (creatable() && typedText()) {
+        <li role="separator" class="my-1 border-t border-line"></li>
+        <li
+          role="option"
+          class="cursor-pointer rounded-sm px-2.5 py-1.5 text-accent hover:bg-sunken"
+          tabindex="-1"
+          [attr.aria-selected]="false"
+          (mousedown)="$event.preventDefault()"
+          (click)="request(createRequested)"
+          (keydown.enter)="request(createRequested)"
+        >
+          {{ 'autocomplete.create' | transloco: { text: typedText() } }}
+        </li>
+        <li
+          role="option"
+          class="cursor-pointer rounded-sm px-2.5 py-1.5 text-accent hover:bg-sunken"
+          tabindex="-1"
+          [attr.aria-selected]="false"
+          (mousedown)="$event.preventDefault()"
+          (click)="request(createAndEditRequested)"
+          (keydown.enter)="request(createAndEditRequested)"
+        >
+          {{ 'autocomplete.createAndEdit' | transloco }}
+        </li>
+      }
+      @if (searchable()) {
+        <li
+          role="option"
+          class="cursor-pointer rounded-sm px-2.5 py-1.5 text-accent hover:bg-sunken"
+          tabindex="-1"
+          [attr.aria-selected]="false"
+          (mousedown)="$event.preventDefault()"
+          (click)="request(searchMoreRequested)"
+          (keydown.enter)="request(searchMoreRequested)"
+        >
+          {{ 'autocomplete.searchMore' | transloco }}
+        </li>
       }
     }
   </ul>

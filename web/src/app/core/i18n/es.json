@@ -164,7 +164,13 @@
     "placeholder": "Buscar…",
     "clear": "Quitar valor",
     "error": "No se pudo buscar.",
-    "noResults": "Sin coincidencias"
+    "noResults": "Sin coincidencias",
+    "searchMore": "Buscar más...",
+    "create": "Crear «{{text}}»",
+    "createAndEdit": "Crear y editar...",
+    "open": "Abrir {{name}}",
+    "searchMoreTitle": "Buscar: {{field}}",
+    "select": "Seleccionar"
   },
   "many2many": {
     "add": "Agregar…",

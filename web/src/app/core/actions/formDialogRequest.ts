@@ -13,7 +13,7 @@ export interface FormDialogRequest {
   arch?: ArchElement | null;
   /**
    * A line of a one2many opened from its record: without buttons of its own, the dialog saves (Save & Close) or
-   * discards it, and closes with `true` when it saved.
+   * discards it, and closes with the record's id when it saved.
    */
   recordDialog?: boolean;
 }

@@ -69,13 +69,14 @@ export class RecordApi {
     });
   }
 
-  nameSearchQuery(model: string, query: string) {
+  /** The records whose name matches `query`, as `[id, name]`: 8 for an autocomplete, more for Search More. */
+  nameSearchQuery(model: string, query: string, limit = 8) {
     return queryOptions({
-      queryKey: QueryKeys.recordQuery(model, 'name_search', query),
+      queryKey: QueryKeys.recordQuery(model, 'name_search', `${String(limit)}:${query}`),
       queryFn: async () => {
         const result = await this.client.post<{ results: NameSearchResult[] }>(`/models/${model}/name_search`, {
           query,
-          limit: 8,
+          limit,
         });
         return result.results;
       },

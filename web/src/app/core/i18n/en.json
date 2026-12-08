@@ -164,7 +164,13 @@
     "placeholder": "Search…",
     "clear": "Clear value",
     "error": "Search failed.",
-    "noResults": "No matches"
+    "noResults": "No matches",
+    "searchMore": "Search More...",
+    "create": "Create \"{{text}}\"",
+    "createAndEdit": "Create and edit...",
+    "open": "Open {{name}}",
+    "searchMoreTitle": "Search: {{field}}",
+    "select": "Select"
   },
   "many2many": {
     "add": "Add…",

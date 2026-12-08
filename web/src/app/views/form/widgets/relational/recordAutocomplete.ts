@@ -27,8 +27,18 @@ export class RecordAutocomplete {
   readonly placeholder = input('');
   readonly invalid = input(false);
   readonly clearable = input(false);
+  /** Odoo's many2one: the caret on hover and focus, so it reads as a choice and not as free text. */
+  readonly caret = input(false);
+  /** Offers to create a record named as typed («Create "…"», «Create and edit...»), unless `no_create`. */
+  readonly creatable = input(false);
+  /** Offers «Search More...» after the results. */
+  readonly searchable = input(false);
   readonly selected = output<Many2oneValue>();
   readonly cleared = output();
+  /** The typed text, for the record to create, create and edit, or search among all. */
+  readonly createRequested = output<string>();
+  readonly createAndEditRequested = output<string>();
+  readonly searchMoreRequested = output<string>();
 
   protected readonly open = signal(false);
   protected readonly typedText = signal<string | null>(null);
@@ -84,6 +94,13 @@ export class RecordAutocomplete {
   protected choose(result: Many2oneValue): void {
     this.selected.emit(result);
     this.close();
+  }
+
+  /** Hands what was typed to the widget (create, create and edit, search more) and closes the list. */
+  protected request(requested: { emit(text: string): void }): void {
+    const text = this.typedText() ?? '';
+    this.close();
+    requested.emit(text);
   }
 
   protected close(): void {

@@ -110,10 +110,11 @@ export class FormDialog {
     this.dialogRef.close(null);
   }
 
-  /** Save & Close: saves the line and closes with `true`. */
+  /** Save & Close: saves the record and closes with its id. */
   protected async saveAndClose(): Promise<void> {
-    if ((await this.editor.persist()) !== null) {
-      this.dialogRef.close(true);
+    const savedId = await this.editor.persist();
+    if (savedId !== null) {
+      this.dialogRef.close(savedId);
     }
   }
 
