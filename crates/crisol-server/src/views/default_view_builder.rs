@@ -37,7 +37,9 @@ impl DefaultViewBuilder {
         let mut fields: Vec<&FieldDefinition> = schema
             .fields()
             .iter()
-            .filter(|field| !ModelSchema::is_magic(&field.name) && !field.sensitive)
+            .filter(|field| {
+                !ModelSchema::is_magic(&field.name) && !field.confidentiality.is_sensitive()
+            })
             .collect();
         fields.sort_by_key(|field| field.name != "name");
         fields

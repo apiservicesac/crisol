@@ -42,7 +42,7 @@ impl GroupExecutor {
         }
         let mut parameters = SqlParameters::new();
         let mut column = SqlIdentifier::qualified(SearchExecutor::ALIAS, field_name)?;
-        if field.translate {
+        if field.translation.is_translated() {
             column = TranslatedText::expression(
                 &column,
                 environment.context().language(),

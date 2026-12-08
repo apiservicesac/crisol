@@ -44,7 +44,11 @@ impl SettingsValues {
                     let installed = Self::module_installed(environment, module).await?;
                     Some(field.switch_json(installed))
                 }
-                SettingKind::ConfigParameter { .. } if field.definition.secret => None,
+                SettingKind::ConfigParameter { .. }
+                    if field.definition.confidentiality.is_secret() =>
+                {
+                    None
+                }
                 SettingKind::ConfigParameter { key } => {
                     Some(Self::parameter(environment, &field, key).await?)
                 }
@@ -73,7 +77,7 @@ impl SettingsValues {
         for field in fields {
             let value = record.get(&field.name).cloned().unwrap_or(Value::Null);
             let json = Self::json(&field, &value);
-            let kept_secret = field.definition.secret
+            let kept_secret = field.definition.confidentiality.is_secret()
                 && value.as_text().is_none_or(|text| text.trim().is_empty());
             if current.get(&field.name) == Some(&json) || kept_secret {
                 continue;
@@ -216,8 +220,7 @@ impl SettingsValues {
         Ok(stored.unwrap_or_else(|| {
             field
                 .definition
-                .default
-                .as_ref()
+                .default_value()
                 .map_or(Json::Bool(false), Value::to_json)
         }))
     }

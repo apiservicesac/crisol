@@ -53,7 +53,7 @@ impl DependencyPath {
         }
         let target = current.field(last)?;
         let mut definition = FieldDefinition::new(dependency, target.kind.clone());
-        definition.translate = target.translate;
+        definition.translation = target.translation;
         definition.related = Some(RelatedField::new(dependency));
         Ok(definition)
     }

@@ -17,7 +17,10 @@ impl ValuesReader {
         let mut typed = FieldValues::new();
         for (field_name, json) in values {
             let field = schema.field(field_name)?;
-            if ModelSchema::is_magic(field_name) || !field.accepts_writes() || field.sensitive {
+            if ModelSchema::is_magic(field_name)
+                || !field.accepts_writes()
+                || field.confidentiality.is_sensitive()
+            {
                 return Err(ApiError::validation(format!(
                     "`{field_name}` cannot be set through the API"
                 )));
@@ -44,7 +47,7 @@ impl ValuesReader {
                 continue;
             };
             let skipped = ModelSchema::is_magic(field_name)
-                || field.sensitive
+                || field.confidentiality.is_sensitive()
                 || matches!(field.kind, FieldKind::One2many { .. })
                 || field.kind.is_binary();
             if !skipped {

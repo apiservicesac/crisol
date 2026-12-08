@@ -47,7 +47,7 @@ impl ColumnValues {
 
     /// The column of a field: translatable fields bind `jsonb` translations.
     pub fn for_field(field: &FieldDefinition) -> Result<Self, OrmError> {
-        if field.translate {
+        if field.translation.is_translated() {
             return Ok(ColumnValues::Json(Vec::new()));
         }
         Self::for_kind(&field.kind)

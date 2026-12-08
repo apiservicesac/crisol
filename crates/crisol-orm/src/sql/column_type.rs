@@ -6,7 +6,7 @@ pub struct ColumnType;
 impl ColumnType {
     /// The column of a field: translatable fields keep `jsonb` by language.
     pub fn of_field(field: &FieldDefinition) -> Option<&'static str> {
-        if field.translate {
+        if field.translation.is_translated() {
             return Some("jsonb");
         }
         Self::of(&field.kind)

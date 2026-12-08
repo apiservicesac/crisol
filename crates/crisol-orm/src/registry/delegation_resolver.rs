@@ -82,7 +82,6 @@ impl DelegationResolver {
                 delegated.computation = None;
                 delegated.resized_from = None;
                 delegated.default = None;
-                delegated.dynamic_default = None;
                 delegated.index = FieldIndex::None;
                 added.push((delegated, parent.field_modules(&field.name).to_vec()));
             }

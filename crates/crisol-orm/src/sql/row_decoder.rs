@@ -18,7 +18,7 @@ impl RowDecoder {
         field: &FieldDefinition,
         language: &str,
     ) -> Result<Value, OrmError> {
-        if field.translate {
+        if field.translation.is_translated() {
             let stored = row.try_get::<Option<serde_json::Value>, _>(index)?;
             return Ok(TranslatedText::pick(stored, language));
         }

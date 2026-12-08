@@ -2,7 +2,7 @@ use chrono::{DateTime, NaiveDate, Utc};
 use crisol_core::typed::{Many2many, Many2one, ModelName, One2many, TypedModel};
 use crisol_core::{
     AggregateDefinition, AggregateFunction, ComputeSource, CrisolError, FieldComputation,
-    FieldComputer, FieldDefinition, FieldIndex, FieldInverse, FieldKind, FieldValues,
+    FieldComputer, FieldDefault, FieldDefinition, FieldIndex, FieldInverse, FieldKind, FieldValues,
     InverseSource, ModelDefinition, OnDelete, SelectionOption, Value,
 };
 use crisol_macros::model;
@@ -204,7 +204,7 @@ fn options_set_flags_indexes_and_defaults() {
     assert_eq!(name.index, FieldIndex::Btree);
     assert_eq!(name.help, "Internal reference");
     let notes = field(&definition, "notes");
-    assert!(notes.sensitive);
+    assert!(notes.confidentiality.is_sensitive());
     assert!(!notes.required);
     assert_eq!(notes.index, FieldIndex::None);
     assert_eq!(field(&definition, "partner_id").index, FieldIndex::None);
@@ -212,23 +212,23 @@ fn options_set_flags_indexes_and_defaults() {
     assert_eq!(Partner::definition().fields[0].index, FieldIndex::Trigram);
     assert_eq!(
         field(&definition, "state").default,
-        Some(Value::from("draft"))
+        Some(FieldDefault::Value(Value::from("draft")))
     );
     assert_eq!(
         field(&definition, "active").default,
-        Some(Value::Boolean(true))
+        Some(FieldDefault::Value(Value::Boolean(true)))
     );
     assert_eq!(
         field(&definition, "sequence").default,
-        Some(Value::Integer(10))
+        Some(FieldDefault::Value(Value::Integer(10)))
     );
     assert_eq!(
         field(&definition, "weight").default,
-        Some(Value::Float(-1.5))
+        Some(FieldDefault::Value(Value::Float(-1.5)))
     );
     assert_eq!(
         field(&definition, "quantity").default,
-        Some(Value::Integer(1))
+        Some(FieldDefault::Value(Value::Integer(1)))
     );
     assert_eq!(field(&definition, "price_unit").default, None);
 }

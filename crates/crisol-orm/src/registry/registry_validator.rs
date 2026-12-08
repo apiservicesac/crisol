@@ -66,7 +66,7 @@ impl RegistryValidator {
                         }
                     }
                 }
-                if field.translate {
+                if field.translation.is_translated() {
                     if !matches!(
                         field.kind,
                         FieldKind::Char | FieldKind::Text | FieldKind::Html

@@ -252,14 +252,16 @@ impl TranslationExporter {
                 continue;
             };
             match value {
-                DataValue::Xml(arch) if field.translate_terms => {
+                DataValue::Xml(arch) if field.translation.is_by_terms() => {
                     for term in ArchTerms::extract(arch) {
                         Self::entry(entries, &term)
                             .references
                             .push(PoReference::model_terms(&record.model, field_name, xml_id));
                     }
                 }
-                DataValue::Text(text) if field.translate && !field.translate_terms => {
+                DataValue::Text(text)
+                    if field.translation.is_translated() && !field.translation.is_by_terms() =>
+                {
                     Self::entry(entries, text)
                         .references
                         .push(PoReference::model(&record.model, field_name, xml_id));
@@ -304,7 +306,10 @@ impl TranslationExporter {
                     {
                         let field_name =
                             DataFileLoader::stored_field(&data_record.model, &data_field.name);
-                        if schema.field(field_name).is_ok_and(|field| field.translate) {
+                        if schema
+                            .field(field_name)
+                            .is_ok_and(|field| field.translation.is_translated())
+                        {
                             record
                                 .values
                                 .insert(field_name.to_owned(), data_field.value.clone());

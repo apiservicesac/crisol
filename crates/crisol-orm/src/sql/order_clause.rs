@@ -101,7 +101,7 @@ impl<'a> OrderClause<'a> {
             )));
         }
         let column = SqlIdentifier::qualified(alias, &field.name)?;
-        Ok(if field.translate {
+        Ok(if field.translation.is_translated() {
             TranslatedText::expression(&column, self.language, self.parameters)
         } else {
             column

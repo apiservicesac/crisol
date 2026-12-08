@@ -35,7 +35,7 @@ impl FieldAccessResolver {
             let mut restrictions: Vec<(&str, FieldAccessLevel)> = schema
                 .fields()
                 .iter()
-                .filter(|field| field.sensitive)
+                .filter(|field| field.confidentiality.is_sensitive())
                 .map(|field| (field.name.as_str(), FieldAccessLevel::Hidden))
                 .collect();
             let mut parent_accesses = Vec::new();

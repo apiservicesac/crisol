@@ -24,7 +24,11 @@ impl FieldMetadata {
         field_access: Option<&FieldAccess>,
     ) -> Json {
         let mut fields = Map::new();
-        for field in schema.fields().iter().filter(|field| !field.sensitive) {
+        for field in schema
+            .fields()
+            .iter()
+            .filter(|field| !field.confidentiality.is_sensitive())
+        {
             let level = field_access.map_or(FieldAccessLevel::Editable, |access| {
                 access.level(&field.name)
             });

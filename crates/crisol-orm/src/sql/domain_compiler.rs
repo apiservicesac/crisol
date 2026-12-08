@@ -134,7 +134,7 @@ impl<'a> DomainCompiler<'a> {
             _ if !field.has_column() => self.relation_ids(schema, alias, field, condition),
             _ => {
                 let mut column = SqlIdentifier::qualified(alias, &field.name)?;
-                if field.translate {
+                if field.translation.is_translated() {
                     column = TranslatedText::expression(&column, self.language, self.parameters);
                 }
                 self.column(&column, field, condition.operator, &condition.value)

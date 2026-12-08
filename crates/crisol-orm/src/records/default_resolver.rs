@@ -1,5 +1,7 @@
 use chrono::{NaiveDate, Utc};
-use crisol_core::{CrisolError, DynamicDefault, FieldDefinition, FieldKind, FieldValues, Value};
+use crisol_core::{
+    CrisolError, DynamicDefault, FieldDefault, FieldDefinition, FieldKind, FieldValues, Value,
+};
 
 use sqlx::Row;
 
@@ -46,7 +48,7 @@ impl DefaultResolver {
         let now = Utc::now();
         let needs_today = schema
             .column_fields()
-            .any(|field| field.dynamic_default == Some(DynamicDefault::Today));
+            .any(|field| field.default == Some(FieldDefault::Dynamic(DynamicDefault::Today)));
         let today = match (
             needs_today,
             environment.context().timezone().map(str::to_owned),
@@ -127,14 +129,17 @@ impl DefaultResolver {
     }
 
     fn default_of(&self, field: &FieldDefinition) -> Option<Value> {
-        match field.dynamic_default {
-            Some(DynamicDefault::CurrentUser) => Some(self.user.clone()),
-            Some(DynamicDefault::CurrentCompany) => Some(self.company.clone()),
-            Some(DynamicDefault::Today) => Some(self.today.clone()),
-            Some(DynamicDefault::Now) => Some(self.now.clone()),
-            Some(DynamicDefault::Language) => Some(self.language.clone()),
-            Some(DynamicDefault::Timezone) => Some(self.timezone.clone()),
-            None => field.default.clone(),
-        }
+        let default = match field.default.as_ref()? {
+            FieldDefault::Value(value) => return Some(value.clone()),
+            FieldDefault::Dynamic(default) => default,
+        };
+        Some(match default {
+            DynamicDefault::CurrentUser => self.user.clone(),
+            DynamicDefault::CurrentCompany => self.company.clone(),
+            DynamicDefault::Today => self.today.clone(),
+            DynamicDefault::Now => self.now.clone(),
+            DynamicDefault::Language => self.language.clone(),
+            DynamicDefault::Timezone => self.timezone.clone(),
+        })
     }
 }

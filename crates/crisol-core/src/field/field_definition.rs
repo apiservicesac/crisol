@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use super::{
     AggregateDefinition, ComputeSource, DynamicDefault, FieldComputation, FieldComputer,
-    FieldIndex, FieldInverse, FieldKind, FieldSearch, InverseSource, OnDelete, RelatedField,
-    SelectionOption, SettingsParameters,
+    FieldConfidentiality, FieldDefault, FieldIndex, FieldInverse, FieldKind, FieldSearch,
+    FieldTranslation, InverseSource, OnDelete, RelatedField, SelectionOption, SettingsParameters,
 };
 use crate::Value;
 
@@ -18,20 +18,9 @@ pub struct FieldDefinition {
     pub required: bool,
     pub readonly: bool,
     pub index: FieldIndex,
-    /// Never sent to AI agents nor exported.
-    pub sensitive: bool,
-    /// A credential the server keeps in clear to use it (an SMTP password,
-    /// a gateway key): written like any field, never written to logs
-    /// (tracking values) and never sent back to clients.
-    pub secret: bool,
-    /// One value per language, stored as `jsonb` (`{"en_US": .., "es_PE": ..}`).
-    pub translate: bool,
-    /// Translated term by term (texts and labels of an XML value), like
-    /// Odoo's `xml_translate`; implies `translate`.
-    pub translate_terms: bool,
-    pub default: Option<Value>,
-    /// A default resolved from the request at create; excludes `default`.
-    pub dynamic_default: Option<DynamicDefault>,
+    pub confidentiality: FieldConfidentiality,
+    pub translation: FieldTranslation,
+    pub default: Option<FieldDefault>,
     pub computation: Option<FieldComputation>,
     /// Value taken through a path of many2one fields, see `RelatedField`.
     pub related: Option<RelatedField>,
@@ -72,12 +61,9 @@ impl FieldDefinition {
             required: false,
             readonly: false,
             index,
-            sensitive: false,
-            secret: false,
-            translate: false,
-            translate_terms: false,
+            confidentiality: FieldConfidentiality::Public,
+            translation: FieldTranslation::Untranslated,
             default: None,
-            dynamic_default: None,
             computation: None,
             related: None,
             resized_from: None,
@@ -264,39 +250,45 @@ impl FieldDefinition {
     }
 
     pub fn sensitive(mut self) -> Self {
-        self.sensitive = true;
+        self.confidentiality = FieldConfidentiality::Sensitive;
         self
     }
 
     pub fn secret(mut self) -> Self {
-        self.secret = true;
+        self.confidentiality = FieldConfidentiality::Secret;
         self
     }
 
     /// Sensitive or secret: its values never reach logs.
     pub fn is_confidential(&self) -> bool {
-        self.sensitive || self.secret
+        self.confidentiality != FieldConfidentiality::Public
     }
 
     /// Keeps one value per language (char, text and html fields): reads and
     /// searches use the environment's language, writes set that language.
     pub fn translate(mut self) -> Self {
-        self.translate = true;
+        self.translation = FieldTranslation::Whole;
         self
     }
 
     /// Translated by terms: each text and label of the XML value has its own
     /// translation, so every language keeps the same structure.
     pub fn translate_terms(mut self) -> Self {
-        self.translate = true;
-        self.translate_terms = true;
+        self.translation = FieldTranslation::ByTerms;
         self
     }
 
     pub fn default(mut self, value: impl Into<Value>) -> Self {
-        self.default = Some(value.into());
-        self.dynamic_default = None;
+        self.default = Some(FieldDefault::Value(value.into()));
         self
+    }
+
+    /// The constant default (`default=`); none for a dynamic one.
+    pub fn default_value(&self) -> Option<&Value> {
+        match &self.default {
+            Some(FieldDefault::Value(value)) => Some(value),
+            _ => None,
+        }
     }
 
     /// Defaults to the user who creates the record (a many2one to `res.users`).
@@ -330,8 +322,7 @@ impl FieldDefinition {
     }
 
     fn dynamic(mut self, default: DynamicDefault) -> Self {
-        self.dynamic_default = Some(default);
-        self.default = None;
+        self.default = Some(FieldDefault::Dynamic(default));
         self
     }
 

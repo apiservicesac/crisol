@@ -99,7 +99,7 @@ impl DataFileLoader {
                 DataValueConverter::convert(environment, field, &data_field.value, module).await?;
             match &data_field.language {
                 None => values.insert(field_name, value),
-                Some(_) if !field.translate => {
+                Some(_) if !field.translation.is_translated() => {
                     return Err(CrisolError::Validation(format!(
                         "field `{field_name}` is not translatable, it cannot have `lang`"
                     ))

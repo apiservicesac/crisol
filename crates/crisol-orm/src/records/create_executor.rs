@@ -218,7 +218,10 @@ impl CreateExecutor {
             let rest = related.path[1..].join(&DependencyPath::SEPARATOR.to_string());
             let target =
                 DependencyPath::definition(&registry.models, registry.model(comodel)?, &rest)?;
-            if link.is_computed() || field.translate || target.translate {
+            if link.is_computed()
+                || field.translation.is_translated()
+                || target.translation.is_translated()
+            {
                 continue;
             }
             let targets: Vec<i64> = rows
@@ -416,7 +419,7 @@ impl CreateExecutor {
             let mut values = ColumnValues::for_field(field)?;
             for row in rows {
                 let value = row.get(&field.name).unwrap_or(&Value::Null);
-                if field.translate {
+                if field.translation.is_translated() {
                     values.push(&TranslatedText::initial(value, &language))?;
                 } else {
                     values.push(value)?;

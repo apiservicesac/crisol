@@ -52,7 +52,7 @@ impl SchemaSynchronizer {
             for field in schema.column_fields() {
                 let key = (schema.table.clone(), field.name.clone());
                 if let Some(column_type) = columns.get(&key) {
-                    if field.translate && column_type != Self::JSONB {
+                    if field.translation.is_translated() && column_type != Self::JSONB {
                         environment
                             .execute(SqlStatement::without_parameters(
                                 Self::translatable_column_sql(&table, &field.name)?,
@@ -147,7 +147,10 @@ impl SchemaSynchronizer {
                     }
                     _ => {}
                 }
-                if field.has_column() && !field.translate && field.index != FieldIndex::None {
+                if field.has_column()
+                    && !field.translation.is_translated()
+                    && field.index != FieldIndex::None
+                {
                     if field.index.has_trigram() && !trigram_ready {
                         let sql = Self::TRIGRAM_EXTENSION_SQL.to_owned();
                         environment
@@ -281,7 +284,7 @@ impl SchemaSynchronizer {
             .any(|columns| columns.first() == Some(&field.name));
         (field.has_column()
             && field.name != ModelSchema::ID
-            && !field.translate
+            && !field.translation.is_translated()
             && !field.index.has_btree()
             && !unique)
             .then_some(field.name.as_str())

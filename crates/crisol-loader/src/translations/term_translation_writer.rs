@@ -32,7 +32,7 @@ impl TermTranslationWriter {
             };
             if !schema
                 .field(&field_name)
-                .is_ok_and(|field| field.translate_terms && field.has_column())
+                .is_ok_and(|field| field.translation.is_by_terms() && field.has_column())
             {
                 continue;
             }

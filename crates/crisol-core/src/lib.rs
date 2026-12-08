@@ -18,8 +18,9 @@ pub use domain::{Domain, DomainCondition, DomainOperator, DomainParser};
 pub use error::CrisolError;
 pub use field::{
     AggregateDefinition, AggregateFunction, ComputeSource, DynamicDefault, FieldComputation,
-    FieldComputer, FieldDefinition, FieldIndex, FieldInverse, FieldKind, FieldSearch,
-    InverseSource, OnDelete, RelatedField, SelectionOption, SettingsParameters,
+    FieldComputer, FieldConfidentiality, FieldDefault, FieldDefinition, FieldIndex, FieldInverse,
+    FieldKind, FieldSearch, FieldTranslation, InverseSource, OnDelete, RelatedField,
+    SelectionOption, SettingsParameters,
 };
 pub use format::ServerDateFormat;
 pub use future::BoxFuture;

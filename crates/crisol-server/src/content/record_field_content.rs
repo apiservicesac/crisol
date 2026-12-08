@@ -19,7 +19,7 @@ impl RecordFieldContent {
         field_name: &str,
     ) -> Result<&'a FieldDefinition, ApiError> {
         let field = schema.field(field_name)?;
-        if !field.kind.is_binary() || field.sensitive {
+        if !field.kind.is_binary() || field.confidentiality.is_sensitive() {
             return Err(ApiError::not_found(format!(
                 "`{}.{field_name}` has no content to serve",
                 schema.name
@@ -39,7 +39,7 @@ impl RecordFieldContent {
         for other in other_fields {
             let readable = schema
                 .field(other)
-                .is_ok_and(|candidate| !candidate.sensitive);
+                .is_ok_and(|candidate| !candidate.confidentiality.is_sensitive());
             if !readable {
                 return Err(ApiError::bad_request(format!(
                     "`{}.{other}` cannot be read",

@@ -110,7 +110,7 @@ impl ModelReflector {
                         "readonly",
                         field.readonly || ModelSchema::is_magic(&field.name),
                     )
-                    .with("translate", field.translate)
+                    .with("translate", field.translation.is_translated())
                     .with("store", Self::stored(field))
                     .with("index", field.index != FieldIndex::None)
                     .with("related", Self::related_path(field))

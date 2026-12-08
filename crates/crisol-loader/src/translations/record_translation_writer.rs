@@ -26,10 +26,11 @@ impl RecordTranslationWriter {
             let Ok(schema) = registry.model(&model) else {
                 continue;
             };
-            if !schema
-                .field(&field_name)
-                .is_ok_and(|field| field.translate && !field.translate_terms && field.has_column())
-            {
+            if !schema.field(&field_name).is_ok_and(|field| {
+                field.translation.is_translated()
+                    && !field.translation.is_by_terms()
+                    && field.has_column()
+            }) {
                 continue;
             }
             let mut modules = Vec::with_capacity(records.len());

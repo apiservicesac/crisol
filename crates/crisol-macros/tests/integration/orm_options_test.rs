@@ -4,8 +4,8 @@ use crate::support::TestDatabase;
 use chrono::{DateTime, NaiveDate, Utc};
 use crisol_core::typed::{Binary, Html, Image, Many2one, Properties};
 use crisol_core::{
-    CrisolError, DynamicDefault, FieldDefinition, FieldKind, FieldValues, ModelDefinition,
-    ModuleManifest, OnDelete, Value,
+    CrisolError, DynamicDefault, FieldDefault, FieldDefinition, FieldKind, FieldValues,
+    ModelDefinition, ModuleManifest, OnDelete, Value,
 };
 use crisol_macros::{extend, methods, model};
 use crisol_orm::{DiskAttachmentStore, Module, OrmError, RegistryBuilder};
@@ -230,8 +230,12 @@ fn field_options_become_definition_calls() {
             .unwrap()
             .clone()
     };
-    assert!(field("comment").translate && !field("comment").translate_terms);
-    assert!(field("layout").translate && field("layout").translate_terms);
+    assert!(
+        field("comment").translation.is_translated() && !field("comment").translation.is_by_terms()
+    );
+    assert!(
+        field("layout").translation.is_translated() && field("layout").translation.is_by_terms()
+    );
     assert_eq!(field("comment").kind, FieldKind::Html);
     assert_eq!(field("lead_properties").kind, FieldKind::Properties);
     let user = User::definition();
@@ -302,27 +306,33 @@ fn field_options_become_definition_calls() {
             .clone()
     };
     assert_eq!(field("type").string, "Type");
-    assert_eq!(field("type").default, Some(Value::from("task")));
     assert_eq!(
-        field("user_id").dynamic_default,
-        Some(DynamicDefault::CurrentUser)
+        field("type").default,
+        Some(FieldDefault::Value(Value::from("task")))
     );
     assert_eq!(
-        field("date_start").dynamic_default,
-        Some(DynamicDefault::Today)
+        field("user_id").default,
+        Some(FieldDefault::Dynamic(DynamicDefault::CurrentUser))
     );
     assert_eq!(
-        field("assigned_at").dynamic_default,
-        Some(DynamicDefault::Now)
+        field("date_start").default,
+        Some(FieldDefault::Dynamic(DynamicDefault::Today))
     );
     assert_eq!(
-        field("lang").dynamic_default,
-        Some(DynamicDefault::Language)
+        field("assigned_at").default,
+        Some(FieldDefault::Dynamic(DynamicDefault::Now))
     );
-    assert_eq!(field("tz").dynamic_default, Some(DynamicDefault::Timezone));
+    assert_eq!(
+        field("lang").default,
+        Some(FieldDefault::Dynamic(DynamicDefault::Language))
+    );
+    assert_eq!(
+        field("tz").default,
+        Some(FieldDefault::Dynamic(DynamicDefault::Timezone))
+    );
     assert_eq!(
         field("description").default,
-        Some(Value::from("<p>Describe the task</p>"))
+        Some(FieldDefault::Value(Value::from("<p>Describe the task</p>")))
     );
 }
 

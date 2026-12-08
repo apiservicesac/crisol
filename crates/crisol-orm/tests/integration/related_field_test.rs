@@ -108,7 +108,7 @@ async fn registry_resolves_kinds_and_paths() {
         ["partner_id", "country_id", "name"],
         "hops through related fields are expanded"
     );
-    assert!(name.translate && name.readonly);
+    assert!(name.translation.is_translated() && name.readonly);
 }
 
 #[tokio::test]
