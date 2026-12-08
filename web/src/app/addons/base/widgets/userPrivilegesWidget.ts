@@ -8,6 +8,7 @@ import type { Privilege } from '../../../core/api/types/privilegeCatalog';
 import { Combobox } from '../../../design/combobox/combobox';
 import type { ComboboxOption } from '../../../design/combobox/comboboxItems';
 import { FieldWidget } from '../../../views/form/widgets/fieldWidget';
+import { ScreenLoads } from '../../../views/shared/screenLoads';
 
 /**
  * The groups of a user as Odoo 19's user form shows them: one line per privilege of each application, whose
@@ -25,6 +26,11 @@ export class UserPrivilegesWidget extends FieldWidget {
   private readonly permissionApi = inject(PermissionApi);
   private readonly catalogQuery = injectQuery(() => this.permissionApi.privilegesQuery());
   protected readonly loading = computed(() => this.catalogQuery.isPending());
+
+  constructor() {
+    super();
+    ScreenLoads.holdWhile(computed(() => this.catalogQuery.isLoading()));
+  }
 
   protected readonly catalog = computed(() => this.catalogQuery.data() ?? null);
   protected readonly ids = computed<number[]>(() => {

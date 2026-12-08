@@ -6,6 +6,7 @@ import type { RecordGroup } from '../../core/api/types/readGroup';
 import { ActionSearchContext } from '../search/actionSearchContext';
 import { DomainAlgebra } from '../../core/arch/domainAlgebra';
 import { CollectionState } from '../search/collectionState';
+import { ScreenLoads } from '../shared/screenLoads';
 
 export interface GroupRecordsSource {
   model: Signal<string>;
@@ -31,6 +32,7 @@ export function injectGroupRecords(source: GroupRecordsSource) {
     }),
     enabled: source.expanded(),
   }));
+  ScreenLoads.holdWhile(computed(() => query.isLoading()));
   return {
     query,
     records: computed(() => query.data()?.records ?? []),

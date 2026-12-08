@@ -11,6 +11,7 @@ import { FormContext } from '../host/formContext';
 import { AddonComponent } from '../../../core/registry/addonComponent';
 import { FieldWidgetResolver } from '../../../core/registry/fieldWidgetResolver';
 import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
+import { ScreenLoads } from '../../shared/screenLoads';
 
 /** A field with its label (in groups) and the widget of its type; read-only simple values render as text. */
 @Component({
@@ -118,6 +119,10 @@ export class FieldNode {
   );
   private readonly loadedWidget = new AddonComponent(this.widgetDefinition);
   protected readonly widget = this.loadedWidget.component;
+
+  constructor() {
+    ScreenLoads.holdWhile(this.loadedWidget.loading);
+  }
   /** Odoo's `oe_avatar`: the record's picture sits left of the title, as Odoo 19 and 20 Enterprise. */
   private readonly isAvatar = computed(() => new ArchElementReader(this.node()).hasClass('oe_avatar'));
   protected readonly widgetInputs = computed(() => ({

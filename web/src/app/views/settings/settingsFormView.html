@@ -6,7 +6,7 @@
     <button crisol-button type="button" [disabled]="form.busy()" (click)="discard()">
       {{ 'settings.discard' | transloco }}
     </button>
-    <crisol-breadcrumbs [crumbs]="breadcrumbs()" />
+    <crisol-breadcrumbs [crumbs]="breadcrumbs.crumbs()" />
     @if (form.state.dirty()) {
       <span class="ml-1 text-sm whitespace-nowrap text-warning">{{ 'settings.unsaved' | transloco }}</span>
     }
@@ -71,11 +71,9 @@
           [title]="'errors.recordTitle' | transloco"
           [description]="message"
         />
-      } @else if (loading()) {
-        <crisol-form-skeleton class="m-4 block" />
       } @else if (noMatches()) {
         <crisol-empty-state icon="search" [title]="'settings.noMatches' | transloco" />
-      } @else {
+      } @else if (!loading()) {
         @for (app of shownApps(); track app.name) {
           <section [attr.id]="app.name" [attr.aria-label]="app.string">
             @if (context.query().trim() !== '') {

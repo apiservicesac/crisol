@@ -7,6 +7,7 @@ import { RecordApi } from '../../../core/api/recordApi';
 import { Button } from '../../../design/button/button';
 import { Input } from '../../../design/input/input';
 import { ToastStore } from '../../../core/feedback/toastStore';
+import { ScreenLoads } from '../../../views/shared/screenLoads';
 
 /**
  * Odoo's `res_config_invite_users` of General Settings: email addresses to invite (`web_create_users`, which with
@@ -83,6 +84,10 @@ export class InviteUsersWidget {
       offset: 0,
     }),
   );
+
+  constructor() {
+    ScreenLoads.holdWhile(computed(() => this.pending.isLoading()));
+  }
 
   protected async invite(): Promise<void> {
     const emails = this.addresses();

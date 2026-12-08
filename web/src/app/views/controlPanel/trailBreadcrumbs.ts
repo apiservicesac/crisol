@@ -7,6 +7,12 @@ import { CrisolUrl } from '../../core/router/crisolUrl';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import type { Breadcrumb } from './breadcrumbs';
 
+/** The breadcrumbs of a screen, and whether the names of its records are read. */
+export interface TrailBreadcrumbs {
+  crumbs: Signal<Breadcrumb[]>;
+  loaded: Signal<boolean>;
+}
+
 /**
  * The breadcrumbs of a stack: each action by its name and each record by its name, linked to the URL of its
  * stack; the last one is the screen shown, labelled by the screen itself.
@@ -14,7 +20,7 @@ import type { Breadcrumb } from './breadcrumbs';
 export function injectTrailBreadcrumbs(
   trail: Signal<readonly ResolvedStackEntry[]>,
   currentLabel: Signal<string>,
-): Signal<Breadcrumb[]> {
+): TrailBreadcrumbs {
   const recordApi = inject(RecordApi);
   const transloco = inject(TranslocoService);
   const crisolUrl = inject(CrisolUrl);
@@ -28,7 +34,7 @@ export function injectTrailBreadcrumbs(
   const names = injectQueries(() => ({
     queries: parentRecords().map((record) => recordApi.recordNameQuery(record.model, record.id)),
   }));
-  return computed(() => {
+  const crumbs = computed(() => {
     const recordNames = names().map((query) => query.data());
     const prefixes = actionStack.prefixes(trail());
     return prefixes.map((stack, index) => {
@@ -41,8 +47,9 @@ export function injectTrailBreadcrumbs(
           ? entry.action.name
           : entry.resId === CrisolUrl.newRecord
             ? transloco.translate('form.newRecord')
-            : (recordNames.shift() ?? `#${entry.resId.toString()}`);
+            : (recordNames.shift() ?? '');
       return { label, url: crisolUrl.serialize(stack) };
     });
   });
+  return { crumbs, loaded: computed(() => names().every((query) => !query.isPending())) };
 }

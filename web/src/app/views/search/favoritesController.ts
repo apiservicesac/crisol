@@ -33,9 +33,11 @@ export class FavoritesController {
   readonly favorites = computed(() => this.query.data() ?? []);
 
   constructor() {
+    this.collection.awaitDefaultSearch();
     effect(() => {
       const state = this.collection.state();
-      const favorites = this.query.data();
+      // Without its favorites the action still opens, with its search defaults.
+      const favorites = this.query.isError() ? [] : this.query.data();
       if (!favorites || !this.collection.searchReady() || state.defaultFavoriteHandled()) {
         return;
       }

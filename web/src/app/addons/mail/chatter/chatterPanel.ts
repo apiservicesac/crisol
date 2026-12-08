@@ -15,6 +15,7 @@ import { ChatterDays } from './chatterDays';
 import { FollowersMenu } from './followersMenu';
 import { ThreadActivityItem } from './threadActivityItem';
 import { ThreadMessageItem } from './threadMessageItem';
+import { ScreenLoads } from '../../../views/shared/screenLoads';
 
 export type ComposerKind = 'message' | 'note';
 
@@ -60,6 +61,10 @@ export class ChatterPanel {
     ...this.mailApi.threadQuery(this.model(), this.recordId() ?? 0),
     enabled: this.recordId() !== null,
   }));
+
+  constructor() {
+    ScreenLoads.holdWhile(computed(() => this.thread.isLoading()));
+  }
   protected readonly messageDays = computed(() =>
     ChatterDays.groupByDay(this.thread.data()?.messages ?? [], (date) => this.dates.relativeDay(date)),
   );

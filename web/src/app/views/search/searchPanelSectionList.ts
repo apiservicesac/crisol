@@ -8,6 +8,7 @@ import { Skeleton } from '../../design/skeleton/skeleton';
 import { ActionSearchContext } from './actionSearchContext';
 import type { CollectionState } from './collectionState';
 import type { SearchPanelSection } from './searchArch';
+import { ScreenLoads } from '../shared/screenLoads';
 
 /** A value of a search panel section: the record (or option) and how many records have it. */
 interface PanelValue {
@@ -69,6 +70,10 @@ export class SearchPanelSectionList {
       context: this.searchContext?.context() ?? {},
     }),
   );
+
+  constructor() {
+    ScreenLoads.holdWhile(computed(() => this.groups.isLoading()));
+  }
   protected readonly values = computed<PanelValue[]>(() =>
     (this.groups.data()?.groups ?? []).flatMap((group) => {
       const value = Array.isArray(group.value) ? group.value[0] : group.value;

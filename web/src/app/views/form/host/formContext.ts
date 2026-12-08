@@ -21,6 +21,8 @@ export class FormContext {
   /** Prefix of the input ids, unique per form (a list row edited inside a form has its own). */
   readonly idPrefix = signal('field-');
   readonly invalidFieldNames = signal<ReadonlySet<string>>(new Set());
+  /** A new record has its defaults (`startNewRecord` answered). */
+  readonly defaultsLoaded = signal(false);
   /** The last onchange asked: only its answer applies. */
   private onchangeSequence = 0;
 
@@ -46,6 +48,7 @@ export class FormContext {
    * server's defaults and computed values show under them.
    */
   async startNewRecord(context: Record<string, unknown>): Promise<void> {
+    this.defaultsLoaded.set(false);
     this.state.defaults.set({});
     this.state.given.set(new ActionContext(context).defaults());
     try {
@@ -54,6 +57,7 @@ export class FormContext {
     } catch {
       // The form still opens; saving applies the defaults.
     }
+    this.defaultsLoaded.set(true);
   }
 
   /** A writable computed field (its inverse), a field an onchange method watches, or a field a computed field of the form depends on. */

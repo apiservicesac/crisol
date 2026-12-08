@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { injectQuery } from '@tanstack/angular-query';
 import { RelatedTagsLoader } from '../../core/data/relatedTagsLoader';
 import { Tag } from '../../design/tag/tag';
+import { ScreenLoads } from './screenLoads';
 
 /** Odoo's `many2many_tags` outside forms (list cells, kanban cards): the records' names as chips in their colors. */
 @Component({
@@ -31,6 +32,10 @@ export class RelatedTags {
     ...this.loader.tagsQuery(this.relation(), this.ids(), this.colorField()),
     enabled: this.ids().length > 0,
   }));
+
+  constructor() {
+    ScreenLoads.holdWhile(computed(() => this.query.isLoading()));
+  }
   /** Unread tags show their id until the read answers. */
   protected readonly tags = computed(
     () => this.query.data() ?? this.ids().map((id) => ({ id, name: `#${id.toString()}`, color: 0 })),

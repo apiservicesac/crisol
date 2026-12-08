@@ -1,5 +1,6 @@
 import { Router } from '@angular/router';
 import { Viewport } from '../../core/layout/viewport';
+import { AddonComponent } from '../../core/registry/addonComponent';
 import { InstalledAddons } from '../../core/registry/installedAddons';
 import { RegistryTokens } from '../../core/registry/registryTokens';
 import { ActionStack } from '../../core/router/actionStack';
@@ -111,8 +112,8 @@ export class CollectionController {
   readonly searchArch = computed(() =>
     SearchArchParser.parseSearchArch(this.searchViewQuery.data()?.arch, this.fields()),
   );
-  /** The search view is read: the search defaults can apply. */
-  readonly searchReady = computed(() => this.searchViewQuery.isSuccess());
+  /** The search view is read (or failed, leaving no filters): the search defaults can apply. */
+  readonly searchReady = computed(() => !this.searchViewQuery.isPending());
   readonly groupableFields = computed(() =>
     Object.entries(this.fields())
       .flatMap(([name, field]) =>
@@ -176,7 +177,14 @@ export class CollectionController {
     const arch = this.viewQuery.data()?.arch;
     return arch ? this.fieldNamesOf(this.viewType(), arch) : [];
   });
-  private readonly ready = computed(() => this.fieldNames().length > 0 && !this.searchViewQuery.isPending());
+  /** Whether the records wait for the default favorite or search defaults (`FavoritesController`) before loading. */
+  private readonly defaultSearchAwaited = signal(false);
+  private readonly ready = computed(
+    () =>
+      this.fieldNames().length > 0 &&
+      !this.searchViewQuery.isPending() &&
+      (!this.defaultSearchAwaited() || this.state().defaultFavoriteHandled()),
+  );
 
   /** The record this action was opened from (`/crisol/contacts/5/attachments`): the model of the breadcrumb before. */
   readonly activeRecord = computed(() => {
@@ -219,11 +227,18 @@ export class CollectionController {
   readonly total = computed(() => this.recordsQuery.data()?.total ?? 0);
   readonly totalLimited = computed(() => this.recordsQuery.data()?.total_limited ?? false);
   readonly setupError = computed(() => this.fieldsQuery.error() ?? this.viewQuery.error());
+  private readonly viewComponentLoad = new AddonComponent(this.viewDefinition);
+  /** The component that draws the chosen view type, once its chunk has loaded. */
+  readonly viewComponent = this.viewComponentLoad.component;
   readonly loading = computed(
     () =>
       this.fieldsQuery.isPending() ||
       this.viewQuery.isPending() ||
       (this.ungrouped() ? this.recordsQuery.isPending() : this.groupsQuery.isPending()),
+  );
+  /** Everything the records' screen shows has loaded, or failed and shows why. */
+  readonly settled = computed(
+    () => this.setupError() !== null || (!this.loading() && !this.viewComponentLoad.loading()),
   );
   /** The action's help, the empty view's title and text. */
   readonly help = computed(() => ActionHelpParser.parseActionHelp(this.action().help));
@@ -258,6 +273,11 @@ export class CollectionController {
   /** Called once by the action page, from its constructor, with its breadcrumb stack. */
   follow(trail: Signal<readonly ResolvedStackEntry[]>): void {
     this.trailSource.set(trail);
+  }
+
+  /** The records wait until the default search of the action is applied (`state().defaultFavoriteHandled`). */
+  awaitDefaultSearch(): void {
+    this.defaultSearchAwaited.set(true);
   }
 
   /**

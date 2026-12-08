@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { PageTitle } from '../../core/router/pageTitle';
 import { HotkeyRegistry } from '../../core/hotkeys/hotkeyRegistry';
 import { FormSync } from '../form/host/formSync';
@@ -28,7 +38,6 @@ import { Breadcrumbs } from '../controlPanel/breadcrumbs';
 import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
 import { ControlPanel } from '../controlPanel/controlPanel';
 import { FormContext } from '../form/host/formContext';
-import { FormSkeleton } from '../form/formSkeleton';
 import type { LeaveConfirmation } from '../form/host/unsavedChangesGuard';
 import type { ModuleChanges } from './moduleChanges';
 import { ModuleChangesDialog } from './moduleChangesDialog';
@@ -37,6 +46,8 @@ import { SettingsArchReader } from './settingsArchReader';
 import { SearchText } from '../../core/format/searchText';
 import { SettingsContext } from './settingsContext';
 import { SettingsNode } from './settingsNode';
+import { ScreenReadiness } from '../shared/screenReadiness';
+import { ScreenLoads } from '../shared/screenLoads';
 
 /**
  * Odoo's settings form (`js_class="base_settings"`): the `<app>` sections of `res.config.settings` with their
@@ -54,7 +65,6 @@ import { SettingsNode } from './settingsNode';
     Button,
     ControlPanel,
     EmptyState,
-    FormSkeleton,
     SettingsNode,
     TranslocoPipe,
   ],
@@ -64,6 +74,7 @@ import { SettingsNode } from './settingsNode';
     SettingsContext,
     UnsavedChanges,
     { provide: UnsavedChanges.messageKey, useValue: 'settings.unsavedMessage' },
+    ScreenLoads,
     ScreenTrail,
     { provide: ArchButtonHost, useClass: SettingsButtonHost },
   ],
@@ -94,6 +105,8 @@ export class SettingsFormView implements LeaveConfirmation {
 
   /** The resolved stack; its top entry is the settings action. */
   readonly trail = input.required<ResolvedStackEntry[]>();
+  /** The settings record, its form and the breadcrumbs have loaded: the screen can show complete. */
+  readonly screenReady = output();
 
   protected readonly action = computed(() => {
     const top = this.trail().at(-1);
@@ -178,6 +191,10 @@ export class SettingsFormView implements LeaveConfirmation {
         untracked(() => void this.load());
       }
     });
+    ScreenReadiness.announce(
+      computed(() => this.setupError() !== null || (!this.loading() && this.breadcrumbs.loaded())),
+      this.screenReady,
+    );
     inject(HotkeyRegistry).register('s', () => void this.save());
     const pageTitle = inject(PageTitle);
     effect(() => {

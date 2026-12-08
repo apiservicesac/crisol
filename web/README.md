@@ -98,7 +98,7 @@ export function provideSale(): Provider[] {
 ```
 
 A view type component injects `CollectionController` (records, groups, columns, `openRecord`, `createRecord`) and
-shows its own skeleton while `loading()`; a field widget extends `FieldWidget`.
+shows its own skeleton while `loading()` (the first grouping of its records); a field widget extends `FieldWidget`.
 
 ## URLs
 
@@ -125,6 +125,8 @@ The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is
 - `core/router/actionResolver.ts` finds each path among `GET /api/v1/actions`; an unknown path shows the not found page. The app (navbar) is the one whose menus open the deepest action of the stack, as Odoo deduces it from the action.
 - An action whose only view mode is `form` (Odoo's settings actions, `settings` among them) shows the settings form of its model; its URL anchor names the app shown.
 - Every state lives in the URL, so reload and the browser's back and forward buttons restore any screen.
+- The screen shown stays while the next one loads out of sight (`pages/actionStack/screenSwitch.ts`): the action page, the form and the settings each say when their views, records and breadcrumb names have loaded (`screenReady`), and the next screen then takes the place of the previous one, complete. Only a first load with nothing to show draws a skeleton. Within a list the pager and the search keep the records shown until the next ones arrive, and switching between list and kanban loads the other view's arch and records first (`CollectionController.switchView`).
+- The «Loading…» pill at the bottom right (`design/loadingIndicator`) is the one loading indicator: it shows while any request to the server is on its way for longer than 400 ms, whatever sent it, as the API client counts them all (`core/api/pendingRequests.ts`).
 - An action opened from a record (`ActionStack.withAction`) whose `context` names `active_model_field` and `active_id_field` lists only the records pointing at it: `attachments` under a contact shows `res_model = res.partner` and `res_id = 5`, and its Upload button attaches the files to that contact.
 
 ## Conventions

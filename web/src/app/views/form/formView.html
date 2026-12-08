@@ -8,7 +8,7 @@
           {{ 'common.new' | transloco }}
         </button>
       }
-      <crisol-breadcrumbs [crumbs]="breadcrumbs()">
+      <crisol-breadcrumbs [crumbs]="breadcrumbs.crumbs()">
         @if (!viewport.isPhone()) {
           <crisol-gear-menu
             [actions]="gearActions()"
@@ -134,9 +134,7 @@
           <crisol-empty-state [title]="'form.notFound' | transloco" [description]="'form.notFoundHint' | transloco">
             <a crisol-button [routerLink]="parentUrl()">{{ current.name }}</a>
           </crisol-empty-state>
-        } @else if (loading()) {
-          <crisol-form-skeleton />
-        } @else {
+        } @else if (!loading()) {
           @for (element of layout().sheetNodes; track $index) {
             <crisol-form-node [node]="element" />
           }

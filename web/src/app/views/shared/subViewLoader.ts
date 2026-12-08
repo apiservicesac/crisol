@@ -8,6 +8,7 @@ import { CardFields } from '../kanban/cardFields';
 import type { CardField } from '../kanban/kanbanCard';
 import { type ListColumn } from '../list/listColumn';
 import { ListColumnBuilder } from '../list/listColumnBuilder';
+import { ScreenLoads } from './screenLoads';
 
 /** The relational field whose lines a sub-view shows. */
 export interface SubViewSource {
@@ -90,6 +91,10 @@ export class SubViewLoader {
   readonly lines = computed(() => this.linesQuery.data() ?? []);
   /** The lines are still being read. */
   readonly pending = computed(() => this.ids().length > 0 && this.linesQuery.isPending());
+
+  constructor() {
+    ScreenLoads.holdWhile(computed(() => this.linesQuery.isLoading()));
+  }
 
   /** Called once by the widget, from its constructor. */
   follow(source: SubViewSource): void {

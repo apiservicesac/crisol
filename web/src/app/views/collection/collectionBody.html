@@ -43,6 +43,6 @@
       }
     </crisol-empty-state>
   }
-} @else if (collection.viewDefinition(); as view) {
-  <crisol-addon-outlet [definition]="view" />
+} @else if (collection.viewComponent(); as view) {
+  <ng-container *ngComponentOutlet="view" />
 }

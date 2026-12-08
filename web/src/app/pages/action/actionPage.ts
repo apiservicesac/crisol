@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { PageTitle } from '../../core/router/pageTitle';
 import { ContentApi } from '../../core/api/contentApi';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -26,6 +26,8 @@ import { ActionSearchContext } from '../../views/search/actionSearchContext';
 import { FavoritesController } from '../../views/search/favoritesController';
 import { SearchBar } from '../../views/search/searchBar';
 import { SearchPanel } from '../../views/search/searchPanel';
+import { ScreenReadiness } from '../../views/shared/screenReadiness';
+import { ScreenLoads } from '../../views/shared/screenLoads';
 
 /**
  * The window action on top of the stack shown as a list or kanban: its control panel (New, breadcrumbs, gear and
@@ -51,7 +53,7 @@ import { SearchPanel } from '../../views/search/searchPanel';
     ViewSwitcher,
   ],
   templateUrl: './actionPage.html',
-  providers: [ActionSearchContext, CollectionController, FavoritesController, ScreenTrail],
+  providers: [ActionSearchContext, CollectionController, FavoritesController, ScreenLoads, ScreenTrail],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -63,6 +65,8 @@ export class ActionPage {
 
   /** The resolved breadcrumb stack; its last entry is this action without a record. */
   readonly trail = input.required<ResolvedStackEntry[]>();
+  /** The records, views and breadcrumbs have loaded: the screen can show complete. */
+  readonly screenReady = output();
 
   /** The selected records, which the Print menu prints. */
   protected readonly selectedIds = computed(() => [...this.collection.selection.ids()]);
@@ -93,6 +97,10 @@ export class ActionPage {
 
   constructor() {
     this.collection.follow(this.trail);
+    ScreenReadiness.announce(
+      computed(() => this.collection.settled() && this.breadcrumbs.loaded()),
+      this.screenReady,
+    );
     const pageTitle = inject(PageTitle);
     effect(() => {
       pageTitle.show(this.collection.action().name);

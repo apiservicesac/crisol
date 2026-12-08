@@ -11,6 +11,7 @@ import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import type { RelatedTag } from '../../../../core/data/relatedTag';
 import { RecordAutocomplete } from './recordAutocomplete';
 import { FieldWidget } from '../fieldWidget';
+import { ScreenLoads } from '../../../shared/screenLoads';
 
 /**
  * Tags: the related records' names as chips in their colors (`options="{'color_field': 'color'}"`), removable, and
@@ -59,6 +60,11 @@ export class Many2manyTagsWidget extends FieldWidget {
     ...this.recordApi.readQuery(this.field().relation ?? '', this.ids(), []),
     enabled: this.ids().length > 0 && Boolean(this.field().relation),
   }));
+
+  constructor() {
+    super();
+    ScreenLoads.holdWhile(computed(() => this.names.isLoading()));
+  }
   /** Names of tags just picked, shown until the read of the related records catches up. */
   private readonly pickedNames = signal<ReadonlyMap<number, string>>(new Map());
 

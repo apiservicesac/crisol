@@ -2,6 +2,7 @@ import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { AddonComponent } from '../../core/registry/addonComponent';
 import type { AddonDefinition } from '../../core/registry/addonDefinition';
+import { ScreenLoads } from './screenLoads';
 
 /** Draws the component of a registry entry (a systray item, a settings widget, the chatter) once it has loaded. */
 @Component({
@@ -17,4 +18,8 @@ export class AddonOutlet {
 
   private readonly loaded = new AddonComponent(this.definition);
   protected readonly component = this.loaded.component;
+
+  constructor() {
+    ScreenLoads.holdWhile(this.loaded.loading);
+  }
 }

@@ -4,6 +4,7 @@ import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../../../core/api/recordApi';
 import type { FieldValue } from '../../../../core/api/types/recordValues';
 import { FieldWidget } from '../fieldWidget';
+import { ScreenLoads } from '../../../shared/screenLoads';
 
 interface BadgeOption {
   value: string;
@@ -51,6 +52,11 @@ export class SelectionBadgeWidget extends FieldWidget {
     ...this.recordApi.nameSearchQuery(this.field().relation ?? '', ''),
     enabled: this.field().type === 'many2one' && Boolean(this.field().relation),
   }));
+
+  constructor() {
+    super();
+    ScreenLoads.holdWhile(computed(() => this.records.isLoading()));
+  }
 
   protected readonly options = computed<BadgeOption[]>(() => {
     if (this.field().type === 'many2one') {

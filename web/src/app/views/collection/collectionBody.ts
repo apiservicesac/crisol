@@ -1,18 +1,18 @@
+import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { Button } from '../../design/button/button';
 import { EmptyState } from '../../design/emptyState/emptyState';
-import { AddonOutlet } from '../shared/addonOutlet';
 import { CollectionController } from './collectionController';
 
 /**
  * The records of a list or kanban action: its errors, the empty view (the action's help, or clearing the search),
- * else the component of its view type (`RegistryTokens.viewTypes`), which shows its own skeleton while loading.
+ * else the component of its view type (`RegistryTokens.viewTypes`, loaded by `CollectionController`).
  */
 @Component({
   selector: 'crisol-collection-body',
-  imports: [AddonOutlet, Button, EmptyState, TranslocoPipe],
+  imports: [Button, EmptyState, NgComponentOutlet, TranslocoPipe],
   templateUrl: './collectionBody.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { PageTitle } from '../../core/router/pageTitle';
 import { AppLauncher } from '../../shell/appLauncher';
 import { Systray } from '../../shell/systray';
 
@@ -13,4 +14,8 @@ import { Systray } from '../../shell/systray';
   host: { class: 'block min-h-dvh home-backdrop' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomePage {}
+export class HomePage {
+  constructor() {
+    inject(PageTitle).show(null);
+  }
+}

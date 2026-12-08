@@ -14,7 +14,7 @@
       }
       <crisol-gear-menu [actions]="bulkActions.actions()" [boxed]="true" (selected)="bulkActions.run($event)" />
     } @else {
-      <crisol-breadcrumbs [crumbs]="breadcrumbs()">
+      <crisol-breadcrumbs [crumbs]="breadcrumbs.crumbs()">
         @if (collection.selection.count() === 0) {
           <crisol-gear-menu [actions]="bulkActions.actions()" (selected)="bulkActions.run($event)" />
         }

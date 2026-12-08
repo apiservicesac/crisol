@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, untracked } from '@angular/core';
 import { PageTitle } from '../../core/router/pageTitle';
 import { InstalledAddons } from '../../core/registry/installedAddons';
 import { RegistryTokens } from '../../core/registry/registryTokens';
 import { AddonOutlet } from '../shared/addonOutlet';
+import { ScreenReadiness } from '../shared/screenReadiness';
+import { ScreenLoads } from '../shared/screenLoads';
 import { HotkeyRegistry } from '../../core/hotkeys/hotkeyRegistry';
 import { FormLoader } from './host/formLoader';
 import { FormSync } from './host/formSync';
@@ -35,7 +37,6 @@ import { StatButtons } from '../controlPanel/statButtons';
 import { FormContext } from './host/formContext';
 import { ArchCapabilities } from '../../core/arch/archCapabilities';
 import { FormLayoutReader } from './formLayoutReader';
-import { FormSkeleton } from './formSkeleton';
 import { HeaderOverflow } from './headerOverflow';
 import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import { FormNode } from './nodes/formNode';
@@ -53,7 +54,6 @@ import type { LeaveConfirmation } from './host/unsavedChangesGuard';
     ControlPanel,
     EmptyState,
     FormNode,
-    FormSkeleton,
     HeaderOverflow,
     GearMenu,
     Icon,
@@ -70,6 +70,7 @@ import type { LeaveConfirmation } from './host/unsavedChangesGuard';
     FormSync,
     RecordEditor,
     UnsavedChanges,
+    ScreenLoads,
     ScreenTrail,
     { provide: ArchButtonHost, useClass: FormButtonHost },
   ],
@@ -101,6 +102,8 @@ export class FormView implements LeaveConfirmation {
 
   /** The resolved breadcrumb stack; its last entry is the record shown (`resId` an id or `new`). */
   readonly trail = input.required<ResolvedStackEntry[]>();
+  /** The record (or a new one's defaults), its form and the breadcrumbs have loaded: the screen can show complete. */
+  readonly screenReady = output();
 
   private readonly top = computed(() => {
     const top = this.trail().at(-1);
@@ -221,6 +224,15 @@ export class FormView implements LeaveConfirmation {
       newRecordContext: computed(() => (this.loader.ready() && this.isNew() ? this.action().context : null)),
       editable: computed(() => this.capabilities().edit || this.isNew()),
     });
+    ScreenReadiness.announce(
+      computed(
+        () =>
+          this.setupError() !== null ||
+          this.notFound() ||
+          (!this.loading() && this.breadcrumbs.loaded() && (!this.isNew() || this.form.defaultsLoaded())),
+      ),
+      this.screenReady,
+    );
     inject(HotkeyRegistry).register('s', () => void this.save());
     const pageTitle = inject(PageTitle);
     effect(() => {
