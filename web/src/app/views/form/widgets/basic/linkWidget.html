@@ -9,7 +9,7 @@
     }
   }
 } @else {
-  <div class="flex items-center gap-1.5">
+  <div class="flex min-w-0 items-center gap-1.5">
     @if (display() !== 'row') {
       @if (text()) {
         <a
@@ -28,7 +28,7 @@
     }
     <input
       crisolInput
-      class="flex-1"
+      class="w-72 max-w-full min-w-24 supports-[field-sizing:content]:w-auto supports-[field-sizing:content]:[field-sizing:content]"
       [type]="inputType()"
       appearance="inline"
       [id]="inputId()"
