@@ -4,7 +4,8 @@ export type InputAppearance = 'boxed' | 'inline' | 'title';
 
 /**
  * Text control look. `boxed` is the toolbar/dialog input; `inline` is the form field as Odoo draws it: no box, a line
- * under it on hover and focus, plain text when read-only; `title` is the same in the title's large type. An invalid
+ * under it on hover and focus, plain text when read-only; `title` is the same in the title's large type. A boxed
+ * input keeps its box when read-only and dashes it when disabled, so neither reads as plain text. An invalid
  * control (after a failed save) has the danger line on a pink background, as Odoo's, instead of its normal border.
  */
 @Directive({
@@ -41,7 +42,9 @@ export class Input {
     [
       'w-full min-w-0 text-ink outline-none transition-[border-color,box-shadow] placeholder:text-subtle',
       'disabled:cursor-not-allowed disabled:text-muted',
-      'read-only:border-transparent read-only:bg-transparent read-only:focus:ring-0',
+      this.appearance() === 'boxed'
+        ? 'disabled:border-dashed disabled:bg-sunken read-only:focus:ring-0'
+        : 'read-only:border-transparent read-only:bg-transparent read-only:focus:ring-0',
       Input.appearanceClasses[this.appearance()],
       this.invalid() ? Input.invalidClasses : Input.validClasses[this.appearance()],
       this.background(),

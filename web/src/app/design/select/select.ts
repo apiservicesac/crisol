@@ -58,7 +58,7 @@ export class Select {
     }
     return this.inline()
       ? 'border-transparent hover:border-line-strong focus:border-accent'
-      : 'border-line-strong focus:border-accent focus:ring-accent-soft';
+      : 'border-line-strong focus:border-accent focus:ring-accent-soft disabled:border-dashed disabled:bg-sunken';
   });
   private readonly background = computed(() => {
     if (this.invalid()) {
