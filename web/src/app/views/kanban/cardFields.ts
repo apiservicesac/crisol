@@ -1,4 +1,5 @@
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
+import { FieldPresentation } from '../../core/format/fieldPresentation';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import type { CardField } from './kanbanCard';
@@ -16,6 +17,7 @@ export function buildCardFields(arch: ArchElement, fields: FieldDescriptions): C
             widget: element.attrs['widget'] ?? null,
             invisible: element.attrs['invisible'],
             colorField: new ArchElementReader(element).optionText('color_field'),
+            presentation: FieldPresentation.of(element, field),
           },
         ]
       : [];

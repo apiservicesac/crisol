@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { FieldFormatter } from '../../../../core/format/fieldFormatter';
+import { DateTimeFormatter } from '../../../../core/format/dateTimeFormatter';
 import { Icon } from '../../../../design/icon/icon';
 import { Select } from '../../../../design/select/select';
 import { Tooltip } from '../../../../design/tooltip/tooltip';
@@ -45,7 +45,7 @@ import { FieldWidget } from '../fieldWidget';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TimezoneMismatchWidget extends FieldWidget {
-  private readonly formatter = inject(FieldFormatter);
+  private readonly dates = inject(DateTimeFormatter);
 
   protected readonly selected = computed(() => {
     const value = this.value();
@@ -83,7 +83,7 @@ export class TimezoneMismatchWidget extends FieldWidget {
     const sign = match[1] === '-' ? -1 : 1;
     const userMinutes = sign * (Number(match[2]) * 60 + Number(match[3]));
     const shifted = new Date(Date.now() + (userMinutes + new Date().getTimezoneOffset()) * 60_000);
-    return this.formatter.formatDateTime(shifted);
+    return this.dates.dateTime(shifted);
   }
 }
 

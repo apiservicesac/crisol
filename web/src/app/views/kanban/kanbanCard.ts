@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { FieldPresentation } from '../../core/format/fieldPresentation';
 import { FieldWidgetName } from '../../core/registry/fieldWidgetName';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { RecordMutations } from '../../core/data/recordMutations';
@@ -27,6 +28,8 @@ export interface CardField {
   invisible?: string | undefined;
   /** `many2many_tags` with `options="{'color_field': 'color'}"`: the related field holding each tag's color. */
   colorField?: string | null;
+  /** How its value reads: the widget, `digits` and an amount's currency field. */
+  presentation: FieldPresentation;
 }
 
 /**
@@ -146,7 +149,7 @@ export class KanbanCard {
   private readonly texts = computed(() =>
     this.shownFields().map((cardField) => ({
       ...cardField,
-      text: this.formatter.format(this.record()[cardField.name], cardField.field, cardField.widget),
+      text: this.formatter.format(this.record()[cardField.name], cardField.presentation, this.record()),
     })),
   );
   /** The card's title: the first field of the arch that is not an image (nor a file type icon). */

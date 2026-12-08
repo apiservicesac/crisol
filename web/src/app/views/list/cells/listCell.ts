@@ -76,7 +76,7 @@ export class ListCell {
   readonly record = input.required<ServerRecord>();
   protected readonly value = computed(() => this.record()[this.column().name]);
   protected readonly text = computed(() =>
-    this.formatter.format(this.value(), this.column().field, this.column().widget, this.column().digits),
+    this.formatter.format(this.value(), this.column().presentation, this.record()),
   );
   protected readonly colorIndex = computed(() => Number(this.value() ?? 0) || 0);
   protected readonly tagIds = computed(() => relationIds(this.value()));

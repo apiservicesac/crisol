@@ -1,4 +1,5 @@
 import type { FieldDescription, FieldDescriptions } from '../../core/api/types/fieldDescription';
+import { FieldPresentation } from '../../core/format/fieldPresentation';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { isNumericFieldType } from '../../core/format/fieldTypes';
@@ -22,8 +23,8 @@ export interface ListColumn {
   widget: string | null;
   /** `options="{'color_field': 'color'}"` of `many2many_tags`: the related field holding each tag's color. */
   colorField: string | null;
-  /** The decimals of the arch's `digits="[12, 6]"`, null for the default. */
-  digits: number | null;
+  /** How its values read: the widget, `digits` and an amount's currency field. */
+  presentation: FieldPresentation;
   /** Odoo's `sum="..."` or `avg="..."` on a numeric column: the footer and group rows show it; null shows nothing. */
   aggregate: 'sum' | 'avg' | null;
   /** The list is editable (`editable="top"` or `"bottom"`) and so is the field: its value changes in place. */
@@ -57,7 +58,7 @@ export function buildListColumns(arch: ArchElement, fields: FieldDescriptions, m
         imageField: index === 0 ? imageField : null,
         widget: element.attrs['widget'] ?? null,
         colorField: new ArchElementReader(element).optionText('color_field'),
-        digits: new ArchElementReader(element).digits(),
+        presentation: FieldPresentation.of(element, field),
         aggregate: listAggregate(element, field),
         editable: editableList && !field.readonly && !evaluateModifier(element.attrs['readonly'], {}),
       };

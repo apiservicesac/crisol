@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { DateTimeFormatter } from '../../core/format/dateTimeFormatter';
 import { ActionContext } from '../../core/actions/actionContext';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { MailApi } from '../../core/api/mailApi';
-import { LocaleStore } from '../../core/i18n/localeStore';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { Skeleton } from '../../design/skeleton/skeleton';
@@ -46,7 +46,7 @@ export class ChatterPanel {
 
   private readonly mailApi = inject(MailApi);
   private readonly actionRunner = inject(ActionRunner);
-  private readonly localeStore = inject(LocaleStore);
+  private readonly dates = inject(DateTimeFormatter);
   private readonly transloco = inject(TranslocoService);
   /** The breadcrumb stack of the form, under which the attachments open. */
   readonly trail = input.required<ResolvedStackEntry[]>();
@@ -61,7 +61,7 @@ export class ChatterPanel {
     enabled: this.recordId() !== null,
   }));
   protected readonly messageDays = computed(() =>
-    groupByDay(this.thread.data()?.messages ?? [], (date) => this.dayLabel(date)),
+    groupByDay(this.thread.data()?.messages ?? [], (date) => this.dates.relativeDay(date)),
   );
 
   protected toggleComposer(kind: ComposerKind): void {
@@ -93,17 +93,5 @@ export class ChatterPanel {
       viewXmlId: ChatterPanel.activityForm,
     });
     await this.mailApi.refresh();
-  }
-
-  private dayLabel(date: Date): string {
-    const today = new Date();
-    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
-    if (date.toDateString() === today.toDateString()) {
-      return this.transloco.translate('chatter.today');
-    }
-    if (date.toDateString() === yesterday.toDateString()) {
-      return this.transloco.translate('chatter.yesterday');
-    }
-    return date.toLocaleDateString(this.localeStore.localeTag(), { day: 'numeric', month: 'short', year: 'numeric' });
   }
 }

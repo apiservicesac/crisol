@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { DateTimeFormatter } from '../../core/format/dateTimeFormatter';
+import { FieldPresentation } from '../../core/format/fieldPresentation';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ContentUrls } from '../../core/api/contentUrls';
 import type { ThreadMessage, TrackingChange } from '../../core/api/types/threadData';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
-import { LocaleStore } from '../../core/i18n/localeStore';
 import { Avatar } from '../../design/avatar/avatar';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
@@ -28,7 +29,7 @@ export class ThreadMessageItem {
 
   private readonly contentUrls = inject(ContentUrls);
   private readonly fieldFormatter = inject(FieldFormatter);
-  private readonly localeStore = inject(LocaleStore);
+  private readonly dates = inject(DateTimeFormatter);
   readonly message = input.required<ThreadMessage>();
 
   protected readonly authorName = computed(() => {
@@ -42,19 +43,14 @@ export class ThreadMessageItem {
   protected readonly bubble = computed(
     () => this.message().message_type === ThreadMessageItem.commentType && !this.message().is_note,
   );
-  protected readonly time = computed(() =>
-    new Date(this.message().date).toLocaleTimeString(this.localeStore.localeTag(), {
-      hour: '2-digit',
-      minute: '2-digit',
-    }),
-  );
-  protected readonly fullDate = computed(() => this.fieldFormatter.formatDateTime(new Date(this.message().date)));
+  protected readonly time = computed(() => this.dates.timeOfDay(new Date(this.message().date)));
+  protected readonly fullDate = computed(() => this.dates.dateTime(new Date(this.message().date)));
 
   protected display(value: TrackingChange['old_value'], fieldType: string): string {
-    return this.fieldFormatter.format(trackedFieldValue(value, fieldType), {
-      type: trackedFieldType(fieldType),
-      string: '',
-    });
+    return this.fieldFormatter.format(
+      trackedFieldValue(value, fieldType),
+      new FieldPresentation({ type: trackedFieldType(fieldType), string: '' }),
+    );
   }
 
   protected authorAvatar(partnerId: number): string {

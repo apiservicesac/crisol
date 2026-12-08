@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { FieldPresentation } from '../../../core/format/fieldPresentation';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
@@ -63,7 +64,9 @@ export class AddressNode {
           return ArchElementReader.text(child);
         }
         const field = this.form.fields()[child.attrs['name'] ?? ''];
-        return field ? this.formatter.format(values[child.attrs['name'] ?? ''], field) : '';
+        return field
+          ? this.formatter.format(values[child.attrs['name'] ?? ''], FieldPresentation.of(child, field), values)
+          : '';
       })
       .filter((part) => part !== '')
       .join(' ');

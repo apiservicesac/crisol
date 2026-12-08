@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { FieldPresentation } from '../../core/format/fieldPresentation';
 import type { ArchNode } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
@@ -141,7 +142,14 @@ export class SettingsNode {
     if (!field?.readonly) {
       return null;
     }
-    return this.formatter.format(this.form.state.values()[this.element()?.attrs['name'] ?? ''], field) || null;
+    const element = this.element();
+    if (!element) {
+      return null;
+    }
+    const values = this.form.state.values();
+    return (
+      this.formatter.format(values[element.attrs['name'] ?? ''], FieldPresentation.of(element, field), values) || null
+    );
   });
   /** Odoo's `fw-bold` and `text-muted` on read-only fields. */
   protected readonly textClasses = computed(() => {

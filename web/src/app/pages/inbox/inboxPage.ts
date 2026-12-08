@@ -6,7 +6,7 @@ import { ContentUrls } from '../../core/api/contentUrls';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { MailApi } from '../../core/api/mailApi';
 import type { InboxNotification } from '../../core/api/types/inboxFeed';
-import { FieldFormatter } from '../../core/format/fieldFormatter';
+import { DateTimeFormatter } from '../../core/format/dateTimeFormatter';
 import { Avatar } from '../../design/avatar/avatar';
 import { Button } from '../../design/button/button';
 import { EmptyState } from '../../design/emptyState/emptyState';
@@ -33,7 +33,7 @@ export class InboxPage {
   private readonly mailApi = inject(MailApi);
   private readonly contentUrls = inject(ContentUrls);
   private readonly recordLinks = inject(RecordLinks);
-  private readonly fieldFormatter = inject(FieldFormatter);
+  private readonly dates = inject(DateTimeFormatter);
   private readonly errorReporter = inject(ErrorReporter);
 
   protected readonly inbox = injectQuery(() => this.mailApi.inboxQuery());
@@ -57,7 +57,7 @@ export class InboxPage {
   }
 
   protected when(date: string): string {
-    return this.fieldFormatter.formatDateTime(new Date(date));
+    return this.dates.dateTime(new Date(date));
   }
 
   protected async markRead(notificationId: number): Promise<void> {

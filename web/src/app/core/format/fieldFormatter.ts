@@ -1,48 +1,61 @@
 import { Injectable, inject } from '@angular/core';
-import { FieldWidgetName } from '../registry/fieldWidgetName';
 import { TranslocoService } from '@jsverse/transloco';
-import type { FieldDescription } from '../api/types/fieldDescription';
-import type { FieldValue } from '../api/types/recordValues';
-import { LocaleStore } from '../i18n/localeStore';
+import type { FieldValue, RecordValues } from '../api/types/recordValues';
+import { CurrencyStore } from '../data/currencyStore';
 import { pluralKey } from '../i18n/pluralKey';
-import { StrftimeFormatter } from './strftimeFormatter';
+import { FieldWidgetName } from '../registry/fieldWidgetName';
+import { DateTimeFormatter } from './dateTimeFormatter';
+import type { FieldPresentation } from './fieldPresentation';
+import { MonetaryFormatter } from './monetaryFormatter';
+import { NumberFormatter } from './numberFormatter';
+import { SizeFormatter } from './sizeFormatter';
 
 /**
- * Text of a stored value as lists, cards and read-only fields show it, dates and times in the formats of the user's
- * language. Empty values give "".
+ * Text of a stored value as lists, cards and read-only fields show it, by field type: numbers with the arch's
+ * `digits` (2 without), amounts with their currency, dates and times in the formats of the user's language, byte
+ * counts as sizes with `binary_size`. Empty values give "".
  */
 @Injectable({ providedIn: 'root' })
 export class FieldFormatter {
-  private readonly localeStore = inject(LocaleStore);
+  private static readonly defaultDecimals = 2;
+
   private readonly transloco = inject(TranslocoService);
+  private readonly numbers = inject(NumberFormatter);
+  private readonly dates = inject(DateTimeFormatter);
+  private readonly sizes = inject(SizeFormatter);
+  private readonly amounts = inject(MonetaryFormatter);
+  private readonly currencies = inject(CurrencyStore);
 
-  private static readonly sizeUnits = ['bytes', 'KB', 'MB', 'GB', 'TB'];
-
-  /**
-   * `widget` is the arch's: `binary_size` writes a byte count as a size. `digits` is the decimals of the arch's
-   * `digits="[12, 6]"` for floats and monetary values (2 without it).
-   */
-  format(
-    value: FieldValue | undefined,
-    field: FieldDescription,
-    widget: string | null = null,
-    digits: number | null = null,
-  ): string {
-    if (widget === FieldWidgetName.BinarySize && typeof value === 'number') {
-      return this.formatSize(value);
+  /** `record` holds the currency of an amount (`currencyField` of the presentation). */
+  format(value: FieldValue | undefined, presentation: FieldPresentation, record: RecordValues = {}): string {
+    const field = presentation.field;
+    if (presentation.widget === FieldWidgetName.BinarySize && typeof value === 'number') {
+      return this.sizes.format(value);
     }
     if (field.type === 'boolean') {
       return this.transloco.translate(value ? 'common.yes' : 'common.no');
     }
     if (field.type === 'one2many' || field.type === 'many2many') {
-      const count = Array.isArray(value) ? value.length : 0;
-      return count > 0 ? this.transloco.translate(pluralKey('values.recordCount', count), { count }) : '';
+      return this.relationCount(value);
     }
     if (value === undefined || value === null || value === false || value === '') {
       return '';
     }
-    const locale = this.localeStore.localeTag();
-    switch (field.type) {
+    return this.text(value, presentation, record);
+  }
+
+  /** A column's sum or average in a footer or group row. */
+  formatAggregate(value: number | undefined, presentation: FieldPresentation): string {
+    if (value === undefined) {
+      return '';
+    }
+    return presentation.field.type === 'integer'
+      ? this.numbers.format(value, 0)
+      : this.numbers.format(value, presentation.digits ?? FieldFormatter.defaultDecimals);
+  }
+
+  private text(value: FieldValue, presentation: FieldPresentation, record: RecordValues): string {
+    switch (presentation.field.type) {
       case 'many2one':
         return Array.isArray(value) ? String(value[1]) : String(value);
       case 'binary':
@@ -50,56 +63,31 @@ export class FieldFormatter {
       case 'image':
         return '';
       case 'selection':
-        return field.selection?.find(([key]) => key === value)?.[1] ?? String(value);
-      case 'float':
-      case 'monetary':
-        return this.formatNumber(Number(value), digits ?? 2);
+        return presentation.field.selection?.find(([key]) => key === value)?.[1] ?? String(value);
       case 'integer':
-        return this.formatNumber(Number(value), 0);
-      case 'date': {
-        const [year, month, day] = String(value).split('-').map(Number);
-        return new StrftimeFormatter(locale).format(
-          new Date(year ?? 1970, (month ?? 1) - 1, day ?? 1),
-          this.localeStore.dateFormat(),
-        );
-      }
+        return this.numbers.format(Number(value), 0);
+      case 'float':
+        return this.numbers.format(Number(value), presentation.digits ?? FieldFormatter.defaultDecimals);
+      case 'monetary':
+        return this.amount(Number(value), presentation, record);
+      case 'date':
+        return this.dates.date(String(value));
       case 'datetime':
-        return this.formatDateTime(new Date(String(value)));
+        return this.dates.dateTime(new Date(String(value)));
       default:
         return String(value);
     }
   }
 
-  /** A moment in the date and time formats of the user's language. */
-  formatDateTime(moment: Date): string {
-    return new StrftimeFormatter(this.localeStore.localeTag()).format(
-      moment,
-      `${this.localeStore.dateFormat()} ${this.localeStore.timeFormat()}`,
-    );
+  private amount(amount: number, presentation: FieldPresentation, record: RecordValues): string {
+    const currencyValue = presentation.currencyField ? record[presentation.currencyField] : null;
+    const currencyId = Array.isArray(currencyValue) ? currencyValue[0] : currencyValue;
+    const currency = typeof currencyId === 'number' ? this.currencies.format(currencyId) : null;
+    return this.amounts.format(amount, currency, presentation.digits);
   }
 
-  /** `32 bytes`, `1.21 KB`, `3.40 MB`, as Odoo's `human_size`. */
-  formatSize(bytes: number): string {
-    let size = bytes;
-    let unit = 0;
-    while (size >= 1024 && unit < FieldFormatter.sizeUnits.length - 1) {
-      size /= 1024;
-      unit++;
-    }
-    return `${unit === 0 ? this.formatNumber(size, 0) : this.formatNumber(size, 2)} ${FieldFormatter.sizeUnits[unit] ?? ''}`;
-  }
-
-  formatNumber(value: number, fractionDigits: number): string {
-    if (Number.isNaN(value)) {
-      return '';
-    }
-    return value.toLocaleString(this.localeStore.localeTag(), {
-      minimumFractionDigits: fractionDigits,
-      maximumFractionDigits: fractionDigits,
-    });
-  }
-
-  formatAggregate(value: number | undefined, field: FieldDescription): string {
-    return value === undefined ? '' : this.formatNumber(value, field.type === 'integer' ? 0 : 2);
+  private relationCount(value: FieldValue | undefined): string {
+    const count = Array.isArray(value) ? value.length : 0;
+    return count > 0 ? this.transloco.translate(pluralKey('values.recordCount', count), { count }) : '';
   }
 }

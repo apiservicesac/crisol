@@ -48,7 +48,7 @@ export class MobileRecordRow {
   private readonly texts = computed(() =>
     this.columns().map((column) => ({
       column,
-      text: this.formatter.format(this.record()[column.name], column.field, column.widget),
+      text: this.formatter.format(this.record()[column.name], column.presentation, this.record()),
     })),
   );
   protected readonly imageUrl = computed(() => {

@@ -1,4 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
+import { FieldPresentation } from '../../../core/format/fieldPresentation';
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/arch/expressions/expressionEvaluator';
@@ -104,9 +105,8 @@ export class FieldNode {
     return field
       ? this.formatter.format(
           this.form.state.values()[this.fieldName()],
-          field,
-          this.node().attrs['widget'] ?? null,
-          new ArchElementReader(this.node()).digits(),
+          FieldPresentation.of(this.node(), field),
+          this.form.state.values(),
         )
       : '';
   });

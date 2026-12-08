@@ -143,7 +143,7 @@ export class ListGroup {
     const group = this.group();
     return this.formatter.formatAggregate(
       aggregatedValue(column, group.aggregates[column.name], group.count),
-      column.field,
+      column.presentation,
     );
   }
 }

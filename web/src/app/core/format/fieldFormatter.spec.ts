@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { QueryClient } from '@tanstack/angular-query';
 import { ComponentTesting } from '../../../testing/componentTesting';
+import { FakeServer } from '../../../testing/fakeServer';
 import { QueryKeys } from '../api/queryKeys';
 import type { FieldDescription } from '../api/types/fieldDescription';
 import type { SessionInfo } from '../api/types/sessionInfo';
+import { DateTimeFormatter } from './dateTimeFormatter';
 import { FieldFormatter } from './fieldFormatter';
+import { FieldPresentation } from './fieldPresentation';
 
 describe('FieldFormatter', () => {
   const session: SessionInfo = {
@@ -12,18 +15,29 @@ describe('FieldFormatter', () => {
     company: { id: 1, name: 'My Company' },
     companies: [{ id: 1, name: 'My Company' }],
     groups: [],
-    lang_parameters: { date_format: '%d/%m/%Y', time_format: '%H:%M' },
+    lang_parameters: { date_format: '%d/%m/%Y', time_format: '%H:%M:%S' },
   };
   let formatter: FieldFormatter;
 
-  function field(type: FieldDescription['type'], extra: Partial<FieldDescription> = {}): FieldDescription {
-    return { type, string: type, ...extra };
+  function field(type: FieldDescription['type'], extra: Partial<FieldDescription> = {}): FieldPresentation {
+    return new FieldPresentation({ type, string: type, ...extra });
   }
 
   beforeEach(() => {
+    new FakeServer({
+      '/models/res.currency/search_read': () => ({
+        records: [{ id: 3, symbol: 'S/', position: 'before', decimal_places: 2 }],
+        total: 1,
+        total_limited: false,
+      }),
+    }).install();
     ComponentTesting.configure();
     TestBed.inject(QueryClient).setQueryData(QueryKeys.session(), session);
     formatter = TestBed.inject(FieldFormatter);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('writes empty values as nothing and booleans as yes or no', () => {
@@ -45,21 +59,43 @@ describe('FieldFormatter', () => {
     expect(formatter.format('unknown', selection)).toBe('unknown');
   });
 
-  it('writes numbers in the locale with their decimals', () => {
+  it('writes numbers in the locale with the digits of the arch', () => {
     expect(formatter.format(1234.5, field('float'))).toBe('1,234.50');
-    expect(formatter.format(1.234567, field('float'), null, 6)).toBe('1.234567');
+    const rate = new FieldPresentation({ type: 'float', string: 'Rate' }, null, 6);
+    expect(formatter.format(1.234567, rate)).toBe('1.234567');
+    expect(
+      formatter.format('0.266951234567', new FieldPresentation({ type: 'monetary', string: 'Rate' }, null, 12)),
+    ).toBe('0.266951234567');
     expect(formatter.format(1234, field('integer'))).toBe('1,234');
     expect(formatter.formatAggregate(10, field('integer'))).toBe('10');
+    expect(formatter.formatAggregate(1.5, rate)).toBe('1.500000');
     expect(formatter.formatAggregate(undefined, field('float'))).toBe('');
   });
 
+  it('writes an amount with the currency of its record', async () => {
+    const amount = new FieldPresentation({ type: 'monetary', string: 'Total' }, null, null, 'currency_id');
+    expect(formatter.format(1500, amount, { currency_id: [3, 'PEN'] })).toBe('1,500.00');
+    await new Promise((resolve) => setTimeout(resolve));
+    await TestBed.inject(QueryClient).refetchQueries();
+    TestBed.tick();
+    expect(formatter.format(1500, amount, { currency_id: [3, 'PEN'] })).toBe(`S/${String.fromCharCode(0xa0)}1,500.00`);
+    expect(formatter.format(1500, amount, {})).toBe('1,500.00');
+  });
+
   it('writes dates and times in the formats of the user language', () => {
+    const dates = TestBed.inject(DateTimeFormatter);
     expect(formatter.format('2026-12-07', field('date'))).toBe('07/12/2026');
-    expect(formatter.formatDateTime(new Date(2026, 11, 7, 9, 5))).toBe('07/12/2026 09:05');
+    expect(dates.dateTime(new Date(2026, 11, 7, 9, 5))).toBe('07/12/2026 09:05:00');
+    expect(dates.timeOfDay(new Date(2026, 11, 7, 9, 5))).toBe('09:05');
+    expect(dates.relativeDay(new Date(2026, 11, 7, 9), new Date(2026, 11, 7, 18))).toContain('chatter.today');
+    expect(dates.relativeDay(new Date(2026, 11, 6, 9), new Date(2026, 11, 7, 18))).toContain('chatter.yesterday');
+    expect(dates.relativeDay(new Date(2026, 11, 1, 9), new Date(2026, 11, 7, 18))).toBe('01/12/2026');
   });
 
   it('writes a byte count as a size with binary_size', () => {
-    expect(formatter.format(32, field('integer'), 'binary_size')).toBe('32 bytes');
-    expect(formatter.format(1240, field('integer'), 'binary_size')).toBe('1.21 KB');
+    const size = (bytes: number) =>
+      formatter.format(bytes, new FieldPresentation({ type: 'integer', string: 'Size' }, 'binary_size'));
+    expect(size(32)).toBe('32 bytes');
+    expect(size(1240)).toBe('1.21 KB');
   });
 });

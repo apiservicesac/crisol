@@ -223,6 +223,9 @@ export class ActionPage {
       if (column.imageField) {
         names.add(column.imageField);
       }
+      if (column.presentation.currencyField) {
+        names.add(column.presentation.currencyField);
+      }
       for (const dependency of column.field.depends ?? []) {
         names.add(dependency.split('.')[0] ?? dependency);
       }

@@ -83,7 +83,7 @@ export class ListView {
     const sum = grouped
       ? grouped.totals.aggregates[column.name]
       : this.records().reduce((total, record) => total + Number(record[column.name] || 0), 0);
-    return this.formatter.formatAggregate(aggregatedValue(column, sum, count), column.field);
+    return this.formatter.formatAggregate(aggregatedValue(column, sum, count), column.presentation);
   }
 
   protected isEdited(recordId: number): boolean {

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { FieldPresentation } from '../../core/format/fieldPresentation';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
@@ -39,12 +40,20 @@ export class StatButtons {
         (button) => button.tag === 'button' && !evaluateModifier(button.attrs['invisible'], this.form.state.values()),
       )
       .map((button) => {
-        const figureField = ArchElementReader.fields(button)[0]?.attrs['name'] ?? '';
+        const figure = ArchElementReader.fields(button)[0];
+        const figureField = figure?.attrs['name'] ?? '';
         const field = this.form.fields()[figureField];
         return {
           methodName: button.attrs['name'] ?? '',
           label: button.attrs['string'] ?? '',
-          figure: field ? this.formatter.format(this.form.state.values()[figureField], field) : '',
+          figure:
+            figure && field
+              ? this.formatter.format(
+                  this.form.state.values()[figureField],
+                  FieldPresentation.of(figure, field),
+                  this.form.state.values(),
+                )
+              : '',
         };
       }),
   );
