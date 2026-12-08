@@ -65,10 +65,6 @@
     "hint": "La dirección no corresponde a ninguna pantalla.",
     "home": "Ir al inicio"
   },
-  "action": {
-    "notFound": "Acción no encontrada",
-    "notFoundHint": "El menú no existe o no tienes acceso a él."
-  },
   "controlPanel": {
     "actions": "Acciones"
   },

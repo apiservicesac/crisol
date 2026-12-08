@@ -11,6 +11,13 @@ import type { ListSelection } from './listSelection';
 
 type BulkOperation = 'archive' | 'unarchive' | 'delete';
 
+/** The translation keys of each operation: its gear entry and what is said once done (`.one`, `.other`). */
+const operationKeys: Readonly<Record<BulkOperation, { label: string; done: string }>> = {
+  archive: { label: 'actions.archive', done: 'actions.done.archive' },
+  unarchive: { label: 'actions.unarchive', done: 'actions.done.unarchive' },
+  delete: { label: 'actions.delete', done: 'actions.done.delete' },
+};
+
 interface BulkRequest {
   operation: BulkOperation;
   ids: number[];
@@ -43,7 +50,7 @@ export function injectBulkActions(source: BulkActionsSource) {
     },
     onSuccess: async (operation, { ids }) => {
       source.selection.clear();
-      const message = transloco.translate(pluralKey(`actions.done.${operation}`, ids.length), { count: ids.length });
+      const message = transloco.translate(pluralKey(operationKeys[operation].done, ids.length), { count: ids.length });
       toastStore.show('success', message);
       await mutations.refresh(source.model());
     },
@@ -56,7 +63,7 @@ export function injectBulkActions(source: BulkActionsSource) {
     const noSelection = source.selection.count() === 0;
     const action = (value: BulkOperation, icon: GearAction['icon']): GearAction => ({
       value,
-      label: transloco.translate(`actions.${value}`),
+      label: transloco.translate(operationKeys[value].label),
       icon,
       disabled: noSelection,
     });

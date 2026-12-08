@@ -12,7 +12,7 @@ import { FieldWidget } from '../fieldWidget';
       <crisol-color-dot [color]="selected()" />
     } @else {
       <div class="flex flex-wrap items-center gap-1.5" role="radiogroup" [attr.aria-label]="field().string">
-        @for (color of colors; track color) {
+        @for (color of colors; track color; let index = $index) {
           <button
             type="button"
             role="radio"
@@ -20,7 +20,7 @@ import { FieldWidget } from '../fieldWidget';
             [class.ring-2]="color === selected()"
             [class.ring-accent]="color === selected()"
             [attr.aria-checked]="color === selected()"
-            [attr.aria-label]="'colors.' + color | transloco"
+            [attr.aria-label]="colorLabels[index] ?? '' | transloco"
             (click)="setValue(color)"
           >
             <crisol-color-dot [color]="color" />
@@ -33,6 +33,21 @@ import { FieldWidget } from '../fieldWidget';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColorPickerWidget extends FieldWidget {
+  /** The names of Odoo's twelve tag colors, by index. */
+  protected readonly colorLabels = [
+    'colors.0',
+    'colors.1',
+    'colors.2',
+    'colors.3',
+    'colors.4',
+    'colors.5',
+    'colors.6',
+    'colors.7',
+    'colors.8',
+    'colors.9',
+    'colors.10',
+    'colors.11',
+  ];
   protected readonly colors = Array.from({ length: ColorDot.colorCount }, (_, index) => index);
   protected readonly selected = computed(() => Number(this.value() ?? 0) || 0);
 }

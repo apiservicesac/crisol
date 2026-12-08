@@ -65,10 +65,6 @@
     "hint": "The address does not match any screen.",
     "home": "Go home"
   },
-  "action": {
-    "notFound": "Action not found",
-    "notFoundHint": "The menu does not exist or you have no access to it."
-  },
   "controlPanel": {
     "actions": "Actions"
   },
