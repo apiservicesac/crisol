@@ -1,13 +1,11 @@
-<div
-  class="flex h-9 items-center gap-1.5 overflow-hidden rounded-lg border border-line-strong bg-surface pl-2.5 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft"
->
-  <crisol-icon name="search" class="text-subtle" />
+<div crisol-search-box class="overflow-hidden pr-0">
   <div class="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
     @for (facet of facets(); track facet.key) {
       <crisol-facet-chip [facet]="facet" (removed)="state().removeFacet(facet.key, arch())" />
     }
     <input
-      class="h-full min-w-24 flex-1 bg-transparent outline-none placeholder:text-subtle"
+      crisolSearchInput
+      class="h-full min-w-24"
       type="text"
       role="combobox"
       autocomplete="off"

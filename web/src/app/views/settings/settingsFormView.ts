@@ -1,9 +1,9 @@
-import { Dialog } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { SearchInput } from '../../design/searchBox/searchInput';
+import { SearchBox } from '../../design/searchBox/searchBox';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
-import { firstValueFrom } from 'rxjs';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { ModelApi } from '../../core/api/modelApi';
 import { isRecordObject, trustServerJson } from '../../core/api/narrow';
@@ -13,8 +13,8 @@ import { Viewport } from '../../core/layout/viewport';
 import { AppTile } from '../../design/appTile/appTile';
 import { Button } from '../../design/button/button';
 import { Confirmation } from '../../design/confirmDialog/confirmation';
+import { DialogService } from '../../design/dialog/dialogService';
 import { EmptyState } from '../../design/emptyState/emptyState';
-import { Icon } from '../../design/icon/icon';
 import { ToastStore } from '../../core/feedback/toastStore';
 import { MenuStore } from '../../core/menus/menuStore';
 import { ActionResolver } from '../../core/router/actionResolver';
@@ -42,7 +42,18 @@ import { SettingsNode } from './settingsNode';
  */
 @Component({
   selector: 'crisol-settings-form-view',
-  imports: [AppTile, Breadcrumbs, Button, ControlPanel, EmptyState, FormSkeleton, Icon, SettingsNode, TranslocoPipe],
+  imports: [
+    SearchInput,
+    SearchBox,
+    AppTile,
+    Breadcrumbs,
+    Button,
+    ControlPanel,
+    EmptyState,
+    FormSkeleton,
+    SettingsNode,
+    TranslocoPipe,
+  ],
   providers: [FormContext, SettingsContext],
   templateUrl: './settingsFormView.html',
   host: {
@@ -67,7 +78,7 @@ export class SettingsFormView implements LeaveConfirmation {
   private readonly crisolUrl = inject(CrisolUrl);
   private readonly router = inject(Router);
   private readonly queryClient = inject(QueryClient);
-  private readonly dialog = inject(Dialog);
+  private readonly dialogs = inject(DialogService);
   private readonly confirmation = inject(Confirmation);
   private readonly toastStore = inject(ToastStore);
   private readonly transloco = inject(TranslocoService);
@@ -282,12 +293,11 @@ export class SettingsFormView implements LeaveConfirmation {
     if (changes.install.length === 0 && changes.uninstall.length === 0) {
       return changes;
     }
-    const dialogRef = this.dialog.open<boolean, ModuleChanges>(ModuleChangesDialog, {
+    const confirmed = await this.dialogs.open<boolean, ModuleChanges>(ModuleChangesDialog, {
+      label: this.transloco.translate('settings.modulesTitle'),
       data: changes,
-      ariaLabel: this.transloco.translate('settings.modulesTitle'),
-      backdropClass: 'bg-overlay',
     });
-    return (await firstValueFrom(dialogRef.closed)) === true ? changes : null;
+    return confirmed === true ? changes : null;
   }
 
   private async openAction(actionId: number): Promise<void> {

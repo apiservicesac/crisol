@@ -1,13 +1,12 @@
-import { Dialog } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { firstValueFrom } from 'rxjs';
 import { ContentUrls } from '../../core/api/contentUrls';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { MailApi } from '../../core/api/mailApi';
 import type { ThreadFollower } from '../../core/api/types/threadData';
 import { Avatar } from '../../design/avatar/avatar';
 import { Button } from '../../design/button/button';
+import { DialogService } from '../../design/dialog/dialogService';
 import { Icon } from '../../design/icon/icon';
 import { IconButton } from '../../design/iconButton/iconButton';
 import { AddFollowersDialog } from './addFollowersDialog';
@@ -28,7 +27,7 @@ export class FollowersMenu {
   static readonly partnerModel = 'res.partner';
 
   private readonly mailApi = inject(MailApi);
-  private readonly dialog = inject(Dialog);
+  private readonly dialogs = inject(DialogService);
   private readonly contentUrls = inject(ContentUrls);
   private readonly transloco = inject(TranslocoService);
   private readonly errorReporter = inject(ErrorReporter);
@@ -61,11 +60,9 @@ export class FollowersMenu {
 
   protected async addFollowers(): Promise<void> {
     this.open.set(false);
-    const reference = this.dialog.open<number[]>(AddFollowersDialog, {
-      ariaLabel: this.transloco.translate('mail.addFollowers'),
-      backdropClass: 'bg-overlay',
+    const partnerIds = await this.dialogs.open<number[]>(AddFollowersDialog, {
+      label: this.transloco.translate('mail.addFollowers'),
     });
-    const partnerIds = await firstValueFrom(reference.closed);
     if (partnerIds && partnerIds.length > 0) {
       await this.errorReporter.attempt(() => this.mailApi.subscribe(this.model(), this.recordId(), partnerIds));
     }
@@ -74,12 +71,10 @@ export class FollowersMenu {
   protected async editSubtypes(follower: ThreadFollower): Promise<void> {
     this.open.set(false);
     const request: FollowerSubtypesRequest = { model: this.model(), recordId: this.recordId(), follower };
-    const reference = this.dialog.open<number[], FollowerSubtypesRequest>(FollowerSubtypesDialog, {
+    const subtypeIds = await this.dialogs.open<number[], FollowerSubtypesRequest>(FollowerSubtypesDialog, {
+      label: this.transloco.translate('mail.editSubscription'),
       data: request,
-      ariaLabel: this.transloco.translate('mail.editSubscription'),
-      backdropClass: 'bg-overlay',
     });
-    const subtypeIds = await firstValueFrom(reference.closed);
     if (subtypeIds) {
       await this.errorReporter.attempt(() =>
         this.mailApi.subscribe(this.model(), this.recordId(), [follower.partner_id], subtypeIds),

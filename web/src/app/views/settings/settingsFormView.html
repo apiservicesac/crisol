@@ -18,12 +18,9 @@
     }
   </div>
   <div panelCenter>
-    <label
-      class="flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-2.5 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft"
-    >
-      <crisol-icon name="search" class="text-subtle" />
+    <label crisol-search-box>
       <input
-        class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-subtle"
+        crisolSearchInput
         type="search"
         [attr.aria-label]="'settings.search' | transloco"
         [placeholder]="'settings.search' | transloco"

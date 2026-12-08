@@ -39,7 +39,7 @@
         </p>
       }
 
-      <label class="mb-1.5 block text-md font-medium" for="login">{{ 'login.login' | transloco }}</label>
+      <label crisolFieldLabel for="login">{{ 'login.login' | transloco }}</label>
       <input
         crisolInput
         id="login"
@@ -51,7 +51,7 @@
         [invalid]="errorMessage() !== null"
         (input)="login.set(inputValue($event))"
       />
-      <label class="mb-1.5 block text-md font-medium" for="password">{{ 'login.password' | transloco }}</label>
+      <label crisolFieldLabel for="password">{{ 'login.password' | transloco }}</label>
       <input
         crisolInput
         id="password"

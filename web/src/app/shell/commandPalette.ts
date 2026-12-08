@@ -1,22 +1,23 @@
 import { DialogRef } from '@angular/cdk/dialog';
+import { SearchInput } from '../design/searchBox/searchInput';
+import { SearchBox } from '../design/searchBox/searchBox';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { matchesSearch } from '../core/format/searchText';
 import { AppTile } from '../design/appTile/appTile';
-import { Icon } from '../design/icon/icon';
 import { MenuStore } from '../core/menus/menuStore';
 import type { MenuDestination } from '../core/menus/navigationEntry';
 
 /** Ctrl K: jump to any app or menu by name. */
 @Component({
   selector: 'crisol-command-palette',
-  imports: [AppTile, Icon, TranslocoPipe],
+  imports: [SearchInput, SearchBox, AppTile, TranslocoPipe],
   template: `
-    <div class="flex h-13 items-center gap-2.5 border-b border-line px-4">
-      <crisol-icon name="search" class="text-muted" />
+    <div crisol-search-box appearance="bare">
       <input
-        class="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-subtle"
+        crisolSearchInput
+        class="text-lg"
         type="text"
         role="combobox"
         aria-expanded="true"

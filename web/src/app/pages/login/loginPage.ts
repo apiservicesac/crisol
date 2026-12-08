@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { FieldLabel } from '../../design/fieldLabel/fieldLabel';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ApiError } from '../../core/api/apiError';
@@ -12,7 +13,7 @@ import { SecondFactorForm } from './secondFactorForm';
 
 @Component({
   selector: 'crisol-login-page',
-  imports: [Button, Icon, Input, RouterLink, SecondFactorForm, TranslocoPipe],
+  imports: [FieldLabel, Button, Icon, Input, RouterLink, SecondFactorForm, TranslocoPipe],
   templateUrl: './loginPage.html',
   host: { class: 'grid min-h-dvh bg-surface md:grid-cols-2' },
   changeDetection: ChangeDetectionStrategy.OnPush,

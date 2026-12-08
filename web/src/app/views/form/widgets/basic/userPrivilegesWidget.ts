@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Checkbox } from '../../../../design/checkbox/checkbox';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { PermissionApi } from '../../../../core/api/permissionApi';
@@ -13,7 +14,7 @@ import { FieldWidget } from '../fieldWidget';
  */
 @Component({
   selector: 'crisol-user-privileges-widget',
-  imports: [Select, TranslocoPipe],
+  imports: [Checkbox, Select, TranslocoPipe],
   template: `
     @for (category of catalog()?.categories ?? []; track category.id) {
       <section class="mb-4">
@@ -47,16 +48,15 @@ import { FieldWidget } from '../fieldWidget';
         </h3>
         <div class="grid gap-1 py-1 md:grid-cols-2">
           @for (group of catalog()?.other_groups ?? []; track group.id) {
-            <label class="flex items-center gap-2 text-ui text-ink">
-              <input
-                type="checkbox"
-                class="accent-accent"
+            <span class="flex items-center gap-2 text-ui text-ink">
+              <crisol-checkbox
+                [inputId]="'other-group-' + group.id"
                 [checked]="ids().includes(group.id)"
                 [disabled]="readonly()"
-                (change)="toggle(group.id)"
+                (checkedChange)="toggle(group.id)"
               />
-              {{ group.name }}
-            </label>
+              <label [for]="'other-group-' + group.id">{{ group.name }}</label>
+            </span>
           }
         </div>
       </section>

@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
+import { SearchInput } from '../../design/searchBox/searchInput';
+import { SearchBox } from '../../design/searchBox/searchBox';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../../design/icon/icon';
 import type { SelectOption } from '../../design/select/select';
@@ -12,7 +14,7 @@ import { SearchMenu } from './searchMenu';
 /** Facet chips, free text that becomes a field search, and the toggle of the search menu. */
 @Component({
   selector: 'crisol-search-bar',
-  imports: [FacetChip, Icon, SearchMenu, TranslocoPipe],
+  imports: [SearchInput, SearchBox, FacetChip, Icon, SearchMenu, TranslocoPipe],
   templateUrl: './searchBar.html',
   host: {
     class: 'relative block',

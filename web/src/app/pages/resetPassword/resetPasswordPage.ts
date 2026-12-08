@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { FieldLabel } from '../../design/fieldLabel/fieldLabel';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
@@ -18,7 +19,7 @@ import { SecondFactorForm } from '../login/secondFactorForm';
  */
 @Component({
   selector: 'crisol-reset-password-page',
-  imports: [Button, Icon, Input, RouterLink, SecondFactorForm, Skeleton, TranslocoPipe],
+  imports: [FieldLabel, Button, Icon, Input, RouterLink, SecondFactorForm, Skeleton, TranslocoPipe],
   templateUrl: './resetPasswordPage.html',
   host: { class: 'grid min-h-dvh place-items-center bg-canvas p-4' },
   changeDetection: ChangeDetectionStrategy.OnPush,

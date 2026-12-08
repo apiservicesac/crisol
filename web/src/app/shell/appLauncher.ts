@@ -7,20 +7,21 @@ import {
   viewChild,
   type ElementRef,
 } from '@angular/core';
+import { SearchInput } from '../design/searchBox/searchInput';
+import { SearchBox } from '../design/searchBox/searchBox';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { matchesSearch } from '../core/format/searchText';
 import { Viewport } from '../core/layout/viewport';
 import { AppTile } from '../design/appTile/appTile';
 import { EmptyState } from '../design/emptyState/emptyState';
-import { Icon } from '../design/icon/icon';
 import { Skeleton } from '../design/skeleton/skeleton';
 import { MenuStore } from '../core/menus/menuStore';
 
 /** Home grid of apps. Typing anywhere on the page starts a search over apps and their menus. */
 @Component({
   selector: 'crisol-app-launcher',
-  imports: [AppTile, EmptyState, Icon, RouterLink, Skeleton, TranslocoPipe],
+  imports: [SearchInput, SearchBox, AppTile, EmptyState, RouterLink, Skeleton, TranslocoPipe],
   templateUrl: './appLauncher.html',
   host: { class: 'block', '(document:keydown)': 'focusSearchOnTyping($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,

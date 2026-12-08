@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { FieldLabel } from '../../design/fieldLabel/fieldLabel';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { SessionApi } from '../../core/api/sessionApi';
@@ -15,7 +16,7 @@ import { Input } from '../../design/input/input';
  */
 @Component({
   selector: 'crisol-second-factor-form',
-  imports: [Button, Icon, Input, TranslocoPipe],
+  imports: [FieldLabel, Button, Icon, Input, TranslocoPipe],
   templateUrl: './secondFactorForm.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
