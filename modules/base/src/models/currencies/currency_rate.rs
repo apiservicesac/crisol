@@ -21,6 +21,7 @@ pub struct CurrencyRate {
     pub name: NaiveDate,
     #[field(
         string = "Technical Rate",
+        digits = (16, 12),
         help = "The rate of the currency to the currency of rate 1",
         required,
         default = 1
@@ -28,6 +29,7 @@ pub struct CurrencyRate {
     pub rate: Decimal,
     #[field(
         string = "Company Rate",
+        digits = (16, 12),
         help = "The currency of rate 1 to the rate of the currency.",
         compute = "compute_company_rate",
         inverse = "inverse_company_rate",
@@ -36,6 +38,7 @@ pub struct CurrencyRate {
     pub company_rate: Decimal,
     #[field(
         string = "Inverse Company Rate",
+        digits = (16, 12),
         help = "The rate of the currency to the currency of rate 1 ",
         compute = InverseRate,
         inverse = InverseRate,

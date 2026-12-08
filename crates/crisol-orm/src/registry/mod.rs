@@ -13,6 +13,7 @@ mod method_override;
 mod method_registration;
 mod model_resolver;
 mod model_schema;
+mod precision_provider;
 mod record_observer;
 #[allow(clippy::module_inception)]
 mod registry;
@@ -40,6 +41,7 @@ pub(crate) use method_override::MethodOverride;
 pub(crate) use method_registration::MethodRegistration;
 pub(crate) use model_resolver::ModelResolver;
 pub use model_schema::ModelSchema;
+pub use precision_provider::PrecisionProvider;
 pub use record_observer::RecordObserver;
 pub use registry::Registry;
 pub use registry_builder::RegistryBuilder;

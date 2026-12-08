@@ -57,6 +57,11 @@ pub(crate) struct FieldOptions {
     pub implied_group: Option<LitStr>,
     pub group: Option<LitStr>,
     pub default_model: Option<LitStr>,
+    /// `digits = "Product Price"` or `digits = (16, 4)`: the decimals of a
+    /// float or monetary field, as builder tokens.
+    pub digits: Option<(Span, TokenStream)>,
+    /// `currency_field = "currency_id"` of a monetary field.
+    pub currency_field: Option<LitStr>,
 }
 
 impl FieldOptions {
@@ -68,7 +73,7 @@ impl FieldOptions {
     const KNOWN_OPTIONS: &'static str = "string, help, required, readonly, index, sensitive, secret, tracking, model_field, \
         text, selection, default, on_delete, inverse, search, relation, column, comodel_column, \
         compute, depends, aggregate, related, store, translate, max_bytes, max_width, max_height, \
-        config_parameter, implied_group, group, default_model";
+        config_parameter, implied_group, group, default_model, digits, currency_field";
 
     /// Whether `compute` names a type or a method.
     pub(crate) fn is_computed(&self) -> bool {
@@ -189,6 +194,8 @@ impl FieldOptions {
                     "implied_group" => options.implied_group = Some(meta.value()?.parse()?),
                     "group" => options.group = Some(meta.value()?.parse()?),
                     "default_model" => options.default_model = Some(meta.value()?.parse()?),
+                    "digits" => options.digits = Some((span, Self::parse_digits(&meta)?)),
+                    "currency_field" => options.currency_field = Some(meta.value()?.parse()?),
                     _ => {
                         return Err(meta.error(format!(
                             "unknown field option; expected one of: {}",
@@ -200,6 +207,26 @@ impl FieldOptions {
             })?;
         }
         Ok(options)
+    }
+
+    /// `"Product Price"` names a decimal precision, `(16, 4)` fixes one.
+    fn parse_digits(meta: &syn::meta::ParseNestedMeta) -> syn::Result<TokenStream> {
+        let value: Expr = meta.value()?.parse()?;
+        match &value {
+            Expr::Lit(syn::ExprLit {
+                lit: syn::Lit::Str(name),
+                ..
+            }) => Ok(quote!(.decimal_precision(#name))),
+            Expr::Tuple(tuple) if tuple.elems.len() == 2 => {
+                let precision = &tuple.elems[0];
+                let scale = &tuple.elems[1];
+                Ok(quote!(.digits(#precision, #scale)))
+            }
+            _ => Err(syn::Error::new_spanned(
+                value,
+                "`digits` takes a precision name (\"Product Price\") or `(precision, scale)`",
+            )),
+        }
     }
 
     fn parse_index(meta: &syn::meta::ParseNestedMeta) -> syn::Result<TokenStream> {

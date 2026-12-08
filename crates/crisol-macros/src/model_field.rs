@@ -152,6 +152,12 @@ impl ModelField {
         if let Some(model) = &options.default_model {
             calls.push(quote!(.default_model(#model)));
         }
+        if let Some((_, digits)) = &options.digits {
+            calls.push(digits.clone());
+        }
+        if let Some(currency_field) = &options.currency_field {
+            calls.push(quote!(.currency_field(#currency_field)));
+        }
         Ok(quote!(#constructor #(#calls)*))
     }
 
@@ -240,6 +246,22 @@ impl ModelField {
                     "a field cannot be both `text` and `selection`".to_owned(),
                 );
             }
+        }
+        if let Some((span, _)) = &options.digits
+            && !matches!(self.field_type, FieldType::Float | FieldType::Monetary)
+        {
+            return error(
+                *span,
+                format!("`digits` needs an f64 or Decimal field, not {kind}"),
+            );
+        }
+        if let Some(currency_field) = &options.currency_field
+            && !matches!(self.field_type, FieldType::Monetary)
+        {
+            return error(
+                currency_field.span(),
+                format!("`currency_field` needs a Decimal field, not {kind}"),
+            );
         }
         if let Some(method) = &options.selection_method
             && !self.is_textual()

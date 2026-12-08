@@ -29,6 +29,20 @@ async fn crud_with_translations_and_hidden_secrets() {
         )
         .await;
     assert!(user_fields.get("password_hash").is_none());
+    let (_, rate_fields, _) = server
+        .call(
+            "GET",
+            &format!("{models}/res.currency.rate/fields"),
+            Some(&cookie),
+            json!(null),
+        )
+        .await;
+    assert_eq!(
+        rate_fields["company_rate"]["digits"],
+        json!([16, 12]),
+        "the digits of a field come with its description"
+    );
+    assert!(rate_fields["company_rate"].get("currency_field").is_none());
 
     let (status, created, _) = server
         .call(

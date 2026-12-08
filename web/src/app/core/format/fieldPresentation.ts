@@ -4,7 +4,8 @@ import { ArchElementReader } from '../arch/archElementReader';
 
 /**
  * How a field shows wherever it is drawn (list cell, mobile row, kanban card, read-only form field), read once from
- * its arch element: the widget, the arch's `digits` and the `currency_field` of an amount.
+ * its arch element: the widget, the decimals and the `currency_field` of an amount. The field's own `digits` and
+ * `currency_field` apply unless the arch overrides them, as in Odoo.
  */
 export class FieldPresentation {
   constructor(
@@ -17,6 +18,11 @@ export class FieldPresentation {
 
   static of(element: ArchElement, field: FieldDescription): FieldPresentation {
     const reader = new ArchElementReader(element);
-    return new FieldPresentation(field, reader.widget(), reader.digits(), reader.optionText('currency_field'));
+    return new FieldPresentation(
+      field,
+      reader.widget(),
+      reader.digits() ?? field.digits?.[1] ?? null,
+      reader.optionText('currency_field') ?? field.currency_field ?? null,
+    );
   }
 }

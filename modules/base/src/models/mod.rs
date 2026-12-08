@@ -20,7 +20,9 @@ pub use automation::{CronUser, JobUser};
 pub use companies::Company;
 pub use countries::{Country, CountryGroup, CountryState};
 pub use currencies::{Currency, CurrencyInverseRate, CurrencyRate, InverseRate};
-pub use ir_model::{ExternalIdentifier, ReflectedField, ReflectedModel, ReflectedSelection};
+pub use ir_model::{
+    DecimalPrecision, ExternalIdentifier, ReflectedField, ReflectedModel, ReflectedSelection,
+};
 pub use ir_ui::{Filter, Menu, View, ViewMode, ViewType, WindowAction};
 pub use languages::Language;
 pub use mail_servers::MailServer;

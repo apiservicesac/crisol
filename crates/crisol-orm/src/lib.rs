@@ -35,7 +35,7 @@ pub use records::{
 };
 pub use registry::{
     AggregateTrigger, ChangeObserver, DefaultsProvider, DependencyPath, JobHandler, JobRun,
-    ModelSchema, RecordObserver, Registry, RegistryBuilder, RegistryHandle, RelatedTrigger,
-    SignInObserver, ViewProcessor,
+    ModelSchema, PrecisionProvider, RecordObserver, Registry, RegistryBuilder, RegistryHandle,
+    RelatedTrigger, SignInObserver, ViewProcessor,
 };
 pub use schema::{SchemaReport, SchemaSynchronizer};

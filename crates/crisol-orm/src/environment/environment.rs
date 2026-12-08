@@ -10,8 +10,8 @@ use crate::access::{
     AccessPolicy, AccessRule, FieldAccess, FieldAccessResolver, Operation, RecordGuard,
 };
 use crate::records::{
-    CreateExecutor, DisplayNameResolver, GroupExecutor, HierarchyResolver, OnchangeExecutor,
-    SearchExecutor,
+    CreateExecutor, DigitsResolver, DisplayNameResolver, GroupExecutor, HierarchyResolver,
+    OnchangeExecutor, SearchExecutor,
 };
 use crate::sql::SqlStatement;
 use crate::{GroupRow, OrmError, RecordSet, Registry};
@@ -248,6 +248,16 @@ impl Environment {
         xml_id: &str,
     ) -> Result<Option<i64>, OrmError> {
         ExternalReference::resolve(self, xml_id, Some(model)).await
+    }
+
+    /// The precision and scale of the model's float and monetary fields
+    /// that declare digits, see `DigitsResolver`.
+    pub async fn field_digits(
+        &mut self,
+        model: &str,
+    ) -> Result<HashMap<String, (u32, u32)>, OrmError> {
+        let registry = self.registry.clone();
+        DigitsResolver::resolve(self, registry.model(model)?).await
     }
 
     pub fn browse(&self, model: &str, ids: Vec<i64>) -> RecordSet {

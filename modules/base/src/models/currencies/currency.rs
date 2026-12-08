@@ -37,7 +37,7 @@ pub struct Currency {
         default = "after"
     )]
     pub position: String,
-    #[field(string = "Rounding", help = "Smallest unit, e.g. 0.01")]
+    #[field(string = "Rounding", help = "Smallest unit, e.g. 0.01", digits = (12, 6))]
     pub rounding: Decimal,
     #[field(
         string = "Decimal places",
@@ -72,6 +72,7 @@ pub struct Currency {
     pub rate_ids: One2many<CurrencyRate>,
     #[field(
         string = "Current Rate",
+        digits = (16, 12),
         help = "The rate of the currency to the currency of rate 1.",
         compute = "compute_current_rate",
         depends = ["rate_ids"]
@@ -79,6 +80,7 @@ pub struct Currency {
     pub rate: Decimal,
     #[field(
         string = "Inverse Rate",
+        digits = (16, 12),
         help = "The currency of rate 1 to the rate of the currency.",
         compute = CurrencyInverseRate,
         depends = ["rate"]

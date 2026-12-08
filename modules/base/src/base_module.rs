@@ -15,18 +15,18 @@ use crate::jobs::{
 use crate::models::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
     ApiKeyDescription, ApiKeyShow, Attachment, Bank, Company, ConfigParameter, ConfigSettings,
-    Country, CountryGroup, CountryState, CronUser, Currency, CurrencyRate, DefaultValue, Device,
-    DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group, GroupPrivilege,
-    IdentityCheckWizard, InstalledModule, JobUser, Language, MailServer, Menu, ModuleCategory,
-    ModuleDependency, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner, PartnerBank,
-    PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
+    Country, CountryGroup, CountryState, CronUser, Currency, CurrencyRate, DecimalPrecision,
+    DefaultValue, Device, DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group,
+    GroupPrivilege, IdentityCheckWizard, InstalledModule, JobUser, Language, MailServer, Menu,
+    ModuleCategory, ModuleDependency, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner,
+    PartnerBank, PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
     ReflectedSelection, ReportAction, Sequence, SequenceDateRange, Session, User, UserLog, View,
     WindowAction,
 };
 use crate::services::{
-    AddressFormatProcessor, ApiKeyDuration, BaseUrlRecorder, DefaultValues, FieldAccessLink,
-    IdentityCheck, LanguageActivation, NewUserGroups, PermissionGeneration, ReportRenderer,
-    VatLabelProcessor,
+    AddressFormatProcessor, ApiKeyDuration, BaseUrlRecorder, DecimalPrecisions, DefaultValues,
+    FieldAccessLink, IdentityCheck, LanguageActivation, NewUserGroups, PermissionGeneration,
+    ReportRenderer, VatLabelProcessor,
 };
 
 /// Registers the base models, methods, data, views, menus and translations.
@@ -40,6 +40,8 @@ impl Module for BaseModule {
         registry.model(ReflectedModel::definition());
         registry.model(ReflectedField::definition());
         registry.model(ReflectedSelection::definition());
+        registry.model(DecimalPrecision::definition());
+        registry.precision_provider(Arc::new(DecimalPrecisions));
         registry.model(View::definition());
         registry.model(WindowAction::definition());
         registry.model(Menu::definition());

@@ -22,6 +22,7 @@ impl RegistryValidator {
         Self::validate_model_references(models)?;
         Self::validate_resized_images(models)?;
         Self::validate_settings_parameters(models)?;
+        Self::validate_numeric_attributes(models)?;
         FieldAttachments::validate(models)
     }
 
@@ -233,6 +234,46 @@ impl RegistryValidator {
                         "{}.{}: a resized image needs `{source_name}` to be an image field of the same model",
                         schema.name, field.name
                     )));
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// `digits` only fit float and monetary fields, and a monetary field's
+    /// `currency_field` names a many2one of its model.
+    fn validate_numeric_attributes(
+        models: &BTreeMap<String, ModelSchema>,
+    ) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            for field in schema.fields() {
+                let invalid = |reason: &str| {
+                    Err(CrisolError::InvalidDefinition(format!(
+                        "{}.{}: {reason}",
+                        schema.name, field.name
+                    )))
+                };
+                if field.digits.is_some()
+                    && !matches!(field.kind, FieldKind::Float | FieldKind::Monetary)
+                {
+                    return invalid("`digits` needs a float or monetary field");
+                }
+                let Some(currency_field) = &field.currency_field else {
+                    continue;
+                };
+                if !matches!(field.kind, FieldKind::Monetary) {
+                    return invalid("`currency_field` needs a monetary field");
+                }
+                if field.digits.is_some() {
+                    return invalid("an amount takes its decimals from its currency, not `digits`");
+                }
+                let names_a_currency = schema
+                    .field(currency_field)
+                    .is_ok_and(|currency| matches!(currency.kind, FieldKind::Many2one { .. }));
+                if !names_a_currency {
+                    return invalid(&format!(
+                        "`currency_field` `{currency_field}` is not a many2one"
+                    ));
                 }
             }
         }

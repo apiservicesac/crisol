@@ -1,4 +1,5 @@
 mod currencies;
+mod ir_model;
 mod languages;
 mod mail_servers;
 mod modules;
@@ -12,6 +13,7 @@ mod users;
 mod views;
 
 pub use currencies::{CompanyRates, CurrencyFormat};
+pub use ir_model::DecimalPrecisions;
 pub use languages::{LanguageActivation, LanguageFormats, TimezoneOffset, Timezones};
 pub use mail_servers::MailServerSettings;
 pub use modules::ModuleChanges;

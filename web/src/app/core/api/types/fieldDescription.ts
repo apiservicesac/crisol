@@ -33,6 +33,10 @@ export interface FieldDescription {
   store?: boolean;
   /** An onchange method of the model watches the field (Odoo's `@api.onchange`). */
   onchange?: boolean;
+  /** Float and monetary fields: `[precision, scale]`, a named precision already resolved. */
+  digits?: [number, number];
+  /** Monetary fields: the many2one of the record holding the amount's currency. */
+  currency_field?: string;
 }
 
 export type FieldDescriptions = Record<string, FieldDescription | undefined>;

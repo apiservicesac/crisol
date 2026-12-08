@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use crisol_core::CrisolError;
+use crisol_core::{CrisolError, FieldDefinition, FieldKind};
 
 use super::{ConstraintRegistration, ExtensionRegistration, ModelSchema};
 
@@ -151,6 +151,34 @@ impl ModelResolver {
                 .push(constraint);
         }
         Ok(())
+    }
+
+    /// A monetary field without a `currency_field` takes the model's
+    /// `currency_id` when it has that many2one (Odoo's `get_currency_field`);
+    /// one with `digits` is an exact decimal (a rate), not an amount.
+    pub(crate) fn resolve_currency_fields(models: &mut BTreeMap<String, ModelSchema>) {
+        for schema in models.values_mut() {
+            let has_currency = schema
+                .field(ModelSchema::CURRENCY_FIELD)
+                .is_ok_and(|field| matches!(field.kind, FieldKind::Many2one { .. }));
+            if !has_currency {
+                continue;
+            }
+            let monetary: Vec<FieldDefinition> = schema
+                .fields()
+                .iter()
+                .filter(|field| {
+                    matches!(field.kind, FieldKind::Monetary)
+                        && field.currency_field.is_none()
+                        && field.digits.is_none()
+                })
+                .cloned()
+                .collect();
+            for mut field in monetary {
+                field.currency_field = Some(ModelSchema::CURRENCY_FIELD.to_owned());
+                schema.put_field(field);
+            }
+        }
     }
 
     /// A model's `rec_name` is a single-valued field; without one, `name`

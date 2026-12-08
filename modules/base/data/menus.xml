@@ -216,6 +216,11 @@
         <field name="path">fields-selection</field>
         <field name="res_model">ir.model.fields.selection</field>
     </record>
+    <record id="action_decimal_precision_form" model="ir.actions.act_window">
+        <field name="name">Decimal Accuracy</field>
+        <field name="path">decimal-accuracy</field>
+        <field name="res_model">decimal.precision</field>
+    </record>
     <record id="action_model_data" model="ir.actions.act_window">
         <field name="name">External Identifiers</field>
         <field name="path">external-identifiers</field>
@@ -495,6 +500,11 @@
         <field name="name">Fields Selection</field>
         <field name="parent_id" ref="next_id_9"/>
         <field name="action_id" ref="action_model_fields_selection"/>
+    </record>
+    <record id="menu_decimal_precision_form" model="ir.ui.menu">
+        <field name="name">Decimal Accuracy</field>
+        <field name="parent_id" ref="next_id_9"/>
+        <field name="action_id" ref="action_decimal_precision_form"/>
     </record>
     <record id="menu_action_attachment" model="ir.ui.menu">
         <field name="name">Attachments</field>

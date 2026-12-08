@@ -93,6 +93,12 @@ Char, text and html fields only. The column is `jsonb` keyed by language code: `
 
 Fields holding XML (view architectures) are translated term by term, like Odoo's `xml_translate`: `FieldDefinition::text("arch_db").translate_terms()` (macro: `#[field(translate = "terms", text)]`). Every language keeps the same structure with its own texts and labels; writing the source (`en_US`) value drops the other languages, which the translation import rebuilds from the new terms (see `docs/07-translations.md`).
 
+### Decimals and currencies
+
+Float and monetary fields declare their decimals like Odoo's `digits=`: fixed, `FieldDefinition::float("ratio").digits(16, 4)` (`#[field(digits = (16, 4))]`), or a named `decimal.precision`, `FieldDefinition::float("price_unit").decimal_precision("Product Price")` (`#[field(digits = "Product Price")]`), whose decimals `base` reads from its records (2 for a name without one, as `precision_get`). The module that uses a precision ships its `decimal.precision` record.
+
+A monetary field without digits is an amount: its currency is the many2one its `currency_field` names (`#[field(currency_field = "company_currency_id")]`), `currency_id` when the model has one, as Odoo's `get_currency_field`. A monetary field with digits is an exact decimal without currency (a rate). `GET /fields` gives both resolved (`"digits": [16, 4]`, `"currency_field": "currency_id"`), so views need no `digits` or `options` to show them; an arch's own still wins.
+
 Data files load translations with a `lang` attribute; the other values of the record load first, then each language is written with the environment switched to it:
 
 ```xml

@@ -9,7 +9,9 @@ use super::FieldLabels;
 /// `GET /fields`: what the client needs to render and validate each field,
 /// with labels in the user's language; computed fields list what they
 /// depend on (`depends`), for the form's onchange, and whether they are stored; one2many fields name the many2one
-/// pointing back (`relation_field`), which new lines get; fields an onchange method watches carry `onchange`.
+/// pointing back (`relation_field`), which new lines get; fields an onchange method watches carry `onchange`;
+/// float and monetary fields with digits carry them resolved (`digits: [16, 2]`) and monetary fields their
+/// `currency_field`, as Odoo's `fields_get`, so the client needs no view options for them.
 /// Fields hidden to the user are left out and read-only ones (computed fields without an inverse among them) are
 /// marked so.
 pub(crate) struct FieldMetadata;
@@ -21,6 +23,7 @@ impl FieldMetadata {
         schema: &ModelSchema,
         labels: &FieldLabels,
         dynamic: &HashMap<String, Vec<SelectionOption>>,
+        digits: &HashMap<String, (u32, u32)>,
         field_access: Option<&FieldAccess>,
     ) -> Json {
         let mut fields = Map::new();
@@ -36,11 +39,16 @@ impl FieldMetadata {
                 continue;
             }
             let mut description = Self::field(field, labels, dynamic.get(&field.name), level);
-            if let (true, Some(object)) = (
-                schema.triggers_onchange(&field.name),
-                description.as_object_mut(),
-            ) {
-                object.insert("onchange".into(), Json::Bool(true));
+            if let Some(object) = description.as_object_mut() {
+                if schema.triggers_onchange(&field.name) {
+                    object.insert("onchange".into(), Json::Bool(true));
+                }
+                if let Some((precision, scale)) = digits.get(&field.name) {
+                    object.insert("digits".into(), json!([precision, scale]));
+                }
+                if let Some(currency_field) = &field.currency_field {
+                    object.insert("currency_field".into(), json!(currency_field));
+                }
             }
             fields.insert(field.name.clone(), description);
         }

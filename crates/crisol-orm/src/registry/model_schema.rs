@@ -58,6 +58,8 @@ impl ModelSchema {
     pub const PARENT_PATH: &'static str = "parent_path";
     /// The default `rec_name`.
     pub const NAME: &'static str = "name";
+    /// The many2one holding the currency of the monetary fields of a model.
+    pub const CURRENCY_FIELD: &'static str = "currency_id";
 
     pub fn from_definition(definition: ModelDefinition, module: &str) -> Self {
         let mut schema = Self {

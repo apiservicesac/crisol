@@ -37,7 +37,9 @@ impl MetadataEndpoints {
             .environment
             .as_superuser(async |environment| Self::dynamic_selections(environment, schema).await)
             .await;
-        let body = FieldMetadata::describe(schema, &labels, &dynamic?, field_access.as_deref());
+        let digits = scope.environment.field_digits(&model).await?;
+        let body =
+            FieldMetadata::describe(schema, &labels, &dynamic?, &digits, field_access.as_deref());
         scope.commit().await?;
         Ok(Json(body))
     }

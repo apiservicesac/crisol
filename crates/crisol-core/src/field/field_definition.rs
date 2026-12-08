@@ -2,8 +2,9 @@ use std::sync::Arc;
 
 use super::{
     AggregateDefinition, ComputeSource, DynamicDefault, FieldComputation, FieldComputer,
-    FieldConfidentiality, FieldDefault, FieldIndex, FieldInverse, FieldKind, FieldSearch,
-    FieldTranslation, InverseSource, OnDelete, RelatedField, SelectionOption, SettingsParameters,
+    FieldConfidentiality, FieldDefault, FieldDigits, FieldIndex, FieldInverse, FieldKind,
+    FieldSearch, FieldTranslation, InverseSource, OnDelete, RelatedField, SelectionOption,
+    SettingsParameters,
 };
 use crate::Value;
 
@@ -37,6 +38,12 @@ pub struct FieldDefinition {
     /// Changes are logged in the record's chatter by `mail.thread`, in
     /// this order (Odoo's `tracking=True` / `tracking=2`).
     pub tracking: Option<u32>,
+    /// The decimals of a float or monetary field (Odoo's `digits=`).
+    pub digits: Option<FieldDigits>,
+    /// On a monetary field, the many2one of the record holding its currency
+    /// (Odoo's `currency_field=`); `currency_id` by default when the model
+    /// has one.
+    pub currency_field: Option<String>,
     /// On an integer field holding a record id, the char field naming its
     /// model (Odoo's `Many2oneReference(model_field='res_model')`): the
     /// permission engine's `related` scope follows it to the record.
@@ -71,6 +78,8 @@ impl FieldDefinition {
             selection_method: None,
             tracking: None,
             model_field: None,
+            digits: None,
+            currency_field: None,
         }
     }
 
@@ -239,6 +248,25 @@ impl FieldDefinition {
     /// `mail.thread`, ordered by `sequence` (Odoo's `tracking=sequence`).
     pub fn tracking(mut self, sequence: u32) -> Self {
         self.tracking = Some(sequence);
+        self
+    }
+
+    /// Keeps `scale` decimals of `precision` digits (Odoo's `digits=(16, 4)`).
+    pub fn digits(mut self, precision: u32, scale: u32) -> Self {
+        self.digits = Some(FieldDigits::Fixed { precision, scale });
+        self
+    }
+
+    /// Keeps the decimals of a named `decimal.precision` (Odoo's
+    /// `digits='Product Price'`).
+    pub fn decimal_precision(mut self, name: &str) -> Self {
+        self.digits = Some(FieldDigits::Named(name.to_owned()));
+        self
+    }
+
+    /// The many2one of the record holding the currency of a monetary field.
+    pub fn currency_field(mut self, field_name: &str) -> Self {
+        self.currency_field = Some(field_name.to_owned());
         self
     }
 

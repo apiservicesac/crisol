@@ -4,8 +4,8 @@ use std::sync::Arc;
 use crisol_core::{CrisolError, ModuleManifest};
 
 use super::{
-    AggregateTrigger, ChangeObserver, DefaultsProvider, JobHandler, ModelSchema, RecordObserver,
-    RelatedTrigger, SignInObserver, ViewProcessor,
+    AggregateTrigger, ChangeObserver, DefaultsProvider, JobHandler, ModelSchema, PrecisionProvider,
+    RecordObserver, RelatedTrigger, SignInObserver, ViewProcessor,
 };
 use crate::MethodChain;
 
@@ -24,6 +24,7 @@ pub struct Registry {
     pub(crate) record_observers: Vec<Arc<dyn RecordObserver>>,
     pub(crate) view_processors: Vec<Arc<dyn ViewProcessor>>,
     pub(crate) sign_in_observers: Vec<Arc<dyn SignInObserver>>,
+    pub(crate) precision_provider: Option<Arc<dyn PrecisionProvider>>,
     /// Job handlers by name (`base.autovacuum`).
     pub(crate) job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
     pub(crate) module_order: Vec<String>,
@@ -102,6 +103,11 @@ impl Registry {
     /// The observers of users signing in, in module order.
     pub fn sign_in_observers(&self) -> &[Arc<dyn SignInObserver>] {
         &self.sign_in_observers
+    }
+
+    /// What reads the digits of named decimal precisions, when a module registers one.
+    pub fn precision_provider(&self) -> Option<&Arc<dyn PrecisionProvider>> {
+        self.precision_provider.as_ref()
     }
 
     /// The view processors, in module order.

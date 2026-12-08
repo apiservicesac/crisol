@@ -8,8 +8,8 @@ use crisol_core::{
 use super::{
     ChangeObserver, CheckMessages, ConstraintRegistration, DefaultsProvider, DelegationResolver,
     ExtensionRegistration, JobHandler, MethodChainBuilder, MethodOverride, MethodRegistration,
-    ModelResolver, ModelSchema, RecordObserver, Registry, RegistryValidator, RelatedResolver,
-    SignInObserver, TriggerIndex, ViewProcessor,
+    ModelResolver, ModelSchema, PrecisionProvider, RecordObserver, Registry, RegistryValidator,
+    RelatedResolver, SignInObserver, TriggerIndex, ViewProcessor,
 };
 use crate::{MethodDefinition, MethodHandler, Module};
 
@@ -31,6 +31,7 @@ pub struct RegistryBuilder {
     record_observers: Vec<Arc<dyn RecordObserver>>,
     view_processors: Vec<Arc<dyn ViewProcessor>>,
     sign_in_observers: Vec<Arc<dyn SignInObserver>>,
+    precision_provider: Option<Arc<dyn PrecisionProvider>>,
     job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
     errors: Vec<CrisolError>,
 }
@@ -133,6 +134,11 @@ impl RegistryBuilder {
         self.view_processors.push(processor);
     }
 
+    /// Registers what reads the digits of named decimal precisions.
+    pub fn precision_provider(&mut self, provider: Arc<dyn PrecisionProvider>) {
+        self.precision_provider = Some(provider);
+    }
+
     pub fn defaults_provider(&mut self, provider: Arc<dyn DefaultsProvider>) {
         self.defaults_providers.push(provider);
     }
@@ -178,6 +184,7 @@ impl RegistryBuilder {
         RegistryValidator::validate_relations(&models)?;
         RelatedResolver::resolve(&mut models)?;
         ModelResolver::resolve_record_names(&mut models)?;
+        ModelResolver::resolve_currency_fields(&mut models);
         RegistryValidator::validate_models(&models)?;
         let check_messages = CheckMessages::of(&models)?;
         let triggers = TriggerIndex::build(&models)?;
@@ -195,6 +202,7 @@ impl RegistryBuilder {
             record_observers: self.record_observers,
             view_processors: self.view_processors,
             sign_in_observers: self.sign_in_observers,
+            precision_provider: self.precision_provider,
             job_handlers: self.job_handlers,
             module_order: order,
             available_modules: Vec::new(),
