@@ -1,0 +1,49 @@
+@if (viewport.isPhone()) {
+  <button
+    type="button"
+    cdkOverlayOrigin
+    #origin="cdkOverlayOrigin"
+    class="flex h-control items-center gap-1.5 rounded-sm border border-accent-line bg-accent-soft px-3 font-semibold text-accent"
+    [attr.aria-expanded]="open()"
+    (click)="open.set(!open())"
+  >
+    {{ currentLabel() }}<crisol-icon name="chevronDown" [size]="14" />
+  </button>
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="origin"
+    [cdkConnectedOverlayOpen]="open()"
+    [cdkConnectedOverlayPositions]="positions"
+    (overlayOutsideClick)="open.set(false)"
+    (detach)="open.set(false)"
+  >
+    <div class="mt-1 w-56 rounded-md border border-line bg-surface p-1 shadow-overlay" role="menu">
+      @for (step of steps(); track step.value) {
+        <button
+          type="button"
+          role="menuitemradio"
+          class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-left disabled:cursor-default"
+          [class]="step.value === current() ? 'font-semibold text-accent' : 'text-ink hover:bg-sunken'"
+          [attr.aria-checked]="step.value === current()"
+          [disabled]="!clickable() || form.busy()"
+          (click)="choose(step.value)"
+        >
+          {{ step.label }}
+        </button>
+      }
+    </div>
+  </ng-template>
+} @else {
+  @for (step of steps(); track step.value; let first = $first) {
+    <button
+      type="button"
+      [class]="stepClasses(step.value === current(), first)"
+      [disabled]="!clickable() || form.busy()"
+      [attr.aria-current]="step.value === current() ? 'step' : null"
+      (click)="choose(step.value)"
+    >
+      <span [class]="fillClasses(step.value === current(), first)"></span>
+      <span class="relative">{{ step.label }}</span>
+    </button>
+  }
+}
