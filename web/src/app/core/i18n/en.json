@@ -555,6 +555,7 @@
         "contract": "Contract",
         "invoices": "Invoices",
         "deliveries": "Deliveries",
+        "priority": "Priority",
         "payments": "Payments",
         "documents": "Documents",
         "purchases": "Purchases",
@@ -575,6 +576,10 @@
         "invoiced": "Invoiced",
         "immediate": "Immediate payment",
         "days30": "30 days",
+        "priorityNormal": "Normal",
+        "priorityGood": "Good",
+        "priorityVeryGood": "Very good",
+        "priorityExcellent": "Excellent",
         "days60": "60 days",
         "price": "Price too high",
         "delay": "Delivery delay"

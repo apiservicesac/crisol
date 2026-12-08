@@ -15,6 +15,7 @@ import type { ServerRecord } from '../../core/api/types/recordValues';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Avatar } from '../../design/avatar/avatar';
 import { Badge } from '../../design/badge/badge';
+import { PriorityStars } from '../../design/priorityStars/priorityStars';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
 import { MimetypeIcon } from '../../design/icon/mimetypeIcon';
@@ -46,7 +47,7 @@ export interface CardField {
  */
 @Component({
   selector: 'crisol-kanban-card',
-  imports: [Avatar, Badge, Button, Icon, RelatedTags],
+  imports: [Avatar, Badge, Button, Icon, PriorityStars, RelatedTags],
   templateUrl: './kanbanCard.html',
   host: {
     class:
@@ -134,6 +135,7 @@ export class KanbanCard {
           entry.name !== this.titleField()?.name &&
           entry.text !== '' &&
           entry.widget !== FieldWidgetName.Badge &&
+          entry.widget !== FieldWidgetName.Priority &&
           entry.widget !== FieldWidgetName.ImageMimetype &&
           !KanbanCard.isRelationList(entry.field),
       )
@@ -154,6 +156,23 @@ export class KanbanCard {
     this.texts()
       .filter((entry) => entry.widget === FieldWidgetName.Badge && entry.text !== '')
       .map((entry) => ({ text: entry.text, tone: DecorationTone.of(entry.node, this.record()) })),
+  );
+
+  /** `widget="priority"` fields: their stars beside the badges. */
+  protected readonly priorities = computed(() =>
+    this.shownFields()
+      .filter((cardField) => cardField.widget === FieldWidgetName.Priority)
+      .map((cardField) => {
+        const selection = cardField.field.selection ?? [];
+        return {
+          name: cardField.name,
+          labels: selection.slice(1).map(([, label]) => label),
+          level: Math.max(
+            selection.findIndex(([value]) => value === this.record()[cardField.name]),
+            0,
+          ),
+        };
+      }),
   );
 
   protected highlighted(button: ArchElement): boolean {

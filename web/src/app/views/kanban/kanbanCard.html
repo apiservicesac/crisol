@@ -31,8 +31,11 @@
         [colorField]="tags.colorField ?? null"
       />
     }
-    @if (badges().length > 0) {
+    @if (badges().length > 0 || priorities().length > 0) {
       <span class="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
+        @for (priority of priorities(); track priority.name) {
+          <crisol-priority-stars [labels]="priority.labels" [level]="priority.level" [readonly]="true" />
+        }
         @for (badge of badges(); track $index) {
           <crisol-badge [tone]="badge.tone">{{ badge.text }}</crisol-badge>
         }

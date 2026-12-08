@@ -23,6 +23,11 @@
     @case ('button') {
       <crisol-button-node [node]="node()" />
     }
+    @case ('widget') {
+      @if (node().attrs['name'] === 'web_ribbon') {
+        <crisol-ribbon-node [node]="node()" />
+      }
+    }
     @case ('newline') {}
     @case ('footer') {}
     @default {

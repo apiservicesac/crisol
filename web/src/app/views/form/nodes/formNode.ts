@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
+import { RibbonNode } from './ribbonNode';
 import { FormContext } from '../host/formContext';
 import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
 import { ButtonNode } from './buttonNode';
@@ -16,7 +17,7 @@ import { TitleNode } from './titleNode';
  */
 @Component({
   selector: 'crisol-form-node',
-  imports: [ButtonNode, FieldNode, GroupNode, NotebookNode, TitleNode],
+  imports: [ButtonNode, FieldNode, GroupNode, NotebookNode, TitleNode, RibbonNode],
   templateUrl: './formNode.html',
   host: { '[class]': 'hostClasses()' },
   changeDetection: ChangeDetectionStrategy.OnPush,

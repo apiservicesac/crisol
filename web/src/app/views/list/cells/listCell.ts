@@ -8,13 +8,15 @@ import { Avatar } from '../../../design/avatar/avatar';
 import { Badge } from '../../../design/badge/badge';
 import { Checkbox } from '../../../design/checkbox/checkbox';
 import { ColorDot } from '../../../design/colorDot/colorDot';
+import { PriorityStars } from '../../../design/priorityStars/priorityStars';
 import { DecorationTone } from '../../shared/decorationTone';
 import { RelatedTags } from '../../shared/relatedTags';
 import { BooleanCell } from './booleanCell';
 import type { ListColumn } from '../listColumn';
 
 /** How a cell shows its value, from the column's field type and the arch's `widget`. */
-type CellPresentation = 'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 'color' | 'badge' | 'tags' | 'text';
+type CellPresentation =
+  'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 'color' | 'priority' | 'badge' | 'tags' | 'text';
 
 /**
  * One cell, as Odoo's list renders it: the column carrying the arch's image and a `many2one_avatar` get an avatar
@@ -24,7 +26,7 @@ type CellPresentation = 'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 
  */
 @Component({
   selector: 'td[crisol-list-cell]',
-  imports: [Avatar, Badge, BooleanCell, Checkbox, ColorDot, RelatedTags],
+  imports: [Avatar, Badge, BooleanCell, Checkbox, ColorDot, PriorityStars, RelatedTags],
   template: `
     @switch (presentation()) {
       @case ('avatar') {
@@ -44,6 +46,9 @@ type CellPresentation = 'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 
       }
       @case ('color') {
         <crisol-color-dot [color]="colorIndex()" />
+      }
+      @case ('priority') {
+        <crisol-priority-stars [labels]="priorityLabels()" [level]="priorityLevel()" [readonly]="true" />
       }
       @case ('badge') {
         <crisol-badge [tone]="badgeTone()">{{ text() }}</crisol-badge>
@@ -81,6 +86,16 @@ export class ListCell {
   protected readonly text = computed(() =>
     this.formatter.format(this.value(), this.column().presentation, this.record()),
   );
+  /** `widget="priority"`: a star per selection value above the first, filled up to the record's. */
+  protected readonly priorityLabels = computed(() =>
+    (this.column().field.selection ?? []).slice(1).map(([, label]) => label),
+  );
+  protected readonly priorityLevel = computed(() =>
+    Math.max(
+      (this.column().field.selection ?? []).findIndex(([value]) => value === this.value()),
+      0,
+    ),
+  );
   protected readonly colorIndex = computed(() => Number(this.value() ?? 0) || 0);
   protected readonly tagIds = computed(() => ServerJson.relationIds(this.value()));
   protected readonly presentation = computed<CellPresentation>(() => {
@@ -97,6 +112,9 @@ export class ListCell {
     }
     if (column.widget === FieldWidgetName.ColorPicker) {
       return 'color';
+    }
+    if (column.widget === FieldWidgetName.Priority) {
+      return 'priority';
     }
     if (column.widget === FieldWidgetName.Many2manyTags && column.field.type === 'many2many') {
       return 'tags';

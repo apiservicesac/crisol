@@ -7,5 +7,6 @@ export enum FieldWidgetName {
   ImageMimetype = 'image_mimetype',
   Many2manyTags = 'many2many_tags',
   Many2oneAvatar = 'many2one_avatar',
+  Priority = 'priority',
   Statusbar = 'statusbar',
 }

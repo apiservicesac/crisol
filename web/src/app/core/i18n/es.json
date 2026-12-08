@@ -555,6 +555,7 @@
         "contract": "Contrato",
         "invoices": "Facturas",
         "deliveries": "Entregas",
+        "priority": "Prioridad",
         "payments": "Pagos",
         "documents": "Documentos",
         "purchases": "Compras",
@@ -575,6 +576,10 @@
         "invoiced": "Facturado",
         "immediate": "Pago inmediato",
         "days30": "30 días",
+        "priorityNormal": "Normal",
+        "priorityGood": "Buena",
+        "priorityVeryGood": "Muy buena",
+        "priorityExcellent": "Excelente",
         "days60": "60 días",
         "price": "Precio muy alto",
         "delay": "Plazo de entrega"

@@ -46,6 +46,16 @@ export class SampleOrderModel {
             ['invoiced', 'designCatalog.sample.values.invoiced'],
           ],
         },
+        priority: {
+          type: 'selection',
+          string: 'designCatalog.sample.fields.priority',
+          selection: [
+            ['0', 'designCatalog.sample.values.priorityNormal'],
+            ['1', 'designCatalog.sample.values.priorityGood'],
+            ['2', 'designCatalog.sample.values.priorityVeryGood'],
+            ['3', 'designCatalog.sample.values.priorityExcellent'],
+          ],
+        },
         payment_term: {
           type: 'selection',
           string: 'designCatalog.sample.fields.paymentTerm',
@@ -83,6 +93,7 @@ export class SampleOrderModel {
       },
       views: {
         list: `<list>
+            <field name="priority" widget="priority" optional="show"/>
             <field name="name"/>
             <field name="date_order"/>
             <field name="partner_id" widget="many2one_avatar"/>
@@ -98,6 +109,7 @@ export class SampleOrderModel {
             <field name="name"/>
             <field name="partner_id"/>
             <field name="amount_total"/>
+            <field name="priority" widget="priority"/>
             <field name="date_order"/>
             <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
             <field name="state" widget="badge" decoration-info='{"op": "==", "left": {"field": "state"}, "right": {"value": "sent"}}' decoration-success='{"op": "==", "left": {"field": "state"}, "right": {"value": "sale"}}' decoration-danger='{"op": "==", "left": {"field": "state"}, "right": {"value": "cancel"}}'/>
@@ -137,11 +149,13 @@ export class SampleOrderModel {
                   <field name="purchase_count" widget="statinfo"/>
                 </button>
               </div>
+              <widget name="web_ribbon" title="designCatalog.sample.fields.signed" bg_color="text-bg-success" invisible='{"op": "not", "operand": {"field": "is_signed"}}'/>
               <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
               <group>
                 <group>
                   <field name="partner_id"/>
                   <field name="user_id"/>
+                  <field name="priority" widget="priority"/>
                   <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
                   <field name="email" widget="email"/>
                   <field name="phone" widget="phone"/>
@@ -227,6 +241,7 @@ export class SampleOrderModel {
       contract: false,
       invoice_count: id % 3,
       delivery_count: 1,
+      priority: String(id % 4),
       payment_count: id % 2,
       document_count: 4,
       purchase_count: 2,

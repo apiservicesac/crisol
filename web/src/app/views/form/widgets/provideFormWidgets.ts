@@ -52,6 +52,7 @@ export function provideFormWidgets(): Provider {
     image_url: () => import('./basic/imageUrlWidget').then((module) => module.ImageUrlWidget),
     many2many_tags: tags,
     phone: link,
+    priority: () => import('./basic/priorityWidget').then((module) => module.PriorityWidget),
     selection_badge: () => import('./basic/selectionBadgeWidget').then((module) => module.SelectionBadgeWidget),
     timezone_mismatch: () =>
       import('../../../addons/base/widgets/timezoneMismatchWidget').then((module) => module.TimezoneMismatchWidget),
