@@ -21,15 +21,21 @@ export class FormContext {
   /** Prefix of the input ids, unique per form (a list row edited inside a form has its own). */
   readonly idPrefix = signal('field-');
   readonly invalidFieldNames = signal<ReadonlySet<string>>(new Set());
+  /** The last onchange asked: only its answer applies. */
+  private onchangeSequence = 0;
 
   /** A widget changed a field: computed fields of the form that depend on it are recomputed by the server. */
   async fieldChanged(fieldName: string): Promise<void> {
     if (!this.triggersOnchange(fieldName)) {
       return;
     }
+    const sequence = ++this.onchangeSequence;
     try {
       const values = await this.recordApi.onchange(this.model(), this.state.serializedValues(this.fields()), fieldName);
-      this.state.applyComputed(values);
+      // An answer to an older change would put back values computed from edits made since.
+      if (sequence === this.onchangeSequence) {
+        this.state.applyComputed(values);
+      }
     } catch {
       // Saving reports what is wrong with the values.
     }

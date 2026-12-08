@@ -34,4 +34,24 @@ describe('FormContext', () => {
     await form.fieldChanged('phone');
     expect(calls).toEqual([]);
   });
+
+  it('applies only the answer to the last change when answers arrive out of order', async () => {
+    const answers: ((values: RecordValues) => void)[] = [];
+    const recordApi: Pick<RecordApi, 'onchange'> = {
+      onchange: () =>
+        new Promise<RecordValues>((resolve) => {
+          answers.push(resolve);
+        }),
+    };
+    TestBed.configureTestingModule({ providers: [FormContext, { provide: RecordApi, useValue: recordApi }] });
+    const form = TestBed.inject(FormContext);
+    form.fields.set({ phone: { type: 'char', string: 'Phone', onchange: true } });
+    const first = form.fieldChanged('phone');
+    const second = form.fieldChanged('phone');
+    answers[1]?.({ phone: 'second' });
+    await second;
+    answers[0]?.({ phone: 'first' });
+    await first;
+    expect(form.state.values()['phone']).toBe('second');
+  });
 });
