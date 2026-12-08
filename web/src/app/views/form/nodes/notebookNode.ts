@@ -22,7 +22,7 @@ import { FormContext } from '../host/formContext';
     <div ngTabs>
       <div
         ngTabList
-        class="mt-5.5 flex gap-0.5 overflow-x-auto shadow-[inset_0_-1px_var(--color-line)]"
+        class="mt-5.5 flex overflow-x-auto shadow-[inset_0_-1px_var(--color-line)]"
         [(selectedTab)]="selectedPage"
       >
         @for (page of pages(); track page.key) {
