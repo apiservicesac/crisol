@@ -36,6 +36,7 @@
     }
   },
   "shell": {
+    "darkMode": "Modo oscuro",
     "home": "Inicio",
     "mainMenu": "Menú principal",
     "openMenu": "Abrir el menú",

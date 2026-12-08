@@ -1,0 +1,39 @@
+/* The dark theme: the same tokens with dark values, on `<html data-theme="dark">` (the user's choice in the user
+   menu, else the system's preference; core/preferences/themeStore.ts). */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-canvas: #101317;
+  --color-surface: #181c21;
+  --color-sunken: #20252b;
+  --color-line: #2c3238;
+  --color-line-strong: #3d454d;
+  --color-ink: #e7eaed;
+  --color-label: #e7eaed;
+  --color-muted: #a7b0b9;
+  --color-subtle: #8c96a0;
+  --color-accent: #26959f;
+  --color-accent-hover: #2fa8b3;
+  --color-accent-pressed: #38b8c3;
+  --color-accent-soft: #143238;
+  --color-accent-line: #23626a;
+  --color-danger: #f17a92;
+  --color-danger-soft: #3b1b24;
+  --color-warning: #e6b04f;
+  --color-warning-soft: #392d15;
+  --color-success: #57c690;
+  --color-success-soft: #153022;
+  --color-info: #6fb5e8;
+  --color-info-soft: #142b3b;
+  --color-skeleton: #2a3037;
+  --color-badge: #e5484d;
+  --color-on-accent: #ffffff;
+  --color-brand: #e7eaed;
+  --color-brand-muted: #8c96a0;
+  --color-tag-0: #3d454d;
+  --color-overlay: rgb(0 0 0 / 0.6);
+  --color-home-start: #0f2a2d;
+  --color-home-middle: #13191d;
+  --color-home-end: #1c1a17;
+  --shadow-overlay: 0 10px 32px rgb(0 0 0 / 0.5);
+  --shadow-float: 0 2px 10px rgb(0 0 0 / 0.35);
+}

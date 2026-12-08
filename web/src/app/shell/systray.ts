@@ -8,6 +8,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ContentUrls } from '../core/api/contentUrls';
 import { ErrorReporter } from '../core/feedback/errorReporter';
 import { RecordApi } from '../core/api/recordApi';
+import { ThemeStore } from '../core/preferences/themeStore';
 import { SessionStore } from '../core/session/sessionStore';
 import { Avatar } from '../design/avatar/avatar';
 import { Icon } from '../design/icon/icon';
@@ -53,6 +54,21 @@ import { ActionResolver } from '../core/router/actionResolver';
               ><crisol-icon name="gear" [size]="16" />{{ 'shell.settings' | transloco }}</crisol-menu-item
             >
           }
+          <crisol-menu-item value="theme">
+            <crisol-icon [name]="themeStore.dark() ? 'sun' : 'moon'" [size]="16" />
+            <span class="flex-1">{{ 'shell.darkMode' | transloco }}</span>
+            <span
+              class="relative h-4 w-7 rounded-full transition-colors"
+              [class]="themeStore.dark() ? 'bg-accent' : 'bg-line-strong'"
+              aria-hidden="true"
+            >
+              <span
+                class="absolute top-0.5 size-3 rounded-full bg-surface transition-[left]"
+                [class]="themeStore.dark() ? 'left-3.5' : 'left-0.5'"
+              ></span>
+            </span>
+          </crisol-menu-item>
+          <crisol-menu-separator />
           <crisol-menu-item value="logout"
             ><crisol-icon name="logout" [size]="16" />{{ 'shell.logout' | transloco }}</crisol-menu-item
           >
@@ -66,6 +82,7 @@ import { ActionResolver } from '../core/router/actionResolver';
 export class Systray {
   static readonly settingsAction = 'base.action_general_configuration';
   protected readonly sessionStore = inject(SessionStore);
+  protected readonly themeStore = inject(ThemeStore);
   private readonly contentUrls = inject(ContentUrls);
   private readonly menuStore = inject(MenuStore);
   private readonly actionResolver = inject(ActionResolver);
@@ -100,7 +117,9 @@ export class Systray {
   }
 
   protected async choose(value: string | undefined): Promise<void> {
-    if (value === 'preferences') {
+    if (value === 'theme') {
+      this.themeStore.toggle();
+    } else if (value === 'preferences') {
       await this.openPreferences();
     } else if (value === 'logout') {
       await this.sessionStore.logout();

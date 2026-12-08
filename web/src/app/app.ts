@@ -1,3 +1,4 @@
+import { ThemeStore } from './core/preferences/themeStore';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HotkeyRegistry } from './core/hotkeys/hotkeyRegistry';
@@ -14,6 +15,7 @@ import { CommandPaletteLauncher } from './shell/commandPaletteLauncher';
 export class App {
   constructor() {
     const sessionStore = inject(SessionStore);
+    inject(ThemeStore);
     const paletteLauncher = inject(CommandPaletteLauncher);
     // Ctrl K: the command palette, once signed in.
     inject(HotkeyRegistry).register('k', () => {
