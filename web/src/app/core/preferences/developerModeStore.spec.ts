@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
 import { ApiClient } from '../api/apiClient';
 import { MenuApi } from '../api/menuApi';
 import { ModelApi } from '../api/modelApi';
@@ -15,7 +16,9 @@ describe('DeveloperModeStore', () => {
       sent.push(new Headers(init.headers));
       return Promise.resolve(new Response('[]', { status: 200 }));
     });
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideTanStackQuery(() => new QueryClient())],
+    });
   });
 
   afterEach(() => {
@@ -40,11 +43,11 @@ describe('DeveloperModeStore', () => {
     const after = [menuApi.menusQuery().queryKey, modelApi.viewQuery('res.users', 'form').queryKey];
     expect(before).toEqual([
       ['menus', false],
-      ['view', 'res.users', 'form', null, false],
+      ['view', 'res.users', 'form', null, false, ''],
     ]);
     expect(after).toEqual([
       ['menus', true],
-      ['view', 'res.users', 'form', null, true],
+      ['view', 'res.users', 'form', null, true, ''],
     ]);
   });
 });
