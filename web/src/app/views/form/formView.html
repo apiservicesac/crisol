@@ -85,8 +85,17 @@
           <div
             class="flex flex-wrap items-center gap-1.5 border-b border-line bg-surface px-3 py-2 md:border-0 md:bg-transparent md:px-0 md:pt-0 md:pb-2"
           >
-            @for (element of layout().headerButtons; track $index) {
-              <crisol-form-node [node]="element" />
+            @if (viewport.isPhone()) {
+              @if (visibleHeaderButtons()[0]; as first) {
+                <crisol-form-node [node]="first" />
+              }
+              @if (visibleHeaderButtons().length > 1) {
+                <crisol-header-overflow [buttons]="visibleHeaderButtons().slice(1)" />
+              }
+            } @else {
+              @for (element of layout().headerButtons; track $index) {
+                <crisol-form-node [node]="element" />
+              }
             }
             @for (element of layout().statusbarFields; track $index) {
               <crisol-statusbar class="ml-auto max-md:overflow-x-auto" [node]="element" />

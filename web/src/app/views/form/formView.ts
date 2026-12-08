@@ -37,6 +37,8 @@ import { FormContext } from './host/formContext';
 import { ArchCapabilities } from '../../core/arch/archCapabilities';
 import { FormLayoutReader } from './formLayoutReader';
 import { FormSkeleton } from './formSkeleton';
+import { HeaderOverflow } from './headerOverflow';
+import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import { FormNode } from './nodes/formNode';
 import { Statusbar } from './statusbar';
 import { RecordEditor } from './host/recordEditor';
@@ -53,6 +55,7 @@ import type { LeaveConfirmation } from './host/unsavedChangesGuard';
     EmptyState,
     FormNode,
     FormSkeleton,
+    HeaderOverflow,
     GearMenu,
     Icon,
     PrintMenu,
@@ -127,6 +130,12 @@ export class FormView implements LeaveConfirmation {
   private readonly fields = computed(() => this.loader.fields());
 
   protected readonly layout = computed(() => FormLayoutReader.describeFormLayout(this.arch()));
+  /** The header's buttons their `invisible` leaves shown: on a phone the first stays and the rest go to a menu. */
+  protected readonly visibleHeaderButtons = computed(() =>
+    this.layout().headerButtons.filter(
+      (element) => !ExpressionEvaluator.evaluateModifier(element.attrs['invisible'], this.form.state.values()),
+    ),
+  );
   private readonly chatters = (inject(RegistryTokens.formChatter, { optional: true }) ?? []).flat();
   private readonly addons = inject(InstalledAddons);
   /**

@@ -178,6 +178,7 @@
     "removeLine": "Remove"
   },
   "form": {
+    "moreActions": "More actions",
     "save": "Save",
     "saveShortcut": "Save (Ctrl+S)",
     "discard": "Discard changes",

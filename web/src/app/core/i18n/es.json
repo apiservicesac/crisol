@@ -178,6 +178,7 @@
     "removeLine": "Quitar"
   },
   "form": {
+    "moreActions": "Más acciones",
     "save": "Guardar",
     "saveShortcut": "Guardar (Ctrl+S)",
     "discard": "Descartar cambios",
