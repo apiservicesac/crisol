@@ -39,8 +39,8 @@ export interface CardField {
 }
 
 /**
- * Kanban card as in the mockups: the arch's image as portrait (none without one), the title, contact lines with
- * icons and badges, and the buttons of the arch's `<footer>` (Odoo's card buttons, such as the Apps' Activate), run
+ * Kanban card as Odoo 20's contacts: the arch's image filling the card's 95 px left side (none without one), the
+ * title in bold, contact lines with their icons in the accent color and badges, and the buttons of the arch's `<footer>` (Odoo's card buttons, such as the Apps' Activate), run
  * on the card's record by `ArchButtonRunner`, as a form's: the action they answer is followed, a window action opening
  * above the screen. `many2many_tags` show their tags in
  * their colors; other lines of related records (one2many and many2many counts) are left out.

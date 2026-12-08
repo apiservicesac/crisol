@@ -1,24 +1,24 @@
 <button
   type="button"
-  class="flex min-h-28 w-full flex-1 items-stretch text-left"
+  class="flex min-h-23.75 w-full flex-1 items-stretch text-left"
   [class.cursor-default]="!openable()"
   (click)="openable() && opened.emit()"
 >
   @if (hasPortrait()) {
-    <span class="w-19 shrink-0">
+    <span class="max-h-35.5 w-23.75 shrink-0">
       <crisol-avatar size="portrait" [name]="title()" [src]="imageUrl()" />
     </span>
   } @else if (typeIcon(); as icon) {
-    <span class="grid w-19 shrink-0 place-items-center bg-sunken text-muted" aria-hidden="true">
+    <span class="grid w-23.75 shrink-0 place-items-center bg-sunken text-muted" aria-hidden="true">
       <crisol-icon [name]="icon" [size]="32" />
     </span>
   }
-  <span class="flex min-w-0 flex-1 flex-col gap-0.75 px-3 py-2.5">
-    <b class="truncate font-semibold">{{ title() }}</b>
+  <span class="flex min-w-0 flex-1 flex-col gap-0.75 px-2 py-2">
+    <b class="truncate text-lg font-bold">{{ title() }}</b>
     @for (line of lines(); track line.name) {
-      <span class="flex min-w-0 items-center gap-1.5 text-sm text-muted">
+      <span class="flex min-w-0 items-center gap-1.5">
         @if (line.icon; as icon) {
-          <crisol-icon [name]="icon" [size]="14" />
+          <crisol-icon class="text-accent" [name]="icon" [size]="14" />
         }
         <span class="truncate">{{ line.text }}</span>
       </span>
