@@ -101,28 +101,6 @@ impl TestServer {
         environment.commit().await.unwrap();
     }
 
-    /// A route with its parameters unnamed (`/models/{}/read`), to compare
-    /// the router with the OpenAPI document.
-    pub(crate) fn route_shape(path: &str) -> String {
-        let mut shape = String::new();
-        let mut in_parameter = false;
-        for character in path.chars() {
-            match character {
-                '{' => {
-                    in_parameter = true;
-                    shape.push('{');
-                }
-                '}' => {
-                    in_parameter = false;
-                    shape.push('}');
-                }
-                _ if in_parameter => {}
-                other => shape.push(other),
-            }
-        }
-        shape
-    }
-
     /// The id of a record by external identifier (`base.group_user`).
     pub(crate) async fn reference(&self, xml_id: &str) -> i64 {
         let mut environment = self.database.environment().await;

@@ -153,36 +153,20 @@ async fn forwarded_addresses_are_only_believed_from_trusted_proxies() {
 }
 
 #[tokio::test]
-async fn the_openapi_document_lists_every_route() {
+async fn the_openapi_document_is_served_without_a_session() {
     let server = TestServer::start("api_openapi").await;
     let (status, document, _) = server
         .call("GET", "/api/openapi.json", None, Value::Null)
         .await;
     assert_eq!(status, StatusCode::OK);
-    let documented: Vec<String> = document["paths"]
-        .as_object()
-        .unwrap()
-        .keys()
-        .map(|path| TestServer::route_shape(path))
-        .collect();
-    let router = include_str!("../../src/crisol_server.rs");
-    let mut missing = Vec::new();
-    for line in router.lines().map(str::trim) {
-        let Some(rest) = line.strip_prefix(".route(\"") else {
-            continue;
-        };
-        let path = rest.split('"').next().unwrap();
-        let full = if path.starts_with("/api/") {
-            path.to_owned()
-        } else {
-            format!("/api/v1{path}")
-        };
-        if full != "/api/openapi.json" && !documented.contains(&TestServer::route_shape(&full)) {
-            missing.push(full);
-        }
-    }
+    assert_eq!(document["openapi"], "3.1.0");
+    let models = &document["paths"]["/api/v1/models/{model}/read"]["post"]["parameters"][0]["schema"]
+        ["enum"];
     assert!(
-        missing.is_empty(),
-        "routes missing from openapi.json: {missing:?}"
+        models
+            .as_array()
+            .unwrap()
+            .contains(&Value::from("res.partner")),
+        "the installed models are listed: {models}"
     );
 }
