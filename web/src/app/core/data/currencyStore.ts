@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal, untracked } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../api/recordApi';
 import type { CurrencyFormat } from './currencyFormat';
@@ -39,7 +39,12 @@ export class CurrencyStore {
 
   /** The format of a currency; null until the currencies are read. */
   format(currencyId: number): CurrencyFormat | null {
-    this.wanted.set(true);
+    // Amounts are formatted inside computed values and templates, where writing a signal is an error (NG0600).
+    if (!untracked(this.wanted)) {
+      untracked(() => {
+        this.wanted.set(true);
+      });
+    }
     return this.byId().get(currencyId) ?? null;
   }
 }
