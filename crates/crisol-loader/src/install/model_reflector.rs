@@ -56,7 +56,19 @@ impl ModelReflector {
         let registry = environment.registry().clone();
         let schemas: Vec<&ModelSchema> = registry.models().collect();
         let mut identifiers = Vec::new();
+        let model_ids = Self::reflect_models(environment, &schemas, &mut identifiers).await?;
+        let field_ids =
+            Self::reflect_fields(environment, &schemas, &model_ids, &mut identifiers).await?;
+        Self::reflect_selections(environment, &schemas, &field_ids, &mut identifiers).await?;
+        ExternalIdentifierStore::register_all(environment, &identifiers).await
+    }
 
+    /// One `ir.model` per model, named in every module that declares or extends it.
+    async fn reflect_models(
+        environment: &mut Environment,
+        schemas: &[&ModelSchema],
+        identifiers: &mut Vec<(ExternalIdentifier, &'static str, i64)>,
+    ) -> Result<HashMap<String, i64>, LoaderError> {
         let model_ids = Self::synchronize(
             environment,
             Self::MODEL_MODEL,
@@ -75,7 +87,7 @@ impl ModelReflector {
                 .collect(),
         )
         .await?;
-        for schema in &schemas {
+        for schema in schemas {
             for module in &schema.modules {
                 identifiers.push((
                     ExternalIdentifier {
@@ -88,8 +100,18 @@ impl ModelReflector {
             }
         }
 
+        Ok(model_ids)
+    }
+
+    /// One `ir.model.fields` per field, named in every module that declares it.
+    async fn reflect_fields(
+        environment: &mut Environment,
+        schemas: &[&ModelSchema],
+        model_ids: &HashMap<String, i64>,
+        identifiers: &mut Vec<(ExternalIdentifier, &'static str, i64)>,
+    ) -> Result<HashMap<(String, String), i64>, LoaderError> {
         let mut desired_fields = Vec::new();
-        for schema in &schemas {
+        for schema in schemas {
             for field in schema.fields() {
                 let help = if field.help.is_empty() {
                     Value::Null
@@ -154,8 +176,7 @@ impl ModelReflector {
         )
         .await?;
 
-        let mut desired_options = Vec::new();
-        for schema in &schemas {
+        for schema in schemas {
             for field in schema.fields() {
                 let field_key = (schema.name.clone(), field.name.clone());
                 for module in schema.field_modules(&field.name) {
@@ -168,6 +189,23 @@ impl ModelReflector {
                         field_ids[&field_key],
                     ));
                 }
+            }
+        }
+        Ok(field_ids)
+    }
+
+    /// One `ir.model.fields.selection` per option of a selection field.
+    async fn reflect_selections(
+        environment: &mut Environment,
+        schemas: &[&ModelSchema],
+        field_ids: &HashMap<(String, String), i64>,
+        identifiers: &mut Vec<(ExternalIdentifier, &'static str, i64)>,
+    ) -> Result<(), LoaderError> {
+        let registry = environment.registry().clone();
+        let mut desired_options = Vec::new();
+        for schema in schemas {
+            for field in schema.fields() {
+                let field_key = (schema.name.clone(), field.name.clone());
                 let FieldKind::Selection(options) = &field.kind else {
                     continue;
                 };
@@ -215,7 +253,7 @@ impl ModelReflector {
                 ));
             }
         }
-        ExternalIdentifierStore::register_all(environment, &identifiers).await
+        Ok(())
     }
 
     /// Whether the field keeps its value in the database: a column, a

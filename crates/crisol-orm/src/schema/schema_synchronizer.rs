@@ -28,68 +28,33 @@ impl SchemaSynchronizer {
         let constraints = Self::existing_constraints(environment).await?;
         let mut report = SchemaReport::default();
         for schema in registry.models() {
-            let table = SqlIdentifier::quote(&schema.table)?;
             let is_new = !columns
                 .keys()
                 .any(|(existing, _)| existing == &schema.table);
             if is_new {
-                environment
-                    .execute(SqlStatement::without_parameters(Self::create_table_sql(
-                        &table,
-                    )))
-                    .await?;
-                for magic in [
-                    ModelSchema::ID,
-                    ModelSchema::CREATE_DATE,
-                    ModelSchema::WRITE_DATE,
-                    ModelSchema::CREATE_UID,
-                    ModelSchema::WRITE_UID,
-                ] {
-                    columns.insert((schema.table.clone(), magic.to_owned()), String::new());
-                }
-                report.tables_created.push(schema.table.clone());
+                Self::create_table(environment, schema, &mut columns, &mut report).await?;
             }
             for field in schema.column_fields() {
                 let key = (schema.table.clone(), field.name.clone());
-                if let Some(column_type) = columns.get(&key) {
-                    if field.translation.is_translated() && column_type != Self::JSONB {
-                        environment
-                            .execute(SqlStatement::without_parameters(
-                                Self::translatable_column_sql(&table, &field.name)?,
-                            ))
-                            .await?;
-                        report
-                            .columns_translated
-                            .push(format!("{}.{}", schema.table, field.name));
+                match columns.get(&key) {
+                    Some(column_type) => {
+                        let column_type = column_type.clone();
+                        let not_null = not_null_columns.contains(&key);
+                        Self::update_column(
+                            environment,
+                            schema,
+                            field,
+                            &column_type,
+                            not_null,
+                            &mut report,
+                        )
+                        .await?;
                     }
-                    if not_null_columns.contains(&key)
-                        && !ModelSchema::is_magic(&field.name)
-                        && !Self::needs_not_null(field)
-                    {
-                        environment
-                            .execute(SqlStatement::without_parameters(format!(
-                                "ALTER TABLE {table} ALTER COLUMN {} DROP NOT NULL",
-                                SqlIdentifier::quote(&field.name)?
-                            )))
-                            .await?;
-                        report
-                            .columns_made_optional
-                            .push(format!("{}.{}", schema.table, field.name));
+                    None => {
+                        Self::add_column(environment, schema, field, is_new, &mut report).await?;
+                        columns.insert(key, String::new());
                     }
-                    continue;
                 }
-                environment
-                    .execute(SqlStatement::without_parameters(Self::add_column_sql(
-                        &table, field, is_new,
-                    )?))
-                    .await?;
-                columns.insert(key, String::new());
-                if !is_new && field.name == ModelSchema::PARENT_PATH {
-                    ParentPathMaintainer::rebuild(environment, schema).await?;
-                }
-                report
-                    .columns_added
-                    .push(format!("{}.{}", schema.table, field.name));
             }
         }
         let mut trigram_ready = false;
@@ -98,73 +63,16 @@ impl SchemaSynchronizer {
                 if field.is_related_through_path() || field.is_computed_on_read() {
                     continue;
                 }
-                match &field.kind {
-                    FieldKind::Many2one { comodel, on_delete } => {
-                        let name = ConstraintName::of(
-                            &schema.table,
-                            &field.name,
-                            ConstraintName::FOREIGN_KEY_SUFFIX,
-                        );
-                        if !constraints.contains(&name) {
-                            let target = registry.model(comodel)?;
-                            let sql = format!(
-                                "ALTER TABLE {} ADD CONSTRAINT {} FOREIGN KEY ({}) REFERENCES {} (\"id\") ON DELETE {}",
-                                SqlIdentifier::quote(&schema.table)?,
-                                SqlIdentifier::quote(&name)?,
-                                SqlIdentifier::quote(&field.name)?,
-                                SqlIdentifier::quote(&target.table)?,
-                                on_delete.sql()
-                            );
-                            environment
-                                .execute(SqlStatement::without_parameters(sql))
-                                .await?;
-                            report.foreign_keys_added += 1;
-                        }
-                    }
-                    FieldKind::Many2many {
-                        comodel,
-                        relation,
-                        column,
-                        comodel_column,
-                    } => {
-                        let target = registry.model(comodel)?;
-                        environment
-                            .execute(SqlStatement::without_parameters(Self::relation_table_sql(
-                                schema,
-                                target,
-                                relation,
-                                column,
-                                comodel_column,
-                            )?))
-                            .await?;
-                        environment
-                            .execute(SqlStatement::without_parameters(Self::index_sql(
-                                relation,
-                                comodel_column,
-                            )?))
-                            .await?;
-                        report.indexes_ensured += 1;
-                    }
-                    _ => {}
-                }
-                if field.has_column()
-                    && !field.translation.is_translated()
-                    && field.index != FieldIndex::None
-                {
-                    if field.index.has_trigram() && !trigram_ready {
-                        let sql = Self::TRIGRAM_EXTENSION_SQL.to_owned();
-                        environment
-                            .execute(SqlStatement::without_parameters(sql))
-                            .await?;
-                        trigram_ready = true;
-                    }
-                    for sql in Self::field_index_sql(&schema.table, field)? {
-                        environment
-                            .execute(SqlStatement::without_parameters(sql))
-                            .await?;
-                        report.indexes_ensured += 1;
-                    }
-                }
+                Self::ensure_relation(environment, schema, field, &constraints, &mut report)
+                    .await?;
+                Self::ensure_field_indexes(
+                    environment,
+                    schema,
+                    field,
+                    &mut trigram_ready,
+                    &mut report,
+                )
+                .await?;
             }
             if let Some(field_name) = Self::unindexed_order(schema) {
                 tracing::debug!(
@@ -178,32 +86,222 @@ impl SchemaSynchronizer {
             }
         }
         for schema in registry.models() {
-            for columns in &schema.unique_constraints {
-                let sql = Self::unique_index_sql(&schema.table, columns)?;
-                environment
-                    .execute(SqlStatement::without_parameters(sql))
-                    .await?;
-                report.indexes_ensured += 1;
-            }
-            for check in &schema.checks {
-                let name =
-                    ConstraintName::of(&schema.table, &check.name, ConstraintName::CHECK_SUFFIX);
+            Self::ensure_table_constraints(environment, schema, &constraints, &mut report).await?;
+        }
+        Ok(report)
+    }
+
+    /// Creates the table of a model with its magic columns.
+    async fn create_table(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        columns: &mut HashMap<(String, String), String>,
+        report: &mut SchemaReport,
+    ) -> Result<(), OrmError> {
+        let table = SqlIdentifier::quote(&schema.table)?;
+        environment
+            .execute(SqlStatement::without_parameters(Self::create_table_sql(
+                &table,
+            )))
+            .await?;
+        for magic in [
+            ModelSchema::ID,
+            ModelSchema::CREATE_DATE,
+            ModelSchema::WRITE_DATE,
+            ModelSchema::CREATE_UID,
+            ModelSchema::WRITE_UID,
+        ] {
+            columns.insert((schema.table.clone(), magic.to_owned()), String::new());
+        }
+        report.tables_created.push(schema.table.clone());
+        Ok(())
+    }
+
+    /// Turns the column of a field that became translatable into `jsonb`
+    /// and lifts `NOT NULL` from a field that is not required any more.
+    async fn update_column(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        field: &FieldDefinition,
+        column_type: &str,
+        not_null: bool,
+        report: &mut SchemaReport,
+    ) -> Result<(), OrmError> {
+        let table = SqlIdentifier::quote(&schema.table)?;
+        if field.translation.is_translated() && column_type != Self::JSONB {
+            environment
+                .execute(SqlStatement::without_parameters(
+                    Self::translatable_column_sql(&table, &field.name)?,
+                ))
+                .await?;
+            report
+                .columns_translated
+                .push(format!("{}.{}", schema.table, field.name));
+        }
+        if not_null && !ModelSchema::is_magic(&field.name) && !Self::needs_not_null(field) {
+            environment
+                .execute(SqlStatement::without_parameters(format!(
+                    "ALTER TABLE {table} ALTER COLUMN {} DROP NOT NULL",
+                    SqlIdentifier::quote(&field.name)?
+                )))
+                .await?;
+            report
+                .columns_made_optional
+                .push(format!("{}.{}", schema.table, field.name));
+        }
+        Ok(())
+    }
+
+    /// Adds the column of a field; a new `parent_path` of an existing table
+    /// is filled at once.
+    async fn add_column(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        field: &FieldDefinition,
+        table_is_new: bool,
+        report: &mut SchemaReport,
+    ) -> Result<(), OrmError> {
+        let table = SqlIdentifier::quote(&schema.table)?;
+        environment
+            .execute(SqlStatement::without_parameters(Self::add_column_sql(
+                &table,
+                field,
+                table_is_new,
+            )?))
+            .await?;
+        if !table_is_new && field.name == ModelSchema::PARENT_PATH {
+            ParentPathMaintainer::rebuild(environment, schema).await?;
+        }
+        report
+            .columns_added
+            .push(format!("{}.{}", schema.table, field.name));
+        Ok(())
+    }
+
+    /// The foreign key of a many2one, or the table of a many2many with its index.
+    async fn ensure_relation(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        field: &FieldDefinition,
+        constraints: &HashSet<String>,
+        report: &mut SchemaReport,
+    ) -> Result<(), OrmError> {
+        let registry = environment.registry().clone();
+        match &field.kind {
+            FieldKind::Many2one { comodel, on_delete } => {
+                let name = ConstraintName::of(
+                    &schema.table,
+                    &field.name,
+                    ConstraintName::FOREIGN_KEY_SUFFIX,
+                );
                 if constraints.contains(&name) {
-                    continue;
+                    return Ok(());
                 }
+                let target = registry.model(comodel)?;
                 let sql = format!(
-                    "ALTER TABLE {} ADD CONSTRAINT {} CHECK ({})",
+                    "ALTER TABLE {} ADD CONSTRAINT {} FOREIGN KEY ({}) REFERENCES {} (\"id\") ON DELETE {}",
                     SqlIdentifier::quote(&schema.table)?,
                     SqlIdentifier::quote(&name)?,
-                    check.expression
+                    SqlIdentifier::quote(&field.name)?,
+                    SqlIdentifier::quote(&target.table)?,
+                    on_delete.sql()
                 );
                 environment
                     .execute(SqlStatement::without_parameters(sql))
                     .await?;
-                report.checks_added += 1;
+                report.foreign_keys_added += 1;
             }
+            FieldKind::Many2many {
+                comodel,
+                relation,
+                column,
+                comodel_column,
+            } => {
+                let target = registry.model(comodel)?;
+                environment
+                    .execute(SqlStatement::without_parameters(Self::relation_table_sql(
+                        schema,
+                        target,
+                        relation,
+                        column,
+                        comodel_column,
+                    )?))
+                    .await?;
+                environment
+                    .execute(SqlStatement::without_parameters(Self::index_sql(
+                        relation,
+                        comodel_column,
+                    )?))
+                    .await?;
+                report.indexes_ensured += 1;
+            }
+            _ => {}
         }
-        Ok(report)
+        Ok(())
+    }
+
+    /// The btree and trigram indexes a stored, untranslated field asks for;
+    /// `pg_trgm` is created before the first trigram index.
+    async fn ensure_field_indexes(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        field: &FieldDefinition,
+        trigram_ready: &mut bool,
+        report: &mut SchemaReport,
+    ) -> Result<(), OrmError> {
+        if !field.has_column()
+            || field.translation.is_translated()
+            || field.index == FieldIndex::None
+        {
+            return Ok(());
+        }
+        if field.index.has_trigram() && !*trigram_ready {
+            let sql = Self::TRIGRAM_EXTENSION_SQL.to_owned();
+            environment
+                .execute(SqlStatement::without_parameters(sql))
+                .await?;
+            *trigram_ready = true;
+        }
+        for sql in Self::field_index_sql(&schema.table, field)? {
+            environment
+                .execute(SqlStatement::without_parameters(sql))
+                .await?;
+            report.indexes_ensured += 1;
+        }
+        Ok(())
+    }
+
+    /// The unique indexes and the SQL checks a model declares.
+    async fn ensure_table_constraints(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        constraints: &HashSet<String>,
+        report: &mut SchemaReport,
+    ) -> Result<(), OrmError> {
+        for columns in &schema.unique_constraints {
+            let sql = Self::unique_index_sql(&schema.table, columns)?;
+            environment
+                .execute(SqlStatement::without_parameters(sql))
+                .await?;
+            report.indexes_ensured += 1;
+        }
+        for check in &schema.checks {
+            let name = ConstraintName::of(&schema.table, &check.name, ConstraintName::CHECK_SUFFIX);
+            if constraints.contains(&name) {
+                continue;
+            }
+            let sql = format!(
+                "ALTER TABLE {} ADD CONSTRAINT {} CHECK ({})",
+                SqlIdentifier::quote(&schema.table)?,
+                SqlIdentifier::quote(&name)?,
+                check.expression
+            );
+            environment
+                .execute(SqlStatement::without_parameters(sql))
+                .await?;
+            report.checks_added += 1;
+        }
+        Ok(())
     }
 
     fn create_table_sql(table: &str) -> String {

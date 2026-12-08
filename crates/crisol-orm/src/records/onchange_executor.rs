@@ -36,29 +36,16 @@ impl OnchangeExecutor {
         match changed_field {
             Some(changed_field) => {
                 dirty.insert(changed_field.to_owned());
-                let mut inverted: Vec<String> = Vec::new();
-                let mut pending = vec![changed_field.to_owned()];
-                while let Some(field_name) = pending.pop() {
-                    let Some(FieldComputation::SameRecord {
-                        inverse: Some(inverse),
-                        ..
-                    }) = &schema.field(&field_name)?.computation
-                    else {
-                        continue;
-                    };
-                    if inverted.contains(&field_name) {
-                        continue;
-                    }
-                    inverted.push(field_name);
-                    let produced =
-                        ComputeRunner::inverse(environment, schema, inverse, &ids, &record).await?;
-                    for (produced_name, value) in produced.iter() {
-                        record.insert(produced_name, value.clone());
-                        result.insert(produced_name, value.clone());
-                        dirty.insert(produced_name.to_owned());
-                        pending.push(produced_name.to_owned());
-                    }
-                }
+                Self::apply_inverses(
+                    environment,
+                    schema,
+                    changed_field,
+                    &ids,
+                    &mut record,
+                    &mut result,
+                    &mut dirty,
+                )
+                .await?;
                 Self::run_onchange_methods(
                     environment,
                     schema,
@@ -90,6 +77,67 @@ impl OnchangeExecutor {
             &mut dirty,
         )
         .await?;
+        Self::recompute(
+            environment,
+            schema,
+            changed_field,
+            &given,
+            &mut record,
+            &mut result,
+            &mut dirty,
+        )
+        .await?;
+        Ok(result)
+    }
+
+    /// Runs the inverse of the changed field, then those of the fields it
+    /// gives, each once.
+    async fn apply_inverses(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        changed_field: &str,
+        ids: &[i64],
+        record: &mut FieldValues,
+        result: &mut FieldValues,
+        dirty: &mut BTreeSet<String>,
+    ) -> Result<(), OrmError> {
+        let mut inverted: Vec<String> = Vec::new();
+        let mut pending = vec![changed_field.to_owned()];
+        while let Some(field_name) = pending.pop() {
+            let Some(FieldComputation::SameRecord {
+                inverse: Some(inverse),
+                ..
+            }) = &schema.field(&field_name)?.computation
+            else {
+                continue;
+            };
+            if inverted.contains(&field_name) {
+                continue;
+            }
+            inverted.push(field_name);
+            let produced =
+                ComputeRunner::inverse(environment, schema, inverse, ids, record).await?;
+            for (produced_name, value) in produced.iter() {
+                record.insert(produced_name, value.clone());
+                result.insert(produced_name, value.clone());
+                dirty.insert(produced_name.to_owned());
+                pending.push(produced_name.to_owned());
+            }
+        }
+        Ok(())
+    }
+
+    /// Computes, in dependency order, the computed fields whose
+    /// dependencies changed (every one the form lacks for a new record).
+    async fn recompute(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        changed_field: Option<&str>,
+        given: &BTreeSet<String>,
+        record: &mut FieldValues,
+        result: &mut FieldValues,
+        dirty: &mut BTreeSet<String>,
+    ) -> Result<(), OrmError> {
         for field in Self::computed_in_order(schema) {
             let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation else {
                 continue;
@@ -111,10 +159,10 @@ impl OnchangeExecutor {
                 .iter()
                 .filter(|depend| depend.contains(DependencyPath::SEPARATOR))
             {
-                let value = Self::through_link(environment, schema, &record, depend).await?;
+                let value = Self::through_link(environment, schema, record, depend).await?;
                 input.insert(depend, value);
             }
-            let value = ComputeRunner::compute(environment, model, field, &[input])
+            let value = ComputeRunner::compute(environment, &schema.name, field, &[input])
                 .await?
                 .pop()
                 .unwrap_or(Value::Null);
@@ -124,7 +172,7 @@ impl OnchangeExecutor {
             }
             record.insert(&field.name, value);
         }
-        Ok(result)
+        Ok(())
     }
 
     /// Runs each onchange method watching a changed field, once, with the
