@@ -8,7 +8,8 @@
   --color-line-strong: #ccd3d9;
   --color-ink: #15191d;
   --color-muted: #5a6570;
-  --color-subtle: #8a949d;
+  /* 4.7:1 on the surface: placeholders and hints pass WCAG AA. */
+  --color-subtle: #6b7580;
   --color-accent: #0d7680;
   --color-accent-hover: #0a6068;
   --color-accent-soft: #e3f1f2;
