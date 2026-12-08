@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { RecordApi } from '../../core/api/recordApi';
 import { Button } from '../../design/button/button';
 import { Input } from '../../design/input/input';
@@ -58,7 +58,7 @@ export class InviteUsersWidget {
   private readonly recordApi = inject(RecordApi);
   private readonly transloco = inject(TranslocoService);
   private readonly toastStore = inject(ToastStore);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   protected readonly text = signal('');
   protected readonly busy = signal(false);
@@ -84,16 +84,11 @@ export class InviteUsersWidget {
     if (emails.length === 0) {
       return;
     }
-    this.busy.set(true);
-    try {
+    await this.errorReporter.attempt(async () => {
       await this.recordApi.call(InviteUsersWidget.userModel, 'web_create_users', [], { emails });
       this.text.set('');
       this.toastStore.show('success', this.transloco.translate('settings.invited', { count: emails.length }));
       await this.pending.refetch();
-    } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
-    } finally {
-      this.busy.set(false);
-    }
+    }, this.busy);
   }
 }

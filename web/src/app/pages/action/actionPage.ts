@@ -5,7 +5,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
 import { ContentApi } from '../../core/api/contentApi';
 import { FavoriteApi } from '../../core/api/favoriteApi';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import type { Domain } from '../../core/api/types/domain';
 import { pluralKey } from '../../core/i18n/pluralKey';
@@ -90,7 +90,7 @@ export class ActionPage {
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly toastStore = inject(ToastStore);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
   private readonly contentApi = inject(ContentApi);
   private readonly queryClient = inject(QueryClient);
   private readonly favoriteApi = inject(FavoriteApi);
@@ -135,10 +135,12 @@ export class ActionPage {
 
   private readonly fieldsQuery = injectQuery(() => ({
     ...this.modelApi.fieldsQuery(this.model()),
+    meta: { errorDisplay: 'inline' },
     enabled: this.model() !== '',
   }));
   private readonly viewQuery = injectQuery(() => ({
     ...this.modelApi.viewQuery(this.model(), this.viewType()),
+    meta: { errorDisplay: 'inline' },
     enabled: this.model() !== '',
   }));
   private readonly searchViewQuery = injectQuery(() => ({
@@ -263,6 +265,7 @@ export class ActionPage {
         context: this.searchContext.context(),
       }),
       enabled: groupBy !== null && this.ready(),
+      meta: { errorDisplay: 'inline' },
     };
   });
   protected readonly grouping = computed(() =>
@@ -283,6 +286,7 @@ export class ActionPage {
         context: this.searchContext.context(),
       }),
       enabled: this.ready() && this.ungrouped(),
+      meta: { errorDisplay: 'inline' },
     };
   });
 
@@ -378,7 +382,7 @@ export class ActionPage {
       await this.queryClient.invalidateQueries({ queryKey: FavoriteApi.queryKey(this.model(), this.action().id) });
       this.toastStore.show('success', this.transloco.translate('search.favoriteSaved'));
     } catch (error: unknown) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
+      this.errorReporter.report(error);
     }
   }
 
@@ -390,12 +394,12 @@ export class ActionPage {
       }
       await this.queryClient.invalidateQueries({ queryKey: FavoriteApi.queryKey(this.model(), this.action().id) });
     } catch (error: unknown) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
+      this.errorReporter.report(error);
     }
   }
 
   protected describe(error: unknown): string {
-    return this.errorDescriber.describe(error);
+    return this.errorReporter.describe(error);
   }
 
   protected retrySetup(): void {
@@ -437,7 +441,7 @@ export class ActionPage {
         this.transloco.translate(pluralKey('files.uploaded', created.length), { count: created.length }),
       );
     } catch (error: unknown) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
+      this.errorReporter.report(error);
     } finally {
       this.uploading.set(false);
     }

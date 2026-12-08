@@ -1,7 +1,7 @@
 import { computed, inject, type Signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { QueryClient, injectMutation } from '@tanstack/angular-query';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { RecordApi } from '../../core/api/recordApi';
 import { pluralKey } from '../../core/i18n/pluralKey';
 import { Confirmation } from '../../design/confirmDialog/confirmation';
@@ -31,7 +31,7 @@ export function injectBulkActions(source: BulkActionsSource) {
   const transloco = inject(TranslocoService);
   const toastStore = inject(ToastStore);
   const confirmation = inject(Confirmation);
-  const errorDescriber = inject(ErrorDescriber);
+  const errorReporter = inject(ErrorReporter);
 
   const mutation = injectMutation<BulkOperation, Error, BulkRequest>(() => ({
     mutationFn: async ({ operation, ids }) => {
@@ -49,7 +49,7 @@ export function injectBulkActions(source: BulkActionsSource) {
       await queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(source.model()) });
     },
     onError: (error) => {
-      toastStore.show('danger', errorDescriber.describe(error));
+      errorReporter.report(error);
     },
   }));
 

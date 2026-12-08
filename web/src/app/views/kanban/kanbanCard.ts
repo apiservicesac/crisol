@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { FieldWidgetName } from '../../core/registry/fieldWidgetName';
 import { QueryClient } from '@tanstack/angular-query';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { RecordApi } from '../../core/api/recordApi';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
-import { ToastStore } from '../../core/feedback/toastStore';
 import { ActionRunner } from '../../core/actions/actionRunner';
 import { ContentUrls } from '../../core/api/contentUrls';
 import { relationIds } from '../../core/api/narrow';
@@ -134,8 +133,7 @@ export class KanbanCard {
   );
   private readonly actionRunner = inject(ActionRunner);
   private readonly queryClient = inject(QueryClient);
-  private readonly toastStore = inject(ToastStore);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
   protected readonly busy = signal(false);
   /** Whether clicking the card opens its record (Odoo's `can_open`); `<a type="open">` always does. */
   readonly openable = input(true);
@@ -236,7 +234,7 @@ export class KanbanCard {
       await this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(this.model()) });
       await this.actionRunner.run(result);
     } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
+      this.errorReporter.report(error);
     } finally {
       this.busy.set(false);
     }

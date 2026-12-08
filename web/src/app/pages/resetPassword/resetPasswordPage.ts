@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { SignupApi, type SignupInfo } from '../../core/api/signupApi';
 import type { SecondFactorChallenge } from '../../core/api/types/secondFactorChallenge';
 import { SessionStore } from '../../core/session/sessionStore';
@@ -30,7 +30,7 @@ export class ResetPasswordPage {
   private readonly router = inject(Router);
   private readonly sessionStore = inject(SessionStore);
   private readonly transloco = inject(TranslocoService);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   /** The `token` query parameter of the link. */
   readonly token = input<string>();
@@ -92,7 +92,7 @@ export class ResetPasswordPage {
         this.requested.set(true);
       }
     } catch (error) {
-      this.errorMessage.set(this.errorDescriber.describe(error));
+      this.errorMessage.set(this.errorReporter.describe(error));
     } finally {
       this.submitting.set(false);
     }

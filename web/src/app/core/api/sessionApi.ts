@@ -15,6 +15,8 @@ export class SessionApi {
       queryFn: () => this.client.get<SessionInfo>('/session'),
       staleTime: Infinity,
       retry: false,
+      // Without a session the guard leads to the login.
+      meta: { errorDisplay: 'silent' },
     });
   }
 

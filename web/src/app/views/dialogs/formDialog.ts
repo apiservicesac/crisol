@@ -3,7 +3,7 @@ import { ActionContext } from '../../core/actions/actionContext';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { ModelApi } from '../../core/api/modelApi';
 import { isRecordObject } from '../../core/api/narrow';
 import { RecordApi } from '../../core/api/recordApi';
@@ -51,11 +51,15 @@ export class FormDialog {
   private readonly editor = inject(RecordEditor);
   private readonly modelApi = inject(ModelApi);
   private readonly recordApi = inject(RecordApi);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
-  private readonly fieldsQuery = injectQuery(() => this.modelApi.fieldsQuery(this.request.model));
+  private readonly fieldsQuery = injectQuery(() => ({
+    ...this.modelApi.fieldsQuery(this.request.model),
+    meta: { errorDisplay: 'inline' },
+  }));
   private readonly viewQuery = injectQuery(() => ({
     ...this.modelApi.viewQuery(this.request.model, 'form', this.request.viewXmlId),
+    meta: { errorDisplay: 'inline' },
     enabled: !this.request.arch,
   }));
   private readonly arch = computed(() => this.request.arch ?? this.viewQuery.data()?.arch ?? null);
@@ -63,6 +67,7 @@ export class FormDialog {
   private readonly fieldNames = computed(() => formFieldNames(this.arch(), this.fields()));
   private readonly recordQuery = injectQuery(() => ({
     ...this.recordApi.readQuery(this.request.model, [this.request.resId ?? 0], this.fieldNames()),
+    meta: { errorDisplay: 'inline' },
     enabled: this.request.resId !== null && this.fieldNames().length > 0,
   }));
 
@@ -109,7 +114,7 @@ export class FormDialog {
   }
 
   protected describe(error: unknown): string {
-    return this.errorDescriber.describe(error);
+    return this.errorReporter.describe(error);
   }
 
   protected visible(button: ArchElement): boolean {

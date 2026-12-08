@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { SessionApi } from '../../core/api/sessionApi';
 import type { SecondFactorKind } from '../../core/api/types/secondFactorChallenge';
 import { SessionStore } from '../../core/session/sessionStore';
@@ -22,7 +22,7 @@ import { Input } from '../../design/input/input';
 export class SecondFactorForm {
   private readonly sessionStore = inject(SessionStore);
   private readonly sessionApi = inject(SessionApi);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   readonly kind = input.required<SecondFactorKind>();
   /** Why the code could not be sent when the password step asked for it. */
@@ -52,7 +52,7 @@ export class SecondFactorForm {
       await this.sessionStore.verifySecondFactor(this.code().trim(), this.remember());
       this.verified.emit();
     } catch (error) {
-      this.errorMessage.set(this.errorDescriber.describe(error));
+      this.errorMessage.set(this.errorReporter.describe(error));
     } finally {
       this.submitting.set(false);
     }
@@ -64,7 +64,7 @@ export class SecondFactorForm {
       await this.sessionApi.resendSecondFactor();
       this.resent.set(true);
     } catch (error) {
-      this.errorMessage.set(this.errorDescriber.describe(error));
+      this.errorMessage.set(this.errorReporter.describe(error));
     }
   }
 

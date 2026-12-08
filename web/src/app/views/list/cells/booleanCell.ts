@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { QueryClient } from '@tanstack/angular-query';
-import { ErrorDescriber } from '../../../core/api/errorDescriber';
+import { ErrorReporter } from '../../../core/feedback/errorReporter';
 import { RecordApi } from '../../../core/api/recordApi';
 import type { ServerRecord } from '../../../core/api/types/recordValues';
 import { Checkbox } from '../../../design/checkbox/checkbox';
 import { Toggle } from '../../../design/toggle/toggle';
-import { ToastStore } from '../../../core/feedback/toastStore';
 import type { ListColumn } from '../listColumn';
 
 /**
@@ -40,8 +39,7 @@ import type { ListColumn } from '../listColumn';
 export class BooleanCell {
   private readonly recordApi = inject(RecordApi);
   private readonly queryClient = inject(QueryClient);
-  private readonly toastStore = inject(ToastStore);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   readonly column = input.required<ListColumn>();
   readonly record = input.required<ServerRecord>();
@@ -57,7 +55,7 @@ export class BooleanCell {
     try {
       await this.recordApi.write(column.model, [this.record().id], { [column.name]: checked });
     } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
+      this.errorReporter.report(error);
     } finally {
       await this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(column.model) });
       this.saving.set(false);

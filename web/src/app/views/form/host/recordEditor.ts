@@ -1,8 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { QueryClient } from '@tanstack/angular-query';
-import { ApiError } from '../../../core/api/apiError';
-import { ErrorDescriber } from '../../../core/api/errorDescriber';
+import { ErrorReporter } from '../../../core/feedback/errorReporter';
 import { RecordApi } from '../../../core/api/recordApi';
 import { Confirmation } from '../../../design/confirmDialog/confirmation';
 import { ToastStore } from '../../../core/feedback/toastStore';
@@ -17,7 +16,7 @@ export class RecordEditor {
   private readonly queryClient = inject(QueryClient);
   private readonly toastStore = inject(ToastStore);
   private readonly confirmation = inject(Confirmation);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
   private readonly transloco = inject(TranslocoService);
 
   /** Saves when needed and resolves to the record id, or null when nothing could be saved. */
@@ -113,22 +112,12 @@ export class RecordEditor {
     try {
       return await operation();
     } catch (error) {
-      this.reportError(error);
+      this.errorReporter.report(error, (message) => {
+        this.form.state.serverError.set(message);
+      });
       return null;
     } finally {
       this.form.busy.set(false);
-    }
-  }
-
-  /** 422 and 400 stay on the form as an inline alert; anything else is a toast. 401 already redirected. */
-  private reportError(error: unknown): void {
-    if (error instanceof ApiError && error.isUnauthorized) {
-      return;
-    }
-    if (error instanceof ApiError && error.isValidation) {
-      this.form.state.serverError.set(this.errorDescriber.describe(error));
-    } else {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
     }
   }
 }

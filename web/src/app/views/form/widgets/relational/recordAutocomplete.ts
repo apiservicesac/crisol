@@ -103,6 +103,7 @@ export class RecordAutocomplete {
   protected readonly activeIndex = signal(0);
   protected readonly search = injectQuery(() => ({
     ...this.recordApi.nameSearchQuery(this.relation(), this.typedText() ?? ''),
+    meta: { errorDisplay: 'inline' },
     enabled: this.open(),
   }));
   protected readonly results = computed(() =>

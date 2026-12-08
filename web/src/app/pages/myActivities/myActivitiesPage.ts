@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { MailApi } from '../../core/api/mailApi';
 import type { ActivityState } from '../../core/api/types/threadData';
 import { Button } from '../../design/button/button';
@@ -10,7 +10,6 @@ import { EmptyState } from '../../design/emptyState/emptyState';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
 import { Skeleton } from '../../design/skeleton/skeleton';
-import { ToastStore } from '../../core/feedback/toastStore';
 import { AppShell } from '../../shell/appShell';
 import { RecordLinks } from '../../core/router/recordLinks';
 import { daysUntil, deadlineLabel } from '../../views/chatter/activityDeadline';
@@ -43,8 +42,7 @@ export class MyActivitiesPage {
 
   private readonly mailApi = inject(MailApi);
   private readonly recordLinks = inject(RecordLinks);
-  private readonly toastStore = inject(ToastStore);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   /** The `model` query parameter: only that model's activities. */
   readonly model = input<string>();
@@ -76,10 +74,6 @@ export class MyActivitiesPage {
   }
 
   protected async markDone(activityId: number): Promise<void> {
-    try {
-      await this.mailApi.markActivityDone(activityId, '');
-    } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
-    }
+    await this.errorReporter.attempt(() => this.mailApi.markActivityDone(activityId, ''));
   }
 }

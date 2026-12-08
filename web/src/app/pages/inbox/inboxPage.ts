@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { ContentUrls } from '../../core/api/contentUrls';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { MailApi } from '../../core/api/mailApi';
 import type { InboxNotification } from '../../core/api/types/inboxFeed';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
@@ -12,7 +12,6 @@ import { Button } from '../../design/button/button';
 import { EmptyState } from '../../design/emptyState/emptyState';
 import { Icon } from '../../design/icon/icon';
 import { Skeleton } from '../../design/skeleton/skeleton';
-import { ToastStore } from '../../core/feedback/toastStore';
 import { AppShell } from '../../shell/appShell';
 import { RecordLinks } from '../../core/router/recordLinks';
 
@@ -35,8 +34,7 @@ export class InboxPage {
   private readonly contentUrls = inject(ContentUrls);
   private readonly recordLinks = inject(RecordLinks);
   private readonly fieldFormatter = inject(FieldFormatter);
-  private readonly toastStore = inject(ToastStore);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   protected readonly inbox = injectQuery(() => this.mailApi.inboxQuery());
   protected readonly notifications = computed(() => this.inbox.data()?.notifications ?? []);
@@ -63,18 +61,10 @@ export class InboxPage {
   }
 
   protected async markRead(notificationId: number): Promise<void> {
-    await this.run(() => this.mailApi.markRead([notificationId]));
+    await this.errorReporter.attempt(() => this.mailApi.markRead([notificationId]));
   }
 
   protected async markAllRead(): Promise<void> {
-    await this.run(() => this.mailApi.markRead([]));
-  }
-
-  private async run(change: () => Promise<void>): Promise<void> {
-    try {
-      await change();
-    } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
-    }
+    await this.errorReporter.attempt(() => this.mailApi.markRead([]));
   }
 }

@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { ApiError } from '../../core/api/apiError';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { ModelApi } from '../../core/api/modelApi';
 import { RecordApi } from '../../core/api/recordApi';
 import { Viewport } from '../../core/layout/viewport';
@@ -85,7 +85,7 @@ export class FormView implements LeaveConfirmation {
   private readonly transloco = inject(TranslocoService);
   private readonly toastStore = inject(ToastStore);
   private readonly confirmation = inject(Confirmation);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
   private readonly actionRunner = inject(ActionRunner);
   private readonly actionResolver = inject(ActionResolver);
 
@@ -116,10 +116,12 @@ export class FormView implements LeaveConfirmation {
 
   private readonly fieldsQuery = injectQuery(() => ({
     ...this.modelApi.fieldsQuery(this.model()),
+    meta: { errorDisplay: 'inline' },
     enabled: this.model() !== '',
   }));
   private readonly viewQuery = injectQuery(() => ({
     ...this.modelApi.viewQuery(this.model(), 'form'),
+    meta: { errorDisplay: 'inline' },
     enabled: this.model() !== '',
   }));
   private readonly arch = computed(() => this.viewQuery.data()?.arch ?? null);
@@ -129,6 +131,7 @@ export class FormView implements LeaveConfirmation {
 
   private readonly recordQuery = injectQuery(() => ({
     ...this.recordApi.readQuery(this.model(), [this.recordId() ?? 0], this.fieldNames()),
+    meta: { errorDisplay: 'inline' },
     enabled: this.recordId() !== null && this.fieldNames().length > 0,
   }));
 
@@ -267,7 +270,7 @@ export class FormView implements LeaveConfirmation {
   }
 
   protected describe(error: unknown): string {
-    return this.errorDescriber.describe(error);
+    return this.errorReporter.describe(error);
   }
 
   protected retry(): void {

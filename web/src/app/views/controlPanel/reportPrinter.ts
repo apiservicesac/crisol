@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { ReportApi } from '../../core/api/reportApi';
 import type { FileResponse } from '../../core/api/types/fileResponse';
 import type { ReportAction } from '../../core/api/types/reportAction';
@@ -19,7 +19,7 @@ export class ReportPrinter {
   private readonly reportApi = inject(ReportApi);
   private readonly toastStore = inject(ToastStore);
   private readonly transloco = inject(TranslocoService);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   async print(report: ReportAction, ids: readonly number[]): Promise<void> {
     const converter = report.report_type.startsWith(ReportPrinter.pdfTypePrefix) ? 'pdf' : 'html';
@@ -34,7 +34,7 @@ export class ReportPrinter {
       }
       this.deliver(response, converter);
     } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
+      this.errorReporter.report(error);
     }
   }
 

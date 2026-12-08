@@ -37,6 +37,7 @@ export class MailApi {
       queryFn: async () => trustServerJson<ThreadData>(await this.call(model, 'mail_thread_data', [id])),
       refetchInterval: MailApi.pollMilliseconds,
       retry: false,
+      meta: { errorDisplay: 'silent' },
     });
   }
 
@@ -46,6 +47,7 @@ export class MailApi {
       queryFn: async () => trustServerJson<InboxFeed>(await this.call(MailApi.notificationModel, 'inbox_data', [])),
       refetchInterval: MailApi.pollMilliseconds,
       retry: false,
+      meta: { errorDisplay: 'silent' },
     });
   }
 
@@ -56,6 +58,7 @@ export class MailApi {
         trustServerJson<ActivityGroup[]>(await this.call(MailApi.activityModel, 'systray_activity_groups', [])),
       refetchInterval: MailApi.pollMilliseconds,
       retry: false,
+      meta: { errorDisplay: 'silent' },
     });
   }
 

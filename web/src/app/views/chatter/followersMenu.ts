@@ -3,14 +3,13 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { ContentUrls } from '../../core/api/contentUrls';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { MailApi } from '../../core/api/mailApi';
 import type { ThreadFollower } from '../../core/api/types/threadData';
 import { Avatar } from '../../design/avatar/avatar';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import { IconButton } from '../../design/iconButton/iconButton';
-import { ToastStore } from '../../core/feedback/toastStore';
 import { AddFollowersDialog } from './addFollowersDialog';
 import { FollowerSubtypesDialog, type FollowerSubtypesRequest } from './followerSubtypesDialog';
 
@@ -32,8 +31,7 @@ export class FollowersMenu {
   private readonly dialog = inject(Dialog);
   private readonly contentUrls = inject(ContentUrls);
   private readonly transloco = inject(TranslocoService);
-  private readonly toastStore = inject(ToastStore);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   readonly model = input.required<string>();
   readonly recordId = input.required<number>();
@@ -54,7 +52,7 @@ export class FollowersMenu {
     if (partnerId === null) {
       return;
     }
-    await this.run(() =>
+    await this.errorReporter.attempt(() =>
       this.isFollower()
         ? this.mailApi.unsubscribe(this.model(), this.recordId(), [partnerId])
         : this.mailApi.subscribe(this.model(), this.recordId(), [partnerId]),
@@ -69,7 +67,7 @@ export class FollowersMenu {
     });
     const partnerIds = await firstValueFrom(reference.closed);
     if (partnerIds && partnerIds.length > 0) {
-      await this.run(() => this.mailApi.subscribe(this.model(), this.recordId(), partnerIds));
+      await this.errorReporter.attempt(() => this.mailApi.subscribe(this.model(), this.recordId(), partnerIds));
     }
   }
 
@@ -83,19 +81,13 @@ export class FollowersMenu {
     });
     const subtypeIds = await firstValueFrom(reference.closed);
     if (subtypeIds) {
-      await this.run(() => this.mailApi.subscribe(this.model(), this.recordId(), [follower.partner_id], subtypeIds));
+      await this.errorReporter.attempt(() =>
+        this.mailApi.subscribe(this.model(), this.recordId(), [follower.partner_id], subtypeIds),
+      );
     }
   }
 
   protected async remove(partnerId: number): Promise<void> {
-    await this.run(() => this.mailApi.unsubscribe(this.model(), this.recordId(), [partnerId]));
-  }
-
-  private async run(change: () => Promise<void>): Promise<void> {
-    try {
-      await change();
-    } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
-    }
+    await this.errorReporter.attempt(() => this.mailApi.unsubscribe(this.model(), this.recordId(), [partnerId]));
   }
 }

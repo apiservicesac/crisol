@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { isRecordObject, trustServerJson } from '../../../../core/api/narrow';
 import { RecordApi } from '../../../../core/api/recordApi';
-import { ErrorDescriber } from '../../../../core/api/errorDescriber';
+import { ErrorReporter } from '../../../../core/feedback/errorReporter';
 import type { RecordValues } from '../../../../core/api/types/recordValues';
 import { Button } from '../../../../design/button/button';
 import { Input } from '../../../../design/input/input';
-import { ToastStore } from '../../../../core/feedback/toastStore';
 import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import { FieldWidget } from '../fieldWidget';
 
@@ -53,8 +52,7 @@ import { FieldWidget } from '../fieldWidget';
 })
 export class CharLookupWidget extends FieldWidget {
   private readonly recordApi = inject(RecordApi);
-  private readonly toastStore = inject(ToastStore);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   protected readonly looking = signal(false);
   protected readonly text = computed(() => {
@@ -81,7 +79,7 @@ export class CharLookupWidget extends FieldWidget {
         await this.form.fieldChanged(fieldName);
       }
     } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
+      this.errorReporter.report(error);
     } finally {
       this.looking.set(false);
     }

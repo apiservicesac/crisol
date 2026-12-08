@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { ActionContext } from '../../../../core/actions/actionContext';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
-import { ErrorDescriber } from '../../../../core/api/errorDescriber';
+import { ErrorReporter } from '../../../../core/feedback/errorReporter';
 import { ModelApi } from '../../../../core/api/modelApi';
 import { relationIds } from '../../../../core/api/narrow';
 import { RecordApi } from '../../../../core/api/recordApi';
@@ -122,7 +122,7 @@ export class One2manyWidget extends FieldWidget {
   private readonly actionRunner = inject(ActionRunner);
   private readonly queryClient = inject(QueryClient);
   private readonly toastStore = inject(ToastStore);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
   private readonly transloco = inject(TranslocoService);
 
   protected readonly relation = computed(() => this.field().relation ?? '');
@@ -273,7 +273,7 @@ export class One2manyWidget extends FieldWidget {
     try {
       await operation();
     } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
+      this.errorReporter.report(error);
     } finally {
       await this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(this.relation()) });
       await this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(this.form.model()) });

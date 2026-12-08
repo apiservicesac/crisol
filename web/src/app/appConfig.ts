@@ -1,7 +1,13 @@
-import { provideZonelessChangeDetection, type ApplicationConfig } from '@angular/core';
+import {
+  ErrorHandler,
+  provideBrowserGlobalErrorListeners,
+  provideZonelessChangeDetection,
+  type ApplicationConfig,
+} from '@angular/core';
 import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
-import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
-import { ApiError } from './core/api/apiError';
+import { provideTanStackQuery } from '@tanstack/angular-query';
+import { QueryClientFactory } from './core/api/queryClientFactory';
+import { ReportingErrorHandler } from './core/feedback/reportingErrorHandler';
 import { provideI18n } from './core/i18n/provideI18n';
 import { appRoutes } from './appRoutes';
 import { provideViews } from './views/provideViews';
@@ -9,20 +15,10 @@ import { provideViews } from './views/provideViews';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
+    provideBrowserGlobalErrorListeners(),
+    { provide: ErrorHandler, useClass: ReportingErrorHandler },
     provideRouter(appRoutes, withComponentInputBinding(), withRouterConfig({ paramsInheritanceStrategy: 'always' })),
-    provideTanStackQuery(
-      () =>
-        new QueryClient({
-          defaultOptions: {
-            queries: {
-              staleTime: 30_000,
-              refetchOnWindowFocus: false,
-              // Client errors (no access, not found, unauthenticated) will not change by retrying.
-              retry: (failureCount, error) => !(error instanceof ApiError && error.status < 500) && failureCount < 2,
-            },
-          },
-        }),
-    ),
+    provideTanStackQuery(() => QueryClientFactory.create()),
     provideI18n(),
     provideViews(),
   ],

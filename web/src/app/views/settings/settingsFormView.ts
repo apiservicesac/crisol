@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
 import { firstValueFrom } from 'rxjs';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { ModelApi } from '../../core/api/modelApi';
 import { isRecordObject, trustServerJson } from '../../core/api/narrow';
 import { RecordApi } from '../../core/api/recordApi';
@@ -71,7 +71,7 @@ export class SettingsFormView implements LeaveConfirmation {
   private readonly confirmation = inject(Confirmation);
   private readonly toastStore = inject(ToastStore);
   private readonly transloco = inject(TranslocoService);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   /** The resolved stack; its top entry is the settings action. */
   readonly trail = input.required<ResolvedStackEntry[]>();
@@ -84,8 +84,14 @@ export class SettingsFormView implements LeaveConfirmation {
     return top.action;
   });
   private readonly model = computed(() => this.action().model);
-  private readonly fieldsQuery = injectQuery(() => this.modelApi.fieldsQuery(this.model()));
-  private readonly viewQuery = injectQuery(() => this.modelApi.viewQuery(this.model(), 'form'));
+  private readonly fieldsQuery = injectQuery(() => ({
+    ...this.modelApi.fieldsQuery(this.model()),
+    meta: { errorDisplay: 'inline' },
+  }));
+  private readonly viewQuery = injectQuery(() => ({
+    ...this.modelApi.viewQuery(this.model(), 'form'),
+    meta: { errorDisplay: 'inline' },
+  }));
   private readonly loadError = signal<string | null>(null);
   private loadStarted = false;
 
@@ -126,7 +132,7 @@ export class SettingsFormView implements LeaveConfirmation {
   );
   protected readonly setupError = computed(() => {
     const error = this.fieldsQuery.error() ?? this.viewQuery.error();
-    return error ? this.errorDescriber.describe(error) : this.loadError();
+    return error ? this.errorReporter.describe(error) : this.loadError();
   });
   private readonly title = computed(() => this.transloco.translate('settings.title'));
   protected readonly breadcrumbs = injectTrailBreadcrumbs(this.trail, this.title);
@@ -221,7 +227,7 @@ export class SettingsFormView implements LeaveConfirmation {
       await this.load();
       this.toastStore.show('success', this.transloco.translate('form.saved'));
     } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
+      this.errorReporter.report(error);
     } finally {
       this.form.busy.set(false);
     }
@@ -253,7 +259,7 @@ export class SettingsFormView implements LeaveConfirmation {
       this.form.state.record.set(records[0] ?? null);
       this.form.recordId.set(recordId);
     } catch (error) {
-      this.loadError.set(this.errorDescriber.describe(error));
+      this.loadError.set(this.errorReporter.describe(error));
     }
   }
 
@@ -312,7 +318,7 @@ export class SettingsFormView implements LeaveConfirmation {
         );
       }
     } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
+      this.errorReporter.report(error);
     }
   }
 

@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { MailApi } from '../../core/api/mailApi';
 import type { ActivityState, ThreadActivity } from '../../core/api/types/threadData';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
 import type { IconName } from '../../design/icon/iconSet';
 import { Input } from '../../design/input/input';
-import { ToastStore } from '../../core/feedback/toastStore';
 import { daysUntil, deadlineLabel } from './activityDeadline';
 import { activityIcon } from './activityIcon';
 
@@ -37,8 +36,7 @@ export class ThreadActivityItem {
   };
 
   private readonly mailApi = inject(MailApi);
-  private readonly toastStore = inject(ToastStore);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   readonly activity = input.required<ThreadActivity>();
   readonly canWrite = input(false);
@@ -53,22 +51,14 @@ export class ThreadActivityItem {
   protected readonly deadline = computed(() => deadlineLabel(daysUntil(this.activity().date_deadline, new Date())));
 
   protected async markDone(feedback: string): Promise<void> {
-    this.busy.set(true);
-    try {
-      await this.mailApi.markActivityDone(this.activity().id, feedback);
+    if (
+      await this.errorReporter.attempt(() => this.mailApi.markActivityDone(this.activity().id, feedback), this.busy)
+    ) {
       this.feedbackOpen.set(false);
-    } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
-    } finally {
-      this.busy.set(false);
     }
   }
 
   protected async cancel(): Promise<void> {
-    try {
-      await this.mailApi.cancelActivity(this.activity().id);
-    } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
-    }
+    await this.errorReporter.attempt(() => this.mailApi.cancelActivity(this.activity().id));
   }
 }

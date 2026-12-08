@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ApiError } from '../../core/api/apiError';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import type { SecondFactorChallenge } from '../../core/api/types/secondFactorChallenge';
 import { SessionStore } from '../../core/session/sessionStore';
 import { Button } from '../../design/button/button';
@@ -21,7 +21,7 @@ export class LoginPage {
   private readonly sessionStore = inject(SessionStore);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   readonly redirect = input<string>();
 
@@ -53,7 +53,7 @@ export class LoginPage {
       this.errorMessage.set(
         error instanceof ApiError && error.isUnauthorized
           ? this.transloco.translate('login.wrongCredentials')
-          : this.errorDescriber.describe(error),
+          : this.errorReporter.describe(error),
       );
     } finally {
       this.submitting.set(false);

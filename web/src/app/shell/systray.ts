@@ -3,7 +3,7 @@ import { MenuTrigger } from '@angular/aria/menu';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ContentUrls } from '../core/api/contentUrls';
-import { ErrorDescriber } from '../core/api/errorDescriber';
+import { ErrorReporter } from '../core/feedback/errorReporter';
 import { RecordApi } from '../core/api/recordApi';
 import { SessionStore } from '../core/session/sessionStore';
 import { Avatar } from '../design/avatar/avatar';
@@ -11,7 +11,6 @@ import { Icon } from '../design/icon/icon';
 import { MenuItem } from '../design/menu/menuItem';
 import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
-import { ToastStore } from '../core/feedback/toastStore';
 import { ActionRunner } from '../core/actions/actionRunner';
 import { ActivityMenu } from './activityMenu';
 import { InboxButton } from './inboxButton';
@@ -71,8 +70,7 @@ export class Systray {
   private readonly router = inject(Router);
   private readonly recordApi = inject(RecordApi);
   private readonly actionRunner = inject(ActionRunner);
-  private readonly toastStore = inject(ToastStore);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   /** General Settings, for administrators: the settings action when they may open it. */
   protected readonly settingsUrl = computed(() => {
@@ -82,11 +80,9 @@ export class Systray {
 
   /** My Preferences: the dialog of the user's own preferences (Odoo's `res.users.action_get`). */
   private async openPreferences(): Promise<void> {
-    try {
+    await this.errorReporter.attempt(async () => {
       await this.actionRunner.run(await this.recordApi.call('res.users', 'action_get', []));
-    } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
-    }
+    });
   }
 
   /** The user's picture: the image of their contact, an initial avatar when it has none. */

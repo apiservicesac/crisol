@@ -3,7 +3,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { ContentApi } from '../../core/api/contentApi';
 import { ContentUrls } from '../../core/api/contentUrls';
-import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { MailApi } from '../../core/api/mailApi';
 import { RecordApi } from '../../core/api/recordApi';
 import type { NameSearchResult } from '../../core/api/types/recordValues';
@@ -16,7 +16,6 @@ import { IconButton } from '../../design/iconButton/iconButton';
 import type { IconName } from '../../design/icon/iconSet';
 import { mimetypeIcon } from '../../design/icon/mimetypeIcon';
 import { Input } from '../../design/input/input';
-import { ToastStore } from '../../core/feedback/toastStore';
 import { composeMessageBody, mentionedPartners } from './messageBody';
 import { findMentionQuery, insertMention, type MentionQuery } from './mentionQuery';
 
@@ -38,8 +37,7 @@ export class ChatterComposer {
   private readonly recordApi = inject(RecordApi);
   private readonly contentApi = inject(ContentApi);
   private readonly contentUrls = inject(ContentUrls);
-  private readonly toastStore = inject(ToastStore);
-  private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly errorReporter = inject(ErrorReporter);
 
   readonly model = input.required<string>();
   readonly recordId = input.required<number>();
@@ -124,15 +122,10 @@ export class ChatterComposer {
     if (files.length === 0) {
       return;
     }
-    this.uploading.set(true);
-    try {
+    await this.errorReporter.attempt(async () => {
       const uploaded = await this.contentApi.uploadAttachments(files, { model: this.model(), id: this.recordId() });
       this.attachments.update((current) => [...current, ...uploaded]);
-    } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
-    } finally {
-      this.uploading.set(false);
-    }
+    }, this.uploading);
   }
 
   protected removeAttachment(attachmentId: number): void {
@@ -156,7 +149,7 @@ export class ChatterComposer {
       this.mentions.clear();
       this.posted.emit();
     } catch (error) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error));
+      this.errorReporter.report(error);
     } finally {
       this.sending.set(false);
     }

@@ -1,9 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
 import { ContentApi } from '../../../../core/api/contentApi';
-import { ErrorDescriber } from '../../../../core/api/errorDescriber';
+import { ErrorReporter } from '../../../../core/feedback/errorReporter';
 import type { StoredContent } from '../../../../core/api/types/storedContent';
-import { ToastStore } from '../../../../core/feedback/toastStore';
 
 /**
  * The upload of one file for a binary or image widget: stores it on the server (the field then takes its checksum
@@ -12,9 +10,7 @@ import { ToastStore } from '../../../../core/feedback/toastStore';
 @Injectable()
 export class ContentUpload {
   private readonly contentApi = inject(ContentApi);
-  private readonly errorDescriber = inject(ErrorDescriber);
-  private readonly toastStore = inject(ToastStore);
-  private readonly transloco = inject(TranslocoService);
+  private readonly errorReporter = inject(ErrorReporter);
 
   readonly busy = signal(false);
 
@@ -33,7 +29,7 @@ export class ContentUpload {
     try {
       return await this.contentApi.storeContent(file);
     } catch (error: unknown) {
-      this.toastStore.show('danger', this.errorDescriber.describe(error) || this.transloco.translate('errors.unknown'));
+      this.errorReporter.report(error);
       return null;
     } finally {
       this.busy.set(false);

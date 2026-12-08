@@ -28,7 +28,8 @@ export default defineConfig(
       '@angular-eslint/no-host-metadata-property': 'off',
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
-      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+      // Behaviour lives in classes (no loose functions), so a class may hold only static methods.
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true, allowStaticOnly: true }],
       '@typescript-eslint/prefer-nullish-coalescing': ['error', { ignorePrimitives: { string: true } }],
       // Angular and CDK take configuration classes (DialogConfig, ...) that are meant to be passed as literals.
       '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
