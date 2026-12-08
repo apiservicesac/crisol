@@ -76,6 +76,9 @@ export class SampleOrderModel {
         contract: { type: 'binary', string: 'designCatalog.sample.fields.contract' },
         invoice_count: { type: 'integer', string: 'designCatalog.sample.fields.invoices' },
         delivery_count: { type: 'integer', string: 'designCatalog.sample.fields.deliveries' },
+        payment_count: { type: 'integer', string: 'designCatalog.sample.fields.payments' },
+        document_count: { type: 'integer', string: 'designCatalog.sample.fields.documents' },
+        purchase_count: { type: 'integer', string: 'designCatalog.sample.fields.purchases' },
         active: { type: 'boolean', string: 'designCatalog.sample.fields.active' },
       },
       views: {
@@ -122,6 +125,15 @@ export class SampleOrderModel {
                 </button>
                 <button name="action_deliveries" type="object" class="oe_stat_button" icon="fa-truck" string="designCatalog.sample.fields.deliveries">
                   <field name="delivery_count" widget="statinfo"/>
+                </button>
+                <button name="action_payments" type="object" class="oe_stat_button" icon="fa-credit-card" string="designCatalog.sample.fields.payments">
+                  <field name="payment_count" widget="statinfo"/>
+                </button>
+                <button name="action_documents" type="object" class="oe_stat_button" icon="fa-file-text-o" string="designCatalog.sample.fields.documents">
+                  <field name="document_count" widget="statinfo"/>
+                </button>
+                <button name="action_purchases" type="object" class="oe_stat_button" icon="fa-shopping-cart" string="designCatalog.sample.fields.purchases">
+                  <field name="purchase_count" widget="statinfo"/>
                 </button>
               </div>
               <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
@@ -214,6 +226,9 @@ export class SampleOrderModel {
       contract: false,
       invoice_count: id % 3,
       delivery_count: 1,
+      payment_count: id % 2,
+      document_count: 4,
+      purchase_count: 2,
       active: true,
     };
   }

@@ -7,31 +7,69 @@ import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvalu
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import { FormContext } from '../form/host/formContext';
+import { MenuTrigger } from '@angular/aria/menu';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { FontAwesomeIcon } from '../../design/icon/fontAwesomeIcon';
+import { Icon } from '../../design/icon/icon';
+import { MenuItem } from '../../design/menu/menuItem';
+import { MenuPanel } from '../../design/menu/menuPanel';
 
-/** Smart buttons of `<div name="button_box">`: a figure (the button's field) over its label. */
+/**
+ * Smart buttons of `<div name="button_box">`, as Odoo's: the button's icon (`icon="fa-truck"`) on the left, its figure
+ * (the button's field) over its label; past the first ones, the rest go to a More menu.
+ */
 @Component({
   selector: 'crisol-stat-buttons',
+  imports: [Icon, MenuItem, MenuPanel, MenuTrigger, TranslocoPipe],
   template: `
-    @for (button of buttons(); track $index) {
+    @for (button of shownButtons(); track $index) {
       <button
         type="button"
-        class="flex items-center gap-2 border-r border-line px-3 py-1 text-left text-sm leading-tight last:border-r-0 hover:bg-sunken"
+        class="flex h-11 items-center gap-2 border-r border-line px-3 text-left text-sm leading-tight last:border-r-0 hover:bg-sunken"
         [disabled]="form.busy()"
         (click)="run(button.methodName)"
       >
+        @if (button.icon; as icon) {
+          <crisol-icon class="text-muted" [name]="icon" [size]="20" />
+        }
         <span>
           @if (button.figure) {
-            <b class="block text-sm text-ink">{{ button.figure }}</b>
+            <b class="block text-base text-ink">{{ button.figure }}</b>
           }
           {{ button.label }}
         </span>
       </button>
     }
+    @if (moreButtons().length > 0) {
+      <div class="relative">
+        <button
+          type="button"
+          ngMenuTrigger
+          class="flex h-11 items-center gap-1 px-3 text-sm font-medium hover:bg-sunken"
+          [menu]="panel.menu"
+        >
+          {{ 'statButtons.more' | transloco }}<crisol-icon name="chevronDown" [size]="14" />
+        </button>
+        <crisol-menu-panel #panel width="w-56" align="end" (itemSelected)="run($event ?? '')">
+          @for (button of moreButtons(); track $index) {
+            <crisol-menu-item [value]="button.methodName" [disabled]="form.busy()">
+              @if (button.icon; as icon) {
+                <crisol-icon class="text-muted" [name]="icon" [size]="16" />
+              }
+              <span class="flex-1">{{ button.label }}</span>
+              <b>{{ button.figure }}</b>
+            </crisol-menu-item>
+          }
+        </crisol-menu-panel>
+      </div>
+    }
   `,
-  host: { class: 'flex overflow-hidden rounded-md border border-line bg-surface empty:hidden' },
+  host: { class: 'flex rounded-sm border border-line bg-surface empty:hidden' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatButtons {
+  /** The buttons shown before the More menu takes the rest (Odoo moves them as the screen narrows). */
+  private static readonly shownCount = 3;
   protected readonly form = inject(FormContext);
   private readonly runner = inject(ArchButtonRunner);
   private readonly host = inject(ArchButtonHost);
@@ -52,6 +90,7 @@ export class StatButtons {
         return {
           methodName: button.attrs['name'] ?? '',
           label: button.attrs['string'] ?? '',
+          icon: FontAwesomeIcon.of([button.attrs['icon'] ?? '']),
           figure:
             figure && field
               ? this.formatter.format(
@@ -63,6 +102,14 @@ export class StatButtons {
         };
       }),
   );
+
+  /** With one button too many, all show: a More menu holding a single button saves nothing. */
+  protected readonly shownButtons = computed(() =>
+    this.buttons().length > StatButtons.shownCount + 1
+      ? this.buttons().slice(0, StatButtons.shownCount)
+      : this.buttons(),
+  );
+  protected readonly moreButtons = computed(() => this.buttons().slice(this.shownButtons().length));
 
   protected run(methodName: string): void {
     if (methodName) {

@@ -61,6 +61,17 @@ import {
   CircleQuestionMark,
   Eye,
   UserRound,
+  Truck,
+  Ellipsis,
+  Info,
+  LoaderCircle,
+  Moon,
+  Sun,
+  DollarSign,
+  ShoppingCart,
+  Receipt,
+  CreditCard,
+  CircleCheck,
 } from 'lucide';
 import type { IconData } from '../../core/registry/iconData';
 
@@ -128,6 +139,17 @@ export const uiIcons = {
   upload: Upload,
   users: UserGroup,
   warning: TriangleExclamationPoint,
+  truck: Truck,
+  more: Ellipsis,
+  info: Info,
+  loading: LoaderCircle,
+  moon: Moon,
+  sun: Sun,
+  dollar: DollarSign,
+  cart: ShoppingCart,
+  receipt: Receipt,
+  creditCard: CreditCard,
+  success: CircleCheck,
 } satisfies Record<string, IconData>;
 
 export type IconName = keyof typeof uiIcons;

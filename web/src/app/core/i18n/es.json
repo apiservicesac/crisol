@@ -150,6 +150,9 @@
     "none": "Sin registros",
     "file": "Archivo"
   },
+  "statButtons": {
+    "more": "Más"
+  },
   "datePicker": {
     "previousMonth": "Mes anterior",
     "nextMonth": "Mes siguiente",
@@ -544,6 +547,9 @@
         "contract": "Contrato",
         "invoices": "Facturas",
         "deliveries": "Entregas",
+        "payments": "Pagos",
+        "documents": "Documentos",
+        "purchases": "Compras",
         "symbol": "Símbolo",
         "position": "Posición",
         "decimals": "Decimales",

@@ -5,6 +5,7 @@ import { ArchElementReader } from '../../../core/arch/archElementReader';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { Button } from '../../../design/button/button';
 import type { IconName } from '../../../design/icon/iconSet';
+import { FontAwesomeIcon } from '../../../design/icon/fontAwesomeIcon';
 import { IconButton } from '../../../design/iconButton/iconButton';
 import { FormContext } from '../host/formContext';
 
@@ -46,9 +47,6 @@ import { FormContext } from '../host/formContext';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ButtonNode {
-  /** The Font Awesome classes of Odoo's archs and the Lucide icon drawn for each. */
-  private static readonly fontAwesomeIcons: Readonly<Record<string, IconName>> = { 'fa-globe': 'globe' };
-
   protected readonly form = inject(FormContext);
   private readonly runner = inject(ArchButtonRunner);
   private readonly host = inject(ArchButtonHost);
@@ -57,8 +55,7 @@ export class ButtonNode {
     if (this.node().attrs['string'] !== undefined) {
       return null;
     }
-    const classes = new ArchElementReader(this.node()).classes();
-    return classes.map((name) => ButtonNode.fontAwesomeIcons[name]).find((name) => name !== undefined) ?? null;
+    return FontAwesomeIcon.of(new ArchElementReader(this.node()).classes());
   });
   protected readonly highlighted = computed(() => new ArchElementReader(this.node()).isHighlighted());
 
