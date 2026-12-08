@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
-export type ToastTone = 'success' | 'danger' | 'neutral';
+/** Odoo's notification types: done, for information, to look at, failed. */
+export type ToastTone = 'success' | 'info' | 'warning' | 'danger';
 
 export interface Toast {
   id: number;
@@ -16,7 +17,7 @@ export class ToastStore {
 
   show(tone: ToastTone, message: string): void {
     const id = this.nextId++;
-    this.toasts.update((toasts) => [...toasts.slice(-2), { id, tone, message }]);
+    this.toasts.update((toasts) => [...toasts.slice(-3), { id, tone, message }]);
     setTimeout(() => {
       this.dismiss(id);
     }, ToastStore.visibleMilliseconds);

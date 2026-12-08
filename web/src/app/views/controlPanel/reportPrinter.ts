@@ -27,7 +27,7 @@ export class ReportPrinter {
       const response = await this.reportApi.print(report, converter, ids);
       if (response.kind === 'accepted') {
         if (response.jobId !== null) {
-          this.toastStore.show('neutral', this.transloco.translate('print.queued', { count: ids.length }));
+          this.toastStore.show('info', this.transloco.translate('print.queued', { count: ids.length }));
           await this.await(response.jobId, report.name, converter);
         }
         return;

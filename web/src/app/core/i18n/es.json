@@ -493,7 +493,7 @@
       "wizard": "Asistente"
     },
     "notes": {
-      "toasts": "Los avisos aparecen abajo a la derecha durante unos segundos."
+      "toasts": "Los avisos aparecen arriba a la derecha durante unos segundos, con la barra de su tono."
     },
     "sample": {
       "actions": {
@@ -631,7 +631,8 @@
       },
       "toasts": {
         "success": "Registro guardado",
-        "neutral": "Se envió la invitación",
+        "info": "Se envió la invitación",
+        "warning": "El tipo de cambio es de ayer",
         "danger": "No se pudo conectar con el servidor"
       },
       "settings": {

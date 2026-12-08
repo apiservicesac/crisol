@@ -493,7 +493,7 @@
       "wizard": "Wizard"
     },
     "notes": {
-      "toasts": "Toasts show at the bottom right for a few seconds."
+      "toasts": "Toasts show at the top right for a few seconds, with the bar of their tone."
     },
     "sample": {
       "actions": {
@@ -631,7 +631,8 @@
       },
       "toasts": {
         "success": "Record saved",
-        "neutral": "The invitation was sent",
+        "info": "The invitation was sent",
+        "warning": "The rate is from yesterday",
         "danger": "Could not reach the server"
       },
       "settings": {

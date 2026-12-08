@@ -30,7 +30,7 @@ export class OverlaysSection {
   private readonly backend = inject(SampleBackend);
   private readonly translator = inject(SampleTranslator);
 
-  protected readonly toastTones: ToastTone[] = ['success', 'neutral', 'danger'];
+  protected readonly toastTones: ToastTone[] = ['success', 'info', 'warning', 'danger'];
   protected readonly gearActions: GearAction[] = [
     { value: 'duplicate', label: this.translate('designCatalog.sample.menu.duplicate'), icon: 'copy', disabled: false },
     { value: 'archive', label: this.translate('designCatalog.sample.menu.archive'), icon: 'archive', disabled: false },
