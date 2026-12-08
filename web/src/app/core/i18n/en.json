@@ -354,5 +354,283 @@
     "queued": "Printing {{count}} documents; the file downloads when it is ready.",
     "ready": "The printed documents are ready.",
     "failed": "The documents could not be printed: {{error}}"
+  },
+  "designCatalog": {
+    "title": "Design catalog",
+    "intro": "Every component of the client, real and on sample data, in each of its states. Developer mode only; pointer and focus states are forced in the screenshots.",
+    "sections": {
+      "buttons": "Buttons",
+      "controls": "Controls",
+      "fields": "Form fields",
+      "forms": "Forms",
+      "collections": "Lists and kanban",
+      "settings": "Settings",
+      "overlays": "Dialogs, toasts and menus",
+      "skeletons": "Loading and empty",
+      "shell": "Navbar and apps"
+    },
+    "descriptions": {
+      "buttons": "Text and icon button variants, normal, hover, focus, pressed and disabled; sizes, link and loading.",
+      "controls": "The design layer's controls on their own: inputs, selects, checkboxes, toggles, radios, tags, badges and avatars.",
+      "fields": "Every form field widget (the real nodes) on one record: editable, read-only, invalid after saving, empty and edited.",
+      "forms": "The real form view: a document with header, statusbar, smart buttons and tabs; a contact with avatar and chatter; a new record.",
+      "collections": "The real action screen: control panel, search, pager, view switcher; list, grouped list, editable list, kanban, columns and empty.",
+      "settings": "The real settings view on a sample model: app, blocks and rows.",
+      "overlays": "What opens above the screen: confirmations, form dialog, wizard, toasts and dropdown menus.",
+      "skeletons": "Each view's skeleton while loading, and the empty and error states.",
+      "shell": "The navbar with the session's real menus, the systray (activities, inbox, user) and the app grid."
+    },
+    "states": {
+      "normal": "Normal",
+      "hover": "Hover",
+      "focus": "Focus",
+      "active": "Pressed",
+      "disabled": "Disabled",
+      "withIcon": "With icon",
+      "sizeMd": "Medium",
+      "sizeLg": "Large",
+      "link": "Link",
+      "loading": "Loading",
+      "empty": "Empty",
+      "readonly": "Read-only",
+      "invalid": "Invalid",
+      "dirty": "Edited",
+      "select": "Select",
+      "selectDisabled": "Select disabled",
+      "selectInvalid": "Select invalid",
+      "textarea": "Text area",
+      "unchecked": "Unchecked",
+      "checked": "Checked",
+      "indeterminate": "Indeterminate",
+      "disabledChecked": "Checked disabled",
+      "toggleOff": "Toggle off",
+      "toggleOn": "Toggle on",
+      "fieldLabel": "Field label",
+      "tooltip": "Tooltip",
+      "boxed": "Boxed",
+      "pill": "Pill",
+      "tagColors": "The 12 colors",
+      "colorDots": "Color dots",
+      "tones": "Tones",
+      "avatarSizes": "Avatar sizes",
+      "appTiles": "App tiles",
+      "inlineDialog": "Dialog (inline)",
+      "gear": "Gear",
+      "gearBoxed": "Boxed gear",
+      "listSkeleton": "List skeleton",
+      "kanbanSkeleton": "Kanban skeleton",
+      "formSkeleton": "Form skeleton",
+      "lines": "Lines"
+    },
+    "screens": {
+      "formDocument": "Document: header, statusbar, smart buttons, tabs",
+      "formContact": "Contact: avatar, radio, groups, tags and chatter",
+      "formNew": "New record",
+      "list": "List with avatar, tags and totals",
+      "listGrouped": "Grouped list with badges, toggles and group totals",
+      "listEditable": "Editable list",
+      "kanban": "Kanban cards",
+      "kanbanGrouped": "Kanban columns",
+      "empty": "View without records",
+      "settings": "Settings",
+      "navbar": "An app's navbar",
+      "home": "Home: app grid"
+    },
+    "variants": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "soft": "Soft",
+      "ghost": "Ghost",
+      "danger": "Danger",
+      "accent": "Accent",
+      "boxed": "boxed",
+      "inline": "inline (form)",
+      "neutral": "Neutral",
+      "success": "Success",
+      "warning": "Warning"
+    },
+    "groups": {
+      "sizes": "Sizes and more",
+      "iconButtons": "Icon buttons",
+      "input": "Input",
+      "checks": "Checkboxes and toggles",
+      "radios": "Radios, label and help",
+      "search": "Search box",
+      "tags": "Tags",
+      "badges": "Badges",
+      "avatars": "Avatars and app tiles",
+      "dialogs": "Dialogs",
+      "toasts": "Toasts",
+      "menus": "Dropdown menus"
+    },
+    "fieldModes": {
+      "editable": "Editable",
+      "readonly": "Read-only",
+      "invalid": "Invalid (after saving)",
+      "empty": "Empty (new record)",
+      "dirty": "Edited, unsaved"
+    },
+    "open": {
+      "confirm": "Confirmation",
+      "confirmDanger": "Delete confirmation",
+      "formDialog": "Form dialog",
+      "wizard": "Wizard"
+    },
+    "notes": {
+      "toasts": "Toasts show at the bottom right for a few seconds."
+    },
+    "sample": {
+      "actions": {
+        "contacts": "Contacts",
+        "orders": "Orders",
+        "tags": "Contact tags",
+        "settings": "General settings",
+        "wizard": "Mark as lost"
+      },
+      "buttons": {
+        "save": "Save",
+        "new": "New",
+        "confirm": "Confirm",
+        "link": "See details",
+        "saving": "Saving…",
+        "send": "Send by email",
+        "cancel": "Cancel order",
+        "apply": "Apply",
+        "discard": "Discard"
+      },
+      "fields": {
+        "name": "Name",
+        "companyType": "Type",
+        "isCompany": "Is a company",
+        "image": "Image",
+        "email": "Email",
+        "phone": "Phone",
+        "website": "Website",
+        "function": "Job position",
+        "vat": "Tax ID",
+        "company": "Company",
+        "street": "Street",
+        "city": "City",
+        "country": "Country",
+        "tags": "Tags",
+        "creditLimit": "Credit limit",
+        "currency": "Currency",
+        "notes": "Notes",
+        "active": "Active",
+        "follower": "Follower",
+        "reference": "Reference",
+        "customer": "Customer",
+        "salesperson": "Salesperson",
+        "orderDate": "Order date",
+        "expiration": "Expiration",
+        "status": "Status",
+        "invoiceStatus": "Invoice status",
+        "paymentTerm": "Payment terms",
+        "quantity": "Quantity",
+        "weight": "Weight (kg)",
+        "total": "Total",
+        "paid": "Paid",
+        "signed": "Signed",
+        "color": "Color",
+        "terms": "Terms and conditions",
+        "arch": "Architecture",
+        "contract": "Contract",
+        "invoices": "Invoices",
+        "deliveries": "Deliveries",
+        "symbol": "Symbol",
+        "position": "Position",
+        "decimals": "Decimals",
+        "reason": "Reason"
+      },
+      "values": {
+        "person": "Person",
+        "company": "Company",
+        "draft": "Quotation",
+        "sent": "Quotation sent",
+        "sale": "Sales order",
+        "cancel": "Cancelled",
+        "nothingToInvoice": "Nothing to invoice",
+        "toInvoice": "To invoice",
+        "invoiced": "Invoiced",
+        "immediate": "Immediate payment",
+        "days30": "30 days",
+        "days60": "60 days",
+        "price": "Price too high",
+        "delay": "Delivery delay"
+      },
+      "filters": {
+        "persons": "Individuals",
+        "companies": "Companies",
+        "archived": "Archived",
+        "quotations": "Quotations",
+        "orders": "Sales orders"
+      },
+      "pages": {
+        "sales": "Sales & purchase",
+        "other": "Other info"
+      },
+      "placeholders": {
+        "name": "e.g. Lumber Inc",
+        "notes": "Internal notes…",
+        "search": "Search…",
+        "terms": "Terms and conditions…"
+      },
+      "help": {
+        "vat": "Tax identification number. Checked on save.",
+        "creditLimit": "Maximum amount the customer may owe.",
+        "expiration": "The quotation is no longer valid after this date.",
+        "title": "Create your first contact",
+        "description": "Customers, suppliers and contact people, with their history and activities."
+      },
+      "tags": {
+        "vip": "VIP",
+        "b2b": "B2B",
+        "distributor": "Distributor",
+        "supplier": "Supplier",
+        "export": "Export",
+        "new": "New",
+        "color": "Color"
+      },
+      "chatter": {
+        "call": "Call to confirm",
+        "meeting": "Closing meeting",
+        "email": "Send proposal",
+        "message": "Attached is the updated quotation with the volume discount.",
+        "note": "The customer asked for a partial delivery in January."
+      },
+      "dialogs": {
+        "title": "Confirm the order?",
+        "message": "The stock will be reserved and the customer notified.",
+        "deleteTitle": "Delete the record?",
+        "deleteMessage": "This cannot be undone."
+      },
+      "menu": {
+        "duplicate": "Duplicate",
+        "archive": "Archive",
+        "print": "Print",
+        "delete": "Delete"
+      },
+      "toasts": {
+        "success": "Record saved",
+        "neutral": "The invitation was sent",
+        "danger": "Could not reach the server"
+      },
+      "settings": {
+        "companies": "Companies",
+        "updateInfo": "Update info",
+        "multiCurrency": "Multi-currency",
+        "multiCurrencyHelp": "Sell and buy in several currencies",
+        "discounts": "Discounts",
+        "discountsHelp": "Grant discounts on order lines",
+        "sms": "SMS",
+        "smsHelp": "Send texts to your contacts",
+        "paymentTermHelp": "Default terms of quotations",
+        "validityDays": "Quotation validity",
+        "validityHelp": "Days a quotation stays valid"
+      },
+      "wizard": {
+        "text": "Say why the opportunity was lost; it is logged in the history."
+      }
+    }
   }
 }

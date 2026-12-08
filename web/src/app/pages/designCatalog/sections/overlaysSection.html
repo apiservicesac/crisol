@@ -1,0 +1,56 @@
+<crisol-catalog-section sectionId="overlays">
+  <div class="grid gap-4 xl:grid-cols-2">
+    <div class="rounded-xl border border-line bg-surface p-4">
+      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.dialogs' | transloco }}</h3>
+      <div class="flex flex-wrap gap-2">
+        <button crisol-button type="button" data-catalog-open="confirm" (click)="confirm(false)">
+          {{ 'designCatalog.open.confirm' | transloco }}
+        </button>
+        <button crisol-button type="button" data-catalog-open="confirm-danger" (click)="confirm(true)">
+          {{ 'designCatalog.open.confirmDanger' | transloco }}
+        </button>
+        <button crisol-button type="button" data-catalog-open="form-dialog" (click)="openRecord()">
+          {{ 'designCatalog.open.formDialog' | transloco }}
+        </button>
+        <button crisol-button type="button" data-catalog-open="wizard" (click)="openWizard()">
+          {{ 'designCatalog.open.wizard' | transloco }}
+        </button>
+      </div>
+      <div class="mt-4">
+        <crisol-catalog-specimen label="inlineDialog">
+          <crisol-dialog [title]="'designCatalog.sample.dialogs.title' | transloco">
+            {{ 'designCatalog.sample.dialogs.message' | transloco }}
+            <ng-container dialogActions>
+              <button crisol-button type="button">{{ 'common.cancel' | transloco }}</button>
+              <button crisol-button type="button" variant="primary">
+                {{ 'designCatalog.sample.buttons.confirm' | transloco }}
+              </button>
+            </ng-container>
+          </crisol-dialog>
+        </crisol-catalog-specimen>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-line bg-surface p-4">
+      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.toasts' | transloco }}</h3>
+      <div class="flex flex-wrap gap-2">
+        @for (tone of toastTones; track tone) {
+          <button crisol-button type="button" [attr.data-catalog-open]="'toast-' + tone" (click)="toast(tone)">
+            {{ 'designCatalog.variants.' + tone | transloco }}
+          </button>
+        }
+      </div>
+      <p class="mt-2 text-sm text-muted">{{ 'designCatalog.notes.toasts' | transloco }}</p>
+
+      <h3 class="mt-6 mb-3 text-md font-semibold">{{ 'designCatalog.groups.menus' | transloco }}</h3>
+      <div class="flex gap-6 pb-48">
+        <crisol-catalog-specimen label="gear">
+          <crisol-gear-menu data-catalog-open="gear" [actions]="gearActions" />
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="gearBoxed">
+          <crisol-gear-menu [actions]="gearActions" [boxed]="true" />
+        </crisol-catalog-specimen>
+      </div>
+    </div>
+  </div>
+</crisol-catalog-section>

@@ -354,5 +354,283 @@
     "queued": "Imprimiendo {{count}} documentos; el archivo se descargará cuando esté listo.",
     "ready": "Los documentos impresos están listos.",
     "failed": "No se pudieron imprimir los documentos: {{error}}"
+  },
+  "designCatalog": {
+    "title": "Catálogo de diseño",
+    "intro": "Cada componente del cliente, real y con datos de ejemplo, en cada uno de sus estados. Solo en modo desarrollador; los estados de puntero y foco se fuerzan en las capturas.",
+    "sections": {
+      "buttons": "Botones",
+      "controls": "Controles",
+      "fields": "Campos de formulario",
+      "forms": "Formularios",
+      "collections": "Listas y kanban",
+      "settings": "Ajustes",
+      "overlays": "Diálogos, avisos y menús",
+      "skeletons": "Carga y vacío",
+      "shell": "Barra y apps"
+    },
+    "descriptions": {
+      "buttons": "Variantes de botón de texto y de icono en estado normal, puntero, foco, presionado y desactivado; tamaños, enlace y carga.",
+      "controls": "Los controles de la capa de diseño por sí solos: entradas, selects, casillas, interruptores, radios, etiquetas, insignias y avatares.",
+      "fields": "Todos los widgets de campo del formulario (los nodos reales) con el mismo registro: editable, solo lectura, inválido tras guardar, vacío y editado.",
+      "forms": "La vista de formulario real: documento con cabecera, barra de estado, botones inteligentes y pestañas; contacto con avatar y chatter; registro nuevo.",
+      "collections": "La pantalla de acción real: panel de control, búsqueda, paginador, cambio de vista; lista, lista agrupada, lista editable, kanban, columnas y vacío.",
+      "settings": "La vista de ajustes real sobre un modelo de ejemplo: app, bloques y filas.",
+      "overlays": "Lo que se abre sobre la pantalla: confirmaciones, formulario en diálogo, asistente, avisos y menús desplegables.",
+      "skeletons": "Esqueletos de cada vista mientras carga, y los estados vacío y de error.",
+      "shell": "La barra de navegación con los menús reales de la sesión, la bandeja (actividades, bandeja de entrada, usuario) y la cuadrícula de apps."
+    },
+    "states": {
+      "normal": "Normal",
+      "hover": "Puntero",
+      "focus": "Foco",
+      "active": "Presionado",
+      "disabled": "Desactivado",
+      "withIcon": "Con icono",
+      "sizeMd": "Mediano",
+      "sizeLg": "Grande",
+      "link": "Enlace",
+      "loading": "Cargando",
+      "empty": "Vacío",
+      "readonly": "Solo lectura",
+      "invalid": "Inválido",
+      "dirty": "Editado",
+      "select": "Selección",
+      "selectDisabled": "Selección desactivada",
+      "selectInvalid": "Selección inválida",
+      "textarea": "Texto largo",
+      "unchecked": "Sin marcar",
+      "checked": "Marcado",
+      "indeterminate": "Indeterminado",
+      "disabledChecked": "Marcado desactivado",
+      "toggleOff": "Interruptor apagado",
+      "toggleOn": "Interruptor encendido",
+      "fieldLabel": "Etiqueta de campo",
+      "tooltip": "Ayuda emergente",
+      "boxed": "Con caja",
+      "pill": "Píldora",
+      "tagColors": "Los 12 colores",
+      "colorDots": "Puntos de color",
+      "tones": "Tonos",
+      "avatarSizes": "Tamaños de avatar",
+      "appTiles": "Iconos de app",
+      "inlineDialog": "Diálogo (en línea)",
+      "gear": "Engranaje",
+      "gearBoxed": "Engranaje con caja",
+      "listSkeleton": "Esqueleto de lista",
+      "kanbanSkeleton": "Esqueleto de kanban",
+      "formSkeleton": "Esqueleto de formulario",
+      "lines": "Líneas"
+    },
+    "screens": {
+      "formDocument": "Documento: cabecera, barra de estado, botones inteligentes, pestañas",
+      "formContact": "Contacto: avatar, radio, grupos, etiquetas y chatter",
+      "formNew": "Registro nuevo",
+      "list": "Lista con avatar, etiquetas y totales",
+      "listGrouped": "Lista agrupada con insignias, interruptores y totales por grupo",
+      "listEditable": "Lista editable",
+      "kanban": "Tarjetas kanban",
+      "kanbanGrouped": "Columnas kanban",
+      "empty": "Vista sin registros",
+      "settings": "Ajustes",
+      "navbar": "Barra de navegación de una app",
+      "home": "Inicio: cuadrícula de apps"
+    },
+    "variants": {
+      "primary": "Primario",
+      "secondary": "Secundario",
+      "soft": "Suave",
+      "ghost": "Fantasma",
+      "danger": "Peligro",
+      "accent": "Acento",
+      "boxed": "con caja",
+      "inline": "en línea (formulario)",
+      "neutral": "Neutro",
+      "success": "Éxito",
+      "warning": "Advertencia"
+    },
+    "groups": {
+      "sizes": "Tamaños y otros",
+      "iconButtons": "Botones de icono",
+      "input": "Entrada",
+      "checks": "Casillas e interruptores",
+      "radios": "Radios, etiqueta y ayuda",
+      "search": "Caja de búsqueda",
+      "tags": "Etiquetas",
+      "badges": "Insignias",
+      "avatars": "Avatares e iconos de app",
+      "dialogs": "Diálogos",
+      "toasts": "Avisos",
+      "menus": "Menús desplegables"
+    },
+    "fieldModes": {
+      "editable": "Editable",
+      "readonly": "Solo lectura",
+      "invalid": "Inválido (tras guardar)",
+      "empty": "Vacío (registro nuevo)",
+      "dirty": "Editado sin guardar"
+    },
+    "open": {
+      "confirm": "Confirmación",
+      "confirmDanger": "Confirmación de borrado",
+      "formDialog": "Formulario en diálogo",
+      "wizard": "Asistente"
+    },
+    "notes": {
+      "toasts": "Los avisos aparecen abajo a la derecha durante unos segundos."
+    },
+    "sample": {
+      "actions": {
+        "contacts": "Contactos",
+        "orders": "Pedidos",
+        "tags": "Etiquetas de contacto",
+        "settings": "Ajustes generales",
+        "wizard": "Marcar como perdido"
+      },
+      "buttons": {
+        "save": "Guardar",
+        "new": "Nuevo",
+        "confirm": "Confirmar",
+        "link": "Ver detalles",
+        "saving": "Guardando…",
+        "send": "Enviar por correo",
+        "cancel": "Cancelar pedido",
+        "apply": "Aplicar",
+        "discard": "Descartar"
+      },
+      "fields": {
+        "name": "Nombre",
+        "companyType": "Tipo",
+        "isCompany": "Es una empresa",
+        "image": "Imagen",
+        "email": "Correo electrónico",
+        "phone": "Teléfono",
+        "website": "Sitio web",
+        "function": "Puesto de trabajo",
+        "vat": "RUC",
+        "company": "Empresa",
+        "street": "Calle",
+        "city": "Ciudad",
+        "country": "País",
+        "tags": "Etiquetas",
+        "creditLimit": "Límite de crédito",
+        "currency": "Moneda",
+        "notes": "Notas",
+        "active": "Activo",
+        "follower": "Seguidor",
+        "reference": "Referencia",
+        "customer": "Cliente",
+        "salesperson": "Vendedor",
+        "orderDate": "Fecha del pedido",
+        "expiration": "Vencimiento",
+        "status": "Estado",
+        "invoiceStatus": "Estado de facturación",
+        "paymentTerm": "Plazo de pago",
+        "quantity": "Cantidad",
+        "weight": "Peso (kg)",
+        "total": "Total",
+        "paid": "Pagado",
+        "signed": "Firmado",
+        "color": "Color",
+        "terms": "Términos y condiciones",
+        "arch": "Arquitectura",
+        "contract": "Contrato",
+        "invoices": "Facturas",
+        "deliveries": "Entregas",
+        "symbol": "Símbolo",
+        "position": "Posición",
+        "decimals": "Decimales",
+        "reason": "Motivo"
+      },
+      "values": {
+        "person": "Persona",
+        "company": "Empresa",
+        "draft": "Cotización",
+        "sent": "Cotización enviada",
+        "sale": "Pedido de venta",
+        "cancel": "Cancelado",
+        "nothingToInvoice": "Nada que facturar",
+        "toInvoice": "Por facturar",
+        "invoiced": "Facturado",
+        "immediate": "Pago inmediato",
+        "days30": "30 días",
+        "days60": "60 días",
+        "price": "Precio muy alto",
+        "delay": "Plazo de entrega"
+      },
+      "filters": {
+        "persons": "Personas",
+        "companies": "Empresas",
+        "archived": "Archivado",
+        "quotations": "Cotizaciones",
+        "orders": "Pedidos de venta"
+      },
+      "pages": {
+        "sales": "Ventas y compras",
+        "other": "Otra información"
+      },
+      "placeholders": {
+        "name": "p. ej. Lumber Inc",
+        "notes": "Notas internas…",
+        "search": "Buscar…",
+        "terms": "Términos y condiciones…"
+      },
+      "help": {
+        "vat": "Número de identificación fiscal. Se valida al guardar.",
+        "creditLimit": "Monto máximo que el cliente puede deber.",
+        "expiration": "La cotización deja de ser válida después de esta fecha.",
+        "title": "Crea tu primer contacto",
+        "description": "Clientes, proveedores y personas de contacto, con su historial y actividades."
+      },
+      "tags": {
+        "vip": "VIP",
+        "b2b": "B2B",
+        "distributor": "Distribuidor",
+        "supplier": "Proveedor",
+        "export": "Exportación",
+        "new": "Nuevo",
+        "color": "Color"
+      },
+      "chatter": {
+        "call": "Llamar para confirmar",
+        "meeting": "Reunión de cierre",
+        "email": "Enviar propuesta",
+        "message": "Adjunto la cotización actualizada con el descuento por volumen.",
+        "note": "El cliente pidió entrega parcial en enero."
+      },
+      "dialogs": {
+        "title": "¿Confirmar el pedido?",
+        "message": "Se reservará el stock y se avisará al cliente.",
+        "deleteTitle": "¿Eliminar el registro?",
+        "deleteMessage": "Esta acción no se puede deshacer."
+      },
+      "menu": {
+        "duplicate": "Duplicar",
+        "archive": "Archivar",
+        "print": "Imprimir",
+        "delete": "Eliminar"
+      },
+      "toasts": {
+        "success": "Registro guardado",
+        "neutral": "Se envió la invitación",
+        "danger": "No se pudo conectar con el servidor"
+      },
+      "settings": {
+        "companies": "Empresas",
+        "updateInfo": "Actualizar información",
+        "multiCurrency": "Varias monedas",
+        "multiCurrencyHelp": "Vender y comprar en varias monedas",
+        "discounts": "Descuentos",
+        "discountsHelp": "Otorgar descuentos en las líneas de pedido",
+        "sms": "SMS",
+        "smsHelp": "Enviar mensajes de texto a tus contactos",
+        "paymentTermHelp": "Plazo por defecto de las cotizaciones",
+        "validityDays": "Validez de cotizaciones",
+        "validityHelp": "Días que una cotización sigue vigente"
+      },
+      "wizard": {
+        "text": "Indica por qué se perdió la oportunidad; quedará registrado en el historial."
+      }
+    }
   }
 }

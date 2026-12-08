@@ -1,0 +1,196 @@
+<crisol-catalog-section sectionId="controls">
+  <div class="grid gap-4 xl:grid-cols-2">
+    @for (appearance of appearances; track appearance) {
+      <div class="rounded-xl border border-line bg-surface p-4">
+        <h3 class="mb-3 text-md font-semibold">
+          {{ 'designCatalog.groups.input' | transloco }} · {{ 'designCatalog.variants.' + appearance | transloco }}
+        </h3>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-4 md:grid-cols-4">
+          <crisol-catalog-specimen label="empty">
+            <input crisolInput [appearance]="appearance" placeholder="Lumber Inc" aria-label="empty" />
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="normal">
+            <input crisolInput [appearance]="appearance" value="Andes Logística" aria-label="normal" />
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="hover" state="hover">
+            <input crisolInput [appearance]="appearance" value="Andes Logística" aria-label="hover" />
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="focus" state="focus">
+            <input crisolInput [appearance]="appearance" value="Andes Logística" aria-label="focus" />
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="disabled">
+            <input crisolInput disabled [appearance]="appearance" value="Andes Logística" aria-label="disabled" />
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="readonly">
+            <input crisolInput readonly [appearance]="appearance" value="Andes Logística" aria-label="readonly" />
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="invalid">
+            <input crisolInput [appearance]="appearance" [invalid]="true" value="" aria-label="invalid" />
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="dirty">
+            <input crisolInput [appearance]="appearance" [dirty]="true" value="Andes Logística" aria-label="dirty" />
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="select">
+            <crisol-select ariaLabel="select" value="30" [options]="options" [inline]="appearance === 'inline'" />
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="selectDisabled">
+            <crisol-select
+              ariaLabel="select"
+              value="30"
+              [options]="options"
+              [disabled]="true"
+              [inline]="appearance === 'inline'"
+            />
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="selectInvalid">
+            <crisol-select
+              ariaLabel="select"
+              placeholder=" "
+              [options]="options"
+              [invalid]="true"
+              [inline]="appearance === 'inline'"
+            />
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="textarea">
+            <textarea
+              crisolInput
+              [appearance]="appearance"
+              rows="2"
+              aria-label="textarea"
+              [value]="'designCatalog.sample.placeholders.notes' | transloco"
+            ></textarea>
+          </crisol-catalog-specimen>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div class="rounded-xl border border-line bg-surface p-4">
+      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.checks' | transloco }}</h3>
+      <div class="grid grid-cols-4 gap-4">
+        <crisol-catalog-specimen label="unchecked"><crisol-checkbox label="a" /></crisol-catalog-specimen>
+        <crisol-catalog-specimen label="checked"
+          ><crisol-checkbox label="b" [checked]="true"
+        /></crisol-catalog-specimen>
+        <crisol-catalog-specimen label="indeterminate">
+          <crisol-checkbox label="c" [indeterminate]="true" />
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="focus" state="focus"><crisol-checkbox label="d" /></crisol-catalog-specimen>
+        <crisol-catalog-specimen label="disabled"
+          ><crisol-checkbox label="e" [disabled]="true"
+        /></crisol-catalog-specimen>
+        <crisol-catalog-specimen label="disabledChecked">
+          <crisol-checkbox label="f" [checked]="true" [disabled]="true" />
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="toggleOff">
+          <button crisol-toggle aria-label="off"></button>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="toggleOn">
+          <button crisol-toggle aria-label="on" [checked]="true"></button>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="focus" state="focus">
+          <button crisol-toggle aria-label="focus" [checked]="true"></button>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="disabled">
+          <button crisol-toggle aria-label="disabled" [checked]="true" [disabled]="true"></button>
+        </crisol-catalog-specimen>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-line bg-surface p-4">
+      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.radios' | transloco }}</h3>
+      <div class="grid grid-cols-2 gap-4">
+        <crisol-catalog-specimen label="normal">
+          <crisol-radio name="kind" [checked]="true">{{
+            'designCatalog.sample.values.person' | transloco
+          }}</crisol-radio>
+          <crisol-radio name="kind">{{ 'designCatalog.sample.values.company' | transloco }}</crisol-radio>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="disabled">
+          <crisol-radio name="kindDisabled" [checked]="true" [disabled]="true">
+            {{ 'designCatalog.sample.values.person' | transloco }}
+          </crisol-radio>
+          <crisol-radio name="kindDisabled" [disabled]="true">
+            {{ 'designCatalog.sample.values.company' | transloco }}
+          </crisol-radio>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="fieldLabel">
+          <div>
+            <label crisolFieldLabel for="catalog-label">{{ 'designCatalog.sample.fields.email' | transloco }}</label>
+            <input crisolInput id="catalog-label" value="ventas@example.com" />
+          </div>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="tooltip">
+          <span
+            class="text-ui text-muted underline decoration-dotted"
+            [crisolTooltip]="'designCatalog.sample.help.vat' | transloco"
+          >
+            {{ 'designCatalog.sample.fields.vat' | transloco }}
+          </span>
+        </crisol-catalog-specimen>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-line bg-surface p-4">
+      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.search' | transloco }}</h3>
+      <div class="flex flex-col gap-4">
+        <crisol-catalog-specimen label="boxed">
+          <label crisol-search-box class="w-full">
+            <input crisolSearchInput [placeholder]="'designCatalog.sample.placeholders.search' | transloco" />
+          </label>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="focus" state="focus">
+          <label crisol-search-box class="w-full">
+            <input crisolSearchInput value="Andes" aria-label="search" />
+          </label>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="pill">
+          <label crisol-search-box appearance="pill" class="w-full">
+            <input crisolSearchInput [placeholder]="'designCatalog.sample.placeholders.search' | transloco" />
+          </label>
+        </crisol-catalog-specimen>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-line bg-surface p-4">
+      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.tags' | transloco }}</h3>
+      <crisol-catalog-specimen label="tagColors">
+        @for (color of colors; track color) {
+          <crisol-tag [color]="color">{{ 'designCatalog.sample.tags.color' | transloco }} {{ color }}</crisol-tag>
+        }
+      </crisol-catalog-specimen>
+      <crisol-catalog-specimen label="colorDots">
+        @for (color of colors; track color) {
+          <crisol-color-dot [color]="color" />
+        }
+      </crisol-catalog-specimen>
+    </div>
+
+    <div class="rounded-xl border border-line bg-surface p-4">
+      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.badges' | transloco }}</h3>
+      <crisol-catalog-specimen label="tones">
+        @for (tone of tones; track tone) {
+          <crisol-badge [tone]="tone">{{ 'designCatalog.variants.' + tone | transloco }}</crisol-badge>
+        }
+      </crisol-catalog-specimen>
+    </div>
+
+    <div class="rounded-xl border border-line bg-surface p-4">
+      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.avatars' | transloco }}</h3>
+      <crisol-catalog-specimen label="avatarSizes">
+        <crisol-avatar name="Lucía Fernández" size="initial" />
+        <crisol-avatar name="Lucía Fernández" size="user" />
+        <crisol-avatar name="Andes Logística" size="entry" />
+        <crisol-avatar name="Pacífico Alimentos" size="portraitSmall" />
+      </crisol-catalog-specimen>
+      <crisol-catalog-specimen label="appTiles">
+        @for (color of appColors; track color) {
+          <crisol-app-tile size="md" [color]="color" />
+        }
+        <crisol-app-tile size="sm" />
+        <crisol-app-tile size="xs" />
+      </crisol-catalog-specimen>
+    </div>
+  </div>
+</crisol-catalog-section>

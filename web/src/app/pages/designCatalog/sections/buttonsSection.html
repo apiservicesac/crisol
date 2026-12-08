@@ -1,0 +1,127 @@
+<crisol-catalog-section sectionId="buttons">
+  <div class="overflow-x-auto rounded-xl border border-line bg-surface p-4">
+    <div class="grid min-w-[760px] grid-cols-[120px_repeat(6,minmax(0,1fr))] items-start gap-x-4 gap-y-5">
+      @for (variant of variants; track variant) {
+        <p class="pt-2 text-md font-semibold">{{ 'designCatalog.variants.' + variant | transloco }}</p>
+        <crisol-catalog-specimen label="normal">
+          <button crisol-button type="button" [variant]="variant">
+            {{ 'designCatalog.sample.buttons.save' | transloco }}
+          </button>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="hover" state="hover">
+          <button crisol-button type="button" [variant]="variant">
+            {{ 'designCatalog.sample.buttons.save' | transloco }}
+          </button>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="focus" state="focus">
+          <button crisol-button type="button" [variant]="variant">
+            {{ 'designCatalog.sample.buttons.save' | transloco }}
+          </button>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="active" state="active">
+          <button crisol-button type="button" [variant]="variant">
+            {{ 'designCatalog.sample.buttons.save' | transloco }}
+          </button>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="disabled">
+          <button crisol-button type="button" disabled [variant]="variant">
+            {{ 'designCatalog.sample.buttons.save' | transloco }}
+          </button>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="withIcon">
+          <button crisol-button type="button" icon="plus" [variant]="variant">
+            {{ 'designCatalog.sample.buttons.new' | transloco }}
+          </button>
+        </crisol-catalog-specimen>
+      }
+    </div>
+  </div>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <div class="rounded-xl border border-line bg-surface p-4">
+      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.sizes' | transloco }}</h3>
+      <div class="flex flex-wrap items-end gap-6">
+        <crisol-catalog-specimen label="sizeMd">
+          <button crisol-button type="button" variant="primary">
+            {{ 'designCatalog.sample.buttons.confirm' | transloco }}
+          </button>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="sizeLg">
+          <button crisol-button type="button" variant="primary" size="lg">
+            {{ 'designCatalog.sample.buttons.confirm' | transloco }}
+          </button>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="link">
+          <a crisol-button variant="ghost" href="#buttons">{{ 'designCatalog.sample.buttons.link' | transloco }}</a>
+        </crisol-catalog-specimen>
+        <crisol-catalog-specimen label="loading">
+          <button crisol-button type="button" variant="primary" disabled aria-busy="true">
+            {{ 'designCatalog.sample.buttons.saving' | transloco }}
+          </button>
+        </crisol-catalog-specimen>
+      </div>
+    </div>
+    <div class="rounded-xl border border-line bg-surface p-4">
+      <h3 class="mb-3 text-md font-semibold">{{ 'designCatalog.groups.iconButtons' | transloco }}</h3>
+      <div class="grid grid-cols-[90px_minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] items-start gap-x-3 gap-y-4">
+        @for (variant of iconVariants; track variant) {
+          <p class="pt-1.5 text-md font-semibold">{{ 'designCatalog.variants.' + variant | transloco }}</p>
+          <crisol-catalog-specimen label="normal">
+            <button
+              crisol-icon-button
+              type="button"
+              icon="gear"
+              [label]="'controlPanel.actions' | transloco"
+              [variant]="variant"
+            ></button>
+            <button
+              crisol-icon-button
+              type="button"
+              icon="close"
+              [label]="'common.close' | transloco"
+              size="sm"
+              [iconSize]="14"
+              [variant]="variant"
+            ></button>
+            <button
+              crisol-icon-button
+              type="button"
+              icon="search"
+              [label]="'search.label' | transloco"
+              size="lg"
+              [variant]="variant"
+            ></button>
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="hover" state="hover">
+            <button
+              crisol-icon-button
+              type="button"
+              icon="gear"
+              [label]="'controlPanel.actions' | transloco"
+              [variant]="variant"
+            ></button>
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="focus" state="focus">
+            <button
+              crisol-icon-button
+              type="button"
+              icon="gear"
+              [label]="'controlPanel.actions' | transloco"
+              [variant]="variant"
+            ></button>
+          </crisol-catalog-specimen>
+          <crisol-catalog-specimen label="disabled">
+            <button
+              crisol-icon-button
+              type="button"
+              icon="gear"
+              [label]="'controlPanel.actions' | transloco"
+              disabled
+              [variant]="variant"
+            ></button>
+          </crisol-catalog-specimen>
+        }
+      </div>
+    </div>
+  </div>
+</crisol-catalog-section>
