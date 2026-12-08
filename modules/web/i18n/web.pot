@@ -338,6 +338,11 @@ msgid "Text"
 msgstr ""
 
 #. module: web
+#: model_terms:ir.ui.view,arch_db:web.view_base_document_layout
+msgid "The font shows on screen only: printed PDFs always use Arimo."
+msgstr ""
+
+#. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
 msgid "Total"
 msgstr ""

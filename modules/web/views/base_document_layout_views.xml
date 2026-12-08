@@ -13,6 +13,7 @@
                         <field name="layout_background" string="Background" required="1"/>
                         <field name="layout_background_image" invisible="layout_background != 'Custom'" required="layout_background == 'Custom'"/>
                         <field name="font" string="Text" required="1"/>
+                        <div class="text-muted">The font shows on screen only: printed PDFs always use Arimo.</div>
                         <field name="logo" string="Logo" widget="image"/>
                         <field name="primary_color" widget="color"/>
                         <field name="secondary_color" widget="color"/>
