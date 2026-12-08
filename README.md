@@ -50,7 +50,7 @@ make web-e2e                    # in another: the Playwright suite against it (w
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the same targets on every push to `main` and every pull request: `make lint` and `make test` against PostgreSQL 17 with Paper Muncher printing PDFs, `make web-check`, the Playwright suite (`make e2e-server` and `make web-e2e`), `make deny`, `make web-audit` and the query budgets of `make bench` (`bench/reference.json`).
 
-Code, identifiers and commit messages are in English.
+How to contribute, commit and propose a dependency is in [CONTRIBUTING.md](CONTRIBUTING.md); how to report a vulnerability, in [SECURITY.md](SECURITY.md). Code, identifiers and commit messages are in English.
 
 ## Documentation
 
@@ -70,6 +70,7 @@ Code, identifiers and commit messages are in English.
 | [12 Phone, SMS and sign-in](docs/12-phone-sms-and-sign-in.md) | Phone validation, SMS, two-factor authentication and RUC/DNI lookups |
 | [13 Reports](docs/13-reports.md) | QWeb, report actions, layouts and the PDF engine |
 | [14 Migrations](docs/14-migrations.md) | Versioned migrations of a module's data |
+| [15 Writing a module](docs/15-writing-a-module.md) | A module from zero to installed, step by step |
 | [Benchmarks](docs/benchmarks.md) | Measurements against Odoo 19, with method and hardware |
 | [Web client](web/README.md) | The Angular client: layers, registries, URLs and conventions |
 
