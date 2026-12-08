@@ -1,6 +1,6 @@
 # Crisol ERP — working rules
 
-Crisol ERP is an open source ERP in Rust: modular and inheritable like Odoo, with predictable SQL. The design lives in `docs/` (start with `docs/01-architecture.md` and `docs/02-phase-0.md`).
+Crisol ERP is an open source ERP in Rust: modular and inheritable like Odoo, with predictable SQL. The design lives in `docs/` (start with `docs/01-architecture.md`, then `docs/15-writing-a-module.md`).
 
 ## Toolchain
 
