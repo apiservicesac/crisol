@@ -1,6 +1,6 @@
 # 03 · API v1
 
-JSON over HTTP, served by `crisol serve` (crate `crisol-server`). One database per server process in phase 1. Every endpoint except login and the OpenAPI document needs the session cookie `crisol_session` (HttpOnly, SameSite=Lax), set by login.
+JSON over HTTP, served by `crisol serve` (crate `crisol-server`), one database per server process. Endpoints need a session: the cookie `crisol_session` (HttpOnly, SameSite=Lax) that login sets, or an API key (`Authorization: Bearer`, below). The exceptions are login, the OpenAPI document, the signup and reset routes of `auth_signup`, the second factor routes (a pending session) and public or token-shared attachments, each described where it appears.
 
 ## Errors
 
@@ -255,7 +255,7 @@ Contents live in the attachment store; `ir.attachment` rows link them to records
 The Print menu and its files (`docs/13-reports.md`):
 
 - `GET /api/v1/reports?model=res.partner&ids=5` → the reports bound to the model (`binding_model_id`) that the user may print: none without `print` on the model, only those of the user's groups when the report has some, and only those whose `domain` the records match: `[{ "id": 3, "xml_id": "sale.action_report_saleorder", "name": "Quotation / Order", "report_name": "sale.report_saleorder", "report_type": "qweb-pdf", "multi": false }]`.
-- `GET /api/v1/report/{pdf|html}/{report}?ids=5,6[&download=true]` — prints the records with the report (its external identifier or its `report_name`): the file, `inline` unless `download`, named after the report's `print_report_name`, with `Cache-Control: no-store` and the sandboxing policy of files. More than 20 records as PDF answer `202 { "job_id": 41 }`: a job prints them. Without a PDF engine (`crisol serve --pdf-engine-url`), PDFs answer `422`.
+- `GET /api/v1/report/{pdf|html}/{report}?ids=5,6[&download=true]` — prints the records with the report (its external identifier or its `report_name`): the file, `inline` unless `download`, named after the report's `print_report_name`, with `Cache-Control: no-store` and the sandboxing policy of files. More than 20 records as PDF answer `202 { "job_id": 41 }`: a job prints them. Without a PDF engine (`crisol serve --pdf-engine none`, or no `paper-muncher` program), PDFs answer `422`.
 - `GET /api/v1/report/jobs/{id}` → `{ "state": "done", "error": false, "ready": true }` and `GET /api/v1/report/jobs/{id}/content` → the file, only to the user the job prints for.
 
 ## Access
