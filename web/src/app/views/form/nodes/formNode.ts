@@ -17,50 +17,7 @@ import { TitleNode } from './titleNode';
 @Component({
   selector: 'crisol-form-node',
   imports: [ButtonNode, FieldNode, GroupNode, NotebookNode, TitleNode],
-  template: `
-    @if (!invisible()) {
-      @switch (node().tag) {
-        @case ('field') {
-          <crisol-field-node [node]="node()" [display]="display()" />
-        }
-        @case ('group') {
-          <crisol-group-node [node]="node()" [childTemplate]="childTemplate" />
-        }
-        @case ('notebook') {
-          <crisol-notebook-node [node]="node()" [childTemplate]="childTemplate" />
-        }
-        @case ('h1') {
-          <crisol-title-node [node]="node()" />
-        }
-        @case ('separator') {
-          <h3 class="mt-5 mb-1 border-b border-line pb-1 text-sm font-semibold text-muted">
-            {{ node().attrs['string'] }}
-          </h3>
-        }
-        @case ('label') {
-          <span [class.text-muted]="display() !== 'inline'">{{ labelText() }}</span>
-        }
-        @case ('button') {
-          <crisol-button-node [node]="node()" />
-        }
-        @case ('newline') {}
-        @case ('footer') {}
-        @default {
-          @for (child of children(); track $index) {
-            @if (child.element; as element) {
-              <crisol-form-node [node]="element" [display]="childDisplay()" />
-            } @else {
-              {{ child.text }}
-            }
-          }
-        }
-      }
-    }
-
-    <ng-template #childTemplate let-element let-display="display">
-      <crisol-form-node [node]="element" [display]="display" />
-    </ng-template>
-  `,
+  templateUrl: './formNode.html',
   host: { '[class]': 'hostClasses()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

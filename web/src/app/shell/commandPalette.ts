@@ -13,52 +13,7 @@ import type { MenuDestination } from '../core/menus/navigationEntry';
 @Component({
   selector: 'crisol-command-palette',
   imports: [SearchInput, SearchBox, AppTile, TranslocoPipe],
-  template: `
-    <div crisol-search-box appearance="bare">
-      <input
-        crisolSearchInput
-        class="text-lg"
-        type="text"
-        role="combobox"
-        aria-expanded="true"
-        aria-controls="command-palette-results"
-        autocomplete="off"
-        cdkFocusInitial
-        [attr.aria-activedescendant]="activeOptionId()"
-        [placeholder]="'palette.placeholder' | transloco"
-        [value]="query()"
-        (input)="updateQuery($event)"
-        (keydown)="navigate($event)"
-      />
-      <kbd class="font-sans text-xs text-subtle">Esc</kbd>
-    </div>
-    <ul
-      id="command-palette-results"
-      class="max-h-[50vh] overflow-y-auto p-2"
-      role="listbox"
-      [attr.aria-label]="'palette.results' | transloco"
-    >
-      @for (destination of results(); track destination.url; let index = $index) {
-        <li
-          role="option"
-          class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2"
-          [id]="'command-palette-option-' + index"
-          [attr.aria-selected]="index === activeIndex()"
-          [class.bg-accent-soft]="index === activeIndex()"
-          (mousemove)="activeIndex.set(index)"
-          tabindex="-1"
-          (click)="open(destination)"
-          (keydown.enter)="open(destination)"
-        >
-          <crisol-app-tile size="xs" [icon]="destination.icon" [color]="destination.color" />
-          <span class="font-medium">{{ destination.label }}</span>
-          <span class="truncate text-sm text-subtle">{{ destination.path }}</span>
-        </li>
-      } @empty {
-        <li class="px-3 py-6 text-center text-muted">{{ 'palette.noResults' | transloco }}</li>
-      }
-    </ul>
-  `,
+  templateUrl: './commandPalette.html',
   host: { class: 'block w-[min(94vw,600px)] overflow-hidden rounded-2xl bg-surface shadow-overlay' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

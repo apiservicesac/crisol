@@ -14,74 +14,7 @@ import { Skeleton } from '../../../../design/skeleton/skeleton';
 @Component({
   selector: 'crisol-record-autocomplete',
   imports: [Icon, Input, Skeleton, TranslocoPipe],
-  template: `
-    <input
-      crisolInput
-      appearance="inline"
-      role="combobox"
-      autocomplete="off"
-      aria-autocomplete="list"
-      [class.pr-7]="clearable() && displayText() !== ''"
-      [id]="inputId()"
-      [attr.aria-expanded]="open()"
-      [attr.aria-controls]="inputId() + '-options'"
-      [attr.aria-activedescendant]="activeOptionId()"
-      [value]="typedText() ?? displayText()"
-      [placeholder]="placeholder() || ('autocomplete.placeholder' | transloco)"
-      [invalid]="invalid()"
-      [dirty]="dirty()"
-      (focus)="openList($event)"
-      (blur)="close()"
-      (input)="type($event)"
-      (keydown)="navigate($event)"
-    />
-    @if (clearable() && displayText() !== '') {
-      <button
-        type="button"
-        class="absolute top-1/2 right-1.5 -translate-y-1/2 rounded-xs p-0.5 text-subtle opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:text-ink focus-visible:opacity-100"
-        [attr.aria-label]="'autocomplete.clear' | transloco"
-        (mousedown)="$event.preventDefault()"
-        (click)="cleared.emit()"
-      >
-        <crisol-icon name="close" [size]="14" />
-      </button>
-    }
-    @if (open()) {
-      <ul
-        role="listbox"
-        class="absolute top-full right-0 left-0 z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-overlay"
-        [id]="inputId() + '-options'"
-      >
-        @if (search.isPending()) {
-          <li class="flex flex-col gap-2 px-2.5 py-2" aria-busy="true">
-            <crisol-skeleton class="h-3.5 w-3/4" />
-            <crisol-skeleton class="h-3.5 w-1/2" />
-          </li>
-        } @else if (search.isError()) {
-          <li class="px-2.5 py-2 text-danger">{{ 'autocomplete.error' | transloco }}</li>
-        } @else {
-          @for (result of results(); track result[0]; let index = $index) {
-            <li
-              role="option"
-              class="cursor-pointer rounded-sm px-2.5 py-1.75"
-              [id]="inputId() + '-option-' + index"
-              [attr.aria-selected]="index === activeIndex()"
-              [class.bg-sunken]="index === activeIndex()"
-              (mousedown)="$event.preventDefault()"
-              (mousemove)="activeIndex.set(index)"
-              tabindex="-1"
-              (click)="choose(result)"
-              (keydown.enter)="choose(result)"
-            >
-              {{ result[1] }}
-            </li>
-          } @empty {
-            <li class="px-2.5 py-2 text-muted">{{ 'autocomplete.noResults' | transloco }}</li>
-          }
-        }
-      </ul>
-    }
-  `,
+  templateUrl: './recordAutocomplete.html',
   host: { class: 'group relative block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

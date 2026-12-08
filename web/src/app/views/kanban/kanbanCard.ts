@@ -43,71 +43,7 @@ export interface CardField {
 @Component({
   selector: 'crisol-kanban-card',
   imports: [Badge, Button, Icon, RelatedTags],
-  template: `
-    <button
-      type="button"
-      class="flex min-h-28 w-full flex-1 items-stretch text-left"
-      [class.cursor-default]="!openable()"
-      (click)="openable() && opened.emit()"
-    >
-      @if (imageUrl(); as url) {
-        <span class="w-19 shrink-0 bg-sunken" aria-hidden="true">
-          <img class="size-full object-cover" alt="" loading="lazy" [src]="url" />
-        </span>
-      } @else if (typeIcon(); as icon) {
-        <span class="grid w-19 shrink-0 place-items-center bg-sunken text-muted" aria-hidden="true">
-          <crisol-icon [name]="icon" [size]="32" />
-        </span>
-      }
-      <span class="flex min-w-0 flex-1 flex-col gap-0.75 px-3 py-2.5">
-        <b class="truncate font-semibold">{{ title() }}</b>
-        @for (line of lines(); track line.name) {
-          <span class="flex min-w-0 items-center gap-1.5 text-sm text-muted">
-            @if (line.icon; as icon) {
-              <crisol-icon [name]="icon" [size]="14" />
-            }
-            <span class="truncate">{{ line.text }}</span>
-          </span>
-        }
-        @for (tags of tagFields(); track tags.name) {
-          <crisol-related-tags
-            class="pt-1"
-            [relation]="tags.field.relation ?? ''"
-            [ids]="tags.ids"
-            [colorField]="tags.colorField ?? null"
-          />
-        }
-        @if (badges().length > 0) {
-          <span class="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
-            @for (badge of badges(); track $index) {
-              <crisol-badge>{{ badge }}</crisol-badge>
-            }
-          </span>
-        }
-      </span>
-    </button>
-    @if (visibleButtons().length > 0) {
-      <div class="flex flex-wrap gap-1.5 border-t border-line px-3 py-2">
-        @for (button of visibleButtons(); track $index) {
-          @if (linkOf(button); as url) {
-            <a crisol-button variant="secondary" target="_blank" rel="noopener noreferrer" [href]="url">
-              {{ labelOf(button) }}
-            </a>
-          } @else {
-            <button
-              crisol-button
-              type="button"
-              [variant]="highlighted(button) ? 'primary' : 'secondary'"
-              [disabled]="busy()"
-              (click)="press(button)"
-            >
-              {{ labelOf(button) }}
-            </button>
-          }
-        }
-      </div>
-    }
-  `,
+  templateUrl: './kanbanCard.html',
   host: {
     class:
       'flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface transition-shadow hover:shadow-float',

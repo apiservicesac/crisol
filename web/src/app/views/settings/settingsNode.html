@@ -1,0 +1,68 @@
+@if (element(); as current) {
+  @if (!invisible()) {
+    @switch (current.tag) {
+      @case ('block') {
+        <crisol-settings-block [node]="current" [childTemplate]="childTemplate" />
+      }
+      @case ('setting') {
+        <crisol-searchable-setting [node]="current" [childTemplate]="childTemplate" [revealed]="revealed()" />
+      }
+      @case ('field') {
+        @if (!isReadonly()) {
+          <crisol-field-node [node]="current" />
+        } @else if (readonlyText(); as text) {
+          <span class="whitespace-pre-line" [class]="textClasses()">{{ text }}</span>
+        }
+      }
+      @case ('button') {
+        @if (isLink()) {
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline disabled:opacity-50"
+            [disabled]="form.busy()"
+            (click)="run()"
+          >
+            <crisol-icon name="arrowRight" [size]="15" /><crisol-highlight-text [text]="label()" />
+          </button>
+        } @else {
+          <button crisol-button type="button" [disabled]="form.busy()" (click)="run()">
+            <crisol-highlight-text [text]="label()" />
+          </button>
+        }
+      }
+      @case ('widget') {
+        @if (settingsWidget(); as widget) {
+          <crisol-addon-outlet [definition]="widget" />
+        }
+      }
+      @case ('label') {
+        <label class="block pt-1 text-sm text-muted" [attr.for]="labelFor()">
+          <crisol-highlight-text [text]="labelText()" />
+        </label>
+      }
+      @case ('br') {
+        <br />
+      }
+      @case ('span') {
+        <span class="mx-1">
+          @for (child of current.children; track $index) {
+            <crisol-settings-node [node]="child" />
+          }
+        </span>
+      }
+      @default {
+        <div [class]="current.tag === 'div' ? 'block' : 'contents'">
+          @for (child of current.children; track $index) {
+            <crisol-settings-node [node]="child" [revealed]="revealed()" />
+          }
+        </div>
+      }
+    }
+  }
+} @else if (text().trim()) {
+  <crisol-highlight-text [text]="text()" />
+}
+
+<ng-template #childTemplate let-element let-revealed="revealed">
+  <crisol-settings-node [node]="element" [revealed]="revealed ?? false" />
+</ng-template>

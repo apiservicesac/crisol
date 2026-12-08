@@ -1,0 +1,48 @@
+<div class="group relative size-24 overflow-hidden rounded-xl border border-line bg-sunken" [id]="inputId()">
+  @if (upload.busy()) {
+    <crisol-skeleton class="size-full" />
+  } @else if (previewUrl(); as url) {
+    <img class="size-full object-cover" [src]="url" [alt]="'files.preview' | transloco" />
+  } @else {
+    <span class="grid size-full place-items-center text-subtle" [title]="'files.noImage' | transloco">
+      <crisol-icon name="image" [size]="28" />
+    </span>
+  }
+  @if (!readonly()) {
+    <div
+      class="absolute inset-x-0 bottom-0 flex justify-center gap-1 bg-surface/90 p-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 max-md:opacity-100"
+    >
+      <button
+        crisol-icon-button
+        type="button"
+        size="sm"
+        variant="ghost"
+        icon="upload"
+        [iconSize]="14"
+        [label]="(hasImage() ? 'files.replace' : 'files.uploadImage') | transloco"
+        [disabled]="upload.busy()"
+        (click)="picker.click()"
+      ></button>
+      @if (hasImage()) {
+        <button
+          crisol-icon-button
+          type="button"
+          size="sm"
+          variant="ghost"
+          icon="trash"
+          [iconSize]="14"
+          [label]="'files.clear' | transloco"
+          [disabled]="upload.busy()"
+          (click)="clear()"
+        ></button>
+      }
+    </div>
+  }
+  <input
+    #picker
+    type="file"
+    class="hidden"
+    accept="image/png,image/jpeg,image/gif,image/webp"
+    (change)="pick($event)"
+  />
+</div>

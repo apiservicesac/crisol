@@ -15,53 +15,7 @@ import { FieldWidget } from '../../../views/form/widgets/fieldWidget';
 @Component({
   selector: 'crisol-user-privileges-widget',
   imports: [Checkbox, Select, TranslocoPipe],
-  template: `
-    @for (category of catalog()?.categories ?? []; track category.id) {
-      <section class="mb-4">
-        <h3 class="mb-1 border-b border-line pb-1 text-sm font-semibold tracking-wide text-muted uppercase">
-          {{ category.name }}
-        </h3>
-        @for (privilege of category.privileges; track privilege.id) {
-          <div class="grid items-center gap-1 py-1 md:grid-cols-[200px_minmax(0,320px)]">
-            <span class="text-ui text-ink" [attr.title]="privilege.description || null">{{ privilege.name }}</span>
-            @if (readonly()) {
-              <span class="text-ui">{{ chosenName(privilege) || '—' }}</span>
-            } @else {
-              <crisol-select
-                [inline]="true"
-                [options]="options(privilege)"
-                [value]="chosen(privilege)"
-                [placeholder]="privilege.placeholder || ('privileges.none' | transloco)"
-                [dirty]="changed()"
-                [ariaLabel]="privilege.name"
-                (valueChange)="choose(privilege, $event)"
-              />
-            }
-          </div>
-        }
-      </section>
-    }
-    @if ((catalog()?.other_groups ?? []).length > 0) {
-      <section>
-        <h3 class="mb-1 border-b border-line pb-1 text-sm font-semibold tracking-wide text-muted uppercase">
-          {{ 'privileges.otherGroups' | transloco }}
-        </h3>
-        <div class="grid gap-1 py-1 md:grid-cols-2">
-          @for (group of catalog()?.other_groups ?? []; track group.id) {
-            <span class="flex items-center gap-2 text-ui text-ink">
-              <crisol-checkbox
-                [inputId]="'other-group-' + group.id"
-                [checked]="ids().includes(group.id)"
-                [disabled]="readonly()"
-                (checkedChange)="toggle(group.id)"
-              />
-              <label [for]="'other-group-' + group.id">{{ group.name }}</label>
-            </span>
-          }
-        </div>
-      </section>
-    }
-  `,
+  templateUrl: './userPrivilegesWidget.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

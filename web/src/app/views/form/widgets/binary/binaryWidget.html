@@ -1,0 +1,48 @@
+<div class="flex min-h-7.5 items-center gap-1.5" [id]="inputId()">
+  @if (hasFile()) {
+    <crisol-icon name="file" [size]="16" class="text-muted" />
+    <span class="min-w-0 truncate" [class.text-accent]="changed()">{{ fileName() }}</span>
+    @if (downloadUrl(); as url) {
+      <a
+        crisol-icon-button
+        icon="download"
+        size="sm"
+        variant="ghost"
+        [iconSize]="14"
+        [href]="url"
+        [label]="'files.download' | transloco"
+      ></a>
+    } @else {
+      <span class="text-sm text-subtle">{{ 'files.unsavedFile' | transloco }}</span>
+    }
+  } @else {
+    <span class="text-subtle">{{ (upload.busy() ? 'files.uploading' : 'files.noFile') | transloco }}</span>
+  }
+  @if (!readonly()) {
+    <button
+      crisol-icon-button
+      type="button"
+      size="sm"
+      variant="ghost"
+      icon="upload"
+      [iconSize]="14"
+      [label]="(hasFile() ? 'files.replace' : 'files.uploadFile') | transloco"
+      [disabled]="upload.busy()"
+      (click)="picker.click()"
+    ></button>
+    @if (hasFile()) {
+      <button
+        crisol-icon-button
+        type="button"
+        size="sm"
+        variant="ghost"
+        icon="trash"
+        [iconSize]="14"
+        [label]="'files.clear' | transloco"
+        [disabled]="upload.busy()"
+        (click)="clear()"
+      ></button>
+    }
+  }
+  <input #picker type="file" class="hidden" (change)="pick($event)" />
+</div>

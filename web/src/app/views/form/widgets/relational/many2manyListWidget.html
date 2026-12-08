@@ -1,0 +1,52 @@
+@if (subView.pending()) {
+  <crisol-skeleton class="my-3 h-4 w-1/2" />
+} @else if (kanban()) {
+  <div class="grid gap-2.5 sm:grid-cols-2">
+    @for (record of subView.lines(); track record.id) {
+      <crisol-kanban-card [model]="relation()" [record]="record" [fields]="subView.cardFields()" [openable]="false" />
+    }
+  </div>
+} @else if (ids().length > 0) {
+  <crisol-list-view
+    [model]="relation()"
+    [domain]="[]"
+    [columns]="columns()"
+    [optionalColumns]="[]"
+    [shownOptional]="[]"
+    [records]="subView.lines()"
+    [order]="''"
+    [arch]="subView.arch()"
+    [fields]="subView.fields()"
+    [rowActions]="readonly() ? null : rowActions"
+    (opened)="open($event)"
+  />
+  <ng-template #rowActions let-record>
+    <button
+      crisol-icon-button
+      type="button"
+      variant="ghost"
+      size="sm"
+      icon="close"
+      [label]="'many2many.removeLine' | transloco"
+      (click)="remove(record.id)"
+    ></button>
+  </ng-template>
+} @else {
+  <p class="px-3 py-4 text-muted">{{ 'values.none' | transloco }}</p>
+}
+@if (!readonly() && !kanban()) {
+  @if (adding()) {
+    <crisol-record-autocomplete
+      class="mt-2 block max-w-96"
+      [relation]="relation()"
+      [inputId]="inputId()"
+      [excludedIds]="ids()"
+      [placeholder]="'many2many.add' | transloco"
+      (selected)="add($event)"
+    />
+  } @else {
+    <button crisol-button type="button" variant="ghost" class="mt-1" (click)="adding.set(true)">
+      {{ 'list.addLine' | transloco }}
+    </button>
+  }
+}

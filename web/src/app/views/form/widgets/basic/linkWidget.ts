@@ -24,64 +24,7 @@ interface LinkKind {
 @Component({
   selector: 'crisol-link-widget',
   imports: [Icon, Input, NgTemplateOutlet, TranslocoPipe],
-  template: `
-    @if (readonly()) {
-      @if (text(); as address) {
-        <a
-          class="inline-flex min-h-7.5 max-w-full items-center gap-1.5 text-accent hover:underline"
-          [attr.href]="href()"
-        >
-          <crisol-icon [name]="kind().icon" [size]="14" />
-          <span class="truncate">{{ address }}</span>
-        </a>
-        @if (smsEnabled()) {
-          <ng-container [ngTemplateOutlet]="smsButton" />
-        }
-      }
-    } @else {
-      <div class="flex items-center gap-1">
-        <input
-          crisolInput
-          [type]="inputType()"
-          appearance="inline"
-          [id]="inputId()"
-          [value]="text()"
-          [placeholder]="placeholder()"
-          [invalid]="invalid()"
-          [dirty]="changed()"
-          [attr.aria-required]="field().required || null"
-          (input)="type(inputValue($event))"
-          (change)="commit()"
-        />
-        @if (text()) {
-          <a
-            class="grid size-7 shrink-0 place-items-center rounded-md text-accent hover:bg-sunken"
-            [attr.href]="href()"
-            [attr.aria-label]="text()"
-            [attr.title]="text()"
-          >
-            <crisol-icon [name]="kind().icon" [size]="15" />
-          </a>
-          @if (smsEnabled()) {
-            <ng-container [ngTemplateOutlet]="smsButton" />
-          }
-        }
-      </div>
-    }
-    <ng-template #smsButton>
-      <button
-        type="button"
-        class="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-sm text-accent hover:bg-sunken disabled:opacity-50"
-        [disabled]="form.busy()"
-        [attr.aria-label]="'form.sendSms' | transloco"
-        [attr.title]="'form.sendSms' | transloco"
-        (click)="sendSms()"
-      >
-        <crisol-icon name="message" [size]="15" />
-        <span>SMS</span>
-      </button>
-    </ng-template>
-  `,
+  templateUrl: './linkWidget.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

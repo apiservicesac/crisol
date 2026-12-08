@@ -19,62 +19,7 @@ import { SettingsContext } from './settingsContext';
 @Component({
   selector: 'crisol-searchable-setting',
   imports: [Checkbox, HighlightText, Icon, NgTemplateOutlet, Tooltip, TranslocoPipe],
-  template: `
-    @if (visible()) {
-      <div
-        class="flex gap-3 border-l-2 border-line py-2 pl-4"
-        [attr.id]="node().attrs['id']"
-        [attr.title]="node().attrs['title']"
-      >
-        @if (header(); as field) {
-          <crisol-checkbox
-            class="mt-1"
-            [inputId]="'setting-' + field.attrs['name']"
-            [checked]="checked()"
-            [disabled]="headerReadonly()"
-            [label]="title()"
-            (checkedChange)="toggle($event)"
-          />
-        }
-        <div class="min-w-0 flex-1">
-          @if (title()) {
-            <div class="flex items-center gap-1.5">
-              <label class="font-semibold" [attr.for]="header() ? 'setting-' + header()?.attrs['name'] : null">
-                <crisol-highlight-text [text]="title()" />
-              </label>
-              @if (companyDependent()) {
-                <crisol-icon
-                  name="company"
-                  [size]="14"
-                  class="text-subtle"
-                  [crisolTooltip]="'settings.companyDependent' | transloco"
-                />
-              }
-              @if (documentation(); as url) {
-                <a
-                  class="text-subtle hover:text-accent"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  [href]="url"
-                  [attr.aria-label]="'settings.documentation' | transloco"
-                >
-                  <crisol-icon name="help" [size]="14" />
-                </a>
-              }
-            </div>
-          }
-          @if (node().attrs['help']; as help) {
-            <p class="mt-0.5 text-md text-muted"><crisol-highlight-text [text]="help" /></p>
-          }
-          <div class="mt-1.5">
-            @for (child of body(); track $index) {
-              <ng-container *ngTemplateOutlet="childTemplate(); context: { $implicit: child }" />
-            }
-          </div>
-        </div>
-      </div>
-    }
-  `,
+  templateUrl: './searchableSetting.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
