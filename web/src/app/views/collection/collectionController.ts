@@ -21,6 +21,7 @@ import { ActionHelpParser } from '../../core/format/actionHelpParser';
 import { FieldTypes } from '../../core/format/fieldTypes';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { CardFields } from '../kanban/cardFields';
+import { KanbanProgress } from '../kanban/kanbanProgress';
 import type { CardField } from '../kanban/kanbanCard';
 import { ListEditing } from '../list/editing/listEditing';
 import { ListColumnBuilder } from '../list/listColumnBuilder';
@@ -139,6 +140,11 @@ export class CollectionController {
       return [];
     }
     return CardFields.buildCardFields(arch, this.fields());
+  });
+  /** The kanban arch's `<progressbar>`: each column's split and sum. */
+  readonly kanbanProgress = computed(() => {
+    const arch = this.viewQuery.data()?.arch;
+    return arch && this.viewType() === 'kanban' ? KanbanProgress.of(arch, this.fields()) : null;
   });
   /** Odoo's `create`, `edit` and `delete` of the list or kanban arch: New, archiving and deleting. */
   readonly capabilities = computed(() => ArchCapabilities.of(this.viewQuery.data()?.arch));

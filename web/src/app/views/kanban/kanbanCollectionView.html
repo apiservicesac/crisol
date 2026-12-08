@@ -9,6 +9,7 @@
     [openable]="collection.cardsOpen()"
     [records]="collection.records()"
     [grouped]="collection.grouping()"
+    [progress]="collection.kanbanProgress()"
     [order]="collection.state().order()"
     [stale]="collection.recordsQuery.isPlaceholderData()"
     (opened)="collection.openRecord($event)"

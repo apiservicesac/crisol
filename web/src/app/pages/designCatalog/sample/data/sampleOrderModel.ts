@@ -94,6 +94,7 @@ export class SampleOrderModel {
             <field name="invoice_status" widget="badge" optional="show" decoration-warning='{"op": "==", "left": {"field": "invoice_status"}, "right": {"value": "to invoice"}}' decoration-success='{"op": "==", "left": {"field": "invoice_status"}, "right": {"value": "invoiced"}}'/>
           </list>`,
         kanban: `<kanban>
+            <progressbar field="invoice_status" colors='{"invoiced": "success", "to invoice": "warning", "no": "muted"}' sum_field="amount_total"/>
             <field name="name"/>
             <field name="partner_id"/>
             <field name="amount_total"/>

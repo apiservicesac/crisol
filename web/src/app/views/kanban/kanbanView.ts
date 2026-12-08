@@ -6,13 +6,14 @@ import type { ServerRecord } from '../../core/api/types/recordValues';
 import type { RecordOpening } from '../list/listView';
 import { KanbanCard, type CardField } from './kanbanCard';
 import { KanbanColumn } from './kanbanColumn';
+import type { KanbanProgress } from './kanbanProgress';
 
 @Component({
   selector: 'crisol-kanban-view',
   imports: [KanbanCard, KanbanColumn],
   template: `
     @if (grouped(); as groupResult) {
-      <div class="flex items-start gap-3 overflow-x-auto pb-2">
+      <div class="flex items-start gap-3 overflow-x-scroll pb-2">
         @for (group of groupResult.groups; track group.label) {
           <crisol-kanban-column
             [model]="model()"
@@ -22,6 +23,7 @@ import { KanbanColumn } from './kanbanColumn';
             [order]="order()"
             [buttons]="buttons()"
             [openable]="openable()"
+            [progress]="progress()"
             (opened)="opened.emit($event)"
           />
         }
@@ -50,6 +52,8 @@ export class KanbanView {
   readonly fields = input.required<CardField[]>();
   readonly records = input<ServerRecord[]>([]);
   readonly grouped = input<ReadGroupResult | null>(null);
+  /** The arch's `<progressbar>` of the columns. */
+  readonly progress = input<KanbanProgress | null>(null);
   readonly order = input.required<string>();
   /** The buttons and links of the arch's `<footer>`, on every card. */
   readonly buttons = input<ArchElement[]>([]);
