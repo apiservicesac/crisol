@@ -1,16 +1,17 @@
-/* The dark theme: the same tokens with dark values, on `<html data-theme="dark">` (the user's choice in the user
-   menu, else the system's preference; core/preferences/themeStore.ts). */
+/* The dark theme: the same tokens with dark values, on `<html data-theme="dark">` (core/preferences/themeStore.ts).
+   The neutral grays are Odoo 20's dark ones (`$o-gray-100` to `$o-gray-900` of primary_variables.dark.scss); the
+   accent stays Crisol's. */
 [data-theme='dark'] {
   color-scheme: dark;
-  --color-canvas: #101317;
-  --color-surface: #181c21;
-  --color-sunken: #20252b;
-  --color-line: #2c3238;
-  --color-line-strong: #3d454d;
-  --color-ink: #e7eaed;
-  --color-label: #e7eaed;
-  --color-muted: #a7b0b9;
-  --color-subtle: #8c96a0;
+  --color-canvas: #1f1f23;
+  --color-surface: #2c2e35;
+  --color-sunken: #3e3f47;
+  --color-line: #3e3f47;
+  --color-line-strong: #56575e;
+  --color-ink: #ebebeb;
+  --color-label: #ebebeb;
+  --color-muted: #b3b4b8;
+  --color-subtle: #88898f;
   --color-accent: #26959f;
   --color-accent-hover: #2fa8b3;
   --color-accent-pressed: #38b8c3;
@@ -24,12 +25,12 @@
   --color-success-soft: #153022;
   --color-info: #6fb5e8;
   --color-info-soft: #142b3b;
-  --color-skeleton: #2a3037;
+  --color-skeleton: #3e3f47;
   --color-badge: #e5484d;
   --color-on-accent: #ffffff;
-  --color-brand: #e7eaed;
-  --color-brand-muted: #8c96a0;
-  --color-tag-0: #3d454d;
+  --color-brand: #ebebeb;
+  --color-brand-muted: #88898f;
+  --color-tag-0: #56575e;
   --color-overlay: rgb(0 0 0 / 0.6);
   --color-home-start: #0f2a2d;
   --color-home-middle: #13191d;
