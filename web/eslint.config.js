@@ -34,6 +34,27 @@ export default defineConfig(
       '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
     },
   },
+  // Imports point down the layers only: core ← design ← views ← shell ← addons ← pages and the app.
+  ...[
+    ['core', ['design', 'views', 'shell', 'addons', 'pages']],
+    ['design', ['views', 'shell', 'addons', 'pages']],
+    ['views', ['shell', 'addons', 'pages']],
+    ['shell', ['addons', 'pages']],
+    ['addons', ['pages']],
+  ].map(([layer, above]) => ({
+    files: [`src/app/${layer}/**/*.ts`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: above.map((name) => ({
+            group: [`**/${name}/**`],
+            message: `${layer} must not import ${name}: imports point down the layers (web/README.md).`,
+          })),
+        },
+      ],
+    },
+  })),
   {
     files: ['e2e/**/*.ts', 'playwright.config.ts'],
     extends: [
