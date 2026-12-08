@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { QueryKeys } from './queryKeys';
 import { queryOptions } from '@tanstack/angular-query';
 import { ApiClient } from './apiClient';
 import type { FileResponse } from './types/fileResponse';
@@ -13,7 +14,7 @@ export class ReportApi {
   /** The reports of a model the user may print, for these records (a report's domain may leave some out). */
   reportsQuery(model: string, ids: readonly number[]) {
     return queryOptions({
-      queryKey: ['reports', model, [...ids]] as const,
+      queryKey: QueryKeys.reports(model, ids),
       queryFn: () =>
         this.client.get<ReportAction[]>(`/reports?model=${encodeURIComponent(model)}&ids=${ids.join(',')}`),
       staleTime: 60_000,

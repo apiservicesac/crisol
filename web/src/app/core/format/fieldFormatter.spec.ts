@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { QueryClient } from '@tanstack/angular-query';
 import { ComponentTesting } from '../../../testing/componentTesting';
-import { SessionApi } from '../api/sessionApi';
+import { QueryKeys } from '../api/queryKeys';
 import type { FieldDescription } from '../api/types/fieldDescription';
 import type { SessionInfo } from '../api/types/sessionInfo';
 import { FieldFormatter } from './fieldFormatter';
@@ -22,7 +22,7 @@ describe('FieldFormatter', () => {
 
   beforeEach(() => {
     ComponentTesting.configure();
-    TestBed.inject(QueryClient).setQueryData(SessionApi.queryKey, session);
+    TestBed.inject(QueryClient).setQueryData(QueryKeys.session(), session);
     formatter = TestBed.inject(FieldFormatter);
   });
 

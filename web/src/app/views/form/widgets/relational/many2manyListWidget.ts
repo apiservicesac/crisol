@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RecordMutations } from '../../../../core/data/recordMutations';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { QueryClient, injectQuery } from '@tanstack/angular-query';
+import { injectQuery } from '@tanstack/angular-query';
 import { ModelApi } from '../../../../core/api/modelApi';
 import { relationIds } from '../../../../core/api/narrow';
 import { RecordApi } from '../../../../core/api/recordApi';
@@ -87,7 +88,7 @@ export class Many2manyListWidget extends FieldWidget {
   private readonly modelApi = inject(ModelApi);
   private readonly recordApi = inject(RecordApi);
   private readonly actionRunner = inject(ActionRunner);
-  private readonly queryClient = inject(QueryClient);
+  private readonly mutations = inject(RecordMutations);
 
   protected readonly relation = computed(() => this.field().relation ?? '');
   protected readonly ids = computed(() => relationIds(this.value()));
@@ -149,6 +150,6 @@ export class Many2manyListWidget extends FieldWidget {
       target: 'new',
       views: [[false, 'form']],
     });
-    await this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(this.relation()) });
+    await this.mutations.refresh(this.relation());
   }
 }

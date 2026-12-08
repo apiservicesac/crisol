@@ -5,7 +5,7 @@ import { trustServerJson } from './narrow';
 import type { ActivityGroup } from './types/activityGroup';
 import type { InboxFeed } from './types/inboxFeed';
 import type { FollowerSubtype, ThreadData } from './types/threadData';
-import { RecordApi } from './recordApi';
+import { QueryKeys } from './queryKeys';
 
 /** What a message posted from the chatter carries. */
 export interface MessageDraft {
@@ -24,7 +24,6 @@ export class MailApi {
   static readonly pollMilliseconds = 30_000;
   static readonly notificationModel = 'mail.notification';
   static readonly activityModel = 'mail.activity';
-  static readonly queryKey = ['mail'] as const;
   static readonly threadKey = 'mail_thread';
 
   private readonly client = inject(ApiClient);
@@ -33,7 +32,7 @@ export class MailApi {
   threadQuery(model: string, id: number) {
     return queryOptions({
       // Under the model's record keys, so saving the record (which may log tracked changes) refetches its chatter.
-      queryKey: [...RecordApi.modelKey(model), MailApi.threadKey, id] as const,
+      queryKey: QueryKeys.recordQuery(model, MailApi.threadKey, id),
       queryFn: async () => trustServerJson<ThreadData>(await this.call(model, 'mail_thread_data', [id])),
       refetchInterval: MailApi.pollMilliseconds,
       retry: false,
@@ -43,7 +42,7 @@ export class MailApi {
 
   inboxQuery() {
     return queryOptions({
-      queryKey: [...MailApi.queryKey, 'inbox'] as const,
+      queryKey: [...QueryKeys.mail(), 'inbox'] as const,
       queryFn: async () => trustServerJson<InboxFeed>(await this.call(MailApi.notificationModel, 'inbox_data', [])),
       refetchInterval: MailApi.pollMilliseconds,
       retry: false,
@@ -53,7 +52,7 @@ export class MailApi {
 
   activityGroupsQuery() {
     return queryOptions({
-      queryKey: [...MailApi.queryKey, 'activities'] as const,
+      queryKey: [...QueryKeys.mail(), 'activities'] as const,
       queryFn: async () =>
         trustServerJson<ActivityGroup[]>(await this.call(MailApi.activityModel, 'systray_activity_groups', [])),
       refetchInterval: MailApi.pollMilliseconds,
@@ -110,7 +109,7 @@ export class MailApi {
   /** Refetches the chatters, the inbox and the activity menu. */
   async refresh(): Promise<void> {
     await this.queryClient.invalidateQueries({
-      predicate: (query) => query.queryKey[0] === MailApi.queryKey[0] || query.queryKey[2] === MailApi.threadKey,
+      predicate: (query) => query.queryKey[0] === QueryKeys.mail()[0] || query.queryKey[2] === MailApi.threadKey,
     });
   }
 

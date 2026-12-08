@@ -1,6 +1,6 @@
 import { computed, inject, type Signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { injectQuery } from '@tanstack/angular-query';
+import { injectQueries } from '@tanstack/angular-query';
 import { RecordApi } from '../../core/api/recordApi';
 import { ActionStack } from '../../core/router/actionStack';
 import { CrisolUrl } from '../../core/router/crisolUrl';
@@ -24,12 +24,12 @@ export function injectTrailBreadcrumbs(
       .slice(0, -1)
       .flatMap((entry) => (typeof entry.resId === 'number' ? [{ model: entry.action.model, id: entry.resId }] : [])),
   );
-  const names = injectQuery(() => ({
-    ...recordApi.recordNamesQuery(parentRecords()),
-    enabled: parentRecords().length > 0,
+  // One query per record, under its model's key, so renaming it refreshes the breadcrumb.
+  const names = injectQueries(() => ({
+    queries: parentRecords().map((record) => recordApi.recordNameQuery(record.model, record.id)),
   }));
   return computed(() => {
-    const recordNames = [...(names.data() ?? [])];
+    const recordNames = names().map((query) => query.data());
     const prefixes = actionStack.prefixes(trail());
     return prefixes.map((stack, index) => {
       const entry = stack[stack.length - 1];
@@ -41,7 +41,7 @@ export function injectTrailBreadcrumbs(
           ? entry.action.name
           : entry.resId === CrisolUrl.newRecord
             ? transloco.translate('form.newRecord')
-            : (recordNames.shift() ?? `#${entry.resId}`);
+            : (recordNames.shift() ?? `#${entry.resId.toString()}`);
       return { label, url: crisolUrl.serialize(stack) };
     });
   });

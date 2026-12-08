@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { QueryClient } from '@tanstack/angular-query';
 import { ErrorReporter } from '../../../core/feedback/errorReporter';
-import { RecordApi } from '../../../core/api/recordApi';
+import { RecordMutations } from '../../../core/data/recordMutations';
 import type { ServerRecord } from '../../../core/api/types/recordValues';
 import { Checkbox } from '../../../design/checkbox/checkbox';
 import { Toggle } from '../../../design/toggle/toggle';
@@ -37,8 +36,7 @@ import type { ListColumn } from '../listColumn';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BooleanCell {
-  private readonly recordApi = inject(RecordApi);
-  private readonly queryClient = inject(QueryClient);
+  private readonly mutations = inject(RecordMutations);
   private readonly errorReporter = inject(ErrorReporter);
 
   readonly column = input.required<ListColumn>();
@@ -51,14 +49,13 @@ export class BooleanCell {
 
   protected async save(checked: boolean): Promise<void> {
     const column = this.column();
-    this.saving.set(true);
-    try {
-      await this.recordApi.write(column.model, [this.record().id], { [column.name]: checked });
-    } catch (error) {
-      this.errorReporter.report(error);
-    } finally {
-      await this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(column.model) });
-      this.saving.set(false);
+    const saved = await this.errorReporter.attempt(
+      () => this.mutations.write(column.model, [this.record().id], { [column.name]: checked }),
+      this.saving,
+    );
+    if (!saved) {
+      // The checkbox shows the stored value again.
+      await this.mutations.refresh(column.model);
     }
   }
 }

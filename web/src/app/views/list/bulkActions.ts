@@ -1,8 +1,8 @@
 import { computed, inject, type Signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { QueryClient, injectMutation } from '@tanstack/angular-query';
+import { injectMutation } from '@tanstack/angular-query';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
-import { RecordApi } from '../../core/api/recordApi';
+import { RecordMutations } from '../../core/data/recordMutations';
 import { pluralKey } from '../../core/i18n/pluralKey';
 import { Confirmation } from '../../design/confirmDialog/confirmation';
 import { ToastStore } from '../../core/feedback/toastStore';
@@ -26,8 +26,7 @@ export interface BulkActionsSource {
 
 /** The gear menu of a list or kanban: archive, unarchive and delete the selected records (export comes later). */
 export function injectBulkActions(source: BulkActionsSource) {
-  const recordApi = inject(RecordApi);
-  const queryClient = inject(QueryClient);
+  const mutations = inject(RecordMutations);
   const transloco = inject(TranslocoService);
   const toastStore = inject(ToastStore);
   const confirmation = inject(Confirmation);
@@ -36,9 +35,9 @@ export function injectBulkActions(source: BulkActionsSource) {
   const mutation = injectMutation<BulkOperation, Error, BulkRequest>(() => ({
     mutationFn: async ({ operation, ids }) => {
       if (operation === 'delete') {
-        await recordApi.unlink(source.model(), ids);
+        await mutations.unlink(source.model(), ids);
       } else {
-        await recordApi.write(source.model(), ids, { active: operation === 'unarchive' });
+        await mutations.write(source.model(), ids, { active: operation === 'unarchive' });
       }
       return operation;
     },
@@ -46,7 +45,7 @@ export function injectBulkActions(source: BulkActionsSource) {
       source.selection.clear();
       const message = transloco.translate(pluralKey(`actions.done.${operation}`, ids.length), { count: ids.length });
       toastStore.show('success', message);
-      await queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(source.model()) });
+      await mutations.refresh(source.model());
     },
     onError: (error) => {
       errorReporter.report(error);

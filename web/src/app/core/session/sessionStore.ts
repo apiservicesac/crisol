@@ -1,5 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
+import { QueryKeys } from '../api/queryKeys';
 import { SessionApi } from '../api/sessionApi';
 import { SignupApi } from '../api/signupApi';
 import type { SecondFactorChallenge } from '../api/types/secondFactorChallenge';
@@ -52,13 +53,13 @@ export class SessionStore {
 
   private opened(session: SessionInfo): void {
     this.forgetOtherQueries();
-    this.queryClient.setQueryData(SessionApi.queryKey, session);
+    this.queryClient.setQueryData(QueryKeys.session(), session);
   }
 
   async logout(): Promise<void> {
     await this.sessionApi.logout().catch(() => undefined);
     this.forgetOtherQueries();
-    await this.queryClient.resetQueries({ queryKey: SessionApi.queryKey });
+    await this.queryClient.resetQueries({ queryKey: QueryKeys.session() });
   }
 
   /**
@@ -66,6 +67,6 @@ export class SessionStore {
    * it stay subscribed to: removing it (`clear()`) would leave them on a dead query until the page reloads.
    */
   private forgetOtherQueries(): void {
-    this.queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== SessionApi.queryKey[0] });
+    this.queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== QueryKeys.session()[0] });
   }
 }

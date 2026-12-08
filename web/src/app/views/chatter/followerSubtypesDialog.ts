@@ -1,4 +1,5 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { QueryKeys } from '../../core/api/queryKeys';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
@@ -56,7 +57,12 @@ export class FollowerSubtypesDialog {
   protected readonly dialogRef = inject<DialogRef<number[]>>(DialogRef);
   protected readonly chosen = signal(new Set<number>());
   protected readonly subtypes = injectQuery(() => ({
-    queryKey: ['mail', 'subtypes', this.request.model, this.request.recordId, this.request.follower.id],
+    queryKey: QueryKeys.recordQuery(
+      this.request.model,
+      'follower_subtypes',
+      this.request.recordId,
+      this.request.follower.id,
+    ),
     queryFn: async () => {
       const subtypes = await this.mailApi.followerSubtypes(
         this.request.model,

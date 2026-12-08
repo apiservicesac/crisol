@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { QueryKeys } from './queryKeys';
 import { queryOptions } from '@tanstack/angular-query';
 import { DeveloperModeStore } from '../preferences/developerModeStore';
 import { ApiClient } from './apiClient';
@@ -13,7 +14,7 @@ export class ModelApi {
 
   fieldsQuery(model: string) {
     return queryOptions({
-      queryKey: ['fields', model] as const,
+      queryKey: QueryKeys.fields(model),
       queryFn: () => this.client.get<FieldDescriptions>(`/models/${model}/fields`),
       staleTime: Infinity,
     });
@@ -23,7 +24,7 @@ export class ModelApi {
   viewQuery(model: string, viewType: ViewType, viewXmlId: string | null = null) {
     const query = viewXmlId === null ? '' : `?view=${encodeURIComponent(viewXmlId)}`;
     return queryOptions({
-      queryKey: ['view', model, viewType, viewXmlId, this.developerMode.enabled()] as const,
+      queryKey: QueryKeys.view(model, viewType, viewXmlId, this.developerMode.enabled()),
       queryFn: () => this.client.get<ViewDescription>(`/models/${model}/views/${viewType}${query}`),
       staleTime: Infinity,
     });

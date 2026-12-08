@@ -7,7 +7,7 @@ import type { Many2oneValue } from '../../../../core/api/types/recordValues';
 import { Icon } from '../../../../design/icon/icon';
 import { Tag } from '../../../../design/tag/tag';
 import { ArchElementReader } from '../../../../core/arch/archElementReader';
-import type { RelatedTag } from '../../../shared/relatedTagsStore';
+import type { RelatedTag } from '../../../../core/data/relatedTag';
 import { RecordAutocomplete } from './recordAutocomplete';
 import { FieldWidget } from '../fieldWidget';
 

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { keepPreviousData, queryOptions } from '@tanstack/angular-query';
 import { ApiClient } from './apiClient';
+import { QueryKeys } from './queryKeys';
 import type { Domain } from './types/domain';
 import type { ReadGroupRequest, ReadGroupResult } from './types/readGroup';
 import type {
@@ -11,18 +12,14 @@ import type {
   ServerRecord,
 } from './types/recordValues';
 
-/** Record endpoints. Every query key starts with `records` and the model so a write can invalidate them all. */
+/** Record endpoints; their query keys hang under the model's (`QueryKeys.records`), so a write refreshes them all. */
 @Injectable({ providedIn: 'root' })
 export class RecordApi {
   private readonly client = inject(ApiClient);
 
-  static modelKey(model: string) {
-    return ['records', model] as const;
-  }
-
   searchReadQuery(model: string, request: SearchReadRequest) {
     return queryOptions({
-      queryKey: [...RecordApi.modelKey(model), 'search_read', request] as const,
+      queryKey: QueryKeys.recordQuery(model, 'search_read', request),
       queryFn: () => this.client.post<SearchReadResult>(`/models/${model}/search_read`, request),
       placeholderData: keepPreviousData,
     });
@@ -30,17 +27,19 @@ export class RecordApi {
 
   readQuery(model: string, ids: number[], fields: string[]) {
     return queryOptions({
-      queryKey: [...RecordApi.modelKey(model), 'read', ids, fields] as const,
-      queryFn: async () => {
-        const result = await this.client.post<{ records: ServerRecord[] }>(`/models/${model}/read`, { ids, fields });
-        return result.records;
-      },
+      queryKey: QueryKeys.recordQuery(model, 'read', ids, fields),
+      queryFn: () => this.read(model, ids, fields),
     });
+  }
+
+  async read(model: string, ids: number[], fields: string[]): Promise<ServerRecord[]> {
+    const result = await this.client.post<{ records: ServerRecord[] }>(`/models/${model}/read`, { ids, fields });
+    return result.records;
   }
 
   readGroupQuery(model: string, request: ReadGroupRequest) {
     return queryOptions({
-      queryKey: [...RecordApi.modelKey(model), 'read_group', request] as const,
+      queryKey: QueryKeys.recordQuery(model, 'read_group', request),
       queryFn: () => this.client.post<ReadGroupResult>(`/models/${model}/read_group`, request),
       placeholderData: keepPreviousData,
       retry: false,
@@ -49,7 +48,7 @@ export class RecordApi {
 
   countQuery(model: string, domain: Domain) {
     return queryOptions({
-      queryKey: [...RecordApi.modelKey(model), 'count', domain] as const,
+      queryKey: QueryKeys.recordQuery(model, 'count', domain),
       queryFn: async () => {
         const request: SearchReadRequest = { domain, fields: ['id'], limit: 1, offset: 0 };
         const result = await this.client.post<SearchReadResult>(`/models/${model}/search_read`, request);
@@ -58,26 +57,21 @@ export class RecordApi {
     });
   }
 
-  /** Names of records shown in breadcrumbs: their `name`, or `#id` when the model has none. */
-  recordNamesQuery(records: readonly { model: string; id: number }[]) {
+  /** The name of a record shown in breadcrumbs: its `name`, or `#id` when the model has none or it cannot be read. */
+  recordNameQuery(model: string, id: number) {
     return queryOptions({
-      queryKey: ['records', 'names', records] as const,
-      queryFn: () =>
-        Promise.all(
-          records.map(async ({ model, id }) => {
-            const result = await this.client
-              .post<{ records: ServerRecord[] }>(`/models/${model}/read`, { ids: [id], fields: ['name'] })
-              .catch(() => null);
-            const name = result?.records[0]?.['name'];
-            return typeof name === 'string' && name !== '' ? name : `#${id}`;
-          }),
-        ),
+      queryKey: QueryKeys.recordQuery(model, 'name', id),
+      queryFn: async () => {
+        const records = await this.read(model, [id], ['name']).catch(() => []);
+        const name = records[0]?.['name'];
+        return typeof name === 'string' && name !== '' ? name : `#${id}`;
+      },
     });
   }
 
   nameSearchQuery(model: string, query: string) {
     return queryOptions({
-      queryKey: [...RecordApi.modelKey(model), 'name_search', query] as const,
+      queryKey: QueryKeys.recordQuery(model, 'name_search', query),
       queryFn: async () => {
         const result = await this.client.post<{ results: NameSearchResult[] }>(`/models/${model}/name_search`, {
           query,

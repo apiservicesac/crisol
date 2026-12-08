@@ -1,19 +1,17 @@
 import { Injectable, inject } from '@angular/core';
+import { RecordMutations } from '../../../core/data/recordMutations';
 import { TranslocoService } from '@jsverse/transloco';
-import { QueryClient } from '@tanstack/angular-query';
 import { ErrorReporter } from '../../../core/feedback/errorReporter';
-import { RecordApi } from '../../../core/api/recordApi';
 import { Confirmation } from '../../../design/confirmDialog/confirmation';
 import { ToastStore } from '../../../core/feedback/toastStore';
 import { FormContext } from './formContext';
 import type { MethodOutcome } from './methodOutcome';
 
-/** Writes of one form: save, object buttons, archive and delete. Each refreshes the model's cached queries. */
+/** Writes of one form: save, object buttons, archive and delete, through `RecordMutations`. */
 @Injectable()
 export class RecordEditor {
   private readonly form = inject(FormContext);
-  private readonly recordApi = inject(RecordApi);
-  private readonly queryClient = inject(QueryClient);
+  private readonly mutations = inject(RecordMutations);
   private readonly toastStore = inject(ToastStore);
   private readonly confirmation = inject(Confirmation);
   private readonly errorReporter = inject(ErrorReporter);
@@ -38,11 +36,10 @@ export class RecordEditor {
     return this.run(async () => {
       const fields = this.form.fields();
       const savedId =
-        recordId ?? (await this.recordApi.create(this.form.model(), this.form.state.serializedCreation(fields)));
+        recordId ?? (await this.mutations.create(this.form.model(), this.form.state.serializedCreation(fields)));
       if (recordId !== null) {
-        await this.recordApi.write(this.form.model(), [recordId], this.form.state.serializedChanges(fields));
+        await this.mutations.write(this.form.model(), [recordId], this.form.state.serializedChanges(fields));
       }
-      await this.refresh();
       this.form.state.discard();
       this.form.invalidFieldNames.set(new Set());
       return savedId;
@@ -59,16 +56,14 @@ export class RecordEditor {
       return null;
     }
     return this.run(async () => {
-      const result = await this.recordApi.call(this.form.model(), methodName, [savedId], methodArguments);
-      await this.refresh();
+      const result = await this.mutations.call(this.form.model(), methodName, [savedId], methodArguments);
       return { recordId: savedId, result };
     });
   }
 
   async setActive(recordId: number, active: boolean): Promise<void> {
     const done = await this.run(async () => {
-      await this.recordApi.write(this.form.model(), [recordId], { active });
-      await this.refresh();
+      await this.mutations.write(this.form.model(), [recordId], { active });
       return true;
     });
     if (done) {
@@ -89,22 +84,13 @@ export class RecordEditor {
       return false;
     }
     const deleted = await this.run(async () => {
-      await this.recordApi.unlink(this.form.model(), [recordId]);
-      // Only mark stale: refetching now would read the deleted record; lists refetch when they mount.
-      await this.queryClient.invalidateQueries({
-        queryKey: RecordApi.modelKey(this.form.model()),
-        refetchType: 'none',
-      });
+      await this.mutations.unlink(this.form.model(), [recordId]);
       return true;
     });
     if (deleted) {
       this.toastStore.show('success', this.transloco.translate('form.deleted'));
     }
     return deleted === true;
-  }
-
-  private refresh(): Promise<void> {
-    return this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(this.form.model()) });
   }
 
   private async run<Result>(operation: () => Promise<Result>): Promise<Result | null> {

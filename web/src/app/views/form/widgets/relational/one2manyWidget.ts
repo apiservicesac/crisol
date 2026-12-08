@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RecordMutations } from '../../../../core/data/recordMutations';
 import { ActionContext } from '../../../../core/actions/actionContext';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { QueryClient, injectQuery } from '@tanstack/angular-query';
+import { injectQuery } from '@tanstack/angular-query';
 import { ErrorReporter } from '../../../../core/feedback/errorReporter';
 import { ModelApi } from '../../../../core/api/modelApi';
 import { relationIds } from '../../../../core/api/narrow';
@@ -120,7 +121,7 @@ export class One2manyWidget extends FieldWidget {
   private readonly modelApi = inject(ModelApi);
   private readonly recordApi = inject(RecordApi);
   private readonly actionRunner = inject(ActionRunner);
-  private readonly queryClient = inject(QueryClient);
+  private readonly mutations = inject(RecordMutations);
   private readonly toastStore = inject(ToastStore);
   private readonly errorReporter = inject(ErrorReporter);
   private readonly transloco = inject(TranslocoService);
@@ -220,7 +221,7 @@ export class One2manyWidget extends FieldWidget {
       return;
     }
     await this.run(async () => {
-      const result = await this.recordApi.call(this.relation(), methodName, [recordId]);
+      const result = await this.mutations.call(this.relation(), methodName, [recordId]);
       await this.actionRunner.run(result);
     });
   }
@@ -242,7 +243,7 @@ export class One2manyWidget extends FieldWidget {
 
   protected async remove(recordId: number): Promise<void> {
     await this.run(async () => {
-      await this.recordApi.unlink(this.relation(), [recordId]);
+      await this.mutations.unlink(this.relation(), [recordId]);
       this.toastStore.show('success', this.transloco.translate('form.deleted'));
     });
   }
@@ -268,17 +269,11 @@ export class One2manyWidget extends FieldWidget {
     return ActionContext.of(evaluateExpression(this.node().attrs['context'], this.form.state.values()));
   }
 
+  /** Runs a change of the lines, then refreshes them and the record (its computed fields may follow them). */
   private async run(operation: () => Promise<void>): Promise<void> {
-    this.busy.set(true);
-    try {
-      await operation();
-    } catch (error) {
-      this.errorReporter.report(error);
-    } finally {
-      await this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(this.relation()) });
-      await this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(this.form.model()) });
-      this.busy.set(false);
-    }
+    await this.errorReporter.attempt(operation, this.busy);
+    await this.mutations.refresh(this.relation());
+    await this.mutations.refresh(this.form.model());
   }
 
   private static firstHop(dependency: string): string {

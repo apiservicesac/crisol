@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { FieldWidgetName } from '../../core/registry/fieldWidgetName';
-import { QueryClient } from '@tanstack/angular-query';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
-import { RecordApi } from '../../core/api/recordApi';
+import { RecordMutations } from '../../core/data/recordMutations';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateModifier } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
@@ -127,12 +126,11 @@ export class KanbanCard {
   readonly buttons = input<ArchElement[]>([]);
   readonly opened = output();
 
-  private readonly recordApi = inject(RecordApi);
+  private readonly mutations = inject(RecordMutations);
   private readonly shownFields = computed(() =>
     this.fields().filter((cardField) => !evaluateModifier(cardField.invisible, this.record())),
   );
   private readonly actionRunner = inject(ActionRunner);
-  private readonly queryClient = inject(QueryClient);
   private readonly errorReporter = inject(ErrorReporter);
   protected readonly busy = signal(false);
   /** Whether clicking the card opens its record (Odoo's `can_open`); `<a type="open">` always does. */
@@ -230,8 +228,7 @@ export class KanbanCard {
     }
     this.busy.set(true);
     try {
-      const result = await this.recordApi.call(this.model(), methodName, [this.record().id]);
-      await this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(this.model()) });
+      const result = await this.mutations.call(this.model(), methodName, [this.record().id]);
       await this.actionRunner.run(result);
     } catch (error) {
       this.errorReporter.report(error);

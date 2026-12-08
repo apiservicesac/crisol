@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { QueryKeys } from './queryKeys';
 import { queryOptions } from '@tanstack/angular-query';
 import type { Favorite } from './types/favorite';
 import { ApiClient } from './apiClient';
@@ -25,7 +26,7 @@ export class FavoriteApi {
   private readonly client = inject(ApiClient);
 
   static queryKey(model: string, actionId: number) {
-    return ['records', FavoriteApi.model, 'favorites', model, actionId] as const;
+    return QueryKeys.recordQuery(FavoriteApi.model, 'favorites', model, actionId);
   }
 
   /** The user's own and shared favorites of a model, for this action or every action. */

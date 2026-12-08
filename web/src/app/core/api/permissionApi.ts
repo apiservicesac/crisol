@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { QueryKeys } from './queryKeys';
 import { queryOptions } from '@tanstack/angular-query';
 import { ApiClient } from './apiClient';
 import type { PrivilegeCatalog } from './types/privilegeCatalog';
@@ -10,7 +11,7 @@ export class PermissionApi {
 
   privilegesQuery() {
     return queryOptions({
-      queryKey: ['permissions', 'privileges'] as const,
+      queryKey: QueryKeys.privileges(),
       queryFn: () => this.client.get<PrivilegeCatalog>('/permissions/privileges'),
       staleTime: 60_000,
     });

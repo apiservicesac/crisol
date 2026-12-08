@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { RecordMutations } from '../../core/data/recordMutations';
 import { ActionContext } from '../../core/actions/actionContext';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -93,6 +94,7 @@ export class ActionPage {
   private readonly errorReporter = inject(ErrorReporter);
   private readonly contentApi = inject(ContentApi);
   private readonly queryClient = inject(QueryClient);
+  private readonly mutations = inject(RecordMutations);
   private readonly favoriteApi = inject(FavoriteApi);
   private readonly sessionStore = inject(SessionStore);
 
@@ -435,7 +437,7 @@ export class ActionPage {
     this.uploading.set(true);
     try {
       const created = await this.contentApi.uploadAttachments(files, this.activeRecord());
-      await this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(this.model()) });
+      await this.mutations.refresh(this.model());
       this.toastStore.show(
         'success',
         this.transloco.translate(pluralKey('files.uploaded', created.length), { count: created.length }),

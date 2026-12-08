@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { QueryKeys } from './queryKeys';
 import { queryOptions } from '@tanstack/angular-query';
 import { DeveloperModeStore } from '../preferences/developerModeStore';
 import { ApiClient } from './apiClient';
@@ -11,7 +12,7 @@ export class MenuApi {
 
   menusQuery() {
     return queryOptions({
-      queryKey: ['menus', this.developerMode.enabled()] as const,
+      queryKey: QueryKeys.menus(this.developerMode.enabled()),
       queryFn: () => this.client.get<MenuItem[]>('/menus'),
       staleTime: Infinity,
     });
@@ -19,7 +20,7 @@ export class MenuApi {
 
   actionsQuery() {
     return queryOptions({
-      queryKey: ['actions'] as const,
+      queryKey: QueryKeys.actions(),
       queryFn: () => this.client.get<WindowAction[]>('/actions'),
       staleTime: Infinity,
     });
