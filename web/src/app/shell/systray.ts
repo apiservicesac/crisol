@@ -56,7 +56,7 @@ import { ActionResolver } from '../core/router/actionResolver';
           }
           <crisol-menu-item value="theme">
             <crisol-icon [name]="themeStore.dark() ? 'sun' : 'moon'" [size]="16" />
-            <span class="flex-1">{{ 'shell.darkMode' | transloco }}</span>
+            <span class="flex-1 text-left">{{ 'shell.darkMode' | transloco }}</span>
             <span
               class="relative h-4 w-7 rounded-full transition-colors"
               [class]="themeStore.dark() ? 'bg-accent' : 'bg-line-strong'"
