@@ -64,7 +64,10 @@ export class PasswordInput {
     }
   }
 
-  protected checkCaps(event: KeyboardEvent): void {
-    this.capsLock.set(event.getModifierState('CapsLock'));
+  /** Browsers' autofill sends plain `keydown`/`keyup` events, without modifier state: those leave the hint as is. */
+  protected checkCaps(event: Event): void {
+    if (event instanceof KeyboardEvent && typeof event.getModifierState === 'function') {
+      this.capsLock.set(event.getModifierState('CapsLock'));
+    }
   }
 }
