@@ -21,7 +21,7 @@ export const appRoutes: Routes = [
     canActivate: [sessionGuard],
     title: 'designCatalog.title',
   },
-  { path: 'reset-password', component: ResetPasswordPage, title: 'signup.title' },
+  { path: 'reset-password', component: ResetPasswordPage, title: 'signup.resetTitle' },
   {
     matcher: actionStackMatcher,
     loadComponent: () => import('./pages/actionStack/actionStackPage').then((module) => module.ActionStackPage),

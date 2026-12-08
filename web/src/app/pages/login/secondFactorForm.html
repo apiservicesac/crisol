@@ -1,56 +1,47 @@
-<form (submit)="submit($event)">
-  <h1 class="mb-4.5 text-xl font-semibold md:mb-1 md:text-2xl">{{ 'login.secondFactor.title' | transloco }}</h1>
-  <p class="mb-6 flex items-start gap-2 text-muted">
-    @if (kind() === 'totp_mail') {
-      <crisol-icon name="mail" [size]="16" class="mt-1" />{{ 'login.secondFactor.emailHelp' | transloco }}
-    } @else {
-      {{ 'login.secondFactor.appHelp' | transloco }}
-    }
-  </p>
-
-  @if (errorMessage(); as message) {
-    <p class="mb-4 flex items-start gap-2 rounded-md bg-danger-soft px-3 py-2 text-danger" role="alert">
-      <crisol-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
+<form class="flex flex-col pt-1" novalidate (submit)="submit($event)">
+  <div class="mt-4.5">
+    <h1 class="m-0 text-xl leading-[1.2] font-medium tracking-[-0.022em] text-balance">
+      {{ 'login.secondFactor.title' | transloco }}
+    </h1>
+    <p class="m-0 mt-1.5 leading-normal text-muted">
+      {{ (kind() === 'totp_mail' ? 'login.secondFactor.emailHelp' : 'login.secondFactor.appHelp') | transloco }}
     </p>
-  }
+  </div>
+  <crisol-auth-alert [message]="errorMessage()" />
   @if (resent()) {
-    <p class="mb-4 rounded-md bg-sunken px-3 py-2 text-sm" role="status">
+    <p class="m-0 mb-2 rounded-md bg-success-soft px-2.5 py-1.5 text-sm text-success" role="status">
       {{ 'login.secondFactor.resent' | transloco }}
     </p>
   }
-
-  <label crisolFieldLabel for="totp_token">{{ 'login.secondFactor.code' | transloco }}</label>
-  <input
-    crisolInput
-    id="totp_token"
-    name="totp_token"
-    autocomplete="one-time-code"
-    inputmode="numeric"
-    maxlength="7"
-    class="mb-4 h-11.5! md:h-10!"
-    required
-    [placeholder]="'login.secondFactor.placeholder' | transloco"
-    [value]="code()"
+  <crisol-code-input
+    #codeInput
+    class="mt-1 mb-4.5"
+    [label]="'login.secondFactor.code' | transloco"
     [invalid]="errorMessage() !== null"
-    (input)="codeTyped($event)"
+    (changed)="code.set($event)"
+    (completed)="verify()"
   />
-  <label class="mb-4 flex items-center gap-2 text-sm text-muted">
-    <input type="checkbox" class="size-4 accent-accent" [checked]="remember()" (change)="rememberToggled($event)" />
-    {{ 'login.secondFactor.remember' | transloco }}
-  </label>
+  <div class="mb-4 inline-flex items-center gap-2 text-sm">
+    <crisol-checkbox inputId="remember-device" [(checked)]="remember" />
+    <label class="cursor-pointer" for="remember-device">{{ 'login.secondFactor.remember' | transloco }}</label>
+  </div>
   @if (kind() === 'totp_mail') {
-    <p class="mb-4 text-sm text-muted">{{ 'login.secondFactor.recommendApp' | transloco }}</p>
+    <p class="m-0 mb-4 rounded-md bg-warning-soft px-3 py-2.25 text-xs leading-normal">
+      {{ 'login.secondFactor.recommendApp' | transloco }}
+    </p>
   }
-  <button crisol-button type="submit" variant="primary" size="lg" class="w-full" [disabled]="submitting()">
-    {{ 'login.secondFactor.submit' | transloco }}
+  <button crisol-button type="submit" variant="primary" size="lg" class="mt-1 mb-5 w-full" [loading]="submitting()">
+    {{ (submitting() ? 'login.secondFactor.verifying' : 'login.secondFactor.submit') | transloco }}
   </button>
-  <div class="mt-4 flex justify-center gap-4 text-sm">
+  <div class="-mx-6 flex justify-between border-t border-line px-6 pt-3 pb-4 text-sm">
     @if (kind() === 'totp_mail') {
-      <button type="button" class="text-accent hover:underline" (click)="resend()">
+      <button type="button" class="text-accent hover:underline hover:underline-offset-3" (click)="resend()">
         {{ 'login.secondFactor.resend' | transloco }}
       </button>
+    } @else {
+      <span></span>
     }
-    <button type="button" class="text-accent hover:underline" (click)="cancel()">
+    <button type="button" class="text-muted hover:underline hover:underline-offset-3" (click)="cancel()">
       {{ 'login.secondFactor.cancel' | transloco }}
     </button>
   </div>

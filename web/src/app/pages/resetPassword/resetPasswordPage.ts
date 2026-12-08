@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
-import { FieldLabel } from '../../design/fieldLabel/fieldLabel';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
@@ -8,30 +7,51 @@ import type { SecondFactorChallenge } from '../../core/api/types/secondFactorCha
 import { SessionStore } from '../../core/session/sessionStore';
 import { Button } from '../../design/button/button';
 import { Icon } from '../../design/icon/icon';
-import { Input } from '../../design/input/input';
+import { injectQuery } from '@tanstack/angular-query';
+import { BrandApi } from '../../core/api/brandApi';
+import { AuthAlert } from '../../design/authAlert/authAlert';
+import { AuthCard } from '../../design/authCard/authCard';
+import { AuthInput } from '../../design/input/authInput';
+import { PasswordInput } from '../../design/passwordInput/passwordInput';
+import { PasswordStrength } from '../../design/passwordStrength/passwordStrength';
 import { Skeleton } from '../../design/skeleton/skeleton';
 import { SecondFactorForm } from '../login/secondFactorForm';
 
 /**
  * `/reset-password`, Odoo's `/web/reset_password` and `/web/signup`: with the `token` of an invitation or reset link,
- * whose account it opens and the new password twice, which logs the user in (through their second factor when they
- * have one); without one, a login or an email to send a reset link to.
+ * whose account it opens and the new password twice (its strength measured), which logs the user in (through their
+ * second factor when they have one); without one, a login or an email to send a reset link to, then Check your email
+ * with the link sent again after half a minute.
  */
 @Component({
   selector: 'crisol-reset-password-page',
-  imports: [FieldLabel, Button, Icon, Input, RouterLink, SecondFactorForm, Skeleton, TranslocoPipe],
+  imports: [
+    AuthAlert,
+    AuthCard,
+    AuthInput,
+    Button,
+    Icon,
+    PasswordInput,
+    PasswordStrength,
+    RouterLink,
+    SecondFactorForm,
+    Skeleton,
+    TranslocoPipe,
+  ],
   templateUrl: './resetPasswordPage.html',
-  host: { class: 'grid min-h-dvh place-items-center bg-canvas p-4' },
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResetPasswordPage {
-  static readonly minimumLength = 8;
+  static readonly resendSeconds = 30;
 
   private readonly signupApi = inject(SignupApi);
   private readonly router = inject(Router);
   private readonly sessionStore = inject(SessionStore);
   private readonly transloco = inject(TranslocoService);
   private readonly errorReporter = inject(ErrorReporter);
+  private readonly brandApi = inject(BrandApi);
+  protected readonly brand = injectQuery(() => this.brandApi.brandQuery());
 
   /** The `token` query parameter of the link. */
   readonly token = input<string>();
@@ -44,10 +64,16 @@ export class ResetPasswordPage {
   protected readonly submitting = signal(false);
   protected readonly requested = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  /** Seconds before the reset link can be sent again. */
+  protected readonly resendWait = signal(0);
+  private resendTimer: ReturnType<typeof setInterval> | null = null;
   /** The second factor the new password still needs, until it is given. */
   protected readonly secondFactor = signal<SecondFactorChallenge | null>(null);
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.stopTimer();
+    });
     effect(() => {
       const token = this.token();
       if (token) {
@@ -75,8 +101,8 @@ export class ResetPasswordPage {
       this.errorMessage.set(this.transloco.translate('signup.mismatch'));
       return;
     }
-    if (token && this.newPassword().length < ResetPasswordPage.minimumLength) {
-      this.errorMessage.set(this.transloco.translate('signup.tooShort', { count: ResetPasswordPage.minimumLength }));
+    if (token && this.newPassword().length < PasswordStrength.minimumLength) {
+      this.errorMessage.set(this.transloco.translate('signup.tooShort', { count: PasswordStrength.minimumLength }));
       return;
     }
     this.submitting.set(true);
@@ -91,11 +117,39 @@ export class ResetPasswordPage {
       } else {
         await this.signupApi.requestReset(this.loginValue());
         this.requested.set(true);
+        this.startTimer();
       }
     } catch (error) {
       this.errorMessage.set(this.errorReporter.describe(error));
     } finally {
       this.submitting.set(false);
+    }
+  }
+
+  protected async resend(): Promise<void> {
+    try {
+      await this.signupApi.requestReset(this.loginValue());
+      this.startTimer();
+    } catch (error) {
+      this.errorReporter.report(error);
+    }
+  }
+
+  private startTimer(): void {
+    this.stopTimer();
+    this.resendWait.set(ResetPasswordPage.resendSeconds);
+    this.resendTimer = setInterval(() => {
+      this.resendWait.update((seconds) => seconds - 1);
+      if (this.resendWait() <= 0) {
+        this.stopTimer();
+      }
+    }, 1000);
+  }
+
+  private stopTimer(): void {
+    if (this.resendTimer !== null) {
+      clearInterval(this.resendTimer);
+      this.resendTimer = null;
     }
   }
 

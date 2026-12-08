@@ -50,18 +50,19 @@ describe('SecondFactorForm', () => {
     return native;
   }
 
+  /** Checks Trust this device, then types the code into the first box, which spreads it and verifies once full. */
   async function type(fixture: ComponentFixture<SecondFactorForm>, code: string, remember: boolean): Promise<void> {
     const root = element(fixture);
-    const input = root.querySelector('#totp_token');
+    const firstBox = root.querySelector('crisol-code-input input');
     const checkbox = root.querySelector('input[type=checkbox]');
-    if (!(input instanceof HTMLInputElement) || !(checkbox instanceof HTMLInputElement)) {
+    if (!(firstBox instanceof HTMLInputElement) || !(checkbox instanceof HTMLInputElement)) {
       throw new Error('no inputs');
     }
-    input.value = code;
-    input.dispatchEvent(new Event('input'));
     checkbox.checked = remember;
     checkbox.dispatchEvent(new Event('change'));
-    root.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    firstBox.value = code;
+    firstBox.dispatchEvent(new Event('input'));
     await fixture.whenStable();
   }
 
@@ -70,7 +71,7 @@ describe('SecondFactorForm', () => {
     let done = false;
     fixture.componentInstance.verified.subscribe(() => (done = true));
     await type(fixture, ' 123 456 ', true);
-    expect(verified).toEqual([{ code: '123 456', remember: true }]);
+    expect(verified).toEqual([{ code: '123456', remember: true }]);
     expect(done).toBe(true);
     expect(element(fixture).textContent).not.toContain('login.secondFactor.resend');
   });

@@ -31,8 +31,6 @@
   --color-star: #e8a90a;
   /* Behind a form's image (a logo): white, and a light grey at night so dark logos stay readable. */
   --color-image-backdrop: #ffffff;
-  --color-brand: #12161a;
-  --color-brand-muted: #8f9aa3;
   /* Hover and pressed tints over any surface, and the rows of lists. */
   --color-hover: rgb(21 25 29 / 0.055);
   --color-hover-strong: rgb(21 25 29 / 0.09);
@@ -72,7 +70,6 @@
   --text-lg: 16px;
   --text-xl: 20px;
   --text-2xl: 28px;
-  --text-3xl: 42px;
 
   --radius-*: initial;
   --radius-xs: 3px;

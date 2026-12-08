@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
-import { FieldLabel } from '../../design/fieldLabel/fieldLabel';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ApiError } from '../../core/api/apiError';
@@ -7,15 +6,23 @@ import { ErrorReporter } from '../../core/feedback/errorReporter';
 import type { SecondFactorChallenge } from '../../core/api/types/secondFactorChallenge';
 import { SessionStore } from '../../core/session/sessionStore';
 import { Button } from '../../design/button/button';
-import { Icon } from '../../design/icon/icon';
-import { Input } from '../../design/input/input';
+import { injectQuery } from '@tanstack/angular-query';
+import { BrandApi } from '../../core/api/brandApi';
+import { AuthAlert } from '../../design/authAlert/authAlert';
+import { AuthCard } from '../../design/authCard/authCard';
+import { AuthInput } from '../../design/input/authInput';
+import { PasswordInput } from '../../design/passwordInput/passwordInput';
 import { SecondFactorForm } from './secondFactorForm';
 
+/**
+ * `/login`: the company's card on the dot grid with the login and the password (shown on demand, Caps Lock
+ * warned), then the second factor when one is due.
+ */
 @Component({
   selector: 'crisol-login-page',
-  imports: [FieldLabel, Button, Icon, Input, RouterLink, SecondFactorForm, TranslocoPipe],
+  imports: [AuthAlert, AuthCard, AuthInput, Button, PasswordInput, RouterLink, SecondFactorForm, TranslocoPipe],
   templateUrl: './loginPage.html',
-  host: { class: 'grid min-h-dvh bg-surface md:grid-cols-2' },
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginPage {
@@ -26,7 +33,8 @@ export class LoginPage {
 
   readonly redirect = input<string>();
 
-  protected readonly decorativeTiles = Array.from({ length: 16 }, (_, index) => index);
+  private readonly brandApi = inject(BrandApi);
+  protected readonly brand = injectQuery(() => this.brandApi.brandQuery());
   protected readonly login = signal('');
   protected readonly password = signal('');
   protected readonly submitting = signal(false);

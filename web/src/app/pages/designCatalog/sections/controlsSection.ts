@@ -5,7 +5,10 @@ import { Avatar, type AvatarSize } from '../../../design/avatar/avatar';
 import { Badge, type BadgeTone } from '../../../design/badge/badge';
 import { Checkbox } from '../../../design/checkbox/checkbox';
 import { ColorDot } from '../../../design/colorDot/colorDot';
-import { FieldLabel } from '../../../design/fieldLabel/fieldLabel';
+import { AuthInput } from '../../../design/input/authInput';
+import { PasswordInput } from '../../../design/passwordInput/passwordInput';
+import { PasswordStrength } from '../../../design/passwordStrength/passwordStrength';
+import { CodeInput } from '../../../design/codeInput/codeInput';
 import { Input, type InputAppearance } from '../../../design/input/input';
 import { Radio } from '../../../design/radio/radio';
 import { SearchBox } from '../../../design/searchBox/searchBox';
@@ -32,7 +35,10 @@ import { CatalogSpecimen } from '../catalogSpecimen';
     ColorDot,
     Combobox,
     ComboboxList,
-    FieldLabel,
+    AuthInput,
+    CodeInput,
+    PasswordInput,
+    PasswordStrength,
     Input,
     Radio,
     SearchBox,

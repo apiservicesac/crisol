@@ -136,10 +136,12 @@
             {{ 'designCatalog.sample.values.company' | transloco }}
           </crisol-radio>
         </crisol-catalog-specimen>
-        <crisol-catalog-specimen label="fieldLabel">
-          <div>
-            <label crisolFieldLabel for="catalog-label">{{ 'designCatalog.sample.fields.email' | transloco }}</label>
-            <input crisolInput id="catalog-label" value="ventas@example.com" />
+        <crisol-catalog-specimen label="authFields">
+          <div class="grid w-full gap-2">
+            <input crisolAuthInput aria-label="email" value="ventas@example.com" />
+            <crisol-password-input inputId="catalog-password" value="Crisol-2026" />
+            <crisol-password-strength password="Crisol-2026" />
+            <crisol-code-input label="code" />
           </div>
         </crisol-catalog-specimen>
         <crisol-catalog-specimen label="tooltip">
