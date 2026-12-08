@@ -56,10 +56,17 @@
     "noResults": "No results for “{{query}}”."
   },
   "palette": {
-    "title": "Go to",
-    "placeholder": "Search apps and menus…",
+    "title": "Shortcuts",
+    "placeholder": "Search…",
     "results": "Results",
-    "noResults": "Nothing matches the search."
+    "noResults": "No results",
+    "actions": "Actions",
+    "menus": "Menus",
+    "tip": "TIP",
+    "menuHint": "Search menus with",
+    "moveHint": "to move",
+    "enterKey": "Enter",
+    "openHint": "to open"
   },
   "notFound": {
     "title": "Page not found",

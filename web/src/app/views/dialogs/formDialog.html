@@ -1,15 +1,4 @@
-<div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-  <h2 class="truncate text-lg font-semibold">{{ title() }}</h2>
-  <button
-    crisol-button
-    type="button"
-    variant="light"
-    icon="close"
-    [attr.aria-label]="'common.close' | transloco"
-    (click)="close()"
-  ></button>
-</div>
-<div class="min-h-0 flex-1 overflow-auto px-5 py-4">
+<crisol-dialog [title]="title()" [size]="size" [closeOnDismiss]="false" (dismissed)="close()">
   @if (form.state.serverError(); as message) {
     <p class="mb-3 flex items-start gap-2 rounded-md bg-danger-soft px-3 py-2 text-danger" role="alert">
       <crisol-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
@@ -24,27 +13,27 @@
       <crisol-form-node [node]="element" />
     }
   }
-</div>
-<div class="flex flex-wrap justify-start gap-2 border-t border-line bg-sunken px-5 py-3">
-  @if (savesRecord()) {
-    <button crisol-button type="button" variant="primary" [loading]="form.busy()" (click)="saveAndClose()">
-      {{ 'form.saveAndClose' | transloco }}
-    </button>
-    <button crisol-button type="button" variant="secondary" (click)="close()">
-      {{ 'form.dialogDiscard' | transloco }}
-    </button>
-  }
-  @for (button of footerButtons(); track $index) {
-    @if (visible(button)) {
-      <button
-        crisol-button
-        type="button"
-        [variant]="highlighted(button) ? 'primary' : 'secondary'"
-        [disabled]="form.busy()"
-        (click)="press(button)"
-      >
-        {{ button.attrs['string'] ?? button.attrs['name'] }}
+  <ng-container dialogActions>
+    @if (savesRecord()) {
+      <button crisol-button type="button" variant="primary" [loading]="form.busy()" (click)="saveAndClose()">
+        {{ 'form.saveAndClose' | transloco }}
+      </button>
+      <button crisol-button type="button" variant="secondary" (click)="close()">
+        {{ 'form.dialogDiscard' | transloco }}
       </button>
     }
-  }
-</div>
+    @for (button of footerButtons(); track $index) {
+      @if (visible(button)) {
+        <button
+          crisol-button
+          type="button"
+          [variant]="highlighted(button) ? 'primary' : 'secondary'"
+          [disabled]="form.busy()"
+          (click)="press(button)"
+        >
+          {{ button.attrs['string'] ?? button.attrs['name'] }}
+        </button>
+      }
+    }
+  </ng-container>
+</crisol-dialog>

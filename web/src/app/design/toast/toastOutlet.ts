@@ -4,22 +4,24 @@ import { Icon } from '../icon/icon';
 import type { IconName } from '../icon/iconSet';
 import { ToastStore, type ToastTone } from '../../core/feedback/toastStore';
 
-/** The toasts, as Odoo's notifications: top right, each with the bar and icon of its tone. */
+/** The toasts: top right under the navbar, each with the bar and the icon of its tone at its left. */
 @Component({
   selector: 'crisol-toast-outlet',
   imports: [Icon, TranslocoPipe],
   template: `
     @for (toast of toastStore.toasts(); track toast.id) {
       <div
-        class="flex items-start gap-2.5 rounded-md border border-l-4 border-line bg-surface p-3 shadow-overlay"
+        class="relative grid animate-toast-in grid-cols-[20px_minmax(0,1fr)_24px] items-start gap-2.5 overflow-hidden
+          rounded-lg border border-line bg-surface py-3 pr-2.5 pl-3.5 shadow-overlay before:absolute before:inset-y-0
+          before:left-0 before:w-0.75 before:bg-current before:content-['']"
         [class]="toneClasses[toast.tone]"
         [attr.role]="toast.tone === 'danger' ? 'alert' : 'status'"
       >
-        <crisol-icon class="mt-0.5" [name]="icons[toast.tone]" [size]="16" />
-        <p class="flex-1 text-ink">{{ toast.message }}</p>
+        <crisol-icon class="mt-px" [name]="icons[toast.tone]" [size]="18" />
+        <p class="m-0 leading-normal text-ink">{{ toast.message }}</p>
         <button
           type="button"
-          class="text-subtle hover:text-ink"
+          class="grid size-6 place-items-center rounded-sm text-subtle hover:bg-hover hover:text-ink"
           [attr.aria-label]="'common.dismiss' | transloco"
           (click)="toastStore.dismiss(toast.id)"
         >
@@ -29,7 +31,8 @@ import { ToastStore, type ToastTone } from '../../core/feedback/toastStore';
     }
   `,
   host: {
-    class: 'pointer-events-auto fixed top-14 right-4 z-50 flex w-[min(92vw,360px)] flex-col gap-2',
+    class:
+      'pointer-events-auto fixed top-[calc(var(--spacing-nav)+8px)] right-4 z-90 grid w-90 max-w-[calc(100vw-32px)] gap-2',
     'aria-live': 'polite',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,10 +40,10 @@ import { ToastStore, type ToastTone } from '../../core/feedback/toastStore';
 export class ToastOutlet {
   protected readonly toastStore = inject(ToastStore);
   protected readonly toneClasses: Record<ToastTone, string> = {
-    success: 'border-l-success text-success',
-    info: 'border-l-info text-info',
-    warning: 'border-l-warning text-warning',
-    danger: 'border-l-danger text-danger',
+    success: 'text-success',
+    info: 'text-accent',
+    warning: 'text-warning',
+    danger: 'text-danger',
   };
   protected readonly icons: Record<ToastTone, IconName> = {
     success: 'success',

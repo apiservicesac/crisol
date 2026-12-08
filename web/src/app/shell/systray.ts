@@ -3,11 +3,8 @@ import { AddonOutlet } from '../views/shared/addonOutlet';
 import { RegistryTokens } from '../core/registry/registryTokens';
 import { InstalledAddons } from '../core/registry/installedAddons';
 import { MenuTrigger } from '@angular/aria/menu';
-import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ContentUrls } from '../core/api/contentUrls';
-import { ErrorReporter } from '../core/feedback/errorReporter';
-import { RecordApi } from '../core/api/recordApi';
 import { Viewport } from '../core/layout/viewport';
 import { SessionStore } from '../core/session/sessionStore';
 import { Avatar } from '../design/avatar/avatar';
@@ -15,8 +12,8 @@ import { MenuItem } from '../design/menu/menuItem';
 import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
 import { NavEntry } from '../design/navEntry/navEntry';
-import { ActionService } from '../core/actions/actionService';
 import { CommandPaletteLauncher } from './commandPaletteLauncher';
+import { UserActions } from './userActions';
 
 @Component({
   selector: 'crisol-systray',
@@ -64,10 +61,7 @@ export class Systray {
   protected readonly viewport = inject(Viewport);
   private readonly paletteLauncher = inject(CommandPaletteLauncher);
   private readonly contentUrls = inject(ContentUrls);
-  private readonly router = inject(Router);
-  private readonly recordApi = inject(RecordApi);
-  private readonly actionService = inject(ActionService);
-  private readonly errorReporter = inject(ErrorReporter);
+  private readonly userActions = inject(UserActions);
 
   private readonly addons = inject(InstalledAddons);
   private readonly registeredItems = (inject(RegistryTokens.systrayItems, { optional: true }) ?? []).flat();
@@ -75,13 +69,6 @@ export class Systray {
   protected readonly items = computed(() =>
     this.addons.filter(this.registeredItems).sort((left, right) => right.sequence - left.sequence),
   );
-
-  /** My Preferences: the dialog of the user's own preferences (Odoo's `res.users.action_get`). */
-  private async openPreferences(): Promise<void> {
-    await this.errorReporter.attempt(async () => {
-      await this.actionService.run(await this.recordApi.call('res.users', 'action_get', []));
-    });
-  }
 
   /** The user's picture: the image of their contact, an initial avatar when it has none. */
   protected avatarUrl(userId: number): string {
@@ -92,10 +79,9 @@ export class Systray {
     if (value === 'shortcuts') {
       this.paletteLauncher.open();
     } else if (value === 'preferences') {
-      await this.openPreferences();
+      await this.userActions.openPreferences();
     } else if (value === 'logout') {
-      await this.sessionStore.logout();
-      await this.router.navigateByUrl('/login');
+      await this.userActions.logout();
     }
   }
 }

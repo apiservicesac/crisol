@@ -22,7 +22,7 @@ export interface FollowerSubtypesRequest {
   selector: 'crisol-follower-subtypes-dialog',
   imports: [Button, Checkbox, Dialog, Skeleton, TranslocoPipe],
   template: `
-    <crisol-dialog [title]="'mail.editSubscriptionOf' | transloco: { name: request.follower.name || '' }">
+    <crisol-dialog size="sm" [title]="'mail.editSubscriptionOf' | transloco: { name: request.follower.name || '' }">
       @if (subtypes.isPending()) {
         @for (placeholder of [1, 2, 3]; track placeholder) {
           <crisol-skeleton class="my-2 h-4 w-1/2" />

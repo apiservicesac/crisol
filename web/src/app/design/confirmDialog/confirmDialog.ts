@@ -15,8 +15,8 @@ export interface ConfirmDialogData {
   selector: 'crisol-confirm-dialog',
   imports: [Button, Dialog],
   template: `
-    <crisol-dialog [title]="data.title">
-      {{ data.message }}
+    <crisol-dialog size="sm" [title]="data.title">
+      <p class="m-0">{{ data.message }}</p>
       <ng-container dialogActions>
         <button
           crisol-button

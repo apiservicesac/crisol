@@ -7,6 +7,12 @@ export class Confirmation {
   private readonly dialogs = inject(DialogService);
 
   async ask(data: ConfirmDialogData): Promise<boolean> {
-    return (await this.dialogs.open<boolean, ConfirmDialogData>(ConfirmDialog, { label: data.title, data })) === true;
+    return (
+      (await this.dialogs.open<boolean, ConfirmDialogData>(ConfirmDialog, {
+        label: data.title,
+        data,
+        placement: 'raised',
+      })) === true
+    );
   }
 }

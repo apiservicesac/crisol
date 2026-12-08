@@ -11,6 +11,7 @@ import { ErrorReporter } from '../../core/feedback/errorReporter';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
+import { Dialog, type DialogSize } from '../../design/dialog/dialog';
 import { Icon } from '../../design/icon/icon';
 import { FormContext } from '../form/host/formContext';
 import { FormLayoutReader } from '../form/formLayoutReader';
@@ -28,24 +29,21 @@ import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
  */
 @Component({
   selector: 'crisol-form-dialog',
-  imports: [Button, FormNode, FormSkeleton, Icon, TranslocoPipe],
+  imports: [Button, Dialog, FormNode, FormSkeleton, Icon, TranslocoPipe],
   providers: [FormContext, FormLoader, FormSync, RecordEditor, { provide: ArchButtonHost, useClass: FormButtonHost }],
   templateUrl: './formDialog.html',
-  host: {
-    class: 'flex max-h-[90vh] flex-col overflow-hidden rounded-lg bg-surface shadow-overlay',
-    '[class]': 'widthClass',
-  },
+  host: { class: 'contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormDialog {
-  static readonly widths: Readonly<Record<string, string>> = {
-    'extra-large': 'dialog-xl',
-    large: 'dialog-lg',
+  /** Odoo's `dialog_size` of an action's context and the frame's size. */
+  static readonly sizes: Readonly<Record<string, DialogSize>> = {
+    'extra-large': 'xl',
+    large: 'lg',
   };
-  static readonly defaultWidth = 'dialog-md';
 
   protected readonly request = inject<FormDialogRequest>(DIALOG_DATA);
-  protected readonly widthClass = FormDialog.widthOf(new ActionContext(this.request.context).dialogSize());
+  protected readonly size = FormDialog.sizeOf(new ActionContext(this.request.context).dialogSize());
   private readonly dialogRef = inject(DialogRef);
   protected readonly form = inject(FormContext);
   private readonly loader = inject(FormLoader);
@@ -126,7 +124,7 @@ export class FormDialog {
     );
   }
 
-  private static widthOf(size: string | null): string {
-    return (size === null ? undefined : FormDialog.widths[size]) ?? FormDialog.defaultWidth;
+  private static sizeOf(size: string | null): DialogSize {
+    return (size === null ? undefined : FormDialog.sizes[size]) ?? 'md';
   }
 }

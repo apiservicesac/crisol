@@ -10,7 +10,7 @@ import type { ModuleChanges } from './moduleChanges';
   selector: 'crisol-module-changes-dialog',
   imports: [Button, Dialog, TranslocoPipe],
   template: `
-    <crisol-dialog [title]="'settings.modulesTitle' | transloco">
+    <crisol-dialog size="sm" [title]="'settings.modulesTitle' | transloco">
       @if (changes.install.length > 0) {
         <p class="font-medium text-ink">{{ 'settings.modulesInstall' | transloco }}</p>
         <ul class="mt-1 mb-3 list-disc pl-5">

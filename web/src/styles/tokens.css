@@ -112,6 +112,8 @@
   --size-dialog-sm: 460px;
   --size-dialog-md: 760px;
   --size-dialog-lg: 920px;
+  /* Search more…: the records of a model to pick from. */
+  --size-dialog-select: 1000px;
   --size-dialog-xl: 1140px;
   /* Heights of the layout: buttons and toolbar controls, form fields, list rows, the navbar. */
   --spacing-control: 32px;

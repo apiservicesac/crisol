@@ -9,37 +9,51 @@
     autocomplete="off"
     cdkFocusInitial
     [attr.aria-activedescendant]="activeOptionId()"
+    [attr.aria-label]="'palette.title' | transloco"
     [placeholder]="'palette.placeholder' | transloco"
     [value]="query()"
     (focus)="placeCaretAtEnd($event)"
     (input)="updateQuery($event)"
     (keydown)="navigate($event)"
   />
-  <kbd class="font-sans text-xs text-subtle">Esc</kbd>
 </div>
-<ul
+<div
   id="command-palette-results"
-  class="max-h-[50vh] overflow-y-auto p-2"
+  class="max-h-90 overflow-y-auto py-1.5"
   role="listbox"
   [attr.aria-label]="'palette.results' | transloco"
 >
-  @for (destination of results(); track destination.url; let index = $index) {
-    <li
-      role="option"
-      class="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2"
-      [id]="'command-palette-option-' + index"
-      [attr.aria-selected]="index === activeIndex()"
-      [class.bg-accent-soft]="index === activeIndex()"
-      (mousemove)="activeIndex.set(index)"
-      tabindex="-1"
-      (click)="open(destination)"
-      (keydown.enter)="open(destination)"
-    >
-      <crisol-app-tile size="xs" [icon]="destination.icon" [color]="destination.color" />
-      <span class="font-medium">{{ destination.label }}</span>
-      <span class="truncate text-sm text-subtle">{{ destination.path }}</span>
-    </li>
+  @for (group of groups(); track group.key) {
+    <div class="px-4.5 pt-2.5 pb-1 text-xs font-medium text-subtle" role="presentation">
+      {{ 'palette.' + group.key | transloco }}
+    </div>
+    @for (entry of group.entries; track entry.label) {
+      @let index = indexOf(entry);
+      <div
+        role="option"
+        class="flex h-9 cursor-pointer items-center px-4.5 whitespace-nowrap"
+        [id]="'command-palette-option-' + index"
+        [attr.aria-selected]="index === activeIndex()"
+        [class.bg-hover]="index === activeIndex()"
+        (mousemove)="activeIndex.set(index)"
+        tabindex="-1"
+        (click)="run(entry)"
+        (keydown.enter)="run(entry)"
+      >
+        <span class="truncate">{{ entry.label }}</span>
+      </div>
+    }
   } @empty {
-    <li class="px-3 py-6 text-center text-muted">{{ 'palette.noResults' | transloco }}</li>
+    <div class="flex h-9 items-center px-4.5 text-subtle">{{ 'palette.noResults' | transloco }}</div>
   }
-</ul>
+</div>
+<div class="flex gap-3.5 border-t border-line px-4.5 py-2.25 text-xs text-subtle">
+  <span
+    ><b class="font-medium text-accent">{{ 'palette.tip' | transloco }}</b> — {{ 'palette.menuHint' | transloco }}
+    <b class="font-medium text-accent">/</b></span
+  >
+  <span class="ml-auto"
+    ><kbd>↑</kbd> <kbd>↓</kbd> {{ 'palette.moveHint' | transloco }} · <kbd>{{ 'palette.enterKey' | transloco }}</kbd>
+    {{ 'palette.openHint' | transloco }}</span
+  >
+</div>

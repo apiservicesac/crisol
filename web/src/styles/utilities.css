@@ -44,7 +44,19 @@
 
 /* A dialog's width: its size, at most the screen's less a margin. */
 @utility dialog-* {
-  width: min(94vw, --value(--size-dialog-*));
+  width: min(calc(100vw - 32px), --value(--size-dialog-*));
+}
+
+/* Dialogs rise 8 px as they fade in. */
+@utility animate-dialog-in {
+  animation: dialog-in 0.18s var(--ease-out);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
 }
 
 /* The dark theme's variant (`dark:`), on `<html data-theme="dark">` instead of the system preference. */
@@ -66,5 +78,17 @@
   from {
     opacity: 0;
     transform: translateY(-3px) scale(0.985);
+  }
+}
+
+/* Toasts slide in from the right. */
+@utility animate-toast-in {
+  animation: toast-in 0.22s var(--ease-out);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
   }
 }

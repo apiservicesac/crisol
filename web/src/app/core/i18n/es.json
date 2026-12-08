@@ -56,10 +56,17 @@
     "noResults": "No hay resultados para «{{query}}»."
   },
   "palette": {
-    "title": "Ir a",
-    "placeholder": "Buscar apps y menús…",
+    "title": "Atajos",
+    "placeholder": "Buscar…",
     "results": "Resultados",
-    "noResults": "Nada coincide con la búsqueda."
+    "noResults": "Sin resultados",
+    "actions": "Acciones",
+    "menus": "Menús",
+    "tip": "CONSEJO",
+    "menuHint": "Busque menús con",
+    "moveHint": "para moverse",
+    "enterKey": "Intro",
+    "openHint": "para abrir"
   },
   "notFound": {
     "title": "Página no encontrada",

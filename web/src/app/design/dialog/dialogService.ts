@@ -1,4 +1,5 @@
-import { Dialog as CdkDialog, type DialogConfig } from '@angular/cdk/dialog';
+import { Dialog as CdkDialog } from '@angular/cdk/dialog';
+import { Overlay } from '@angular/cdk/overlay';
 import { Injectable, inject, type Type } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -8,14 +9,20 @@ export interface DialogOptions<Data> {
   data?: Data;
   /** The dialog stays while the page behind it changes (a wizard opened from the menus). */
   keepOnNavigation?: boolean;
-  /** A position other than the centre (the command palette near the top). */
-  positionStrategy?: DialogConfig['positionStrategy'];
+  /** How far from the top it opens: 48 pixels, or `raised` lower (a confirmation, the command palette). */
+  placement?: 'top' | 'raised';
 }
 
-/** Opens every modal of the client the same way, over the overlay backdrop; resolves to what it closed with. */
+/**
+ * Opens every modal of the client the same way, over the overlay backdrop, 48 pixels from the top (more for a small
+ * one); resolves to what it closed with.
+ */
 @Injectable({ providedIn: 'root' })
 export class DialogService {
+  private static readonly topOffsets = { top: '48px', raised: 'calc(48px + 8vh)' };
+
   private readonly dialog = inject(CdkDialog);
+  private readonly overlay = inject(Overlay);
 
   async open<Result, Data = unknown>(component: Type<unknown>, options: DialogOptions<Data>): Promise<Result | null> {
     const dialogRef = this.dialog.open<Result, Data>(component, {
@@ -23,7 +30,12 @@ export class DialogService {
       backdropClass: 'bg-overlay',
       closeOnNavigation: !options.keepOnNavigation,
       ...(options.data === undefined ? {} : { data: options.data }),
-      ...(options.positionStrategy ? { positionStrategy: options.positionStrategy } : {}),
+      maxHeight: 'calc(100vh - 48px)',
+      positionStrategy: this.overlay
+        .position()
+        .global()
+        .centerHorizontally()
+        .top(DialogService.topOffsets[options.placement ?? 'top']),
     });
     return (await firstValueFrom(dialogRef.closed)) ?? null;
   }
