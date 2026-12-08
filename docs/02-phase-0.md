@@ -1,5 +1,7 @@
 # 02 · Phase 0: core (closed)
 
+> **Historical record.** This is phase 0 as it closed on December 5, 2026, kept as written. The code has moved on since: there are more field kinds (`docs/06-orm-reference.md`), modules declare everything in `manifest.toml` and register their models in `impl Module` (`docs/15-writing-a-module.md`), method arguments are `serde_json::Value`, data files are XML (no CSV data), the release binary is no longer about 7 MB, and the numbers below are not today's (`docs/benchmarks.md`). For how Crisol works now, start with `docs/01-architecture.md`.
+
 Closed on December 5, 2026. Everything runs with `make test`, `make lint` and `make bench`.
 
 ## What is built
