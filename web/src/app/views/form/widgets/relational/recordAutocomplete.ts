@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { CdkConnectedOverlay, type ConnectedPosition } from '@angular/cdk/overlay';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../../../core/api/recordApi';
 import type { Many2oneValue } from '../../../../core/api/types/recordValues';
 import { Icon } from '../../../../design/icon/icon';
-import { Input } from '../../../../design/input/input';
+import { Input, type InputAppearance } from '../../../../design/input/input';
 import { Skeleton } from '../../../../design/skeleton/skeleton';
 
 /**
@@ -13,19 +14,21 @@ import { Skeleton } from '../../../../design/skeleton/skeleton';
  */
 @Component({
   selector: 'crisol-record-autocomplete',
-  imports: [Icon, Input, Skeleton, TranslocoPipe],
+  imports: [CdkConnectedOverlay, Icon, Input, Skeleton, TranslocoPipe],
   templateUrl: './recordAutocomplete.html',
   host: { class: 'group relative block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecordAutocomplete {
   private readonly recordApi = inject(RecordApi);
+  protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly relation = input.required<string>();
   readonly inputId = input.required<string>();
   readonly displayText = input('');
   readonly excludedIds = input<number[]>([]);
   readonly placeholder = input('');
   readonly invalid = input(false);
+  readonly appearance = input<InputAppearance>('inline');
   readonly clearable = input(false);
   /** Odoo's many2one: the caret on hover and focus, so it reads as a choice and not as free text. */
   readonly caret = input(false);
@@ -41,6 +44,13 @@ export class RecordAutocomplete {
   readonly searchMoreRequested = output<string>();
 
   protected readonly open = signal(false);
+  /** The list is as wide as the field. */
+  protected readonly listWidth = signal(0);
+  /** Below the field, or above it when there is no room below, as Odoo's autocomplete. */
+  protected readonly positions: ConnectedPosition[] = [
+    { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
+    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
+  ];
   protected readonly typedText = signal<string | null>(null);
   protected readonly activeIndex = signal(0);
   protected readonly search = injectQuery(() => ({
@@ -59,14 +69,14 @@ export class RecordAutocomplete {
     if (event.target instanceof HTMLInputElement) {
       event.target.select();
     }
-    this.open.set(true);
+    this.showList();
   }
 
   protected type(event: Event): void {
     if (event.target instanceof HTMLInputElement) {
       this.typedText.set(event.target.value);
       this.activeIndex.set(0);
-      this.open.set(true);
+      this.showList();
     }
   }
 
@@ -74,7 +84,7 @@ export class RecordAutocomplete {
     const count = this.results().length;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      this.open.set(true);
+      this.showList();
       this.activeIndex.update((index) => Math.min(index + 1, Math.max(count - 1, 0)));
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
@@ -107,5 +117,10 @@ export class RecordAutocomplete {
     this.open.set(false);
     this.typedText.set(null);
     this.activeIndex.set(0);
+  }
+
+  private showList(): void {
+    this.listWidth.set(this.host.nativeElement.offsetWidth);
+    this.open.set(true);
   }
 }

@@ -1,6 +1,6 @@
 <input
   crisolInput
-  appearance="inline"
+  [appearance]="appearance()"
   role="combobox"
   autocomplete="off"
   aria-autocomplete="list"
@@ -36,10 +36,17 @@
     class="pointer-events-none absolute top-1/2 right-1 -translate-y-1/2 text-muted opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
   />
 }
-@if (open()) {
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="host"
+  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayWidth]="listWidth()"
+  (detach)="close()"
+>
   <ul
     role="listbox"
-    class="absolute top-full right-0 left-0 z-30 mt-1 max-h-96 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-overlay"
+    class="max-h-96 w-full overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-overlay"
     [id]="inputId() + '-options'"
   >
     @if (search.isPending()) {
@@ -108,4 +115,4 @@
       }
     }
   </ul>
-}
+</ng-template>
