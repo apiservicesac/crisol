@@ -1,4 +1,4 @@
-/* Design tokens of the approved Crisol product proposal. Tailwind's defaults are removed so only these exist. */
+/* Design tokens of the approved Crisol interface prototype. Tailwind's defaults are removed so only these exist. */
 @theme static {
   --color-*: initial;
   --color-canvas: #f5f6f8;
@@ -7,11 +7,10 @@
   --color-line: #e2e6ea;
   --color-line-strong: #ccd3d9;
   --color-ink: #15191d;
-  /* Field labels and list headers read in ink, as Odoo's. */
-  --color-label: #15191d;
   --color-muted: #5a6570;
-  /* 4.7:1 on the surface: placeholders and hints pass WCAG AA. */
+  /* 4.7:1 on the surface: hints and secondary text pass WCAG AA. */
   --color-subtle: #6b7580;
+  --color-placeholder: #8a949e;
   --color-accent: #0d7680;
   --color-accent-hover: #0a6068;
   --color-accent-pressed: #084f56;
@@ -25,12 +24,18 @@
   --color-success-soft: #e3f4ea;
   --color-info: #1d5f8c;
   --color-info-soft: #e4f0f8;
-  /* Loading placeholders: visible on the canvas and on surfaces. */
-  --color-skeleton: #e2e6ea;
   --color-badge: #d6283c;
   --color-on-accent: #ffffff;
+  /* Text on a danger button: white in the light theme, the canvas in the dark one. */
+  --color-on-danger: #ffffff;
+  --color-star: #e8a90a;
   --color-brand: #12161a;
   --color-brand-muted: #8f9aa3;
+  /* Hover and pressed tints over any surface, and the rows of lists. */
+  --color-hover: rgb(21 25 29 / 0.055);
+  --color-hover-strong: rgb(21 25 29 / 0.09);
+  --color-row-hover: color-mix(in srgb, var(--color-accent) 4.5%, var(--color-surface));
+  --color-row-selected: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
   --color-portrait-0: #0d7680;
   --color-portrait-1: #7a4f8f;
   --color-portrait-2: #a35a1f;
@@ -52,23 +57,21 @@
   --color-tag-9: #d6145f;
   --color-tag-10: #30c381;
   --color-tag-11: #9365b8;
-  --color-overlay: rgb(21 25 29 / 0.4);
-  /* The home's dot grid (Odoo 20's `.o_home_menu_background`): its dots and the veil that fades them. */
+  --color-overlay: rgb(21 25 29 / 0.38);
+  /* The dot grid of the home and the login: its dots and the veil that fades them. */
   --color-home-dots: #000000;
   --color-home-veil: rgb(230 232 236 / 0.95);
 
-  /* The type scale: captions, small text, the body (labels, values, cells), headings, the form title, the home. */
+  /* The type scale: captions, small text, the body (labels, values, cells), headings, titles, the form title. */
   --text-*: initial;
   --text-xs: 12px;
   --text-sm: 13px;
   --text-base: 14px;
   --text-lg: 16px;
   --text-xl: 20px;
-  --text-2xl: 26px;
+  --text-2xl: 28px;
   --text-3xl: 42px;
 
-  /* Odoo 20's radii: 4 px small elements, 6 px buttons and inputs, 8 px cards, dialogs and app icons, 12 px menus and
-     popovers (`$o-border-radius*`, `$dropdown-border-radius`). */
   --radius-*: initial;
   --radius-xs: 3px;
   --radius-sm: 4px;
@@ -77,30 +80,40 @@
   --radius-xl: 12px;
 
   --shadow-*: initial;
-  /* Menus, popovers and dialogs (Odoo 20's `$dropdown-box-shadow`). */
-  --shadow-overlay: 0 0.3rem 1rem rgb(0 0 0 / 0.1);
-  --shadow-float: 0 2px 10px rgb(21 25 29 / 0.08);
-  /* The home's app icons, at rest and under the pointer (Odoo 20's `--AppSwitcherIcon-box-shadow`). */
+  /* Menus and popovers. */
+  --shadow-overlay: 0 0 0 1px rgb(21 25 29 / 0.04), 0 0.3rem 1rem rgb(21 25 29 / 0.1);
+  /* The list of a combobox: lighter than a menu, it hangs from its field. */
+  --shadow-combobox: 0 0 0 1px rgb(21 25 29 / 0.02), 0 4px 14px rgb(21 25 29 / 0.09);
+  /* Cards under the pointer. */
+  --shadow-float: 0 1px 2px rgb(21 25 29 / 0.04), 0 2px 10px rgb(21 25 29 / 0.07);
+  --shadow-dialog: 0 0 0 1px rgb(21 25 29 / 0.05), 0 16px 48px rgb(21 25 29 / 0.18);
+  /* The home's app tiles, at rest and under the pointer. */
   --shadow-app:
     rgb(0 0 0 / 0.075) 0 0 0 1px, rgb(42 51 70 / 0.03) 0 1px 1px -0.5px, rgb(42 51 70 / 0.04) 0 2px 2px -1px,
     rgb(42 51 70 / 0.04) 0 3px 3px -1.5px, rgb(42 51 70 / 0.03) 0 5px 5px -2.5px, rgb(42 51 70 / 0.03) 0 10px 10px -5px,
     rgb(42 51 70 / 0.03) 0 24px 24px -8px;
   --shadow-app-hover: rgb(0 0 0 / 0.15) 0 0 0 1px, rgb(9 30 66 / 0.25) 0 4px 8px -2px, rgb(9 30 66 / 0.08) 0 0 0 1px;
+  /* The keyboard focus of every control. */
+  --shadow-focus: 0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent);
 
   --font-*: initial;
-  /* Odoo 20's system fonts (`$o-system-fonts`): each platform's own interface font, nothing to download. */
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Ubuntu, 'Noto Sans', Arial, sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-mono: SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  /* Roboto, served with the client (styles/fonts), then each platform's own interface font. */
+  --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --ease-out: cubic-bezier(0.2, 0.6, 0.2, 1);
+
   /* Fixed widths of the layout: a field's label column, a list's checkbox column, and the dialogs (on a phone they
      take the screen's width less a margin). */
   --size-label-column: 150px;
   --size-check-column: 32px;
-  --size-dialog-sm: 440px;
+  --size-dialog-sm: 460px;
   --size-dialog-md: 760px;
-  --size-dialog-lg: 1000px;
-  --size-dialog-xl: 1240px;
-  /* The height of buttons, inputs, selects, the search box and the pager, so a bar of controls lines up. */
+  --size-dialog-lg: 920px;
+  --size-dialog-xl: 1140px;
+  /* Heights of the layout: buttons and toolbar controls, form fields, list rows, the navbar. */
   --spacing-control: 32px;
+  --spacing-field: 30px;
+  --spacing-row: 40px;
+  --spacing-nav: 46px;
 }

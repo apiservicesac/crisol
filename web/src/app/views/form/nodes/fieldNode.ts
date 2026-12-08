@@ -20,7 +20,7 @@ import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
       <div [class]="containerClasses()">
         @if (labeled()) {
           <span class="text-base max-md:text-sm" [class]="tallWidget() ? 'md:pt-1.5' : ''">
-            <label [class]="invalid() ? 'text-danger' : 'text-label'" [for]="inputId()">{{ label() }}</label>
+            <label [class]="invalid() ? 'text-danger' : 'text-ink'" [for]="inputId()">{{ label() }}</label>
             @if (help() || technicalName()) {
               <crisol-help-tip [help]="help()" [technicalName]="technicalName()" />
             }

@@ -142,7 +142,9 @@ The `crisol` binary links 270 third-party Rust crates (the Linux build of `criso
 
 ## Web client
 
-The production build of the web client (`web/dist`) lists the JavaScript packages it bundles, with their licenses, in `3rdpartylicenses.txt` (Angular's license extraction). It ships no font: text uses the system's interface fonts, as Odoo 20 does.
+The production build of the web client (`web/dist`) lists the JavaScript packages it bundles, with their licenses, in `3rdpartylicenses.txt` (Angular's license extraction).
+
+The web client ships the Roboto font (`web/src/styles/fonts/`: the variable font of weights 400 to 700, Latin and Latin Extended subsets, as Google Fonts serves them), Copyright 2011 The Roboto Project Authors, under the SIL Open Font License 1.1 kept beside it (`OFL.txt`).
 
 ## Paper Muncher
 
