@@ -84,7 +84,7 @@ FieldDefinition::char("name").translate()           // #[field(translate)] pub n
 
 Char, text and html fields only. The column is `jsonb` keyed by language code: `{"en_US": "Peru", "es_PE": "Perú"}`; module translations are stored under the full code of each active language (`docs/07-translations.md`).
 
-- The environment carries the language: `environment.with_language("es_PE")` (`en_US` by default; the server uses the user's language). `set_language` switches it inside a transaction.
+- The environment's context carries the language: `environment.with_context(|context| context.with_language("es_PE"))` (`en_US` by default; the server uses the user's language), read with `environment.context().language()`. `environment.context_mut().set_language(..)` switches it inside a transaction.
 - Reads return the text for the language, falling back to its base language, then `en_US`, then any stored value: `es_PE` → `es` → `en_US` → first.
 - Writes set the current language only; creating (or writing a field that was empty) also fills `en_US`. Writing `false` clears every language.
 - `=`, `ilike` and the other operators, `order` and `read_group` use `COALESCE(name->>'es_PE', name->>'es', name->>'en_US')`.
@@ -231,7 +231,7 @@ FieldDefinition::char("lang").default_language()          // #[field(default = l
 FieldDefinition::char("tz").default_timezone()            // #[field(default = tz())]
 ```
 
-Resolved once per create call from the environment: `with_user`, `with_company` (or the first of `with_companies`), and `with_timezone("America/Lima")` for `today` (the date in the user's timezone, computed by PostgreSQL; UTC without a timezone). `now` is the same instant for every row of the call. `lang` and `tz` take the environment's language (`with_language`, `en_US` by default) and timezone (empty without one), Odoo's `self.env.lang` and the context's `tz`.
+Resolved once per create call from the environment's context (`EnvironmentContext`): `with_user`, `with_company` (or the first of `with_companies`), and `with_timezone("America/Lima")` for `today` (the date in the user's timezone, computed by PostgreSQL; UTC without a timezone). `now` is the same instant for every row of the call. `lang` and `tz` take the environment's language (`with_language`, `en_US` by default) and timezone (empty without one), Odoo's `self.env.lang` and the context's `tz`.
 
 Stored defaults (Odoo `ir.default`) plug in through `DefaultsProvider`, registered with `RegistryBuilder::defaults_provider`. Providers run once per create call and model and may give stored fields and many2many id lists; precedence is: values passed by the caller, then providers (later modules win), then dynamic defaults, then constant defaults. Base registers `ir.default` itself (`DefaultValues`) and the groups of new users (`NewUserGroups`), see `docs/09-settings.md`.
 

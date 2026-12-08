@@ -22,7 +22,7 @@ Crisol ERP is an open source ERP in Rust: modular and inheritable like Odoo, wit
 - Descriptive names: `context`, `record`, `field_name`, never `ctx`, `r`, `k`, `v`, `fn`.
 - Constants are associated constants of the type that owns them, never loose module constants.
 - One responsibility per file, type and method. No over-engineering, no dead code.
-- Errors: one error enum per crate (`thiserror`), no `unwrap()` outside tests.
+- Errors: one error enum per crate (`thiserror`), no `unwrap()` outside tests. A message for the user is a `CodeTerm` raised through `environment.user_error(..)` (constraints answer a `UserMessage`); missing records are `CrisolError::Missing`, failures of the server itself `CrisolError::Internal`; never a translation looked up by its English text.
 - SQL: identifiers always go through the quoting helper; values are always bound parameters, never formatted into SQL.
 
 ## Dependencies

@@ -94,15 +94,19 @@ crisol/
 │   │                             # GroupExpression, BaseGroups, ServerDateFormat
 │   ├── crisol-transport/         # the outside world, no database: HttpClient and its egress policy,
 │   │                             # SmtpDelivery, PdfMerger, ImageProcessor, MimeSniffer, DeliveryFailure
+│   ├── crisol-expression/        # the Python subset of views, QWeb and Odoo domains: lexer, parser,
+│   │                             # syntax tree (Expression, displayed back as Python)
 │   ├── crisol-views/             # XML: xml/, xpath/, inheritance/, expressions/, data_files/
 │   ├── crisol-qweb/              # QWeb engine: expressions/, templates/, rendering/, values/
-│   ├── crisol-orm/               # registry and its extension points, Environment (as_superuser,
-│   │                             # reference, EnvironmentServices), set-based SQL, schema sync;
+│   ├── crisol-orm/               # registry and its extension points (observers, view processors,
+│   │                             # routes, precision provider), Environment (as_superuser, reference,
+│   │                             # EnvironmentContext, EnvironmentServices), set-based SQL, schema sync;
 │   │                             # `sql` is its only public module (raw SQL for the kernel)
 │   ├── crisol-macros/            # #[model], #[extend], #[methods], #[module(manifest = "manifest.toml")]
 │   ├── crisol-security/          # authentication/, permissions/, grants/, users/; SecuritySchema
 │   ├── crisol-jobs/              # models/ (crisol.job, ir.cron, ir.cron.trigger), queue/, cron/, workers/
-│   ├── crisol-loader/            # install/, data/, identifiers/, translations/, views/, odoo_import/
+│   ├── crisol-loader/            # install/ (migrations, reflection), data/, identifiers/, translations/,
+│   │                             # views/, odoo_import/
 │   ├── crisol-pdf/               # Paper Muncher PDF engine (a sandboxed process)
 │   ├── crisol-server/            # HTTP only: endpoints/, requests/, responses/, views/, content/, http/
 │   ├── crisol-cli/               # `crisol` binary: one ModuleCatalog; bench behind the `bench` feature
@@ -121,6 +125,7 @@ crisol/
 ### Dependency rules
 
 ```
+crisol-expression ◄── crisol-views ◄── crisol-qweb      (crisol-loader reads Odoo domains with it)
 crisol-core ◄── crisol-transport
      ▲   ▲
      │   └──── crisol-views ◄── crisol-qweb
