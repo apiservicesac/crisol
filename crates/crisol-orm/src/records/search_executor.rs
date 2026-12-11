@@ -1,7 +1,6 @@
 use std::borrow::Cow;
-use std::fmt::Write;
 
-use crisol_core::{Domain, FieldKind, Value};
+use crisol_core::{CrisolError, Domain, FieldKind};
 use sqlx::Row;
 
 use super::{CompanyRule, HierarchyResolver};
@@ -44,26 +43,18 @@ impl SearchExecutor {
             options.order.as_deref().unwrap_or(&schema.order),
         )?;
         let joins = order_clause.joins();
-        let mut sql = format!(
-            "SELECT {}.\"id\" FROM {} {}{joins} WHERE {condition} ORDER BY {order}",
+        let limit = options.limit.map_or_else(String::new, |limit| {
+            format!(" LIMIT {}", parameters.push_integer(limit))
+        });
+        let offset = options.offset.map_or_else(String::new, |offset| {
+            format!(" OFFSET {}", parameters.push_integer(offset))
+        });
+        let sql = format!(
+            "SELECT {}.\"id\" FROM {} {}{joins} WHERE {condition} ORDER BY {order}{limit}{offset}",
             Self::ALIAS,
             SqlIdentifier::quote(&schema.table)?,
             Self::ALIAS
         );
-        if let Some(limit) = options.limit {
-            let _ = write!(
-                sql,
-                " LIMIT {}",
-                parameters.push_value(&crisol_core::FieldKind::Integer, &limit.into())?
-            );
-        }
-        if let Some(offset) = options.offset {
-            let _ = write!(
-                sql,
-                " OFFSET {}",
-                parameters.push_value(&crisol_core::FieldKind::Integer, &offset.into())?
-            );
-        }
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
             .await?;
@@ -95,7 +86,7 @@ impl SearchExecutor {
         let table = SqlIdentifier::quote(&schema.table)?;
         let sql = match limit {
             Some(limit) => {
-                let limit = parameters.push_value(&FieldKind::Integer, &Value::Integer(limit))?;
+                let limit = parameters.push_integer(limit);
                 format!(
                     "SELECT count(*) FROM (SELECT 1 FROM {table} {} WHERE {condition} LIMIT {limit}) counted",
                     Self::ALIAS
@@ -109,7 +100,10 @@ impl SearchExecutor {
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
             .await?;
-        Ok(rows[0].try_get::<i64, _>(0)?)
+        let row = rows
+            .first()
+            .ok_or_else(|| CrisolError::Internal("a count answered no row".to_owned()))?;
+        Ok(row.try_get::<i64, _>(0)?)
     }
 
     pub(crate) async fn read_access(

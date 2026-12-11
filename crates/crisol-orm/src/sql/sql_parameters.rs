@@ -26,6 +26,10 @@ impl SqlParameters {
         self.push(ColumnValues::ids(ids), true)
     }
 
+    pub fn push_integer(&mut self, integer: i64) -> String {
+        self.push(ColumnValues::Integer(vec![Some(integer)]), false)
+    }
+
     pub fn push_text(&mut self, text: &str) -> String {
         self.push(ColumnValues::Text(vec![Some(text.to_owned())]), false)
     }
