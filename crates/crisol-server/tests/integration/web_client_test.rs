@@ -7,6 +7,7 @@ use axum::response::Response;
 use crisol_server::WebClient;
 use http_body_util::BodyExt;
 use tower::ServiceExt;
+use tower_http::compression::CompressionLayer;
 
 /// A built web client in its own folder: the page, a script named after its
 /// content, and a font under `media/`.
@@ -35,7 +36,7 @@ impl BuiltClient {
     }
 
     fn router(&self) -> Router {
-        WebClient::router(&self.directory)
+        WebClient::router(&self.directory).layer(CompressionLayer::new())
     }
 
     async fn get(&self, path: &str, encoding: Option<&str>) -> Response {
@@ -95,4 +96,15 @@ async fn a_missing_file_is_not_found_instead_of_the_page() {
     let response = client.get("/chunk-GONE0000.js", None).await;
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
     assert!(response.headers().get(header::CACHE_CONTROL).is_none());
+}
+
+#[tokio::test]
+async fn scripts_travel_compressed_when_the_browser_accepts_it() {
+    let client = BuiltClient::new("compressed");
+    let response = client
+        .get(&format!("/{}", BuiltClient::SCRIPT), Some("gzip"))
+        .await;
+    assert_eq!(response.headers()[header::CONTENT_ENCODING], "gzip");
+    let body = response.into_body().collect().await.unwrap().to_bytes();
+    assert!(body.len() < 4_600 / 4, "{} bytes", body.len());
 }

@@ -5,6 +5,7 @@ use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::middleware;
 use axum::routing::{get, post};
+use tower_http::compression::CompressionLayer;
 
 use crate::endpoints::{
     ActionEndpoints, AttachmentEndpoints, ContentEndpoints, GroupEndpoints, ImageEndpoints,
@@ -108,7 +109,7 @@ impl CrisolServer {
             Some(directory) => router.merge(WebClient::router(directory)),
             None => router,
         };
-        SecurityHeaders::apply(router, secure)
+        SecurityHeaders::apply(router.layer(CompressionLayer::new()), secure)
     }
 
     /// Serves until `shutdown` completes, then finishes the requests in
