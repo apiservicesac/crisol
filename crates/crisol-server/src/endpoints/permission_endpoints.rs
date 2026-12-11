@@ -133,12 +133,12 @@ impl PermissionEndpoints {
     ) -> ApiResult {
         scope.ensure(Self::GRANT_MODEL, Operation::READ).await?;
         let environment = &mut scope.environment;
-        let grants = environment
-            .as_superuser(async |environment| GrantLoader::active(environment).await)
+        let grant = environment
+            .as_superuser(async |environment| {
+                GrantLoader::active_by_id(environment, grant_id).await
+            })
             .await;
-        let grant = grants?
-            .into_iter()
-            .find(|grant| grant.id == grant_id)
+        let grant = grant?
             .ok_or_else(|| ApiError::not_found(format!("no active permission {grant_id}")))?;
         let registry = state.registry.current();
         let schema = registry.model(&grant.model)?;

@@ -42,9 +42,17 @@ impl GrantLoader {
         Self::load(environment, &filter, parameters, &language).await
     }
 
-    pub async fn active(environment: &mut Environment) -> Result<Vec<GrantRow>, SecurityError> {
+    pub async fn active_by_id(
+        environment: &mut Environment,
+        grant_id: i64,
+    ) -> Result<Option<GrantRow>, SecurityError> {
+        let mut parameters = SqlParameters::new();
+        let id = parameters.push_integer(grant_id);
+        let filter = format!("g.\"active\" AND g.\"id\" = {id}");
         let language = environment.context().language().to_owned();
-        Self::load(environment, "g.\"active\"", SqlParameters::new(), &language).await
+        Ok(Self::load(environment, &filter, parameters, &language)
+            .await?
+            .pop())
     }
 
     pub async fn changed(environment: &mut Environment) -> Result<Vec<GrantRow>, SecurityError> {
