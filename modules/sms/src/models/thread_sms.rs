@@ -6,14 +6,11 @@ use serde_json::{Value as Json, json};
 use super::SmsComposer;
 use crate::services::SmsComposition;
 
-/// The SMS button of phone fields: the composer for the record, sending to
-/// the number of the field (Odoo's `sms_button` widget).
 #[extend(model = "mail.thread")]
 pub struct ThreadSms {}
 
 #[methods]
 impl ThreadSms {
-    /// `{"number_field_name"}` → the Send SMS dialog for the record.
     #[api(read)]
     async fn action_send_sms(
         environment: &mut Environment,

@@ -9,9 +9,6 @@ use serde_json::{Value as Json, json};
 use super::{Base32, Totp, TotpLogin, TotpProvisioning, TotpSecret, TrustedDevices};
 use crate::models::TotpWizard;
 
-/// Turning two-factor authentication on and off (Odoo's
-/// `action_totp_enable_wizard`, `auth_totp.wizard.enable` and
-/// `action_totp_disable`), both behind the identity check.
 pub struct TotpActivation;
 
 impl TotpActivation {
@@ -57,8 +54,6 @@ impl TotpActivation {
         Self::NOT_ALLOWED,
     ];
 
-    /// Enable 2FA: after the identity check, the activation dialog with a
-    /// new secret.
     pub async fn open_wizard(
         environment: &mut Environment,
         records: &RecordSet,
@@ -100,8 +95,6 @@ impl TotpActivation {
         }))
     }
 
-    /// The `otpauth://` URL of a wizard's secret: the issuer is the
-    /// server's host (`web.base.url`), else the user's company.
     pub async fn url(
         environment: &mut Environment,
         wizard: &Json,
@@ -143,7 +136,6 @@ impl TotpActivation {
         Ok(Some(TotpProvisioning::url(&issuer, &login, secret)))
     }
 
-    /// Checks the code against the wizard's secret and enables it.
     pub async fn enable(
         environment: &mut Environment,
         records: &RecordSet,
@@ -208,9 +200,6 @@ impl TotpActivation {
         }))
     }
 
-    /// Disable: the user's own second factor, or anyone's for
-    /// administrators (who may have to when a user lost their phone). Their
-    /// trusted browsers are forgotten too.
     pub async fn disable(
         environment: &mut Environment,
         records: &RecordSet,
@@ -258,7 +247,6 @@ impl TotpActivation {
         Ok(context.is_ok_and(|context| context.has_group(BaseGroups::ACCESS_RIGHTS)))
     }
 
-    /// `https://erp.example.com:8069/` → `erp.example.com`.
     fn host(base_url: &str) -> String {
         let without_scheme = base_url
             .split_once("://")

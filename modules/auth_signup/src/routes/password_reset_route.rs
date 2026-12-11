@@ -8,11 +8,6 @@ use crisol_orm::{
 };
 use serde_json::json;
 
-/// `POST /auth/reset_password` `{ "login" }` (Odoo's
-/// `/web/reset_password`): emails a reset link to the user of that login or
-/// email. A login and an address only ask for a few links an hour; the
-/// server answers 204 before the link is sent, whether the account exists
-/// or not, so neither the answer nor its time tells.
 pub struct PasswordResetRoute;
 
 impl PasswordResetRoute {

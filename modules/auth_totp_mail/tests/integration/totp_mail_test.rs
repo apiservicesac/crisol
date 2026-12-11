@@ -10,8 +10,6 @@ use crisol_testkit::{SmtpCatcher, TestDatabase};
 use crisol_transport::EgressPolicy;
 use serde_json::{Value as Json, json};
 
-/// `auth_totp_mail` installed, mail going to a local catcher, and Ann, an
-/// internal user with an email.
 async fn database(label: &str, catcher: &SmtpCatcher) -> (TestDatabase, Environment, i64) {
     let database = TestDatabase::with_modules(
         label,

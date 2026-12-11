@@ -6,13 +6,9 @@ use crisol_module_base::models::ReflectedField;
 use crisol_orm::{Environment, ModelSchema, OrmError, SearchOptions};
 use serde_json::json;
 
-/// The `mail.tracking.value` rows of a change (Odoo's `_track_finalize` and
-/// `_create_tracking_values`): one per tracked field whose value changed,
-/// in tracking order, each value stored in the column of its kind.
 pub struct TrackingValues;
 
 impl TrackingValues {
-    /// The tracked fields of a model, in tracking order.
     pub fn tracked_fields(schema: &ModelSchema) -> Vec<&FieldDefinition> {
         let mut fields: Vec<&FieldDefinition> = schema
             .fields()
@@ -25,9 +21,6 @@ impl TrackingValues {
         fields
     }
 
-    /// For each `(previous, current)` pair of a record, the rows of the
-    /// tracked fields whose value changed. The field ids and the names of
-    /// the many2one values are read once for all the records.
     pub async fn changes_many(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -82,8 +75,6 @@ impl TrackingValues {
             .collect())
     }
 
-    /// The display names of the many2one values that changed, by comodel
-    /// and id: one read per comodel.
     async fn many2one_names(
         environment: &mut Environment,
         records: &[(&FieldValues, &FieldValues)],
@@ -112,7 +103,6 @@ impl TrackingValues {
         Ok(names)
     }
 
-    /// Empty texts and false read alike.
     fn normalized(value: &Value) -> &Value {
         match value {
             Value::Text(text) if text.is_empty() => &Value::Null,

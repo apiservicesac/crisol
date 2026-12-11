@@ -8,16 +8,11 @@ use serde_json::{Value as Json, json};
 use super::CurrentPartner;
 use crate::models::{Message, Notification};
 
-/// The user's inbox (Odoo's Discuss Inbox, as a plain list): their inbox
-/// notifications newest first with the message, its author and record,
-/// and how many are unread, for the systray counter and the Inbox page.
 pub struct InboxFeed;
 
 impl InboxFeed {
     pub const DEFAULT_LIMIT: i64 = 50;
 
-    /// `{"limit": 50, "unread_only": false}` →
-    /// `{"unread": n, "notifications": [..]}`.
     pub async fn of(environment: &mut Environment, arguments: &Json) -> Result<Json, OrmError> {
         let Some(partner_id) = CurrentPartner::of(environment).await? else {
             return Ok(json!({"unread": 0, "notifications": []}));

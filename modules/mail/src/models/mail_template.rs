@@ -6,10 +6,6 @@ use serde_json::Value as Json;
 
 use crate::services::{MailQueue, TemplateMailer};
 
-/// `mail.template`: an email written once and rendered for a record of its
-/// model: QWeb in the body, `{{ object.name }}` in the other texts (see
-/// `QwebTemplateRenderer`). The body is kept as written, directives
-/// included; the email it renders is sanitized.
 #[model(
     name = "mail.template",
     description = "Email Templates",
@@ -91,9 +87,6 @@ pub struct MailTemplate {
 
 #[methods]
 impl MailTemplate {
-    /// Renders the template for a record and queues the email (Odoo's
-    /// `send_mail`): `{"res_id": .., "force_send": false}`; answers the
-    /// `mail.mail` id.
     #[api(write)]
     async fn send_mail(
         environment: &mut Environment,

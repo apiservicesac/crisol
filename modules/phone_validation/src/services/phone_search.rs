@@ -1,16 +1,11 @@
 use crisol_core::{CodeTerm, CrisolError, Domain, DomainOperator};
 use serde_json::Value as Json;
 
-/// Searching a phone number however it was typed (Odoo's
-/// `_search_phone_mobile_search`): the term loses its spaces, dots,
-/// slashes, brackets and dashes, `00` becomes `+`, and it is looked for in
-/// the sanitized number (E.164) as well as in the numbers as written.
 pub struct PhoneSearch;
 
 impl PhoneSearch {
     pub const SANITIZED_FIELD: &'static str = "phone_sanitized";
     pub const SEPARATORS: [char; 7] = [' ', '\\', '.', '/', '(', ')', '-'];
-    /// Odoo's `_phone_search_min_length`.
     pub const MIN_LENGTH: usize = 3;
     pub const TOO_SHORT: CodeTerm = CodeTerm::new(
         "phone_validation",
@@ -73,7 +68,6 @@ impl PhoneSearch {
         })
     }
 
-    /// The term without separators, `00…` written `+…`.
     pub fn normalized(text: &str) -> String {
         let compact: String = text
             .chars()

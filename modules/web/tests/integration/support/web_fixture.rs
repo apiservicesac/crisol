@@ -6,8 +6,6 @@ use crisol_orm::{Environment, ModuleDataFile};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue};
 use crisol_testkit::TestDatabase;
 
-/// A database with `web` installed, a test report of contacts and a long
-/// test invoice (`web.test_invoice`).
 pub(crate) struct WebFixture {
     pub database: TestDatabase,
 }
@@ -70,7 +68,6 @@ impl WebFixture {
             <field name="report_name">web.test_invoice_document</field>
         </record>
     </odoo>"#;
-    /// Lines of the test invoice.
     pub(crate) const INVOICE_LINES: u32 = 60;
 
     pub(crate) async fn create(label: &str) -> Self {

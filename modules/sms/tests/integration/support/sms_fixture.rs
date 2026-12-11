@@ -8,13 +8,11 @@ use crisol_orm::{Environment, SearchOptions};
 use crisol_testkit::TestDatabase;
 use serde_json::json;
 
-/// A database with `sms` installed, the main company in Peru.
 pub struct SmsFixture {
     pub database: TestDatabase,
 }
 
 impl SmsFixture {
-    /// Computed fields of the composer that a save does not send.
     pub const NOT_STORED: [&'static str; 2] =
         ["recipient_single_description", "recipient_single_valid"];
 
@@ -51,7 +49,6 @@ impl SmsFixture {
         environment.reference("base.pe").await.unwrap()
     }
 
-    /// The HTTP provider pointing at `url`.
     pub async fn use_http_gateway(environment: &mut Environment, url: &str) {
         for (key, value) in [
             ("sms.provider", "http"),
@@ -80,8 +77,6 @@ impl SmsFixture {
             .ids()[0]
     }
 
-    /// Opens the Send SMS dialog on a contact as the web client does and
-    /// answers the composer's id.
     pub async fn composer(environment: &mut Environment, partner_id: i64, body: &str) -> i64 {
         let action = environment
             .browse("res.partner", vec![partner_id])
@@ -121,7 +116,6 @@ impl SmsFixture {
             .ids()[0]
     }
 
-    /// Every `sms.sms` with the fields the tests look at.
     pub async fn messages(environment: &mut Environment) -> Vec<FieldValues> {
         environment
             .search_read(
@@ -144,7 +138,6 @@ impl SmsFixture {
             .unwrap()
     }
 
-    /// The SMS notifications, oldest first.
     pub async fn notifications(environment: &mut Environment) -> Vec<FieldValues> {
         environment
             .search_read(

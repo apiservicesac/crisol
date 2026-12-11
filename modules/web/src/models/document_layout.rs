@@ -8,9 +8,6 @@ use serde_json::{Value as Json, json};
 use super::ReportLayout;
 use crate::services::DocumentLayoutPreview;
 
-/// `base.document.layout`: Configure Document Layout (General Settings ▸
-/// Companies). Its fields are the company's, written to it when saved; the
-/// preview shows a sample document with the values being chosen.
 #[model(
     name = "base.document.layout",
     description = "Company Document Layout",
@@ -101,7 +98,6 @@ impl DocumentLayout {
     pub const ONCHANGE_FIELDS: [&'static str; 1] = ["report_layout_id"];
     pub const ONCHANGE_METHOD: &'static str = "onchange_report_layout_id";
 
-    /// The sample document of each wizard, with the values being chosen (Odoo's `_compute_preview`).
     #[api(private)]
     async fn compute_preview(
         environment: &mut Environment,
@@ -118,7 +114,6 @@ impl DocumentLayout {
         Ok(Json::Array(previews))
     }
 
-    /// The layout of the company's document template; Light without one.
     #[api(private)]
     async fn compute_report_layout_id(
         environment: &mut Environment,
@@ -156,7 +151,6 @@ impl DocumentLayout {
         ))
     }
 
-    /// Choosing a layout picks its template (Odoo's `_onchange_report_layout_id`).
     #[api(private)]
     async fn onchange_report_layout_id(
         environment: &mut Environment,
@@ -182,7 +176,6 @@ impl DocumentLayout {
         Ok(json!({ "external_report_layout_id": view_id }))
     }
 
-    /// Continue: the values are the company's already; closes the dialog.
     #[api(write)]
     async fn document_layout_save(
         environment: &mut Environment,

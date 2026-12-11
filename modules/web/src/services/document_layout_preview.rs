@@ -6,16 +6,11 @@ use crisol_orm::{Environment, OrmError};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue};
 use serde_json::Value as Json;
 
-/// The sample document of the Document Layout wizard with the values being
-/// chosen: they are written to the company inside a savepoint, the sample
-/// is rendered as it will print, and the savepoint is rolled back, so the
-/// templates read the company as usual. Images show once saved.
 pub struct DocumentLayoutPreview;
 
 impl DocumentLayoutPreview {
     pub const TEMPLATE: &'static str = "web.report_invoice_wizard_preview";
     pub const SAVEPOINT: &'static str = "document_layout_preview";
-    /// The wizard's fields the preview takes from the form.
     pub const PREVIEWED_FIELDS: [&'static str; 8] = [
         "report_header",
         "report_footer",

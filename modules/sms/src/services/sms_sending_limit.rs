@@ -7,10 +7,6 @@ use serde_json::json;
 
 use crate::models::Sms;
 
-/// How many SMS one user may send in an hour (`sms.hourly_limit_per_user`,
-/// `DEFAULT_PER_HOUR` when unset, `0` for no limit), so a stolen account
-/// cannot pump messages through the company's gateway. Code running as
-/// the superuser is not limited; counting is serialized per user.
 pub struct SmsSendingLimit;
 
 impl SmsSendingLimit {
@@ -22,7 +18,6 @@ impl SmsSendingLimit {
         file!(),
     );
 
-    /// Fails when sending `count` more SMS would pass the user's hourly limit.
     pub async fn ensure(environment: &mut Environment, count: usize) -> Result<(), OrmError> {
         let Some(user_id) = environment
             .enforces_access()
@@ -54,8 +49,6 @@ impl SmsSendingLimit {
         Ok(())
     }
 
-    /// Concurrent sends of one user wait for each other until their
-    /// transaction ends, so they count each other's messages.
     async fn serialize(environment: &mut Environment, user_id: i64) -> Result<(), OrmError> {
         let mut parameters = SqlParameters::new();
         let kind = parameters.push_text(Self::PARAMETER);

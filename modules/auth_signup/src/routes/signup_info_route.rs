@@ -6,8 +6,6 @@ use crisol_orm::{
 };
 use serde_json::json;
 
-/// `GET /auth/signup?token=` (Odoo's `/web/signup` page): the name and
-/// login of a signup link, or 404 for a link that is not valid any more.
 pub struct SignupInfoRoute;
 
 impl SignupInfoRoute {

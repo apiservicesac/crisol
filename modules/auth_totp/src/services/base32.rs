@@ -1,5 +1,4 @@
-/// RFC 4648 base32, how authenticator apps write TOTP secrets: encoded
-/// without padding, decoded ignoring spaces, padding and case.
+// RFC 4648 base32, as authenticator apps write secrets.
 pub struct Base32;
 
 impl Base32 {
@@ -25,7 +24,6 @@ impl Base32 {
         encoded
     }
 
-    /// `None` when a character is not base32.
     pub fn decode(text: &str) -> Option<Vec<u8>> {
         let mut decoded = Vec::with_capacity(text.len() * 5 / 8);
         let mut buffer: u64 = 0;

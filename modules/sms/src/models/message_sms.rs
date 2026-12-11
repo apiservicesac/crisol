@@ -1,7 +1,5 @@
 use crisol_macros::extend;
 
-/// SMS messages of the chatter (Odoo's `message_type` `sms`): the text a
-/// record's contact was sent.
 #[extend(model = "mail.message")]
 pub struct MessageSms {
     #[field(

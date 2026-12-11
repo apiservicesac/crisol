@@ -2,9 +2,6 @@ use crisol_core::typed::Many2one;
 use crisol_macros::model;
 use crisol_module_base::models::ReflectedModel;
 
-/// `sms.template`: a text message written once for the records of a model,
-/// with `{{ object.field }}` placeholders (the renderer of
-/// `mail.template`).
 #[model(name = "sms.template", description = "SMS Templates", order = "name")]
 pub struct SmsTemplate {
     pub id: i64,

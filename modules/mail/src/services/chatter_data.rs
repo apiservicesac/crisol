@@ -8,15 +8,9 @@ use serde_json::{Value as Json, json};
 use super::CurrentPartner;
 use crate::models::{Activity, ActivityType, Follower, Message, MessageSubtype, TrackingValue};
 
-/// What the chatter of one record shows, in one answer: its messages with
-/// their author, subtype, attachments and tracked changes; its followers;
-/// its open activities; whether the user follows it and may write on it.
-/// The caller may read the record (the method's exposure checked it), so
-/// the rest is read as the superuser, as Odoo's `/mail/thread/data`.
 pub struct ChatterData;
 
 impl ChatterData {
-    /// Messages answered when the request gives no `limit`.
     pub const DEFAULT_LIMIT: i64 = 100;
 
     pub async fn of(
@@ -197,8 +191,6 @@ impl ChatterData {
             .collect())
     }
 
-    /// The tracked changes of each message: field label and type, values
-    /// before and after (Odoo's `_tracking_value_format`).
     async fn tracking(
         environment: &mut Environment,
         rows: &[FieldValues],
@@ -252,7 +244,6 @@ impl ChatterData {
         Ok(tracking)
     }
 
-    /// One side of a tracking value, read from the column of its type.
     fn side(value: &FieldValues, side: &str, field_type: &str) -> Json {
         let column = match field_type {
             "boolean" | "integer" => "integer",
@@ -373,7 +364,6 @@ impl ChatterData {
         }
     }
 
-    /// `[id, name]` of a many2one, or false.
     fn pair(names: &HashMap<i64, String>, value: Option<&Value>) -> Json {
         match value.and_then(Value::as_integer) {
             Some(id) => json!([id, names.get(&id).cloned().unwrap_or_default()]),

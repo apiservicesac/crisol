@@ -6,9 +6,6 @@ use serde_json::Value as Json;
 
 use crate::services::TotpActivation;
 
-/// `auth_totp.wizard`: the Two-Factor Authentication Activation dialog: the
-/// QR code (and the key, for apps that cannot scan) of a new secret, and the
-/// code the app shows, which enables it.
 #[model(
     name = "auth_totp.wizard",
     description = "2-Factor Setup Wizard",
@@ -36,8 +33,6 @@ pub struct TotpWizard {
 
 #[methods]
 impl TotpWizard {
-    /// Enable Two-Factor Authentication: checks the code against the new
-    /// secret (`{"code"}`) and enables it.
     #[api(write)]
     async fn enable(
         environment: &mut Environment,
@@ -47,7 +42,6 @@ impl TotpWizard {
         TotpActivation::enable(environment, &records, &arguments).await
     }
 
-    /// The `otpauth://` URL of the secret, for the user's login.
     #[api(private)]
     async fn compute_url(
         environment: &mut Environment,
@@ -66,7 +60,6 @@ impl TotpWizard {
         Ok(Json::Array(answer))
     }
 
-    /// The QR code of that URL, an SVG `data:` URL.
     #[api(private)]
     async fn compute_qrcode(
         environment: &mut Environment,

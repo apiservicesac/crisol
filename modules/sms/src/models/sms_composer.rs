@@ -6,10 +6,6 @@ use serde_json::Value as Json;
 use super::SmsTemplate;
 use crate::services::{SmsComposition, SmsRecipients};
 
-/// `sms.composer`: the Send SMS dialog. On a record (`comment`) it sends
-/// to the number of the record's field and logs the message in its
-/// chatter; with numbers (`numbers`) it only sends. Odoo's mass mode
-/// belongs to SMS marketing and is left out.
 #[model(name = "sms.composer", description = "Send SMS Wizard", transient)]
 pub struct SmsComposer {
     pub id: i64,
@@ -63,7 +59,6 @@ pub struct SmsComposer {
 
 #[methods]
 impl SmsComposer {
-    /// Send: queues the message, logged on the record in `comment` mode.
     #[api(write)]
     async fn action_send_sms(
         environment: &mut Environment,

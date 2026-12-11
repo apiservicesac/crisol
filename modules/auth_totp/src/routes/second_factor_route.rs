@@ -8,16 +8,11 @@ use serde_json::{Value as Json, json};
 
 use crate::services::{TotpLogin, TrustedDevices};
 
-/// `POST /session/mfa` `{ "code", "remember" }` (Odoo's `/web/login/totp`):
-/// the second factor of a pending session. A wrong code is refused (and
-/// counted by `mfa_check`) without ending the session; the right one
-/// completes it, and `remember` trusts the browser with the `td_id` cookie.
 pub struct SecondFactorRoute;
 
 impl SecondFactorRoute {
     pub const PATH: &'static str = "/session/mfa";
 
-    /// The trusted device's name: `Chrome on Linux`.
     fn device_name(request: &RouteRequest) -> String {
         format!(
             "{} on {}",

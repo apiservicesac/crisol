@@ -3,8 +3,6 @@ use crisol_testkit::QueryBudget;
 
 use crate::support::MailFixture;
 
-/// Records each budget is checked with: enough for a statement per record
-/// to blow any constant budget.
 const RECORDS: usize = 100;
 
 fn contacts(prefix: &str) -> Vec<FieldValues> {

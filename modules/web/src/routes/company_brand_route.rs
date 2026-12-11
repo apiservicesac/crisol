@@ -9,11 +9,6 @@ use crisol_orm::{
 use crisol_transport::MimeSniffer;
 use serde_json::{Value as Json, json};
 
-/// `GET /web/company_brand`: the name
-/// and the logo of the main company, for the sign-in pages before anyone
-/// signs in. Public and read-only: it answers nothing else of the company.
-/// The logo is its 180 pixel copy (`logo_web`) as a data URI, null when the
-/// company has none.
 pub struct CompanyBrandRoute;
 
 impl CompanyBrandRoute {
@@ -22,7 +17,6 @@ impl CompanyBrandRoute {
     const LOGO_FIELD: &'static str = "logo_web";
     const NAME_FIELD: &'static str = "name";
 
-    /// The logo's content as a data URI, null without a logo or a store.
     async fn logo(environment: &mut Environment, reference: &str) -> Result<Json, OrmError> {
         let Some(store) = environment.services().attachment_store.clone() else {
             return Ok(Json::Null);

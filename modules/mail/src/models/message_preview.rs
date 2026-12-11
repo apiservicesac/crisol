@@ -1,13 +1,10 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
-/// The text of a message's body, cut to `LENGTH` characters (Odoo's
-/// `mail.message.preview`), for lists and the inbox.
 pub struct MessagePreview;
 
 impl MessagePreview {
     pub const LENGTH: usize = 190;
 
-    /// The text of an HTML fragment: tags removed, spaces collapsed.
     pub fn text_of(html: &str) -> String {
         let mut text = String::with_capacity(html.len());
         let mut in_tag = false;

@@ -1,5 +1,4 @@
-//! The `auth_signup` module: invitation and password reset emails with a
-//! signup link (Odoo's `auth_signup` without portal sign up).
+//! The `auth_signup` module: invitation and password reset emails with a signup link.
 
 pub mod models;
 pub mod routes;

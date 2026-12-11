@@ -1,7 +1,5 @@
 use crisol_macros::extend;
 
-/// General Settings ▸ Peru: the company's SUNAT/RENIEC query service the
-/// contact form looks RUC and DNI up in. Without a URL the lookup is off.
 #[extend(model = "res.config.settings")]
 pub struct LookupSettings {
     #[field(

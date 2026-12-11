@@ -2,8 +2,6 @@ use crisol_core::typed::{Html, Many2one};
 use crisol_macros::model;
 use crisol_module_base::models::User;
 
-/// `mail.activity.type`: a kind of activity (to-do, call, email, upload a
-/// document) with its icon, default summary and default delay.
 #[model(
     name = "mail.activity.type",
     description = "Activity Type",

@@ -1,9 +1,6 @@
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{Environment, OrmError};
 
-/// The link of a signup token: the web client's page that sets a password,
-/// under the server's address (`web.base.url`, saved when an administrator
-/// logs in, as Odoo does).
 pub struct SignupUrl;
 
 impl SignupUrl {

@@ -8,7 +8,6 @@ use crisol_security::{PermissionEngine, UserContextLoader};
 use crisol_testkit::TestDatabase;
 use serde_json::{Value as Json, json};
 
-/// A database with `mail` installed, its users and their environments.
 pub(crate) struct MailFixture {
     pub database: TestDatabase,
     pub engine: Arc<PermissionEngine>,
@@ -23,12 +22,10 @@ impl MailFixture {
         }
     }
 
-    /// The superuser, in the main company.
     pub(crate) async fn superuser(&self) -> Environment {
         self.database.company_environment().await
     }
 
-    /// An environment of the user with their permissions.
     pub(crate) async fn as_user(&self, user_id: i64) -> Environment {
         let mut environment = self.database.environment().await;
         let user = UserContextLoader::load(&mut environment, user_id)
@@ -45,8 +42,6 @@ impl MailFixture {
             .with_access_policy(policy)
     }
 
-    /// An internal user who may edit contacts, with an email and a notification preference;
-    /// answers the user and their contact.
     pub(crate) async fn user(
         &self,
         environment: &mut Environment,
@@ -101,7 +96,6 @@ impl MailFixture {
             .ids()[0]
     }
 
-    /// Records of a model matching a JSON domain, with some fields.
     pub(crate) async fn search(
         &self,
         environment: &mut Environment,
@@ -124,7 +118,6 @@ impl MailFixture {
             .await
     }
 
-    /// The messages of a record, oldest first.
     pub(crate) async fn messages(
         &self,
         environment: &mut Environment,
@@ -149,7 +142,6 @@ impl MailFixture {
         .await
     }
 
-    /// The partners following a record.
     pub(crate) async fn followers(
         &self,
         environment: &mut Environment,
@@ -168,7 +160,6 @@ impl MailFixture {
         .collect()
     }
 
-    /// `(partner, type, status, is_read)` of a message's notifications.
     pub(crate) async fn notifications(
         &self,
         environment: &mut Environment,

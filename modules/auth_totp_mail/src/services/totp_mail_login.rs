@@ -7,9 +7,6 @@ use serde_json::{Value as Json, json};
 
 use super::MailCodeKey;
 
-/// The second factor by email (Odoo's `totp_mail`): a six-digit code valid
-/// for the hour, sent at login (five emails an hour at most) and checked
-/// like the app's (five tries an hour).
 pub struct TotpMailLogin;
 
 impl TotpMailLogin {
@@ -24,15 +21,12 @@ impl TotpMailLogin {
     );
     pub const MESSAGES: [CodeTerm; 2] = [Self::EXPIRATION, Self::DELIVERY_FAILED];
 
-    /// The code of this hour.
     pub async fn code(environment: &mut Environment, user_id: i64) -> Result<String, OrmError> {
         let key = MailCodeKey::of(environment, user_id).await?;
         let counter = u64::try_from(Utc::now().timestamp() / Self::TIMESTEP).unwrap_or_default();
         Ok(Totp::new(key).code(counter))
     }
 
-    /// Emails the code at once; answers `{"error"}` when the limit is
-    /// reached or the email fails, so the login page can say it.
     pub async fn send(
         environment: &mut Environment,
         user_id: i64,
@@ -78,7 +72,6 @@ impl TotpMailLogin {
         })
     }
 
-    /// `{"ok": true}` or `{"error"}`, as `TotpLogin::check`.
     pub async fn check(
         environment: &mut Environment,
         user_id: i64,

@@ -1,7 +1,5 @@
 use crisol_macros::extend;
 
-/// How a user is told of the messages of the records they follow (Odoo's
-/// `res.users.notification_type`): by email, or in Crisol's inbox.
 #[extend(model = "res.users")]
 pub struct UserNotificationPreference {
     #[field(

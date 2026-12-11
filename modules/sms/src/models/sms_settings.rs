@@ -1,9 +1,5 @@
 use crisol_macros::extend;
 
-/// Where SMS go (General Settings ▸ Contacts ▸ Send SMS): no gateway, a log
-/// line per message (to try it out), or an HTTP gateway described by its
-/// URL, method, authentication header and JSON body, whose `{{to}}` and
-/// `{{text}}` are the number and the message.
 #[extend(model = "res.config.settings")]
 pub struct SmsSettings {
     #[field(

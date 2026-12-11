@@ -10,8 +10,6 @@ use crate::models::{
 };
 use crate::services::{SmsComposition, SmsQueueTrigger, SmsSendingLimit};
 
-/// Registers the SMS queue, templates and composer, the SMS messages and
-/// notifications of the chatter, the gateway settings and their screens.
 pub struct SmsModule;
 
 #[module(manifest = "manifest.toml")]

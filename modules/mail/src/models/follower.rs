@@ -4,8 +4,6 @@ use crisol_module_base::models::Partner;
 
 use super::MessageSubtype;
 
-/// `mail.followers`: a contact following a record, told of the messages of
-/// the subtypes it chose.
 #[model(
     name = "mail.followers",
     description = "Document Followers",

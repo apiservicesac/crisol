@@ -5,9 +5,6 @@ use serde_json::{Value as Json, json};
 
 use crate::services::TotpMailPolicy;
 
-/// General Settings ▸ Permissions ▸ Enforce two-factor authentication
-/// (Odoo's `auth_totp_mail` settings): the policy is saved in
-/// `auth_totp.policy`; the checkbox reads whether there is one.
 #[extend(model = "res.config.settings")]
 pub struct TotpMailSettings {
     #[field(string = "Enforce two-factor authentication")]
@@ -42,7 +39,6 @@ impl TotpMailSettings {
         Ok(values)
     }
 
-    /// Ticking the box picks Employees only; clearing it clears the policy.
     #[api(private)]
     async fn onchange_auth_totp_enforce(
         environment: &mut Environment,

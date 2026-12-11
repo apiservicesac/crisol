@@ -1,5 +1,3 @@
-/// The country a phone number is read for: its ISO code (`PE`) and its
-/// calling code (51), Odoo's `country.code` and `country.phone_code`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct PhoneCountry {
     pub code: String,

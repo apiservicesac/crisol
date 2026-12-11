@@ -5,9 +5,6 @@ use crisol_module_base::models::{Attachment, MailServer, Partner};
 
 use super::{ActivityType, MessagePreview, MessageSubtype, Notification, TrackingValue};
 
-/// `mail.message`: a message, a note or a system notification in the
-/// chatter of a record (`model`, `res_id`), with its author, recipients,
-/// attachments and tracked changes.
 #[model(name = "mail.message", description = "Message", order = "id desc")]
 pub struct Message {
     pub id: i64,

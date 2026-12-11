@@ -1,28 +1,13 @@
 use crisol_core::CodeTerm;
 use crisol_orm::Environment;
 
-/// Why a phone number cannot be read, with Odoo's messages
-/// (`phone_validation.tools.phone_validation.phone_parse`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PhoneNumberError {
-    /// The text is not a number the parser can read, with its reason.
-    Unparsable {
-        number: String,
-        reason: String,
-    },
-    InvalidCountryPrefix {
-        number: String,
-    },
-    TooShort {
-        number: String,
-    },
-    TooLong {
-        number: String,
-    },
-    /// Possible but not valid for its country.
-    InvalidPrefix {
-        number: String,
-    },
+    Unparsable { number: String, reason: String },
+    InvalidCountryPrefix { number: String },
+    TooShort { number: String },
+    TooLong { number: String },
+    InvalidPrefix { number: String },
 }
 
 impl PhoneNumberError {
@@ -59,7 +44,6 @@ impl PhoneNumberError {
         Self::INVALID_PREFIX,
     ];
 
-    /// The message in the environment's language.
     pub fn message(&self, environment: &Environment) -> String {
         match self {
             Self::Unparsable { number, reason } => environment

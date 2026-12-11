@@ -6,8 +6,6 @@ use serde_json::{Value as Json, json};
 
 use super::{SignupInvitations, SignupTokens};
 
-/// What the signup page does with a token: show whose account it opens,
-/// set its password, or email a new link from a login.
 pub struct SignupAccounts;
 
 impl SignupAccounts {
@@ -19,7 +17,6 @@ impl SignupAccounts {
         "modules/auth_signup/src/services/signup_accounts.rs",
     );
 
-    /// `res.users.state`: never connected until the first login.
     pub fn states(arguments: &Json) -> Json {
         Json::Array(
             ComputeArguments::records(arguments)
@@ -45,7 +42,6 @@ impl SignupAccounts {
         }))
     }
 
-    /// Sets the password and spends the token; answers the login.
     pub async fn signup(
         environment: &mut Environment,
         token: &str,
@@ -73,9 +69,6 @@ impl SignupAccounts {
         Ok(login)
     }
 
-    /// Emails a reset link to the active user whose login or email this is;
-    /// unknown logins do nothing and a link that cannot be sent is only
-    /// logged, so the page tells nobody who has an account.
     pub async fn reset_password(
         environment: &mut Environment,
         login: &str,

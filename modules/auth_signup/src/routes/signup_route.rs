@@ -7,9 +7,7 @@ use crisol_orm::{
 use crisol_security::Authenticator;
 use serde_json::json;
 
-/// `POST /auth/signup` `{ "token", "password" }`: sets the password, spends
-/// the link and signs the user in like a login: the server asks for the
-/// second factor still due (a link never skips it) or opens the session.
+// A signup link never skips the second factor.
 pub struct SignupRoute;
 
 impl ModuleRoute for SignupRoute {

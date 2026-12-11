@@ -8,8 +8,6 @@ use serde_json::Value as Json;
 use super::{Mail, Message};
 use crate::services::{InboxFeed, InboxNotifications};
 
-/// `mail.notification`: a message delivered to one contact, in the inbox
-/// or by email, with its reading or sending state.
 #[model(
     name = "mail.notification",
     description = "Message Notifications",
@@ -76,8 +74,6 @@ pub struct Notification {
 
 #[methods]
 impl Notification {
-    /// Marks the user's inbox notifications as read (Odoo's
-    /// `mail.message.set_message_done`).
     #[api(write)]
     async fn mark_as_read(
         environment: &mut Environment,
@@ -89,8 +85,6 @@ impl Notification {
         Ok(Json::Bool(true))
     }
 
-    /// The user's inbox: `{"limit", "unread_only"}` →
-    /// `{"unread", "notifications"}`, see `InboxFeed`.
     #[api(read)]
     async fn inbox_data(
         environment: &mut Environment,

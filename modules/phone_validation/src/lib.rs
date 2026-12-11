@@ -1,6 +1,4 @@
-//! The `phone_validation` module: phone numbers parsed, validated and
-//! formatted per country (Odoo's `phone_validation`, without the phone
-//! blacklist), and the `mail.thread.phone` mixin of contacts.
+//! The `phone_validation` module: phone numbers parsed, validated and formatted per country.
 
 pub mod models;
 pub mod services;

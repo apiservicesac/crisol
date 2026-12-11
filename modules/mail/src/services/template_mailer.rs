@@ -5,9 +5,6 @@ use serde_json::Value as Json;
 use super::{CurrentPartner, QwebTemplateRenderer};
 use crate::models::{Mail, MailTemplate};
 
-/// Queues the email of a `mail.template` for one record (Odoo's
-/// `send_mail`): its texts rendered for the record in the language the
-/// template names, its recipients, and a `mail.mail` that the queue sends.
 pub struct TemplateMailer;
 
 impl TemplateMailer {
@@ -104,7 +101,6 @@ impl TemplateMailer {
         QwebTemplateRenderer::render(environment, text, model, res_id, context, escape).await
     }
 
-    /// The template's fields, in a language when given.
     async fn read(
         environment: &mut Environment,
         template_id: i64,

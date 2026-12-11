@@ -4,8 +4,6 @@ use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 use super::TrustedDevices;
 
-/// A new password forgets the user's trusted browsers (Odoo's
-/// `change_password` override in `auth_totp`).
 pub struct TrustedDeviceRevoker;
 
 impl TrustedDeviceRevoker {

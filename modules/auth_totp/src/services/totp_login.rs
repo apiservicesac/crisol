@@ -6,9 +6,6 @@ use serde_json::{Value as Json, json};
 
 use super::{Base32, Totp, TotpRateLimit};
 
-/// The second step of the login with an authenticator app (Odoo's
-/// `_check_credentials` of type `totp`): five tries an hour, and a code
-/// already used cannot be used again.
 pub struct TotpLogin;
 
 impl TotpLogin {
@@ -27,7 +24,6 @@ impl TotpLogin {
         CodeTerm::new("auth_totp", "Invalid authentication code format.", file!());
     pub const MESSAGES: [CodeTerm; 3] = [Self::WRONG_CODE, Self::REUSED_CODE, Self::INVALID_FORMAT];
 
-    /// The user's secret and last used counter.
     pub async fn secret(
         environment: &mut Environment,
         user_id: i64,
@@ -50,7 +46,6 @@ impl TotpLogin {
         ))
     }
 
-    /// A code typed by the user as a number, `None` when it is not one.
     pub fn parse_code(code: &str) -> Option<u32> {
         let digits: String = code
             .chars()
@@ -62,8 +57,6 @@ impl TotpLogin {
         digits.parse().ok()
     }
 
-    /// `{"ok": true}` or `{"error": "<message>"}`; attempts are counted
-    /// whatever the outcome, so the caller commits.
     pub async fn check(
         environment: &mut Environment,
         user_id: i64,

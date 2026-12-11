@@ -6,9 +6,6 @@ use crate::models::{PartnerSignup, UserSignup};
 use crate::routes::{PasswordResetRoute, SignupInfoRoute, SignupRoute};
 use crate::services::{SignupAccounts, SignupInvitations};
 
-/// Registers the signup links of contacts, the invitation and password
-/// reset emails, the buttons of the user form and the signup and password
-/// reset routes.
 pub struct AuthSignupModule;
 
 #[module(manifest = "manifest.toml")]

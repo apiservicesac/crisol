@@ -9,10 +9,8 @@ use crisol_pdf::{PaperMuncherBinary, PaperMuncherPdfEngine};
 
 use crate::support::WebFixture;
 
-/// A logo of 240 × 72 pixels.
 const LOGO: &str = "iVBORw0KGgoAAAANSUhEUgAAAPAAAABICAIAAABHru/dAAAA8UlEQVR42u3ZQQ3AIBBFwfUDBrhUQ80hodWBs1ZEkwKbefkKYG4bj5So8AQCWgJaAloCWkBLQEtAS5NAj1bWny8U0AIaaAENtIAGWkBLQAtooAU00AIaaAEtoIEW0NuBrsdpmQY0BEADbUADbUADbUADDTTQBjTQBjTQBrRLoVwKJaAFNNACGmgBDbSAloAW0EALaKAFNNACWkADLaA3A92v2/4c0EADDTTQQANtQANtQAMNNNBAAw000EADbUC7FMqlEGgBDbSAloAW0EALaKAFNNACWkADLaCBFtBAaxZoCWgJaAloCWgBLQEtAS197QXE4cZW0VNVQgAAAABJRU5ErkJggg==";
 
-/// The text of a page, its words joined by single spaces.
 fn text_of(pdf: &lopdf::Document, page: u32) -> String {
     pdf.extract_text(&[page])
         .unwrap()
@@ -28,10 +26,6 @@ async fn print(environment: &mut Environment, partner: i64) -> lopdf::Document {
     lopdf::Document::load_mem(&output.content).unwrap()
 }
 
-/// Every layout prints a document of several pages with Paper Muncher: the
-/// header and footer on each page with its number, the table's header
-/// repeated, every line once, the totals after them and a forced page
-/// break. Skipped without Paper Muncher, except in continuous integration.
 #[tokio::test]
 async fn every_layout_prints_a_long_invoice_with_paper_muncher() {
     let binary = match PaperMuncherBinary::locate(None) {

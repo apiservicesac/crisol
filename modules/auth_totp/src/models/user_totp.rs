@@ -6,10 +6,6 @@ use serde_json::Value as Json;
 use super::{TotpEnabled, TrustedDevice};
 use crate::services::{TotpActivation, TotpLogin, TrustedDevices};
 
-/// Two-factor authentication of users (Odoo's `res.users` in
-/// `auth_totp`): the secret never leaves the server, the buttons of My
-/// Preferences and of the user form, and the methods the login's second
-/// step calls (the server's `SecondFactor` and `SecondFactorRoute`).
 #[extend(model = "res.users")]
 pub struct UserTotp {
     #[field(string = "TOTP Secret", sensitive, readonly)]
@@ -29,7 +25,6 @@ pub struct UserTotp {
 
 #[methods]
 impl UserTotp {
-    /// Enable 2FA (My Preferences ▸ Security)
     #[api(write)]
     async fn action_totp_enable_wizard(
         environment: &mut Environment,
@@ -39,7 +34,6 @@ impl UserTotp {
         TotpActivation::open_wizard(environment, &records, &arguments).await
     }
 
-    /// Disable (the user's own, or anyone's for administrators)
     #[api(write)]
     async fn action_totp_disable(
         environment: &mut Environment,
@@ -49,7 +43,6 @@ impl UserTotp {
         TotpActivation::disable(environment, &records, &arguments).await
     }
 
-    /// The second factor the user gives at login: `totp` once enabled.
     #[api(private)]
     async fn mfa_type(
         environment: &mut Environment,
@@ -64,7 +57,6 @@ impl UserTotp {
         })
     }
 
-    /// `{"cookies"}` of the browser → whether its `td_id` cookie is a trusted device.
     #[api(private)]
     async fn mfa_trusted_device(
         environment: &mut Environment,
@@ -82,7 +74,6 @@ impl UserTotp {
         ))
     }
 
-    /// Nothing to send for an authenticator app; `auth_totp_mail` emails its code.
     #[api(private)]
     async fn mfa_prepare(
         environment: &mut Environment,
@@ -93,7 +84,6 @@ impl UserTotp {
         Ok(Json::Bool(true))
     }
 
-    /// `{"code", "ip"}` → `{"ok": true}` or `{"error"}`.
     #[api(private)]
     async fn mfa_check(
         environment: &mut Environment,
@@ -109,7 +99,6 @@ impl UserTotp {
         TotpLogin::check(environment, user_id, code, ip).await
     }
 
-    /// `{"name"}` → `{"key", "max_age"}` of a newly trusted browser.
     #[api(private)]
     async fn mfa_trust_device(
         environment: &mut Environment,

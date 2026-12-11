@@ -5,9 +5,6 @@ use crisol_orm::{ComputeArguments, Environment, OrmError};
 use serde_json::Value as Json;
 use sqlx::Row;
 
-/// Where an activity stands against today in the user's timezone (Odoo's
-/// `_compute_state_from_date`): overdue, today, planned, or done once
-/// archived.
 pub struct ActivityStates;
 
 impl ActivityStates {
@@ -24,7 +21,6 @@ impl ActivityStates {
         }
     }
 
-    /// Today's date in the environment's timezone (UTC without one).
     pub async fn today(environment: &mut Environment) -> Result<NaiveDate, OrmError> {
         let mut parameters = SqlParameters::new();
         let timezone = parameters.push_text(environment.context().timezone().unwrap_or("UTC"));
@@ -38,7 +34,6 @@ impl ActivityStates {
         Ok(row.try_get::<NaiveDate, _>(0)?)
     }
 
-    /// Compute method of `mail.activity.state`.
     pub async fn compute(
         environment: &mut Environment,
         arguments: &Json,

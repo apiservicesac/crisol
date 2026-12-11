@@ -7,8 +7,6 @@ use serde_json::{Value as Json, json};
 
 use super::{CurrentPartner, FollowerSubscriptions};
 
-/// The computed fields of `mail.thread`: whether the user follows each
-/// record and how many files are attached to it.
 pub struct ThreadCounters;
 
 impl ThreadCounters {

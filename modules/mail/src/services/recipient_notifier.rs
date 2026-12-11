@@ -9,20 +9,12 @@ use serde_json::json;
 use super::{EmailLayout, PostedMessage};
 use crate::models::{Follower, Mail, MessageSubtype, Notification};
 
-/// Tells the people new messages concern (Odoo's `_notify_thread`): the
-/// followers of each record subscribed to the message's subtype and the
-/// partners it names (mentions), but not its author. Users who chose the
-/// inbox get an inbox notification; everyone else with an email gets it by
-/// email, through one `mail.mail` per message queued for all of them.
-/// Notes and other internal subtypes only reach internal users. The
-/// followers, users and addresses of all the messages are read together.
 pub struct RecipientNotifier;
 
 impl RecipientNotifier {
     pub const INBOX: &'static str = "inbox";
     pub const EMAIL: &'static str = "email";
 
-    /// `messages`: `(message id, record id, subtype id, what was posted)`.
     pub async fn notify_many(
         environment: &mut Environment,
         model: &str,
@@ -133,8 +125,6 @@ impl RecipientNotifier {
         values
     }
 
-    /// The active followers of the messages' records, by record and
-    /// subtype they follow, in one search.
     async fn subscribed_followers(
         environment: &mut Environment,
         model: &str,
@@ -182,8 +172,6 @@ impl RecipientNotifier {
         Ok(followers)
     }
 
-    /// For each recipient who is an active user: their notification
-    /// preference and whether they are not an internal user (Odoo's `share`).
     async fn user_preferences(
         environment: &mut Environment,
         partner_ids: &BTreeSet<i64>,
@@ -221,7 +209,6 @@ impl RecipientNotifier {
         Ok(preferences)
     }
 
-    /// The subtypes among these that only reach internal users.
     async fn internal_subtypes(
         environment: &mut Environment,
         subtype_ids: &BTreeSet<i64>,

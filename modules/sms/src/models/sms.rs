@@ -8,10 +8,6 @@ use serde_json::Value as Json;
 
 use crate::services::SmsQueue;
 
-/// `sms.sms`: an outgoing text message, queued until the gateway takes it
-/// (Odoo's states; without delivery reports a message the gateway accepted
-/// stays "Sent"). Sent messages are marked for deletion, as in Odoo: their
-/// notification keeps what happened.
 #[model(
     name = "sms.sms",
     description = "Outgoing SMS",
@@ -77,7 +73,6 @@ pub struct Sms {
 
 #[methods]
 impl Sms {
-    /// Send Now: sends the queued messages at once.
     #[api(write)]
     async fn send(
         environment: &mut Environment,
@@ -89,7 +84,6 @@ impl Sms {
         Ok(Json::Bool(true))
     }
 
-    /// Retry: failed or cancelled messages go back to the queue.
     #[api(write)]
     async fn action_set_outgoing(
         environment: &mut Environment,
@@ -101,7 +95,6 @@ impl Sms {
         Ok(Json::Bool(true))
     }
 
-    /// Cancel: queued or failed messages are not sent.
     #[api(write)]
     async fn action_set_canceled(
         environment: &mut Environment,

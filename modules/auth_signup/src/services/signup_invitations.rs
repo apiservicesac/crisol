@@ -6,10 +6,6 @@ use serde_json::{Value as Json, json};
 
 use super::{SignupTokens, SignupUrl};
 
-/// Emails users their signup link (Odoo's `_action_reset_password`): an
-/// invitation (`auth_signup.set_password_email`) for users who never
-/// logged in, a password reset (`auth_signup.reset_password_email`) for
-/// the others, sent at once through the mail queue.
 pub struct SignupInvitations;
 
 impl SignupInvitations {
@@ -48,7 +44,6 @@ impl SignupInvitations {
         Self::DELIVERY_FAILED,
     ];
 
-    /// Sends each user their link; answers Odoo's notification.
     pub async fn send(environment: &mut Environment, user_ids: &[i64]) -> Result<Json, OrmError> {
         let users = environment
             .as_superuser(async |environment| {

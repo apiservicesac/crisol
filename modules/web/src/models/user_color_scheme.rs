@@ -1,7 +1,5 @@
 use crisol_macros::extend;
 
-/// The user's theme on `res.users`, written from My Preferences onto
-/// their settings (Odoo's `res.users.color_scheme`).
 #[extend(model = "res.users")]
 pub struct UserColorScheme {
     #[field(

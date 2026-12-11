@@ -3,12 +3,6 @@ use crisol_transport::{DeliveryFailure, HttpClient, HttpRequest};
 
 use super::{SmsFailure, SmsGateway};
 
-/// The generic HTTP provider: one request per message to the configured
-/// URL. `{{to}}` and `{{text}}` are replaced by the number and the message,
-/// URL-encoded in the URL and JSON-escaped in the body (which a POST
-/// sends as `application/json`). A 2xx answer means the gateway took the
-/// message; 429, 5xx and connection failures are retried later, any other
-/// answer fails the message with the gateway's reply as its reason.
 pub struct HttpSmsGateway {
     pub url: String,
     pub method: String,
@@ -21,17 +15,14 @@ impl HttpSmsGateway {
     pub const TEXT: &'static str = "{{text}}";
     pub const GET: &'static str = "GET";
     pub const DEFAULT_BODY: &'static str = r#"{"to": "{{to}}", "text": "{{text}}"}"#;
-    /// How much of a refusal is kept as the failure reason.
     pub const REASON_LENGTH: usize = 300;
 
-    /// `Name: value` → the header, `None` for a blank line.
     pub fn parse_header(line: &str) -> Option<(String, String)> {
         let (name, value) = line.split_once(':')?;
         let name = name.trim();
         (!name.is_empty()).then(|| (name.to_owned(), value.trim().to_owned()))
     }
 
-    /// The request of one message.
     pub fn request(&self, number: &str, text: &str) -> HttpRequest {
         let url = self
             .url
@@ -55,7 +46,6 @@ impl HttpSmsGateway {
         url::form_urlencoded::byte_serialize(text.as_bytes()).collect()
     }
 
-    /// The text inside a JSON string, without its quotes.
     fn json_escaped(text: &str) -> String {
         let quoted = serde_json::Value::String(text.to_owned()).to_string();
         quoted[1..quoted.len() - 1].to_owned()

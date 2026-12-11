@@ -57,7 +57,6 @@ async fn database(label: &str, catcher: &SmtpCatcher) -> (TestDatabase, Environm
     (database, environment)
 }
 
-/// The token of the signup link of the last email.
 fn token_of(message: &str) -> String {
     let unfolded = message.replace("=\r\n", "").replace("=3D", "=");
     let start = unfolded.find("token=").expect("a signup link") + "token=".len();

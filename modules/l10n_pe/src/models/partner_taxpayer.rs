@@ -4,8 +4,6 @@ use serde_json::Value as Json;
 
 use crate::services::{PartnerEnrichment, TaxpayerLookup};
 
-/// What SUNAT says of a Peruvian contact, and the Look up RUC/DNI button of
-/// the contact form (instead of Odoo's paid partner autocomplete).
 #[extend(model = "res.partner")]
 pub struct PartnerTaxpayer {
     #[field(
@@ -28,7 +26,6 @@ pub struct PartnerTaxpayer {
 
 #[methods]
 impl PartnerTaxpayer {
-    /// `{"number"}` → `{"values"}` the form takes from the RUC or DNI.
     #[api(read)]
     async fn l10n_pe_lookup(
         environment: &mut Environment,

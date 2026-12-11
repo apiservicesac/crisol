@@ -12,13 +12,9 @@ use crate::models::{
 };
 use crate::services::{ActivityCompletion, ActivityObserver, MailQueueTrigger, ThreadObserver};
 
-/// Registers the messaging models, the chatter of contacts, the mail queue
-/// and their data, views, menus and translations.
 pub struct MailModule;
 
 impl MailModule {
-    /// Contacts get the chatter and activities, and log changes of their
-    /// name, email, phone, company and tax ID as in Odoo (Crisol has no salesperson yet).
     fn partner_extension() -> ModelExtension {
         ModelExtension::new(Partner::NAME)
             .inherit(MailThread::NAME)

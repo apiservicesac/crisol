@@ -6,9 +6,6 @@ use crate::services::{
     ChatterData, FollowerSubscriptions, MessagePoster, PostedMessage, ThreadCounters,
 };
 
-/// `mail.thread`: the chatter of a record. Models take it with
-/// `inherit = "mail.thread"`: their records get messages, notes, followers
-/// and tracked changes (`ThreadObserver`), and these methods.
 #[model(name = "mail.thread", description = "Email Thread", abstract_model)]
 pub struct MailThread {
     pub id: i64,
@@ -24,10 +21,6 @@ pub struct MailThread {
 
 #[methods]
 impl MailThread {
-    /// Posts a message or a note on the record (Odoo's `message_post`):
-    /// `{"body", "message_type", "subtype_xmlid", "partner_ids",
-    /// "attachment_ids", "subject"}`; answers the message id. The user needs
-    /// write access to the record, as Odoo's `_mail_post_access`.
     #[api(write)]
     async fn message_post(
         environment: &mut Environment,
@@ -44,9 +37,6 @@ impl MailThread {
         Ok(Json::from(message_ids.first().copied().unwrap_or_default()))
     }
 
-    /// Adds followers, or changes their subtypes (Odoo's `message_subscribe`):
-    /// `{"partner_ids": [..], "subtype_ids": [..]}`. Anyone who may read the
-    /// record follows it themselves; adding others needs write access.
     #[api(read)]
     async fn message_subscribe(
         environment: &mut Environment,
@@ -57,8 +47,6 @@ impl MailThread {
         Ok(Json::Bool(true))
     }
 
-    /// Removes followers (`{"partner_ids": [..]}`), with the same rights as
-    /// `message_subscribe`.
     #[api(read)]
     async fn message_unsubscribe(
         environment: &mut Environment,
@@ -69,9 +57,6 @@ impl MailThread {
         Ok(Json::Bool(true))
     }
 
-    /// Everything the chatter shows of one record: messages with their
-    /// tracked changes and attachments, followers, activities and what the
-    /// user may do (Odoo's `/mail/thread/data` and `/mail/thread/messages`).
     #[api(read)]
     async fn mail_thread_data(
         environment: &mut Environment,
@@ -81,8 +66,6 @@ impl MailThread {
         ChatterData::of(environment, &records, &arguments).await
     }
 
-    /// The subtypes a follower may choose on this record, with the ones it
-    /// follows (`{"follower_id": ..}`), Odoo's `/mail/read_subscription_data`.
     #[api(read)]
     async fn mail_follower_subtypes(
         environment: &mut Environment,

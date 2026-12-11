@@ -5,15 +5,11 @@ use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 use crate::models::Sms;
 
-/// Wakes the SMS queue up when messages are queued (Odoo's `sms.sms`
-/// `create` calling the queue cron's `_trigger`): the worker sends them
-/// within a second of the commit.
 pub struct SmsQueueTrigger;
 
 impl SmsQueueTrigger {
     pub const CRON: &'static str = "sms.ir_cron_sms_scheduler_action";
 
-    /// Asks the queue's scheduled action to run now.
     pub async fn trigger(environment: &mut Environment) -> Result<(), crisol_orm::OrmError> {
         let Ok(cron_id) = environment.reference(Self::CRON).await else {
             return Ok(());

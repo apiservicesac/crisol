@@ -5,9 +5,6 @@ use crisol_module_mail::services::TemplateMailer;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 use serde_json::json;
 
-/// Tells users by email that their second factor was turned on or off
-/// (Odoo's `res.users.write` in `auth_totp_mail` and
-/// `_notify_security_setting_update`), through the queue.
 pub struct SecurityUpdateNotifier;
 
 impl SecurityUpdateNotifier {

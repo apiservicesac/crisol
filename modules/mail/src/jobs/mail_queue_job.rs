@@ -3,8 +3,6 @@ use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 use crate::services::MailQueue;
 
-/// `mail.process_email_queue`: sends the due outgoing emails, the job of
-/// the "Mail: Email Queue Manager" scheduled action.
 pub struct MailQueueJob;
 
 impl MailQueueJob {

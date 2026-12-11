@@ -1,7 +1,5 @@
 use super::Base32;
 
-/// A new TOTP secret: 160 random bits (Odoo's `TOTP_SECRET_SIZE`), written
-/// in base32 by groups of four letters as Odoo shows it.
 pub struct TotpSecret;
 
 impl TotpSecret {
@@ -23,7 +21,6 @@ impl TotpSecret {
             .join(" ")
     }
 
-    /// The secret as stored: upper case, without spaces.
     pub fn compact(secret: &str) -> String {
         secret
             .chars()

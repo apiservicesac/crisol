@@ -4,10 +4,6 @@ use crisol_module_phone_validation::services::{PhoneCountries, PhoneCountry, Pho
 use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
 
-/// Who a record's SMS goes to (Odoo's `_sms_get_recipients_info`): the
-/// contact of the record (itself for a contact, else its `partner_id`), the
-/// number of the record's number field (`phone` by default), read for the
-/// record's country or the company's.
 pub struct SmsRecipients;
 
 impl SmsRecipients {
@@ -15,7 +11,6 @@ impl SmsRecipients {
     pub const COUNTRY_FIELD: &'static str = "country_id";
     pub const DEFAULT_NUMBER_FIELD: &'static str = "phone";
 
-    /// The contact an SMS about the record is for.
     pub async fn partner(
         environment: &mut Environment,
         model: &str,
@@ -37,7 +32,6 @@ impl SmsRecipients {
         Ok(row.get(Self::PARTNER_FIELD).and_then(Value::as_integer))
     }
 
-    /// The composer's "To": the contact's name, else the record's.
     pub async fn description(
         environment: &mut Environment,
         composer: &Json,
@@ -59,7 +53,6 @@ impl SmsRecipients {
             .map_or(Json::Bool(false), Json::String))
     }
 
-    /// The number of the record's number field, as written.
     pub async fn number(environment: &mut Environment, composer: &Json) -> Result<Json, OrmError> {
         let Some((model, res_id)) = Self::document(composer) else {
             return Ok(Json::Bool(false));
@@ -75,7 +68,6 @@ impl SmsRecipients {
             .map_or(Json::Bool(false), |number| Json::String(number.to_owned())))
     }
 
-    /// Whether the composer's number can be read for the record's country.
     pub async fn valid(environment: &mut Environment, composer: &Json) -> Result<bool, OrmError> {
         let Some(number) = composer
             .get("recipient_single_number_itf")
@@ -93,8 +85,6 @@ impl SmsRecipients {
         Ok(PhoneNumbers::sanitize(number, &country).is_some())
     }
 
-    /// The country the record's numbers are read for: its own, else the
-    /// company's.
     pub async fn country(
         environment: &mut Environment,
         model: &str,
@@ -118,7 +108,6 @@ impl SmsRecipients {
             .unwrap_or_default())
     }
 
-    /// The record a composer is about (`res_model`, `res_id`).
     pub fn document(composer: &Json) -> Option<(String, i64)> {
         let model = composer.get("res_model").and_then(Json::as_str)?;
         let res_id = composer.get("res_id").and_then(Json::as_i64)?;

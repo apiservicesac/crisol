@@ -5,9 +5,6 @@ use qrcode::render::svg;
 
 use super::{Totp, TotpSecret};
 
-/// What an authenticator app scans: the `otpauth://` URL of a secret
-/// (issuer, account, algorithm, digits, period) and its QR code, an SVG
-/// image as a `data:` URL the activation dialog shows.
 pub struct TotpProvisioning;
 
 impl TotpProvisioning {
@@ -25,7 +22,6 @@ impl TotpProvisioning {
         )
     }
 
-    /// The QR code of `url`; `None` if it does not fit in one.
     pub fn qr_code(url: &str) -> Option<String> {
         let code = QrCode::new(url.as_bytes()).ok()?;
         let image = code
@@ -38,7 +34,6 @@ impl TotpProvisioning {
         ))
     }
 
-    /// Percent-encoding of the label and issuer (RFC 3986 unreserved kept).
     fn encoded(text: &str) -> String {
         text.bytes()
             .map(|byte| match byte {

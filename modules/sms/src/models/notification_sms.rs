@@ -1,7 +1,5 @@
 use crisol_macros::extend;
 
-/// Notifications sent by SMS (Odoo's `mail.notification` in `sms`): the
-/// number, the `sms.sms` it became and the gateway's failures.
 #[extend(model = "mail.notification")]
 pub struct NotificationSms {
     #[field(

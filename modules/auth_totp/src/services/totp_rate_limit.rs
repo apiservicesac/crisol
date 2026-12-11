@@ -6,8 +6,6 @@ use serde_json::json;
 
 use crate::models::RateLimitLog;
 
-/// Odoo's `TOTP_RATE_LIMITS`: five code checks and five code emails an hour
-/// per user. Each attempt is logged; a success clears the user's log.
 pub struct TotpRateLimit;
 
 impl TotpRateLimit {
@@ -26,7 +24,6 @@ impl TotpRateLimit {
         file!(),
     );
 
-    /// Logs an attempt; answers the message to show when the limit is reached.
     pub async fn attempt(
         environment: &mut Environment,
         user_id: i64,
@@ -69,9 +66,6 @@ impl TotpRateLimit {
             .await
     }
 
-    /// Makes the attempts of one user and kind wait for each other until
-    /// their transaction ends (a transaction advisory lock), so concurrent
-    /// requests count each other's attempts instead of all passing the check.
     async fn serialize(
         environment: &mut Environment,
         user_id: i64,
@@ -89,7 +83,6 @@ impl TotpRateLimit {
         Ok(())
     }
 
-    /// Clears the user's attempts of a kind.
     pub async fn purge(
         environment: &mut Environment,
         user_id: i64,

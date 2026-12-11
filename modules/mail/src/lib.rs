@@ -1,5 +1,4 @@
-//! The `mail` module: messages, notes, followers, activities and outgoing
-//! emails (Odoo's `mail` without Discuss channels), see `docs/11-messaging.md`.
+//! The `mail` module: messages, followers, activities and outgoing emails.
 
 pub mod jobs;
 pub mod models;

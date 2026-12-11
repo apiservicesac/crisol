@@ -11,13 +11,6 @@ use serde_json::json;
 use super::MessagePoster;
 use crate::models::{Mail, Notification};
 
-/// The outgoing mail queue (Odoo's `mail.mail` `process_email_queue` and
-/// `send`): sends each queued email to every recipient through the mail
-/// server it names or the one with the lowest sequence. A sent email
-/// becomes `sent` (or is deleted with `auto_delete`); a temporary failure
-/// (the server is down, a 4xx reply) is retried later with a growing wait,
-/// `MAX_RETRIES` times; anything else makes it `exception`. The
-/// notifications of its recipients follow.
 pub struct MailQueue;
 
 impl MailQueue {
@@ -25,16 +18,11 @@ impl MailQueue {
     pub const SENT: &'static str = "sent";
     pub const EXCEPTION: &'static str = "exception";
     pub const CANCEL: &'static str = "cancel";
-    /// How many emails one run of the queue sends at most.
     pub const BATCH_SIZE: i64 = 1000;
-    /// Temporary failures before an email is given up.
     pub const MAX_RETRIES: i64 = 3;
-    /// The wait after the first temporary failure, doubled each time.
     pub const FIRST_RETRY_MINUTES: i64 = 5;
-    /// Odoo's parameter holding the sender when a mail has none.
     pub const DEFAULT_FROM_PARAMETER: &'static str = "mail.default.from";
 
-    /// Sends the due outgoing emails (the scheduled action's job).
     pub async fn process(environment: &mut Environment) -> Result<usize, OrmError> {
         let domain = Domain::equal("state", json!(Self::OUTGOING)).and(
             Domain::equal("scheduled_date", json!(false)).or(Domain::condition(
@@ -59,8 +47,6 @@ impl MailQueue {
         Ok(due.len())
     }
 
-    /// The failure of an email the queue gave up on, if it did (a sent
-    /// email may be deleted already).
     pub async fn failure(
         environment: &mut Environment,
         mail_id: i64,
@@ -87,7 +73,6 @@ impl MailQueue {
         }))
     }
 
-    /// Sends the given emails that are still outgoing.
     pub async fn send(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
         environment
             .as_superuser(async |environment| Self::send_as_superuser(environment, ids).await)
@@ -129,7 +114,6 @@ impl MailQueue {
         Ok(())
     }
 
-    /// Sends one email to each of its recipients; the first failure stops.
     async fn deliver(
         environment: &mut Environment,
         mail: &FieldValues,
@@ -227,7 +211,6 @@ impl MailQueue {
         })
     }
 
-    /// `"Name" <email>` of each recipient partner, then the raw addresses.
     async fn recipients(
         environment: &mut Environment,
         mail: &FieldValues,
@@ -293,7 +276,6 @@ impl MailQueue {
             .collect()
     }
 
-    /// Writes the outcome on the email and its notifications.
     async fn record(
         environment: &mut Environment,
         mail: &FieldValues,
@@ -364,7 +346,6 @@ impl MailQueue {
             .await
     }
 
-    /// Retry: failed or cancelled emails go back to the queue.
     pub async fn requeue(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
         Self::move_state(
             environment,
@@ -375,7 +356,6 @@ impl MailQueue {
         .await
     }
 
-    /// Cancel: outgoing or failed emails are not sent.
     pub async fn cancel(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
         Self::move_state(
             environment,

@@ -6,8 +6,6 @@ use crisol_orm::{
 };
 use serde_json::{Value as Json, json};
 
-/// `POST /session/mfa/resend` (Odoo's `/web/login/totp/resend_email`): sends
-/// the code of a pending session by email again.
 pub struct SecondFactorResendRoute;
 
 impl SecondFactorResendRoute {

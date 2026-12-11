@@ -3,8 +3,6 @@ use crisol_orm::{Environment, OrmError};
 
 use super::{HttpSmsGateway, LogSmsGateway, SmsFailure, SmsGateway};
 
-/// The gateway the settings name (`sms.provider` and the `sms.http.*`
-/// parameters).
 pub struct SmsGateways;
 
 impl SmsGateways {
@@ -20,7 +18,6 @@ impl SmsGateways {
         "No SMS provider is configured: choose one in Settings > General Settings > Contacts.";
     pub const NO_URL: &'static str = "The HTTP SMS gateway has no URL.";
 
-    /// The configured gateway, or the failure every message gets without one.
     pub async fn configured(
         environment: &mut Environment,
     ) -> Result<Result<Box<dyn SmsGateway>, SmsFailure>, OrmError> {

@@ -5,14 +5,10 @@ use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
 
-/// Invite to use 2FA (Odoo's `action_totp_invite`): emails the users
-/// without a second factor the invitation, at once.
 pub struct TotpInvitations;
 
 impl TotpInvitations {
     pub const TEMPLATE: &'static str = "auth_totp_mail.mail_template_totp_invite";
-    /// Where the invitation leads: the web client, whose My Preferences ▸
-    /// Security has Enable 2FA.
     pub const PAGE: &'static str = "/crisol";
     pub const SENT: CodeTerm = CodeTerm::new(
         "auth_totp_mail",

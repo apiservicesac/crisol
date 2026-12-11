@@ -5,9 +5,7 @@ use crisol_orm::{Environment, OrmError};
 use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha256;
 
-/// The key of a user's email codes (Odoo's `_get_totp_mail_key`): an HMAC
-/// of the database secret over the user's id, login and last login, so a
-/// login spends every code sent before it.
+// Keyed on the last login too, so a login spends every code sent before it.
 pub struct MailCodeKey;
 
 impl MailCodeKey {
@@ -41,7 +39,6 @@ impl MailCodeKey {
         Ok(mac.finalize().into_bytes().to_vec())
     }
 
-    /// `database.secret`, created at first use (Odoo creates it with the database).
     async fn database_secret(environment: &mut Environment) -> Result<String, OrmError> {
         environment
             .as_superuser(async |environment| {

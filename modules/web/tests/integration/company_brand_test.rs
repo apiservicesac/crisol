@@ -9,11 +9,8 @@ use serde_json::json;
 
 use crate::support::WebFixture;
 
-/// A 1 by 1 pixel PNG.
 const LOGO: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
-/// The sign-in pages read the main company's name, and its logo as a data URI
-/// once it has one, without signing in.
 #[tokio::test]
 async fn the_company_brand_names_the_main_company_and_gives_its_logo() {
     let fixture = WebFixture::create("web_company_brand").await;

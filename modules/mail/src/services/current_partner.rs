@@ -4,11 +4,9 @@ use crisol_core::Value;
 use crisol_module_base::models::User;
 use crisol_orm::{Environment, OrmError};
 
-/// The contact of the environment's user, Odoo's `env.user.partner_id`.
 pub struct CurrentPartner;
 
 impl CurrentPartner {
-    /// None without a user (the superuser of installs and commands).
     pub async fn of(environment: &mut Environment) -> Result<Option<i64>, OrmError> {
         let Some(user_id) = environment.context().user_id() else {
             return Ok(None);
@@ -34,7 +32,6 @@ impl CurrentPartner {
             .and_then(Value::as_integer))
     }
 
-    /// The contacts of the users, by user id, in one read.
     pub async fn of_users(
         environment: &mut Environment,
         user_ids: &[i64],

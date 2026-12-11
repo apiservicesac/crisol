@@ -7,9 +7,6 @@ use serde_json::{Value as Json, json};
 use super::{SmsPoster, SmsRecipient, SmsRecipients, SmsSendingLimit};
 use crate::models::{SmsComposer, SmsTemplate};
 
-/// What the Send SMS dialog does: renders the chosen template for the
-/// record, then sends to the record's contact and logs it (`comment`), or
-/// sends to the numbers typed (`numbers`).
 pub struct SmsComposition;
 
 impl SmsComposition {
@@ -26,8 +23,6 @@ impl SmsComposition {
         Self::DIALOG_TITLE,
     ];
 
-    /// The body of a composer: its template rendered for the record, else
-    /// the template's text as written, else what was typed.
     pub async fn body(environment: &mut Environment, composer: &Json) -> Result<Json, OrmError> {
         let Some(template_id) = composer.get("template_id").and_then(Json::as_i64) else {
             return Ok(composer.get("body").cloned().unwrap_or(Json::Bool(false)));
@@ -55,7 +50,6 @@ impl SmsComposition {
         Ok(Json::String(rendered))
     }
 
-    /// Send: every composer of `ids`.
     pub async fn send(environment: &mut Environment, ids: &[i64]) -> Result<Json, OrmError> {
         let composers = environment
             .browse(SmsComposer::NAME, ids.to_vec())
@@ -98,9 +92,6 @@ impl SmsComposition {
         }))
     }
 
-    /// Writes a number changed in the dialog back on the record (Odoo's
-    /// composer does), then posts the SMS on it. The user needs write
-    /// access to the record, as for posting a message.
     async fn send_on_record(
         environment: &mut Environment,
         composer: &Json,

@@ -8,10 +8,6 @@ use serde_json::Value as Json;
 use super::Message;
 use crate::services::MailQueue;
 
-/// `mail.mail`: an outgoing email, queued until the mail queue's
-/// scheduled action sends it (`mail.ir_cron_mail_scheduler_action`). Like
-/// Odoo, it is a message (delegation to `mail.message`) with its addresses
-/// and sending state. Temporary failures are retried a few times.
 #[model(
     name = "mail.mail",
     description = "Outgoing Mails",
@@ -95,7 +91,6 @@ pub struct Mail {
 
 #[methods]
 impl Mail {
-    /// Send Now: sends the outgoing emails at once.
     #[api(write)]
     async fn send(
         environment: &mut Environment,
@@ -107,7 +102,6 @@ impl Mail {
         Ok(Json::Bool(true))
     }
 
-    /// Retry: queues failed or cancelled emails again.
     #[api(write)]
     async fn mark_outgoing(
         environment: &mut Environment,
@@ -119,7 +113,6 @@ impl Mail {
         Ok(Json::Bool(true))
     }
 
-    /// Cancel: the queue no longer sends them.
     #[api(write)]
     async fn cancel(
         environment: &mut Environment,

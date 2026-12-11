@@ -11,12 +11,6 @@ use super::{
 };
 use crate::models::{Activity, Follower, Message};
 
-/// What `mail.thread` does when its records change (Odoo's overrides of
-/// `create`, `write` and `unlink`): the creator follows a new record and a
-/// "created" note is logged; changes of tracked fields are logged with
-/// their values before and after; users set in tracked user fields follow
-/// the record; deleting records deletes their messages, followers and
-/// activities.
 pub struct ThreadObserver;
 
 impl ThreadObserver {
@@ -27,8 +21,6 @@ impl ThreadObserver {
         "modules/mail/src/services/thread_observer.rs",
     );
 
-    /// Whether `mail`'s data is loaded: while it installs, records created
-    /// by the data of the modules loaded before it are not logged.
     async fn ready(environment: &mut Environment) -> bool {
         environment
             .reference(PostedMessage::NOTE_SUBTYPE)
@@ -173,8 +165,6 @@ impl ThreadObserver {
             .await
     }
 
-    /// Tracked many2one fields to users: their users follow the record
-    /// (Odoo's `_message_auto_subscribe_followers`).
     fn user_fields(schema: &ModelSchema) -> Vec<String> {
         TrackingValues::tracked_fields(schema)
             .into_iter()
@@ -185,8 +175,6 @@ impl ThreadObserver {
             .collect()
     }
 
-    /// The users set in the user fields of the records follow them: one
-    /// read of their contacts and one subscription per contact.
     async fn follow_users(
         environment: &mut Environment,
         model: &str,

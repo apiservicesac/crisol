@@ -8,9 +8,6 @@ use serde_json::Value as Json;
 use super::ActivityType;
 use crate::services::{ActivityCompletion, ActivityGroups, ActivityStates, DocumentNames};
 
-/// `mail.activity`: something to do on a record (`res_model`, `res_id`) by
-/// a user before a deadline. Marking it done logs a message on the record
-/// and archives it.
 #[model(
     name = "mail.activity",
     description = "Activity",
@@ -101,7 +98,6 @@ pub struct Activity {
 
 #[methods]
 impl Activity {
-    /// Mark Done: logs the activity on its record and archives it.
     #[api(write)]
     async fn action_done(
         environment: &mut Environment,
@@ -113,7 +109,6 @@ impl Activity {
         Ok(Json::Bool(true))
     }
 
-    /// Done with a feedback (`{"feedback": ".."}`), Odoo's `action_feedback`.
     #[api(write)]
     async fn action_feedback(
         environment: &mut Environment,
@@ -128,8 +123,6 @@ impl Activity {
         Ok(Json::Bool(true))
     }
 
-    /// The user's open activities by model, for the systray's activity
-    /// menu and the My Activities page, see `ActivityGroups`.
     #[api(read)]
     async fn systray_activity_groups(
         environment: &mut Environment,
@@ -140,8 +133,6 @@ impl Activity {
         ActivityGroups::of(environment).await
     }
 
-    /// Schedule and Save of the planning dialog: the record is saved by
-    /// the dialog, which closes (Odoo's `action_close_dialog`).
     #[api(write)]
     async fn action_close_dialog(
         environment: &mut Environment,

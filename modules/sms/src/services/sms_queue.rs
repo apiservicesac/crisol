@@ -7,12 +7,6 @@ use serde_json::json;
 use super::{SmsFailure, SmsGateway, SmsGateways};
 use crate::models::Sms;
 
-/// The outgoing SMS queue (Odoo's `sms.sms` `_process_queue` and `send`):
-/// each queued message goes to the configured gateway. A message the
-/// gateway takes becomes "Sent" and is marked for deletion; a temporary
-/// failure is retried later with a growing wait, `MAX_RETRIES` times;
-/// anything else makes it an error with its reason. The SMS notification
-/// of the message follows.
 pub struct SmsQueue;
 
 impl SmsQueue {
@@ -20,14 +14,10 @@ impl SmsQueue {
     pub const SENT: &'static str = "pending";
     pub const ERROR: &'static str = "error";
     pub const CANCELED: &'static str = "canceled";
-    /// How many messages one run of the queue sends at most.
     pub const BATCH_SIZE: i64 = 100;
-    /// Temporary failures before a message is given up.
     pub const MAX_RETRIES: i64 = 3;
-    /// The wait after the first temporary failure, doubled each time.
     pub const FIRST_RETRY_MINUTES: i64 = 5;
 
-    /// Sends the due queued messages (the scheduled action's job).
     pub async fn process(environment: &mut Environment) -> Result<usize, OrmError> {
         let domain = Domain::equal("state", json!(Self::OUTGOING))
             .and(Domain::equal("to_delete", json!(false)))
@@ -54,7 +44,6 @@ impl SmsQueue {
         Ok(due.len())
     }
 
-    /// Sends the given messages that are still queued.
     pub async fn send(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
         environment
             .as_superuser(async |environment| Self::send_as_superuser(environment, ids).await)
@@ -105,7 +94,6 @@ impl SmsQueue {
         gateway.send(&number, &text("body")).await
     }
 
-    /// Writes the outcome on the message and its notification.
     async fn record(
         environment: &mut Environment,
         message: &FieldValues,
@@ -179,7 +167,6 @@ impl SmsQueue {
         notifications.write(environment, values).await
     }
 
-    /// Retry: failed or cancelled messages go back to the queue.
     pub async fn requeue(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
         Self::move_state(
             environment,
@@ -199,7 +186,6 @@ impl SmsQueue {
         .await
     }
 
-    /// Cancel: queued or failed messages are not sent.
     pub async fn cancel(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
         Self::move_state(
             environment,

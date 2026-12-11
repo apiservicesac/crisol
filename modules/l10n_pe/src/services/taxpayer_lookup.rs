@@ -6,12 +6,6 @@ use serde_json::{Value as Json, json};
 
 use super::TaxpayerRecord;
 
-/// Looks a RUC (11 digits) or a DNI (8 digits) up in the company's
-/// SUNAT/RENIEC query service, instead of Odoo's paid partner autocomplete.
-/// The service is the one of `l10n_pe.lookup_url` (none: the feature is
-/// off): `POST {url}/api/v1/ruc` `{"ruc"}` and `POST {url}/api/v1/dni`
-/// `{"dni"}`, with the key of `l10n_pe.lookup_api_key` in `X-API-Key`,
-/// answering `{"status": "success", "message", "data": {..}}`.
 pub struct TaxpayerLookup;
 
 impl TaxpayerLookup {
@@ -46,14 +40,12 @@ impl TaxpayerLookup {
         Self::UNREACHABLE,
     ];
 
-    /// Whether a lookup service is configured.
     pub async fn enabled(environment: &mut Environment) -> Result<bool, OrmError> {
         Ok(ConfigParameters::get_str(environment, Self::URL_PARAMETER)
             .await?
             .is_some())
     }
 
-    /// The number typed, digits only, and whether it is a RUC.
     pub fn number(text: &str) -> Option<(String, bool)> {
         let digits: String = text.chars().filter(char::is_ascii_digit).collect();
         let only_digits = text.chars().all(|character| {
@@ -66,7 +58,6 @@ impl TaxpayerLookup {
         }
     }
 
-    /// The taxpayer of a RUC or a DNI.
     pub async fn find(
         environment: &mut Environment,
         text: &str,

@@ -1,6 +1,5 @@
 use crisol_module_auth_totp::services::{Base32, Totp, TotpProvisioning, TotpSecret};
 
-/// RFC 6238's SHA-1 key, `12345678901234567890`.
 fn rfc_totp() -> Totp {
     Totp::new(b"12345678901234567890".to_vec())
 }

@@ -2,9 +2,6 @@ use crisol_core::typed::Many2one;
 use crisol_macros::model;
 use crisol_module_base::models::User;
 
-/// `auth.totp.rate.limit.log`: one attempt to check a code or to send one
-/// by email, so a user gets at most five of each an hour (Odoo's
-/// `TOTP_RATE_LIMITS`).
 #[model(
     name = "auth.totp.rate.limit.log",
     description = "TOTP rate limit logs",

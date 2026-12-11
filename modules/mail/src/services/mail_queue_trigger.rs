@@ -5,9 +5,6 @@ use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 use crate::models::Mail;
 
-/// Wakes the mail queue up when emails are queued (Odoo's `mail.mail`
-/// `create` calling the queue cron's `_trigger`): a trigger makes its
-/// scheduled action run at the next tick of the scheduler.
 pub struct MailQueueTrigger;
 
 impl MailQueueTrigger {

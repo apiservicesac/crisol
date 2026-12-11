@@ -2,21 +2,16 @@ use crisol_core::{CrisolError, FieldValues};
 use crisol_orm::OrmError;
 use serde_json::Value as Json;
 
-/// What `message_post` was asked to post.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PostedMessage {
     pub body: String,
     pub subject: Option<String>,
     pub message_type: String,
-    /// `mail.mt_comment` (Send message) or `mail.mt_note` (Log note).
     pub subtype_xmlid: String,
-    /// Mentioned or explicit recipients, notified whatever they follow.
     pub partner_ids: Vec<i64>,
     pub attachment_ids: Vec<i64>,
     pub mail_activity_type_id: Option<i64>,
-    /// `mail.tracking.value` rows of the changes the message logs.
     pub tracking_values: Vec<FieldValues>,
-    /// Followers are told too (false for messages to given people only).
     pub notify_followers: bool,
 }
 
@@ -63,7 +58,6 @@ impl PostedMessage {
         self
     }
 
-    /// Tells only the given partners, not the followers.
     pub fn to_partners_only(mut self, partner_ids: Vec<i64>) -> Self {
         self.partner_ids = partner_ids;
         self.notify_followers = false;
@@ -75,8 +69,6 @@ impl PostedMessage {
         self
     }
 
-    /// The arguments of the API's `message_post`; a client may post
-    /// comments and notes only.
     pub fn from_arguments(arguments: &Json) -> Result<Self, OrmError> {
         let text = |key: &str| arguments.get(key).and_then(Json::as_str).map(str::to_owned);
         let ids = |key: &str| -> Vec<i64> {

@@ -7,10 +7,6 @@ use serde_json::{Value as Json, json};
 use super::{ActivityStates, DocumentNames};
 use crate::models::{Activity, ActivityType};
 
-/// The user's open activities grouped by model, with how many are
-/// overdue, due today and planned (Odoo's `res.users._get_activity_groups`
-/// of the systray's activity menu), and each activity for the My
-/// Activities page.
 pub struct ActivityGroups;
 
 impl ActivityGroups {

@@ -7,15 +7,9 @@ use serde_json::{Value as Json, json};
 use super::CurrentPartner;
 use crate::models::{Follower, MessageSubtype};
 
-/// Who follows a record and what they follow (Odoo's `message_subscribe`,
-/// `message_unsubscribe` and `_insert_followers`), written as the superuser
-/// once the caller's rights are checked.
 pub struct FollowerSubscriptions;
 
 impl FollowerSubscriptions {
-    /// Makes the partners follow the records: with the given subtypes, or
-    /// the default ones of the model for new followers (existing followers
-    /// then keep theirs).
     pub async fn subscribe(
         environment: &mut Environment,
         model: &str,
@@ -100,7 +94,6 @@ impl FollowerSubscriptions {
             .await
     }
 
-    /// `(follower id, res_id, partner id)` of the records' followers.
     pub async fn followers(
         environment: &mut Environment,
         model: &str,
@@ -135,8 +128,6 @@ impl FollowerSubscriptions {
             .collect())
     }
 
-    /// The subtypes followed by default on the model: `default`, for every
-    /// model or this one (Odoo's `_get_auto_subscription_subtypes`).
     pub async fn default_subtypes(
         environment: &mut Environment,
         model: &str,
@@ -151,9 +142,6 @@ impl FollowerSubscriptions {
             .to_vec())
     }
 
-    /// `message_subscribe` from the API: the user follows the records
-    /// (read access, checked by the method's exposure), or adds others,
-    /// which needs write access as in Odoo.
     pub async fn subscribe_from_request(
         environment: &mut Environment,
         records: &RecordSet,
@@ -183,8 +171,6 @@ impl FollowerSubscriptions {
         Self::unsubscribe(environment, records.model(), records.ids(), &partner_ids).await
     }
 
-    /// The partners of the request (the user's own without any), after
-    /// checking write access when they are not only the user.
     async fn requested_partners(
         environment: &mut Environment,
         records: &RecordSet,
@@ -212,8 +198,6 @@ impl FollowerSubscriptions {
         Ok(partner_ids)
     }
 
-    /// The subtypes a follower may choose on the record, with whether it
-    /// follows each: `[{id, name, internal, followed}]`.
     pub async fn subtype_choices(
         environment: &mut Environment,
         records: &RecordSet,

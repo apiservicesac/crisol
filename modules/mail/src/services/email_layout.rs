@@ -2,8 +2,6 @@ use crisol_core::Value;
 use crisol_module_base::models::Company;
 use crisol_orm::{Environment, OrmError};
 
-/// The frame of notification emails (Odoo's `mail_notification_layout`,
-/// reduced): the record's name above the message, the company below.
 pub struct EmailLayout;
 
 impl EmailLayout {
@@ -31,7 +29,6 @@ impl EmailLayout {
         ))
     }
 
-    /// Text made safe inside HTML.
     pub fn escape(text: &str) -> String {
         text.replace('&', "&amp;")
             .replace('<', "&lt;")

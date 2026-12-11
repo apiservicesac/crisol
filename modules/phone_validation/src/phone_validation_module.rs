@@ -5,8 +5,6 @@ use crisol_orm::{Module, RegistryBuilder};
 use crate::models::{MailThreadPhone, PartnerPhone};
 use crate::services::{PhoneNumberError, PhoneSearch};
 
-/// Registers the `mail.thread.phone` mixin, the phone number of contacts
-/// and the search of numbers however they were typed.
 pub struct PhoneValidationModule;
 
 #[module(manifest = "manifest.toml")]

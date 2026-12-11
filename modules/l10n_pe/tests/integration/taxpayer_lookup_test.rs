@@ -12,9 +12,6 @@ use serde_json::{Value as Json, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
-/// A stand-in for the company's SUNAT query service on a local port: a RUC
-/// answer as SUNAT's taxpayer registry gives it, a DNI answer, 404 for the
-/// rest. Tests never query the real service.
 struct LookupService {
     url: String,
     requests: Arc<Mutex<Vec<String>>>,

@@ -8,10 +8,6 @@ use serde_json::Value as Json;
 use super::ActivityType;
 use crate::services::{ActivitySummary, NextActivityField};
 
-/// `mail.activity.mixin`: the activities of a record, summed up by its
-/// next one (its state, deadline, type, summary and assignee) for lists
-/// and kanban cards. The activities themselves are `mail.activity` records
-/// pointing at the record.
 #[model(
     name = "mail.activity.mixin",
     description = "Activity Mixin",

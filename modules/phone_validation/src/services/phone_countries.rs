@@ -6,16 +6,12 @@ use serde_json::Value as Json;
 
 use super::PhoneCountry;
 
-/// The countries phone numbers of records are read for (Odoo's
-/// `_phone_get_country`): the record's own country, else the current
-/// company's.
 pub struct PhoneCountries;
 
 impl PhoneCountries {
     pub const COUNTRY_MODEL: &'static str = "res.country";
     pub const COMPANY_MODEL: &'static str = "res.company";
 
-    /// The country of each id, read as the superuser.
     pub async fn of_ids(
         environment: &mut Environment,
         country_ids: &[i64],
@@ -34,7 +30,6 @@ impl PhoneCountries {
         Ok(rows?.iter().filter_map(Self::country).collect())
     }
 
-    /// The current company's country, when it has one.
     pub async fn of_company(
         environment: &mut Environment,
     ) -> Result<Option<PhoneCountry>, OrmError> {
@@ -61,8 +56,6 @@ impl PhoneCountries {
             .remove(&country_id))
     }
 
-    /// The country of each record (`country_id` in the API's JSON form),
-    /// else the company's; an empty country when neither has one.
     pub async fn of_records(
         environment: &mut Environment,
         records: &[Json],

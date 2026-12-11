@@ -4,15 +4,11 @@ use serde_json::Value as Json;
 
 use crate::services::{TotpInvitations, TotpMailLogin, TotpMailPolicy};
 
-/// The second factor by email of the users a policy requires it of, when
-/// they have no authenticator app (Odoo's `res.users` in `auth_totp_mail`),
-/// and the invitation to use 2FA.
 #[extend(model = "res.users")]
 pub struct UserTotpMail {}
 
 #[methods]
 impl UserTotpMail {
-    /// Invite to use 2FA
     #[api(write)]
     async fn action_totp_invite(
         environment: &mut Environment,

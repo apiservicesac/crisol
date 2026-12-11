@@ -10,8 +10,6 @@ use crisol_security::Authenticator;
 use crisol_testkit::TestDatabase;
 use serde_json::{Value as Json, json};
 
-/// `auth_totp` installed and Ann, an internal user with a password, logged
-/// in (her session's identity freshly checked).
 async fn database(label: &str) -> (TestDatabase, i64, i64) {
     let database = TestDatabase::with_modules(label, &[&BaseModule, &AuthTotpModule]).await;
     let mut environment = database.company_environment().await;
@@ -66,7 +64,6 @@ fn current_code(secret: &str) -> String {
     totp.code(u64::try_from(Utc::now().timestamp() / Totp::TIMESTEP).unwrap())
 }
 
-/// Enables Ann's second factor through the activation dialog; answers her secret.
 async fn enable(environment: &mut Environment, ann: i64) -> String {
     let action = environment
         .browse("res.users", vec![ann])

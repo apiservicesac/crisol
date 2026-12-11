@@ -5,9 +5,6 @@ use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 use super::{CurrentPartner, EmailLayout, FollowerSubscriptions, MessagePoster, PostedMessage};
 use crate::models::{Activity, ActivityType};
 
-/// What happens when an activity is planned or given to someone else (Odoo's
-/// `mail.activity` `create` and `write`): the assignee follows the record
-/// and, when someone else assigned it, is told in their inbox or by email.
 pub struct ActivityObserver;
 
 impl ActivityObserver {

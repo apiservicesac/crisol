@@ -2,9 +2,6 @@ use crisol_core::BoxFuture;
 use crisol_orm::sql::SqlStatement;
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
-/// `sms.sms_gc`: deletes the SMS marked for deletion once sent, in base's
-/// daily auto-vacuum (Odoo's `sms.sms._gc_device`); their notifications
-/// stay.
 pub struct SentSmsCleanup;
 
 impl SentSmsCleanup {

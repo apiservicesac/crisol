@@ -7,17 +7,12 @@ use crisol_orm::{Environment, OrmError};
 use super::{SmsFailure, SmsQueue, SmsRecipient};
 use crate::models::Sms;
 
-/// Sends an SMS about a record and logs it in its chatter (Odoo's
-/// `_message_sms` and `_notify_thread_by_sms`): an SMS note, one queued
-/// `sms.sms` per recipient (numbers in E.164 when they can be read) and
-/// its SMS notification. The queue sends them after the commit.
 pub struct SmsPoster;
 
 impl SmsPoster {
     pub const MESSAGE_TYPE: &'static str = "sms";
     pub const NOTIFICATION_TYPE: &'static str = "sms";
 
-    /// Answers the message's id.
     pub async fn post(
         environment: &mut Environment,
         model: &str,
@@ -53,7 +48,6 @@ impl SmsPoster {
         Ok(message_id)
     }
 
-    /// Queues SMS to numbers, without a message (the composer's numbers mode).
     pub async fn send_to_numbers(
         environment: &mut Environment,
         text: &str,

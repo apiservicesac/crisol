@@ -3,9 +3,6 @@ use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{Environment, OrmError};
 use crisol_security::UserContextLoader;
 
-/// Who must give a second factor even without an authenticator app
-/// (`auth_totp.policy`): employees (internal users) or every user, who then
-/// get a code by email (Odoo's `totp_mail`).
 pub struct TotpMailPolicy;
 
 impl TotpMailPolicy {

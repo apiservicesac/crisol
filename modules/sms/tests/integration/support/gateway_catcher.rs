@@ -4,9 +4,6 @@ use crisol_transport::EgressPolicy;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
-/// A throwaway SMS gateway on a local port: answers every request with the
-/// next status of `statuses` (the last one repeats) and keeps the requests
-/// it received. Tests never reach a real gateway.
 pub struct GatewayCatcher {
     pub url: String,
     requests: Arc<Mutex<Vec<String>>>,
@@ -73,7 +70,6 @@ impl GatewayCatcher {
         self.requests.lock().unwrap().clone()
     }
 
-    /// The bodies of the requests received, as JSON.
     pub fn bodies(&self) -> Vec<serde_json::Value> {
         self.requests()
             .iter()

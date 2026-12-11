@@ -11,18 +11,9 @@ use serde_json::json;
 use super::{CurrentPartner, FollowerSubscriptions, PostedMessage, RecipientNotifier};
 use crate::models::Message;
 
-/// Creates the messages of records' chatters and tells the people they
-/// concern (Odoo's `message_post`, `_message_log` and `_message_log_batch`).
-/// Access to the records is checked by the caller; messages are written as
-/// the superuser. Posting on many records costs the same few statements as
-/// posting on one: the author, subtypes and record names are resolved
-/// once, and the messages, their tracking values, followers and
-/// notifications are created in bulk.
 pub struct MessagePoster;
 
 impl MessagePoster {
-    /// Posts `posted` on the record as the environment's user; answers the
-    /// message id.
     pub async fn post(
         environment: &mut Environment,
         model: &str,
@@ -33,8 +24,6 @@ impl MessagePoster {
         Ok(ids.first().copied().unwrap_or_default())
     }
 
-    /// Posts one message per `(record id, message)` as the environment's
-    /// user; answers the message ids, in order.
     pub async fn post_many(
         environment: &mut Environment,
         model: &str,
@@ -141,7 +130,6 @@ impl MessagePoster {
         Ok(message_ids)
     }
 
-    /// Creates the messages and moves their attachments onto their records.
     async fn create(
         environment: &mut Environment,
         model: &str,
@@ -167,17 +155,11 @@ impl MessagePoster {
         Ok(message_ids)
     }
 
-    /// What makes the `Message-Id` of the messages of one call unique: the
-    /// time and a random number (Odoo's `generate_tracking_message_id`),
-    /// from the randomly seeded keys of the standard library's hasher.
     fn nonce() -> String {
         let random = RandomState::new().build_hasher().finish();
         format!("{}.{random:016x}", Utc::now().timestamp_micros())
     }
 
-    /// The attachments a message may take: those already on the record,
-    /// and those of no record (just uploaded) that the poster uploaded
-    /// (Odoo's `_check_attachments_access`); the superuser takes any.
     async fn attachable(
         environment: &mut Environment,
         model: &str,
@@ -217,7 +199,6 @@ impl MessagePoster {
             .collect())
     }
 
-    /// `"Name" <email>` of a contact with an email.
     pub async fn formatted_email(
         environment: &mut Environment,
         partner_id: i64,

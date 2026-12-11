@@ -6,10 +6,6 @@ use crisol_orm::{Environment, OrmError};
 use super::{ActivityStates, EmailLayout, MessagePoster, PostedMessage};
 use crate::models::{Activity, ActivityType};
 
-/// Marks activities done (Odoo's `_action_done`): logs on each record which
-/// activity was done, with its note and the feedback, under the Activities
-/// subtype, then archives the activity with its done date. Users assigned
-/// to an activity may mark it done without access to the record.
 pub struct ActivityCompletion;
 
 impl ActivityCompletion {

@@ -4,14 +4,9 @@ use crisol_core::{
 
 use crate::services::PhoneSearch;
 
-/// `phone_mobile_search`: a field without value that searches the phone
-/// numbers of a record however they were typed (Odoo's
-/// `mail.thread.phone.phone_mobile_search`).
 pub struct PhoneMobileSearch;
 
 impl PhoneMobileSearch {
-    /// The number fields searched besides the sanitized number (Odoo's
-    /// `_phone_get_number_fields`: Odoo 19 contacts have only `phone`).
     pub const NUMBER_FIELDS: [&'static str; 1] = ["phone"];
 }
 

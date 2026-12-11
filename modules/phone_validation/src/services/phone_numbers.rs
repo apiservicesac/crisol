@@ -2,18 +2,12 @@ use phonenumber::{ParseError, PhoneNumber, country};
 
 use super::{PhoneCountry, PhoneFormat, PhoneNumberError};
 
-/// Parses, validates and formats phone numbers with the metadata of
-/// libphonenumber (the `phonenumber` crate), as Odoo's `phone_parse` and
-/// `phone_format`: a national number is read for the given country, a
-/// number written with `00` or without `+` that is too long is read again
-/// as international.
 pub struct PhoneNumbers;
 
 impl PhoneNumbers {
     pub const INTERNATIONAL_PREFIX: &'static str = "+";
     pub const DIALED_INTERNATIONAL_PREFIX: &'static str = "00";
 
-    /// The number, valid for its country.
     pub fn parse(number: &str, country: &PhoneCountry) -> Result<PhoneNumber, PhoneNumberError> {
         let trimmed = number.trim_start();
         match Self::parse_valid(number, country) {
@@ -33,8 +27,6 @@ impl PhoneNumbers {
         }
     }
 
-    /// The number written in `format`; `National` keeps numbers of another
-    /// country international, as Odoo does.
     pub fn format(
         number: &str,
         country: &PhoneCountry,
@@ -50,7 +42,6 @@ impl PhoneNumbers {
         Ok(parsed.format().mode(format.mode()).to_string())
     }
 
-    /// `+51987654321`, or `None` when the number cannot be read.
     pub fn sanitize(number: &str, country: &PhoneCountry) -> Option<String> {
         Self::format(number, country, PhoneFormat::E164).ok()
     }

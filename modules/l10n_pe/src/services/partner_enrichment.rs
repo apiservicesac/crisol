@@ -5,10 +5,6 @@ use serde_json::{Map, Value as Json, json};
 
 use super::{TaxpayerLookup, TaxpayerRecord};
 
-/// The values a contact form takes from a RUC or DNI lookup (Odoo's partner
-/// autocomplete, filled from SUNAT/RENIEC): name, tax ID, company or person,
-/// address with its department from the ubigeo, Peru, and SUNAT's status
-/// and domicile condition. In the API's response encoding.
 pub struct PartnerEnrichment;
 
 impl PartnerEnrichment {
@@ -79,7 +75,6 @@ impl PartnerEnrichment {
         }
     }
 
-    /// A many2one value as the API reads it: `[id, "name"]`.
     async fn link(environment: &mut Environment, model: &str, id: i64) -> Result<Json, OrmError> {
         let names = environment
             .as_superuser(async |environment| environment.display_names(model, &[id]).await)

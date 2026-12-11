@@ -8,9 +8,6 @@ use serde_json::{Value as Json, json};
 use super::{ActivityStates, NextActivityField};
 use crate::models::Activity;
 
-/// The computed fields of `mail.activity.mixin`: each record's open
-/// activity with the nearest deadline, read as the superuser (Odoo's
-/// `_compute_activity_state` and siblings).
 pub struct ActivitySummary;
 
 impl ActivitySummary {

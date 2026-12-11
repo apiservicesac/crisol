@@ -2,8 +2,6 @@ use crisol_core::typed::Many2one;
 use crisol_macros::model;
 use crisol_module_base::models::View;
 
-/// `report.layout`: a design of printed documents (Light, Boxed, Bold,
-/// Striped) and the QWeb template that draws it.
 #[model(
     name = "report.layout",
     description = "Report Layout",

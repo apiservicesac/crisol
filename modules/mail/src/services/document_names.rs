@@ -5,12 +5,9 @@ use crisol_module_base::models::ReflectedModel;
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
-/// Names of the records and models messages and activities point at.
 pub struct DocumentNames;
 
 impl DocumentNames {
-    /// The model's label in the environment's language (`ir.model.name`),
-    /// its technical name when it is not reflected.
     pub async fn model_label(
         environment: &mut Environment,
         model: &str,
@@ -22,7 +19,6 @@ impl DocumentNames {
             .unwrap_or_else(|| model.to_owned()))
     }
 
-    /// `ir.model` id and label of each model.
     async fn models(
         environment: &mut Environment,
         models: &[String],
@@ -57,7 +53,6 @@ impl DocumentNames {
             .collect())
     }
 
-    /// Compute method of `mail.activity.res_model_id`.
     pub async fn model_ids(
         environment: &mut Environment,
         arguments: &Json,
@@ -83,7 +78,6 @@ impl DocumentNames {
         ))
     }
 
-    /// Compute method of `mail.activity.res_name`: the record's display name.
     pub async fn names(environment: &mut Environment, arguments: &Json) -> Result<Json, OrmError> {
         let records = ComputeArguments::records(arguments);
         let mut names = Vec::with_capacity(records.len());

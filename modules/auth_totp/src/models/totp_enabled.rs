@@ -1,6 +1,5 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
-/// `totp_enabled`: the user has a TOTP secret.
 pub struct TotpEnabled;
 
 impl FieldComputer for TotpEnabled {

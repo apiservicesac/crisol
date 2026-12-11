@@ -3,8 +3,6 @@ use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 use crate::services::SmsQueue;
 
-/// `sms.process_queue`: sends the due queued SMS, the job of the "SMS: SMS
-/// Queue Manager" scheduled action.
 pub struct SmsQueueJob;
 
 impl SmsQueueJob {

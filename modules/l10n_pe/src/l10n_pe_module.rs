@@ -5,8 +5,6 @@ use crisol_orm::{Module, RegistryBuilder};
 use crate::models::{CountryStateUbigeo, LookupSettings, PartnerTaxpayer};
 use crate::services::TaxpayerLookup;
 
-/// Registers the Peruvian extensions, data, views and translations, and the
-/// RUC/DNI lookup of contacts.
 pub struct L10nPeModule;
 
 #[module(manifest = "manifest.toml")]

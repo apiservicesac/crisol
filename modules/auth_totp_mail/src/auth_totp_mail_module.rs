@@ -8,8 +8,6 @@ use crate::models::{TotpMailSettings, UserTotpMail};
 use crate::routes::SecondFactorResendRoute;
 use crate::services::{SecurityUpdateNotifier, TotpInvitations, TotpMailLogin};
 
-/// Registers the second factor by email, its policy setting, the security
-/// update emails and the invitation to use 2FA.
 pub struct AuthTotpMailModule;
 
 #[module(manifest = "manifest.toml")]

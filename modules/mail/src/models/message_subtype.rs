@@ -1,8 +1,6 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
 
-/// `mail.message.subtype`: what a message is about (a discussion, a note,
-/// an activity done, a stage change), which followers choose to be told of.
 #[model(
     name = "mail.message.subtype",
     description = "Message subtypes",

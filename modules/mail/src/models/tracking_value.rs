@@ -5,9 +5,6 @@ use crisol_module_base::models::{Currency, ReflectedField};
 
 use super::Message;
 
-/// `mail.tracking.value`: one field's value before and after a change,
-/// logged on a message, stored by kind as Odoo does (a many2one keeps its
-/// id and its name, a selection its label).
 #[model(
     name = "mail.tracking.value",
     description = "Mail Tracking Value",

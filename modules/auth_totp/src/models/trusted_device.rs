@@ -3,10 +3,6 @@ use crisol_core::typed::Many2one;
 use crisol_macros::model;
 use crisol_module_base::models::User;
 
-/// `auth_totp.device`: a browser a user chose to trust after giving their
-/// second factor ("Don't ask again on this device"). The browser keeps a
-/// random key in its `td_id` cookie; the database keeps its SHA-256, as
-/// for API keys (Odoo stores them as `browser` API keys).
 #[model(
     name = "auth_totp.device",
     description = "Authentication Device",
