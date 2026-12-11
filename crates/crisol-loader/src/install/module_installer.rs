@@ -82,14 +82,15 @@ impl ModuleInstaller {
             languages = active;
             report.modules.push(name);
         }
-        for module in available
-            .iter()
-            .filter(|module| !report.modules.contains(&module.manifest().name))
-        {
-            ModuleRecorder::record_available(environment, &module.manifest(), &mut loaded).await?;
+        for module in available {
+            let manifest = module.manifest();
+            if !report.modules.contains(&manifest.name) {
+                ModuleRecorder::record_available(environment, &manifest, &mut loaded).await?;
+            }
         }
-        let modules = report.modules.clone();
+        let modules = std::mem::take(&mut report.modules);
         OrphanCleaner::clean(environment, &modules, &loaded, &mut report).await?;
+        report.modules = modules;
         Ok(report)
     }
 }
