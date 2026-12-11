@@ -3,6 +3,7 @@ use std::time::Instant;
 
 use crisol_core::{Domain, DomainParser, FieldValues, Value};
 use crisol_loader::ModuleInstaller;
+use crisol_module_base::models::{Partner, User};
 use crisol_orm::{Environment, Module, Registry, RegistryBuilder, SearchOptions};
 use crisol_security::{PermissionEngine, UserContext, UserContextLoader};
 use rust_decimal::Decimal;
@@ -18,7 +19,6 @@ impl BenchCommand {
     pub(crate) const DATABASE: &'static str = "crisol_bench";
     pub(crate) const LINES_PER_ORDER: usize = 10;
     pub(crate) const PAGE_SIZE: i64 = 80;
-    pub(crate) const USER_MODEL: &'static str = "res.users";
 
     pub(crate) async fn run(
         database_url: &str,
@@ -77,7 +77,7 @@ impl BenchCommand {
             })
             .collect();
         let started = Self::mark(&environment);
-        let created = environment.create("res.partner", partners).await?;
+        let created = environment.create(Partner::NAME, partners).await?;
         steps.push(Self::step(
             &environment,
             started,
@@ -93,12 +93,12 @@ impl BenchCommand {
         let started = Self::mark(&environment);
         let page = environment
             .search(
-                "res.partner",
+                Partner::NAME,
                 &domain,
                 &SearchOptions::new().limit(Self::PAGE_SIZE),
             )
             .await?;
-        environment.search_count("res.partner", &domain).await?;
+        environment.search_count(Partner::NAME, &domain).await?;
         steps.push(Self::step(
             &environment,
             started,
@@ -110,14 +110,14 @@ impl BenchCommand {
         let started = Self::mark(&environment);
         let page = environment
             .search(
-                "res.partner",
+                Partner::NAME,
                 &broad,
                 &SearchOptions::new().limit(Self::PAGE_SIZE),
             )
             .await?;
         environment
             .search_count_with(
-                "res.partner",
+                Partner::NAME,
                 &broad,
                 &SearchOptions::new().count_limit(10_001),
             )
@@ -131,7 +131,7 @@ impl BenchCommand {
 
         let started = Self::mark(&environment);
         let first_page = environment.browse(
-            "res.partner",
+            Partner::NAME,
             created.ids()[..(Self::PAGE_SIZE as usize).min(records)].to_vec(),
         );
         first_page
@@ -146,7 +146,7 @@ impl BenchCommand {
 
         let started = Self::mark(&environment);
         let groups = environment
-            .read_group("res.partner", &Domain::all(), "city", &[])
+            .read_group(Partner::NAME, &Domain::all(), "city", &[])
             .await?;
         steps.push(Self::step(
             &environment,
@@ -158,7 +158,7 @@ impl BenchCommand {
         let tenth = records / 10;
         let started = Self::mark(&environment);
         environment
-            .browse("res.partner", created.ids()[..tenth].to_vec())
+            .browse(Partner::NAME, created.ids()[..tenth].to_vec())
             .write(&mut environment, FieldValues::new().with("city", "Cusco"))
             .await?;
         steps.push(Self::step(
@@ -174,7 +174,7 @@ impl BenchCommand {
         let started = Self::mark(&environment);
         environment
             .browse(
-                "res.partner",
+                Partner::NAME,
                 created.ids()[tenth..tenth + hundredth].to_vec(),
             )
             .write(
@@ -278,7 +278,7 @@ impl BenchCommand {
         let mut environment = Environment::begin(registry.clone(), pool).await?;
         let found = environment
             .search(
-                Self::USER_MODEL,
+                User::NAME,
                 &Domain::equal("login", serde_json::json!(login)),
                 &SearchOptions::new().limit(1),
             )

@@ -3,6 +3,7 @@ use std::sync::Arc;
 use crisol_core::{
     AggregateDefinition, FieldDefinition, ModelDefinition, ModuleManifest, OnDelete,
 };
+use crisol_module_base::models::Partner;
 use crisol_orm::{Module, RegistryBuilder};
 
 use super::line_subtotal::LineSubtotal;
@@ -22,7 +23,7 @@ impl Module for BenchModule {
         registry.model(
             ModelDefinition::new("bench.order", "Benchmark order")
                 .field(FieldDefinition::char("name").required())
-                .field(FieldDefinition::many2one("partner_id", "res.partner").required())
+                .field(FieldDefinition::many2one("partner_id", Partner::NAME).required())
                 .field(FieldDefinition::one2many(
                     "line_ids",
                     "bench.order.line",

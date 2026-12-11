@@ -6,9 +6,6 @@
 # add a line. `make snapshots` lowers or removes the entries that shrank.
 #
 # <count> <file> <word>
-1 crates/crisol-cli/src/bench/bench_module.rs res.partner
-9 crates/crisol-cli/src/commands/bench_command.rs res.partner
-1 crates/crisol-cli/src/commands/bench_command.rs res.users
 1 crates/crisol-core/src/access/base_groups.rs base.group_erp_manager
 1 crates/crisol-core/src/access/base_groups.rs base.group_no_one
 1 crates/crisol-core/src/access/base_groups.rs base.group_system
