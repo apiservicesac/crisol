@@ -1,7 +1,7 @@
 use chrono::{Duration, Utc};
 use crisol_core::{Domain, DomainOperator, FieldKind, FieldValues, Value};
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{Environment, SearchOptions};
+use crisol_orm::{Environment, ModelSchema, SearchOptions};
 use serde_json::json;
 
 use crate::{
@@ -35,7 +35,8 @@ impl Authenticator {
         login: &str,
         password: &str,
     ) -> Result<i64, SecurityError> {
-        let domain = Domain::equal("login", json!(login)).and(Domain::equal("active", json!(true)));
+        let domain = Domain::equal("login", json!(login))
+            .and(Domain::equal(ModelSchema::ACTIVE, json!(true)));
         let users = environment
             .search_read(
                 UserContextLoader::USER_MODEL,

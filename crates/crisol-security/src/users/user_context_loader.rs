@@ -1,6 +1,6 @@
 use crisol_core::{FieldKind, Value};
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{Environment, OrmError};
+use crisol_orm::{Environment, ModelSchema, OrmError};
 use sqlx::Row;
 
 use crate::{SecurityError, SecuritySchema, UserContext};
@@ -23,7 +23,7 @@ impl UserContextLoader {
             "login",
             "lang",
             "tz",
-            "active",
+            ModelSchema::ACTIVE,
             "company_id",
             "company_ids",
         ];
@@ -32,7 +32,7 @@ impl UserContextLoader {
             .read(environment, &fields)
             .await?;
         let user = users.first().ok_or(SecurityError::NotAuthenticated)?;
-        if user.get("active") != Some(&Value::Boolean(true)) {
+        if user.get(ModelSchema::ACTIVE) != Some(&Value::Boolean(true)) {
             return Err(SecurityError::NotAuthenticated);
         }
         let text = |field: &str| {

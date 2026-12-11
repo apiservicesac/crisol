@@ -58,6 +58,9 @@ impl ModelSchema {
     pub const PARENT_PATH: &'static str = "parent_path";
     /// The default `rec_name`.
     pub const NAME: &'static str = "name";
+    /// The boolean field that archives a record when false; searches skip
+    /// archived records unless the domain mentions it.
+    pub const ACTIVE: &'static str = "active";
     /// The many2one holding the currency of the monetary fields of a model.
     pub const CURRENCY_FIELD: &'static str = "currency_id";
 

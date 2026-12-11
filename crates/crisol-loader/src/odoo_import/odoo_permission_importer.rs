@@ -1,5 +1,5 @@
 use crisol_core::{Domain, FieldValues, Value};
-use crisol_orm::{Environment, SearchOptions};
+use crisol_orm::{Environment, ModelSchema, SearchOptions};
 use serde_json::json;
 
 use crate::{
@@ -78,7 +78,7 @@ impl OdooPermissionImporter {
         let mut values = FieldValues::new()
             .with("name", permission.name.as_str())
             .with("model", model.as_str())
-            .with("active", permission.active)
+            .with(ModelSchema::ACTIVE, permission.active)
             .with("scope", "all")
             .with("domain", Value::Null)
             .with("related_field", Value::Null);
@@ -95,7 +95,7 @@ impl OdooPermissionImporter {
                 values.insert("related_field", Value::Text(field));
             }
             Err(reason) => {
-                values.insert("active", Value::Boolean(false));
+                values.insert(ModelSchema::ACTIVE, Value::Boolean(false));
                 note = format!("{note}; inactive: {reason}");
                 report
                     .warnings
@@ -193,7 +193,7 @@ impl OdooPermissionImporter {
                 .and_then(Value::as_integer)
                 .unwrap_or_default();
             let values = if remaining.is_empty() {
-                FieldValues::new().with("active", false)
+                FieldValues::new().with(ModelSchema::ACTIVE, false)
             } else {
                 FieldValues::new().with("operations", remaining.join(","))
             };

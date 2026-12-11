@@ -8,7 +8,7 @@ use crate::access::{Operation, ReadAccess, RecordGuard, SearchPaths};
 use crate::sql::{
     DomainCompiler, OrderClause, SqlFragment, SqlIdentifier, SqlParameters, SqlStatement,
 };
-use crate::{Environment, OrmError, SearchOptions};
+use crate::{Environment, ModelSchema, OrmError, SearchOptions};
 
 /// Runs searches: one SELECT of ids with the domain, the company rule and,
 /// when access is enforced, the user's read rule.
@@ -16,7 +16,6 @@ pub(crate) struct SearchExecutor;
 
 impl SearchExecutor {
     pub(crate) const ALIAS: &'static str = "t0";
-    pub(crate) const ACTIVE_FIELD: &'static str = "active";
 
     pub(crate) async fn search(
         environment: &mut Environment,
@@ -171,14 +170,14 @@ impl SearchExecutor {
         let schema = registry.model(model)?;
         let hides_archived = !include_archived
             && environment.context().active_test()
-            && !domain.mentions(Self::ACTIVE_FIELD)
+            && !domain.mentions(ModelSchema::ACTIVE)
             && schema
-                .field(Self::ACTIVE_FIELD)
+                .field(ModelSchema::ACTIVE)
                 .is_ok_and(|field| field.kind == FieldKind::Boolean);
         let domain = &if hides_archived {
             domain
                 .clone()
-                .and(Domain::equal(Self::ACTIVE_FIELD, true.into()))
+                .and(Domain::equal(ModelSchema::ACTIVE, true.into()))
         } else {
             domain.clone()
         };

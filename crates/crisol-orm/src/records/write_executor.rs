@@ -18,8 +18,6 @@ use crate::{Environment, FieldAttachments, ModelSchema, OrmError, RecordObserver
 pub(crate) struct WriteExecutor;
 
 impl WriteExecutor {
-    pub(crate) const ACTIVE_FIELD: &'static str = "active";
-
     pub(crate) fn write<'a>(
         environment: &'a mut Environment,
         model: &'a str,
@@ -110,11 +108,11 @@ impl WriteExecutor {
         let mut operations = Vec::with_capacity(2);
         if values
             .field_names()
-            .any(|field_name| field_name != Self::ACTIVE_FIELD)
+            .any(|field_name| field_name != ModelSchema::ACTIVE)
         {
             operations.push(Operation::WRITE);
         }
-        if values.contains(Self::ACTIVE_FIELD) {
+        if values.contains(ModelSchema::ACTIVE) {
             operations.push(Operation::ARCHIVE);
         }
         operations

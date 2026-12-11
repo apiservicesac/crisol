@@ -1,5 +1,5 @@
 use crisol_core::{Domain, FieldValues, Value};
-use crisol_orm::{Environment, SearchOptions};
+use crisol_orm::{Environment, ModelSchema, SearchOptions};
 use serde_json::json;
 
 use crate::{LoaderError, TranslationCatalog, TranslationImporter, TranslationOverwrite};
@@ -63,7 +63,10 @@ impl LanguageInstaller {
             .collect();
         environment
             .browse(Self::LANGUAGE_MODEL, ids)
-            .write(environment, FieldValues::new().with("active", true))
+            .write(
+                environment,
+                FieldValues::new().with(ModelSchema::ACTIVE, true),
+            )
             .await?;
         let modules = environment.registry().module_order().to_vec();
         Self::load_terms(environment, catalog, &modules, codes, overwrite).await
