@@ -36,7 +36,7 @@ DOCKER_RUN = docker run --rm --network host \
 	-v $(CURDIR):/workspace -w /workspace \
 	$(RUST_IMAGE)
 
-.PHONY: toolchain build test lint fmt deny bench cargo crisol db-up db-create db-down serve web-install web-dev web-build web-test web-format web-check web-audit e2e-server web-e2e
+.PHONY: toolchain build test snapshots lint fmt deny bench cargo crisol db-up db-create db-down serve web-install web-dev web-build web-test web-format web-check web-audit e2e-server web-e2e
 
 # Builds the toolchain image; Docker's cache makes it instant once built.
 toolchain:
@@ -47,6 +47,12 @@ build: toolchain
 
 test: toolchain
 	$(DOCKER_RUN) cargo test --workspace --all-features
+
+# Rewrites the API snapshots of crisol-server (tests/integration/snapshots)
+# and shrinks the kernel's module-literal allowlist to what the code still
+# needs; review the diff and say why in the commit.
+snapshots: toolchain
+	$(DOCKER_RUN) sh -c "CRISOL_UPDATE_SNAPSHOTS=1 cargo test -p crisol-server -p crisol-cli --all-features --test integration -- snapshot module_literal"
 
 lint: toolchain
 	$(DOCKER_RUN) sh -c "rustup component add clippy rustfmt >/dev/null 2>&1; cargo fmt --all -- --check && cargo clippy --workspace --all-targets --all-features -- -D warnings"

@@ -1,0 +1,52 @@
+# Module words the kernel crates (crates/*/src) still spell in string literals:
+# model names, their tables and external identifiers of modules. The guard
+# (module_literal_guard_test.rs) fails on any word not listed here, and on an
+# entry the code no longer needs. Later blocks of the core refactor move these
+# into modules, kernel contracts or providers until the list is empty; never
+# add a line. `make snapshots` lowers or removes the entries that shrank.
+#
+# <count> <file> <word>
+1 crates/crisol-cli/src/bench/bench_module.rs res.partner
+9 crates/crisol-cli/src/commands/bench_command.rs res.partner
+1 crates/crisol-cli/src/commands/bench_command.rs res.users
+1 crates/crisol-core/src/access/base_groups.rs base.group_erp_manager
+1 crates/crisol-core/src/access/base_groups.rs base.group_no_one
+1 crates/crisol-core/src/access/base_groups.rs base.group_system
+1 crates/crisol-core/src/access/base_groups.rs base.group_user
+1 crates/crisol-jobs/src/models/cron.rs base.autovacuum
+1 crates/crisol-jobs/src/models/job.rs base.autovacuum
+1 crates/crisol-loader/src/odoo_import/odoo_permission_importer.rs ir.access
+1 crates/crisol-loader/src/odoo_import/odoo_permission_importer.rs ir.model.access
+1 crates/crisol-loader/src/odoo_import/odoo_permission_importer.rs ir.rule
+1 crates/crisol-loader/src/odoo_import/odoo_permission_source.rs ir.access
+1 crates/crisol-loader/src/odoo_import/odoo_permission_source.rs ir.model.access
+1 crates/crisol-loader/src/odoo_import/odoo_permission_source.rs ir.rule
+1 crates/crisol-macros/src/model_delegation.rs res.partner
+1 crates/crisol-orm/src/registry/model_schema.rs res.users
+1 crates/crisol-security/src/authentication/api_key_authenticator.rs res.users.apikeys
+1 crates/crisol-security/src/authentication/device_tracker.rs res.device
+1 crates/crisol-security/src/authentication/device_tracker.rs res.device.log
+1 crates/crisol-security/src/authentication/device_tracker.rs res_device
+1 crates/crisol-security/src/authentication/device_tracker.rs res_device_log
+1 crates/crisol-security/src/authentication/session_loader.rs res.groups
+1 crates/crisol-security/src/permissions/permission_policy.rs res.groups
+1 crates/crisol-security/src/permissions/permission_policy.rs res.users
+1 crates/crisol-security/src/security_schema.rs res_company_users_rel
+1 crates/crisol-security/src/security_schema.rs res_groups_implied_rel
+1 crates/crisol-security/src/security_schema.rs res_groups_users_rel
+1 crates/crisol-security/src/security_schema.rs res_partner
+1 crates/crisol-security/src/security_schema.rs res_users
+1 crates/crisol-security/src/security_schema.rs res_users_log
+1 crates/crisol-security/src/users/user_context_loader.rs res.groups
+1 crates/crisol-security/src/users/user_context_loader.rs res.users
+1 crates/crisol-server/src/endpoints/menu_endpoints.rs ir.ui.menu
+1 crates/crisol-server/src/endpoints/permission_endpoints.rs res.groups
+1 crates/crisol-server/src/endpoints/permission_endpoints.rs res.groups.privilege
+1 crates/crisol-server/src/endpoints/report_endpoints.rs ir.actions.report
+1 crates/crisol-server/src/endpoints/session_endpoints.rs res.company
+1 crates/crisol-server/src/interface_groups.rs res.groups
+1 crates/crisol-server/src/openapi/openapi_document.rs base.group_no_one
+1 crates/crisol-server/src/second_factor.rs res.users
+1 crates/crisol-server/src/views/window_action_reader.rs ir.actions.act_window
+1 crates/crisol-test-fixtures/src/sales/company.rs res.company
+1 crates/crisol-test-fixtures/src/sales/partner.rs res.partner
