@@ -229,11 +229,16 @@ impl ModelSchema {
         }
     }
 
+    pub(crate) const MAGIC_FIELDS: [&'static str; 5] = [
+        Self::ID,
+        Self::CREATE_DATE,
+        Self::WRITE_DATE,
+        Self::CREATE_UID,
+        Self::WRITE_UID,
+    ];
+
     pub fn is_magic(name: &str) -> bool {
-        matches!(
-            name,
-            Self::ID | Self::CREATE_DATE | Self::WRITE_DATE | Self::CREATE_UID | Self::WRITE_UID
-        )
+        Self::MAGIC_FIELDS.contains(&name)
     }
 
     fn magic_fields() -> [FieldDefinition; 5] {

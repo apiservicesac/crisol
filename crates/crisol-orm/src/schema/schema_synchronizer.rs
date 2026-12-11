@@ -97,13 +97,7 @@ impl SchemaSynchronizer {
                 &table,
             )))
             .await?;
-        for magic in [
-            ModelSchema::ID,
-            ModelSchema::CREATE_DATE,
-            ModelSchema::WRITE_DATE,
-            ModelSchema::CREATE_UID,
-            ModelSchema::WRITE_UID,
-        ] {
+        for magic in ModelSchema::MAGIC_FIELDS {
             columns.insert((schema.table.clone(), magic.to_owned()), String::new());
         }
         report.tables_created.push(schema.table.clone());
