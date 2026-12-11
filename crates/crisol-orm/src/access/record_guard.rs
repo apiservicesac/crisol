@@ -54,14 +54,10 @@ impl RecordGuard {
         ids: &[i64],
         rules: &[Arc<AccessRule>],
     ) -> Result<(), OrmError> {
-        if ids.is_empty() || !environment.enforces_access() {
+        if !environment.enforces_access() {
             return Ok(());
         }
-        let denied = Self::outside(environment, model, ids, rules).await?;
-        if denied.is_empty() {
-            return Ok(());
-        }
-        Err(Self::refuse(model, rules, denied))
+        Self::ensure(environment, model, ids, rules).await
     }
 
     async fn outside(
