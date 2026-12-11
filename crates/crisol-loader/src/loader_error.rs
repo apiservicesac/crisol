@@ -17,6 +17,8 @@ pub enum LoaderError {
     UnknownLanguage(String),
     #[error("unknown external identifier `{0}`")]
     UnknownExternalIdentifier(String),
+    #[error("unknown module `{0}`")]
+    UnknownModule(String),
     #[error("{path}:{line}: {reason}")]
     Translation {
         path: String,
@@ -47,7 +49,7 @@ impl From<LoaderError> for OrmError {
     fn from(error: LoaderError) -> Self {
         match error {
             LoaderError::Orm(orm) => orm,
-            LoaderError::UnknownExternalIdentifier(_) => {
+            LoaderError::UnknownExternalIdentifier(_) | LoaderError::UnknownModule(_) => {
                 Self::Core(CrisolError::Missing(error.to_string()))
             }
             other => Self::Core(CrisolError::Internal(other.to_string())),

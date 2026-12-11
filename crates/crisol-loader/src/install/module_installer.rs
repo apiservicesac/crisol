@@ -48,7 +48,7 @@ impl ModuleInstaller {
         for name in order {
             let module = modules
                 .get(&name)
-                .ok_or_else(|| LoaderError::UnknownExternalIdentifier(name.clone()))?;
+                .ok_or_else(|| LoaderError::UnknownModule(name.clone()))?;
             ModuleRecorder::record(environment, &module.manifest(), &mut loaded).await?;
             for file in module.data_files() {
                 let (created, updated) =
