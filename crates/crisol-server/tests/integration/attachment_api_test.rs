@@ -25,7 +25,6 @@ struct AttachmentTestServer {
 
 impl AttachmentTestServer {
     const MAX_UPLOAD: usize = 64 * 1024;
-    const BOUNDARY: &'static str = "crisol-test-boundary";
     /// `base` installed with a demo internal user, both users with passwords.
     const TEMPLATE: &'static str = "server_attachments";
 
@@ -140,7 +139,6 @@ impl AttachmentTestServer {
         self.send(request.body(Body::empty()).unwrap()).await
     }
 
-    /// A multipart POST with text fields and `(file name, bytes)` files.
     async fn upload(
         &self,
         path: &str,
@@ -148,40 +146,7 @@ impl AttachmentTestServer {
         fields: &[(&str, &str)],
         files: &[(&str, &[u8])],
     ) -> ApiAnswer {
-        let mut body = Vec::new();
-        for (name, value) in fields {
-            body.extend_from_slice(
-                format!(
-                    "--{}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n",
-                    Self::BOUNDARY
-                )
-                .as_bytes(),
-            );
-        }
-        for (file_name, content) in files {
-            body.extend_from_slice(
-                format!(
-                    "--{}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{file_name}\"\r\n\
-                     Content-Type: application/octet-stream\r\n\r\n",
-                    Self::BOUNDARY
-                )
-                .as_bytes(),
-            );
-            body.extend_from_slice(content);
-            body.extend_from_slice(b"\r\n");
-        }
-        body.extend_from_slice(format!("--{}--\r\n", Self::BOUNDARY).as_bytes());
-        let request = Request::builder()
-            .method("POST")
-            .uri(path)
-            .header(
-                header::CONTENT_TYPE,
-                format!("multipart/form-data; boundary={}", Self::BOUNDARY),
-            )
-            .header(header::COOKIE, cookie)
-            .body(Body::from(body))
-            .unwrap();
-        self.send(request).await
+        self.client.upload(path, cookie, fields, files).await
     }
 
     async fn login(&self, login: &str, password: &str) -> String {
