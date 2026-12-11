@@ -151,6 +151,9 @@
                     <notebook>
                         <page name="note" string="Note">
                             <field name="note"/>
+                            <group>
+                                <field name="imported_from" invisible="not imported_from"/>
+                            </group>
                         </page>
                     </notebook>
                 </sheet>

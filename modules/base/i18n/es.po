@@ -382,6 +382,11 @@ msgid "Access Token"
 msgstr "Token de acceso"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_grant__imported_from__access
+msgid "Access row"
+msgstr "Fila de acceso"
+
+#. module: base
 #: model:res.groups,comment:base.group_user
 msgid "Access to the home menu"
 msgstr "Acceso al menú de inicio"
@@ -8311,6 +8316,11 @@ msgid "Import records"
 msgstr "Importar registros"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__imported_from
+msgid "Imported From"
+msgstr "Importado desde"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model__modules
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__modules
 msgid "In Apps"
@@ -11590,6 +11600,11 @@ msgid "Model Name"
 msgstr "Nombre del modelo"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_grant__imported_from__model_access
+msgid "Model access row"
+msgstr "Fila de acceso al modelo"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_data__model
 msgid "Model of the record"
 msgstr "Modelo del registro"
@@ -14860,6 +14875,11 @@ msgid "Record ID"
 msgstr "ID del registro"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_grant__imported_from__record_rule
+msgid "Record rule"
+msgstr "Regla de registro"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_grant_form
 msgid "Records"
 msgstr "Registros"
@@ -18069,6 +18089,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
 msgid "The key will be deleted once this period has elapsed."
 msgstr "La clave se eliminará después de este periodo."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__imported_from
+msgid "The kind of access file row the permission was imported from"
+msgstr "El tipo de fila del archivo de acceso del que se importó el permiso"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_filters__action_id

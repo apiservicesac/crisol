@@ -12,7 +12,7 @@ use crate::jobs::{
     ExpiredApiKeysCleanup, ExpiredSessionsCleanup, FinishedJobsCleanup, ReportBatch,
     TransientRecordsCleanup, UserLogCleanup,
 };
-use crate::migrations::CreateUserSettings;
+use crate::migrations::{CreateUserSettings, MarkImportedGrants};
 use crate::models::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
     ApiKeyDescription, ApiKeyShow, Attachment, Bank, Company, ConfigParameter, ConfigSettings,
@@ -136,7 +136,7 @@ impl Module for BaseModule {
     }
 
     fn migrations(&self) -> Vec<Arc<dyn ModuleMigration>> {
-        vec![Arc::new(CreateUserSettings)]
+        vec![Arc::new(CreateUserSettings), Arc::new(MarkImportedGrants)]
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

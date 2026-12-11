@@ -148,4 +148,15 @@ pub struct Grant {
     pub domain: Option<String>,
     #[field(string = "Note", help = "Why the permission exists", text)]
     pub note: Option<String>,
+    #[field(
+        string = "Imported From",
+        help = "The kind of access file row the permission was imported from",
+        selection = [
+            ("model_access", "Model access row"),
+            ("record_rule", "Record rule"),
+            ("access", "Access row")
+        ],
+        readonly
+    )]
+    pub imported_from: Option<String>,
 }
