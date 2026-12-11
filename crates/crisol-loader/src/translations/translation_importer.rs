@@ -11,7 +11,7 @@ use crate::{
 /// bulk, like Odoo's `TranslationImporter`: whole values of translatable
 /// fields (`model:`) and terms of fields translated by terms (`model_terms:`).
 #[derive(Debug, Default)]
-pub struct TranslationImporter {
+pub(crate) struct TranslationImporter {
     /// (model, field) → external identifier → language → translation.
     model_translations: BTreeMap<(String, String), BTreeMap<String, BTreeMap<String, String>>>,
     /// (model, field) → external identifier → term translations.
@@ -19,13 +19,13 @@ pub struct TranslationImporter {
 }
 
 impl TranslationImporter {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
     /// Adds the translated entries of a file read for `language`; a later
     /// file overrides an earlier one.
-    pub fn load(&mut self, file: &PoFile, language: &str) {
+    pub(crate) fn load(&mut self, file: &PoFile, language: &str) {
         for entry in file.entries.iter().filter(|entry| entry.is_translated()) {
             for reference in &entry.references {
                 match reference {
@@ -59,11 +59,11 @@ impl TranslationImporter {
         }
     }
 
-    pub fn is_empty(&self) -> bool {
+    pub(crate) fn is_empty(&self) -> bool {
         self.model_translations.is_empty() && self.term_translations.is_empty()
     }
 
-    pub async fn save(
+    pub(crate) async fn save(
         self,
         environment: &mut Environment,
         overwrite: TranslationOverwrite,

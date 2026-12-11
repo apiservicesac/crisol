@@ -13,16 +13,16 @@ use crate::{LoaderError, ModuleRecorder};
 /// `ir.module.module` before anything changes, and a migration runs when
 /// it lies after that version and up to the manifest's. `ir.module.module`
 /// then records the new version (`ModuleRecorder`), so a migration runs once.
-pub struct MigrationRunner {
+pub(crate) struct MigrationRunner {
     installed: HashMap<String, ModuleVersion>,
 }
 
 impl MigrationRunner {
     /// The states of a module whose data is in the database.
-    pub const INSTALLED_STATES: [&'static str; 3] = ["installed", "to upgrade", "to remove"];
+    pub(crate) const INSTALLED_STATES: [&'static str; 3] = ["installed", "to upgrade", "to remove"];
 
     /// The installed versions; none on a database without `ir.module.module`.
-    pub async fn read(environment: &mut Environment) -> Result<Self, LoaderError> {
+    pub(crate) async fn read(environment: &mut Environment) -> Result<Self, LoaderError> {
         let registry = environment.registry().clone();
         let Ok(schema) = registry.model(ModuleRecorder::MODULE_MODEL) else {
             return Ok(Self {
@@ -70,7 +70,7 @@ impl MigrationRunner {
     }
 
     /// Runs the `pre` step of the module's due migrations; answers how many ran.
-    pub async fn pre(
+    pub(crate) async fn pre(
         &self,
         environment: &mut Environment,
         module: &dyn Module,
@@ -83,7 +83,7 @@ impl MigrationRunner {
     }
 
     /// Runs the `post` step of the module's due migrations.
-    pub async fn post(
+    pub(crate) async fn post(
         &self,
         environment: &mut Environment,
         module: &dyn Module,

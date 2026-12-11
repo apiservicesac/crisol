@@ -2,14 +2,14 @@ use crisol_core::CrisolError;
 
 /// How date and datetime fields are bucketed when grouping (`date_order:month`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DateGranularity {
+pub(crate) enum DateGranularity {
     Day,
     Month,
     Year,
 }
 
 impl DateGranularity {
-    pub fn parse(text: &str) -> Result<Self, CrisolError> {
+    pub(crate) fn parse(text: &str) -> Result<Self, CrisolError> {
         match text {
             "day" => Ok(Self::Day),
             "month" => Ok(Self::Month),
@@ -21,7 +21,7 @@ impl DateGranularity {
     }
 
     /// `to_char` pattern of the bucket label, e.g. `2026-12` for months.
-    pub fn pattern(self) -> &'static str {
+    pub(crate) fn pattern(self) -> &'static str {
         match self {
             Self::Day => "YYYY-MM-DD",
             Self::Month => "YYYY-MM",

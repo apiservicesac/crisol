@@ -8,10 +8,10 @@ use crate::{PermissionSubject, SecurityError, SecuritySchema, UserContext};
 
 /// Loads the permission subject of a user in one query: groups through
 /// `implied_ids` and the permission generation.
-pub struct SubjectLoader;
+pub(crate) struct SubjectLoader;
 
 impl SubjectLoader {
-    pub async fn load(
+    pub(crate) async fn load(
         environment: &mut Environment,
         user: &UserContext,
     ) -> Result<PermissionSubject, SecurityError> {

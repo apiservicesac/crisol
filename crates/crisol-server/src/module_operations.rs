@@ -14,14 +14,14 @@ use crate::{ApiError, ServerState};
 /// then a registry with the new set of modules installs and updates them
 /// all in one transaction and replaces the server's registry. Tables and
 /// columns of removed modules stay, as Crisol never drops them.
-pub struct ModuleOperations;
+pub(crate) struct ModuleOperations;
 
 impl ModuleOperations {
-    pub const MODULE_MODEL: &'static str = "ir.module.module";
-    pub const TO_INSTALL: &'static str = "to install";
-    pub const TO_REMOVE: &'static str = "to remove";
-    pub const TO_UPGRADE: &'static str = "to upgrade";
-    pub const UNINSTALLED: &'static str = "uninstalled";
+    pub(crate) const MODULE_MODEL: &'static str = "ir.module.module";
+    pub(crate) const TO_INSTALL: &'static str = "to install";
+    pub(crate) const TO_REMOVE: &'static str = "to remove";
+    pub(crate) const TO_UPGRADE: &'static str = "to upgrade";
+    pub(crate) const UNINSTALLED: &'static str = "uninstalled";
 
     pub(crate) async fn apply_pending(state: &ServerState) -> Result<(), ApiError> {
         let mut environment = state.begin_environment().await?;

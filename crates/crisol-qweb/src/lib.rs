@@ -11,7 +11,8 @@ mod rendering;
 mod templates;
 mod values;
 
-pub use expressions::{BuiltinFunction, ExpressionEvaluator, FormatPart, FormatString, QwebLambda};
+pub(crate) use expressions::BuiltinFunction;
+pub use expressions::{ExpressionEvaluator, FormatPart, FormatString, QwebLambda};
 pub use qweb_error::QwebError;
 use rendering::TextFormatter;
 pub use rendering::{HtmlEscaper, QwebContext, QwebRenderer, QwebScope};
@@ -21,7 +22,6 @@ pub use templates::{
     TemplateCompiler, TemplateElement, TemplateNode,
 };
 use values::RecordsMethods;
-pub use values::{
-    QwebRecords, QwebValue, ValueArithmetic, ValueComparison, ValueDisplay, ValueIterator,
-    ValueMethods,
-};
+pub(crate) use values::ValueComparison;
+pub(crate) use values::ValueIterator;
+pub use values::{QwebRecords, QwebValue, ValueArithmetic, ValueDisplay, ValueMethods};

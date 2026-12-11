@@ -13,7 +13,7 @@ use crate::{ApiError, ForwardedHeaders};
 /// subdomain) is refused. Older browsers send `Origin` instead, which
 /// must name the host the request was sent to. Programs, which send
 /// neither, are not browsers and carry no ambient cookie.
-pub struct CrossSiteGuard;
+pub(crate) struct CrossSiteGuard;
 
 impl CrossSiteGuard {
     pub(crate) const FETCH_SITE: &'static str = "sec-fetch-site";
@@ -22,7 +22,7 @@ impl CrossSiteGuard {
     /// and report attachments.
     pub(crate) const GUARDED_GET_PREFIX: &'static str = "/report/";
 
-    pub async fn check(request: Request, next: Next) -> Response {
+    pub(crate) async fn check(request: Request, next: Next) -> Response {
         if Self::guarded(request.method(), request.uri().path())
             && !Self::same_origin(request.headers())
         {

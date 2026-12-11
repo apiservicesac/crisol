@@ -2,10 +2,10 @@ use crate::{QwebError, QwebValue};
 
 /// What Python gives when iterating a value: list items, dict keys, single
 /// records, the characters of a string.
-pub struct ValueIterator;
+pub(crate) struct ValueIterator;
 
 impl ValueIterator {
-    pub fn items(value: &QwebValue) -> Result<Vec<QwebValue>, QwebError> {
+    pub(crate) fn items(value: &QwebValue) -> Result<Vec<QwebValue>, QwebError> {
         Ok(match value {
             QwebValue::List(items) => items.iter().cloned().collect(),
             QwebValue::Dict(entries) => entries.iter().map(|(key, _)| key.clone()).collect(),

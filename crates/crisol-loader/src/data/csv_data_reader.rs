@@ -5,7 +5,7 @@ use crate::LoaderError;
 /// Reads an Odoo-style CSV data file: the model comes from the file name
 /// (`security/ir.model.access.csv`), the `id` column is the external
 /// identifier and `field:id` columns are references.
-pub struct CsvDataReader;
+pub(crate) struct CsvDataReader;
 
 impl CsvDataReader {
     pub(crate) const IDENTIFIER_COLUMN: &'static str = "id";
@@ -15,7 +15,7 @@ impl CsvDataReader {
         path.ends_with(".csv")
     }
 
-    pub fn read(path: &str, content: &str) -> Result<Vec<DataRecord>, LoaderError> {
+    pub(crate) fn read(path: &str, content: &str) -> Result<Vec<DataRecord>, LoaderError> {
         let invalid = |reason: String| LoaderError::File {
             path: path.to_owned(),
             reason,

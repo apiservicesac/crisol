@@ -10,7 +10,7 @@ use crate::{Cron, JobsError};
 /// failures; a failure counts, and a cron that failed at least
 /// `MIN_FAILURE_COUNT_BEFORE_DEACTIVATION` times in a row over more than
 /// `MIN_DAYS_BEFORE_DEACTIVATION` days is deactivated.
-pub struct CronOutcome;
+pub(crate) struct CronOutcome;
 
 impl CronOutcome {
     pub(crate) const MIN_FAILURE_COUNT_BEFORE_DEACTIVATION: i64 = 5;
@@ -35,7 +35,10 @@ impl CronOutcome {
     }
 
     /// Counts a failed run; returns whether the cron was deactivated.
-    pub async fn failed(environment: &mut Environment, cron_id: i64) -> Result<bool, JobsError> {
+    pub(crate) async fn failed(
+        environment: &mut Environment,
+        cron_id: i64,
+    ) -> Result<bool, JobsError> {
         let mut parameters = SqlParameters::new();
         let cron = parameters.push_value(&FieldKind::Integer, &Value::Integer(cron_id))?;
         let count = parameters.push_value(

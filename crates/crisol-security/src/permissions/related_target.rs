@@ -1,6 +1,6 @@
 /// What the `related` scope of a grant follows from a record.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum RelatedTarget {
+pub(crate) enum RelatedTarget {
     /// A stored many2one `field` to records of `comodel`.
     Record { comodel: String, field: String },
     /// A record reference (Odoo's `Many2oneReference`): the integer `field`

@@ -15,7 +15,7 @@ pub use attempt_limiter::AttemptLimiter;
 pub use authenticator::Authenticator;
 pub use client_description::ClientDescription;
 pub use device_tracker::DeviceTracker;
-pub use password_digest::PasswordDigest;
+pub(crate) use password_digest::PasswordDigest;
 pub use resolved_session::ResolvedSession;
 pub use session_loader::SessionLoader;
 pub use session_token::SessionToken;

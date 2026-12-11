@@ -12,13 +12,13 @@ use crate::SecurityError;
 /// blocking pool, a few at a time (`MAX_CONCURRENT_PER_CORE` per core):
 /// a burst of logins waits instead of exhausting memory or stalling the
 /// async workers.
-pub struct PasswordDigest;
+pub(crate) struct PasswordDigest;
 
 impl PasswordDigest {
     pub(crate) const MINIMUM_LENGTH: usize = 8;
-    pub const MAX_CONCURRENT_PER_CORE: usize = 2;
+    pub(crate) const MAX_CONCURRENT_PER_CORE: usize = 2;
 
-    pub async fn hash(password: &str) -> Result<String, SecurityError> {
+    pub(crate) async fn hash(password: &str) -> Result<String, SecurityError> {
         if password.chars().count() < Self::MINIMUM_LENGTH {
             return Err(SecurityError::Hashing(format!(
                 "the password needs at least {} characters",

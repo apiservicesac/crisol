@@ -16,7 +16,7 @@ use crate::ServerState;
 /// trusted proxy itself, so a client cannot choose it by prepending one.
 /// Everything reading the client (`RequestClient`, `RequestBaseUrl`)
 /// then reads headers it can believe.
-pub struct ForwardedHeaders;
+pub(crate) struct ForwardedHeaders;
 
 impl ForwardedHeaders {
     pub(crate) const FORWARDED_FOR: &'static str = "x-forwarded-for";
@@ -24,7 +24,7 @@ impl ForwardedHeaders {
     pub(crate) const FORWARDED_PROTOCOL: &'static str = "x-forwarded-proto";
     pub(crate) const REAL_IP: &'static str = "x-real-ip";
 
-    pub async fn normalize(
+    pub(crate) async fn normalize(
         State(state): State<ServerState>,
         mut request: Request,
         next: Next,

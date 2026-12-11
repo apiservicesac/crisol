@@ -11,10 +11,10 @@ use crate::{PermissionSubject, SecurityError, SecuritySchema};
 /// resolves one level per field: the user's own entries win over their
 /// groups' entries, which win over everyone's; at the same level the most
 /// permissive wins.
-pub struct FieldAccessLoader;
+pub(crate) struct FieldAccessLoader;
 
 impl FieldAccessLoader {
-    pub async fn load(
+    pub(crate) async fn load(
         environment: &mut Environment,
         model: &str,
         subject: &PermissionSubject,
@@ -51,7 +51,7 @@ impl FieldAccessLoader {
     }
 
     /// One level per field from `(field, level, specificity)` entries.
-    pub fn resolve(
+    pub(crate) fn resolve(
         entries: Vec<(String, FieldAccessLevel, i32)>,
     ) -> HashMap<String, FieldAccessLevel> {
         let mut best: HashMap<String, (i32, FieldAccessLevel)> = HashMap::new();

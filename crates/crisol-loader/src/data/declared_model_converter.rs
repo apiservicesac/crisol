@@ -2,10 +2,10 @@ use crisol_core::{CrisolError, FieldDefinition, ModelDefinition, ModelExtension}
 use crisol_views::{DeclaredField, DeclaredModel};
 
 /// Turns `<model>` declarations of XML modules into model definitions.
-pub struct DeclaredModelConverter;
+pub(crate) struct DeclaredModelConverter;
 
 impl DeclaredModelConverter {
-    pub fn definition(declared: &DeclaredModel) -> Result<ModelDefinition, CrisolError> {
+    pub(crate) fn definition(declared: &DeclaredModel) -> Result<ModelDefinition, CrisolError> {
         let mut definition = ModelDefinition::new(&declared.name, &declared.name);
         for field in &declared.fields {
             definition = definition.field(Self::field(&declared.name, field)?);
@@ -13,7 +13,7 @@ impl DeclaredModelConverter {
         Ok(definition)
     }
 
-    pub fn extension(declared: &DeclaredModel) -> Result<ModelExtension, CrisolError> {
+    pub(crate) fn extension(declared: &DeclaredModel) -> Result<ModelExtension, CrisolError> {
         let mut extension = ModelExtension::new(&declared.name);
         for field in &declared.fields {
             extension = extension.field(Self::field(&declared.name, field)?);

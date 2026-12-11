@@ -5,10 +5,10 @@ use crate::{QwebError, QwebValue, ValueArithmetic};
 
 /// Python's comparisons of values: equality across number types, ordering
 /// of numbers, strings and dates, `in` and `is`.
-pub struct ValueComparison;
+pub(crate) struct ValueComparison;
 
 impl ValueComparison {
-    pub fn compare(
+    pub(crate) fn compare(
         operator: ComparisonOperator,
         left: &QwebValue,
         right: &QwebValue,
@@ -27,7 +27,7 @@ impl ValueComparison {
         })
     }
 
-    pub fn equal(left: &QwebValue, right: &QwebValue) -> bool {
+    pub(crate) fn equal(left: &QwebValue, right: &QwebValue) -> bool {
         match (left, right) {
             (
                 QwebValue::Text(left) | QwebValue::Markup(left),

@@ -5,7 +5,7 @@ use crate::{CronScheduler, JobRecovery, JobRuntime, JobsError, Shutdown, WorkerS
 /// Every `poll_interval`: queues the jobs of the due scheduled actions and
 /// takes back the jobs of workers that died. Each worker process runs one;
 /// the locking makes several of them safe.
-pub struct SchedulerWorker {
+pub(crate) struct SchedulerWorker {
     runtime: JobRuntime,
     settings: WorkerSettings,
 }
@@ -15,11 +15,11 @@ impl SchedulerWorker {
     /// row changed by another one: another worker queued that cron.
     pub(crate) const SERIALIZATION_FAILURE: &'static str = "40001";
 
-    pub fn new(runtime: JobRuntime, settings: WorkerSettings) -> Self {
+    pub(crate) fn new(runtime: JobRuntime, settings: WorkerSettings) -> Self {
         Self { runtime, settings }
     }
 
-    pub async fn run(self, mut shutdown: Shutdown) {
+    pub(crate) async fn run(self, mut shutdown: Shutdown) {
         while !shutdown.is_requested() {
             match self.schedule().await {
                 Ok(jobs) if !jobs.is_empty() => {
@@ -47,7 +47,7 @@ impl SchedulerWorker {
     }
 
     /// Takes back stuck jobs in a transaction of its own.
-    pub async fn recover(&self) -> Result<Vec<i64>, JobsError> {
+    pub(crate) async fn recover(&self) -> Result<Vec<i64>, JobsError> {
         let mut environment = self.environment().await?;
         let jobs = JobRecovery::recover(&mut environment).await?;
         environment.commit().await?;

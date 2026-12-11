@@ -12,11 +12,11 @@ use crate::{ExternalIdentifierStore, LoaderError, TermDictionary, TranslationOve
 /// value is translated term by term for every imported language, starting
 /// from the translations it already has (paired term by term), and the
 /// languages that change are merged in with one UPDATE per model and field.
-pub struct TermTranslationWriter;
+pub(crate) struct TermTranslationWriter;
 
 impl TermTranslationWriter {
     /// (model, field) → external identifier → term translations.
-    pub async fn write(
+    pub(crate) async fn write(
         environment: &mut Environment,
         translations: BTreeMap<(String, String), BTreeMap<String, TermDictionary>>,
         overwrite: TranslationOverwrite,

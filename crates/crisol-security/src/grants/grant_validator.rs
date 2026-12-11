@@ -9,10 +9,10 @@ use crate::{GrantCompiler, GrantLoader, GrantRow, PermissionSubject, SecurityErr
 /// instead of failing later: every domain is compiled against its model.
 /// Permissions written before are left alone, so the grants of models a
 /// module no longer has do not block other changes.
-pub struct GrantValidator;
+pub(crate) struct GrantValidator;
 
 impl GrantValidator {
-    pub async fn validate(
+    pub(crate) async fn validate(
         environment: &mut Environment,
         subject: &PermissionSubject,
     ) -> Result<(), SecurityError> {

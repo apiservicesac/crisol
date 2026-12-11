@@ -5,7 +5,7 @@ mod http_request;
 mod http_response;
 
 pub use egress_policy::EgressPolicy;
-pub use egress_resolver::EgressResolver;
+pub(crate) use egress_resolver::EgressResolver;
 pub use http_client::HttpClient;
 pub use http_request::HttpRequest;
 pub use http_response::HttpResponse;

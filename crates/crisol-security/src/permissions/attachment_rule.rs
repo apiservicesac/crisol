@@ -19,14 +19,14 @@ use crate::{
 ///
 /// Contents, sizes, types and field links are read-only for everyone
 /// (`crisol.field.access` records of base): the server sets them.
-pub struct AttachmentRule;
+pub(crate) struct AttachmentRule;
 
 impl AttachmentRule {
     pub(crate) const RES_MODEL: &'static str = "res_model";
     pub(crate) const RES_ID: &'static str = "res_id";
 
     /// The attachments the subject may do `operation` on.
-    pub async fn predicate(
+    pub(crate) async fn predicate(
         policy: &PermissionPolicy,
         environment: &mut Environment,
         operation: &str,

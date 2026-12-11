@@ -24,4 +24,4 @@ pub use model_name::ModelName;
 pub use one2many::One2many;
 pub use properties::Properties;
 pub use typed_model::TypedModel;
-pub use value_mismatch::ValueMismatch;
+pub(crate) use value_mismatch::ValueMismatch;

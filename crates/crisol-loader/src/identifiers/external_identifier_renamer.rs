@@ -10,16 +10,16 @@ use crate::{ExternalIdentifier, LoaderError};
 /// one while the orphan cleanup deletes the old one. An old identifier that
 /// is not in the database, or whose new name is already taken, is left as
 /// it is.
-pub struct ExternalIdentifierRenamer;
+pub(crate) struct ExternalIdentifierRenamer;
 
 impl ExternalIdentifierRenamer {
-    pub const TABLE: &'static str = "ir_model_data";
+    pub(crate) const TABLE: &'static str = "ir_model_data";
     pub(crate) const OLD_COLUMN: &'static str = "old_id";
     pub(crate) const NEW_COLUMN: &'static str = "new_id";
 
     /// Reads a CSV file with the columns `old_id,new_id`; identifiers
     /// without a module belong to `module`.
-    pub fn read(
+    pub(crate) fn read(
         module: &str,
         file: &ModuleDataFile,
     ) -> Result<Vec<(ExternalIdentifier, ExternalIdentifier)>, LoaderError> {
@@ -56,7 +56,7 @@ impl ExternalIdentifierRenamer {
 
     /// Applies the renames in one statement; returns how many identifiers
     /// took their new name.
-    pub async fn rename(
+    pub(crate) async fn rename(
         environment: &mut Environment,
         renames: &[(ExternalIdentifier, ExternalIdentifier)],
     ) -> Result<u64, LoaderError> {

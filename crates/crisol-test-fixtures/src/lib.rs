@@ -5,6 +5,6 @@
 mod sales;
 
 pub use sales::{
-    Company, LineSubtotal, OrderTotal, Partner, SaleOrder, SaleOrderDelivery, SaleOrderLine,
-    SalesModule, SalesStockModule,
+    Company, LineSubtotal, Partner, SaleOrder, SaleOrderDelivery, SaleOrderLine, SalesModule,
+    SalesStockModule,
 };

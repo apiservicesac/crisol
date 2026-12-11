@@ -4,7 +4,7 @@ use super::EgressPolicy;
 
 /// The resolver of `HttpClient`: the addresses of a host name that its
 /// `EgressPolicy` allows, checked when the connection is made.
-pub struct EgressResolver {
+pub(crate) struct EgressResolver {
     pub policy: EgressPolicy,
 }
 

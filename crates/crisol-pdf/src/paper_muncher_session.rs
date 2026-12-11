@@ -13,7 +13,7 @@ use crate::{PaperMuncherArguments, PipeRequest};
 /// answered on its standard input), gets nothing else, and sends the PDF
 /// back with a `PUT`. When the pipe fails its ends are closed, which ends
 /// the program; dropping the print kills it.
-pub struct PaperMuncherSession<'a> {
+pub(crate) struct PaperMuncherSession<'a> {
     document: &'a PdfDocument,
     max_pdf_bytes: usize,
 }
@@ -23,14 +23,14 @@ impl<'a> PaperMuncherSession<'a> {
     pub(crate) const MAX_ERROR_BYTES: usize = 4096;
     pub(crate) const HTML_TYPE: &'static str = "text/html; charset=utf-8";
 
-    pub fn new(document: &'a PdfDocument, max_pdf_bytes: usize) -> Self {
+    pub(crate) fn new(document: &'a PdfDocument, max_pdf_bytes: usize) -> Self {
         Self {
             document,
             max_pdf_bytes,
         }
     }
 
-    pub async fn print(&self, binary: &Path) -> Result<Vec<u8>, OrmError> {
+    pub(crate) async fn print(&self, binary: &Path) -> Result<Vec<u8>, OrmError> {
         let mut child = Command::new(binary)
             .args(PaperMuncherArguments::of(self.document))
             .env_clear()

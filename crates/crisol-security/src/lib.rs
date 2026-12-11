@@ -7,16 +7,23 @@ mod security_error;
 mod security_schema;
 mod users;
 
+pub(crate) use authentication::PasswordDigest;
 pub use authentication::{
     ApiKeyAuthenticator, AttemptKind, AttemptLimiter, Authenticator, ClientDescription,
-    DeviceTracker, PasswordDigest, ResolvedSession, SessionLoader, SessionToken,
+    DeviceTracker, ResolvedSession, SessionLoader, SessionToken,
 };
-pub use grants::{GrantCompiler, GrantLoader, GrantRow, GrantValidator, GrantVerdict};
+pub(crate) use grants::GrantCompiler;
+pub(crate) use grants::GrantValidator;
+pub use grants::{GrantLoader, GrantRow, GrantVerdict};
+pub(crate) use permissions::AttachmentRule;
+pub(crate) use permissions::DocumentRule;
+pub(crate) use permissions::FieldAccessLoader;
+pub(crate) use permissions::RelatedTarget;
 pub use permissions::{
-    AccessExplanation, AttachmentRule, DocumentRule, DomainPlaceholders, FieldAccessLoader,
-    ModelPermissions, PermissionCache, PermissionEngine, PermissionExplainer, PermissionPolicy,
-    PredicateAlgebra, RelatedTarget,
+    AccessExplanation, DomainPlaceholders, ModelPermissions, PermissionCache, PermissionEngine,
+    PermissionExplainer, PermissionPolicy, PredicateAlgebra,
 };
 pub use security_error::SecurityError;
 pub use security_schema::SecuritySchema;
-pub use users::{PermissionSubject, SubjectLoader, UserContext, UserContextLoader};
+pub(crate) use users::SubjectLoader;
+pub use users::{PermissionSubject, UserContext, UserContextLoader};

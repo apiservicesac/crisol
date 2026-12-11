@@ -5,14 +5,14 @@ use crate::{ClaimedJob, JobClaimer, JobExecutor, JobRuntime, JobsError, Shutdown
 /// One job at a time: claims the next job, runs it, and looks again at once;
 /// sleeps `poll_interval` when the queue is empty. On shutdown it finishes
 /// its job and stops.
-pub struct JobWorker {
+pub(crate) struct JobWorker {
     runtime: JobRuntime,
     settings: WorkerSettings,
     name: String,
 }
 
 impl JobWorker {
-    pub fn new(runtime: JobRuntime, settings: WorkerSettings, name: String) -> Self {
+    pub(crate) fn new(runtime: JobRuntime, settings: WorkerSettings, name: String) -> Self {
         Self {
             runtime,
             settings,
@@ -20,7 +20,7 @@ impl JobWorker {
         }
     }
 
-    pub async fn run(self, mut shutdown: Shutdown) {
+    pub(crate) async fn run(self, mut shutdown: Shutdown) {
         let executor = JobExecutor::new(self.runtime.clone(), self.settings.job_timeout);
         while !shutdown.is_requested() {
             match self.claim().await {
@@ -36,7 +36,7 @@ impl JobWorker {
     }
 
     /// Claims the next job in a short transaction of its own.
-    pub async fn claim(&self) -> Result<Option<ClaimedJob>, JobsError> {
+    pub(crate) async fn claim(&self) -> Result<Option<ClaimedJob>, JobsError> {
         let mut environment = Environment::begin_with(
             self.runtime.registry.current(),
             &self.runtime.pool,

@@ -7,22 +7,23 @@ use tower_http::set_header::SetResponseHeaderLayer;
 /// (its own scripts only, inline styles, images from data and blob URLs,
 /// never framed), no MIME sniffing, the referrer kept to this origin, no
 /// powerful browser features, and HSTS behind HTTPS.
-pub struct SecurityHeaders;
+pub(crate) struct SecurityHeaders;
 
 impl SecurityHeaders {
-    pub const CONTENT_SECURITY_POLICY: &'static str = "default-src 'self'; script-src 'self'; \
+    pub(crate) const CONTENT_SECURITY_POLICY: &'static str = "default-src 'self'; script-src 'self'; \
         style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; \
         connect-src 'self'; frame-src 'self' blob: data:; worker-src 'self' blob:; \
         object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
     pub(crate) const FRAME_OPTIONS: &'static str = "DENY";
     pub(crate) const NO_SNIFF: &'static str = "nosniff";
-    pub const REFERRER_POLICY: &'static str = "same-origin";
+    pub(crate) const REFERRER_POLICY: &'static str = "same-origin";
     pub(crate) const PERMISSIONS_POLICY: &'static str =
         "camera=(), microphone=(), geolocation=(), payment=()";
-    pub const STRICT_TRANSPORT_SECURITY: &'static str = "max-age=31536000; includeSubDomains";
+    pub(crate) const STRICT_TRANSPORT_SECURITY: &'static str =
+        "max-age=31536000; includeSubDomains";
 
     /// `secure`: the server is reached over HTTPS (`Secure` cookies).
-    pub fn apply(router: Router, secure: bool) -> Router {
+    pub(crate) fn apply(router: Router, secure: bool) -> Router {
         let mut router = router
             .layer(Self::header(
                 header::CONTENT_SECURITY_POLICY,

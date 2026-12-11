@@ -4,8 +4,8 @@ mod grant_row;
 mod grant_validator;
 mod grant_verdict;
 
-pub use grant_compiler::GrantCompiler;
+pub(crate) use grant_compiler::GrantCompiler;
 pub use grant_loader::GrantLoader;
 pub use grant_row::GrantRow;
-pub use grant_validator::GrantValidator;
+pub(crate) use grant_validator::GrantValidator;
 pub use grant_verdict::GrantVerdict;

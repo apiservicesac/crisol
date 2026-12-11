@@ -6,8 +6,8 @@ mod shutdown;
 mod worker_settings;
 
 pub use job_runtime::JobRuntime;
-pub use job_worker::JobWorker;
+pub(crate) use job_worker::JobWorker;
 pub use job_worker_pool::JobWorkerPool;
-pub use scheduler_worker::SchedulerWorker;
+pub(crate) use scheduler_worker::SchedulerWorker;
 pub use shutdown::Shutdown;
 pub use worker_settings::WorkerSettings;

@@ -8,10 +8,10 @@ use crate::{QwebError, QwebValue, ValueArithmetic, ValueComparison, ValueDisplay
 /// The Python builtins templates may call: `len`, `range`, `str`, `int`,
 /// `float`, `bool`, `round`, `abs`, `min`, `max`, `sum`, `any`, `all`,
 /// `list`, `enumerate`, `zip`, `repr` and `sorted` (without `key`).
-pub struct BuiltinFunction;
+pub(crate) struct BuiltinFunction;
 
 impl BuiltinFunction {
-    pub const NAMES: [&'static str; 18] = [
+    pub(crate) const NAMES: [&'static str; 18] = [
         "len",
         "range",
         "str",
@@ -36,7 +36,7 @@ impl BuiltinFunction {
         Self::NAMES.contains(&name)
     }
 
-    pub fn call(
+    pub(crate) fn call(
         name: &str,
         arguments: &[QwebValue],
         keywords: &[(String, QwebValue)],

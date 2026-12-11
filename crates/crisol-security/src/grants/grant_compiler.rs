@@ -6,7 +6,7 @@ use crate::{DomainPlaceholders, GrantRow, PermissionSubject, RelatedTarget, Secu
 
 /// Turns the pieces of a grant into record predicates: its scope and its
 /// domain.
-pub struct GrantCompiler;
+pub(crate) struct GrantCompiler;
 
 impl GrantCompiler {
     pub(crate) const COMPANY_SCOPE: &'static str = "company";
@@ -16,7 +16,7 @@ impl GrantCompiler {
 
     /// The records of every scope but `related`; a scope that is no longer
     /// known covers no record.
-    pub fn scope(
+    pub(crate) fn scope(
         schema: &ModelSchema,
         grant: &GrantRow,
         subject: &PermissionSubject,
@@ -47,7 +47,7 @@ impl GrantCompiler {
 
     /// The records whose many2one `field` points to a record the parent
     /// rule lets through.
-    pub fn related(
+    pub(crate) fn related(
         schema: &ModelSchema,
         parent_schema: &ModelSchema,
         field: &str,
@@ -74,7 +74,7 @@ impl GrantCompiler {
     }
 
     /// The JSON domain of a grant, with its placeholders replaced.
-    pub async fn domain(
+    pub(crate) async fn domain(
         environment: &mut Environment,
         schema: &ModelSchema,
         text: Option<&str>,

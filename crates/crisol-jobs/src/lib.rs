@@ -9,13 +9,14 @@ mod models;
 mod queue;
 mod workers;
 
-pub use cron::{CronInterval, CronOutcome, CronScheduler, IntervalUnit};
+pub(crate) use cron::CronOutcome;
+pub use cron::{CronInterval, CronScheduler, IntervalUnit};
 pub use jobs_error::JobsError;
 pub use models::{Cron, CronTrigger, Job};
 pub use queue::{
     ClaimedJob, JobClaimer, JobExecutor, JobOutcome, JobQueue, JobRecovery, JobState, NewJob,
     RetryBackoff,
 };
-pub use workers::{
-    JobRuntime, JobWorker, JobWorkerPool, SchedulerWorker, Shutdown, WorkerSettings,
-};
+pub(crate) use workers::JobWorker;
+pub(crate) use workers::SchedulerWorker;
+pub use workers::{JobRuntime, JobWorkerPool, Shutdown, WorkerSettings};

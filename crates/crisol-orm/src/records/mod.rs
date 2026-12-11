@@ -37,7 +37,7 @@ pub(crate) use company_rule::CompanyRule;
 pub(crate) use compute_runner::ComputeRunner;
 pub(crate) use constraint_checker::ConstraintChecker;
 pub(crate) use create_executor::CreateExecutor;
-pub use date_granularity::DateGranularity;
+pub(crate) use date_granularity::DateGranularity;
 pub(crate) use default_resolver::DefaultResolver;
 pub(crate) use digits_resolver::DigitsResolver;
 pub(crate) use display_name_resolver::DisplayNameResolver;

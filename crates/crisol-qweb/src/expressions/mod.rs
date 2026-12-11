@@ -4,7 +4,7 @@ pub(crate) mod format_part;
 pub(crate) mod format_string;
 pub(crate) mod qweb_lambda;
 
-pub use builtin_function::BuiltinFunction;
+pub(crate) use builtin_function::BuiltinFunction;
 pub use expression_evaluator::ExpressionEvaluator;
 pub use format_part::FormatPart;
 pub use format_string::FormatString;

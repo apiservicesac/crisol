@@ -15,10 +15,10 @@ use crate::{GrantCompiler, PermissionPolicy, PredicateAlgebra, SecurityError};
 /// Models that hold record references themselves (attachments, messages,
 /// followers, activities) are never documents: their rules follow other
 /// records, and following them would loop.
-pub struct DocumentRule;
+pub(crate) struct DocumentRule;
 
 impl DocumentRule {
-    pub async fn predicate(
+    pub(crate) async fn predicate(
         policy: &PermissionPolicy,
         environment: &mut Environment,
         own_model: &str,

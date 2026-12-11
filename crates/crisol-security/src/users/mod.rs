@@ -4,6 +4,6 @@ mod user_context;
 mod user_context_loader;
 
 pub use permission_subject::PermissionSubject;
-pub use subject_loader::SubjectLoader;
+pub(crate) use subject_loader::SubjectLoader;
 pub use user_context::UserContext;
 pub use user_context_loader::UserContextLoader;

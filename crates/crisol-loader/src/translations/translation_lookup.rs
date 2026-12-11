@@ -6,14 +6,14 @@ use crate::{PoFile, PoReference};
 /// source first (an entry with its own `msgctxt` translates only its
 /// references; a view or a code file has many sources), then by source.
 #[derive(Debug, Clone, Default)]
-pub struct TranslationLookup {
+pub(crate) struct TranslationLookup {
     by_reference: HashMap<(PoReference, String), String>,
     by_source: HashMap<String, String>,
 }
 
 impl TranslationLookup {
     /// Adds a file; later files override earlier ones.
-    pub fn add(&mut self, file: &PoFile) {
+    pub(crate) fn add(&mut self, file: &PoFile) {
         for entry in file.entries.iter().filter(|entry| entry.is_translated()) {
             for reference in &entry.references {
                 self.by_reference.insert(

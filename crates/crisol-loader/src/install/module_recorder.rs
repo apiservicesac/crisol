@@ -9,10 +9,10 @@ use crate::{ExternalIdentifier, ExternalIdentifierStore, LoadedIdentifiers, Load
 /// category (`ir.module.category`, created from the manifest's path such as
 /// `Hidden/Core` with Odoo's identifiers `base.module_category_hidden` and
 /// `base.module_category_hidden_core`), which count as loaded so updates keep them.
-pub struct ModuleRecorder;
+pub(crate) struct ModuleRecorder;
 
 impl ModuleRecorder {
-    pub const MODULE_MODEL: &'static str = "ir.module.module";
+    pub(crate) const MODULE_MODEL: &'static str = "ir.module.module";
     pub(crate) const DEPENDENCY_MODEL: &'static str = "ir.module.module.dependency";
     pub(crate) const CATEGORY_MODEL: &'static str = "ir.module.category";
     pub(crate) const CATEGORY_MODULE: &'static str = "base";
@@ -20,12 +20,12 @@ impl ModuleRecorder {
     /// The top category whose modules the Apps screen does not show.
     pub(crate) const HIDDEN_CATEGORY: &'static str = "Hidden";
 
-    pub const INSTALLED: &'static str = "installed";
-    pub const UNINSTALLED: &'static str = "uninstalled";
-    pub const TO_INSTALL: &'static str = "to install";
+    pub(crate) const INSTALLED: &'static str = "installed";
+    pub(crate) const UNINSTALLED: &'static str = "uninstalled";
+    pub(crate) const TO_INSTALL: &'static str = "to install";
 
     /// Writes an installed module.
-    pub async fn record(
+    pub(crate) async fn record(
         environment: &mut Environment,
         manifest: &ModuleManifest,
         loaded: &mut LoadedIdentifiers,

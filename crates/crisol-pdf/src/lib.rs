@@ -11,5 +11,5 @@ pub mod pipe_request;
 pub use paper_muncher_arguments::PaperMuncherArguments;
 pub use paper_muncher_binary::PaperMuncherBinary;
 pub use paper_muncher_pdf_engine::PaperMuncherPdfEngine;
-pub use paper_muncher_session::PaperMuncherSession;
+pub(crate) use paper_muncher_session::PaperMuncherSession;
 pub use pipe_request::PipeRequest;

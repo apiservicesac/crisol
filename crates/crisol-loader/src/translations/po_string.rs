@@ -1,5 +1,5 @@
 /// Quoting of `.po` strings: C-style escapes inside double quotes.
-pub struct PoString;
+pub(crate) struct PoString;
 
 impl PoString {
     /// `"Say \"hi\"\n"` → `Say "hi"` plus a newline. `None` when the text is not quoted.
@@ -26,7 +26,7 @@ impl PoString {
         Some(text)
     }
 
-    pub fn escape(text: &str) -> String {
+    pub(crate) fn escape(text: &str) -> String {
         let mut escaped = String::with_capacity(text.len());
         for character in text.chars() {
             match character {

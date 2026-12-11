@@ -10,7 +10,7 @@ mod sales_stock_module;
 
 pub use company::Company;
 pub use line_subtotal::LineSubtotal;
-pub use order_total::OrderTotal;
+pub(crate) use order_total::OrderTotal;
 pub use partner::Partner;
 pub use sale_order::SaleOrder;
 pub use sale_order_delivery::SaleOrderDelivery;
