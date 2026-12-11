@@ -20,7 +20,6 @@ pub(crate) struct AttachmentEndpoints;
 
 impl AttachmentEndpoints {
     pub(crate) const MODEL: &'static str = FieldAttachments::MODEL;
-    /// Administrators may store HTML, SVG and other active contents as such.
     /// What an upload answers about each attachment it created.
     pub(crate) const UPLOAD_FIELDS: [&'static str; 7] = [
         "name",

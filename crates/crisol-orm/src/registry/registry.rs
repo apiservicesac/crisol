@@ -10,14 +10,15 @@ use super::{
 use crate::{MethodChain, ModuleRoute, RouteMethod};
 
 /// Every model, method chain and trigger of one set of installed modules.
-/// Built once and shared (behind an `Arc`) by every database with that set.
+/// Built once per set and shared behind an `Arc` by every request; a module
+/// install or upgrade builds a new one.
 pub struct Registry {
     pub(crate) models: BTreeMap<String, ModelSchema>,
     pub(crate) methods: HashMap<(String, String), MethodChain>,
     pub(crate) aggregate_triggers: HashMap<String, Vec<AggregateTrigger>>,
-    /// Message of each SQL check, by its constraint name in the database.
     /// Stored related fields to refresh, by the model whose change they copy.
     pub(crate) related_triggers: HashMap<String, Vec<RelatedTrigger>>,
+    /// Message of each SQL check, by its constraint name in the database.
     pub(crate) check_messages: HashMap<String, String>,
     pub(crate) defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
     pub(crate) change_observers: Vec<Arc<dyn ChangeObserver>>,
@@ -79,7 +80,6 @@ impl Registry {
         self.check_messages.get(constraint_name).map(String::as_str)
     }
 
-    /// Sources of stored defaults, in module order.
     /// The observers watching a model.
     pub fn change_observers(&self, model: &str) -> Vec<Arc<dyn ChangeObserver>> {
         self.change_observers
@@ -128,6 +128,7 @@ impl Registry {
         &self.view_processors
     }
 
+    /// Sources of stored defaults, in module order.
     pub fn defaults_providers(&self) -> &[Arc<dyn DefaultsProvider>] {
         &self.defaults_providers
     }

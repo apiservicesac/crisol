@@ -7,7 +7,6 @@ use crate::{Environment, OrmError};
 /// `RegistryBuilder::change_observer`; base uses it to invalidate the
 /// permission caches of every process.
 pub trait ChangeObserver: Send + Sync {
-    /// The models it watches.
     fn models(&self) -> &[&'static str];
 
     fn changed<'a>(

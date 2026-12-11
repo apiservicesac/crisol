@@ -113,7 +113,6 @@ impl RegistryBuilder {
         });
     }
 
-    /// Adds a source of stored defaults (`ir.default`); later modules win.
     /// Watches changes to some models, see `ChangeObserver`.
     pub fn change_observer(&mut self, observer: Arc<dyn ChangeObserver>) {
         self.change_observers.push(observer);
@@ -125,12 +124,10 @@ impl RegistryBuilder {
         self.record_observers.push(observer);
     }
 
-    /// Registers an observer of users signing in.
     pub fn sign_in_observer(&mut self, observer: Arc<dyn SignInObserver>) {
         self.sign_in_observers.push(observer);
     }
 
-    /// Registers a processor of the views sent to the client.
     pub fn view_processor(&mut self, processor: Arc<dyn ViewProcessor>) {
         self.view_processors.push(processor);
     }
@@ -153,11 +150,12 @@ impl RegistryBuilder {
         self.routes.push(Arc::new(route));
     }
 
-    /// Registers what reads the digits of named decimal precisions.
+    /// One provider per registry: a later module replaces an earlier one.
     pub fn precision_provider(&mut self, provider: Arc<dyn PrecisionProvider>) {
         self.precision_provider = Some(provider);
     }
 
+    /// Adds a source of stored defaults; later modules win.
     pub fn defaults_provider(&mut self, provider: Arc<dyn DefaultsProvider>) {
         self.defaults_providers.push(provider);
     }

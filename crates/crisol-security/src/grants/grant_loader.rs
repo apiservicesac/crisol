@@ -46,7 +46,6 @@ impl GrantLoader {
         Self::load(environment, &filter, parameters, &language).await
     }
 
-    /// Every active grant.
     pub async fn active(environment: &mut Environment) -> Result<Vec<GrantRow>, SecurityError> {
         let language = environment.context().language().to_owned();
         Self::load(environment, "g.\"active\"", SqlParameters::new(), &language).await
