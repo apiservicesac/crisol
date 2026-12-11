@@ -1,6 +1,5 @@
 use crate::XmlElement;
 
-/// A child of an element: another element or a run of text.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum XmlNode {
     Element(XmlElement),

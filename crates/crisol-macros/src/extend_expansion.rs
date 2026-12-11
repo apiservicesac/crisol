@@ -4,7 +4,6 @@ use quote::quote;
 use crate::extend_arguments::ExtendArguments;
 use crate::model_struct::ModelStruct;
 
-/// Expands `#[extend(model = "...")]`: the struct, its `ModelExtension` and `TypedModel`.
 pub(crate) struct ExtendExpansion;
 
 impl ExtendExpansion {
@@ -32,10 +31,8 @@ impl ExtendExpansion {
             #item
 
             impl #ident {
-                /// The technical name of the extended model.
                 pub const NAME: &'static str = #model;
 
-                /// The fields this struct adds to the extended model.
                 pub fn extension() -> ::crisol_core::ModelExtension {
                     ::crisol_core::ModelExtension::new(#model)
                         #(#inherit)*

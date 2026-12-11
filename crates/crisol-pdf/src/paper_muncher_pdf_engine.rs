@@ -7,10 +7,6 @@ use tokio::sync::Semaphore;
 
 use crate::PaperMuncherSession;
 
-/// Prints documents with Paper Muncher, Odoo's own HTML to PDF engine:
-/// one sandboxed process per document (no file, no network: everything it
-/// shows is inside its HTML), at most one per processor at a time, killed
-/// when it takes longer than `TIMEOUT`.
 pub struct PaperMuncherPdfEngine {
     binary: PathBuf,
     timeout: Duration,
@@ -19,12 +15,9 @@ pub struct PaperMuncherPdfEngine {
 
 impl PaperMuncherPdfEngine {
     pub const NAME: &'static str = "paper-muncher";
-    /// Longest print of one document.
     pub const TIMEOUT: Duration = Duration::from_secs(120);
-    /// Largest PDF of one document.
     pub(crate) const MAX_PDF_BYTES: usize = 256 * 1024 * 1024;
 
-    /// `binary` is the `paper-muncher` program (`PaperMuncherBinary::locate`).
     pub fn new(binary: PathBuf) -> Self {
         let processors = std::thread::available_parallelism().map_or(1, |count| count.get());
         Self {

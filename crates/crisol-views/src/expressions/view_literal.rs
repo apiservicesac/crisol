@@ -1,14 +1,12 @@
 use crisol_expression::ExpressionLiteral;
 use serde_json::{Number, Value};
 
-/// A Python literal of a view expression.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ViewLiteral {
     Text(String),
     Integer(i64),
     Float(f64),
     Boolean(bool),
-    /// Python `None`.
     Null,
 }
 

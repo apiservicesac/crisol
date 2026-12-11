@@ -5,15 +5,10 @@ use sqlx::Row;
 
 use crate::{ClaimedJob, CronOutcome, Job, JobState, JobsError, RetryBackoff};
 
-/// Writes how a claimed job's run ended. Every update is fenced by the
-/// claim (`running` under the same attempt), so a worker whose job was
-/// taken back by the stuck-job recovery changes nothing.
 pub struct JobOutcome;
 
 impl JobOutcome {
-    /// Locks the claimed row for the run, in the transaction the handler
-    /// runs in: the recovery skips locked rows, so it only takes back the
-    /// jobs of workers that died. False when the claim is no longer valid.
+    // Held for the whole run: recovery skips locked rows, so it only takes back jobs of dead workers.
     pub async fn lock(environment: &mut Environment, job: &ClaimedJob) -> Result<bool, JobsError> {
         let mut parameters = SqlParameters::new();
         let fence = Self::fence(&mut parameters, job)?;
@@ -25,7 +20,6 @@ impl JobOutcome {
         Ok(!rows.is_empty())
     }
 
-    /// The run succeeded: the job is done, in the handler's transaction.
     pub(crate) async fn succeed(
         environment: &mut Environment,
         job: &ClaimedJob,
@@ -48,9 +42,6 @@ impl JobOutcome {
         Ok(())
     }
 
-    /// The run failed (its transaction was rolled back): the job waits
-    /// `RetryBackoff::delay` for its next attempt, or fails for good after
-    /// its last one, which counts as a failure of its scheduled action.
     pub async fn fail(
         environment: &mut Environment,
         job: &ClaimedJob,
@@ -95,7 +86,6 @@ impl JobOutcome {
         Ok(state)
     }
 
-    /// `"id" = .. AND "state" = 'running' AND "attempts" = ..`
     fn fence(parameters: &mut SqlParameters, job: &ClaimedJob) -> Result<String, JobsError> {
         let id = parameters.push_value(&FieldKind::Integer, &Value::Integer(job.id))?;
         let running = parameters.push_text(JobState::Running.as_str());

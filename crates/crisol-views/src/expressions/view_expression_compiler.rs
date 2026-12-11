@@ -1,17 +1,10 @@
 use crate::{ViewError, ViewExpression, ViewExpressionParser, XmlElement, XmlNode};
 
-/// Rewrites the Python expressions of an arch into JSON ASTs, so the web
-/// client never parses Python: the modifiers and decorations
-/// (`decoration-muted`) of every element and the
-/// `context` dict of buttons and fields (dropped when it is not a dict of
-/// expressions the client can evaluate): a button's are the arguments of its
-/// method, a one2many's the defaults of its new lines.
 pub struct ViewExpressionCompiler;
 
 impl ViewExpressionCompiler {
     pub(crate) const EXPRESSION_ATTRIBUTES: [&'static str; 4] =
         ["invisible", "readonly", "required", "column_invisible"];
-    /// `decoration-muted`, `decoration-danger`...: when a list row or field is styled.
     pub(crate) const DECORATION_PREFIX: &'static str = "decoration-";
     pub(crate) const CONTEXT_ELEMENTS: [&'static str; 2] = ["button", "field"];
     pub(crate) const CONTEXT: &'static str = "context";

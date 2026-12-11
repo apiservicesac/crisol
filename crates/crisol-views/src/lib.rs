@@ -1,5 +1,4 @@
-//! Odoo-compatible XML views and data files: XML tree, XPath subset, view
-//! inheritance, data file parsing and view expression compilation.
+//! XML views and data files: XML tree, XPath subset and view inheritance.
 
 mod data_files;
 mod expressions;

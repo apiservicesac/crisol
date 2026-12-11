@@ -6,7 +6,6 @@ use syn::LitStr;
 use crate::model_arguments::ModelArguments;
 use crate::model_struct::ModelStruct;
 
-/// Expands `#[model(...)]`: the struct, its `ModelDefinition`, `ModelName` and `TypedModel`.
 pub(crate) struct ModelExpansion;
 
 impl ModelExpansion {
@@ -20,7 +19,6 @@ impl ModelExpansion {
         })
     }
 
-    /// Checks the model options against the declared fields.
     fn validate(arguments: &ModelArguments, model: &ModelStruct) -> syn::Result<()> {
         for delegation in &arguments.inherits {
             if let Some(link) = model.field(&delegation.link_field)
@@ -117,12 +115,9 @@ impl ModelExpansion {
             #item
 
             impl #ident {
-                /// The technical name of the model.
                 pub const NAME: &'static str = #name;
-                /// The model's table.
                 pub const TABLE: &'static str = #table;
 
-                /// The model as declared by this struct.
                 pub fn definition() -> ::crisol_core::ModelDefinition {
                     ::crisol_core::ModelDefinition::new(#name, #description)
                         #order

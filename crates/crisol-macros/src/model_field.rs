@@ -7,8 +7,6 @@ use crate::field_label::FieldLabel;
 use crate::field_options::FieldOptions;
 use crate::field_type::FieldType;
 
-/// One struct field of a `#[model]` or `#[extend]` struct, checked and ready
-/// to become a `FieldDefinition`.
 pub(crate) struct ModelField {
     pub ident: Ident,
     field_type: FieldType,
@@ -16,7 +14,6 @@ pub(crate) struct ModelField {
 }
 
 impl ModelField {
-    /// The id column every model has; a struct may declare it to read it.
     pub(crate) const ID: &'static str = "id";
 
     pub(crate) fn parse(field: &Field) -> syn::Result<Self> {
@@ -35,12 +32,10 @@ impl ModelField {
         Ok(model_field)
     }
 
-    /// The field name: a raw identifier (`r#type`) names the field `type`.
     pub(crate) fn name(&self) -> String {
         self.ident.unraw().to_string()
     }
 
-    /// `id` is created by the ORM; it is read but never declared.
     pub(crate) fn is_id(&self) -> bool {
         self.ident == Self::ID
     }
@@ -210,8 +205,6 @@ impl ModelField {
         matches!(self.field_type, FieldType::Char)
     }
 
-    /// An `Image` related to another image of the same record (one hop, as
-    /// Odoo's `related="image_1920"`): a scaled-down copy of it.
     fn is_resized_image(&self) -> bool {
         matches!(self.field_type, FieldType::Image)
             && self
@@ -328,7 +321,6 @@ impl ModelField {
         self.validate_storage_options()
     }
 
-    /// `related`, `store`, `translate`, `max_bytes`, `max_width` and `max_height`.
     fn validate_storage_options(&self) -> syn::Result<()> {
         let options = &self.options;
         let kind = self.field_type.type_name();
@@ -410,7 +402,6 @@ impl ModelField {
         Ok(())
     }
 
-    /// The many2one target model's struct name, for `parent_store` checks.
     pub(crate) fn many2one_target(&self) -> Option<String> {
         self.field_type.many2one_target()
     }

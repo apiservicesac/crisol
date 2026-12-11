@@ -2,8 +2,6 @@ use std::collections::HashMap;
 
 use crate::QwebValue;
 
-/// The variables a template sees (Odoo's `values`). A name nobody set is
-/// `None`, as in Odoo's compiled templates.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct QwebScope {
     values: HashMap<String, QwebValue>,

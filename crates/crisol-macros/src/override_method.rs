@@ -6,8 +6,6 @@ use crate::handler_name::HandlerName;
 use crate::method_signature::MethodSignature;
 use crate::override_arguments::OverrideArguments;
 
-/// An override declared with `#[override_of(...)]` inside `#[methods]`.
-/// The function stays as written; `next` is Odoo's `super()`.
 pub(crate) struct OverrideMethod {
     pub function: ImplItemFn,
     arguments: OverrideArguments,

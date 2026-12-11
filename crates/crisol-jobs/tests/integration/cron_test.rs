@@ -42,7 +42,6 @@ fn next_calls_skip_missed_ones_and_keep_the_rhythm() {
     assert!(IntervalUnit::from_name("fortnights").is_err());
 }
 
-/// A cron of the recording handler, due an hour ago, every day.
 async fn create_cron(fixture: &JobsFixture, values: FieldValues) -> i64 {
     let mut environment = fixture.environment().await;
     let admin = fixture.admin_id().await;

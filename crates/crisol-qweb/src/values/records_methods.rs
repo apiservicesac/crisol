@@ -6,9 +6,6 @@ use crate::{
     ValueDisplay,
 };
 
-/// The recordset methods templates use without reaching the database
-/// themselves: `filtered`, `mapped` and `sorted` (with a lambda or a field
-/// name) and `ensure_one`; any other goes to the `QwebContext`.
 pub(crate) struct RecordsMethods;
 
 impl RecordsMethods {
@@ -63,8 +60,6 @@ impl RecordsMethods {
         Ok(QwebValue::Records(records.browse(kept)))
     }
 
-    /// Values of a field path or a lambda for each record: records of one
-    /// model become one recordset, without duplicates; other values a list.
     async fn mapped(
         records: &QwebRecords,
         function: Option<&QwebValue>,
@@ -156,7 +151,6 @@ impl RecordsMethods {
         ))
     }
 
-    /// A lambda's result or a field's value for one record; the record itself without a function.
     async fn key_of(
         single: &QwebRecords,
         function: Option<&QwebValue>,

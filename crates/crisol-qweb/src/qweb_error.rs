@@ -1,8 +1,6 @@
 use crisol_expression::ExpressionError;
 use thiserror::Error;
 
-/// Every error of parsing, compiling and rendering QWeb templates and
-/// expressions.
 #[derive(Debug, Clone, PartialEq, Error)]
 pub enum QwebError {
     #[error(transparent)]
@@ -13,7 +11,6 @@ pub enum QwebError {
     Evaluation(String),
     #[error("template `{0}` does not exist")]
     UnknownTemplate(String),
-    /// Raised by the `QwebContext` (reading records, formatting fields).
     #[error("{0}")]
     Context(String),
     #[error("template `{template}`, {location}: {source}")]
@@ -30,7 +27,6 @@ impl QwebError {
         Self::Evaluation(reason.into())
     }
 
-    /// Adds where the error happened, once: the innermost location wins.
     pub fn located(self, template: &str, location: &str) -> Self {
         match self {
             Self::Rendering { .. } => self,

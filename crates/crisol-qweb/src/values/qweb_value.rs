@@ -6,8 +6,6 @@ use rust_decimal::Decimal;
 
 use crate::{QwebLambda, QwebRecords};
 
-/// A value of a QWeb expression. `Markup` is HTML that is output as it is;
-/// every other value is escaped when output.
 #[derive(Debug, Clone, PartialEq)]
 pub enum QwebValue {
     None,
@@ -20,11 +18,9 @@ pub enum QwebValue {
     Date(NaiveDate),
     DateTime(DateTime<Utc>),
     List(Arc<Vec<Self>>),
-    /// Python dict: keys in insertion order.
     Dict(Arc<Vec<(Self, Self)>>),
     Records(QwebRecords),
     Lambda(Arc<QwebLambda>),
-    /// A module given to expressions, such as `time`.
     Module(Arc<str>),
 }
 
@@ -41,7 +37,6 @@ impl QwebValue {
         Self::Dict(Arc::new(entries))
     }
 
-    /// Python's truth value.
     pub fn is_truthy(&self) -> bool {
         match self {
             Self::None => false,
@@ -57,8 +52,6 @@ impl QwebValue {
         }
     }
 
-    /// `None` or `False`: what `t-out` and `t-field` replace by the
-    /// element's default content.
     pub fn is_none_or_false(&self) -> bool {
         matches!(self, Self::None | Self::Boolean(false))
     }
@@ -78,7 +71,6 @@ impl QwebValue {
         }
     }
 
-    /// The value of a key of a dict.
     pub fn get(&self, key: &str) -> Option<&Self> {
         match self {
             Self::Dict(entries) => entries
@@ -89,7 +81,6 @@ impl QwebValue {
         }
     }
 
-    /// Python's type name, for error messages.
     pub fn type_name(&self) -> &'static str {
         match self {
             Self::None => "NoneType",

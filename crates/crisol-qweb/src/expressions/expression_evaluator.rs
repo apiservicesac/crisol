@@ -8,8 +8,6 @@ use crate::{
     RecordsMethods, ValueArithmetic, ValueComparison, ValueIterator, ValueMethods,
 };
 
-/// Evaluates expressions against a scope, reaching records through the
-/// `QwebContext`.
 pub struct ExpressionEvaluator;
 
 impl ExpressionEvaluator {
@@ -128,7 +126,6 @@ impl ExpressionEvaluator {
         })
     }
 
-    /// Calls a lambda with positional arguments.
     pub(crate) fn call_lambda<'a>(
         lambda: &'a QwebLambda,
         arguments: Vec<QwebValue>,
@@ -150,7 +147,6 @@ impl ExpressionEvaluator {
         })
     }
 
-    /// `object.name` for a value that is not called.
     pub async fn attribute(
         object: &QwebValue,
         name: &str,

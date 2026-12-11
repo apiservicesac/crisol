@@ -2,9 +2,6 @@ use crisol_orm::Environment;
 
 use crate::{ClaimedJob, JobClaimer, JobExecutor, JobRuntime, JobsError, Shutdown, WorkerSettings};
 
-/// One job at a time: claims the next job, runs it, and looks again at once;
-/// sleeps `poll_interval` when the queue is empty. On shutdown it finishes
-/// its job and stops.
 pub(crate) struct JobWorker {
     runtime: JobRuntime,
     settings: WorkerSettings,
@@ -35,7 +32,6 @@ impl JobWorker {
         }
     }
 
-    /// Claims the next job in a short transaction of its own.
     pub(crate) async fn claim(&self) -> Result<Option<ClaimedJob>, JobsError> {
         let mut environment = Environment::begin_with(
             self.runtime.registry.current(),
@@ -48,8 +44,6 @@ impl JobWorker {
         Ok(job)
     }
 
-    /// Runs the job in a task of its own, so a handler that panics fails its
-    /// job instead of stopping the worker.
     async fn execute(executor: &JobExecutor, job: ClaimedJob) {
         let task_executor = executor.clone();
         let task_job = job.clone();

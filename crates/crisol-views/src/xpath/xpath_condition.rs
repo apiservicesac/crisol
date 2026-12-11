@@ -1,13 +1,9 @@
 use crate::XmlElement;
 
-/// A test inside an XPath predicate.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum XPathCondition {
-    /// `@name='value'`
     AttributeEquals { name: String, value: String },
-    /// `@name`
     AttributeExists(String),
-    /// `hasclass('a', 'b')`: every listed class is present.
     HasClass(Vec<String>),
 }
 

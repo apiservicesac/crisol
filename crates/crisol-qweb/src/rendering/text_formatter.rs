@@ -1,8 +1,5 @@
 use crate::{QwebError, QwebValue, ValueArithmetic, ValueDisplay};
 
-/// Python's `'text %s' % values`: the conversions `%s`, `%r`, `%d`, `%i`
-/// and `%f`, with flags (`-`, `0`, `+`, space), a width and a precision
-/// (`%05d`, `%-10s`, `%.2f`), and `%%`; one value or a tuple of values.
 pub(crate) struct TextFormatter;
 
 impl TextFormatter {
@@ -105,8 +102,6 @@ impl TextFormatter {
         })
     }
 
-    /// Pads to the width: left-justified with `-`, zeros after the sign with
-    /// `0` (numbers only), spaces on the left otherwise.
     fn pad(text: String, flags: &str, width: usize, numeric: bool) -> String {
         let length = text.chars().count();
         if length >= width {

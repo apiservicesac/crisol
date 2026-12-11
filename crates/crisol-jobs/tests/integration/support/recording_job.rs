@@ -3,8 +3,6 @@ use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 use super::JobsTestModule;
 
-/// Creates a `jobs_test.run` row naming the job and the attempt, as the
-/// superuser.
 pub(crate) struct RecordingJob;
 
 impl RecordingJob {
@@ -17,7 +15,6 @@ impl RecordingJob {
             .await
     }
 
-    /// The row, with the environment's permissions.
     pub(crate) async fn create(
         environment: &mut Environment,
         job: &JobRun,

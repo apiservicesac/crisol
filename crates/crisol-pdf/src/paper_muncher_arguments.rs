@@ -1,10 +1,5 @@
 use crisol_orm::PdfDocument;
 
-/// The command line that prints one document with Paper Muncher: sandboxed
-/// (no file and no network), the body, header and footer asked over its
-/// pipe (`pipe:` addresses, answered by `PaperMuncherSession`), the paper's
-/// size and margins in millimetres, and the header and footer printed in
-/// the top and bottom margins, as Odoo's layouts expect.
 pub struct PaperMuncherArguments;
 
 impl PaperMuncherArguments {
@@ -12,7 +7,6 @@ impl PaperMuncherArguments {
     pub const HEADER: &'static str = "/crisol/header.html";
     pub(crate) const FOOTER: &'static str = "/crisol/footer.html";
     pub(crate) const OUTPUT: &'static str = "/crisol/output.pdf";
-    /// Memory the sandbox allows one print.
     pub(crate) const MEMORY_LIMIT: &'static str = "1GiB";
 
     pub fn of(document: &PdfDocument) -> Vec<String> {
@@ -59,7 +53,7 @@ impl PaperMuncherArguments {
         arguments
     }
 
-    /// `--header` or `--footer`, given before the body so they apply to it.
+    // Must come before the body to apply to it.
     fn decoration(name: &str, size: f64, path: &str) -> [String; 4] {
         [
             format!("--{name}"),

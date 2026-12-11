@@ -3,15 +3,9 @@ use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 
 use crate::{Job, JobState, JobsError, NewJob};
 
-/// Queues jobs inside the caller's transaction (the outbox pattern): the
-/// job row commits or rolls back with the work that queued it, so workers
-/// only ever see the jobs of committed transactions, and no broker is
-/// needed.
 pub struct JobQueue;
 
 impl JobQueue {
-    /// Inserts the job (as the superuser: anyone may queue work) and returns
-    /// its id. Its handler must be registered by an installed module.
     pub async fn enqueue(environment: &mut Environment, job: NewJob) -> Result<i64, JobsError> {
         if environment.registry().job_handler(&job.handler).is_none() {
             return Err(JobsError::UnknownHandler(job.handler));
@@ -32,8 +26,6 @@ impl JobQueue {
             .ok_or_else(|| JobsError::Internal("the job was not created".to_owned()))
     }
 
-    /// Takes pending jobs out of the queue; running and finished ones stay
-    /// as they are. Returns how many were cancelled.
     pub async fn cancel(environment: &mut Environment, ids: &[i64]) -> Result<u64, JobsError> {
         let mut parameters = SqlParameters::new();
         let cancelled = parameters.push_text(JobState::Cancelled.as_str());
@@ -50,8 +42,6 @@ impl JobQueue {
             .await?)
     }
 
-    /// Queues failed and cancelled jobs again, as new: due now, with all
-    /// their attempts. Returns how many were queued.
     pub async fn requeue(environment: &mut Environment, ids: &[i64]) -> Result<u64, JobsError> {
         let mut parameters = SqlParameters::new();
         let pending = parameters.push_text(JobState::Pending.as_str());

@@ -3,9 +3,6 @@ use std::path::Path;
 use crisol_orm::{PdfDocument, PdfEngine, PdfPaper};
 use crisol_pdf::{PaperMuncherBinary, PaperMuncherPdfEngine};
 
-/// The engine of the toolchain image (`docker/toolchain`); without it the
-/// test is skipped, except in continuous integration (`CI` set), which
-/// must test it.
 fn engine() -> Option<PaperMuncherPdfEngine> {
     match PaperMuncherBinary::locate(None) {
         Ok(binary) => Some(PaperMuncherPdfEngine::new(binary)),

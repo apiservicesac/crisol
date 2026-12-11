@@ -1,6 +1,5 @@
 use crate::{DeclaredField, ViewError, XmlElement};
 
-/// A `<model name>` (new model) or `<model inherit>` (extension) declaration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeclaredModel {
     pub name: String,

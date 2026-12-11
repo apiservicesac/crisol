@@ -4,9 +4,6 @@ use crisol_macros::model;
 
 use super::Cron;
 
-/// `ir.cron.trigger`: runs a scheduled action at a moment besides its next
-/// call (Odoo's `_trigger`): as soon as possible when the moment has passed.
-/// The worker deletes the triggers it serves.
 #[model(
     name = "ir.cron.trigger",
     description = "Triggered actions",

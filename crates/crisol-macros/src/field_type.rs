@@ -1,7 +1,5 @@
 use syn::{GenericArgument, PathArguments, Type};
 
-/// The field kind deduced from a struct field's Rust type. `Option<T>` is
-/// accepted and ignored; type names are matched by their last path segment.
 pub(crate) enum FieldType {
     Char,
     Boolean,
@@ -82,7 +80,6 @@ impl FieldType {
         }
     }
 
-    /// The model of a `Many2one<M>` field, by the last segment of `M`.
     pub(crate) fn many2one_target(&self) -> Option<String> {
         let Self::Many2one(Type::Path(target)) = self else {
             return None;

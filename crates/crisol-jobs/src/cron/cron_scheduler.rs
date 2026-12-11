@@ -8,17 +8,10 @@ use crate::{
     Cron, CronInterval, CronTrigger, IntervalUnit, Job, JobQueue, JobState, JobsError, NewJob,
 };
 
-/// Turns scheduled actions into jobs. A cron is due when it is active and
-/// its next call or one of its triggers has come, and it has no job pending
-/// or running; queuing its job moves the next call past now and deletes
-/// the triggers served, in the same transaction. Crons are locked with
-/// `FOR NO KEY UPDATE SKIP LOCKED` in a `REPEATABLE READ` transaction, so
-/// two workers never queue the same call: one skips the rows the other
-/// holds, and fails to lock a row the other changed since its snapshot.
+// SKIP LOCKED under REPEATABLE READ: two workers never queue the same call.
 pub struct CronScheduler;
 
 impl CronScheduler {
-    /// What a cron's job is given; `lastcall` reaches the handler from the cron.
     pub const FIELDS: [&'static str; 8] = [
         "name",
         "handler",
@@ -29,14 +22,11 @@ impl CronScheduler {
         "interval_type",
         "nextcall",
     ];
-    /// PostgreSQL's SQLSTATE when `NOWAIT` finds the row locked.
     pub(crate) const LOCK_NOT_AVAILABLE: &'static str = "55P03";
     pub const ALREADY_RUNNING: CodeTerm =
         CodeTerm::new("base", "This scheduled action is already running.", file!());
     pub const MESSAGES: [CodeTerm; 1] = [Self::ALREADY_RUNNING];
 
-    /// Queues a job for every due cron; returns the jobs. `environment` must
-    /// be a new transaction: its isolation is set first.
     pub async fn enqueue_due(environment: &mut Environment) -> Result<Vec<i64>, JobsError> {
         environment
             .execute(SqlStatement::without_parameters(
@@ -73,8 +63,6 @@ impl CronScheduler {
         Ok(jobs)
     }
 
-    /// Run Manually: queues the cron's job now, active or not, unless it is
-    /// being scheduled or already has a job pending or running.
     pub async fn enqueue_now(
         environment: &mut Environment,
         cron_id: i64,
@@ -117,9 +105,6 @@ impl CronScheduler {
         JobsError::Orm(environment.user_error(Self::ALREADY_RUNNING))
     }
 
-    /// Queues the job of a locked cron, named in English as Odoo's
-    /// `cron_name`, moves its next call past `now` when it has come, and
-    /// deletes the triggers that have come.
     async fn queue(
         environment: &mut Environment,
         cron_id: i64,
@@ -179,8 +164,6 @@ impl CronScheduler {
         Ok(job)
     }
 
-    /// The job of a cron: its handler, arguments, priority and user, run once
-    /// (a failure waits for the next call, as in Odoo).
     fn job_of(cron_id: i64, cron: &FieldValues) -> Result<NewJob, JobsError> {
         let handler = cron
             .get("handler")

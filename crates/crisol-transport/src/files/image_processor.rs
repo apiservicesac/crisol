@@ -12,14 +12,6 @@ use tokio::sync::Semaphore;
 use super::MimeSniffer;
 use crate::TransportError;
 
-/// A decoded image ready to be scaled, like Odoo's `ImageProcess`: only PNG,
-/// JPEG, GIF and WebP are accepted (recognized from the content), images
-/// above `MAX_PIXELS` are refused before being decoded, and the EXIF
-/// orientation is applied. Scaling keeps the aspect ratio, never enlarges,
-/// and returns the original bytes when nothing has to change. Decoding
-/// allocates at most `MAX_DECODE_BYTES` (8 bits per channel at the largest
-/// size), and requests process images with `fit_many`, on the blocking
-/// pool and one per core at a time, never on the async workers.
 pub struct ImageProcessor {
     original: Vec<u8>,
     format: ImageFormat,
@@ -28,14 +20,9 @@ pub struct ImageProcessor {
 }
 
 impl ImageProcessor {
-    /// Odoo's `IMAGE_MAX_RESOLUTION`: 50 megapixels.
     pub(crate) const MAX_PIXELS: u64 = 50_000_000;
-    /// What decoding may allocate: `MAX_PIXELS` in RGBA with 8 bits per
-    /// channel (deeper images of that size are refused as too large).
     pub(crate) const MAX_DECODE_BYTES: u64 = Self::MAX_PIXELS * 4;
-    /// Images processed at the same time, per core.
     pub const MAX_CONCURRENT_PER_CORE: usize = 1;
-    /// Quality of scaled JPEG images, as Odoo's default.
     pub(crate) const JPEG_QUALITY: u8 = 95;
 
     pub const NOT_AN_IMAGE: CodeTerm = CodeTerm::new(
@@ -50,7 +37,6 @@ impl ImageProcessor {
     );
     pub const MESSAGES: [CodeTerm; 2] = [Self::NOT_AN_IMAGE, Self::TOO_MANY_PIXELS];
 
-    /// Decodes the content, refusing anything but an accepted, readable image.
     pub fn open(content: &[u8]) -> Result<Self, TransportError> {
         let format = match MimeSniffer::detect(content, None) {
             MimeSniffer::PNG => ImageFormat::Png,
@@ -83,9 +69,6 @@ impl ImageProcessor {
         })
     }
 
-    /// Opens the image and scales it to each `(max_width, max_height)`
-    /// bound, on the blocking pool once a permit is free; answers its MIME
-    /// type and one copy per bound.
     pub async fn fit_many(
         content: Vec<u8>,
         bounds: Vec<(u32, u32)>,
@@ -122,13 +105,10 @@ impl ImageProcessor {
         self.image.height()
     }
 
-    /// The MIME type of the image (and of every scaled copy).
     pub fn mimetype(&self) -> &'static str {
         self.format.to_mime_type()
     }
 
-    /// The image scaled down to fit `max_width` × `max_height` (0: no bound),
-    /// in its own format; the original bytes when it already fits.
     pub fn fit(&self, max_width: u32, max_height: u32) -> Result<Vec<u8>, TransportError> {
         let bound = |limit: u32| if limit == 0 { u32::MAX } else { limit };
         let (max_width, max_height) = (bound(max_width), bound(max_height));

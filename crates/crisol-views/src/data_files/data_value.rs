@@ -1,12 +1,9 @@
 use crate::XmlElement;
 
-/// The value given to a field by a `<record>` in a data file.
 #[derive(Debug, Clone, PartialEq)]
 pub enum DataValue {
     Text(String),
-    /// `ref="module.xml_id"`, resolved by the loader.
     Reference(String),
-    /// `refs="module.a,module.b"`: the full list of a many2many.
     References(Vec<String>),
     Xml(XmlElement),
     Integer(i64),
@@ -15,7 +12,6 @@ pub enum DataValue {
 }
 
 impl DataValue {
-    /// Reads `text` as the scalar `type` of a `<field>` (`int`, `float` or `bool`).
     pub(crate) fn parse_scalar(value_type: &str, text: &str) -> Option<Self> {
         match value_type {
             "int" => text.parse().ok().map(Self::Integer),

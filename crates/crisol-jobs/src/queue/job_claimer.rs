@@ -7,11 +7,6 @@ use sqlx::Row;
 
 use crate::{ClaimedJob, Cron, Job, JobState, JobsError};
 
-/// Takes the next pending job whose date has come, most urgent first. The
-/// row is chosen with `FOR UPDATE SKIP LOCKED`, so workers claiming at the
-/// same time never take the same job, and marked `running` with a lease;
-/// the caller commits the claim before running the job, so the queue
-/// shows it running.
 pub struct JobClaimer;
 
 impl JobClaimer {

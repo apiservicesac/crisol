@@ -7,12 +7,6 @@ use crate::{
     SetDirective, TemplateElement, TemplateNode,
 };
 
-/// Compiles the arch of a QWeb view (`<t t-name>`, its extensions already
-/// applied) into nodes, once: elements without directives become HTML,
-/// expressions are parsed, `t-if`/`t-elif`/`t-else` chains are grouped.
-/// The directives of Odoo 20 are supported, except the ones reports and
-/// emails do not need (`t-call-assets`, `t-cache`, `t-debug`); `t-esc` and
-/// `t-raw`, removed in Odoo 20, are refused.
 pub struct TemplateCompiler {
     template: String,
 }
@@ -67,8 +61,6 @@ impl TemplateCompiler {
         Ok(Self::merge_static(nodes))
     }
 
-    /// The `t-if` at `start` and the `t-elif`/`t-else` siblings after it
-    /// (whitespace between them is dropped); answers where the chain ends.
     fn chain(
         &self,
         children: &[XmlNode],
@@ -236,7 +228,6 @@ impl TemplateCompiler {
         Ok(None)
     }
 
-    /// `t-out="0"` writes the content given to a `t-call`, not the number.
     fn out(&self, element: &XmlElement, source: &str) -> Result<Expression, QwebError> {
         match source.trim() == QwebRenderer::CALL_CONTENT {
             true => Ok(Expression::Name(QwebRenderer::CALL_CONTENT.to_owned())),
@@ -244,7 +235,6 @@ impl TemplateCompiler {
         }
     }
 
-    /// `t-field="record.field_name"`.
     fn field(&self, element: &XmlElement, source: &str) -> Result<OutputDirective, QwebError> {
         match self.parse(element, source)? {
             Expression::Attribute { object, name } => Ok(OutputDirective::Field {
@@ -302,7 +292,6 @@ impl TemplateCompiler {
         FormatString::parse(source).map_err(|error| self.located_error(element, &error.to_string()))
     }
 
-    /// No directive on the element nor below it.
     fn is_static(element: &XmlElement) -> bool {
         element
             .attributes
@@ -355,7 +344,6 @@ impl TemplateCompiler {
         merged
     }
 
-    /// `<span t-field="doc.name">`: the element with its directives.
     fn describe(element: &XmlElement) -> String {
         let directives: Vec<String> = element
             .attributes

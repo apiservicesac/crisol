@@ -1,6 +1,5 @@
 use crate::JobsError;
 
-/// `ir.cron.interval_type`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IntervalUnit {
     Minutes,

@@ -9,12 +9,6 @@ use url::{Host, Url};
 use super::{EgressPolicy, EgressResolver, HttpRequest, HttpResponse};
 use crate::DeliveryFailure;
 
-/// The HTTP client of the requests modules send to services they are
-/// configured with (SMS gateways, lookup services), on `reqwest`: TLS
-/// checked against the Mozilla roots, no redirects followed, a timeout
-/// over the whole exchange, a bounded answer, and only the addresses the
-/// process's `EgressPolicy` allows. Like SMTP, it never runs inside a
-/// transaction that waits on it longer than `TIMEOUT`.
 pub struct HttpClient;
 
 impl HttpClient {
@@ -68,7 +62,7 @@ impl HttpClient {
         Ok(HttpResponse { status, body })
     }
 
-    /// An address written in the URL is never resolved: check it here.
+    // A literal address is never resolved, so the resolver check does not see it.
     fn check_literal_host(url: &Url, policy: EgressPolicy) -> Result<(), DeliveryFailure> {
         let address = match url.host() {
             Some(Host::Ipv4(address)) => address.into(),
@@ -83,7 +77,6 @@ impl HttpClient {
         }
     }
 
-    /// One client per policy, built once and shared (connection pool).
     fn client(policy: EgressPolicy) -> Result<Client, DeliveryFailure> {
         static PUBLIC_ONLY: OnceLock<Client> = OnceLock::new();
         static ANY: OnceLock<Client> = OnceLock::new();

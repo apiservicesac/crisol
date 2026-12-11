@@ -1,9 +1,6 @@
 use syn::{Attribute, LitStr};
 
-/// The arguments of `#[override_of("method")]` or
-/// `#[override_of(model = "res.partner", method = "archive")]`.
 pub(crate) struct OverrideArguments {
-    /// The overridden model; `None` means the model of the `impl` block.
     pub model: Option<LitStr>,
     pub method: LitStr,
 }

@@ -8,18 +8,12 @@ use tokio::process::{ChildStdin, Command};
 
 use crate::{PaperMuncherArguments, PipeRequest};
 
-/// One run of Paper Muncher printing one document: the program asks for
-/// the body, header and footer over its pipe (HTTP on its standard output,
-/// answered on its standard input), gets nothing else, and sends the PDF
-/// back with a `PUT`. When the pipe fails its ends are closed, which ends
-/// the program; dropping the print kills it.
 pub(crate) struct PaperMuncherSession<'a> {
     document: &'a PdfDocument,
     max_pdf_bytes: usize,
 }
 
 impl<'a> PaperMuncherSession<'a> {
-    /// What the program's error output keeps for the error message.
     pub(crate) const MAX_ERROR_BYTES: usize = 4096;
     pub(crate) const HTML_TYPE: &'static str = "text/html; charset=utf-8";
 
@@ -69,8 +63,6 @@ impl<'a> PaperMuncherSession<'a> {
         }
     }
 
-    /// Answers the program's requests until it closes its output; the PDF
-    /// it sent, if any.
     async fn serve<Output: AsyncRead + Unpin>(
         &self,
         input: ChildStdin,
@@ -102,7 +94,6 @@ impl<'a> PaperMuncherSession<'a> {
         Ok(pdf)
     }
 
-    /// The pages of the document; nothing else is served.
     fn page(&self, target: &str) -> Option<&str> {
         match target {
             PaperMuncherArguments::BODY => Some(&self.document.body),
@@ -132,8 +123,7 @@ impl<'a> PaperMuncherSession<'a> {
             .map_err(|error| OrmError::Pdf(format!("cannot answer Paper Muncher: {error}")))
     }
 
-    /// The first bytes of the program's error output, reading it all so the
-    /// program never waits on it.
+    // Reads all of it so the program never blocks on a full pipe.
     async fn error_output<Errors: AsyncRead + Unpin>(mut errors: Errors) -> String {
         let mut kept = Vec::new();
         let mut chunk = [0; 1024];

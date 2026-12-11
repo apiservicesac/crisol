@@ -2,8 +2,6 @@ use proc_macro2::{Span, TokenStream};
 use syn::LitStr;
 use syn::parse::Parser;
 
-/// The arguments of `#[module(manifest = "manifest.toml")]`: the manifest's
-/// path, relative to the crate's folder.
 pub(crate) struct ModuleArguments {
     pub(crate) manifest: LitStr,
 }

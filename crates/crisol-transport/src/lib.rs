@@ -1,7 +1,4 @@
-//! Crisol's infrastructure for talking to the outside and handling files:
-//! the HTTP client and its egress policy, SMTP delivery, PDF merging, image
-//! processing and MIME sniffing. Nothing here touches the database; modules
-//! read their settings and call these.
+//! Talking to the outside (HTTP, SMTP) and handling files.
 
 mod delivery_failure;
 mod files;

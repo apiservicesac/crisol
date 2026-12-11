@@ -1,6 +1,5 @@
 use thiserror::Error;
 
-/// Every error raised while parsing, inheriting or compiling views and data files.
 #[derive(Debug, Clone, PartialEq, Error)]
 pub enum ViewError {
     #[error("invalid XML: {0}")]

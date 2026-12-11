@@ -1,9 +1,6 @@
 use crate::{ExpressionEvaluator, InlinePart, QwebContext, QwebError, QwebScope, ValueDisplay};
 use crisol_expression::{ExpressionError, ExpressionParser};
 
-/// Odoo's `inline_template` engine, for one-line texts such as an email's
-/// subject and recipients: `{{ expression }}` inserts a value as plain text,
-/// `{{ expression || default }}` gives a default when it is `None` or `False`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InlineTemplate {
     pub parts: Vec<InlinePart>,
@@ -63,7 +60,6 @@ impl InlineTemplate {
         Ok(text)
     }
 
-    /// `expression || default`, the default unquoted; `||` inside quotes is text.
     fn split_default(inner: &str) -> (&str, String) {
         let mut quote = None;
         for (position, character) in inner.char_indices() {

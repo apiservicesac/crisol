@@ -2,7 +2,6 @@ use chrono::{DateTime, Months, TimeDelta, Utc};
 
 use crate::IntervalUnit;
 
-/// The interval of a scheduled action: `interval_number` times its unit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CronInterval {
     pub number: i64,
@@ -17,12 +16,6 @@ impl CronInterval {
         }
     }
 
-    /// The next call after a run that was due at `nextcall`: the interval is
-    /// added until the moment is after `now`, so missed calls are skipped and
-    /// the schedule keeps its rhythm (Odoo's `_reschedule_later`). Months
-    /// keep the day of the month, the last one when the month is shorter.
-    /// Crisol adds the interval in UTC; Odoo adds it in the user's timezone,
-    /// which only differs across a daylight saving change.
     pub fn next_call(&self, nextcall: DateTime<Utc>, now: DateTime<Utc>) -> DateTime<Utc> {
         if nextcall > now {
             return nextcall;
@@ -43,8 +36,6 @@ impl CronInterval {
             .unwrap_or(DateTime::<Utc>::MAX_UTC)
     }
 
-    /// The interval as a duration, none for months (whose length varies); a
-    /// number too large for a duration is the longest one.
     fn fixed_length(&self) -> Option<TimeDelta> {
         let minutes_per_unit = match self.unit {
             IntervalUnit::Minutes => 1,

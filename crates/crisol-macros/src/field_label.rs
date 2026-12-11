@@ -1,5 +1,3 @@
-/// Derives a field label from its name like Odoo does:
-/// `partner_id` becomes "Partner", `amount_total` becomes "Amount Total".
 pub(crate) struct FieldLabel;
 
 impl FieldLabel {

@@ -2,8 +2,6 @@ use super::xpath_parser::XPathParser;
 use super::xpath_step::XPathStep;
 use crate::{ViewError, XmlElement};
 
-/// The XPath subset used by view inheritance specs. Results are index paths
-/// from the root element (see [`XmlElement`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct XPathExpression {
     absolute: bool,
@@ -19,7 +17,6 @@ impl XPathExpression {
         Self { absolute, steps }
     }
 
-    /// Every matching element, in document order.
     pub fn evaluate(&self, root: &XmlElement) -> Vec<Vec<usize>> {
         let Some((first, rest)) = self.steps.split_first() else {
             return Vec::new();

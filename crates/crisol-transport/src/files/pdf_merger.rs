@@ -1,12 +1,9 @@
 use crate::TransportError;
 use lopdf::{Document, Object, ObjectId};
 
-/// Joins PDFs into one, their pages in order, as Odoo does when several
-/// records print together.
 pub struct PdfMerger;
 
 impl PdfMerger {
-    /// Page attributes a page may take from its parent `Pages` node.
     const INHERITED: [&'static [u8]; 4] = [b"Resources", b"MediaBox", b"CropBox", b"Rotate"];
 
     pub fn merge(documents: &[Vec<u8>]) -> Result<Vec<u8>, TransportError> {
@@ -57,7 +54,6 @@ impl PdfMerger {
         Ok(output)
     }
 
-    /// Copies onto the page what it inherited from its old parent, which it leaves.
     fn take_inherited_attributes(
         document: &mut Document,
         page_id: ObjectId,

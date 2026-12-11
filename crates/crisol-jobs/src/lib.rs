@@ -1,7 +1,4 @@
-//! Background jobs and scheduled actions (`docs/10-jobs.md`): the
-//! `crisol.job` queue in PostgreSQL, workers that claim jobs with
-//! `FOR UPDATE SKIP LOCKED`, retries with a growing wait, recovery of the
-//! jobs of dead workers, and the `ir.cron` scheduler.
+//! Background jobs and scheduled actions.
 
 mod cron;
 mod jobs_error;

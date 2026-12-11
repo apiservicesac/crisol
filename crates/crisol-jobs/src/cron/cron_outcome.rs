@@ -5,11 +5,6 @@ use sqlx::Row;
 
 use crate::{Cron, JobsError};
 
-/// Keeps a scheduled action's record of its runs, as Odoo 19's
-/// `_update_failure_count`: a success sets `lastcall` and clears the
-/// failures; a failure counts, and a cron that failed at least
-/// `MIN_FAILURE_COUNT_BEFORE_DEACTIVATION` times in a row over more than
-/// `MIN_DAYS_BEFORE_DEACTIVATION` days is deactivated.
 pub(crate) struct CronOutcome;
 
 impl CronOutcome {
@@ -34,7 +29,6 @@ impl CronOutcome {
         Ok(())
     }
 
-    /// Counts a failed run; returns whether the cron was deactivated.
     pub(crate) async fn failed(
         environment: &mut Environment,
         cron_id: i64,

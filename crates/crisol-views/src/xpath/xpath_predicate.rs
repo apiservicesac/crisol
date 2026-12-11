@@ -1,12 +1,9 @@
 use super::xpath_condition::XPathCondition;
 use crate::XmlElement;
 
-/// One `[...]` filter of an XPath step.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum XPathPredicate {
-    /// `[n]`, 1-based.
     Position(usize),
-    /// Conditions joined by `and`.
     Conditions(Vec<XPathCondition>),
 }
 

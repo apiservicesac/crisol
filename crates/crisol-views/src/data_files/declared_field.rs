@@ -1,6 +1,5 @@
 use crate::{DataValue, SelectionOption, ViewError, XmlElement};
 
-/// A `<field>` of a `<model>` declaration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeclaredField {
     pub name: String,
@@ -11,8 +10,6 @@ pub struct DeclaredField {
     pub comodel: Option<String>,
     pub inverse: Option<String>,
     pub options: Vec<SelectionOption>,
-    /// Settings parameters (Odoo `config_parameter`, `implied_group`,
-    /// `group`, `default_model`), as `name="value"` attributes.
     pub settings: Vec<(String, String)>,
 }
 

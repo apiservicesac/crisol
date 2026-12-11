@@ -1,7 +1,5 @@
 use crate::{QwebError, QwebValue};
 
-/// What Python gives when iterating a value: list items, dict keys, single
-/// records, the characters of a string.
 pub(crate) struct ValueIterator;
 
 impl ValueIterator {

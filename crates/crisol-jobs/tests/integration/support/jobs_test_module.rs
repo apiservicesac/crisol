@@ -3,11 +3,6 @@ use crisol_orm::{Module, RegistryBuilder};
 
 use super::{FailingJob, GuardedJob, PanickingJob, RecordingJob, SleepingJob};
 
-/// A module with job handlers to test the queue: `jobs_test.record` writes
-/// a `jobs_test.run` row per run, `jobs_test.guarded` too with the job
-/// user's permissions, `jobs_test.fail` always fails and `jobs_test.sleep`
-/// waits `{"milliseconds": n}` before recording its run, and
-/// `jobs_test.panic` panics.
 pub(crate) struct JobsTestModule;
 
 impl JobsTestModule {

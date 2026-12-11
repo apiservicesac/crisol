@@ -1,7 +1,5 @@
 use crate::{DataValue, ViewError, XmlElement, XmlNode};
 
-/// A `<field>` of a `<record>`. With `lang="es_PE"` it is the translation
-/// of a translatable field's value in that language.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DataField {
     pub name: String,
@@ -74,7 +72,6 @@ impl DataField {
         })
     }
 
-    /// The single child element, or a `<data>` wrapper around several children.
     fn xml_value(element: &XmlElement) -> Option<XmlElement> {
         match element.children.as_slice() {
             [] => None,

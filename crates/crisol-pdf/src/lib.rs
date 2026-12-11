@@ -1,6 +1,4 @@
-//! The PDF engine of Crisol's reports: `PaperMuncherPdfEngine` runs Paper
-//! Muncher, Odoo's own HTML to PDF engine, as a sandboxed process per
-//! document.
+//! The PDF engine of reports: a sandboxed Paper Muncher process.
 
 pub mod paper_muncher_arguments;
 pub mod paper_muncher_binary;

@@ -6,10 +6,6 @@ use crisol_security::UserContextLoader;
 
 use crate::{ClaimedJob, JobOutcome, JobRuntime, JobState, JobsError};
 
-/// Runs a claimed job: in a transaction of its own that holds the job's
-/// row, as the job's user with their permissions (the superuser without
-/// one), within the timeout. The work and the job's `done` commit together;
-/// a failure rolls the work back and is recorded in a new transaction.
 #[derive(Clone)]
 pub struct JobExecutor {
     runtime: JobRuntime,
@@ -21,8 +17,6 @@ impl JobExecutor {
         Self { runtime, timeout }
     }
 
-    /// Returns the job's state after the run: `done`, `pending` (to be
-    /// retried), `failed`, or `running` when the claim was taken back.
     pub async fn execute(&self, job: &ClaimedJob) -> Result<JobState, JobsError> {
         let registry = self.runtime.registry.current();
         let Some(handler) = registry.job_handler(&job.handler).cloned() else {
@@ -46,8 +40,6 @@ impl JobExecutor {
         self.record_failure(job, &error).await
     }
 
-    /// Records a run that did not finish (an unknown handler, an error, a
-    /// timeout, a panic) in a new transaction.
     pub(crate) async fn record_failure(
         &self,
         job: &ClaimedJob,
@@ -65,7 +57,6 @@ impl JobExecutor {
         Ok(state)
     }
 
-    /// Runs the handler and commits; answers the error message otherwise.
     async fn run(
         &self,
         mut environment: Environment,
@@ -95,8 +86,6 @@ impl JobExecutor {
             .map_err(|error| error.to_string())
     }
 
-    /// The statement timeout and the job's user with
-    /// their companies, language, timezone and permissions.
     async fn prepare(
         &self,
         mut environment: Environment,

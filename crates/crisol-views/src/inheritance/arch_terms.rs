@@ -1,10 +1,5 @@
 use crate::{XmlDocumentParser, XmlDocumentWriter, XmlElement, XmlNode};
 
-/// The translatable terms of an XML value (view architectures), like
-/// Odoo's `xml_translate`: each run of text, together with the inline
-/// elements inside it (`<span>`, `<b>`, ...), is one term written as XML;
-/// each translatable attribute (`string`, `help`, `placeholder`, ...) is
-/// another. Translating replaces the terms and keeps the structure.
 pub struct ArchTerms;
 
 impl ArchTerms {
@@ -30,23 +25,17 @@ impl ArchTerms {
         "confirm-title",
         "cancel-label",
     ];
-    /// Attributes named `<name>.translate` are translated too.
     pub const TRANSLATE_SUFFIX: &'static str = ".translate";
-    /// Elements that stay inside the term of the text around them.
     pub(crate) const INLINE_ELEMENTS: [&'static str; 37] = [
         "abbr", "b", "bdi", "bdo", "br", "cite", "code", "data", "del", "dfn", "em", "font", "i",
         "ins", "kbd", "keygen", "mark", "math", "meter", "output", "progress", "q", "ruby", "s",
         "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var", "wbr", "text",
         "select", "option",
     ];
-    /// Elements whose content is never translated.
     pub(crate) const SKIPPED_ELEMENTS: [&'static str; 3] = ["script", "style", "title"];
-    /// `<attribute name="string">Label</attribute>` of view extensions.
     pub(crate) const ATTRIBUTE_ELEMENT: &'static str = "attribute";
-    /// Wrapper used to read a translated term back as XML.
     const WRAPPER: &'static str = "div";
 
-    /// Every term in document order, repeated terms included.
     pub fn extract(arch: &XmlElement) -> Vec<String> {
         let mut terms = Vec::new();
         Self::translate(arch, &mut |term: &str| {
@@ -56,9 +45,6 @@ impl ArchTerms {
         terms
     }
 
-    /// A copy of the arch with each term replaced by what `translation`
-    /// gives for it (`None` keeps the term). A translated text that is not
-    /// well-formed XML is ignored.
     pub fn translate(
         arch: &XmlElement,
         translation: &mut dyn FnMut(&str) -> Option<String>,
@@ -111,7 +97,6 @@ impl ArchTerms {
         }
     }
 
-    /// Translates a run of text and inline elements as one term.
     fn flush(
         run: &mut Vec<XmlNode>,
         children: &mut Vec<XmlNode>,
@@ -141,7 +126,6 @@ impl ArchTerms {
         }
     }
 
-    /// Inline elements without directives, made only of inline elements.
     fn is_inline(element: &XmlElement) -> bool {
         Self::INLINE_ELEMENTS.contains(&element.name.as_str())
             && !element.attributes.iter().any(|attribute| {

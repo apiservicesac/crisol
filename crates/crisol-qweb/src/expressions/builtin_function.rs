@@ -5,9 +5,6 @@ use rust_decimal::prelude::ToPrimitive;
 
 use crate::{QwebError, QwebValue, ValueArithmetic, ValueComparison, ValueDisplay, ValueIterator};
 
-/// The Python builtins templates may call: `len`, `range`, `str`, `int`,
-/// `float`, `bool`, `round`, `abs`, `min`, `max`, `sum`, `any`, `all`,
-/// `list`, `enumerate`, `zip`, `repr` and `sorted` (without `key`).
 pub(crate) struct BuiltinFunction;
 
 impl BuiltinFunction {
@@ -140,7 +137,6 @@ impl BuiltinFunction {
         }
     }
 
-    /// Sorts values in Python's order; mixed types that cannot be compared fail.
     fn sort(items: &mut [QwebValue]) -> Result<(), QwebError> {
         let mut failure = None;
         items.sort_by(|left, right| {

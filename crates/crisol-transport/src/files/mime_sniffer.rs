@@ -1,7 +1,4 @@
-/// Detects the MIME type of a content from its first bytes, never from what
-/// the client claims. The file name only refines generic results (an Office
-/// 97 container, plain text) and can never turn a content into a type the
-/// browser would run, such as HTML or SVG.
+// Never trusts the client's type, and a file name never upgrades to HTML or SVG.
 pub struct MimeSniffer;
 
 impl MimeSniffer {
@@ -18,10 +15,8 @@ impl MimeSniffer {
     pub(crate) const ZIP: &'static str = "application/zip";
     pub(crate) const OLE_STORAGE: &'static str = "application/x-ole-storage";
 
-    /// Bytes of the beginning of a content looked at to recognize text formats.
     pub(crate) const TEXT_PROBE_BYTES: usize = 1024;
 
-    /// Fixed signatures at the start of the content.
     const SIGNATURES: &'static [(&'static [u8], &'static str)] = &[
         (b"\x89PNG\r\n\x1a\n", Self::PNG),
         (b"\xff\xd8\xff", Self::JPEG),
@@ -42,7 +37,6 @@ impl MimeSniffer {
         (b"PK\x03\x04", Self::ZIP),
     ];
 
-    /// Formats stored in a ZIP container, recognized by the entries it starts with.
     const ZIP_FORMATS: &'static [(&'static [u8], &'static str)] = &[
         (
             b"word/",
@@ -70,7 +64,6 @@ impl MimeSniffer {
         ),
     ];
 
-    /// Extensions that name a precise type for an Office 97 container.
     const OLE_EXTENSIONS: &'static [(&'static str, &'static str)] = &[
         ("doc", "application/msword"),
         ("xls", "application/vnd.ms-excel"),
@@ -78,7 +71,6 @@ impl MimeSniffer {
         ("msg", "application/vnd.ms-outlook"),
     ];
 
-    /// Extensions that name a precise type for plain text; none of them runs in a browser.
     const TEXT_EXTENSIONS: &'static [(&'static str, &'static str)] = &[
         ("csv", "text/csv"),
         ("tsv", "text/tab-separated-values"),
@@ -88,7 +80,6 @@ impl MimeSniffer {
         ("vcf", "text/vcard"),
     ];
 
-    /// The MIME type of `content`; `file_name` only refines a generic result.
     pub fn detect(content: &[u8], file_name: Option<&str>) -> &'static str {
         let extension = file_name.and_then(Self::extension);
         if let Some(mimetype) = Self::container(content) {
@@ -114,15 +105,12 @@ impl MimeSniffer {
         }
     }
 
-    /// Whether a browser would run scripts found in a content of this type
-    /// (HTML, SVG and other XML): such contents are served as downloads.
     pub fn runs_in_browser(mimetype: &str) -> bool {
         mimetype.contains("ht")
             || (mimetype.contains("xml") && !mimetype.starts_with("application/vnd.openxmlformats"))
             || mimetype.contains("javascript")
     }
 
-    /// RIFF and ISO media containers, recognized by the brand after the size.
     fn container(content: &[u8]) -> Option<&'static str> {
         let brand = content.get(8..12)?;
         if content.starts_with(b"RIFF") {
@@ -157,7 +145,6 @@ impl MimeSniffer {
             .map_or(Self::ZIP, |(_, mimetype)| *mimetype)
     }
 
-    /// Text without NUL bytes in its first kilobyte: SVG, HTML, XML or plain text.
     fn text_format(content: &[u8]) -> Option<&'static str> {
         let probe = &content[..content.len().min(Self::TEXT_PROBE_BYTES)];
         if probe.is_empty() || probe.contains(&0) {

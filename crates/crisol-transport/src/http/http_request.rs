@@ -1,5 +1,3 @@
-/// An outgoing HTTP request of a module (an SMS gateway, a lookup service):
-/// method, absolute `http` or `https` URL, headers and body.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HttpRequest {
     pub method: String,
@@ -24,14 +22,12 @@ impl HttpRequest {
         self
     }
 
-    /// A JSON body, with its content type.
     pub fn json(self, body: &serde_json::Value) -> Self {
         let mut request = self.header("Content-Type", "application/json");
         request.body = body.to_string().into_bytes();
         request
     }
 
-    /// A body as given, with its content type.
     pub fn body(self, content_type: &str, body: Vec<u8>) -> Self {
         let mut request = self.header("Content-Type", content_type);
         request.body = body;

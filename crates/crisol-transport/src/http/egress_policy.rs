@@ -3,15 +3,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::DeliveryFailure;
 
-/// Where the server's own outgoing connections may go (`HttpClient`,
-/// SMTP): a database administrator configures gateway, lookup and mail
-/// server addresses, but must not reach the host's private network
-/// through them (the PDF engine's DevTools, cloud metadata, PostgreSQL).
-/// By default only public addresses are allowed; a host name is checked
-/// on every address it resolves to, right before connecting, so a name
-/// that changes to a private address (DNS rebinding) is refused too.
-/// `crisol serve --allow-private-egress` lifts it for deployments whose
-/// services live on a private network.
+// Administrators set gateway and mail addresses: private ones would expose the host network.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EgressPolicy {
     allow_private: bool,
@@ -25,8 +17,6 @@ impl EgressPolicy {
         allow_private: true,
     };
 
-    /// The policy of this process: public addresses only unless
-    /// `allow_private_networks` was called.
     pub fn process() -> Self {
         if Self::switch().load(Ordering::Relaxed) {
             Self::ANY
@@ -35,7 +25,6 @@ impl EgressPolicy {
         }
     }
 
-    /// Lets this process reach private networks (`--allow-private-egress`).
     pub fn allow_private_networks() {
         Self::switch().store(true, Ordering::Relaxed);
     }
@@ -44,8 +33,6 @@ impl EgressPolicy {
         self.allow_private || Self::is_public(address)
     }
 
-    /// The addresses of `host` this policy lets the server connect to;
-    /// fails when there are none.
     pub async fn resolve(self, host: &str, port: u16) -> Result<Vec<SocketAddr>, DeliveryFailure> {
         let host = host.trim_matches(['[', ']']);
         let addresses: Vec<SocketAddr> = tokio::net::lookup_host((host, port))
@@ -69,8 +56,6 @@ impl EgressPolicy {
         ))
     }
 
-    /// An address of the public internet: not loopback, private, shared,
-    /// link-local, unique-local, documentation, multicast or reserved.
     pub fn is_public(address: IpAddr) -> bool {
         match address.to_canonical() {
             IpAddr::V4(address) => Self::is_public_v4(address),

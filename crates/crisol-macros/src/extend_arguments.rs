@@ -2,11 +2,8 @@ use proc_macro2::{Span, TokenStream};
 use syn::LitStr;
 use syn::parse::Parser;
 
-/// The arguments of `#[extend(model = "res.partner", inherit = "mail.thread")]`;
-/// `inherit` may repeat.
 pub(crate) struct ExtendArguments {
     pub model: LitStr,
-    /// Abstract models the extended model takes from now on.
     pub inherit: Vec<LitStr>,
 }
 

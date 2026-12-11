@@ -1,7 +1,3 @@
-/// Why something sent to another server (an HTTP request, an email, a
-/// text message) did not get through, and whether trying again later may
-/// work (`temporary`: the connection, a timeout, a temporary reply) or not
-/// (a wrong address, a refusal).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeliveryFailure {
     pub reason: String,

@@ -1,4 +1,3 @@
-/// `t-options` (a dict) and its `t-options-key` entries.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct OptionsDirective {
     pub base: Option<Expression>,

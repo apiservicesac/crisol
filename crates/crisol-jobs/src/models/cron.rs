@@ -5,12 +5,6 @@ use serde_json::{Value as Json, json};
 
 use crate::CronScheduler;
 
-/// `ir.cron`: a scheduled action. Where Odoo runs Python code, it names a
-/// job handler registered by a module and its JSON arguments; when it is
-/// due, a worker queues a `crisol.job` that runs the handler as its user,
-/// then plans the next call (`docs/10-jobs.md`). The workers' SQL reads
-/// this table, so its fields are declared here; base adds the user and
-/// the model (`CronUser`) and registers it.
 #[model(
     name = "ir.cron",
     description = "Scheduled Actions",
@@ -90,9 +84,6 @@ pub struct Cron {
 
 #[methods]
 impl Cron {
-    /// Run Manually: queues the action's job now, even when it is inactive,
-    /// unless it already has one pending or running (Odoo's
-    /// `method_direct_trigger`, which runs it in the request instead).
     #[api(write)]
     async fn method_direct_trigger(
         environment: &mut Environment,
@@ -106,7 +97,6 @@ impl Cron {
         Ok(Json::Bool(true))
     }
 
-    /// The job handlers of the installed modules, as selection options.
     #[api(private)]
     async fn handler_get(
         environment: &mut Environment,

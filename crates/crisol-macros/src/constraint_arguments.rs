@@ -3,8 +3,6 @@ use syn::{Attribute, LitStr};
 
 use crate::string_list::StringList;
 
-/// The arguments of `#[constraint(fields = ["price", "discount"])]`: the
-/// fields read for the check and whose changes trigger it.
 pub(crate) struct ConstraintArguments {
     pub fields: Vec<LitStr>,
 }

@@ -1,8 +1,6 @@
 use crate::{FormatPart, QwebError};
 use crisol_expression::{ExpressionError, ExpressionParser};
 
-/// A string with `{{ expression }}` or `#{ expression }` insertions, as
-/// `t-attf-*`, `t-valuef` and dynamic `t-call` names write them.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FormatString {
     pub parts: Vec<FormatPart>,

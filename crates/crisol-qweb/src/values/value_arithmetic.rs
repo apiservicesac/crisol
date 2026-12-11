@@ -4,8 +4,6 @@ use rust_decimal::prelude::{FromPrimitive, ToPrimitive};
 
 use crate::{HtmlEscaper, QwebError, QwebValue, TextFormatter};
 
-/// Python's arithmetic on values: numbers (`int`, `float`, `Decimal`),
-/// string concatenation, repetition and `%` formatting, list concatenation.
 pub struct ValueArithmetic;
 
 impl ValueArithmetic {

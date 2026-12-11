@@ -3,7 +3,6 @@ use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 use super::JobsTestModule;
 
-/// Panics: a handler bug the worker must survive.
 pub(crate) struct PanickingJob;
 
 impl JobHandler for PanickingJob {

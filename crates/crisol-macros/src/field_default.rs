@@ -4,11 +4,6 @@ use syn::{Expr, Lit, UnOp};
 
 use crate::field_type::FieldType;
 
-/// The value of `#[field(default = ..)]`: a string, integer, float or
-/// boolean literal, or a value taken from the environment at create:
-/// `user()`, `company()` (many2one fields), `today()` (dates), `lang()`,
-/// `tz()` (texts) or `now()`
-/// (datetimes).
 pub(crate) struct FieldDefault {
     expression: Expr,
     literal: Option<Lit>,
@@ -63,8 +58,6 @@ impl FieldDefault {
         })
     }
 
-    /// Checks that the default suits the field and returns the builder call:
-    /// `.default(value)` or `.default_today()` and the like.
     pub(crate) fn builder_tokens(
         &self,
         field_type: &FieldType,

@@ -7,8 +7,6 @@ use crisol_jobs::{Cron, Job, JobState, JobWorkerPool, NewJob, Shutdown};
 
 use crate::support::{FailingJob, JobsFixture, JobsTestModule};
 
-/// Waits until the query answers `expected`, for up to a minute: a busy
-/// machine (the whole suite runs in parallel) may delay the workers.
 async fn wait_for(fixture: &JobsFixture, sql: &str, expected: i64) {
     let deadline = std::time::Instant::now() + Duration::from_secs(60);
     while std::time::Instant::now() < deadline {

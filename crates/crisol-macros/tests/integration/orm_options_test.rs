@@ -10,7 +10,6 @@ use crisol_core::{
 use crisol_macros::{extend, methods, model};
 use crisol_orm::{DiskAttachmentStore, Module, OrmError, RegistryBuilder};
 
-/// A 1×1 PNG.
 const PIXEL_PNG: &[u8] = b"\x89\x50\x4e\x47\x0d\x0a\x1a\x0a\x00\x00\x00\x0d\x49\x48\x44\x52\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\x0d\x49\x44\x41\x54\x78\xda\x63\xfc\xcf\xc0\x50\x0f\x00\x04\x85\x01\x80\x84\xa9\x8c\x21\x00\x00\x00\x00\x49\x45\x4e\x44\xae\x42\x60\x82";
 
 #[model(
@@ -127,7 +126,6 @@ pub struct PartnerPeru {
 impl Partner {
     const UPPERCASE: CodeTerm = CodeTerm::new("test", "`%s` is all uppercase", file!());
 
-    /// Names must not shout.
     #[constraint(fields = ["name"])]
     fn check_name_not_uppercase(records: &[FieldValues]) -> Result<(), UserMessage> {
         let shouting = records

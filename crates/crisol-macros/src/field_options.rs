@@ -6,49 +6,37 @@ use crate::aggregate_expression::AggregateExpression;
 use crate::field_default::FieldDefault;
 use crate::string_list::StringList;
 
-/// Everything written in the `#[field(...)]` attributes of one struct field.
 #[derive(Default)]
 pub(crate) struct FieldOptions {
-    /// Span of the first `#[field]` attribute, for errors about the whole field.
     pub span: Option<Span>,
     pub string: Option<LitStr>,
     pub help: Option<LitStr>,
     pub required: bool,
     pub readonly: bool,
-    /// `readonly = false`: a stored computed field the user may write.
     pub writable: Option<Span>,
     pub sensitive: bool,
     pub secret: bool,
-    /// `tracking` or `tracking = 2`: changes logged in the chatter.
     pub tracking: Option<LitInt>,
-    /// `model_field = "res_model"`: the integer is a record of that model.
     pub model_field: Option<LitStr>,
     pub index: Option<TokenStream>,
     pub text: Option<Span>,
     pub selection: Option<(Span, Vec<(LitStr, LitStr)>)>,
-    /// `selection = "method"`: options answered by a model method.
     pub selection_method: Option<LitStr>,
     pub default: Option<FieldDefault>,
     pub on_delete: Option<(Span, TokenStream)>,
-    /// `inverse = "field"` of a one2many: the many2one pointing back.
     pub inverse: Option<LitStr>,
-    /// `inverse = Type` of a computed field: what writing it does.
     pub inverter: Option<Path>,
-    /// `search = Type` of a computed field without `store`.
     pub searcher: Option<Path>,
     pub relation: Option<LitStr>,
     pub column: Option<LitStr>,
     pub comodel_column: Option<LitStr>,
     pub compute: Option<Path>,
-    /// `compute = "method"`: computed by a model method, which may read
-    /// other records through the environment.
     pub compute_method: Option<LitStr>,
     pub depends: Option<(Span, Vec<LitStr>)>,
     pub aggregate: Option<(Span, AggregateExpression)>,
     pub related: Option<LitStr>,
     pub store: Option<Span>,
     pub translate: Option<Span>,
-    /// `translate = "terms"`: translated term by term (XML values).
     pub translate_terms: bool,
     pub max_bytes: Option<LitInt>,
     pub max_width: Option<LitInt>,
@@ -57,17 +45,13 @@ pub(crate) struct FieldOptions {
     pub implied_group: Option<LitStr>,
     pub group: Option<LitStr>,
     pub default_model: Option<LitStr>,
-    /// `digits = "Product Price"` or `digits = (16, 4)`: the decimals of a
-    /// float or monetary field, as builder tokens.
     pub digits: Option<(Span, TokenStream)>,
-    /// `currency_field = "currency_id"` of a monetary field.
     pub currency_field: Option<LitStr>,
 }
 
 impl FieldOptions {
     pub(crate) const ATTRIBUTE: &'static str = "field";
     pub(crate) const TERMS_TRANSLATION: &'static str = "terms";
-    /// The order of `tracking` without a number (Odoo's `tracking=True`).
     pub(crate) const DEFAULT_TRACKING: &'static str = "100";
 
     const KNOWN_OPTIONS: &'static str = "string, help, required, readonly, index, sensitive, secret, tracking, model_field, \
@@ -75,7 +59,6 @@ impl FieldOptions {
         compute, depends, aggregate, related, store, translate, max_bytes, max_width, max_height, \
         config_parameter, implied_group, group, default_model, digits, currency_field";
 
-    /// Whether `compute` names a type or a method.
     pub(crate) fn is_computed(&self) -> bool {
         self.compute.is_some() || self.compute_method.is_some()
     }
@@ -209,7 +192,6 @@ impl FieldOptions {
         Ok(options)
     }
 
-    /// `"Product Price"` names a decimal precision, `(16, 4)` fixes one.
     fn parse_digits(meta: &syn::meta::ParseNestedMeta) -> syn::Result<TokenStream> {
         let value: Expr = meta.value()?.parse()?;
         match &value {

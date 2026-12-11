@@ -6,11 +6,6 @@ use crate::api_arguments::ApiArguments;
 use crate::handler_name::HandlerName;
 use crate::method_signature::MethodSignature;
 
-/// A new model method declared with `#[api(...)]` inside `#[methods]`.
-///
-/// The user's body moves to a hidden `__crisol_original_<name>` function; the
-/// public `<name>` dispatches through the inheritance chain, so calling it from
-/// Rust runs every override, like Odoo.
 pub(crate) struct ApiMethod {
     function: ImplItemFn,
     arguments: ApiArguments,
@@ -40,7 +35,6 @@ impl ApiMethod {
         })
     }
 
-    /// The hidden original and the public dispatching function.
     pub(crate) fn impl_items(&self) -> TokenStream {
         let name = &self.function.sig.ident;
         let method = name.to_string();

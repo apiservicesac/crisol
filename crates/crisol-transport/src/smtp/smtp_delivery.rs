@@ -9,17 +9,12 @@ use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 use super::{OutgoingEmail, SmtpSettings};
 use crate::{DeliveryFailure, EgressPolicy};
 
-/// Talks SMTP with `lettre`: Odoo's `ir.mail_server` `connect`, `send_email`
-/// and `test_smtp_connection`. Nothing here touches the database.
 pub struct SmtpDelivery;
 
 impl SmtpDelivery {
-    /// The longest wait for the server, per command.
     pub const TIMEOUT: Duration = Duration::from_secs(30);
-    /// The name given in `EHLO`.
     pub(crate) const HELLO_NAME: &'static str = "crisol";
 
-    /// Connects, greets and authenticates, then quits.
     pub async fn test_connection(settings: &SmtpSettings) -> Result<(), DeliveryFailure> {
         let transport = Self::transport(settings).await?;
         match transport.test_connection().await {
@@ -45,9 +40,7 @@ impl SmtpDelivery {
             .map_err(|error| Self::failure(&error))
     }
 
-    /// The connection to the server: to the address the process's
-    /// `EgressPolicy` allows (resolved once, so the name cannot change in
-    /// between), with TLS checked against the configured host name.
+    // Resolved once, so DNS rebinding cannot swap the checked address.
     async fn transport(
         settings: &SmtpSettings,
     ) -> Result<AsyncSmtpTransport<Tokio1Executor>, DeliveryFailure> {
@@ -132,8 +125,6 @@ impl SmtpDelivery {
             .map_err(|error| DeliveryFailure::permanent(error.to_string()))
     }
 
-    /// The text of an HTML body: tags dropped, paragraphs and line breaks
-    /// kept, entities of the sanitizer decoded.
     fn plain_text(html: &str) -> String {
         let mut text = String::with_capacity(html.len());
         let mut in_tag = false;

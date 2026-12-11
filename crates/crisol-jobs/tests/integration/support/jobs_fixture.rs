@@ -13,8 +13,6 @@ use sqlx::Row;
 
 use super::JobsTestModule;
 
-/// A database with base and the test handlers, the scheduled actions base
-/// ships switched off, and the runtime of its workers.
 pub(crate) struct JobsFixture {
     pub database: TestDatabase,
     pub runtime: JobRuntime,
@@ -54,7 +52,6 @@ impl JobsFixture {
         self.database.environment().await
     }
 
-    /// Queues a job and commits.
     pub(crate) async fn enqueue(&self, job: NewJob) -> i64 {
         let mut environment = self.environment().await;
         let id = JobQueue::enqueue(&mut environment, job).await.unwrap();
@@ -62,7 +59,6 @@ impl JobsFixture {
         id
     }
 
-    /// Claims the next job and commits the claim.
     pub(crate) async fn claim(&self, lease: Duration) -> Option<ClaimedJob> {
         let mut environment = self.environment().await;
         let job = JobClaimer::claim(&mut environment, Self::WORKER, lease)
@@ -76,7 +72,6 @@ impl JobsFixture {
         JobExecutor::new(self.runtime.clone(), timeout)
     }
 
-    /// Settings of fast workers for tests.
     pub(crate) fn settings(&self, concurrency: usize) -> WorkerSettings {
         let mut settings = WorkerSettings::new(Self::WORKER);
         settings.concurrency = concurrency;
@@ -84,7 +79,6 @@ impl JobsFixture {
         settings
     }
 
-    /// The fields of a record, read as the superuser.
     pub(crate) async fn read(&self, model: &str, id: i64, fields: &[&str]) -> FieldValues {
         let mut environment = self.environment().await;
         let records = environment
@@ -104,7 +98,6 @@ impl JobsFixture {
             .to_owned()
     }
 
-    /// Committed runs of a job, one `jobs_test.run` row each.
     pub(crate) async fn runs(&self, job_id: i64) -> i64 {
         self.scalar(&format!(
             "SELECT count(*) FROM jobs_test_run WHERE job_id = {job_id}"
@@ -112,7 +105,6 @@ impl JobsFixture {
         .await
     }
 
-    /// Runs SQL and commits (tests only: values are formatted in).
     pub(crate) async fn execute(&self, sql: &str) {
         let mut environment = self.environment().await;
         environment
@@ -122,7 +114,6 @@ impl JobsFixture {
         environment.commit().await.unwrap();
     }
 
-    /// The first column of the first row of a query, as an integer.
     pub(crate) async fn scalar(&self, sql: &str) -> i64 {
         let mut environment = self.environment().await;
         let rows = environment

@@ -4,16 +4,11 @@ use sqlx::Row;
 
 use crate::{CronOutcome, Job, JobState, JobsError};
 
-/// Takes back the jobs of workers that died: `running` jobs past their
-/// lease whose row no transaction holds (a live worker keeps its job's row
-/// locked while the handler runs). They are queued again, or fail when
-/// that was their last attempt.
 pub struct JobRecovery;
 
 impl JobRecovery {
     pub const MESSAGE: &'static str = "The worker running the job stopped before it finished.";
 
-    /// Returns the ids of the jobs taken back.
     pub async fn recover(environment: &mut Environment) -> Result<Vec<i64>, JobsError> {
         let mut parameters = SqlParameters::new();
         let running = parameters.push_text(JobState::Running.as_str());

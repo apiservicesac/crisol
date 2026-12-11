@@ -6,16 +6,10 @@ use crate::{
     QwebError, QwebScope, QwebValue, TemplateElement, TemplateNode, ValueDisplay, ValueIterator,
 };
 
-/// Renders compiled templates to HTML. Every value is escaped unless it is
-/// Markup; `t-call` copies the caller's variables, renders its content
-/// first (its `t-set` become variables of the called template, as reports
-/// set `address` for `web.external_layout`) and gives it as `0`.
 pub struct QwebRenderer;
 
 impl QwebRenderer {
-    /// Deepest chain of `t-call`, against templates calling themselves.
     pub const MAX_DEPTH: usize = 64;
-    /// The variable holding the content of a `t-call`.
     pub(crate) const CALL_CONTENT: &'static str = "0";
 
     pub async fn render(
@@ -37,7 +31,6 @@ impl QwebRenderer {
         Ok(output)
     }
 
-    /// Renders the template of an external identifier, found through the context.
     pub async fn render_named(
         name: &str,
         scope: QwebScope,
@@ -250,8 +243,6 @@ impl QwebRenderer {
         Ok(())
     }
 
-    /// The HTML of `t-out` or `t-field`; `None` when the value is `None` or
-    /// `False` (or the field is empty), so the element's content shows instead.
     async fn output(
         directive: &OutputDirective,
         options: &QwebValue,
@@ -421,7 +412,6 @@ impl QwebRenderer {
             .collect())
     }
 
-    /// An attribute's escaped value; `None` and `False` leave it out.
     fn attribute_value(value: &QwebValue) -> Option<String> {
         match value {
             value if value.is_none_or_false() => None,
@@ -445,7 +435,6 @@ impl QwebRenderer {
         }
     }
 
-    /// A format string's text; `None` and `False` insert nothing.
     pub async fn format(
         format: &FormatString,
         scope: &QwebScope,
@@ -467,7 +456,6 @@ impl QwebRenderer {
         Ok(text)
     }
 
-    /// `t-options` merged with its `t-options-key` entries, as a dict.
     async fn options(
         options: &OptionsDirective,
         scope: &QwebScope,

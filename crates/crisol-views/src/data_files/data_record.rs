@@ -1,13 +1,10 @@
 use crate::{DataField, DataValue, ViewError, XmlAttribute, XmlElement, XmlNode};
 
-/// A `<record id model>` of a data file.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DataRecord {
     pub xml_id: String,
     pub model: String,
     pub fields: Vec<DataField>,
-    /// Inside `<data noupdate="1">` (or a `noupdate` root): created once,
-    /// never written again by module updates.
     pub noupdate: bool,
 }
 
@@ -38,9 +35,6 @@ impl DataRecord {
     const TEMPLATE_ATTRIBUTES: [&'static str; 6] =
         ["id", "name", "inherit_id", "priority", "active", "primary"];
 
-    /// A QWeb `<template id inherit_id priority active>`: an `ir.ui.view`
-    /// whose arch is `<t t-name="id">` around the template's content, or,
-    /// for an extension (`inherit_id`), its inheritance specs in `<data>`.
     pub fn from_template(element: &XmlElement, noupdate: bool) -> Result<Self, ViewError> {
         let xml_id = element.required_attribute("id")?.to_string();
         if let Some(attribute) = element
@@ -120,7 +114,6 @@ impl DataRecord {
         })
     }
 
-    /// The value of a field, not counting its translations.
     pub fn field(&self, name: &str) -> Option<&DataValue> {
         self.fields
             .iter()

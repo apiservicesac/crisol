@@ -1,4 +1,3 @@
-/// Escapes text for HTML content and attribute values.
 pub struct HtmlEscaper;
 
 impl HtmlEscaper {

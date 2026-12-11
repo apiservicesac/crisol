@@ -1,4 +1,3 @@
-/// What replaces an element's content: `t-out` or `t-field`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum OutputDirective {
     Out(Expression),

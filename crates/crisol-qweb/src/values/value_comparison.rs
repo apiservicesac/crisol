@@ -3,8 +3,6 @@ use std::cmp::Ordering;
 
 use crate::{QwebError, QwebValue, ValueArithmetic};
 
-/// Python's comparisons of values: equality across number types, ordering
-/// of numbers, strings and dates, `in` and `is`.
 pub(crate) struct ValueComparison;
 
 impl ValueComparison {
@@ -119,7 +117,6 @@ impl ValueComparison {
         })
     }
 
-    /// `is`: the same singleton (`None`, `True`, `False`) or an equal value of the same type.
     fn identical(left: &QwebValue, right: &QwebValue) -> bool {
         std::mem::discriminant(left) == std::mem::discriminant(right) && left == right
     }

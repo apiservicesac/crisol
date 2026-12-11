@@ -4,11 +4,6 @@ use crisol_expression::{
 
 use crate::{ViewError, ViewExpression, ViewLiteral};
 
-/// Reads the safe Python subset of Odoo 17 view attributes: field names
-/// (dotted for `parent.state`), literals, lists and tuples of literals,
-/// dicts with text keys, `not`/`and`/`or` and one comparison. The text is
-/// parsed by `crisol-expression`; calls, subscripts, arithmetic and the
-/// rest of Python are refused here, so the web client never meets them.
 pub struct ViewExpressionParser<'expression> {
     expression: &'expression str,
 }
@@ -96,7 +91,6 @@ impl<'expression> ViewExpressionParser<'expression> {
         })
     }
 
-    /// A literal, or a number with a minus sign.
     fn literal(&self, expression: &Expression) -> Result<ViewLiteral, ViewError> {
         match expression {
             Expression::Literal(literal) => Ok(ViewLiteral::from(literal)),

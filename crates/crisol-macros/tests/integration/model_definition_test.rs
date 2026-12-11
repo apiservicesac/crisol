@@ -20,7 +20,6 @@ impl FieldComputer for ItemTotal {
     }
 }
 
-/// `doubled`: twice the quantity; writing it halves into the quantity.
 pub struct Doubled;
 
 impl FieldComputer for Doubled {

@@ -1,9 +1,6 @@
 use crisol_orm::OrmError;
 use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncReadExt};
 
-/// One HTTP request Paper Muncher writes on its standard output, where its
-/// `pipe:` addresses are served: a `GET` of a document or the `PUT` of
-/// the printed PDF.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PipeRequest {
     pub method: String,
@@ -12,14 +9,11 @@ pub struct PipeRequest {
 }
 
 impl PipeRequest {
-    /// Longest request line and headers.
     pub(crate) const MAX_HEAD_BYTES: usize = 64 * 1024;
     pub(crate) const MAX_HEADERS: usize = 32;
     pub(crate) const HEAD_END: &'static [u8] = b"\r\n\r\n";
     pub(crate) const CONTENT_LENGTH: &'static str = "content-length";
 
-    /// The next request, `None` once the program closed its output; a body
-    /// longer than `max_body_bytes` is refused.
     pub async fn read<Reader: AsyncBufRead + Unpin>(
         reader: &mut Reader,
         max_body_bytes: usize,

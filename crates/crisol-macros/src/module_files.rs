@@ -4,8 +4,6 @@ use crisol_core::ModuleManifest;
 use proc_macro2::{Span, TokenStream};
 use quote::quote;
 
-/// What `#[module]` reads at compile time from the module's folder: its
-/// manifest and the translation files of `i18n/` and `i18n_extra/`.
 pub(crate) struct ModuleFiles {
     folder: PathBuf,
     manifest_path: String,
@@ -43,7 +41,6 @@ impl ModuleFiles {
         &self.manifest.name
     }
 
-    /// `ModuleManifest { .. }` with the manifest's values.
     pub(crate) fn manifest_tokens(&self) -> TokenStream {
         let ModuleManifest {
             name,
@@ -83,13 +80,11 @@ impl ModuleFiles {
         }
     }
 
-    /// The manifest file itself, so that changing it rebuilds the module.
     pub(crate) fn manifest_dependency(&self) -> TokenStream {
         let path = self.absolute(&self.manifest_path);
         quote! { const _: &str = ::core::include_str!(#path); }
     }
 
-    /// `ModuleDataFile`s embedding the given files.
     pub(crate) fn data_file_tokens(&self, paths: &[String]) -> TokenStream {
         let files = paths.iter().map(|path| {
             let absolute = self.absolute(path);
@@ -106,8 +101,6 @@ impl ModuleFiles {
         &self.manifest.renamed_identifiers
     }
 
-    /// `ModuleTranslationFile`s of every `.po` and `.pot` file of the
-    /// translation folders, sorted by path, as declarative modules find them.
     pub(crate) fn translation_tokens(&self) -> syn::Result<TokenStream> {
         let mut paths = Vec::new();
         for folder in Self::TRANSLATION_FOLDERS {

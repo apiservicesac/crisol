@@ -1,8 +1,6 @@
 use syn::parse::ParseStream;
 use syn::{Expr, ExprArray, Lit, LitStr};
 
-/// Parses the bracketed string lists of field options:
-/// `["a", "b"]` and `[("draft", "Quotation"), ("sale", "Sales order")]`.
 pub(crate) struct StringList;
 
 impl StringList {

@@ -2,7 +2,6 @@ use super::xpath_axis::XPathAxis;
 use super::xpath_predicate::XPathPredicate;
 use crate::XmlElement;
 
-/// One location step: axis, node test (`None` is `*`) and predicates.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct XPathStep {
     pub(crate) axis: XPathAxis,
@@ -11,8 +10,6 @@ pub(crate) struct XPathStep {
 }
 
 impl XPathStep {
-    /// Applies the step from each context path; predicates such as `[1]` count
-    /// candidates per parent, as XPath does.
     pub(crate) fn apply(&self, root: &XmlElement, contexts: &[Vec<usize>]) -> Vec<Vec<usize>> {
         let groups = contexts
             .iter()
@@ -28,7 +25,6 @@ impl XPathStep {
         self.select(root, groups)
     }
 
-    /// Applies the step from the document node, whose only child is `root`.
     pub(crate) fn apply_from_document(&self, root: &XmlElement) -> Vec<Vec<usize>> {
         let mut groups = vec![vec![Vec::new()]];
         if self.axis == XPathAxis::Descendant {

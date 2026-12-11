@@ -5,9 +5,6 @@ use syn::{Attribute, FnArg, ImplItemFn, ReturnType, Type};
 use crate::constraint_arguments::ConstraintArguments;
 use crate::handler_name::HandlerName;
 
-/// A model constraint declared with `#[constraint(fields = [..])]` inside
-/// `#[methods]`: `fn check(records: &[FieldValues]) -> Result<(), UserMessage>`,
-/// run after create and write in the same transaction.
 pub(crate) struct ConstraintMethod {
     pub function: ImplItemFn,
     arguments: ConstraintArguments,

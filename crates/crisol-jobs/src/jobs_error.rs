@@ -3,7 +3,6 @@ use crisol_orm::OrmError;
 use crisol_security::SecurityError;
 use thiserror::Error;
 
-/// Errors of the job queue, the workers and the scheduler.
 #[derive(Debug, Error)]
 pub enum JobsError {
     #[error(transparent)]
@@ -14,7 +13,6 @@ pub enum JobsError {
     UnknownHandler(String),
     #[error("unknown interval unit `{0}`")]
     UnknownIntervalUnit(String),
-    /// A failure of the queue itself, logged, never shown.
     #[error("{0}")]
     Internal(String),
 }
@@ -42,7 +40,6 @@ impl From<JobsError> for OrmError {
 }
 
 impl JobsError {
-    /// Whether PostgreSQL answered the given SQLSTATE (`40001`, `55P03`).
     pub(crate) fn has_code(&self, code: &str) -> bool {
         match self {
             Self::Orm(OrmError::Database(sqlx::Error::Database(error))) => {

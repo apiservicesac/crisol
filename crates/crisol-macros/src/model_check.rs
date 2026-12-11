@@ -1,8 +1,6 @@
 use syn::LitStr;
 use syn::meta::ParseNestedMeta;
 
-/// One `check(name = "..", sql = "..", message = "..")` of `#[model]`: a SQL
-/// `CHECK` constraint reported as a validation error with `message`.
 pub(crate) struct ModelCheck {
     pub name: LitStr,
     pub sql: LitStr,

@@ -1,7 +1,5 @@
 use crate::{ViewError, XPathExpression, XmlDocumentWriter, XmlElement, XmlNode};
 
-/// Applies an extension arch (inheritance specs) to a base arch, like Odoo's
-/// `apply_inheritance_specs`.
 pub struct ViewInheritance;
 
 impl ViewInheritance {
@@ -60,8 +58,6 @@ impl ViewInheritance {
         Ok(())
     }
 
-    /// Finds the first element matched by an `<xpath expr>` spec, or by a
-    /// shorthand spec: same tag and every attribute except `position` equal.
     fn locate(arch: &XmlElement, spec: &XmlElement) -> Result<Vec<usize>, ViewError> {
         if spec.name == "xpath" {
             let expression = spec.required_attribute("expr")?;
@@ -104,8 +100,6 @@ impl ViewInheritance {
         XmlDocumentWriter::write(&locator)
     }
 
-    /// The spec's children, with `position="move"` locators replaced by the
-    /// elements they detach from the arch.
     fn content(
         arch: &mut XmlElement,
         spec: &XmlElement,
@@ -124,8 +118,6 @@ impl ViewInheritance {
             .collect()
     }
 
-    /// Detaches the located element and shifts `target` so it still points at
-    /// the same element.
     fn extract(
         arch: &mut XmlElement,
         locator: &XmlElement,
@@ -212,8 +204,6 @@ impl ViewInheritance {
         Ok(())
     }
 
-    /// Odoo's `add`/`remove`/`separator` editing of a list-valued attribute;
-    /// a blank separator splits on any whitespace and joins with one space.
     fn combined_value(current: &str, attribute_spec: &XmlElement) -> String {
         let separator = attribute_spec
             .attribute("separator")

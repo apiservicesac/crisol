@@ -1,7 +1,5 @@
 use crate::{ViewError, XmlAttribute, XmlNode};
 
-/// An XML element. Nodes inside a tree are addressed by index paths: the
-/// positions in `children` to follow from this element (`[]` is the element itself).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct XmlElement {
     pub name: String,
@@ -32,7 +30,6 @@ impl XmlElement {
             })
     }
 
-    /// Replaces the value in place, or appends the attribute when it is new.
     pub fn set_attribute(&mut self, name: &str, value: impl Into<String>) {
         let value = value.into();
         match self
@@ -57,7 +54,6 @@ impl XmlElement {
         self.children.iter().filter_map(XmlNode::as_element)
     }
 
-    /// Concatenation of the direct text children.
     pub fn text(&self) -> String {
         self.children
             .iter()
@@ -80,7 +76,6 @@ impl XmlElement {
         })
     }
 
-    /// Detaches the element at `path`; the root itself cannot be removed.
     pub fn remove_element(&mut self, path: &[usize]) -> Option<Self> {
         let (&index, parent_path) = path.split_last()?;
         let parent = self.element_at_mut(parent_path)?;
@@ -88,7 +83,6 @@ impl XmlElement {
         parent.children.remove(index).into_element()
     }
 
-    /// Paths of this element and all its descendant elements, in document order.
     pub fn element_paths(&self) -> Vec<Vec<usize>> {
         let mut paths = vec![Vec::new()];
         for (index, child) in self.children.iter().enumerate() {
@@ -102,7 +96,6 @@ impl XmlElement {
         paths
     }
 
-    /// Drops whitespace-only text from this element and all its descendants.
     pub(crate) fn strip_blank_text(&mut self) {
         self.children.retain(|node| !node.is_blank_text());
         for child in &mut self.children {

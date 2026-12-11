@@ -2,7 +2,6 @@ use quick_xml::escape::{escape, partial_escape};
 
 use crate::{XmlElement, XmlNode};
 
-/// Serializes an [`XmlElement`] tree as compact, deterministic XML.
 pub struct XmlDocumentWriter;
 
 impl XmlDocumentWriter {
@@ -12,7 +11,6 @@ impl XmlDocumentWriter {
         output
     }
 
-    /// Serializes a list of sibling nodes (mixed text and elements).
     pub(crate) fn write_nodes(nodes: &[XmlNode]) -> String {
         let mut output = String::new();
         for node in nodes {

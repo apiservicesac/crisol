@@ -1,8 +1,6 @@
 use quote::format_ident;
 use syn::{Ident, Type};
 
-/// Names the hidden handler struct of a method: `__CrisolSaleOrderActionConfirm`
-/// for `action_confirm` declared on `SaleOrder`.
 pub(crate) struct HandlerName;
 
 impl HandlerName {

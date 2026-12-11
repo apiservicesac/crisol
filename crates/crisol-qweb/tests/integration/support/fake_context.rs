@@ -8,7 +8,6 @@ use crisol_qweb::{
 };
 use crisol_views::XmlDocumentParser;
 
-/// Templates, records and groups held in memory.
 #[derive(Default)]
 pub(crate) struct FakeContext {
     templates: HashMap<(String, String), Arc<CompiledTemplate>>,

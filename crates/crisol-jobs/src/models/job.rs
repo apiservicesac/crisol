@@ -6,12 +6,6 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use super::Cron;
 use crate::JobQueue;
 
-/// `crisol.job`: work queued for the background workers. A job is inserted
-/// in the transaction that queues it, so it exists only if that transaction
-/// commits; workers claim pending jobs with `FOR UPDATE SKIP LOCKED`, run
-/// their handler and retry failures later (`docs/10-jobs.md`). Declared
-/// here with the SQL that runs the queue; base adds the user (`JobUser`)
-/// and registers it.
 #[model(name = "crisol.job", description = "Job", order = "id desc")]
 pub struct Job {
     pub id: i64,
@@ -86,7 +80,6 @@ pub struct Job {
 
 #[methods]
 impl Job {
-    /// Takes the pending jobs out of the queue.
     #[api(write)]
     async fn action_cancel(
         environment: &mut Environment,
@@ -98,7 +91,6 @@ impl Job {
         Ok(serde_json::Value::Bool(true))
     }
 
-    /// Queues failed and cancelled jobs again, with all their attempts.
     #[api(write)]
     async fn action_requeue(
         environment: &mut Environment,

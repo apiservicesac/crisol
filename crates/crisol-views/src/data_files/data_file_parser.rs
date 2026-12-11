@@ -2,9 +2,6 @@ use crate::{
     DataFile, DataRecord, DeclaredModel, ViewError, XmlDocumentParser, XmlElement, XmlNode,
 };
 
-/// Reads a `<crisol>` (or Odoo `<odoo>`) data file of records, QWeb
-/// `<template>` elements and model declarations. Whitespace-only text is
-/// dropped everywhere except inside QWeb templates, where it is output.
 pub struct DataFileParser;
 
 impl DataFileParser {
@@ -30,7 +27,6 @@ impl DataFileParser {
         Ok(data_file)
     }
 
-    /// `noupdate="1"` on the root or a `<data>` element; inherited by nested `<data>`.
     fn noupdate(element: &XmlElement, inherited: bool) -> bool {
         element
             .attribute(Self::NOUPDATE_ATTRIBUTE)
@@ -62,8 +58,6 @@ impl DataFileParser {
         Ok(())
     }
 
-    /// Drops whitespace-only text, except inside `<template>` elements and
-    /// inside the `arch` of `ir.ui.view` records whose root is a QWeb `<t>`.
     fn strip_outside_templates(element: &mut XmlElement) {
         element.children.retain(|node| !node.is_blank_text());
         for child in &mut element.children {

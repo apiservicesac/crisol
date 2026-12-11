@@ -1,8 +1,5 @@
 use crate::{ViewDefinition, ViewError, ViewInheritance, XmlElement};
 
-/// Combines a root view with all its extensions, in Odoo's order: children
-/// of a view sorted by `(priority, load_order)`, each one immediately followed
-/// by its own extensions.
 pub struct ViewResolver {
     definitions: Vec<ViewDefinition>,
 }
@@ -12,8 +9,6 @@ impl ViewResolver {
         Self { definitions }
     }
 
-    /// Resolves the combined arch of the hierarchy `xml_id` belongs to; for an
-    /// extension that is the arch of its root view.
     pub fn resolve(&self, xml_id: &str) -> Result<XmlElement, ViewError> {
         let root = self.root_of(xml_id)?;
         self.apply_extensions(root, root.arch.clone())

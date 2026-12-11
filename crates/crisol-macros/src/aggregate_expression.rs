@@ -2,8 +2,6 @@ use proc_macro2::TokenStream;
 use quote::quote;
 use syn::LitStr;
 
-/// An aggregate written as `"sum(order_line.price_subtotal)"` or `"count(order_line)"`,
-/// checked at compile time.
 pub(crate) struct AggregateExpression {
     function: &'static str,
     relation_field: String,

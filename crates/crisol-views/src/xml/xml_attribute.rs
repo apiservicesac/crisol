@@ -1,4 +1,3 @@
-/// One attribute of an [`crate::XmlElement`], kept in document order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct XmlAttribute {
     pub name: String,

@@ -9,8 +9,6 @@ use crate::constraint_method::ConstraintMethod;
 use crate::override_arguments::OverrideArguments;
 use crate::override_method::OverrideMethod;
 
-/// Expands `#[methods]` on an `impl` block: dispatching functions, hidden
-/// handler structs (methods, overrides and constraints) and `register_methods`.
 pub(crate) struct MethodsExpansion;
 
 impl MethodsExpansion {
@@ -118,7 +116,6 @@ impl MethodsExpansion {
             #(#handlers)*
 
             impl #self_type {
-                /// Registers the methods and overrides of this block on the registry.
                 pub fn register_methods(registry: &mut ::crisol_orm::RegistryBuilder) {
                     let _ = &registry;
                     #(#registrations)*

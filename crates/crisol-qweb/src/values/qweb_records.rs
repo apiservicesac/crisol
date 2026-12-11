@@ -1,7 +1,5 @@
 use std::sync::Arc;
 
-/// A recordset of a model as expressions see it: iterating gives single
-/// records, attributes read fields through the `QwebContext`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QwebRecords {
     pub model: Arc<str>,
@@ -16,7 +14,6 @@ impl QwebRecords {
         }
     }
 
-    /// The same model with other ids.
     pub fn browse(&self, ids: Vec<i64>) -> Self {
         Self {
             model: self.model.clone(),
@@ -32,7 +29,6 @@ impl QwebRecords {
         self.ids.is_empty()
     }
 
-    /// The single records, in order.
     pub(crate) fn singles(&self) -> Vec<Self> {
         self.ids.iter().map(|id| self.browse(vec![*id])).collect()
     }

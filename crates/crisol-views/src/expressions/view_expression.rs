@@ -4,17 +4,11 @@ use crisol_expression::ComparisonOperator;
 
 use crate::ViewLiteral;
 
-/// A parsed `invisible`/`readonly`/`required`/`column_invisible` expression,
-/// or the `context` dict of a button.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ViewExpression {
-    /// A field of the record, or a dotted path such as `parent.state`.
     Field(String),
     Literal(ViewLiteral),
-    /// A Python list or tuple of literals.
     List(Vec<ViewLiteral>),
-    /// A Python dict with text keys, such as a button's
-    /// `context="{'password': password}"`.
     Dict(Vec<(String, Self)>),
     Not(Box<Self>),
     And(Box<Self>, Box<Self>),
@@ -27,7 +21,6 @@ pub enum ViewExpression {
 }
 
 impl ViewExpression {
-    /// The JSON AST evaluated by the web client.
     pub fn to_json(&self) -> Value {
         match self {
             Self::Field(name) => json!({ "field": name }),

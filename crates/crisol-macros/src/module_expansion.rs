@@ -6,11 +6,6 @@ use syn::{ImplItem, ItemImpl, parse_quote};
 use crate::module_arguments::ModuleArguments;
 use crate::module_files::ModuleFiles;
 
-/// Expands `#[module(manifest = "manifest.toml")]` on a module's
-/// `impl Module`: the manifest, data files, renamed identifiers and
-/// translation files come from the manifest and the module's folder, so
-/// `manifest.toml` is the one place they are declared. The impl keeps
-/// `register` (and `code_terms`); the type gains `NAME`.
 pub(crate) struct ModuleExpansion;
 
 impl ModuleExpansion {
@@ -66,7 +61,6 @@ impl ModuleExpansion {
         let dependency = files.manifest_dependency();
         Ok(quote! {
             impl #self_type {
-                /// The module's technical name, from its manifest.
                 pub const NAME: &'static str = #name;
             }
 

@@ -2,11 +2,9 @@ use crisol_core::ServerDateFormat;
 
 use crate::{HtmlEscaper, QwebValue};
 
-/// Python's `str()` and `repr()` of values, and the HTML `t-out` writes.
 pub struct ValueDisplay;
 
 impl ValueDisplay {
-    /// `str(value)`.
     pub fn text(value: &QwebValue) -> String {
         match value {
             QwebValue::None => "None".to_owned(),
@@ -45,7 +43,6 @@ impl ValueDisplay {
         }
     }
 
-    /// `repr(value)`: strings quoted, the rest as `str()`.
     pub(crate) fn repr(value: &QwebValue) -> String {
         match value {
             QwebValue::Text(text) => {
@@ -56,7 +53,6 @@ impl ValueDisplay {
         }
     }
 
-    /// What `t-out` writes: Markup as it is, every other value escaped.
     pub fn html(value: &QwebValue) -> String {
         match value {
             QwebValue::Markup(html) => html.to_string(),
@@ -64,7 +60,6 @@ impl ValueDisplay {
         }
     }
 
-    /// Python's shortest repr of a float: `1.0`, `0.1`, `1e+20`.
     fn float(number: f64) -> String {
         if number.is_nan() {
             return "nan".to_owned();

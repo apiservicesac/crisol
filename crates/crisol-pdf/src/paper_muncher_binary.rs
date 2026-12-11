@@ -4,8 +4,6 @@ use std::process::Stdio;
 use crisol_orm::OrmError;
 use tokio::process::Command;
 
-/// Where the `paper-muncher` program is: the path given, else the first
-/// one on `PATH`, else where its Debian and Ubuntu packages install it.
 pub struct PaperMuncherBinary;
 
 impl PaperMuncherBinary {
@@ -38,7 +36,6 @@ impl PaperMuncherBinary {
             })
     }
 
-    /// The version the program says it is (`0.10.0`).
     pub async fn version(path: &Path) -> Result<String, OrmError> {
         let output = Command::new(path)
             .arg("--version")

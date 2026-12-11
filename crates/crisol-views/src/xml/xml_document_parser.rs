@@ -4,9 +4,6 @@ use quick_xml::{Reader, XmlVersion};
 
 use crate::{ViewError, XmlAttribute, XmlElement, XmlNode};
 
-/// Reads an XML document into an [`XmlElement`] tree. Comments and processing
-/// instructions are dropped, as is whitespace-only text between elements
-/// unless the document is a QWeb template, where it is part of the output.
 pub struct XmlDocumentParser;
 
 impl XmlDocumentParser {
@@ -14,8 +11,6 @@ impl XmlDocumentParser {
         Self::parse_with(source, false)
     }
 
-    /// Keeps whitespace-only text between elements, as QWeb templates need:
-    /// `<b>a</b> <i>b</i>` renders with its space.
     pub fn parse_keeping_whitespace(source: &str) -> Result<XmlElement, ViewError> {
         Self::parse_with(source, true)
     }

@@ -5,11 +5,6 @@ use syn::parse::Parser;
 use crate::model_check::ModelCheck;
 use crate::model_delegation::ModelDelegation;
 
-/// The arguments of `#[model(name = "..", description = "..", order = "..",
-/// unique = "a, b", inherits = "res.partner:partner_id", parent_store,
-/// parent_name = "parent_id", rec_name = "code", owner = "user_id", transient,
-/// abstract_model, inherit = "mail.thread", check(..))]`.
-/// `unique`, `inherits`, `inherit` and `check` may repeat.
 pub(crate) struct ModelArguments {
     pub name: LitStr,
     pub description: LitStr,
@@ -19,13 +14,9 @@ pub(crate) struct ModelArguments {
     pub parent_store: Option<Span>,
     pub parent_name: Option<LitStr>,
     pub rec_name: Option<LitStr>,
-    /// The field naming the user who owns a record (the `own` scope).
     pub owner: Option<LitStr>,
-    /// Temporary records, like Odoo's `TransientModel`.
     pub transient: Option<Span>,
-    /// A mixin without table, like Odoo's `AbstractModel`.
     pub abstract_model: Option<Span>,
-    /// Abstract models whose fields and methods the model takes.
     pub inherit: Vec<LitStr>,
     pub checks: Vec<ModelCheck>,
 }

@@ -64,8 +64,6 @@ fn sale_views() -> Vec<ViewDefinition> {
 #[test]
 fn extensions_apply_by_priority_then_load_order_depth_first() {
     let resolver = ViewResolver::new(sale_views());
-    // l10n_pe (priority 10), sale_margin (16, load 1), sale_stock (16, load 2)
-    // immediately followed by its own extension.
     assert_eq!(
         resolved(&resolver, "sale.view_order_form"),
         r#"<form><field name="partner_id"/><field name="warehouse_id"/><field name="incoterm"/><field name="margin"/><field name="l10n_pe_document_type"/></form>"#

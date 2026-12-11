@@ -1,18 +1,11 @@
 use std::time::Duration;
 
-/// How a process runs jobs (`crisol serve --role worker|all`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WorkerSettings {
-    /// Jobs run at the same time (Odoo's `max_cron_threads`).
     pub concurrency: usize,
-    /// How often an idle worker looks for jobs and due crons.
     pub poll_interval: Duration,
-    /// Longest run of a job; a longer one is stopped and counts as failed.
     pub job_timeout: Duration,
-    /// How long a claimed job may wait for its worker to lock it before the
-    /// recovery may take it back.
     pub lease: Duration,
-    /// Names this process in the jobs it runs (`host:pid`).
     pub name: String,
 }
 

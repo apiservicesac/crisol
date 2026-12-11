@@ -2,8 +2,6 @@ use chrono::Utc;
 
 use crate::{QwebError, QwebValue, ValueDisplay, ValueIterator};
 
-/// The methods of strings, lists, dicts, dates and the `time` module that
-/// templates call.
 pub struct ValueMethods;
 
 impl ValueMethods {

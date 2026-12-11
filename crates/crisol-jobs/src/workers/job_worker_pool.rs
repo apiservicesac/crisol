@@ -2,9 +2,6 @@ use tokio::task::JoinSet;
 
 use crate::{JobRuntime, JobWorker, SchedulerWorker, Shutdown, WorkerSettings};
 
-/// The background side of a process (`crisol serve --role worker|all`):
-/// `concurrency` job workers and one scheduler, until the shutdown is
-/// requested and every running job has finished.
 pub struct JobWorkerPool {
     runtime: JobRuntime,
     settings: WorkerSettings,

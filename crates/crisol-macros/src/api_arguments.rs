@@ -1,12 +1,9 @@
 use proc_macro2::{Ident, Span};
 use syn::{Attribute, LitStr};
 
-/// The arguments of `#[api(read|write|private, description = "..", permission = "model.operation")]`.
 pub(crate) struct ApiArguments {
-    /// The `MethodExposure` variant.
     pub exposure: Ident,
     pub description: Option<LitStr>,
-    /// The named permission that guards the method (`sale.order.confirm`).
     pub permission: Option<LitStr>,
 }
 

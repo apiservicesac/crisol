@@ -1,8 +1,6 @@
 use syn::{FnArg, ImplItemFn, ReturnType, Type};
 
-/// The checked signature of an `#[api]` method or an `#[override_of]` override.
 pub(crate) struct MethodSignature {
-    /// Parameter types in order: environment, records, arguments and, for overrides, next.
     pub parameter_types: Vec<Type>,
 }
 
