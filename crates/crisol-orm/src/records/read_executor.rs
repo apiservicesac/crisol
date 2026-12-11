@@ -125,8 +125,11 @@ impl ReadExecutor {
             .filter(|field| field.is_related_through_path())
             .collect();
         let mut hidden_links = Vec::new();
-        for field in &related {
-            let link = field.related.as_ref().map_or("", |related| related.link());
+        for link in related
+            .iter()
+            .filter_map(|field| field.related.as_ref())
+            .map(|related| related.link())
+        {
             if !columns.iter().any(|column| column.name == link) {
                 columns.push(schema.field(link)?);
                 hidden_links.push(link.to_owned());
@@ -350,12 +353,12 @@ impl ReadExecutor {
             selected.push(SqlIdentifier::quote(&field.name)?);
         }
         let mut parameters = SqlParameters::new();
-        let allowed = match guard {
-            Some(rules) => RecordGuard::condition(environment, schema, rules, &mut parameters)?,
+        let checked_rules = match guard {
+            Some(rules) => RecordGuard::condition(environment, schema, rules, &mut parameters)?
+                .map(|allowed| (rules, allowed)),
             None => None,
         };
-        let checked = allowed.is_some();
-        if let Some(allowed) = allowed {
+        if let Some((_, allowed)) = &checked_rules {
             selected.push(format!("({allowed}) IS NOT FALSE"));
         }
         let placeholder = parameters.push_ids(ids);
@@ -368,7 +371,7 @@ impl ReadExecutor {
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
             .await?;
-        if checked {
+        if let Some((rules, _)) = checked_rules {
             let denied: Vec<i64> = rows
                 .iter()
                 .map(|row| {
@@ -383,11 +386,7 @@ impl ReadExecutor {
                 .map(|(id, _)| id)
                 .collect();
             if !denied.is_empty() {
-                return Err(RecordGuard::refuse(
-                    &schema.name,
-                    guard.unwrap_or_default(),
-                    denied,
-                ));
+                return Err(RecordGuard::refuse(&schema.name, rules, denied));
             }
         }
         let language = environment.context().language();

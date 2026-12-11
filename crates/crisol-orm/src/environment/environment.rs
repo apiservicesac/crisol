@@ -123,10 +123,7 @@ impl Environment {
         model: &str,
         operation: &str,
     ) -> Result<Option<Arc<AccessRule>>, OrmError> {
-        if !self.enforces_access() {
-            return Ok(None);
-        }
-        let Some(policy) = self.access_policy.clone() else {
+        let Some(policy) = self.access_policy.clone().filter(|_| self.sudo_depth == 0) else {
             return Ok(None);
         };
         policy.rule(self, model, operation).await.map(Some)
