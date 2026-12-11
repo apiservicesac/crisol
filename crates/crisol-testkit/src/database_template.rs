@@ -68,7 +68,7 @@ impl DatabaseTemplate {
     }
 
     /// A new database of one test, a copy of this template.
-    pub async fn instantiate(&self, label: &str) -> DisposableDatabase {
+    pub(crate) async fn instantiate(&self, label: &str) -> DisposableDatabase {
         let mut admin = TestCluster::shared().admin_connection().await;
         AdvisoryLock::acquire_shared(&mut admin, &self.name).await;
         let database = DisposableDatabase::create_on(&mut admin, label, Some(&self.name)).await;

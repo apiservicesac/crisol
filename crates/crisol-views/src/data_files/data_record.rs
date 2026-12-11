@@ -12,7 +12,7 @@ pub struct DataRecord {
 }
 
 impl DataRecord {
-    pub fn from_element(element: &XmlElement, noupdate: bool) -> Result<Self, ViewError> {
+    pub(crate) fn from_element(element: &XmlElement, noupdate: bool) -> Result<Self, ViewError> {
         let xml_id = element.required_attribute("id")?.to_string();
         let fields = element
             .child_elements()

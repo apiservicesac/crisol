@@ -74,7 +74,7 @@ impl LanguageInstaller {
 
     /// Reads each module's file chain for each language and writes the
     /// record translations in one import.
-    pub async fn load_terms(
+    pub(crate) async fn load_terms(
         environment: &mut Environment,
         catalog: &TranslationCatalog,
         modules: &[String],

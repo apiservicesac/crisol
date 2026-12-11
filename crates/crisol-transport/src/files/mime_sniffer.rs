@@ -5,21 +5,21 @@
 pub struct MimeSniffer;
 
 impl MimeSniffer {
-    pub const OCTET_STREAM: &'static str = "application/octet-stream";
+    pub(crate) const OCTET_STREAM: &'static str = "application/octet-stream";
     pub const PLAIN_TEXT: &'static str = "text/plain";
     pub const PNG: &'static str = "image/png";
-    pub const JPEG: &'static str = "image/jpeg";
-    pub const GIF: &'static str = "image/gif";
-    pub const WEBP: &'static str = "image/webp";
+    pub(crate) const JPEG: &'static str = "image/jpeg";
+    pub(crate) const GIF: &'static str = "image/gif";
+    pub(crate) const WEBP: &'static str = "image/webp";
     pub const SVG: &'static str = "image/svg+xml";
     pub const HTML: &'static str = "text/html";
     pub const XML: &'static str = "application/xml";
     pub const PDF: &'static str = "application/pdf";
-    pub const ZIP: &'static str = "application/zip";
-    pub const OLE_STORAGE: &'static str = "application/x-ole-storage";
+    pub(crate) const ZIP: &'static str = "application/zip";
+    pub(crate) const OLE_STORAGE: &'static str = "application/x-ole-storage";
 
     /// Bytes of the beginning of a content looked at to recognize text formats.
-    pub const TEXT_PROBE_BYTES: usize = 1024;
+    pub(crate) const TEXT_PROBE_BYTES: usize = 1024;
 
     /// Fixed signatures at the start of the content.
     const SIGNATURES: &'static [(&'static [u8], &'static str)] = &[

@@ -16,7 +16,7 @@ pub struct AttemptLimiter {
 
 impl AttemptLimiter {
     /// Keys kept at most; past it, expired keys are dropped first.
-    pub const MAX_KEYS: usize = 100_000;
+    pub(crate) const MAX_KEYS: usize = 100_000;
 
     pub fn new() -> Self {
         Self::default()

@@ -7,7 +7,7 @@ pub struct ModuleTranslationFile {
 }
 
 impl ModuleTranslationFile {
-    pub const TRANSLATION_EXTENSION: &'static str = ".po";
+    pub(crate) const TRANSLATION_EXTENSION: &'static str = ".po";
     pub const TEMPLATE_EXTENSION: &'static str = ".pot";
 
     pub fn new(path: &str, content: &str) -> Self {

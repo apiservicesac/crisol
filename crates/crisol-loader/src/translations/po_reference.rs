@@ -26,11 +26,11 @@ pub enum PoReference {
 }
 
 impl PoReference {
-    pub const MODEL_PREFIX: &'static str = "model:";
-    pub const MODEL_TERMS_PREFIX: &'static str = "model_terms:";
-    pub const CODE_PREFIX: &'static str = "code:";
+    pub(crate) const MODEL_PREFIX: &'static str = "model:";
+    pub(crate) const MODEL_TERMS_PREFIX: &'static str = "model_terms:";
+    pub(crate) const CODE_PREFIX: &'static str = "code:";
     /// Odoo writes every code reference at line 0 so moving code leaves `.po` files unchanged.
-    pub const CODE_LINE: &'static str = "0";
+    pub(crate) const CODE_LINE: &'static str = "0";
 
     /// Reads one occurrence; deprecated or unknown kinds (`selection:`,
     /// `sql_constraint:`) give `None`.

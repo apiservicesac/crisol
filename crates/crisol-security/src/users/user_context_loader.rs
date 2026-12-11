@@ -12,7 +12,7 @@ pub struct UserContextLoader;
 impl UserContextLoader {
     pub const USER_MODEL: &'static str = "res.users";
     /// The language of users whose contact has none.
-    pub const DEFAULT_LANGUAGE: &'static str = "en_US";
+    pub(crate) const DEFAULT_LANGUAGE: &'static str = "en_US";
 
     pub async fn load(
         environment: &mut Environment,

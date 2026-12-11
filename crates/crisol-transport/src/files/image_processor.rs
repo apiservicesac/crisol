@@ -29,14 +29,14 @@ pub struct ImageProcessor {
 
 impl ImageProcessor {
     /// Odoo's `IMAGE_MAX_RESOLUTION`: 50 megapixels.
-    pub const MAX_PIXELS: u64 = 50_000_000;
+    pub(crate) const MAX_PIXELS: u64 = 50_000_000;
     /// What decoding may allocate: `MAX_PIXELS` in RGBA with 8 bits per
     /// channel (deeper images of that size are refused as too large).
-    pub const MAX_DECODE_BYTES: u64 = Self::MAX_PIXELS * 4;
+    pub(crate) const MAX_DECODE_BYTES: u64 = Self::MAX_PIXELS * 4;
     /// Images processed at the same time, per core.
     pub const MAX_CONCURRENT_PER_CORE: usize = 1;
     /// Quality of scaled JPEG images, as Odoo's default.
-    pub const JPEG_QUALITY: u8 = 95;
+    pub(crate) const JPEG_QUALITY: u8 = 95;
 
     pub const NOT_AN_IMAGE: CodeTerm = CodeTerm::new(
         "base",

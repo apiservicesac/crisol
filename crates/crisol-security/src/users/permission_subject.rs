@@ -31,7 +31,7 @@ impl PermissionSubject {
     }
 
     /// The cache key of the rules of a model for this subject.
-    pub fn cache_key(&self, model: &str) -> String {
+    pub(crate) fn cache_key(&self, model: &str) -> String {
         format!(
             "{}|{}|{}|{:?}|{}|{}|{model}",
             self.generation,

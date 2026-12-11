@@ -22,8 +22,8 @@ use crate::{
 pub struct AttachmentRule;
 
 impl AttachmentRule {
-    pub const RES_MODEL: &'static str = "res_model";
-    pub const RES_ID: &'static str = "res_id";
+    pub(crate) const RES_MODEL: &'static str = "res_model";
+    pub(crate) const RES_ID: &'static str = "res_id";
 
     /// The attachments the subject may do `operation` on.
     pub async fn predicate(

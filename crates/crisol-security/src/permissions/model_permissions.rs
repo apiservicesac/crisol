@@ -30,7 +30,7 @@ impl ModelPermissions {
             .and_then(|rules| rules.get(operation).cloned())
     }
 
-    pub fn store_rule(&self, operation: &str, rule: Arc<AccessRule>) {
+    pub(crate) fn store_rule(&self, operation: &str, rule: Arc<AccessRule>) {
         if let Ok(mut rules) = self.rules.lock() {
             rules.insert(operation.to_owned(), rule);
         }

@@ -8,7 +8,7 @@ use crate::{XmlDocumentParser, XmlDocumentWriter, XmlElement, XmlNode};
 pub struct ArchTerms;
 
 impl ArchTerms {
-    pub const TRANSLATED_ATTRIBUTES: [&'static str; 20] = [
+    pub(crate) const TRANSLATED_ATTRIBUTES: [&'static str; 20] = [
         "string",
         "add-label",
         "help",
@@ -33,16 +33,16 @@ impl ArchTerms {
     /// Attributes named `<name>.translate` are translated too.
     pub const TRANSLATE_SUFFIX: &'static str = ".translate";
     /// Elements that stay inside the term of the text around them.
-    pub const INLINE_ELEMENTS: [&'static str; 37] = [
+    pub(crate) const INLINE_ELEMENTS: [&'static str; 37] = [
         "abbr", "b", "bdi", "bdo", "br", "cite", "code", "data", "del", "dfn", "em", "font", "i",
         "ins", "kbd", "keygen", "mark", "math", "meter", "output", "progress", "q", "ruby", "s",
         "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var", "wbr", "text",
         "select", "option",
     ];
     /// Elements whose content is never translated.
-    pub const SKIPPED_ELEMENTS: [&'static str; 3] = ["script", "style", "title"];
+    pub(crate) const SKIPPED_ELEMENTS: [&'static str; 3] = ["script", "style", "title"];
     /// `<attribute name="string">Label</attribute>` of view extensions.
-    pub const ATTRIBUTE_ELEMENT: &'static str = "attribute";
+    pub(crate) const ATTRIBUTE_ELEMENT: &'static str = "attribute";
     /// Wrapper used to read a translated term back as XML.
     const WRAPPER: &'static str = "div";
 
@@ -68,7 +68,7 @@ impl ArchTerms {
         translated
     }
 
-    pub fn is_translatable_attribute(name: &str) -> bool {
+    pub(crate) fn is_translatable_attribute(name: &str) -> bool {
         Self::TRANSLATED_ATTRIBUTES.contains(&name) || name.ends_with(Self::TRANSLATE_SUFFIX)
     }
 

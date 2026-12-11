@@ -22,7 +22,7 @@ impl XmlNode {
         }
     }
 
-    pub fn into_element(self) -> Option<XmlElement> {
+    pub(crate) fn into_element(self) -> Option<XmlElement> {
         match self {
             Self::Element(element) => Some(element),
             Self::Text(_) => None,

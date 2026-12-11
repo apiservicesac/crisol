@@ -27,12 +27,12 @@ pub struct TemplateElement {
 
 impl TemplateElement {
     /// Elements written without a closing tag (Odoo's `VOID_ELEMENTS`).
-    pub const VOID_ELEMENTS: [&'static str; 16] = [
+    pub(crate) const VOID_ELEMENTS: [&'static str; 16] = [
         "area", "base", "br", "col", "embed", "hr", "img", "input", "keygen", "link", "menuitem",
         "meta", "param", "source", "track", "wbr",
     ];
 
-    pub fn is_void(tag: &str) -> bool {
+    pub(crate) fn is_void(tag: &str) -> bool {
         Self::VOID_ELEMENTS.contains(&tag)
     }
 }

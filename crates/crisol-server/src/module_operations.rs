@@ -23,7 +23,7 @@ impl ModuleOperations {
     pub const TO_UPGRADE: &'static str = "to upgrade";
     pub const UNINSTALLED: &'static str = "uninstalled";
 
-    pub async fn apply_pending(state: &ServerState) -> Result<(), ApiError> {
+    pub(crate) async fn apply_pending(state: &ServerState) -> Result<(), ApiError> {
         let mut environment = state.begin_environment().await?;
         let current = environment.registry().clone();
         let pending = environment

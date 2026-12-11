@@ -93,7 +93,7 @@ impl ExternalIdentifierStore {
 
     /// Registers identifiers in bulk: the missing ones are created in one
     /// batch, the ones pointing elsewhere are moved to their record.
-    pub async fn register_all(
+    pub(crate) async fn register_all(
         environment: &mut Environment,
         identifiers: &[(ExternalIdentifier, &str, i64)],
     ) -> Result<(), LoaderError> {

@@ -22,7 +22,7 @@ pub struct DataFileLoader;
 impl DataFileLoader {
     /// `(model, name in data files, stored field)`: Odoo data files write
     /// views through `arch`, which stores `arch_db`.
-    pub const FIELD_ALIASES: [(&'static str, &'static str, &'static str); 1] =
+    pub(crate) const FIELD_ALIASES: [(&'static str, &'static str, &'static str); 1] =
         [("ir.ui.view", "arch", "arch_db")];
 
     /// Returns `(created, updated)`; the identifiers of the file's records
@@ -138,7 +138,7 @@ impl DataFileLoader {
     }
 
     /// The stored field a data file names, after `FIELD_ALIASES`.
-    pub fn stored_field<'a>(model: &str, name: &'a str) -> &'a str {
+    pub(crate) fn stored_field<'a>(model: &str, name: &'a str) -> &'a str {
         Self::FIELD_ALIASES
             .iter()
             .find(|(alias_model, alias, _)| *alias_model == model && *alias == name)

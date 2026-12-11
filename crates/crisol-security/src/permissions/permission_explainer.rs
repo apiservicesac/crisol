@@ -16,8 +16,8 @@ use crate::{
 pub struct PermissionExplainer;
 
 impl PermissionExplainer {
-    pub const ALLOWED: &'static str = "allowed";
-    pub const DENIED: &'static str = "denied";
+    pub(crate) const ALLOWED: &'static str = "allowed";
+    pub(crate) const DENIED: &'static str = "denied";
 
     pub async fn explain(
         environment: &mut Environment,

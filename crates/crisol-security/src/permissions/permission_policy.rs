@@ -31,7 +31,7 @@ impl PermissionPolicy {
         "crisol.field.access",
     ];
     /// Models whose records are validated after every change.
-    pub const VALIDATED_MODELS: [&'static str; 2] = ["crisol.grant", "crisol.field.access"];
+    pub(crate) const VALIDATED_MODELS: [&'static str; 2] = ["crisol.grant", "crisol.field.access"];
     /// How many related scopes a rule may follow.
     pub const MAX_DEPTH: usize = 4;
 

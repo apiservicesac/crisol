@@ -13,7 +13,7 @@ impl DataField {
     const ALLOWED_ATTRIBUTES: [&'static str; 5] = ["name", "ref", "refs", "type", "lang"];
     const WRAPPER_ELEMENT: &'static str = "data";
 
-    pub fn from_element(element: &XmlElement) -> Result<Self, ViewError> {
+    pub(crate) fn from_element(element: &XmlElement) -> Result<Self, ViewError> {
         let name = element.required_attribute("name")?.to_string();
         let invalid =
             |reason: String| ViewError::InvalidDataFile(format!("field `{name}`: {reason}"));

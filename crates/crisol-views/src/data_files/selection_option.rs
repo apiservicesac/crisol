@@ -8,7 +8,7 @@ pub struct SelectionOption {
 }
 
 impl SelectionOption {
-    pub fn from_element(element: &XmlElement) -> Result<Self, ViewError> {
+    pub(crate) fn from_element(element: &XmlElement) -> Result<Self, ViewError> {
         Ok(Self {
             value: element.required_attribute("value")?.to_string(),
             label: element.text().trim().to_string(),

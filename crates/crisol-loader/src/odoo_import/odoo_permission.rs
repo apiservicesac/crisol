@@ -20,7 +20,12 @@ pub struct OdooPermission {
 
 impl OdooPermission {
     /// Crisol operations of Odoo's read, write, create and unlink flags.
-    pub fn operations_of(read: bool, write: bool, create: bool, unlink: bool) -> Vec<String> {
+    pub(crate) fn operations_of(
+        read: bool,
+        write: bool,
+        create: bool,
+        unlink: bool,
+    ) -> Vec<String> {
         let mut operations = Vec::new();
         if read {
             operations.push("read");
@@ -38,7 +43,7 @@ impl OdooPermission {
     }
 
     /// Crisol operations of an Odoo 20 operation (`crud`, `r`, `cu`...).
-    pub fn operations_of_letters(letters: &str) -> Vec<String> {
+    pub(crate) fn operations_of_letters(letters: &str) -> Vec<String> {
         Self::operations_of(
             letters.contains('r'),
             letters.contains('u'),

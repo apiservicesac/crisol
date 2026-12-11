@@ -11,7 +11,7 @@ pub struct GrantLoader;
 impl GrantLoader {
     /// The active grants of a model (and of every model, `*`) that
     /// apply to the subject: theirs, their groups' and everyone's.
-    pub async fn for_subject(
+    pub(crate) async fn for_subject(
         environment: &mut Environment,
         model: &str,
         subject: &PermissionSubject,
@@ -32,7 +32,7 @@ impl GrantLoader {
     }
 
     /// Every active grant of a model and of `*`, whoever it applies to.
-    pub async fn for_model(
+    pub(crate) async fn for_model(
         environment: &mut Environment,
         model: &str,
     ) -> Result<Vec<GrantRow>, SecurityError> {

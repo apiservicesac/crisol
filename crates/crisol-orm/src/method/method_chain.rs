@@ -34,7 +34,7 @@ impl MethodChain {
         }
     }
 
-    pub fn with_permission(mut self, permission: Option<String>) -> Self {
+    pub(crate) fn with_permission(mut self, permission: Option<String>) -> Self {
         self.permission = permission;
         self
     }

@@ -43,7 +43,7 @@ impl From<JobsError> for OrmError {
 
 impl JobsError {
     /// Whether PostgreSQL answered the given SQLSTATE (`40001`, `55P03`).
-    pub fn has_code(&self, code: &str) -> bool {
+    pub(crate) fn has_code(&self, code: &str) -> bool {
         match self {
             Self::Orm(OrmError::Database(sqlx::Error::Database(error))) => {
                 error.code().as_deref() == Some(code)

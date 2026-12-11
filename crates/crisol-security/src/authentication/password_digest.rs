@@ -15,7 +15,7 @@ use crate::SecurityError;
 pub struct PasswordDigest;
 
 impl PasswordDigest {
-    pub const MINIMUM_LENGTH: usize = 8;
+    pub(crate) const MINIMUM_LENGTH: usize = 8;
     pub const MAX_CONCURRENT_PER_CORE: usize = 2;
 
     pub async fn hash(password: &str) -> Result<String, SecurityError> {
@@ -35,7 +35,7 @@ impl PasswordDigest {
         .await?
     }
 
-    pub async fn verify(password: &str, stored_hash: &str) -> bool {
+    pub(crate) async fn verify(password: &str, stored_hash: &str) -> bool {
         let password = password.to_owned();
         let stored_hash = stored_hash.to_owned();
         Self::run(move || {
@@ -51,7 +51,7 @@ impl PasswordDigest {
 
     /// Verifies the password against a hash of a random one, always
     /// false: an unknown login takes as long as a known one.
-    pub async fn verify_decoy(password: &str) -> bool {
+    pub(crate) async fn verify_decoy(password: &str) -> bool {
         static DECOY: OnceCell<String> = OnceCell::const_new();
         let decoy = DECOY
             .get_or_try_init(|| async {

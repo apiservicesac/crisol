@@ -129,7 +129,7 @@ impl ExpressionEvaluator {
     }
 
     /// Calls a lambda with positional arguments.
-    pub fn call_lambda<'a>(
+    pub(crate) fn call_lambda<'a>(
         lambda: &'a QwebLambda,
         arguments: Vec<QwebValue>,
         context: &'a mut dyn QwebContext,

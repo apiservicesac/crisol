@@ -12,7 +12,7 @@ pub struct UserMessage {
 }
 
 impl UserMessage {
-    pub const PLACEHOLDER: &'static str = "%s";
+    pub(crate) const PLACEHOLDER: &'static str = "%s";
 
     pub fn new(term: CodeTerm) -> Self {
         Self {

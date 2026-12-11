@@ -13,10 +13,10 @@ pub struct PipeRequest {
 
 impl PipeRequest {
     /// Longest request line and headers.
-    pub const MAX_HEAD_BYTES: usize = 64 * 1024;
-    pub const MAX_HEADERS: usize = 32;
-    pub const HEAD_END: &'static [u8] = b"\r\n\r\n";
-    pub const CONTENT_LENGTH: &'static str = "content-length";
+    pub(crate) const MAX_HEAD_BYTES: usize = 64 * 1024;
+    pub(crate) const MAX_HEADERS: usize = 32;
+    pub(crate) const HEAD_END: &'static [u8] = b"\r\n\r\n";
+    pub(crate) const CONTENT_LENGTH: &'static str = "content-length";
 
     /// The next request, `None` once the program closed its output; a body
     /// longer than `max_body_bytes` is refused.

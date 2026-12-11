@@ -8,7 +8,7 @@ use crisol_orm::ModuleTranslationFile;
 pub struct TranslationFileChain;
 
 impl TranslationFileChain {
-    pub const FOLDERS: [&'static str; 2] = ["i18n", "i18n_extra"];
+    pub(crate) const FOLDERS: [&'static str; 2] = ["i18n", "i18n_extra"];
 
     /// `es_PE` → `["es", "es_419", "es_PE"]`, `zh_HK` → `["zh", "zh_TW", "zh_HK"]`.
     pub fn languages(language: &str) -> Vec<String> {

@@ -10,14 +10,14 @@ pub struct SmtpSettings {
 }
 
 impl SmtpSettings {
-    pub const NO_ENCRYPTION: &'static str = "none";
+    pub(crate) const NO_ENCRYPTION: &'static str = "none";
     pub const STARTTLS: &'static str = "starttls";
     pub const STARTTLS_STRICT: &'static str = "starttls_strict";
     pub const SSL: &'static str = "ssl";
-    pub const SSL_STRICT: &'static str = "ssl_strict";
+    pub(crate) const SSL_STRICT: &'static str = "ssl_strict";
 
     /// Whether the server's certificate is checked (the `_strict` variants).
-    pub fn validates_certificate(&self) -> bool {
+    pub(crate) fn validates_certificate(&self) -> bool {
         matches!(
             self.encryption.as_str(),
             Self::STARTTLS_STRICT | Self::SSL_STRICT

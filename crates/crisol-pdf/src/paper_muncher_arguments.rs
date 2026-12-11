@@ -10,10 +10,10 @@ pub struct PaperMuncherArguments;
 impl PaperMuncherArguments {
     pub const BODY: &'static str = "/crisol/body.html";
     pub const HEADER: &'static str = "/crisol/header.html";
-    pub const FOOTER: &'static str = "/crisol/footer.html";
-    pub const OUTPUT: &'static str = "/crisol/output.pdf";
+    pub(crate) const FOOTER: &'static str = "/crisol/footer.html";
+    pub(crate) const OUTPUT: &'static str = "/crisol/output.pdf";
     /// Memory the sandbox allows one print.
-    pub const MEMORY_LIMIT: &'static str = "1GiB";
+    pub(crate) const MEMORY_LIMIT: &'static str = "1GiB";
 
     pub fn of(document: &PdfDocument) -> Vec<String> {
         let paper = &document.paper;

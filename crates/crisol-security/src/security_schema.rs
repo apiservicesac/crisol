@@ -6,17 +6,17 @@
 pub struct SecuritySchema;
 
 impl SecuritySchema {
-    pub const USERS: &'static str = "res_users";
-    pub const USERS_LOG: &'static str = "res_users_log";
-    pub const PARTNERS: &'static str = "res_partner";
-    pub const USER_GROUPS: &'static str = "res_groups_users_rel";
-    pub const IMPLIED_GROUPS: &'static str = "res_groups_implied_rel";
-    pub const USER_COMPANIES: &'static str = "res_company_users_rel";
-    pub const SESSIONS: &'static str = "auth_session";
-    pub const GRANTS: &'static str = "crisol_grant";
-    pub const FIELD_ACCESS: &'static str = "crisol_field_access";
-    pub const PERMISSION_STATE: &'static str = "crisol_permission_state";
-    pub const EXTERNAL_IDENTIFIERS: &'static str = "ir_model_data";
+    pub(crate) const USERS: &'static str = "res_users";
+    pub(crate) const USERS_LOG: &'static str = "res_users_log";
+    pub(crate) const PARTNERS: &'static str = "res_partner";
+    pub(crate) const USER_GROUPS: &'static str = "res_groups_users_rel";
+    pub(crate) const IMPLIED_GROUPS: &'static str = "res_groups_implied_rel";
+    pub(crate) const USER_COMPANIES: &'static str = "res_company_users_rel";
+    pub(crate) const SESSIONS: &'static str = "auth_session";
+    pub(crate) const GRANTS: &'static str = "crisol_grant";
+    pub(crate) const FIELD_ACCESS: &'static str = "crisol_field_access";
+    pub(crate) const PERMISSION_STATE: &'static str = "crisol_permission_state";
+    pub(crate) const EXTERNAL_IDENTIFIERS: &'static str = "ir_model_data";
 
     /// Every table with the columns the security SQL uses.
     pub const CONTRACT: [(&'static str, &'static [&'static str]); 11] = [

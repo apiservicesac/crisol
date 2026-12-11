@@ -48,7 +48,7 @@ impl JobExecutor {
 
     /// Records a run that did not finish (an unknown handler, an error, a
     /// timeout, a panic) in a new transaction.
-    pub async fn record_failure(
+    pub(crate) async fn record_failure(
         &self,
         job: &ClaimedJob,
         error: &str,

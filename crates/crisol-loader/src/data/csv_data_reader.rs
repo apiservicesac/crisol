@@ -8,10 +8,10 @@ use crate::LoaderError;
 pub struct CsvDataReader;
 
 impl CsvDataReader {
-    pub const IDENTIFIER_COLUMN: &'static str = "id";
-    pub const REFERENCE_SUFFIX: &'static str = ":id";
+    pub(crate) const IDENTIFIER_COLUMN: &'static str = "id";
+    pub(crate) const REFERENCE_SUFFIX: &'static str = ":id";
 
-    pub fn is_csv(path: &str) -> bool {
+    pub(crate) fn is_csv(path: &str) -> bool {
         path.ends_with(".csv")
     }
 

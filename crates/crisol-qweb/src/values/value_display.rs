@@ -46,7 +46,7 @@ impl ValueDisplay {
     }
 
     /// `repr(value)`: strings quoted, the rest as `str()`.
-    pub fn repr(value: &QwebValue) -> String {
+    pub(crate) fn repr(value: &QwebValue) -> String {
         match value {
             QwebValue::Text(text) => {
                 format!("'{}'", text.replace('\\', "\\\\").replace('\'', "\\'"))

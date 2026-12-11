@@ -26,7 +26,7 @@ impl FieldAccess {
 
     /// The same access with these levels added; a field keeps its most
     /// restrictive level.
-    pub fn restricting<'f>(
+    pub(crate) fn restricting<'f>(
         &self,
         levels: impl IntoIterator<Item = (&'f str, FieldAccessLevel)>,
     ) -> Self {

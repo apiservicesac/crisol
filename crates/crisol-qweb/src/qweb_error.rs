@@ -26,7 +26,7 @@ pub enum QwebError {
 }
 
 impl QwebError {
-    pub fn evaluation(reason: impl Into<String>) -> Self {
+    pub(crate) fn evaluation(reason: impl Into<String>) -> Self {
         Self::Evaluation(reason.into())
     }
 

@@ -16,8 +16,8 @@ pub struct PoReader {
 }
 
 impl PoReader {
-    pub const MODULE_COMMENT: &'static str = "module:";
-    pub const MODULES_COMMENT: &'static str = "modules:";
+    pub(crate) const MODULE_COMMENT: &'static str = "module:";
+    pub(crate) const MODULES_COMMENT: &'static str = "modules:";
 
     pub fn read(path: &str, content: &str) -> Result<PoFile, LoaderError> {
         let mut reader = Self {

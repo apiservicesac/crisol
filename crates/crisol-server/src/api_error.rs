@@ -24,22 +24,22 @@ impl ApiError {
         }
     }
 
-    pub fn bad_request(message: impl Into<String>) -> Self {
+    pub(crate) fn bad_request(message: impl Into<String>) -> Self {
         Self::new(StatusCode::BAD_REQUEST, "bad_request", message)
     }
 
-    pub fn not_found(message: impl Into<String>) -> Self {
+    pub(crate) fn not_found(message: impl Into<String>) -> Self {
         Self::new(StatusCode::NOT_FOUND, "not_found", message)
     }
 
-    pub const VALIDATION: &'static str = "validation";
-    pub const ACCESS_DENIED: &'static str = "access_denied";
+    pub(crate) const VALIDATION: &'static str = "validation";
+    pub(crate) const ACCESS_DENIED: &'static str = "access_denied";
 
     pub fn validation(message: impl Into<String>) -> Self {
         Self::new(StatusCode::UNPROCESSABLE_ENTITY, Self::VALIDATION, message)
     }
 
-    pub fn payload_too_large(message: impl Into<String>) -> Self {
+    pub(crate) fn payload_too_large(message: impl Into<String>) -> Self {
         Self::new(StatusCode::PAYLOAD_TOO_LARGE, "payload_too_large", message)
     }
 
@@ -57,12 +57,12 @@ impl ApiError {
 
     /// A failure whose details (addresses, paths, definitions) stay in the
     /// server log: the client only learns that something went wrong.
-    pub fn concealed(error: &dyn std::fmt::Display) -> Self {
+    pub(crate) fn concealed(error: &dyn std::fmt::Display) -> Self {
         tracing::error!(%error, "request failed");
         Self::internal(Self::CONCEALED_MESSAGE)
     }
 
-    pub const CONCEALED_MESSAGE: &'static str =
+    pub(crate) const CONCEALED_MESSAGE: &'static str =
         "The server could not complete the request; the details are in its log";
 
     fn from_core(error: &CrisolError) -> Self {

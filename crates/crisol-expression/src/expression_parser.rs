@@ -18,7 +18,7 @@ pub struct ExpressionParser {
 impl ExpressionParser {
     /// Attributes such as `__class__` reach Python internals; Odoo's
     /// `safe_eval` refuses them, and so does Crisol.
-    pub const PRIVATE_PREFIX: &'static str = "__";
+    pub(crate) const PRIVATE_PREFIX: &'static str = "__";
 
     pub fn parse(source: &str) -> Result<Expression, ExpressionError> {
         let mut parser = Self {

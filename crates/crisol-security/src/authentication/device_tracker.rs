@@ -12,13 +12,13 @@ use crate::{ClientDescription, SessionToken};
 pub struct DeviceTracker;
 
 impl DeviceTracker {
-    pub const DEVICE_MODEL: &'static str = "res.device";
-    pub const DEVICE_LOG_MODEL: &'static str = "res.device.log";
+    pub(crate) const DEVICE_MODEL: &'static str = "res.device";
+    pub(crate) const DEVICE_LOG_MODEL: &'static str = "res.device.log";
     /// Characters of the session hash naming a device: enough to tell
     /// sessions apart, not enough to log in.
     pub const IDENTIFIER_LENGTH: usize = 32;
     /// Activity closer than this to the last one is not written.
-    pub const REFRESH_INTERVAL: &'static str = "1 hour";
+    pub(crate) const REFRESH_INTERVAL: &'static str = "1 hour";
 
     pub fn identifier(token: &SessionToken) -> String {
         token.digest()[..Self::IDENTIFIER_LENGTH].to_owned()

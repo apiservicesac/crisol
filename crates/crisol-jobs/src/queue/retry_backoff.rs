@@ -5,7 +5,7 @@ use std::time::Duration;
 pub struct RetryBackoff;
 
 impl RetryBackoff {
-    pub const FIRST_DELAY: Duration = Duration::from_secs(30);
+    pub(crate) const FIRST_DELAY: Duration = Duration::from_secs(30);
     pub const LONGEST_DELAY: Duration = Duration::from_secs(60 * 60);
 
     /// The wait after the failed run number `attempt` (1 for the first).

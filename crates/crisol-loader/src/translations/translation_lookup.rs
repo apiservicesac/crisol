@@ -28,13 +28,13 @@ impl TranslationLookup {
         }
     }
 
-    pub fn of_reference(&self, reference: &PoReference, source: &str) -> Option<&str> {
+    pub(crate) fn of_reference(&self, reference: &PoReference, source: &str) -> Option<&str> {
         self.by_reference
             .get(&(reference.clone(), source.to_owned()))
             .map(String::as_str)
     }
 
-    pub fn of_source(&self, source: &str) -> Option<&str> {
+    pub(crate) fn of_source(&self, source: &str) -> Option<&str> {
         self.by_source.get(source).map(String::as_str)
     }
 }

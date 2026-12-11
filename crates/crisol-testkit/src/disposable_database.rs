@@ -14,7 +14,7 @@ pub struct DisposableDatabase {
 
 impl DisposableDatabase {
     /// Connections of the pool a test works with.
-    pub const POOL_CONNECTIONS: u32 = 4;
+    pub(crate) const POOL_CONNECTIONS: u32 = 4;
 
     /// An empty database.
     pub async fn create(label: &str) -> Self {

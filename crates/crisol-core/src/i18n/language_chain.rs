@@ -13,12 +13,12 @@ impl LanguageChain {
     /// The language every translatable value has: the source of translations.
     pub const SOURCE_LANGUAGE: &'static str = "en_US";
     /// Spanish of Latin America: the second base of every Spanish but Spain's.
-    pub const LATIN_AMERICAN_SPANISH: &'static str = "es_419";
-    pub const SPAIN_SPANISH: &'static str = "es_ES";
+    pub(crate) const LATIN_AMERICAN_SPANISH: &'static str = "es_419";
+    pub(crate) const SPAIN_SPANISH: &'static str = "es_ES";
     pub const SPANISH: &'static str = "es";
     /// Chinese of Hong Kong reads Taiwan's Chinese before its own.
-    pub const HONG_KONG_CHINESE: &'static str = "zh_HK";
-    pub const TAIWAN_CHINESE: &'static str = "zh_TW";
+    pub(crate) const HONG_KONG_CHINESE: &'static str = "zh_HK";
+    pub(crate) const TAIWAN_CHINESE: &'static str = "zh_TW";
 
     pub fn of(language: &str) -> Self {
         let base = language.split('_').next().unwrap_or(language);

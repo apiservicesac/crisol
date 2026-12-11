@@ -18,7 +18,7 @@ impl OdooPermissionSource {
         }
     }
 
-    pub fn from_model(model: &str) -> Option<Self> {
+    pub(crate) fn from_model(model: &str) -> Option<Self> {
         [Self::ModelAccess, Self::RecordRule, Self::Access]
             .into_iter()
             .find(|source| source.model() == model)

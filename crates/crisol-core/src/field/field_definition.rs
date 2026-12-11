@@ -52,7 +52,7 @@ pub struct FieldDefinition {
 
 impl FieldDefinition {
     /// Largest image accepted by `image` fields unless `max_bytes` says otherwise.
-    pub const DEFAULT_IMAGE_MAX_BYTES: u64 = 10 * 1024 * 1024;
+    pub(crate) const DEFAULT_IMAGE_MAX_BYTES: u64 = 10 * 1024 * 1024;
 
     pub fn new(name: &str, kind: FieldKind) -> Self {
         let index = if matches!(kind, FieldKind::Many2one { .. }) {

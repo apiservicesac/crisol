@@ -17,7 +17,7 @@ impl Shutdown {
         (sender, Self { receiver })
     }
 
-    pub fn is_requested(&self) -> bool {
+    pub(crate) fn is_requested(&self) -> bool {
         *self.receiver.borrow() || self.receiver.has_changed().is_err()
     }
 

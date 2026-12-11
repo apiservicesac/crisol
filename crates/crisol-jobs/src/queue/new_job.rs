@@ -16,8 +16,8 @@ pub struct NewJob {
 
 impl NewJob {
     /// Odoo's lowest cron priority; scheduled actions use their own.
-    pub const DEFAULT_PRIORITY: i64 = 10;
-    pub const DEFAULT_MAX_ATTEMPTS: i64 = 5;
+    pub(crate) const DEFAULT_PRIORITY: i64 = 10;
+    pub(crate) const DEFAULT_MAX_ATTEMPTS: i64 = 5;
 
     /// A job of `handler` (`base.autovacuum`) without arguments, to run as
     /// soon as possible, retried up to `DEFAULT_MAX_ATTEMPTS` runs.
@@ -64,7 +64,7 @@ impl NewJob {
     }
 
     /// The scheduled action the job runs for.
-    pub fn for_cron(mut self, cron_id: i64) -> Self {
+    pub(crate) fn for_cron(mut self, cron_id: i64) -> Self {
         self.cron_id = Some(cron_id);
         self
     }

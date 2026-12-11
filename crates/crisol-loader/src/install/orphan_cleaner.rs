@@ -21,7 +21,7 @@ pub struct OrphanCleaner;
 
 impl OrphanCleaner {
     /// Rows the reflection (`ModelReflector`) keeps itself.
-    pub const REFLECTION_MODELS: [&'static str; 3] =
+    pub(crate) const REFLECTION_MODELS: [&'static str; 3] =
         ["ir.model", "ir.model.fields", "ir.model.fields.selection"];
     const SAVEPOINT: &'static str = "crisol_orphan_cleanup";
 

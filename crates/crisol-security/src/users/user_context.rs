@@ -25,7 +25,7 @@ impl UserContext {
     /// The current company and the allowed ones: the default company joins
     /// a user without companies, and a default company the user may not
     /// see gives way to the first allowed one.
-    pub fn settled_companies(company_id: i64, mut company_ids: Vec<i64>) -> (i64, Vec<i64>) {
+    pub(crate) fn settled_companies(company_id: i64, mut company_ids: Vec<i64>) -> (i64, Vec<i64>) {
         match company_ids.first() {
             None => {
                 company_ids.push(company_id);

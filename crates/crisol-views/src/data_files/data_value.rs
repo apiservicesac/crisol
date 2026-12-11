@@ -16,7 +16,7 @@ pub enum DataValue {
 
 impl DataValue {
     /// Reads `text` as the scalar `type` of a `<field>` (`int`, `float` or `bool`).
-    pub fn parse_scalar(value_type: &str, text: &str) -> Option<Self> {
+    pub(crate) fn parse_scalar(value_type: &str, text: &str) -> Option<Self> {
         match value_type {
             "int" => text.parse().ok().map(Self::Integer),
             "float" => text.parse().ok().map(Self::Float),

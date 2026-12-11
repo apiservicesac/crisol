@@ -50,7 +50,7 @@ pub struct ModuleManifest {
 }
 
 impl ModuleManifest {
-    pub const DEFAULT_LICENSE: &'static str = "LGPL-3";
+    pub(crate) const DEFAULT_LICENSE: &'static str = "LGPL-3";
     pub const FILE_NAME: &'static str = "manifest.toml";
 
     pub fn new(name: &str, version: &str, summary: &str) -> Self {

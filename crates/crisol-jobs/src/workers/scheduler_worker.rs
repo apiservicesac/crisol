@@ -13,7 +13,7 @@ pub struct SchedulerWorker {
 impl SchedulerWorker {
     /// PostgreSQL's SQLSTATE when a `REPEATABLE READ` transaction finds a
     /// row changed by another one: another worker queued that cron.
-    pub const SERIALIZATION_FAILURE: &'static str = "40001";
+    pub(crate) const SERIALIZATION_FAILURE: &'static str = "40001";
 
     pub fn new(runtime: JobRuntime, settings: WorkerSettings) -> Self {
         Self { runtime, settings }
@@ -39,7 +39,7 @@ impl SchedulerWorker {
     }
 
     /// Queues the due scheduled actions in a transaction of its own.
-    pub async fn schedule(&self) -> Result<Vec<i64>, JobsError> {
+    pub(crate) async fn schedule(&self) -> Result<Vec<i64>, JobsError> {
         let mut environment = self.environment().await?;
         let jobs = CronScheduler::enqueue_due(&mut environment).await?;
         environment.commit().await?;

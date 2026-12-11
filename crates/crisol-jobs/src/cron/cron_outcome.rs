@@ -13,10 +13,13 @@ use crate::{Cron, JobsError};
 pub struct CronOutcome;
 
 impl CronOutcome {
-    pub const MIN_FAILURE_COUNT_BEFORE_DEACTIVATION: i64 = 5;
-    pub const MIN_DAYS_BEFORE_DEACTIVATION: i64 = 7;
+    pub(crate) const MIN_FAILURE_COUNT_BEFORE_DEACTIVATION: i64 = 5;
+    pub(crate) const MIN_DAYS_BEFORE_DEACTIVATION: i64 = 7;
 
-    pub async fn succeeded(environment: &mut Environment, cron_id: i64) -> Result<(), JobsError> {
+    pub(crate) async fn succeeded(
+        environment: &mut Environment,
+        cron_id: i64,
+    ) -> Result<(), JobsError> {
         let mut parameters = SqlParameters::new();
         let cron = parameters.push_value(&FieldKind::Integer, &Value::Integer(cron_id))?;
         let cron_table = SqlIdentifier::quote(Cron::TABLE)?;

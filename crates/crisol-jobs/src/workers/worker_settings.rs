@@ -18,9 +18,9 @@ pub struct WorkerSettings {
 
 impl WorkerSettings {
     pub const DEFAULT_CONCURRENCY: usize = 2;
-    pub const DEFAULT_POLL_INTERVAL: Duration = Duration::from_secs(1);
+    pub(crate) const DEFAULT_POLL_INTERVAL: Duration = Duration::from_secs(1);
     pub const DEFAULT_JOB_TIMEOUT: Duration = Duration::from_secs(15 * 60);
-    pub const DEFAULT_LEASE: Duration = Duration::from_secs(5 * 60);
+    pub(crate) const DEFAULT_LEASE: Duration = Duration::from_secs(5 * 60);
 
     pub fn new(name: &str) -> Self {
         Self {

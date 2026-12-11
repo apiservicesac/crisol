@@ -17,7 +17,7 @@ impl SmtpDelivery {
     /// The longest wait for the server, per command.
     pub const TIMEOUT: Duration = Duration::from_secs(30);
     /// The name given in `EHLO`.
-    pub const HELLO_NAME: &'static str = "crisol";
+    pub(crate) const HELLO_NAME: &'static str = "crisol";
 
     /// Connects, greets and authenticates, then quits.
     pub async fn test_connection(settings: &SmtpSettings) -> Result<(), DeliveryFailure> {

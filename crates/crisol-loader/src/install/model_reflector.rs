@@ -26,7 +26,7 @@ impl ModelReflector {
     pub const SELECTION_MODEL: &'static str = "ir.model.fields.selection";
 
     /// Does nothing when the registry has no reflection models (no `base`).
-    pub async fn reflect(
+    pub(crate) async fn reflect(
         environment: &mut Environment,
         report: &mut InstallReport,
     ) -> Result<(), LoaderError> {
@@ -42,15 +42,15 @@ impl ModelReflector {
         reflected
     }
 
-    pub fn model_xml_name(model: &str) -> String {
+    pub(crate) fn model_xml_name(model: &str) -> String {
         format!("model_{}", model.replace('.', "_"))
     }
 
-    pub fn field_xml_name(model: &str, field: &str) -> String {
+    pub(crate) fn field_xml_name(model: &str, field: &str) -> String {
         format!("field_{}__{field}", model.replace('.', "_"))
     }
 
-    pub fn selection_xml_name(model: &str, field: &str, value: &str) -> String {
+    pub(crate) fn selection_xml_name(model: &str, field: &str, value: &str) -> String {
         format!(
             "selection__{}__{field}__{}",
             model.replace('.', "_"),

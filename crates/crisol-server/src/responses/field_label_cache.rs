@@ -24,7 +24,7 @@ impl FieldLabelCache {
     /// Models whose changes alter labels.
     /// Labels come from fields and selections, translated in the active
     /// languages: a write on any of them clears the cache.
-    pub const SOURCE_MODELS: [&'static str; 3] = [
+    pub(crate) const SOURCE_MODELS: [&'static str; 3] = [
         ModelReflector::FIELD_MODEL,
         ModelReflector::SELECTION_MODEL,
         LanguageInstaller::LANGUAGE_MODEL,

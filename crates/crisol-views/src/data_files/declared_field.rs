@@ -17,7 +17,7 @@ pub struct DeclaredField {
 }
 
 impl DeclaredField {
-    pub const FIELD_TYPES: [&'static str; 13] = [
+    pub(crate) const FIELD_TYPES: [&'static str; 13] = [
         "char",
         "text",
         "boolean",
@@ -32,15 +32,15 @@ impl DeclaredField {
         "many2many",
         "json",
     ];
-    pub const RELATIONAL_TYPES: [&'static str; 3] = ["many2one", "one2many", "many2many"];
-    pub const SETTINGS_ATTRIBUTES: [&'static str; 4] = [
+    pub(crate) const RELATIONAL_TYPES: [&'static str; 3] = ["many2one", "one2many", "many2many"];
+    pub(crate) const SETTINGS_ATTRIBUTES: [&'static str; 4] = [
         "config_parameter",
         "implied_group",
         "group",
         "default_model",
     ];
 
-    pub fn from_element(model: &str, element: &XmlElement) -> Result<Self, ViewError> {
+    pub(crate) fn from_element(model: &str, element: &XmlElement) -> Result<Self, ViewError> {
         let name = element.required_attribute("name")?;
         let invalid = |reason: &str| ViewError::InvalidModelField {
             model: model.to_string(),

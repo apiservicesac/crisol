@@ -13,12 +13,12 @@ pub struct ModuleRecorder;
 
 impl ModuleRecorder {
     pub const MODULE_MODEL: &'static str = "ir.module.module";
-    pub const DEPENDENCY_MODEL: &'static str = "ir.module.module.dependency";
-    pub const CATEGORY_MODEL: &'static str = "ir.module.category";
-    pub const CATEGORY_MODULE: &'static str = "base";
-    pub const CATEGORY_PREFIX: &'static str = "module_category_";
+    pub(crate) const DEPENDENCY_MODEL: &'static str = "ir.module.module.dependency";
+    pub(crate) const CATEGORY_MODEL: &'static str = "ir.module.category";
+    pub(crate) const CATEGORY_MODULE: &'static str = "base";
+    pub(crate) const CATEGORY_PREFIX: &'static str = "module_category_";
     /// The top category whose modules the Apps screen does not show.
-    pub const HIDDEN_CATEGORY: &'static str = "Hidden";
+    pub(crate) const HIDDEN_CATEGORY: &'static str = "Hidden";
 
     pub const INSTALLED: &'static str = "installed";
     pub const UNINSTALLED: &'static str = "uninstalled";
@@ -36,7 +36,7 @@ impl ModuleRecorder {
     /// Writes a module that is available but not installed, as Odoo's
     /// `update_list`, so the Apps screen offers it; one marked `to install`
     /// keeps its mark.
-    pub async fn record_available(
+    pub(crate) async fn record_available(
         environment: &mut Environment,
         manifest: &ModuleManifest,
         loaded: &mut LoadedIdentifiers,

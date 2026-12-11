@@ -19,10 +19,10 @@ use crate::ServerState;
 pub struct ForwardedHeaders;
 
 impl ForwardedHeaders {
-    pub const FORWARDED_FOR: &'static str = "x-forwarded-for";
-    pub const FORWARDED_HOST: &'static str = "x-forwarded-host";
-    pub const FORWARDED_PROTOCOL: &'static str = "x-forwarded-proto";
-    pub const REAL_IP: &'static str = "x-real-ip";
+    pub(crate) const FORWARDED_FOR: &'static str = "x-forwarded-for";
+    pub(crate) const FORWARDED_HOST: &'static str = "x-forwarded-host";
+    pub(crate) const FORWARDED_PROTOCOL: &'static str = "x-forwarded-proto";
+    pub(crate) const REAL_IP: &'static str = "x-real-ip";
 
     pub async fn normalize(
         State(state): State<ServerState>,

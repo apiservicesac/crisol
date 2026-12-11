@@ -16,7 +16,7 @@ impl QwebRenderer {
     /// Deepest chain of `t-call`, against templates calling themselves.
     pub const MAX_DEPTH: usize = 64;
     /// The variable holding the content of a `t-call`.
-    pub const CALL_CONTENT: &'static str = "0";
+    pub(crate) const CALL_CONTENT: &'static str = "0";
 
     pub async fn render(
         template: &CompiledTemplate,

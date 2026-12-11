@@ -44,7 +44,7 @@ pub struct ServerState {
 
 impl ServerState {
     /// A transaction on the current registry with the services of a request.
-    pub async fn begin_environment(&self) -> Result<Environment, OrmError> {
+    pub(crate) async fn begin_environment(&self) -> Result<Environment, OrmError> {
         Environment::begin_with(
             self.registry.current(),
             &self.pool,

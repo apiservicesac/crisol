@@ -32,7 +32,7 @@ impl BuiltinFunction {
         "sorted",
     ];
 
-    pub fn is_builtin(name: &str) -> bool {
+    pub(crate) fn is_builtin(name: &str) -> bool {
         Self::NAMES.contains(&name)
     }
 

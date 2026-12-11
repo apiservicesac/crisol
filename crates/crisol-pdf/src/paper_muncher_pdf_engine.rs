@@ -22,7 +22,7 @@ impl PaperMuncherPdfEngine {
     /// Longest print of one document.
     pub const TIMEOUT: Duration = Duration::from_secs(120);
     /// Largest PDF of one document.
-    pub const MAX_PDF_BYTES: usize = 256 * 1024 * 1024;
+    pub(crate) const MAX_PDF_BYTES: usize = 256 * 1024 * 1024;
 
     /// `binary` is the `paper-muncher` program (`PaperMuncherBinary::locate`).
     pub fn new(binary: PathBuf) -> Self {

@@ -14,8 +14,8 @@ pub struct ExternalIdentifierRenamer;
 
 impl ExternalIdentifierRenamer {
     pub const TABLE: &'static str = "ir_model_data";
-    pub const OLD_COLUMN: &'static str = "old_id";
-    pub const NEW_COLUMN: &'static str = "new_id";
+    pub(crate) const OLD_COLUMN: &'static str = "old_id";
+    pub(crate) const NEW_COLUMN: &'static str = "new_id";
 
     /// Reads a CSV file with the columns `old_id,new_id`; identifiers
     /// without a module belong to `module`.

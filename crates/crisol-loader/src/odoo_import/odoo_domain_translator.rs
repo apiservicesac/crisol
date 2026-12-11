@@ -14,7 +14,7 @@ pub struct OdooDomainTranslator;
 
 impl OdooDomainTranslator {
     /// Odoo names, as Python writes them back, and the placeholder each becomes.
-    pub const CONTEXT_NAMES: [(&'static str, &'static str); 12] = [
+    pub(crate) const CONTEXT_NAMES: [(&'static str, &'static str); 12] = [
         ("user.id", "${user_id}"),
         ("uid", "${user_id}"),
         ("user.partner_id.id", "${partner_id}"),
@@ -28,7 +28,7 @@ impl OdooDomainTranslator {
         ("user.all_group_ids.ids", "${group_ids}"),
         ("time.strftime('%Y-%m-%d')", "${today}"),
     ];
-    pub const ACCESS_OPERATOR: &'static str = "access";
+    pub(crate) const ACCESS_OPERATOR: &'static str = "access";
 
     pub fn translate(source: &str) -> Result<OdooDomain, String> {
         if source.trim().is_empty() {

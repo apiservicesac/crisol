@@ -24,9 +24,9 @@ pub struct OdooPermissionImporter;
 
 impl OdooPermissionImporter {
     pub const GRANT_MODEL: &'static str = "crisol.grant";
-    pub const IMPORTED_ACCESS: &'static str = "Imported from Odoo ir.model.access";
-    pub const IMPORTED_RULE: &'static str = "Imported from Odoo ir.rule";
-    pub const IMPORTED_ACCESS_20: &'static str = "Imported from Odoo ir.access";
+    pub(crate) const IMPORTED_ACCESS: &'static str = "Imported from Odoo ir.model.access";
+    pub(crate) const IMPORTED_RULE: &'static str = "Imported from Odoo ir.rule";
+    pub(crate) const IMPORTED_ACCESS_20: &'static str = "Imported from Odoo ir.access";
     const MODEL_PREFIX: &'static str = "model_";
 
     pub async fn import(

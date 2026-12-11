@@ -3,7 +3,7 @@ pub struct PoString;
 
 impl PoString {
     /// `"Say \"hi\"\n"` → `Say "hi"` plus a newline. `None` when the text is not quoted.
-    pub fn unquote(quoted: &str) -> Option<String> {
+    pub(crate) fn unquote(quoted: &str) -> Option<String> {
         let inner = quoted.trim().strip_prefix('"')?.strip_suffix('"')?;
         let mut text = String::with_capacity(inner.len());
         let mut characters = inner.chars();

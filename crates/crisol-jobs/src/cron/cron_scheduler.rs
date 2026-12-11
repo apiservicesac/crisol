@@ -30,7 +30,7 @@ impl CronScheduler {
         "nextcall",
     ];
     /// PostgreSQL's SQLSTATE when `NOWAIT` finds the row locked.
-    pub const LOCK_NOT_AVAILABLE: &'static str = "55P03";
+    pub(crate) const LOCK_NOT_AVAILABLE: &'static str = "55P03";
     pub const ALREADY_RUNNING: CodeTerm =
         CodeTerm::new("base", "This scheduled action is already running.", file!());
     pub const MESSAGES: [CodeTerm; 1] = [Self::ALREADY_RUNNING];

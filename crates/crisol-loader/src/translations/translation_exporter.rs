@@ -30,7 +30,7 @@ use crate::{
 pub struct TranslationExporter;
 
 impl TranslationExporter {
-    pub const PROJECT: &'static str = "Crisol";
+    pub(crate) const PROJECT: &'static str = "Crisol";
 
     pub fn export(
         registry: &Registry,

@@ -10,11 +10,11 @@ use crate::{SecurityError, SessionToken, UserContext, UserContextLoader};
 pub struct ApiKeyAuthenticator;
 
 impl ApiKeyAuthenticator {
-    pub const API_KEY_MODEL: &'static str = "res.users.apikeys";
+    pub(crate) const API_KEY_MODEL: &'static str = "res.users.apikeys";
     /// Characters of the key stored in clear to find it, as Odoo's `INDEX_SIZE`.
-    pub const INDEX_LENGTH: usize = 8;
+    pub(crate) const INDEX_LENGTH: usize = 8;
     /// The scope a key needs to use the JSON API; keys without scope work everywhere.
-    pub const API_SCOPE: &'static str = "rpc";
+    pub(crate) const API_SCOPE: &'static str = "rpc";
 
     /// Creates a key for `user_id` and returns it: it cannot be read again.
     pub async fn generate(

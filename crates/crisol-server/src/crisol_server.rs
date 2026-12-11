@@ -19,7 +19,7 @@ pub struct CrisolServer;
 
 impl CrisolServer {
     /// Room for the multipart framing around the largest accepted file.
-    pub const MULTIPART_OVERHEAD: usize = 64 * 1024;
+    pub(crate) const MULTIPART_OVERHEAD: usize = 64 * 1024;
 
     pub fn router(state: ServerState, web_directory: Option<&Path>) -> Router {
         let upload_limit = state.max_upload_bytes + Self::MULTIPART_OVERHEAD;

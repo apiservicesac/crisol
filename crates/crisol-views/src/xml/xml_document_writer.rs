@@ -13,7 +13,7 @@ impl XmlDocumentWriter {
     }
 
     /// Serializes a list of sibling nodes (mixed text and elements).
-    pub fn write_nodes(nodes: &[XmlNode]) -> String {
+    pub(crate) fn write_nodes(nodes: &[XmlNode]) -> String {
         let mut output = String::new();
         for node in nodes {
             Self::write_node(node, &mut output);

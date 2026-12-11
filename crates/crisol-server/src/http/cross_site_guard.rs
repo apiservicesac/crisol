@@ -16,11 +16,11 @@ use crate::{ApiError, ForwardedHeaders};
 pub struct CrossSiteGuard;
 
 impl CrossSiteGuard {
-    pub const FETCH_SITE: &'static str = "sec-fetch-site";
-    pub const ALLOWED_SITES: [&'static str; 2] = ["same-origin", "none"];
+    pub(crate) const FETCH_SITE: &'static str = "sec-fetch-site";
+    pub(crate) const ALLOWED_SITES: [&'static str; 2] = ["same-origin", "none"];
     /// GET endpoints (under `/api/v1`) that create something: print jobs
     /// and report attachments.
-    pub const GUARDED_GET_PREFIX: &'static str = "/report/";
+    pub(crate) const GUARDED_GET_PREFIX: &'static str = "/report/";
 
     pub async fn check(request: Request, next: Next) -> Response {
         if Self::guarded(request.method(), request.uri().path())

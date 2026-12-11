@@ -9,7 +9,7 @@ pub struct DeclaredModel {
 }
 
 impl DeclaredModel {
-    pub fn from_element(element: &XmlElement) -> Result<Self, ViewError> {
+    pub(crate) fn from_element(element: &XmlElement) -> Result<Self, ViewError> {
         let (name, is_extension) = match (element.attribute("name"), element.attribute("inherit")) {
             (Some(name), None) => (name, false),
             (None, Some(name)) => (name, true),

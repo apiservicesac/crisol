@@ -14,10 +14,10 @@ impl SecurityHeaders {
         style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; \
         connect-src 'self'; frame-src 'self' blob: data:; worker-src 'self' blob:; \
         object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
-    pub const FRAME_OPTIONS: &'static str = "DENY";
-    pub const NO_SNIFF: &'static str = "nosniff";
+    pub(crate) const FRAME_OPTIONS: &'static str = "DENY";
+    pub(crate) const NO_SNIFF: &'static str = "nosniff";
     pub const REFERRER_POLICY: &'static str = "same-origin";
-    pub const PERMISSIONS_POLICY: &'static str =
+    pub(crate) const PERMISSIONS_POLICY: &'static str =
         "camera=(), microphone=(), geolocation=(), payment=()";
     pub const STRICT_TRANSPORT_SECURITY: &'static str = "max-age=31536000; includeSubDomains";
 

@@ -9,12 +9,12 @@ use crate::{ViewError, ViewExpression, ViewExpressionParser, XmlElement, XmlNode
 pub struct ViewExpressionCompiler;
 
 impl ViewExpressionCompiler {
-    pub const EXPRESSION_ATTRIBUTES: [&'static str; 4] =
+    pub(crate) const EXPRESSION_ATTRIBUTES: [&'static str; 4] =
         ["invisible", "readonly", "required", "column_invisible"];
     /// `decoration-muted`, `decoration-danger`...: when a list row or field is styled.
-    pub const DECORATION_PREFIX: &'static str = "decoration-";
-    pub const CONTEXT_ELEMENTS: [&'static str; 2] = ["button", "field"];
-    pub const CONTEXT: &'static str = "context";
+    pub(crate) const DECORATION_PREFIX: &'static str = "decoration-";
+    pub(crate) const CONTEXT_ELEMENTS: [&'static str; 2] = ["button", "field"];
+    pub(crate) const CONTEXT: &'static str = "context";
 
     pub fn compile_arch(arch: &XmlElement) -> Result<XmlElement, ViewError> {
         let mut compiled = arch.clone();

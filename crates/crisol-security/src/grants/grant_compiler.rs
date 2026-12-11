@@ -9,10 +9,10 @@ use crate::{DomainPlaceholders, GrantRow, PermissionSubject, RelatedTarget, Secu
 pub struct GrantCompiler;
 
 impl GrantCompiler {
-    pub const COMPANY_SCOPE: &'static str = "company";
-    pub const OWN_SCOPE: &'static str = "own";
-    pub const RELATED_SCOPE: &'static str = "related";
-    pub const RELATED_ALIAS: &'static str = "related_record";
+    pub(crate) const COMPANY_SCOPE: &'static str = "company";
+    pub(crate) const OWN_SCOPE: &'static str = "own";
+    pub(crate) const RELATED_SCOPE: &'static str = "related";
+    pub(crate) const RELATED_ALIAS: &'static str = "related_record";
 
     /// The records of every scope but `related`; a scope that is no longer
     /// known covers no record.
@@ -102,7 +102,7 @@ impl GrantCompiler {
 
     /// What a related scope follows: a stored many2one, or a record
     /// reference (an integer with a `model_field`).
-    pub fn related_target(
+    pub(crate) fn related_target(
         schema: &ModelSchema,
         grant: &GrantRow,
     ) -> Result<RelatedTarget, SecurityError> {
@@ -128,7 +128,7 @@ impl GrantCompiler {
 
     /// The operation required on the parent record of a related scope:
     /// reading needs read, anything else needs write.
-    pub fn parent_operation(operation: &str) -> &'static str {
+    pub(crate) fn parent_operation(operation: &str) -> &'static str {
         match operation {
             "read" | "export" | "print" => "read",
             _ => "write",

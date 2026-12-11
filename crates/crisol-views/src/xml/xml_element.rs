@@ -24,7 +24,7 @@ impl XmlElement {
             .map(|attribute| attribute.value.as_str())
     }
 
-    pub fn required_attribute(&self, name: &str) -> Result<&str, ViewError> {
+    pub(crate) fn required_attribute(&self, name: &str) -> Result<&str, ViewError> {
         self.attribute(name)
             .ok_or_else(|| ViewError::MissingAttribute {
                 element: self.name.clone(),
@@ -74,7 +74,7 @@ impl XmlElement {
         })
     }
 
-    pub fn element_at_mut(&mut self, path: &[usize]) -> Option<&mut Self> {
+    pub(crate) fn element_at_mut(&mut self, path: &[usize]) -> Option<&mut Self> {
         path.iter().try_fold(self, |element, &index| {
             element.children.get_mut(index)?.as_element_mut()
         })
@@ -103,7 +103,7 @@ impl XmlElement {
     }
 
     /// Drops whitespace-only text from this element and all its descendants.
-    pub fn strip_blank_text(&mut self) {
+    pub(crate) fn strip_blank_text(&mut self) {
         self.children.retain(|node| !node.is_blank_text());
         for child in &mut self.children {
             if let XmlNode::Element(element) = child {

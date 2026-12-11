@@ -20,8 +20,8 @@ pub struct PaperMuncherSession<'a> {
 
 impl<'a> PaperMuncherSession<'a> {
     /// What the program's error output keeps for the error message.
-    pub const MAX_ERROR_BYTES: usize = 4096;
-    pub const HTML_TYPE: &'static str = "text/html; charset=utf-8";
+    pub(crate) const MAX_ERROR_BYTES: usize = 4096;
+    pub(crate) const HTML_TYPE: &'static str = "text/html; charset=utf-8";
 
     pub fn new(document: &'a PdfDocument, max_pdf_bytes: usize) -> Self {
         Self {

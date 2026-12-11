@@ -12,10 +12,10 @@ use crate::{
 pub struct Authenticator;
 
 impl Authenticator {
-    pub const SESSION_MODEL: &'static str = "auth.session";
+    pub(crate) const SESSION_MODEL: &'static str = "auth.session";
     pub const SESSION_DAYS: i64 = 14;
     /// How long a session waits for its second factor.
-    pub const PENDING_MINUTES: i64 = 15;
+    pub(crate) const PENDING_MINUTES: i64 = 15;
     const PASSWORD_HASH: &'static str = "password_hash";
 
     /// The active user whose login and password these are. An unknown

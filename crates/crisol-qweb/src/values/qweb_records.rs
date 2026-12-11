@@ -33,7 +33,7 @@ impl QwebRecords {
     }
 
     /// The single records, in order.
-    pub fn singles(&self) -> Vec<Self> {
+    pub(crate) fn singles(&self) -> Vec<Self> {
         self.ids.iter().map(|id| self.browse(vec![*id])).collect()
     }
 }

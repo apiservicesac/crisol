@@ -26,7 +26,10 @@ impl JobOutcome {
     }
 
     /// The run succeeded: the job is done, in the handler's transaction.
-    pub async fn succeed(environment: &mut Environment, job: &ClaimedJob) -> Result<(), JobsError> {
+    pub(crate) async fn succeed(
+        environment: &mut Environment,
+        job: &ClaimedJob,
+    ) -> Result<(), JobsError> {
         let mut parameters = SqlParameters::new();
         let done = parameters.push_text(JobState::Done.as_str());
         let fence = Self::fence(&mut parameters, job)?;

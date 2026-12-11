@@ -9,9 +9,9 @@ use tokio::process::Command;
 pub struct PaperMuncherBinary;
 
 impl PaperMuncherBinary {
-    pub const PROGRAM: &'static str = "paper-muncher";
-    pub const PACKAGE_PATH: &'static str = "/opt/paper-muncher/bin/paper-muncher";
-    pub const VERSION_PREFIX: &'static str = "paper-muncher v";
+    pub(crate) const PROGRAM: &'static str = "paper-muncher";
+    pub(crate) const PACKAGE_PATH: &'static str = "/opt/paper-muncher/bin/paper-muncher";
+    pub(crate) const VERSION_PREFIX: &'static str = "paper-muncher v";
 
     pub fn locate(configured: Option<&Path>) -> Result<PathBuf, OrmError> {
         if let Some(path) = configured {

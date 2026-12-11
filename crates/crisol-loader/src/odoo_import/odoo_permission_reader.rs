@@ -7,7 +7,7 @@ use crate::{LoaderError, OdooPermission, OdooPermissionSource};
 pub struct OdooPermissionReader;
 
 impl OdooPermissionReader {
-    pub const RECORD_RULE_GROUPS: &'static str = "groups";
+    pub(crate) const RECORD_RULE_GROUPS: &'static str = "groups";
     const TRUE_VALUES: [&'static str; 3] = ["1", "True", "true"];
 
     /// Whether a CSV file holds Odoo permissions (by its name).
@@ -89,7 +89,7 @@ impl OdooPermissionReader {
     }
 
     /// Whether an element is a record of an Odoo security model.
-    pub fn is_odoo_record(element: &XmlElement) -> bool {
+    pub(crate) fn is_odoo_record(element: &XmlElement) -> bool {
         element.name == "record"
             && element
                 .attribute("model")

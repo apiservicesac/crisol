@@ -19,7 +19,7 @@ pub struct HttpClient;
 
 impl HttpClient {
     pub const TIMEOUT: Duration = Duration::from_secs(15);
-    pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+    pub(crate) const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
     pub const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
     pub const USER_AGENT: &'static str = "Crisol";
 

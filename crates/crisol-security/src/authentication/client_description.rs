@@ -7,10 +7,10 @@ pub struct ClientDescription {
 }
 
 impl ClientDescription {
-    pub const MOBILE_PLATFORMS: [&'static str; 3] = ["android", "iphone", "ipad"];
+    pub(crate) const MOBILE_PLATFORMS: [&'static str; 3] = ["android", "iphone", "ipad"];
     /// Platforms in the order they are looked for: `Android` user agents
     /// also say `Linux`, iPhones say `Mac OS X`.
-    pub const PLATFORMS: [(&'static str, &'static str); 7] = [
+    pub(crate) const PLATFORMS: [(&'static str, &'static str); 7] = [
         ("Android", "android"),
         ("iPhone", "iphone"),
         ("iPad", "ipad"),
@@ -21,7 +21,7 @@ impl ClientDescription {
     ];
     /// Browsers in the order they are looked for: Edge and Opera also say
     /// `Chrome`, Chrome also says `Safari`.
-    pub const BROWSERS: [(&'static str, &'static str); 6] = [
+    pub(crate) const BROWSERS: [(&'static str, &'static str); 6] = [
         ("Edg/", "edge"),
         ("OPR/", "opera"),
         ("Firefox/", "firefox"),

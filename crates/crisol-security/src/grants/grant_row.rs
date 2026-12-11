@@ -16,15 +16,15 @@ pub struct GrantRow {
 }
 
 impl GrantRow {
-    pub const ALLOW: &'static str = "allow";
+    pub(crate) const ALLOW: &'static str = "allow";
     pub const RESTRICT: &'static str = "restrict";
     pub const DENY: &'static str = "deny";
-    pub const EFFECTS: [&'static str; 3] = [Self::ALLOW, Self::RESTRICT, Self::DENY];
-    pub const SCOPES: [&'static str; 4] = ["all", "company", "own", "related"];
-    pub const ALL_SCOPE: &'static str = "all";
+    pub(crate) const EFFECTS: [&'static str; 3] = [Self::ALLOW, Self::RESTRICT, Self::DENY];
+    pub(crate) const SCOPES: [&'static str; 4] = ["all", "company", "own", "related"];
+    pub(crate) const ALL_SCOPE: &'static str = "all";
 
     /// Splits the comma separated operations of a grant.
-    pub fn split_operations(operations: &str) -> Vec<String> {
+    pub(crate) fn split_operations(operations: &str) -> Vec<String> {
         operations
             .split(',')
             .map(str::trim)
@@ -40,7 +40,7 @@ impl GrantRow {
     }
 
     /// A prohibition of every record: the operation is not allowed at all.
-    pub fn denies_everything(&self) -> bool {
+    pub(crate) fn denies_everything(&self) -> bool {
         self.effect == Self::DENY
             && self.scope == Self::ALL_SCOPE
             && self

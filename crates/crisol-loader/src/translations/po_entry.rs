@@ -37,7 +37,7 @@ impl PoEntry {
     }
 
     /// The header entry (`msgid ""`) carries the file metadata.
-    pub fn is_header(&self) -> bool {
+    pub(crate) fn is_header(&self) -> bool {
         self.source.is_empty() && self.context.is_none()
     }
 
