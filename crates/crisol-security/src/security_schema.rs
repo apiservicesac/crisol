@@ -1,8 +1,3 @@
-/// The tables of `base` the security SQL reads and writes, with the columns
-/// it uses: the contract base's models keep. The kernel cannot depend on
-/// base, so its queries name these through here (`SqlIdentifier`), and a
-/// test checks every table and column against base's registry: renaming
-/// one in base breaks that test, not a login in production.
 pub struct SecuritySchema;
 
 impl SecuritySchema {
@@ -18,7 +13,6 @@ impl SecuritySchema {
     pub(crate) const PERMISSION_STATE: &'static str = "crisol_permission_state";
     pub(crate) const EXTERNAL_IDENTIFIERS: &'static str = "ir_model_data";
 
-    /// Every table with the columns the security SQL uses.
     pub const CONTRACT: [(&'static str, &'static [&'static str]); 11] = [
         (
             Self::USERS,

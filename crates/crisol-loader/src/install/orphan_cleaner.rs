@@ -9,18 +9,9 @@ use crate::{
     ExternalIdentifier, ExternalIdentifierStore, InstallReport, LoadedIdentifiers, LoaderError,
 };
 
-/// Deletes the records the updated modules no longer ship (Odoo's
-/// `ir.model.data._process_end`): a record whose external identifier
-/// belongs to one of the modules, is not `noupdate` and was not loaded by
-/// their data files this time is removed with its identifier, newest first.
-/// A record that cannot be removed (a `restrict` link points at it) keeps
-/// its identifier and is reported instead of failing the update. A record
-/// with identifiers of other modules only loses this one. Uninstalling a
-/// module removes all its records the same way (`remove_module_data`).
 pub struct OrphanCleaner;
 
 impl OrphanCleaner {
-    /// Rows the reflection (`ModelReflector`) keeps itself.
     pub(crate) const REFLECTION_MODELS: [&'static str; 3] =
         ["ir.model", "ir.model.fields", "ir.model.fields.selection"];
     const SAVEPOINT: &'static str = "crisol_orphan_cleanup";
@@ -39,8 +30,6 @@ impl OrphanCleaner {
         Self::remove_unloaded(environment, &domain, loaded, report).await
     }
 
-    /// Removes every record of modules being uninstalled, `noupdate` ones
-    /// included (Odoo's `_module_data_uninstall`); tables and columns stay.
     pub async fn remove_module_data(
         environment: &mut Environment,
         modules: &[String],
@@ -144,8 +133,6 @@ impl OrphanCleaner {
             > 0)
     }
 
-    /// Deletes the record inside a savepoint; a refused deletion is rolled
-    /// back to it and returned as the reason.
     pub(crate) async fn remove(
         environment: &mut Environment,
         model: &str,

@@ -10,14 +10,6 @@ use crisol_orm::{Environment, ModelSchema, SearchOptions};
 use super::ReflectionCleaner;
 use crate::{ExternalIdentifier, ExternalIdentifierStore, InstallReport, LoaderError};
 
-/// Writes the registry into `ir.model`, `ir.model.fields` and
-/// `ir.model.fields.selection` at every install and update, with Odoo's
-/// external identifiers (`base.model_res_partner`,
-/// `base.field_res_partner__city`, `base.selection__res_partner__type__contact`)
-/// in every module that declares or extends the model or the field. Labels
-/// are written in `en_US`; the `.po` files translate them like any record.
-/// The rows of models, fields and options that left the registry are
-/// deleted (`ReflectionCleaner`).
 pub struct ModelReflector;
 
 impl ModelReflector {
@@ -25,7 +17,6 @@ impl ModelReflector {
     pub const FIELD_MODEL: &'static str = "ir.model.fields";
     pub const SELECTION_MODEL: &'static str = "ir.model.fields.selection";
 
-    /// Does nothing when the registry has no reflection models (no `base`).
     pub(crate) async fn reflect(
         environment: &mut Environment,
         report: &mut InstallReport,
@@ -101,7 +92,6 @@ impl ModelReflector {
         Ok(())
     }
 
-    /// One `ir.model` per model, named in every module that declares or extends it.
     async fn reflect_models(
         environment: &mut Environment,
         schemas: &[&ModelSchema],
@@ -143,7 +133,6 @@ impl ModelReflector {
         Ok(model_ids)
     }
 
-    /// One `ir.model.fields` per field, named in every module that declares it.
     async fn reflect_fields(
         environment: &mut Environment,
         schemas: &[&ModelSchema],
@@ -236,7 +225,6 @@ impl ModelReflector {
         Ok(field_ids)
     }
 
-    /// One `ir.model.fields.selection` per option of a selection field.
     async fn reflect_selections(
         environment: &mut Environment,
         schemas: &[&ModelSchema],
@@ -300,8 +288,6 @@ impl ModelReflector {
         Ok(())
     }
 
-    /// Whether the field keeps its value in the database: a column, a
-    /// relation table or an attachment.
     fn stored(field: &FieldDefinition) -> bool {
         match &field.kind {
             FieldKind::One2many { .. } => false,
@@ -331,8 +317,6 @@ impl ModelReflector {
         }
     }
 
-    /// `on_delete`, `relation_field`, `relation_table`, `column1` and
-    /// `column2`, set for the relational kinds that have them.
     fn with_relation_details(values: FieldValues, kind: &FieldKind) -> FieldValues {
         let (on_delete, relation_field, relation_table, column1, column2) = match kind {
             FieldKind::Many2one { on_delete, .. } => (
@@ -381,8 +365,6 @@ impl ModelReflector {
             .with("column2", column2)
     }
 
-    /// Creates the missing records in one batch and writes the ones that
-    /// changed; returns the id of every desired record by its key.
     async fn synchronize<Key: Clone + Eq + Hash>(
         environment: &mut Environment,
         model: &str,

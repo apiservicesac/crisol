@@ -1,6 +1,3 @@
-//! A restricted user tries every path around the permission engine: each
-//! one must fail or show nothing.
-
 use crate::support::PermissionFixture;
 use crisol_core::{CrisolError, Domain, DomainParser, FieldValues, Value};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
@@ -8,7 +5,6 @@ use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_security::{Authenticator, UserContextLoader};
 use serde_json::json;
 
-/// An internal user (`base.group_user` only) whose password is `<login>-password`.
 async fn internal_user(fixture: &PermissionFixture, login: &str) -> i64 {
     let mut admin = fixture.superuser().await;
     let internal = fixture.reference(&mut admin, "base.group_user").await;
@@ -416,8 +412,6 @@ async fn children_written_with_their_parent_need_their_own_create_access() {
         .expect("writing their own preferences stays allowed");
 }
 
-/// A second company with one contact, and bob, an internal user who
-/// manages contacts in the first company only.
 async fn two_companies(fixture: &PermissionFixture) -> (i64, i64, i64) {
     let mut admin = fixture.superuser().await;
     let internal = fixture.reference(&mut admin, "base.group_user").await;

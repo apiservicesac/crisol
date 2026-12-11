@@ -10,23 +10,12 @@ use crate::{
     PermissionImportReport, RecordOutcome,
 };
 
-/// Loads the `<record>` elements of a data file: creates each record the
-/// first time and updates it afterwards, found by its external identifier.
-/// Records created as `noupdate` are left as they are on later loads.
-/// `<field name="name" lang="es">Perú</field>` sets the value of a
-/// translatable field in that language. Odoo security files
-/// (`ir.model.access.csv`, `ir.access.csv`, `ir.rule` and `ir.access`
-/// records) become Crisol permissions through `OdooPermissionImporter`.
 pub struct DataFileLoader;
 
 impl DataFileLoader {
-    /// `(model, name in data files, stored field)`: Odoo data files write
-    /// views through `arch`, which stores `arch_db`.
     pub(crate) const FIELD_ALIASES: [(&'static str, &'static str, &'static str); 1] =
         [("ir.ui.view", "arch", "arch_db")];
 
-    /// Returns `(created, updated)`; the identifiers of the file's records
-    /// go to `loaded`.
     pub async fn load(
         environment: &mut Environment,
         module: &str,
@@ -137,7 +126,6 @@ impl DataFileLoader {
         Ok(outcome)
     }
 
-    /// The stored field a data file names, after `FIELD_ALIASES`.
     pub(crate) fn stored_field<'a>(model: &str, name: &'a str) -> &'a str {
         Self::FIELD_ALIASES
             .iter()
@@ -145,7 +133,6 @@ impl DataFileLoader {
             .map_or(name, |(_, _, stored)| stored)
     }
 
-    /// Writes each language's values with the environment switched to it.
     async fn write_translations(
         environment: &mut Environment,
         model: &str,

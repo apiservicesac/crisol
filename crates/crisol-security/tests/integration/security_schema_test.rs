@@ -5,9 +5,6 @@ use crisol_module_base::BaseModule;
 use crisol_orm::{ModelSchema, RegistryBuilder};
 use crisol_security::SecuritySchema;
 
-/// Every table and column the security SQL names exists in base's models:
-/// a model's table and its columns, or a many2many relation table and its
-/// two columns.
 #[test]
 fn the_security_sql_matches_base_models() {
     let registry = RegistryBuilder::build(&[&BaseModule], &[BaseModule::NAME.to_owned()]).unwrap();

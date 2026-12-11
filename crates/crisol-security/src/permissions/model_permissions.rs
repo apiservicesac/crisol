@@ -5,8 +5,6 @@ use crisol_orm::{AccessRule, FieldAccess};
 
 use crate::GrantRow;
 
-/// What one subject may do on one model: the grants that apply to them,
-/// their field access, and the rules compiled so far, one per operation.
 #[derive(Debug)]
 pub struct ModelPermissions {
     pub grants: Vec<GrantRow>,

@@ -2,8 +2,6 @@ use std::fmt::Write;
 
 use crate::{PoEntry, PoFile, PoReader, PoString};
 
-/// Writes `.po`/`.pot` files the way Odoo exports them: one `#:` line per
-/// reference, strings wrapped at 78 columns and split after line breaks.
 pub struct PoWriter;
 
 impl PoWriter {
@@ -57,8 +55,6 @@ impl PoWriter {
         Self::field(output, "msgstr", &entry.translation);
     }
 
-    /// `msgid "short"`, or `msgid ""` followed by one quoted line per piece
-    /// when the text has several lines or is too long.
     fn field(output: &mut String, keyword: &str, text: &str) {
         let pieces: Vec<&str> = text.split_inclusive('\n').collect();
         let escaped = PoString::escape(text);
@@ -76,7 +72,6 @@ impl PoWriter {
         }
     }
 
-    /// Greedy wrap that keeps every space and never breaks a word.
     fn wrap(text: &str, width: usize) -> Vec<String> {
         let mut tokens: Vec<String> = Vec::new();
         for character in text.chars() {

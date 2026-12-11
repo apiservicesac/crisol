@@ -1,5 +1,3 @@
-/// What a request tells about the device sending it: its address and what
-/// its `User-Agent` names (platform, browser, computer or mobile).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ClientDescription {
     pub ip_address: Option<String>,
@@ -8,8 +6,6 @@ pub struct ClientDescription {
 
 impl ClientDescription {
     pub(crate) const MOBILE_PLATFORMS: [&'static str; 3] = ["android", "iphone", "ipad"];
-    /// Platforms in the order they are looked for: `Android` user agents
-    /// also say `Linux`, iPhones say `Mac OS X`.
     pub(crate) const PLATFORMS: [(&'static str, &'static str); 7] = [
         ("Android", "android"),
         ("iPhone", "iphone"),
@@ -19,8 +15,7 @@ impl ClientDescription {
         ("CrOS", "chromeos"),
         ("Linux", "linux"),
     ];
-    /// Browsers in the order they are looked for: Edge and Opera also say
-    /// `Chrome`, Chrome also says `Safari`.
+    // Order matters: Edge also says Chrome, and Chrome also says Safari.
     pub(crate) const BROWSERS: [(&'static str, &'static str); 6] = [
         ("Edg/", "edge"),
         ("OPR/", "opera"),

@@ -4,7 +4,6 @@ use crisol_core::ModuleManifest;
 
 use crate::{DeclarativeModule, LoaderError};
 
-/// A folder of module folders (Odoo's `addons_path`).
 pub struct AddonsDirectory;
 
 impl AddonsDirectory {

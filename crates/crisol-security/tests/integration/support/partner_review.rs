@@ -1,8 +1,6 @@
 use crisol_core::BoxFuture;
 use crisol_orm::{Environment, MethodHandler, NextMethod, OrmError, RecordSet};
 
-/// `res.partner.action_review`: does nothing but needs the named operation
-/// `review`, as `#[api(write, permission = "res.partner.review")]` would.
 pub(crate) struct PartnerReview;
 
 impl PartnerReview {

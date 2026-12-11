@@ -13,14 +13,11 @@ use crisol_testkit::DisposableDatabase;
 use crisol_views::XmlDocumentWriter;
 use sqlx::Row;
 
-/// Countries with names translated by `.po` files, one of them `noupdate`;
-/// installing the module turns Spanish (Peru) on.
 struct CountryPoModule;
 
 impl CountryPoModule {
     const FORM_TERMS: &'static str = "model_terms:ir.ui.view,arch_db:country_po.view_country_form";
 
-    /// Entries are `(reference, source, translation)`.
     fn po(language: &str, entries: &[(&str, &str, &str)]) -> String {
         let mut content = format!(
             "msgid \"\"\nmsgstr \"\"\n\"Language: {language}\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n"

@@ -8,20 +8,13 @@ use sqlx::Row;
 
 use crate::{LoaderError, ModuleRecorder};
 
-/// Runs the versioned migrations of the modules being updated
-/// (`ModuleMigration`): the version each module had installed is read from
-/// `ir.module.module` before anything changes, and a migration runs when
-/// it lies after that version and up to the manifest's. `ir.module.module`
-/// then records the new version (`ModuleRecorder`), so a migration runs once.
 pub(crate) struct MigrationRunner {
     installed: HashMap<String, ModuleVersion>,
 }
 
 impl MigrationRunner {
-    /// The states of a module whose data is in the database.
     pub(crate) const INSTALLED_STATES: [&'static str; 3] = ["installed", "to upgrade", "to remove"];
 
-    /// The installed versions; none on a database without `ir.module.module`.
     pub(crate) async fn read(environment: &mut Environment) -> Result<Self, LoaderError> {
         let registry = environment.registry().clone();
         let Ok(schema) = registry.model(ModuleRecorder::MODULE_MODEL) else {
@@ -69,7 +62,6 @@ impl MigrationRunner {
         Ok(Self { installed })
     }
 
-    /// Runs the `pre` step of the module's due migrations; answers how many ran.
     pub(crate) async fn pre(
         &self,
         environment: &mut Environment,
@@ -82,7 +74,6 @@ impl MigrationRunner {
         Ok(due.len())
     }
 
-    /// Runs the `post` step of the module's due migrations.
     pub(crate) async fn post(
         &self,
         environment: &mut Environment,
@@ -94,8 +85,6 @@ impl MigrationRunner {
         Ok(())
     }
 
-    /// The migrations after the installed version and up to the manifest's,
-    /// in version order; none for a module not installed yet.
     fn due(&self, module: &dyn Module) -> Result<Vec<Arc<dyn ModuleMigration>>, LoaderError> {
         let manifest = module.manifest();
         let Some(installed) = self.installed.get(&manifest.name) else {

@@ -5,12 +5,9 @@ use sqlx::Row;
 
 use crate::{GrantRow, PermissionSubject, SecurityError, SecuritySchema};
 
-/// Reads grants in one query.
 pub struct GrantLoader;
 
 impl GrantLoader {
-    /// The active grants of a model (and of every model, `*`) that
-    /// apply to the subject: theirs, their groups' and everyone's.
     pub(crate) async fn for_subject(
         environment: &mut Environment,
         model: &str,
@@ -31,7 +28,6 @@ impl GrantLoader {
         Self::load(environment, &filter, parameters, &subject.language).await
     }
 
-    /// Every active grant of a model and of `*`, whoever it applies to.
     pub(crate) async fn for_model(
         environment: &mut Environment,
         model: &str,
@@ -51,8 +47,6 @@ impl GrantLoader {
         Self::load(environment, "g.\"active\"", SqlParameters::new(), &language).await
     }
 
-    /// The active grants created or written by the current transaction:
-    /// their `write_date` is the transaction's `now()`.
     pub async fn changed(environment: &mut Environment) -> Result<Vec<GrantRow>, SecurityError> {
         let language = environment.context().language().to_owned();
         let filter = "g.\"active\" AND g.\"write_date\" = now()";

@@ -7,14 +7,9 @@ use crate::{
     TermTranslationWriter, TranslationOverwrite,
 };
 
-/// Collects the record translations of `.po` files and writes them in
-/// bulk, like Odoo's `TranslationImporter`: whole values of translatable
-/// fields (`model:`) and terms of fields translated by terms (`model_terms:`).
 #[derive(Debug, Default)]
 pub(crate) struct TranslationImporter {
-    /// (model, field) → external identifier → language → translation.
     model_translations: BTreeMap<(String, String), BTreeMap<String, BTreeMap<String, String>>>,
-    /// (model, field) → external identifier → term translations.
     term_translations: BTreeMap<(String, String), BTreeMap<String, TermDictionary>>,
 }
 
@@ -23,8 +18,6 @@ impl TranslationImporter {
         Self::default()
     }
 
-    /// Adds the translated entries of a file read for `language`; a later
-    /// file overrides an earlier one.
     pub(crate) fn load(&mut self, file: &PoFile, language: &str) {
         for entry in file.entries.iter().filter(|entry| entry.is_translated()) {
             for reference in &entry.references {

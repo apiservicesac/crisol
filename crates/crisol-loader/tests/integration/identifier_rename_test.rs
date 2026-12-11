@@ -7,7 +7,6 @@ use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
 use crisol_testkit::DisposableDatabase;
 use sqlx::PgPool;
 
-/// A module that renames the identifiers of its records between versions.
 struct RenamingModule {
     data: &'static str,
     renames: Option<&'static str>,

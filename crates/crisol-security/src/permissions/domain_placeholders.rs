@@ -2,8 +2,6 @@ use serde_json::Value as Json;
 
 use crate::{PermissionSubject, SecurityError};
 
-/// Replaces the `${name}` strings of a grant domain with the subject's
-/// values (`${user_id}`, `${company_ids}`...).
 pub struct DomainPlaceholders;
 
 impl DomainPlaceholders {

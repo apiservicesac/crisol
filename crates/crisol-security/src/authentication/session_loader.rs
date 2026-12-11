@@ -8,14 +8,6 @@ use crate::{
     UserContextLoader,
 };
 
-/// Resolves the session of a request in one statement: the live session
-/// of the token, its active user with their contact's name, language and
-/// timezone, their companies, the closure of their groups through
-/// `implied_ids` with their external identifiers, and the permission
-/// generation. Every request pays it, so it reads what the user context
-/// and the permission subject need once, and nothing is cached: a
-/// session logged out, a user archived or a group removed count on the
-/// very next request.
 pub struct SessionLoader;
 
 impl SessionLoader {

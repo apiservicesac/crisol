@@ -7,25 +7,12 @@ use crate::{
     SecurityError,
 };
 
-/// Which attachments a user may use, as Odoo's `ir.attachment._check_access`,
-/// added by the permission engine to every rule of `ir.attachment` (so the
-/// ORM enforces it on searches, reads, writes, creates and deletes):
-///
-/// - a public attachment can be read by anyone;
-/// - an attachment of a record (`res_model`, `res_id`) follows the record:
-///   reading it needs the record's `read` rule, anything else its `write`
-///   rule (Odoo's `create`/`unlink` as `write`);
-/// - an attachment of no record belongs to its creator and administrators.
-///
-/// Contents, sizes, types and field links are read-only for everyone
-/// (`crisol.field.access` records of base): the server sets them.
 pub(crate) struct AttachmentRule;
 
 impl AttachmentRule {
     pub(crate) const RES_MODEL: &'static str = "res_model";
     pub(crate) const RES_ID: &'static str = "res_id";
 
-    /// The attachments the subject may do `operation` on.
     pub(crate) async fn predicate(
         policy: &PermissionPolicy,
         environment: &mut Environment,
@@ -57,7 +44,6 @@ impl AttachmentRule {
         Ok(PredicateAlgebra::any(&parts))
     }
 
-    /// Attachments of no record: the creator's, or every one for administrators.
     async fn own(
         environment: &mut Environment,
         subject: &PermissionSubject,

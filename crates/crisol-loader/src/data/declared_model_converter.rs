@@ -1,7 +1,6 @@
 use crisol_core::{CrisolError, FieldDefinition, ModelDefinition, ModelExtension};
 use crisol_views::{DeclaredField, DeclaredModel};
 
-/// Turns `<model>` declarations of XML modules into model definitions.
 pub(crate) struct DeclaredModelConverter;
 
 impl DeclaredModelConverter {
@@ -84,7 +83,6 @@ impl DeclaredModelConverter {
         Ok(field)
     }
 
-    /// Odoo's default relation naming: tables sorted, `<table>_id` columns.
     fn many2many(model: &str, name: &str, comodel: &str) -> FieldDefinition {
         let table = model.replace('.', "_");
         let comodel_table = comodel.replace('.', "_");

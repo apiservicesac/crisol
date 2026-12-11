@@ -1,13 +1,5 @@
 use std::fmt;
 
-/// Where a `.po` entry comes from, as written after `#:` (Odoo format):
-///
-/// - `model:res.country,name:base.pe`: the whole value of a translatable field of a data record;
-/// - `model_terms:ir.ui.view,arch_db:base.view_partner_form`: one term inside a field translated
-///   term by term (view architectures);
-/// - `code:crates/crisol-server/src/serialization/value_labeler.rs:0`: a message of the source code.
-///
-/// Sorted like Odoo's export: code, then model, then model terms.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum PoReference {
     Code {
@@ -29,11 +21,8 @@ impl PoReference {
     pub(crate) const MODEL_PREFIX: &'static str = "model:";
     pub(crate) const MODEL_TERMS_PREFIX: &'static str = "model_terms:";
     pub(crate) const CODE_PREFIX: &'static str = "code:";
-    /// Odoo writes every code reference at line 0 so moving code leaves `.po` files unchanged.
     pub(crate) const CODE_LINE: &'static str = "0";
 
-    /// Reads one occurrence; deprecated or unknown kinds (`selection:`,
-    /// `sql_constraint:`) give `None`.
     pub fn parse(occurrence: &str) -> Option<Self> {
         if let Some(rest) = occurrence.strip_prefix(Self::MODEL_TERMS_PREFIX) {
             let (model, field, xml_id) = Self::record_parts(rest)?;
@@ -83,7 +72,6 @@ impl PoReference {
         }
     }
 
-    /// `res.country,name:base.pe` → (`res.country`, `name`, `base.pe`).
     fn record_parts(text: &str) -> Option<(String, String, String)> {
         let (model, rest) = text.split_once(',')?;
         let (field, xml_id) = rest.split_once(':')?;

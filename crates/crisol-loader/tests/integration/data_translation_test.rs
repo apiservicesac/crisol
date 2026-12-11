@@ -6,7 +6,6 @@ use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
 use crisol_testkit::DisposableDatabase;
 
-/// A module with a translatable country name and its data in two languages.
 struct CountryDataModule;
 
 impl Module for CountryDataModule {
@@ -87,7 +86,6 @@ fn lang_is_refused_on_references() {
     assert!(parsed.is_err());
 }
 
-/// A module whose record is created once and then left to the user.
 struct NoupdateModule;
 
 impl Module for NoupdateModule {

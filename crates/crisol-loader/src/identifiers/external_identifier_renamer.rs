@@ -3,13 +3,6 @@ use crisol_orm::{Environment, ModuleDataFile};
 
 use crate::{ExternalIdentifier, LoaderError};
 
-/// Renames external identifiers in `ir.model.data` before the data files
-/// load (Odoo's `rename_xmlid` in a pre-migration): the row keeps its
-/// `res_id`, so the record and everything linked to it stay, and the data
-/// file then finds the record under its new name instead of creating a new
-/// one while the orphan cleanup deletes the old one. An old identifier that
-/// is not in the database, or whose new name is already taken, is left as
-/// it is.
 pub(crate) struct ExternalIdentifierRenamer;
 
 impl ExternalIdentifierRenamer {
@@ -17,8 +10,6 @@ impl ExternalIdentifierRenamer {
     pub(crate) const OLD_COLUMN: &'static str = "old_id";
     pub(crate) const NEW_COLUMN: &'static str = "new_id";
 
-    /// Reads a CSV file with the columns `old_id,new_id`; identifiers
-    /// without a module belong to `module`.
     pub(crate) fn read(
         module: &str,
         file: &ModuleDataFile,
@@ -54,8 +45,6 @@ impl ExternalIdentifierRenamer {
         Ok(renames)
     }
 
-    /// Applies the renames in one statement; returns how many identifiers
-    /// took their new name.
     pub(crate) async fn rename(
         environment: &mut Environment,
         renames: &[(ExternalIdentifier, ExternalIdentifier)],

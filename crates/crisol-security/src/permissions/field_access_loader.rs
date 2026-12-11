@@ -7,10 +7,6 @@ use sqlx::Row;
 
 use crate::{PermissionSubject, SecurityError, SecuritySchema};
 
-/// Reads the field access entries of a model that apply to a subject and
-/// resolves one level per field: the user's own entries win over their
-/// groups' entries, which win over everyone's; at the same level the most
-/// permissive wins.
 pub(crate) struct FieldAccessLoader;
 
 impl FieldAccessLoader {
@@ -50,7 +46,6 @@ impl FieldAccessLoader {
         Ok(FieldAccess::new(model, Self::resolve(entries)))
     }
 
-    /// One level per field from `(field, level, specificity)` entries.
     pub(crate) fn resolve(
         entries: Vec<(String, FieldAccessLevel, i32)>,
     ) -> HashMap<String, FieldAccessLevel> {

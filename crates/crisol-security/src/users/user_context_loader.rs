@@ -5,13 +5,10 @@ use sqlx::Row;
 
 use crate::{SecurityError, SecuritySchema, UserContext};
 
-/// Builds the `UserContext` of a user: profile, companies and the closure of
-/// their groups through `implied_ids`, in one recursive query.
 pub struct UserContextLoader;
 
 impl UserContextLoader {
     pub const USER_MODEL: &'static str = "res.users";
-    /// The language of users whose contact has none.
     pub(crate) const DEFAULT_LANGUAGE: &'static str = "en_US";
 
     pub async fn load(

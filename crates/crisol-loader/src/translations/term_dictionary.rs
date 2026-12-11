@@ -1,6 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-/// Translations of the terms of one value: source term → language → translation.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct TermDictionary {
     terms: BTreeMap<String, BTreeMap<String, String>>,
@@ -26,7 +25,6 @@ impl TermDictionary {
             .collect()
     }
 
-    /// `(term, language, translation)` for every translation.
     pub(crate) fn entries(&self) -> impl Iterator<Item = (&str, &str, &str)> {
         self.terms.iter().flat_map(|(term, translations)| {
             translations.iter().map(move |(language, translation)| {

@@ -5,18 +5,13 @@ use serde_json::json;
 
 use crate::{SecurityError, SessionToken, UserContext, UserContextLoader};
 
-/// API keys (`res.users.apikeys`): generates them for the current user, keeping
-/// only their hash, and logs requests in with `Authorization: Bearer <key>`.
 pub struct ApiKeyAuthenticator;
 
 impl ApiKeyAuthenticator {
     pub(crate) const API_KEY_MODEL: &'static str = "res.users.apikeys";
-    /// Characters of the key stored in clear to find it, as Odoo's `INDEX_SIZE`.
     pub(crate) const INDEX_LENGTH: usize = 8;
-    /// The scope a key needs to use the JSON API; keys without scope work everywhere.
     pub(crate) const API_SCOPE: &'static str = "rpc";
 
-    /// Creates a key for `user_id` and returns it: it cannot be read again.
     pub async fn generate(
         environment: &mut Environment,
         user_id: i64,
@@ -49,8 +44,6 @@ impl ApiKeyAuthenticator {
         Ok(key.value().to_owned())
     }
 
-    /// The user a key logs in, when it exists, has not expired and its scope
-    /// allows the API.
     pub async fn resolve(
         environment: &mut Environment,
         key: &str,

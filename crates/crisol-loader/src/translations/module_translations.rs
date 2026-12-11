@@ -4,14 +4,10 @@ use crisol_orm::ModuleTranslationFile;
 
 use crate::{LoaderError, PoEntry, PoFile, PoReader, PoReference, TranslationFileChain};
 
-/// The parsed translation files of one module. Each `.po` takes its
-/// comments and references from the `<module>.pot` of its folder, and
-/// loses the entries that template no longer has (like Odoo).
 #[derive(Debug, Clone, Default)]
 pub struct ModuleTranslations {
     files: Vec<ModuleTranslationFile>,
     parsed: HashMap<String, PoFile>,
-    /// Server code messages of each `.po`, by file path: source → translation.
     code_messages: HashMap<String, HashMap<String, String>>,
 }
 
@@ -59,7 +55,6 @@ impl ModuleTranslations {
         })
     }
 
-    /// The `.po` files of a language in reading order (later ones win).
     pub fn chain(&self, language: &str) -> Vec<&PoFile> {
         TranslationFileChain::files(&self.files, language)
             .into_iter()
@@ -67,7 +62,6 @@ impl ModuleTranslations {
             .collect()
     }
 
-    /// The translation of a server message in a language, from the most specific file.
     pub fn code_message(&self, language: &str, source: &str) -> Option<&str> {
         TranslationFileChain::files(&self.files, language)
             .iter()

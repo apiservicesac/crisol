@@ -7,19 +7,6 @@ use crate::{
     OdooPermission, OdooPermissionSource, PermissionImportReport,
 };
 
-/// Turns Odoo access rows, record rules and `ir.access` records into
-/// Crisol permissions (`crisol.grant`), keeping their external identifiers
-/// so importing again updates them:
-///
-/// - an access row becomes a grant of its group (everyone without group);
-/// - a global rule becomes a restriction; a group rule becomes a grant of
-///   the group limited to its domain, and the operations it covers are
-///   taken out of that group's imported access grants on the model, as Odoo
-///   20 merged them;
-/// - an `ir.access` with group is a grant, without group a restriction;
-///   `(field, 'access', op)` becomes the related scope.
-///
-/// Domains that cannot be translated leave the permission inactive.
 pub struct OdooPermissionImporter;
 
 impl OdooPermissionImporter {
@@ -142,8 +129,6 @@ impl OdooPermissionImporter {
         Ok(())
     }
 
-    /// Takes the rule's operations out of the group's imported access
-    /// grants on the model; returns the operations the rule grant gives.
     async fn narrow_access(
         environment: &mut Environment,
         model: &str,
@@ -238,7 +223,6 @@ impl OdooPermissionImporter {
         Ok(())
     }
 
-    /// The model of `model_res_partner` (or `base.model_res_partner`).
     fn model(environment: &Environment, reference: &str) -> Option<String> {
         let name = reference.rsplit('.').next().unwrap_or(reference);
         let table = name.strip_prefix(Self::MODEL_PREFIX)?;

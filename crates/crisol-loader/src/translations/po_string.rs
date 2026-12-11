@@ -1,8 +1,6 @@
-/// Quoting of `.po` strings: C-style escapes inside double quotes.
 pub(crate) struct PoString;
 
 impl PoString {
-    /// `"Say \"hi\"\n"` → `Say "hi"` plus a newline. `None` when the text is not quoted.
     pub(crate) fn unquote(quoted: &str) -> Option<String> {
         let inner = quoted.trim().strip_prefix('"')?.strip_suffix('"')?;
         let mut text = String::with_capacity(inner.len());

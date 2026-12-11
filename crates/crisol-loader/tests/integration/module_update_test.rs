@@ -7,7 +7,6 @@ use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
 use crisol_testkit::DisposableDatabase;
 use sqlx::PgPool;
 
-/// A module whose data file changes between two versions.
 struct CatalogModule {
     data: &'static str,
 }

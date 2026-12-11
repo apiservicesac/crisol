@@ -1,5 +1,3 @@
-//! The security engine's building blocks, on their own.
-
 use chrono::NaiveDate;
 use crisol_orm::sql::{SqlFragment, SqlParameters};
 use crisol_security::{DomainPlaceholders, PermissionSubject, PredicateAlgebra, SecurityError};

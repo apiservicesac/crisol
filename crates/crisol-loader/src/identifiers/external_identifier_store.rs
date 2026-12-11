@@ -6,13 +6,11 @@ use serde_json::json;
 
 use crate::{ExternalIdentifier, LoaderError};
 
-/// Reads and writes `ir.model.data`.
 pub struct ExternalIdentifierStore;
 
 impl ExternalIdentifierStore {
     pub const MODEL: &'static str = "ir.model.data";
 
-    /// `(model, record id, noupdate)` of an identifier, if it exists.
     pub async fn lookup(
         environment: &mut Environment,
         identifier: &ExternalIdentifier,
@@ -62,7 +60,6 @@ impl ExternalIdentifierStore {
         Ok(())
     }
 
-    /// Identifiers of the given records of one model, as `module.name`.
     pub async fn names_of(
         environment: &mut Environment,
         model: &str,
@@ -91,8 +88,6 @@ impl ExternalIdentifierStore {
             .collect())
     }
 
-    /// Registers identifiers in bulk: the missing ones are created in one
-    /// batch, the ones pointing elsewhere are moved to their record.
     pub(crate) async fn register_all(
         environment: &mut Environment,
         identifiers: &[(ExternalIdentifier, &str, i64)],

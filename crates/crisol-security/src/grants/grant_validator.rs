@@ -4,11 +4,6 @@ use sqlx::Row;
 
 use crate::{GrantCompiler, GrantLoader, GrantRow, PermissionSubject, SecurityError};
 
-/// Checks the active permissions a transaction creates or writes, so a
-/// wrong model, field, operation or domain is refused when it is written
-/// instead of failing later: every domain is compiled against its model.
-/// Permissions written before are left alone, so the grants of models a
-/// module no longer has do not block other changes.
 pub(crate) struct GrantValidator;
 
 impl GrantValidator {

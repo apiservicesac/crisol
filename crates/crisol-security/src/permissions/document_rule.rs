@@ -3,18 +3,6 @@ use crisol_orm::sql::{ColumnValues, SqlFragment, SqlIdentifier, SqlParameters};
 
 use crate::{GrantCompiler, PermissionPolicy, PredicateAlgebra, SecurityError};
 
-/// The records whose record reference (`res_model`, `res_id`) points at a
-/// record the user's rule of its model lets through, for the `related`
-/// scope on a `Many2oneReference` and for attachments: `res_model =
-/// 'res.partner' AND res_id IN (SELECT id FROM res_partner WHERE <rule>)`,
-/// every model whose rule holds for all its records grouped into one
-/// `res_model = ANY(..)`. Reading needs the record's `read` rule, anything
-/// else its `write` rule (Odoo's `_check_access` of attachments, messages,
-/// followers and activities).
-///
-/// Models that hold record references themselves (attachments, messages,
-/// followers, activities) are never documents: their rules follow other
-/// records, and following them would loop.
 pub(crate) struct DocumentRule;
 
 impl DocumentRule {

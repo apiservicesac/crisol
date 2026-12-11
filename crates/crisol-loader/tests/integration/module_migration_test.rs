@@ -10,10 +10,8 @@ use crisol_orm::{Environment, Module, ModuleMigration, OrmError, RegistryBuilder
 use crisol_testkit::DisposableDatabase;
 use sqlx::PgPool;
 
-/// What the migrations of the test ran, in order.
 type Journal = Arc<Mutex<Vec<String>>>;
 
-/// 1.1.0 renames `note.text` to `body` before the schema follows the code.
 struct RenameText {
     journal: Journal,
 }
@@ -40,7 +38,6 @@ impl ModuleMigration for RenameText {
     }
 }
 
-/// 1.2.0 fills the new `title` from the body, through the ORM.
 struct FillTitle {
     journal: Journal,
 }
@@ -76,7 +73,6 @@ impl ModuleMigration for FillTitle {
     }
 }
 
-/// A future version the installed manifest has not reached yet.
 struct NotYet {
     journal: Journal,
 }
@@ -93,7 +89,6 @@ impl ModuleMigration for NotYet {
     }
 }
 
-/// The `notes` module at some version, with the migrations it ships.
 struct NotesModule {
     version: &'static str,
     journal: Journal,

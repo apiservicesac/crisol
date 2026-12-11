@@ -4,14 +4,11 @@ use serde_json::json;
 
 use crate::{LoaderError, TranslationCatalog, TranslationImporter, TranslationOverwrite};
 
-/// Languages of the database (`res.lang`) and the loading of module terms
-/// for them, like Odoo's `_load_module_terms` and language activation.
 pub struct LanguageInstaller;
 
 impl LanguageInstaller {
     pub const LANGUAGE_MODEL: &'static str = "res.lang";
 
-    /// Codes of the active languages, the ones translations are kept for.
     pub async fn active_codes(environment: &mut Environment) -> Result<Vec<String>, LoaderError> {
         let rows = environment
             .search_read(
@@ -28,8 +25,6 @@ impl LanguageInstaller {
             .collect())
     }
 
-    /// Activates the languages and loads the terms of every installed
-    /// module for them. Unknown codes are an error.
     pub async fn install(
         environment: &mut Environment,
         catalog: &TranslationCatalog,
@@ -72,8 +67,6 @@ impl LanguageInstaller {
         Self::load_terms(environment, catalog, &modules, codes, overwrite).await
     }
 
-    /// Reads each module's file chain for each language and writes the
-    /// record translations in one import.
     pub(crate) async fn load_terms(
         environment: &mut Environment,
         catalog: &TranslationCatalog,

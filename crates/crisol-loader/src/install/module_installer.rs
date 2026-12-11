@@ -8,15 +8,6 @@ use crate::{
     TranslationCatalog, TranslationOverwrite,
 };
 
-/// Installs or updates the registry's modules in one transaction: the
-/// `pre` steps of the updated modules' migrations (`MigrationRunner`), schema,
-/// model reflection (`ir.model`, `ir.model.fields`), `ir.module.module`
-/// rows (the available modules not installed too, as `uninstalled`), the
-/// external identifiers the modules renamed (`ExternalIdentifierRenamer`),
-/// then for each module in dependency order its data files and its terms in
-/// every active language and the `post` steps of its migrations. A language a module
-/// activates also gets the terms of the modules loaded before it. Records
-/// the modules no longer ship are deleted at the end (`OrphanCleaner`).
 pub struct ModuleInstaller;
 
 impl ModuleInstaller {

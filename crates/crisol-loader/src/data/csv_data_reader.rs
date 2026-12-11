@@ -2,9 +2,6 @@ use crisol_views::{DataField, DataRecord, DataValue};
 
 use crate::LoaderError;
 
-/// Reads an Odoo-style CSV data file: the model comes from the file name
-/// (`security/ir.model.access.csv`), the `id` column is the external
-/// identifier and `field:id` columns are references.
 pub(crate) struct CsvDataReader;
 
 impl CsvDataReader {

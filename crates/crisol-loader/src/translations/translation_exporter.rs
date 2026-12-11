@@ -9,24 +9,6 @@ use crate::{
     PoEntry, PoFile, PoReader, PoReference, TranslationFileChain, TranslationLookup,
 };
 
-/// Builds the `.pot` template of a module, or its `.po` file for one
-/// language, in Odoo's format: one entry per source text with every
-/// reference to it, sorted by source.
-///
-/// - `model:` references: the labels of the models and fields the module
-///   declares or extends (`ir.model`, `ir.model.fields`,
-///   `ir.model.fields.selection`), and the translatable values of the
-///   records its data files create or write (menus, actions, countries...);
-/// - `model_terms:` references: the terms of its views;
-/// - `code:` references: the server messages declared for the module.
-///
-/// A `.po` takes its translations from the module's current files of that
-/// language (`i18n/<lang>.po`, then `i18n_extra/<lang>.po`), by reference or
-/// by source text; references of one source translated differently get an
-/// entry each, told apart by `msgctxt`.
-/// The file of a base language (`es`) lists every entry; a regional one
-/// (`es_419`, `es_PE`) only the entries it translates, what differs from
-/// the files before it in the chain.
 pub struct TranslationExporter;
 
 impl TranslationExporter {
@@ -88,10 +70,6 @@ impl TranslationExporter {
         Ok(crate::PoWriter::write(&file))
     }
 
-    /// One entry per translation of the source: the main one without
-    /// context, and one with `msgctxt` (its first record or file) for each
-    /// group of references translated differently, so homonyms keep their
-    /// own translations.
     fn split_by_translation(entry: PoEntry, lookup: &TranslationLookup) -> Vec<PoEntry> {
         let shared = lookup.of_source(&entry.source);
         let mut groups: BTreeMap<String, Vec<PoReference>> = BTreeMap::new();
@@ -166,7 +144,6 @@ impl TranslationExporter {
             .or_insert_with(|| PoEntry::new(source, ""))
     }
 
-    /// Labels of the models and fields the module declares or extends.
     fn reflection_entries(
         registry: &Registry,
         module_name: &str,
@@ -237,7 +214,6 @@ impl TranslationExporter {
         }
     }
 
-    /// The translatable values of a record: whole values and view terms.
     fn record_entries(
         registry: &Registry,
         xml_id: &str,
@@ -271,8 +247,6 @@ impl TranslationExporter {
         }
     }
 
-    /// Every data record of the installed modules, with the translatable
-    /// values the last data file that writes them leaves.
     fn records(
         registry: &Registry,
         modules: &[&dyn Module],
@@ -321,7 +295,6 @@ impl TranslationExporter {
         Ok(records)
     }
 
-    /// The translations of the module's files of exactly `language`.
     fn translations(
         modules: &[&dyn Module],
         module_name: &str,

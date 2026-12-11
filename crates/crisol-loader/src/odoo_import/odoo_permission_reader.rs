@@ -2,15 +2,12 @@ use crisol_views::{XmlDocumentParser, XmlElement, XmlNode};
 
 use crate::{LoaderError, OdooPermission, OdooPermissionSource};
 
-/// Reads Odoo security files: `ir.model.access.csv`, `ir.access.csv` and
-/// the `ir.rule`, `ir.access` and `ir.model.access` records of XML files.
 pub struct OdooPermissionReader;
 
 impl OdooPermissionReader {
     pub(crate) const RECORD_RULE_GROUPS: &'static str = "groups";
     const TRUE_VALUES: [&'static str; 3] = ["1", "True", "true"];
 
-    /// Whether a CSV file holds Odoo permissions (by its name).
     pub fn is_odoo_csv(path: &str) -> bool {
         Self::csv_source(path).is_some()
     }
@@ -81,14 +78,12 @@ impl OdooPermissionReader {
         Ok(permissions)
     }
 
-    /// The Odoo permission records of an XML data file.
     pub fn read_xml(root: &XmlElement) -> Vec<OdooPermission> {
         let mut permissions = Vec::new();
         Self::collect(root, &mut permissions);
         permissions
     }
 
-    /// Whether an element is a record of an Odoo security model.
     pub(crate) fn is_odoo_record(element: &XmlElement) -> bool {
         element.name == "record"
             && element
@@ -96,7 +91,6 @@ impl OdooPermissionReader {
                 .is_some_and(|model| OdooPermissionSource::from_model(model).is_some())
     }
 
-    /// Removes the Odoo permission records, leaving the rest of the file.
     pub fn strip(element: &mut XmlElement) {
         element.children.retain(|node| match node {
             XmlNode::Element(child) => !Self::is_odoo_record(child),
@@ -109,7 +103,6 @@ impl OdooPermissionReader {
         }
     }
 
-    /// Parses a file that may hold Odoo permission records.
     pub fn parse(content: &str) -> Result<XmlElement, LoaderError> {
         Ok(XmlDocumentParser::parse(content)?)
     }
@@ -184,7 +177,6 @@ impl OdooPermissionReader {
         }
     }
 
-    /// The `ref('module.name')` of an `eval` expression.
     fn references(expression: &str) -> Vec<String> {
         expression
             .split("ref(")

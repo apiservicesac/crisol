@@ -4,8 +4,6 @@ use crisol_views::{DataValue, XmlDocumentWriter};
 
 use crate::{ExternalIdentifier, ExternalIdentifierStore, LoaderError};
 
-/// Converts a `<field>` of a data file into a typed value for its field.
-/// An empty many2one (`<field name="parent_id"/>`) clears the link.
 pub(crate) struct DataValueConverter;
 
 impl DataValueConverter {

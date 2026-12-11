@@ -1,7 +1,5 @@
 use crisol_orm::sql::{SqlFragment, SqlParameters};
 
-/// Combines record predicates with AND, OR and NOT, folding constants and
-/// treating an unknown (NULL) result as false.
 pub struct PredicateAlgebra;
 
 impl PredicateAlgebra {

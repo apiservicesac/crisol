@@ -1,4 +1,4 @@
-//! Authentication, sessions and the permission engine (`docs/08-permissions.md`).
+//! Authentication, sessions and the permission engine.
 
 mod authentication;
 mod grants;

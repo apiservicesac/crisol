@@ -4,11 +4,6 @@ use serde_json::json;
 
 use crate::{ExternalIdentifier, ExternalIdentifierStore, LoadedIdentifiers, LoaderError};
 
-/// Writes an installed module into `ir.module.module` with the metadata of
-/// its manifest, its dependencies (`ir.module.module.dependency`) and its
-/// category (`ir.module.category`, created from the manifest's path such as
-/// `Hidden/Core` with Odoo's identifiers `base.module_category_hidden` and
-/// `base.module_category_hidden_core`), which count as loaded so updates keep them.
 pub(crate) struct ModuleRecorder;
 
 impl ModuleRecorder {
@@ -17,14 +12,12 @@ impl ModuleRecorder {
     pub(crate) const CATEGORY_MODEL: &'static str = "ir.module.category";
     pub(crate) const CATEGORY_MODULE: &'static str = "base";
     pub(crate) const CATEGORY_PREFIX: &'static str = "module_category_";
-    /// The top category whose modules the Apps screen does not show.
     pub(crate) const HIDDEN_CATEGORY: &'static str = "Hidden";
 
     pub(crate) const INSTALLED: &'static str = "installed";
     pub(crate) const UNINSTALLED: &'static str = "uninstalled";
     pub(crate) const TO_INSTALL: &'static str = "to install";
 
-    /// Writes an installed module.
     pub(crate) async fn record(
         environment: &mut Environment,
         manifest: &ModuleManifest,
@@ -33,9 +26,6 @@ impl ModuleRecorder {
         Self::write(environment, manifest, Self::INSTALLED, loaded).await
     }
 
-    /// Writes a module that is available but not installed, as Odoo's
-    /// `update_list`, so the Apps screen offers it; one marked `to install`
-    /// keeps its mark.
     pub(crate) async fn record_available(
         environment: &mut Environment,
         manifest: &ModuleManifest,
@@ -101,7 +91,6 @@ impl ModuleRecorder {
         Ok(created.ids()[0])
     }
 
-    /// Replaces the dependencies of the module, linking those already known.
     async fn dependencies(
         environment: &mut Environment,
         module_id: i64,
@@ -142,7 +131,6 @@ impl ModuleRecorder {
         Ok(())
     }
 
-    /// The category of a path, created with its parents when missing.
     async fn category(
         environment: &mut Environment,
         path: &str,
@@ -192,8 +180,6 @@ impl ModuleRecorder {
         Ok(parent)
     }
 
-    /// `Accounting/Localizations` → `accounting`, `localizations`, as Odoo
-    /// names category identifiers.
     fn slug(name: &str) -> String {
         name.chars()
             .map(|character| {

@@ -9,9 +9,6 @@ use serde_json::json;
 
 use super::PartnerReviewModule;
 
-/// A database with `base` (and a test module adding a named permission to
-/// contacts) installed, users and groups made on demand, and
-/// one permission engine shared by every environment, as in the server.
 pub(crate) struct PermissionFixture {
     pub database: TestDatabase,
     pub engine: Arc<PermissionEngine>,
@@ -34,12 +31,10 @@ impl PermissionFixture {
         }
     }
 
-    /// An environment without policy: the superuser.
     pub(crate) async fn superuser(&self) -> Environment {
         self.database.company_environment().await
     }
 
-    /// An environment of the user with their permission policy.
     pub(crate) async fn as_user(&self, user_id: i64) -> Environment {
         let (environment, _) = self.with_policy(user_id).await;
         environment
@@ -62,7 +57,6 @@ impl PermissionFixture {
         (environment, policy)
     }
 
-    /// The id of a record by external identifier (`base.group_user`).
     pub(crate) async fn reference(&self, environment: &mut Environment, xml_id: &str) -> i64 {
         let (module, name) = xml_id.split_once('.').unwrap();
         let domain = Domain::equal("module", json!(module)).and(Domain::equal("name", json!(name)));
@@ -73,7 +67,6 @@ impl PermissionFixture {
         rows[0].get("res_id").and_then(Value::as_integer).unwrap()
     }
 
-    /// A user with the given groups (external identifiers or ids).
     pub(crate) async fn user(
         &self,
         environment: &mut Environment,
@@ -135,7 +128,6 @@ impl PermissionFixture {
             .to_vec()
     }
 
-    /// Ids of the partners the environment's user can search.
     pub(crate) async fn visible_partners(
         &self,
         environment: &mut Environment,

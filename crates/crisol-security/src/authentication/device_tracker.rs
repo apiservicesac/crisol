@@ -5,26 +5,18 @@ use crisol_orm::{Environment, OrmError};
 
 use crate::{ClientDescription, SessionToken};
 
-/// Keeps `res.device` (one row per session) and `res.device.log` (its
-/// history) up to date: a device at login, then at most one update an hour
-/// per session, or when its address changes. Revoking a device deletes its
-/// sessions.
 pub struct DeviceTracker;
 
 impl DeviceTracker {
     pub(crate) const DEVICE_MODEL: &'static str = "res.device";
     pub(crate) const DEVICE_LOG_MODEL: &'static str = "res.device.log";
-    /// Characters of the session hash naming a device: enough to tell
-    /// sessions apart, not enough to log in.
     pub const IDENTIFIER_LENGTH: usize = 32;
-    /// Activity closer than this to the last one is not written.
     pub(crate) const REFRESH_INTERVAL: &'static str = "1 hour";
 
     pub fn identifier(token: &SessionToken) -> String {
         token.digest()[..Self::IDENTIFIER_LENGTH].to_owned()
     }
 
-    /// A new session: its device and the first entry of its log.
     pub async fn register(
         environment: &mut Environment,
         user_id: i64,
@@ -54,8 +46,6 @@ impl DeviceTracker {
             .await
     }
 
-    /// A request of a session: refreshes its device when the last activity is
-    /// older than the interval or the address changed, and logs it.
     pub async fn touch(
         environment: &mut Environment,
         token: &SessionToken,

@@ -3,17 +3,9 @@ use serde_json::{Value as Json, json};
 
 use crate::OdooDomain;
 
-/// Translates the Python domains of Odoo record rules (`domain_force`,
-/// `ir.access.domain`) into Crisol JSON domains. The text is parsed by
-/// `crisol-expression`; literals, nested lists and tuples, the `&`, `|`
-/// and `!` operators and the usual context names (`user.id`,
-/// `company_ids`, `user.partner_id.id`...) are understood; anything else
-/// (function calls, other attributes) is refused with the reason, so the
-/// importer can leave the rule inactive.
 pub struct OdooDomainTranslator;
 
 impl OdooDomainTranslator {
-    /// Odoo names, as Python writes them back, and the placeholder each becomes.
     pub(crate) const CONTEXT_NAMES: [(&'static str, &'static str); 12] = [
         ("user.id", "${user_id}"),
         ("uid", "${user_id}"),
@@ -62,7 +54,6 @@ impl OdooDomainTranslator {
         Ok(OdooDomain::Records(Some(Json::Array(items).to_string())))
     }
 
-    /// The JSON of a literal, a list or tuple, or a context name.
     fn value(expression: &Expression) -> Result<Json, String> {
         match expression {
             Expression::List(items) | Expression::Tuple(items) => items
@@ -83,7 +74,6 @@ impl OdooDomainTranslator {
         }
     }
 
-    /// Odoo's `None` and `False` both become `false`, as in its domains.
     fn literal(literal: &ExpressionLiteral) -> Json {
         match literal {
             ExpressionLiteral::None | ExpressionLiteral::Boolean(false) => Json::Bool(false),

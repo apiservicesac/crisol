@@ -3,7 +3,6 @@ use crisol_orm::OrmError;
 use crisol_views::ViewError;
 use thiserror::Error;
 
-/// Errors while reading, installing or resolving modules and their data.
 #[derive(Debug, Error)]
 pub enum LoaderError {
     #[error(transparent)]
@@ -45,8 +44,6 @@ impl From<sqlx::Error> for LoaderError {
 }
 
 impl From<LoaderError> for OrmError {
-    /// An unknown external identifier is missing; any other failure of the
-    /// files a module ships is the server's own.
     fn from(error: LoaderError) -> Self {
         match error {
             LoaderError::Orm(orm) => orm,

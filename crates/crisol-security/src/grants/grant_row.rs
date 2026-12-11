@@ -1,6 +1,5 @@
 use crisol_orm::Operation;
 
-/// A `crisol.grant` as the engine reads it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GrantRow {
     pub id: i64,
@@ -23,7 +22,6 @@ impl GrantRow {
     pub(crate) const SCOPES: [&'static str; 4] = ["all", "company", "own", "related"];
     pub(crate) const ALL_SCOPE: &'static str = "all";
 
-    /// Splits the comma separated operations of a grant.
     pub(crate) fn split_operations(operations: &str) -> Vec<String> {
         operations
             .split(',')
@@ -39,7 +37,6 @@ impl GrantRow {
             .any(|granted| granted == operation || granted == Operation::ALL)
     }
 
-    /// A prohibition of every record: the operation is not allowed at all.
     pub(crate) fn denies_everything(&self) -> bool {
         self.effect == Self::DENY
             && self.scope == Self::ALL_SCOPE

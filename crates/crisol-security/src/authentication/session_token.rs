@@ -2,8 +2,7 @@ use sha2::{Digest, Sha256};
 
 use crate::SecurityError;
 
-/// A random session token. The browser keeps the token; the database keeps
-/// only its SHA-256, so a leaked table cannot be used to log in.
+// Only the SHA-256 is stored, so a leaked table cannot open sessions.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionToken {
     value: String,

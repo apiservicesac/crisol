@@ -6,16 +6,9 @@ use serde_json::{Map, Value as Json};
 
 use crate::{ExternalIdentifierStore, LoaderError, TranslationOverwrite};
 
-/// Writes `model:` translations: one UPDATE per model and field merging
-/// `{"es_PE": ..}` into the `jsonb` value of every record found by its
-/// external identifier, in the order of Odoo's import. Records without a
-/// value stay empty.
 pub(crate) struct RecordTranslationWriter;
 
 impl RecordTranslationWriter {
-    /// (model, field) → external identifier → language → translation.
-    /// Models or fields that are not installed or not translatable are
-    /// skipped, as are unknown identifiers.
     pub(crate) async fn write(
         environment: &mut Environment,
         translations: BTreeMap<(String, String), BTreeMap<String, BTreeMap<String, String>>>,

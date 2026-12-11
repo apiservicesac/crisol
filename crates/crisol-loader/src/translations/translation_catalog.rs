@@ -6,9 +6,6 @@ use crisol_core::CodeTerm;
 
 use crate::{LoaderError, ModuleTranslations};
 
-/// The translation files of every available module, parsed once: the
-/// source of record translations loaded into the database and of the
-/// server's code messages, read at runtime (Odoo `code_translations`).
 #[derive(Debug, Clone, Default)]
 pub struct TranslationCatalog {
     modules: HashMap<String, ModuleTranslations>,
@@ -29,7 +26,6 @@ impl TranslationCatalog {
         self.modules.get(name)
     }
 
-    /// A server message in a language; the source text when untranslated.
     pub fn code_message(&self, term: &CodeTerm, language: &str) -> String {
         self.modules
             .get(term.module)

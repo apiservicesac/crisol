@@ -5,8 +5,6 @@ use crisol_orm::{Environment, LanguageLoader, OrmError};
 
 use crate::{LanguageInstaller, TranslationCatalog, TranslationOverwrite};
 
-/// Loads newly activated languages from the modules' translation files,
-/// for the records the installed modules' data created.
 pub struct CatalogLanguageLoader {
     catalog: Arc<TranslationCatalog>,
 }

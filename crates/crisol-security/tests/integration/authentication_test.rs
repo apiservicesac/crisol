@@ -1,5 +1,3 @@
-//! Sessions, passwords and their limits.
-
 use crate::support::PermissionFixture;
 use crisol_core::FieldValues;
 use crisol_orm::Environment;
@@ -9,7 +7,6 @@ use crisol_security::{
     SessionToken,
 };
 
-/// An internal user whose password is `<login>-password`.
 async fn internal_user(fixture: &PermissionFixture, login: &str) -> i64 {
     let mut admin = fixture.superuser().await;
     let internal = fixture.reference(&mut admin, "base.group_user").await;
@@ -110,7 +107,6 @@ fn the_attempt_limiter_counts_per_kind_and_key() {
     assert!(limiter.attempt(reset, "ana").is_err());
 }
 
-/// Moves every session into the past, as if their time had run out.
 async fn expire_sessions(fixture: &PermissionFixture) {
     let mut environment = fixture.superuser().await;
     environment

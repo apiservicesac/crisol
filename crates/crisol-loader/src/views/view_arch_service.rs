@@ -7,8 +7,6 @@ use serde_json::json;
 
 use crate::{ExternalIdentifier, ExternalIdentifierStore, LoaderError};
 
-/// Builds the final arch of a view: every installed extension applied in
-/// order, and `invisible`/`readonly` expressions compiled for the client.
 pub struct ViewArchService;
 
 impl ViewArchService {

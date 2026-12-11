@@ -6,8 +6,6 @@ use crisol_views::{DataFileParser, DeclaredModel};
 
 use crate::{CsvDataReader, DeclaredModelConverter, LoaderError, TranslationFileChain};
 
-/// A module made only of files: `manifest.toml` plus XML data files that may
-/// declare models and fields (`<model>`), views and records. No compilation.
 #[derive(Debug, Clone)]
 pub struct DeclarativeModule {
     manifest: ModuleManifest,
@@ -44,7 +42,6 @@ impl DeclarativeModule {
         })
     }
 
-    /// Every `.po` and `.pot` file of `i18n/` and `i18n_extra/`, sorted by path.
     fn translations(directory: &Path) -> Result<Vec<ModuleTranslationFile>, LoaderError> {
         let mut files = Vec::new();
         for folder in TranslationFileChain::FOLDERS {
@@ -81,8 +78,6 @@ impl Module for DeclarativeModule {
         self.manifest.clone()
     }
 
-    /// Declarations were validated by the parser; a conversion error here
-    /// (unknown type, missing comodel) is reported by the registry build.
     fn register(&self, registry: &mut RegistryBuilder) {
         for declared in &self.declared_models {
             if declared.is_extension {

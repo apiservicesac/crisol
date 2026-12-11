@@ -10,9 +10,6 @@ use crate::{
     PermissionSubject, SecurityError, UserContextLoader,
 };
 
-/// Answers "why can or can't this user do this": compiles the user's
-/// rule, then evaluates every grant of the model on the record in one
-/// query. Runs as the superuser.
 pub struct PermissionExplainer;
 
 impl PermissionExplainer {
@@ -127,8 +124,6 @@ impl PermissionExplainer {
         }
     }
 
-    /// Fills `matches` on the record; returns whether the record
-    /// passes the company rule.
     async fn evaluate(
         environment: &mut Environment,
         policy: &PermissionPolicy,
@@ -213,7 +208,6 @@ impl PermissionExplainer {
             .collect()
     }
 
-    /// The decision on a record from the evaluated grants.
     fn record_decision(grants: &[GrantVerdict]) -> (&'static str, &'static str, Vec<i64>) {
         let active: Vec<&GrantVerdict> = grants
             .iter()

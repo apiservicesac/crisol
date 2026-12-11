@@ -11,28 +11,20 @@ use crate::{
     RelatedTarget, SecurityError,
 };
 
-/// The access policy of one user for one request. Rules come from the
-/// engine's shared cache; once the request changes permissions it compiles
-/// them again from its own transaction and keeps them to itself.
 pub struct PermissionPolicy {
     engine: Arc<PermissionEngine>,
     subject: PermissionSubject,
-    /// Set once this request changed permissions: its rules are private.
     changed: Mutex<Option<HashMap<String, Arc<ModelPermissions>>>>,
 }
 
 impl PermissionPolicy {
-    /// Models whose changes alter compiled permissions; base's change
-    /// observer grows the permission generation when they change.
     pub const WATCHED_MODELS: [&'static str; 4] = [
         "res.groups",
         "res.users",
         "crisol.grant",
         "crisol.field.access",
     ];
-    /// Models whose records are validated after every change.
     pub(crate) const VALIDATED_MODELS: [&'static str; 2] = ["crisol.grant", "crisol.field.access"];
-    /// How many related scopes a rule may follow.
     pub const MAX_DEPTH: usize = 4;
 
     pub fn new(engine: Arc<PermissionEngine>, subject: PermissionSubject) -> Self {
@@ -47,7 +39,6 @@ impl PermissionPolicy {
         &self.subject
     }
 
-    /// The grants and field access of a model for this subject.
     pub async fn model_permissions(
         &self,
         environment: &mut Environment,
@@ -87,7 +78,6 @@ impl PermissionPolicy {
         }
     }
 
-    /// The rule of an operation, compiled once per subject and generation.
     pub fn rule_at<'a>(
         &'a self,
         environment: &'a mut Environment,
@@ -117,7 +107,6 @@ impl PermissionPolicy {
         })
     }
 
-    /// Grants are ORed, restrictions ANDed, prohibitions ANDed negated.
     pub async fn compile(
         &self,
         environment: &mut Environment,
@@ -178,8 +167,6 @@ impl PermissionPolicy {
         })
     }
 
-    /// The records one grant covers for an operation; `None` when a grant
-    /// for every model (`*`) does not fit this one.
     async fn grant_predicate(
         &self,
         environment: &mut Environment,
@@ -244,7 +231,6 @@ impl PermissionPolicy {
         Ok(PredicateAlgebra::all(&[scope, domain]))
     }
 
-    /// The predicate of one grant alone, for explanations.
     pub async fn grant_records(
         &self,
         environment: &mut Environment,

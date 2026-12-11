@@ -17,15 +17,11 @@ fn entry() -> impl Strategy<Value = PoEntry> {
 }
 
 proptest! {
-    /// `.po` files come from translators: any text is a file or an error,
-    /// never a panic.
     #[test]
     fn any_text_reads_or_fails_cleanly(content in "(msgid|msgstr|msgctxt|#[.:,]|\"|\\\\|\n|\\PC){0,40}") {
         let _ = PoReader::read("i18n/es.po", &content);
     }
 
-    /// What the writer writes, the reader reads back: quotes, backslashes,
-    /// line breaks and long lines included.
     #[test]
     fn written_entries_read_back(entries in prop::collection::vec(entry(), 1..4)) {
         let file = PoFile {

@@ -1,5 +1,4 @@
-//! Loads modules: declarative (XML-only) modules from an addons path, data
-//! files with external identifiers, installation and view resolution.
+//! Loads modules: schema, data files, translations and migrations.
 
 mod data;
 mod identifiers;

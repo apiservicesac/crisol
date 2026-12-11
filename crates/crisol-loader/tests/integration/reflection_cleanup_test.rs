@@ -9,8 +9,6 @@ use crisol_testkit::DisposableDatabase;
 use serde_json::json;
 use sqlx::{PgPool, Row};
 
-/// A module that drops a model, a field and a selection option in its
-/// second version.
 struct ShopModule {
     second: bool,
 }

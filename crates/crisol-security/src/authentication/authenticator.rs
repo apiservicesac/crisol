@@ -8,19 +8,14 @@ use crate::{
     PasswordDigest, SecurityError, SecuritySchema, SessionToken, UserContext, UserContextLoader,
 };
 
-/// Logs users in and out and resolves session tokens.
 pub struct Authenticator;
 
 impl Authenticator {
     pub(crate) const SESSION_MODEL: &'static str = "auth.session";
     pub const SESSION_DAYS: i64 = 14;
-    /// How long a session waits for its second factor.
     pub(crate) const PENDING_MINUTES: i64 = 15;
     const PASSWORD_HASH: &'static str = "password_hash";
 
-    /// The active user whose login and password these are. An unknown
-    /// login or a user without password costs one hash as well, so the
-    /// answer's time tells nothing.
     pub async fn verify_credentials(
         environment: &mut Environment,
         login: &str,
@@ -39,6 +34,7 @@ impl Authenticator {
         let user = users.first();
         let stored_hash = user.map(Self::stored_hash).unwrap_or_default();
         if stored_hash.is_empty() {
+            // Unknown logins cost one hash too, so timing does not reveal which exist.
             PasswordDigest::verify_decoy(password).await;
             return Err(SecurityError::InvalidCredentials);
         }
@@ -50,7 +46,6 @@ impl Authenticator {
             .ok_or(SecurityError::InvalidCredentials)
     }
 
-    /// A session of the user, logged in the login log.
     pub async fn open_session(
         environment: &mut Environment,
         user_id: i64,
@@ -72,8 +67,6 @@ impl Authenticator {
         Ok((token, context))
     }
 
-    /// A session waiting for the user's second factor (Odoo's `pre_uid`):
-    /// it opens nothing and expires after `PENDING_MINUTES`.
     pub async fn open_pending_session(
         environment: &mut Environment,
         user_id: i64,
@@ -93,7 +86,6 @@ impl Authenticator {
         Ok(token)
     }
 
-    /// The session and user of a session still waiting for its second factor.
     pub async fn pending(
         environment: &mut Environment,
         token: &SessionToken,
@@ -125,8 +117,6 @@ impl Authenticator {
         Ok((session_id, user_id))
     }
 
-    /// The second factor was given: the pending session opens for
-    /// `SESSION_DAYS` and the login is logged.
     pub async fn complete_pending(
         environment: &mut Environment,
         session_id: i64,
@@ -150,8 +140,6 @@ impl Authenticator {
         Ok(context)
     }
 
-    /// The login log (`res.users.log`, created by the user who logged in)
-    /// and the user's `login_date`, in one statement.
     async fn record_login(
         environment: &mut Environment,
         user_id: i64,
@@ -171,8 +159,6 @@ impl Authenticator {
         Ok(())
     }
 
-    /// Fails unless `password` is the password of the user, for actions that
-    /// ask for it again (Odoo's identity check).
     pub async fn verify_password(
         environment: &mut Environment,
         user_id: i64,
@@ -194,7 +180,6 @@ impl Authenticator {
         Ok(())
     }
 
-    /// The password hash read from a user, empty when the user has none.
     fn stored_hash(user: &FieldValues) -> &str {
         user.get(Self::PASSWORD_HASH)
             .and_then(Value::as_text)
@@ -213,7 +198,6 @@ impl Authenticator {
         Ok(())
     }
 
-    /// Sets the password of the user of `login` and closes their other sessions.
     pub async fn set_password(
         environment: &mut Environment,
         login: &str,
@@ -239,8 +223,6 @@ impl Authenticator {
         Self::close_other_sessions(environment, users.ids()).await
     }
 
-    /// After a password change or reset: every session of the users but
-    /// the environment's own ends, so a stolen session does not outlive it.
     async fn close_other_sessions(
         environment: &mut Environment,
         user_ids: &[i64],

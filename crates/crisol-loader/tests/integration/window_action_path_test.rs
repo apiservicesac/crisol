@@ -7,7 +7,6 @@ use crisol_module_l10n_pe::L10nPeModule;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_testkit::TestDatabase;
 
-/// Every shipped module installed; the database lives as long as the first value.
 async fn installed_environment(name: &str) -> (TestDatabase, Environment) {
     let database = TestDatabase::with_modules(name, &[&BaseModule, &L10nPeModule]).await;
     let environment = database.environment().await;

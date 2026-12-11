@@ -1,10 +1,6 @@
 use super::po_message_part::PoMessagePart;
 use crate::{LoaderError, PoEntry, PoFile, PoReference, PoString};
 
-/// Reads gettext `.po`/`.pot` files in Odoo's flavour: `#. module:` and
-/// other extracted comments, `#:` references (`model:`, `model_terms:`,
-/// `code:`), `#,` flags, `msgctxt`, multi-line strings and escapes. Obsolete
-/// (`#~`) entries are skipped; plural forms are refused (Odoo has none).
 pub struct PoReader {
     path: String,
     file: PoFile,
@@ -142,8 +138,6 @@ impl PoReader {
         }
     }
 
-    /// A comment after a complete message starts the next entry, even
-    /// without a blank line in between.
     fn finish_if_complete(&mut self) {
         if self.part == PoMessagePart::Translation {
             self.finish_entry();

@@ -2,9 +2,6 @@ use std::collections::HashMap;
 
 use crate::{PoFile, PoReference};
 
-/// The translations of a module's `.po` file, found by reference and
-/// source first (an entry with its own `msgctxt` translates only its
-/// references; a view or a code file has many sources), then by source.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct TranslationLookup {
     by_reference: HashMap<(PoReference, String), String>,
@@ -12,7 +9,6 @@ pub(crate) struct TranslationLookup {
 }
 
 impl TranslationLookup {
-    /// Adds a file; later files override earlier ones.
     pub(crate) fn add(&mut self, file: &PoFile) {
         for entry in file.entries.iter().filter(|entry| entry.is_translated()) {
             for reference in &entry.references {

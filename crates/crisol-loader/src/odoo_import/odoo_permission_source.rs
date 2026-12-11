@@ -1,11 +1,7 @@
-/// Which Odoo model a permission comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OdooPermissionSource {
-    /// `ir.model.access` (Odoo 19 and before): operations of a group.
     ModelAccess,
-    /// `ir.rule`: a domain, global (restriction) or for some groups.
     RecordRule,
-    /// `ir.access` (Odoo 20): a grant with a group, a restriction without.
     Access,
 }
 

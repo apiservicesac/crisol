@@ -8,14 +8,9 @@ use sqlx::Row;
 
 use crate::{ExternalIdentifierStore, LoaderError, TermDictionary, TranslationOverwrite};
 
-/// Writes `model_terms:` translations, like Odoo: each record's `en_US`
-/// value is translated term by term for every imported language, starting
-/// from the translations it already has (paired term by term), and the
-/// languages that change are merged in with one UPDATE per model and field.
 pub(crate) struct TermTranslationWriter;
 
 impl TermTranslationWriter {
-    /// (model, field) → external identifier → term translations.
     pub(crate) async fn write(
         environment: &mut Environment,
         translations: BTreeMap<(String, String), BTreeMap<String, TermDictionary>>,
@@ -70,7 +65,6 @@ impl TermTranslationWriter {
         Ok(())
     }
 
-    /// `(id, module.name, value, noupdate)` of the records named in the import.
     async fn stored(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -114,8 +108,6 @@ impl TermTranslationWriter {
         Ok(stored)
     }
 
-    /// The languages whose translated value changes. Imported terms win,
-    /// unless `keep_existing`, where the record's own translations win.
     fn translate(
         value: &Json,
         imported: &TermDictionary,
@@ -146,8 +138,6 @@ impl TermTranslationWriter {
         (!changed.is_empty()).then_some(changed)
     }
 
-    /// The translations a record already has, read term by term in
-    /// parallel with its source value.
     fn existing_dictionary(
         source_arch: &XmlElement,
         value: &Json,

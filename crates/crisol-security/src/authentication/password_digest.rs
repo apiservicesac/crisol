@@ -7,15 +7,11 @@ use tokio::sync::{OnceCell, Semaphore};
 
 use crate::SecurityError;
 
-/// Argon2id password hashes in PHC format (`$argon2id$v=19$...`). Each
-/// hash costs 19 MiB and tens of milliseconds of CPU, so they run on the
-/// blocking pool, a few at a time (`MAX_CONCURRENT_PER_CORE` per core):
-/// a burst of logins waits instead of exhausting memory or stalling the
-/// async workers.
 pub(crate) struct PasswordDigest;
 
 impl PasswordDigest {
     pub(crate) const MINIMUM_LENGTH: usize = 8;
+    // Each Argon2id hash takes 19 MiB: a burst of logins waits instead of exhausting memory.
     pub(crate) const MAX_CONCURRENT_PER_CORE: usize = 2;
 
     pub(crate) async fn hash(password: &str) -> Result<String, SecurityError> {
@@ -49,8 +45,6 @@ impl PasswordDigest {
         .unwrap_or(false)
     }
 
-    /// Verifies the password against a hash of a random one, always
-    /// false: an unknown login takes as long as a known one.
     pub(crate) async fn verify_decoy(password: &str) -> bool {
         static DECOY: OnceCell<String> = OnceCell::const_new();
         let decoy = DECOY
@@ -65,7 +59,6 @@ impl PasswordDigest {
         }
     }
 
-    /// Runs one hash on the blocking pool once a permit is free.
     async fn run<Output: Send + 'static>(
         work: impl FnOnce() -> Output + Send + 'static,
     ) -> Result<Output, SecurityError> {

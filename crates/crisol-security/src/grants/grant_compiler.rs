@@ -4,8 +4,6 @@ use crisol_orm::{AccessRule, Environment, ModelSchema};
 
 use crate::{DomainPlaceholders, GrantRow, PermissionSubject, RelatedTarget, SecurityError};
 
-/// Turns the pieces of a grant into record predicates: its scope and its
-/// domain.
 pub(crate) struct GrantCompiler;
 
 impl GrantCompiler {
@@ -14,8 +12,6 @@ impl GrantCompiler {
     pub(crate) const RELATED_SCOPE: &'static str = "related";
     pub(crate) const RELATED_ALIAS: &'static str = "related_record";
 
-    /// The records of every scope but `related`; a scope that is no longer
-    /// known covers no record.
     pub(crate) fn scope(
         schema: &ModelSchema,
         grant: &GrantRow,
@@ -45,8 +41,6 @@ impl GrantCompiler {
         Ok(SqlFragment::new(sql, parameters))
     }
 
-    /// The records whose many2one `field` points to a record the parent
-    /// rule lets through.
     pub(crate) fn related(
         schema: &ModelSchema,
         parent_schema: &ModelSchema,
@@ -73,7 +67,6 @@ impl GrantCompiler {
         Ok(SqlFragment::new(sql, parameters))
     }
 
-    /// The JSON domain of a grant, with its placeholders replaced.
     pub(crate) async fn domain(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -100,8 +93,6 @@ impl GrantCompiler {
         Ok(SqlFragment::new(sql, parameters))
     }
 
-    /// What a related scope follows: a stored many2one, or a record
-    /// reference (an integer with a `model_field`).
     pub(crate) fn related_target(
         schema: &ModelSchema,
         grant: &GrantRow,
@@ -126,8 +117,6 @@ impl GrantCompiler {
         }
     }
 
-    /// The operation required on the parent record of a related scope:
-    /// reading needs read, anything else needs write.
     pub(crate) fn parent_operation(operation: &str) -> &'static str {
         match operation {
             "read" | "export" | "print" => "read",
