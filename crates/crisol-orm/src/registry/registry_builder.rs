@@ -165,6 +165,40 @@ impl RegistryBuilder {
         self.job_handlers.insert(name.to_owned(), handler);
     }
 
+    fn change_observers_by_model(
+        models: &BTreeMap<String, ModelSchema>,
+        observers: Vec<Arc<dyn ChangeObserver>>,
+    ) -> HashMap<String, Vec<Arc<dyn ChangeObserver>>> {
+        models
+            .keys()
+            .map(|model| {
+                let watching = observers
+                    .iter()
+                    .filter(|observer| observer.models().contains(&model.as_str()))
+                    .cloned()
+                    .collect();
+                (model.clone(), watching)
+            })
+            .collect()
+    }
+
+    fn record_observers_by_model(
+        models: &BTreeMap<String, ModelSchema>,
+        observers: Vec<Arc<dyn RecordObserver>>,
+    ) -> HashMap<String, Vec<Arc<dyn RecordObserver>>> {
+        models
+            .values()
+            .map(|schema| {
+                let observing = observers
+                    .iter()
+                    .filter(|observer| observer.observes(schema))
+                    .cloned()
+                    .collect();
+                (schema.name.clone(), observing)
+            })
+            .collect()
+    }
+
     fn finish(mut self, order: Vec<String>) -> Result<Registry, CrisolError> {
         if let Some(error) = self.errors.pop() {
             return Err(error);
@@ -191,6 +225,8 @@ impl RegistryBuilder {
         let methods =
             MethodChainBuilder::build(&models, &abstract_models, self.methods, self.overrides)?;
         RegistryValidator::validate_methods(&models, &methods)?;
+        let change_observers = Self::change_observers_by_model(&models, self.change_observers);
+        let record_observers = Self::record_observers_by_model(&models, self.record_observers);
         Ok(Registry {
             models,
             methods,
@@ -198,8 +234,8 @@ impl RegistryBuilder {
             related_triggers: triggers.related_triggers,
             check_messages,
             defaults_providers: self.defaults_providers,
-            change_observers: self.change_observers,
-            record_observers: self.record_observers,
+            change_observers,
+            record_observers,
             view_processors: self.view_processors,
             sign_in_observers: self.sign_in_observers,
             precision_provider: self.precision_provider,

@@ -162,7 +162,8 @@ impl Environment {
     }
 
     pub(crate) async fn records_changed(&mut self, model: &str) -> Result<(), OrmError> {
-        for observer in self.registry.change_observers(model) {
+        let registry = self.registry.clone();
+        for observer in registry.change_observers(model) {
             observer.changed(self, model).await?;
         }
         match self.access_policy.clone() {

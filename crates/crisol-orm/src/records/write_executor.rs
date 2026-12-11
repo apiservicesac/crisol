@@ -41,10 +41,10 @@ impl WriteExecutor {
         RecordGuard::ensure(environment, model, ids, &rules).await?;
         NestedWriteGuard::check(environment, model, &values).await?;
         let registry = environment.registry().clone();
-        let observers = registry.record_observers(model);
+        let observers = registry.record_observers(model)?;
         let written = environment
             .as_superuser(async |environment| {
-                Self::write_observed(environment, model, ids, &values, &observers).await
+                Self::write_observed(environment, model, ids, &values, observers).await
             })
             .await;
         let previous = written?;

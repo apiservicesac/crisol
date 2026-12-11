@@ -16,8 +16,8 @@ pub struct Registry {
     pub(crate) related_triggers: HashMap<String, Vec<RelatedTrigger>>,
     pub(crate) check_messages: HashMap<String, String>,
     pub(crate) defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
-    pub(crate) change_observers: Vec<Arc<dyn ChangeObserver>>,
-    pub(crate) record_observers: Vec<Arc<dyn RecordObserver>>,
+    pub(crate) change_observers: HashMap<String, Vec<Arc<dyn ChangeObserver>>>,
+    pub(crate) record_observers: HashMap<String, Vec<Arc<dyn RecordObserver>>>,
     pub(crate) view_processors: Vec<Arc<dyn ViewProcessor>>,
     pub(crate) sign_in_observers: Vec<Arc<dyn SignInObserver>>,
     pub(crate) precision_provider: Option<Arc<dyn PrecisionProvider>>,
@@ -74,23 +74,23 @@ impl Registry {
         self.check_messages.get(constraint_name).map(String::as_str)
     }
 
-    pub(crate) fn change_observers(&self, model: &str) -> Vec<Arc<dyn ChangeObserver>> {
+    pub(crate) fn change_observers(&self, model: &str) -> &[Arc<dyn ChangeObserver>] {
         self.change_observers
-            .iter()
-            .filter(|observer| observer.models().contains(&model))
-            .cloned()
-            .collect()
+            .get(model)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
     }
 
-    pub(crate) fn record_observers(&self, model: &str) -> Vec<Arc<dyn RecordObserver>> {
-        let Ok(schema) = self.model(model) else {
-            return Vec::new();
-        };
-        self.record_observers
-            .iter()
-            .filter(|observer| observer.observes(schema))
-            .cloned()
-            .collect()
+    pub(crate) fn record_observers(
+        &self,
+        model: &str,
+    ) -> Result<&[Arc<dyn RecordObserver>], CrisolError> {
+        self.model(model)?;
+        Ok(self
+            .record_observers
+            .get(model)
+            .map(Vec::as_slice)
+            .unwrap_or(&[]))
     }
 
     pub fn sign_in_observers(&self) -> &[Arc<dyn SignInObserver>] {

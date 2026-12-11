@@ -39,7 +39,7 @@ impl CreateExecutor {
                 NestedWriteGuard::check(environment, model, row).await?;
             }
             let registry = environment.registry().clone();
-            let observers = registry.record_observers(model);
+            let observers = registry.record_observers(model)?;
             let values = if observers.is_empty() {
                 Vec::new()
             } else {
