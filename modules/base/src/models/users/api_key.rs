@@ -66,8 +66,11 @@ pub struct ApiKey {
 
 #[methods]
 impl ApiKey {
-    /// Delete API key: after the identity check, the key stops working
-    #[api(write, permission = "res.users.apikeys.unlink")]
+    #[api(
+        write,
+        permission = "res.users.apikeys.unlink",
+        description = "Delete API key: after the identity check, the key stops working"
+    )]
     async fn remove(
         environment: &mut Environment,
         records: RecordSet,

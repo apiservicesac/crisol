@@ -1,6 +1,6 @@
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
-use syn::{Attribute, Expr, ImplItemFn, Lit, LitStr, Meta, Type, Visibility};
+use syn::{Attribute, ImplItemFn, LitStr, Type, Visibility};
 
 use crate::api_arguments::ApiArguments;
 use crate::handler_name::HandlerName;
@@ -123,29 +123,10 @@ impl ApiMethod {
         format_ident!("__crisol_original_{}", self.function.sig.ident)
     }
 
-    /// The `description` option, or else the function's doc comment.
     fn description(&self) -> LitStr {
-        if let Some(description) = &self.arguments.description {
-            return description.clone();
-        }
-        let lines: Vec<String> = self
-            .function
-            .attrs
-            .iter()
-            .filter_map(|attribute| match &attribute.meta {
-                Meta::NameValue(name_value) if name_value.path.is_ident("doc") => {
-                    match &name_value.value {
-                        Expr::Lit(literal) => match &literal.lit {
-                            Lit::Str(text) => Some(text.value().trim().to_owned()),
-                            _ => None,
-                        },
-                        _ => None,
-                    }
-                }
-                _ => None,
-            })
-            .filter(|line| !line.is_empty())
-            .collect();
-        LitStr::new(&lines.join(" "), self.function.sig.ident.span())
+        self.arguments
+            .description
+            .clone()
+            .unwrap_or_else(|| LitStr::new("", self.function.sig.ident.span()))
     }
 }
