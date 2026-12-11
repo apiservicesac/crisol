@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crisol_core::BoxFuture;
@@ -14,23 +15,25 @@ impl ChangePropagator {
         environment: &'a mut Environment,
         model: &'a str,
         ids: &'a [i64],
-        changed: BTreeSet<String>,
+        changed: &'a BTreeSet<String>,
         previous_parents: HashMap<String, Vec<i64>>,
         origin: ChangeOrigin,
     ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
-            let mut changed = changed;
+            let mut changed = Cow::Borrowed(changed);
             let registry = environment.registry().clone();
             for trigger in registry.related_triggers(model) {
                 if trigger.hop == 0 && changed.contains(&trigger.watched_field) {
                     RelatedRefresher::refresh(environment, trigger, ids).await?;
-                    changed.insert(trigger.field.clone());
+                    changed.to_mut().insert(trigger.field.clone());
                 }
             }
             if origin == ChangeOrigin::Write {
-                changed.extend(
-                    SameRecordRecomputer::recompute(environment, model, ids, &changed).await?,
-                );
+                let recomputed =
+                    SameRecordRecomputer::recompute(environment, model, ids, &changed).await?;
+                if !recomputed.is_empty() {
+                    changed.to_mut().extend(recomputed);
+                }
                 Self::refresh_dependents(environment, model, ids, &changed).await?;
             }
             Self::refresh_aggregates(environment, model, ids, &changed, &previous_parents).await
@@ -104,7 +107,7 @@ impl ChangePropagator {
                 environment,
                 parent_model,
                 &parents,
-                parent_changed,
+                &parent_changed,
                 HashMap::new(),
                 ChangeOrigin::Write,
             )
@@ -130,7 +133,7 @@ impl ChangePropagator {
                     environment,
                     &trigger.model,
                     &refreshed,
-                    BTreeSet::from([trigger.field.clone()]),
+                    &BTreeSet::from([trigger.field.clone()]),
                     HashMap::new(),
                     ChangeOrigin::Write,
                 )

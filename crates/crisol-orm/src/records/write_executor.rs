@@ -200,7 +200,7 @@ impl WriteExecutor {
             environment,
             model,
             ids,
-            changed.clone(),
+            &changed,
             previous_parents,
             ChangeOrigin::Write,
         )

@@ -59,7 +59,7 @@ impl UnlinkExecutor {
             environment,
             model,
             &[],
-            changed,
+            &changed,
             previous_parents,
             ChangeOrigin::Unlink,
         )
