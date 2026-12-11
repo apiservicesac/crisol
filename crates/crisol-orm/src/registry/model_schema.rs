@@ -101,6 +101,18 @@ impl ModelSchema {
         schema
     }
 
+    pub(crate) fn add_module(&mut self, module: &str) {
+        if !self.modules.iter().any(|known| known == module) {
+            self.modules.push(module.to_owned());
+        }
+    }
+
+    pub(crate) fn add_inherit(&mut self, model: &str) {
+        if !self.inherit.iter().any(|known| known == model) {
+            self.inherit.push(model.to_owned());
+        }
+    }
+
     pub(crate) fn add_field_module(&mut self, field_name: &str, module: &str) {
         let modules = self.field_modules.entry(field_name.to_owned()).or_default();
         if !modules.iter().any(|known| known == module) {

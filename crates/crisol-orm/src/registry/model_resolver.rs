@@ -22,14 +22,10 @@ impl ModelResolver {
                     .get_mut(&extension.model)
                     .ok_or_else(|| CrisolError::UnknownModel(extension.model.clone()))?,
             };
-            for abstract_model in extension.inherit {
-                if !schema.inherit.contains(&abstract_model) {
-                    schema.inherit.push(abstract_model);
-                }
+            for abstract_model in &extension.inherit {
+                schema.add_inherit(abstract_model);
             }
-            if !schema.modules.contains(&module) {
-                schema.modules.push(module.clone());
-            }
+            schema.add_module(&module);
             for field in extension.fields {
                 schema.add_field_module(&field.name, &module);
                 schema.put_field(field);
@@ -53,20 +49,16 @@ impl ModelResolver {
             }
         }
         for schema in self.models.values_mut() {
-            let mut inherit = Vec::new();
-            for mixin_name in schema.inherit.clone() {
+            for mixin_name in std::mem::take(&mut schema.inherit) {
                 let mixin = self
                     .abstract_models
                     .get(&mixin_name)
                     .ok_or_else(|| Self::unknown_mixin(&schema.name, &mixin_name))?;
                 Self::take_mixin(schema, mixin);
                 for name in mixin.inherit.iter().chain(std::iter::once(&mixin.name)) {
-                    if !inherit.contains(name) {
-                        inherit.push(name.clone());
-                    }
+                    schema.add_inherit(name);
                 }
             }
-            schema.inherit = inherit;
         }
         Ok(())
     }
@@ -87,20 +79,16 @@ impl ModelResolver {
             .get(name)
             .cloned()
             .ok_or_else(|| CrisolError::UnknownModel(name.to_owned()))?;
-        let mut inherit = Vec::new();
-        for parent_name in schema.inherit.clone() {
+        for parent_name in std::mem::take(&mut schema.inherit) {
             if !self.abstract_models.contains_key(&parent_name) {
                 return Err(Self::unknown_mixin(name, &parent_name));
             }
             let parent = self.resolve_mixin(&parent_name, visiting)?;
             Self::take_mixin(&mut schema, &parent);
             for inherited in parent.inherit.iter().chain(std::iter::once(&parent.name)) {
-                if !inherit.contains(inherited) {
-                    inherit.push(inherited.clone());
-                }
+                schema.add_inherit(inherited);
             }
         }
-        schema.inherit = inherit;
         visiting.pop();
         Ok(schema)
     }
@@ -116,9 +104,7 @@ impl ModelResolver {
             }
         }
         for module in &mixin.modules {
-            if !schema.modules.contains(module) {
-                schema.modules.push(module.clone());
-            }
+            schema.add_module(module);
         }
     }
 
