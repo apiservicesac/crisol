@@ -11,7 +11,7 @@ use crate::{MethodChain, ModuleRoute, RouteMethod};
 
 pub struct Registry {
     pub(crate) models: BTreeMap<String, ModelSchema>,
-    pub(crate) methods: HashMap<(String, String), MethodChain>,
+    pub(crate) methods: HashMap<String, HashMap<String, Arc<MethodChain>>>,
     pub(crate) aggregate_triggers: HashMap<String, Vec<AggregateTrigger>>,
     pub(crate) related_triggers: HashMap<String, Vec<RelatedTrigger>>,
     pub(crate) check_messages: HashMap<String, String>,
@@ -38,9 +38,10 @@ impl Registry {
         self.models.values()
     }
 
-    pub fn method(&self, model: &str, method: &str) -> Result<&MethodChain, CrisolError> {
+    pub fn method(&self, model: &str, method: &str) -> Result<&Arc<MethodChain>, CrisolError> {
         self.methods
-            .get(&(model.to_owned(), method.to_owned()))
+            .get(model)
+            .and_then(|model_methods| model_methods.get(method))
             .ok_or_else(|| CrisolError::UnknownMethod {
                 model: model.to_owned(),
                 method: method.to_owned(),
@@ -49,8 +50,10 @@ impl Registry {
 
     pub fn methods_of<'a>(&'a self, model: &'a str) -> impl Iterator<Item = &'a MethodChain> {
         self.methods
-            .values()
-            .filter(move |chain| chain.model == model)
+            .get(model)
+            .into_iter()
+            .flat_map(HashMap::values)
+            .map(Arc::as_ref)
     }
 
     pub(crate) fn aggregate_triggers(&self, child_model: &str) -> &[AggregateTrigger] {

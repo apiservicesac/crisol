@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
 
 use crisol_core::CrisolError;
 
@@ -17,7 +18,7 @@ impl<'registry> MethodChainBuilder<'registry> {
         abstract_models: &'registry BTreeMap<String, ModelSchema>,
         registrations: Vec<MethodRegistration>,
         overrides: Vec<MethodOverride>,
-    ) -> Result<HashMap<(String, String), MethodChain>, CrisolError> {
+    ) -> Result<HashMap<String, HashMap<String, Arc<MethodChain>>>, CrisolError> {
         Self {
             models,
             abstract_models,
@@ -29,7 +30,7 @@ impl<'registry> MethodChainBuilder<'registry> {
         &self,
         registrations: Vec<MethodRegistration>,
         overrides: Vec<MethodOverride>,
-    ) -> Result<HashMap<(String, String), MethodChain>, CrisolError> {
+    ) -> Result<HashMap<String, HashMap<String, Arc<MethodChain>>>, CrisolError> {
         let mut chains: HashMap<(String, String), (MethodDefinition, Vec<MethodLink>)> =
             HashMap::new();
         for MethodRegistration {
@@ -72,21 +73,25 @@ impl<'registry> MethodChainBuilder<'registry> {
         for method_override in model_overrides {
             Self::push_override(&mut chains, method_override)?;
         }
-        Ok(chains
-            .into_iter()
-            .filter(|((model, _), _)| self.models.contains_key(model))
-            .map(|((model, method), (definition, links))| {
-                let chain = MethodChain::new(
-                    &model,
-                    &method,
-                    definition.exposure,
-                    &definition.description,
-                    links,
-                )
-                .with_permission(Self::own_permission(&model, definition.permission));
-                ((model, method), chain)
-            })
-            .collect())
+        let mut by_model: HashMap<String, HashMap<String, Arc<MethodChain>>> = HashMap::new();
+        for ((model, method), (definition, links)) in chains {
+            if !self.models.contains_key(&model) {
+                continue;
+            }
+            let chain = MethodChain::new(
+                &model,
+                &method,
+                definition.exposure,
+                &definition.description,
+                links,
+            )
+            .with_permission(Self::own_permission(&model, definition.permission));
+            by_model
+                .entry(model)
+                .or_default()
+                .insert(method, Arc::new(chain));
+        }
+        Ok(by_model)
     }
 
     fn inherit_methods(

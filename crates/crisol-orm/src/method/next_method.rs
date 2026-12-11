@@ -1,15 +1,17 @@
+use std::sync::Arc;
+
 use crisol_core::BoxFuture;
 
 use super::MethodChain;
 use crate::{Environment, OrmError, RecordSet};
 
 pub struct NextMethod {
-    chain: MethodChain,
+    chain: Arc<MethodChain>,
     position: Option<usize>,
 }
 
 impl NextMethod {
-    pub fn entry(chain: MethodChain) -> Self {
+    pub fn entry(chain: Arc<MethodChain>) -> Self {
         let position = chain.len().checked_sub(1);
         Self { chain, position }
     }

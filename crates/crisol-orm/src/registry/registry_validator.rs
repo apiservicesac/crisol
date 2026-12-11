@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
 
 use crisol_core::{ComputeSource, CrisolError, FieldComputation, FieldKind, InverseSource};
 
@@ -22,10 +23,20 @@ impl RegistryValidator {
 
     pub(crate) fn validate_methods(
         models: &BTreeMap<String, ModelSchema>,
-        methods: &HashMap<(String, String), MethodChain>,
+        methods: &HashMap<String, HashMap<String, Arc<MethodChain>>>,
     ) -> Result<(), CrisolError> {
         Self::validate_compute_methods(models, methods)?;
         Self::validate_onchange_methods(models, methods)
+    }
+
+    fn has_method(
+        methods: &HashMap<String, HashMap<String, Arc<MethodChain>>>,
+        model: &str,
+        method: &str,
+    ) -> bool {
+        methods
+            .get(model)
+            .is_some_and(|model_methods| model_methods.contains_key(method))
     }
 
     pub(crate) fn validate_relations(
@@ -85,7 +96,7 @@ impl RegistryValidator {
 
     fn validate_compute_methods(
         models: &BTreeMap<String, ModelSchema>,
-        methods: &HashMap<(String, String), MethodChain>,
+        methods: &HashMap<String, HashMap<String, Arc<MethodChain>>>,
     ) -> Result<(), CrisolError> {
         for schema in models.values() {
             for field in schema.fields() {
@@ -104,7 +115,7 @@ impl RegistryValidator {
                     _ => None,
                 };
                 for method in compute_method.into_iter().chain(inverse_method) {
-                    if !methods.contains_key(&(schema.name.clone(), method.clone())) {
+                    if !Self::has_method(methods, &schema.name, method) {
                         return Err(CrisolError::InvalidDefinition(format!(
                             "{}.{}: the method `{method}` it is computed or inverted by does not exist",
                             schema.name, field.name
@@ -118,14 +129,14 @@ impl RegistryValidator {
 
     fn validate_onchange_methods(
         models: &BTreeMap<String, ModelSchema>,
-        methods: &HashMap<(String, String), MethodChain>,
+        methods: &HashMap<String, HashMap<String, Arc<MethodChain>>>,
     ) -> Result<(), CrisolError> {
         for schema in models.values() {
             for onchange in &schema.onchanges {
                 for field_name in &onchange.fields {
                     schema.field(field_name)?;
                 }
-                if !methods.contains_key(&(schema.name.clone(), onchange.method.clone())) {
+                if !Self::has_method(methods, &schema.name, &onchange.method) {
                     return Err(CrisolError::InvalidDefinition(format!(
                         "{}: the onchange method `{}` does not exist",
                         schema.name, onchange.method
