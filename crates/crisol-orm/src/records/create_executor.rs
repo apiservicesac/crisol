@@ -300,14 +300,14 @@ impl CreateExecutor {
         Ok(true)
     }
 
-    /// Checks a row, splits out its relations and contents and applies the
-    /// defaults; answers the names of the fields the caller gave.
+    /// Splits out the relations and contents of a row checked by
+    /// `create_unguarded` and applies the defaults; answers the names of the
+    /// fields the caller gave.
     fn prepare(
         schema: &ModelSchema,
         defaults: &DefaultResolver,
         mut row: FieldValues,
     ) -> Result<(FieldValues, RelationalValues, Vec<String>), OrmError> {
-        ValuesValidator::check_writable(schema, &row)?;
         defaults.apply_links(schema, &mut row);
         let mut relations = RelationalValues {
             children: Vec::new(),
