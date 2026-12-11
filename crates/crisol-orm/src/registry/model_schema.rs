@@ -134,6 +134,20 @@ impl ModelSchema {
         }
     }
 
+    pub(crate) fn fields_mut(&mut self) -> impl Iterator<Item = &mut FieldDefinition> {
+        self.fields.iter_mut()
+    }
+
+    pub(crate) fn field_mut(&mut self, name: &str) -> Result<&mut FieldDefinition, CrisolError> {
+        match self.positions.get(name) {
+            Some(position) => Ok(&mut self.fields[*position]),
+            None => Err(CrisolError::UnknownField {
+                model: self.name.clone(),
+                field: name.to_owned(),
+            }),
+        }
+    }
+
     pub fn field(&self, name: &str) -> Result<&FieldDefinition, CrisolError> {
         self.positions
             .get(name)

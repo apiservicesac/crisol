@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use crisol_core::{CrisolError, FieldDefinition, FieldKind};
+use crisol_core::{CrisolError, FieldKind};
 
 use super::{ConstraintRegistration, ExtensionRegistration, ModelSchema};
 
@@ -35,9 +35,7 @@ impl ModelResolver {
                 schema.put_field(field);
             }
             for (field_name, sequence) in extension.tracking {
-                let mut field = schema.field(&field_name)?.clone();
-                field.tracking = Some(sequence);
-                schema.put_field(field);
+                schema.field_mut(&field_name)?.tracking = Some(sequence);
             }
             schema.constraints.extend(extension.constraints);
             schema.checks.extend(extension.checks);
@@ -152,19 +150,12 @@ impl ModelResolver {
             if !has_currency {
                 continue;
             }
-            let monetary: Vec<FieldDefinition> = schema
-                .fields()
-                .iter()
-                .filter(|field| {
-                    matches!(field.kind, FieldKind::Monetary)
-                        && field.currency_field.is_none()
-                        && field.digits.is_none()
-                })
-                .cloned()
-                .collect();
-            for mut field in monetary {
+            for field in schema.fields_mut().filter(|field| {
+                matches!(field.kind, FieldKind::Monetary)
+                    && field.currency_field.is_none()
+                    && field.digits.is_none()
+            }) {
                 field.currency_field = Some(ModelSchema::CURRENCY_FIELD.to_owned());
-                schema.put_field(field);
             }
         }
     }
