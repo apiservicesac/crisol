@@ -112,10 +112,8 @@ impl RecordEndpoints {
     ) -> ApiResult {
         let registry = state.registry.current();
         let values = ValuesReader::read(registry.model(&model)?, &request.values)?;
-        let records = scope.environment.browse(&model, request.ids.clone());
-        records
-            .write(&mut scope.environment, values.clone())
-            .await?;
+        let records = scope.environment.browse(&model, request.ids);
+        records.write(&mut scope.environment, values).await?;
         scope.commit().await?;
         if FieldLabelCache::SOURCE_MODELS.contains(&model.as_str()) {
             state.field_labels.clear();
@@ -151,7 +149,7 @@ impl RecordEndpoints {
         Path(model): Path<String>,
         Json(request): Json<IdsRequest>,
     ) -> ApiResult {
-        let records = scope.environment.browse(&model, request.ids.clone());
+        let records = scope.environment.browse(&model, request.ids);
         records.unlink(&mut scope.environment).await?;
         scope.commit().await?;
         Ok(Json(json!({ "ok": true })))
@@ -170,7 +168,7 @@ impl RecordEndpoints {
         let fields: Vec<&str> = request.fields.iter().map(String::as_str).collect();
         let records = scope
             .environment
-            .browse(&model, request.ids.clone())
+            .browse(&model, request.ids)
             .export(&mut scope.environment, &fields)
             .await?;
         let records = RecordSerializer::serialize(&mut scope.environment, schema, &records).await?;
@@ -241,9 +239,9 @@ impl RecordEndpoints {
                 "Actions that change data do not run while seeing the application as another user",
             ));
         }
-        let records = scope.environment.browse(&model, request.ids.clone());
+        let records = scope.environment.browse(&model, request.ids);
         let result = records
-            .call(&mut scope.environment, &method, request.arguments.clone())
+            .call(&mut scope.environment, &method, request.arguments)
             .await?;
 
         let simulating = scope.simulating;
