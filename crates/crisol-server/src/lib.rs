@@ -23,6 +23,7 @@ use api_result::ApiResult;
 pub use crisol_server::CrisolServer;
 pub(crate) use http::CrossSiteGuard;
 pub(crate) use http::ForwardedHeaders;
+pub(crate) use http::RequestHeaders;
 pub use http::RequestStatistics;
 pub(crate) use http::SecurityHeaders;
 pub(crate) use module_operations::ModuleOperations;

@@ -2,15 +2,14 @@ use axum::http::{HeaderMap, header};
 use crisol_security::ClientDescription;
 
 use crate::ForwardedHeaders;
+use crate::RequestHeaders;
 
 pub(crate) struct RequestClient;
 
 impl RequestClient {
     pub(crate) fn describe(headers: &HeaderMap) -> ClientDescription {
         let header_text = |name: &str| {
-            headers
-                .get(name)
-                .and_then(|value| value.to_str().ok())
+            RequestHeaders::text(headers, name)
                 .map(str::trim)
                 .filter(|value| !value.is_empty())
         };
@@ -19,10 +18,7 @@ impl RequestClient {
             .map(str::trim)
             .or_else(|| header_text(ForwardedHeaders::REAL_IP))
             .map(str::to_owned);
-        let user_agent = headers
-            .get(header::USER_AGENT)
-            .and_then(|value| value.to_str().ok())
-            .unwrap_or_default();
+        let user_agent = RequestHeaders::text(headers, header::USER_AGENT).unwrap_or_default();
         ClientDescription::new(ip_address, user_agent)
     }
 }

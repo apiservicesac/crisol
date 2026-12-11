@@ -9,6 +9,7 @@ use crisol_security::{
     UserContextLoader,
 };
 
+use crate::RequestHeaders;
 use crate::http::RequestClient;
 use crate::http::SessionCookie;
 use crate::{ApiError, RequestStatistics, ServerState};
@@ -45,9 +46,7 @@ impl RequestScope {
                 (session.user, state.permissions.policy_of(session.subject))
             }
         };
-        let simulated = headers
-            .get(Self::SIMULATE_HEADER)
-            .and_then(|value| value.to_str().ok())
+        let simulated = RequestHeaders::text(headers, Self::SIMULATE_HEADER)
             .and_then(|value| value.trim().parse::<i64>().ok())
             .filter(|simulated| *simulated != user.user_id);
         if let Some(simulated) = simulated {
@@ -99,18 +98,14 @@ impl RequestScope {
             user,
             policy,
             simulating: simulated.is_some(),
-            developer_mode: headers
-                .get(Self::DEVELOPER_MODE_HEADER)
-                .and_then(|value| value.to_str().ok())
+            developer_mode: RequestHeaders::text(headers, Self::DEVELOPER_MODE_HEADER)
                 .is_some_and(|value| value.trim() == Self::DEVELOPER_MODE_ON),
             statistics: state.statistics.clone(),
         })
     }
 
     fn bearer_key(headers: &HeaderMap) -> Option<&str> {
-        headers
-            .get(header::AUTHORIZATION)
-            .and_then(|value| value.to_str().ok())
+        RequestHeaders::text(headers, header::AUTHORIZATION)
             .and_then(|value| value.strip_prefix(Self::BEARER_PREFIX))
             .map(str::trim)
             .filter(|key| !key.is_empty())

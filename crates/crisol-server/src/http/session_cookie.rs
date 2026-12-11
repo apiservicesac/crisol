@@ -1,3 +1,4 @@
+use crate::RequestHeaders;
 use axum::http::{HeaderMap, HeaderValue, header};
 use crisol_security::{Authenticator, SessionToken};
 
@@ -7,10 +8,7 @@ impl SessionCookie {
     pub(crate) const NAME: &'static str = "crisol_session";
 
     pub(crate) fn read(headers: &HeaderMap) -> Option<SessionToken> {
-        headers
-            .get_all(header::COOKIE)
-            .iter()
-            .filter_map(|value| value.to_str().ok())
+        RequestHeaders::texts(headers, header::COOKIE)
             .flat_map(|value| value.split(';'))
             .filter_map(|pair| pair.trim().split_once('='))
             .find(|(name, _)| *name == Self::NAME)

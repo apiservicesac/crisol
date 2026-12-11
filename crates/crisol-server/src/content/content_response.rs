@@ -4,6 +4,7 @@ use axum::response::{IntoResponse, Response};
 use crisol_transport::MimeSniffer;
 
 use super::ContentDisposition;
+use crate::RequestHeaders;
 
 pub(crate) struct ContentResponse {
     pub content: Vec<u8>,
@@ -55,10 +56,7 @@ impl ContentResponse {
     }
 
     fn matches(request_headers: &HeaderMap, etag: &str) -> bool {
-        request_headers
-            .get_all(header::IF_NONE_MATCH)
-            .iter()
-            .filter_map(|value| value.to_str().ok())
+        RequestHeaders::texts(request_headers, header::IF_NONE_MATCH)
             .flat_map(|value| value.split(','))
             .map(|candidate| candidate.trim().trim_start_matches("W/"))
             .any(|candidate| candidate == etag || candidate == "*")

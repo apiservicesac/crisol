@@ -3,6 +3,7 @@ use axum::http::{HeaderMap, Method, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 
+use crate::RequestHeaders;
 use crate::{ApiError, ForwardedHeaders};
 
 // CSRF defence beyond SameSite=Lax; requests with neither Sec-Fetch-Site nor Origin are not browsers.
@@ -36,7 +37,7 @@ impl CrossSiteGuard {
     }
 
     fn same_origin(headers: &HeaderMap) -> bool {
-        let text = |name: &str| headers.get(name).and_then(|value| value.to_str().ok());
+        let text = |name: &str| RequestHeaders::text(headers, name);
         if let Some(site) = text(Self::FETCH_SITE) {
             return Self::ALLOWED_SITES.contains(&site.trim());
         }

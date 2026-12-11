@@ -6,6 +6,7 @@ use axum::middleware::Next;
 use axum::response::Response;
 use ipnet::IpNet;
 
+use crate::RequestHeaders;
 use crate::ServerState;
 
 pub(crate) struct ForwardedHeaders;
@@ -55,10 +56,7 @@ impl ForwardedHeaders {
 
     // The rightmost untrusted address: a client cannot choose it by prepending one.
     fn forwarded_client(headers: &HeaderMap, trusted: &[IpNet]) -> Option<IpAddr> {
-        let forwarded: Vec<IpAddr> = headers
-            .get_all(Self::FORWARDED_FOR)
-            .iter()
-            .filter_map(|value| value.to_str().ok())
+        let forwarded: Vec<IpAddr> = RequestHeaders::texts(headers, Self::FORWARDED_FOR)
             .flat_map(|value| value.split(','))
             .filter_map(|address| address.trim().parse().ok())
             .collect();
@@ -69,9 +67,7 @@ impl ForwardedHeaders {
             .or(forwarded.first())
             .copied()
             .or_else(|| {
-                headers
-                    .get(Self::REAL_IP)
-                    .and_then(|value| value.to_str().ok())
+                RequestHeaders::text(headers, Self::REAL_IP)
                     .and_then(|address| address.trim().parse().ok())
             })
     }

@@ -1,15 +1,14 @@
 use axum::http::HeaderMap;
 
 use super::ForwardedHeaders;
+use crate::RequestHeaders;
 
 pub(crate) struct RequestBaseUrl;
 
 impl RequestBaseUrl {
     pub(crate) fn of(headers: &HeaderMap) -> Option<String> {
         let header = |name: &str| {
-            headers
-                .get(name)
-                .and_then(|value| value.to_str().ok())
+            RequestHeaders::text(headers, name)
                 .map(|value| {
                     value
                         .split(',')
