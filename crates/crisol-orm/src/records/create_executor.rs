@@ -384,11 +384,7 @@ impl CreateExecutor {
             })
             .filter(|field| rows.iter().any(|row| row.contains(&field.name)))
             .collect();
-        let user = environment
-            .context()
-            .user_id()
-            .map(Value::Integer)
-            .unwrap_or(Value::Null);
+        let user = environment.context().user_value();
         let mut parameters = SqlParameters::new();
         let mut names = Vec::with_capacity(columns.len() + 2);
         let mut arrays = Vec::with_capacity(columns.len() + 2);

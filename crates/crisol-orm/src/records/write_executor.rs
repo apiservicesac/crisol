@@ -258,11 +258,7 @@ impl WriteExecutor {
             ));
         }
         assignments.push("\"write_date\" = now()".to_owned());
-        let user = environment
-            .context()
-            .user_id()
-            .map(Value::Integer)
-            .unwrap_or(Value::Null);
+        let user = environment.context().user_value();
         assignments.push(format!(
             "\"write_uid\" = {}",
             parameters.push_value(&FieldKind::Integer, &user)?

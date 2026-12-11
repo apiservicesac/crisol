@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashMap};
 
-use crisol_core::{CrisolError, FieldDefinition, FieldKind, Value};
+use crisol_core::{CrisolError, FieldDefinition, FieldKind};
 use sqlx::Row;
 
 use super::StoredContent;
@@ -122,15 +122,12 @@ impl FieldAttachments {
         if filled.is_empty() {
             return Ok(());
         }
-        let user = environment.context().user_id();
+        let user = environment.context().user_value();
         let mut parameters = SqlParameters::new();
         let model_parameter = parameters.push_text(model);
         let field_parameter = parameters.push_text(field_name);
         let type_parameter = parameters.push_text(Self::BINARY_TYPE);
-        let user_parameter = parameters.push_value(
-            &FieldKind::Integer,
-            &user.map_or(Value::Null, Value::Integer),
-        )?;
+        let user_parameter = parameters.push_value(&FieldKind::Integer, &user)?;
         let ids = parameters.push_ids(&filled.iter().map(|(id, _)| *id).collect::<Vec<_>>());
         let checksums = parameters.push_array(ColumnValues::Text(
             filled

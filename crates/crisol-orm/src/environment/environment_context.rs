@@ -1,3 +1,5 @@
+use crisol_core::Value;
+
 use crate::sql::TranslatedText;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,6 +68,10 @@ impl EnvironmentContext {
 
     pub fn user_id(&self) -> Option<i64> {
         self.user_id
+    }
+
+    pub(crate) fn user_value(&self) -> Value {
+        self.user_id.map_or(Value::Null, Value::Integer)
     }
 
     pub fn company_ids(&self) -> &[i64] {
