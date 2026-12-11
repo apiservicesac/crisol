@@ -16,7 +16,7 @@ pub struct FieldAttachments;
 impl FieldAttachments {
     pub const MODEL: &'static str = "ir.attachment";
     pub const TABLE: &'static str = "ir_attachment";
-    pub const REQUIRED_FIELDS: [&'static str; 8] = [
+    pub(crate) const REQUIRED_FIELDS: [&'static str; 8] = [
         "name",
         "res_model",
         "res_field",
@@ -61,7 +61,7 @@ impl FieldAttachments {
     }
 
     /// The content references of `fields` for every record: one query.
-    pub async fn read(
+    pub(crate) async fn read(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
@@ -105,7 +105,7 @@ impl FieldAttachments {
     }
 
     /// Sets one field with a value per record (a create of several rows).
-    pub async fn replace_each(
+    pub(crate) async fn replace_each(
         environment: &mut Environment,
         model: &str,
         field_name: &str,
@@ -180,7 +180,7 @@ impl FieldAttachments {
 
     /// Deletes every attachment of deleted records, of their fields or not,
     /// as Odoo's `unlink` does. Nothing happens without `ir.attachment`.
-    pub async fn delete_for_records(
+    pub(crate) async fn delete_for_records(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
@@ -203,7 +203,7 @@ impl FieldAttachments {
 
     /// `field != false` (or `= false` when `negate`): whether the record has
     /// an attachment for the field.
-    pub fn exists_condition(
+    pub(crate) fn exists_condition(
         schema: &ModelSchema,
         alias: &str,
         field: &FieldDefinition,
@@ -221,7 +221,7 @@ impl FieldAttachments {
         ))
     }
 
-    pub fn is_installed(registry: &Registry) -> bool {
+    pub(crate) fn is_installed(registry: &Registry) -> bool {
         registry.model(Self::MODEL).is_ok()
     }
 

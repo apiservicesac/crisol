@@ -46,7 +46,7 @@ impl ColumnValues {
     }
 
     /// The column of a field: translatable fields bind `jsonb` translations.
-    pub fn for_field(field: &FieldDefinition) -> Result<Self, OrmError> {
+    pub(crate) fn for_field(field: &FieldDefinition) -> Result<Self, OrmError> {
         if field.translation.is_translated() {
             return Ok(Self::Json(Vec::new()));
         }
@@ -133,7 +133,7 @@ impl ColumnValues {
         self.len() == 0
     }
 
-    pub fn bind_scalar(self, arguments: &mut PgArguments) -> Result<(), OrmError> {
+    pub(crate) fn bind_scalar(self, arguments: &mut PgArguments) -> Result<(), OrmError> {
         let bound = match self {
             Self::Boolean(values) => arguments.add(values.into_iter().next().flatten()),
             Self::Integer(values) => arguments.add(values.into_iter().next().flatten()),
@@ -147,7 +147,7 @@ impl ColumnValues {
         bound.map_err(|error| OrmError::Binding(error.to_string()))
     }
 
-    pub fn bind_array(self, arguments: &mut PgArguments) -> Result<(), OrmError> {
+    pub(crate) fn bind_array(self, arguments: &mut PgArguments) -> Result<(), OrmError> {
         let bound = match self {
             Self::Boolean(values) => arguments.add(values),
             Self::Integer(values) => arguments.add(values),

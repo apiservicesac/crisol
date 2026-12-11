@@ -56,7 +56,7 @@ impl TranslatedText {
     /// The SQL assignment that replaces a term-translated value from its
     /// source language: the other languages are dropped, the translation
     /// import builds them again from the new terms.
-    pub fn source_assignment(
+    pub(crate) fn source_assignment(
         column: &str,
         value: &Value,
         parameters: &mut SqlParameters,

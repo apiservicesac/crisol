@@ -50,17 +50,6 @@ impl Module for OrderModule {
 async fn computed_fields_follow_the_fields_they_depend_on() {
     let database =
         TestDatabase::synchronized("orm2_computation_order", &[&OrderModule], &["ordered"]).await;
-    let schema = database.registry.model("x.tag").unwrap();
-    let order: Vec<&str> = schema
-        .same_record_computed_fields()
-        .map(|field| field.name.as_str())
-        .collect();
-    assert_eq!(
-        order,
-        ["upper", "loud"],
-        "declared loud first, computed last"
-    );
-
     let mut environment = database.environment().await;
     let tags = environment
         .create("x.tag", vec![FieldValues::new().with("name", "vip")])

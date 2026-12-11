@@ -3,7 +3,7 @@ use crisol_core::AggregateFunction;
 /// Precomputed link from a child model to an aggregate field of its parent:
 /// when children change, the parent's field is refreshed with one UPDATE.
 #[derive(Debug, Clone, PartialEq)]
-pub struct AggregateTrigger {
+pub(crate) struct AggregateTrigger {
     pub parent_model: String,
     pub parent_field: String,
     pub child_model: String,
@@ -15,7 +15,10 @@ pub struct AggregateTrigger {
 
 impl AggregateTrigger {
     /// Whether a change to these child fields affects the aggregate.
-    pub fn is_affected_by<'a>(&self, changed_fields: impl IntoIterator<Item = &'a String>) -> bool {
+    pub(crate) fn is_affected_by<'a>(
+        &self,
+        changed_fields: impl IntoIterator<Item = &'a String>,
+    ) -> bool {
         changed_fields
             .into_iter()
             .any(|field| field == &self.inverse_field || Some(field) == self.target_field.as_ref())

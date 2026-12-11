@@ -11,7 +11,7 @@ pub struct HtmlSanitizer {
 }
 
 impl HtmlSanitizer {
-    pub const TAGS: [&'static str; 36] = [
+    pub(crate) const TAGS: [&'static str; 36] = [
         "a",
         "b",
         "blockquote",
@@ -49,11 +49,11 @@ impl HtmlSanitizer {
         "u",
         "ul",
     ];
-    pub const GENERIC_ATTRIBUTES: [&'static str; 3] = ["class", "style", "title"];
-    pub const LINK_ATTRIBUTES: [&'static str; 2] = ["href", "target"];
-    pub const IMAGE_ATTRIBUTES: [&'static str; 4] = ["src", "alt", "width", "height"];
-    pub const CELL_ATTRIBUTES: [&'static str; 2] = ["colspan", "rowspan"];
-    pub const STYLE_PROPERTIES: [&'static str; 8] = [
+    pub(crate) const GENERIC_ATTRIBUTES: [&'static str; 3] = ["class", "style", "title"];
+    pub(crate) const LINK_ATTRIBUTES: [&'static str; 2] = ["href", "target"];
+    pub(crate) const IMAGE_ATTRIBUTES: [&'static str; 4] = ["src", "alt", "width", "height"];
+    pub(crate) const CELL_ATTRIBUTES: [&'static str; 2] = ["colspan", "rowspan"];
+    pub(crate) const STYLE_PROPERTIES: [&'static str; 8] = [
         "background-color",
         "color",
         "font-size",
@@ -63,10 +63,10 @@ impl HtmlSanitizer {
         "text-decoration",
         "vertical-align",
     ];
-    pub const URL_SCHEMES: [&'static str; 4] = ["http", "https", "mailto", "tel"];
+    pub(crate) const URL_SCHEMES: [&'static str; 4] = ["http", "https", "mailto", "tel"];
     /// Elements removed together with their content, not just unwrapped.
-    pub const REMOVED_WITH_CONTENT: [&'static str; 2] = ["script", "style"];
-    pub const LINK_REL: &'static str = "noopener noreferrer";
+    pub(crate) const REMOVED_WITH_CONTENT: [&'static str; 2] = ["script", "style"];
+    pub(crate) const LINK_REL: &'static str = "noopener noreferrer";
 
     pub fn new() -> Self {
         let mut builder = Builder::empty();

@@ -83,7 +83,6 @@ async fn stored_related_fields_follow_their_sources() {
         TestDatabase::synchronized("orm2_stored_related", &[&StoredModule], &["stored"]).await;
     let schema = database.registry.model("sale.order").unwrap();
     assert!(schema.field("partner_lang").unwrap().has_column());
-    assert_eq!(database.registry.related_triggers("res.country").len(), 1);
 
     let mut environment = database.environment().await;
     let peru = environment

@@ -32,7 +32,7 @@ pub struct Environment {
 
 impl Environment {
     /// PostgreSQL's SQLSTATE for a violated `CHECK` constraint.
-    pub const CHECK_VIOLATION: &'static str = "23514";
+    pub(crate) const CHECK_VIOLATION: &'static str = "23514";
 
     pub async fn begin(registry: Arc<Registry>, pool: &PgPool) -> Result<Self, OrmError> {
         Ok(Self {

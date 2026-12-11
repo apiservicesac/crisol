@@ -9,13 +9,13 @@ use super::ModelSchema;
 /// a non-stored related field and triggers recomputation when its first
 /// many2one changes (Odoo's `@api.depends('parent_id')` reading
 /// `partner.parent_id.lang`).
-pub struct DependencyPath;
+pub(crate) struct DependencyPath;
 
 impl DependencyPath {
-    pub const SEPARATOR: char = '.';
+    pub(crate) const SEPARATOR: char = '.';
 
     /// The field of the record the dependency starts from.
-    pub fn first_hop(dependency: &str) -> &str {
+    pub(crate) fn first_hop(dependency: &str) -> &str {
         dependency
             .split(Self::SEPARATOR)
             .next()
@@ -24,7 +24,7 @@ impl DependencyPath {
 
     /// A field definition reading the dependency: the field itself, or a
     /// related field named after the path.
-    pub fn definition(
+    pub(crate) fn definition(
         models: &BTreeMap<String, ModelSchema>,
         schema: &ModelSchema,
         dependency: &str,

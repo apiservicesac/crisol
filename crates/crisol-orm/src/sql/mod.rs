@@ -10,12 +10,12 @@ mod sql_parameters;
 mod sql_statement;
 mod translated_text;
 
-pub use column_type::ColumnType;
+pub(crate) use column_type::ColumnType;
 pub use column_values::ColumnValues;
-pub use constraint_name::ConstraintName;
+pub(crate) use constraint_name::ConstraintName;
 pub use domain_compiler::DomainCompiler;
-pub use order_clause::OrderClause;
-pub use row_decoder::RowDecoder;
+pub(crate) use order_clause::OrderClause;
+pub(crate) use row_decoder::RowDecoder;
 pub use sql_fragment::SqlFragment;
 pub use sql_identifier::SqlIdentifier;
 pub use sql_parameters::SqlParameters;

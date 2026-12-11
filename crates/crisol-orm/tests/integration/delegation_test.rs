@@ -97,7 +97,9 @@ async fn the_registry_exposes_delegated_fields() {
         "own fields win"
     );
     let delegated: Vec<&str> = users
-        .delegated_fields()
+        .fields()
+        .iter()
+        .filter(|field| field.is_delegated())
         .map(|field| field.name.as_str())
         .collect();
     assert_eq!(

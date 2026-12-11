@@ -66,7 +66,7 @@ impl SqlParameters {
         renumbered
     }
 
-    pub fn into_arguments(self) -> Result<PgArguments, OrmError> {
+    pub(crate) fn into_arguments(self) -> Result<PgArguments, OrmError> {
         let mut arguments = PgArguments::default();
         for (values, is_array) in self.parameters {
             if is_array {

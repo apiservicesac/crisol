@@ -39,7 +39,7 @@ impl<'a> DomainCompiler<'a> {
     }
 
     /// Relations only match the comodel records the user may read.
-    pub fn with_read_access(mut self, read_access: &'a ReadAccess) -> Self {
+    pub(crate) fn with_read_access(mut self, read_access: &'a ReadAccess) -> Self {
         self.read_access = Some(read_access);
         self
     }

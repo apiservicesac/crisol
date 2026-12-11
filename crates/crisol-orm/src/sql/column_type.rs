@@ -1,18 +1,18 @@
 use crisol_core::{FieldDefinition, FieldKind};
 
 /// PostgreSQL column type of a field.
-pub struct ColumnType;
+pub(crate) struct ColumnType;
 
 impl ColumnType {
     /// The column of a field: translatable fields keep `jsonb` by language.
-    pub fn of_field(field: &FieldDefinition) -> Option<&'static str> {
+    pub(crate) fn of_field(field: &FieldDefinition) -> Option<&'static str> {
         if field.translation.is_translated() {
             return Some("jsonb");
         }
         Self::of(&field.kind)
     }
 
-    pub fn of(kind: &FieldKind) -> Option<&'static str> {
+    pub(crate) fn of(kind: &FieldKind) -> Option<&'static str> {
         Some(match kind {
             FieldKind::Char | FieldKind::Selection(_) => "character varying",
             FieldKind::Text | FieldKind::Html => "text",

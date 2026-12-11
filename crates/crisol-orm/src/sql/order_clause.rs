@@ -8,7 +8,7 @@ use crate::{ModelSchema, Registry};
 /// Translatable fields order by their text in the environment's language;
 /// related and delegated fields add one `LEFT JOIN` per many2one hop (on the
 /// primary key, so rows never multiply).
-pub struct OrderClause<'a> {
+pub(crate) struct OrderClause<'a> {
     registry: &'a Registry,
     parameters: &'a mut SqlParameters,
     language: &'a str,
@@ -18,9 +18,9 @@ pub struct OrderClause<'a> {
 }
 
 impl<'a> OrderClause<'a> {
-    pub const JOIN_ALIAS_PREFIX: &'static str = "o";
+    pub(crate) const JOIN_ALIAS_PREFIX: &'static str = "o";
 
-    pub fn new(
+    pub(crate) fn new(
         registry: &'a Registry,
         parameters: &'a mut SqlParameters,
         language: &'a str,
@@ -35,7 +35,7 @@ impl<'a> OrderClause<'a> {
     }
 
     /// The ORDER BY terms; `joins()` then gives the joins they need.
-    pub fn compile(
+    pub(crate) fn compile(
         &mut self,
         schema: &ModelSchema,
         alias: &str,
@@ -75,7 +75,7 @@ impl<'a> OrderClause<'a> {
     }
 
     /// `LEFT JOIN` clauses for the related fields of the compiled order.
-    pub fn joins(&self) -> String {
+    pub(crate) fn joins(&self) -> String {
         self.join_sql
             .iter()
             .map(|join| format!(" {join}"))

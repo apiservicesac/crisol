@@ -2,7 +2,7 @@
 /// when `watched_field` of `watched_model` changes, `field` of `model` is
 /// refreshed with one UPDATE for the records that reach the change.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RelatedTrigger {
+pub(crate) struct RelatedTrigger {
     pub watched_model: String,
     pub watched_field: String,
     /// The model holding the stored related field.

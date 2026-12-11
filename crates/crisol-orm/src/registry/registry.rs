@@ -60,7 +60,7 @@ impl Registry {
     }
 
     /// Aggregates of parent models that depend on this child model.
-    pub fn aggregate_triggers(&self, child_model: &str) -> &[AggregateTrigger] {
+    pub(crate) fn aggregate_triggers(&self, child_model: &str) -> &[AggregateTrigger] {
         self.aggregate_triggers
             .get(child_model)
             .map(Vec::as_slice)
@@ -68,7 +68,7 @@ impl Registry {
     }
 
     /// Stored related fields that copy a field of this model.
-    pub fn related_triggers(&self, watched_model: &str) -> &[RelatedTrigger] {
+    pub(crate) fn related_triggers(&self, watched_model: &str) -> &[RelatedTrigger] {
         self.related_triggers
             .get(watched_model)
             .map(Vec::as_slice)
@@ -76,12 +76,12 @@ impl Registry {
     }
 
     /// The validation message of a SQL check, from the violated constraint's name.
-    pub fn check_message(&self, constraint_name: &str) -> Option<&str> {
+    pub(crate) fn check_message(&self, constraint_name: &str) -> Option<&str> {
         self.check_messages.get(constraint_name).map(String::as_str)
     }
 
     /// The observers watching a model.
-    pub fn change_observers(&self, model: &str) -> Vec<Arc<dyn ChangeObserver>> {
+    pub(crate) fn change_observers(&self, model: &str) -> Vec<Arc<dyn ChangeObserver>> {
         self.change_observers
             .iter()
             .filter(|observer| observer.models().contains(&model))
@@ -90,7 +90,7 @@ impl Registry {
     }
 
     /// The record observers of a model, in module order.
-    pub fn record_observers(&self, model: &str) -> Vec<Arc<dyn RecordObserver>> {
+    pub(crate) fn record_observers(&self, model: &str) -> Vec<Arc<dyn RecordObserver>> {
         let Ok(schema) = self.model(model) else {
             return Vec::new();
         };
@@ -129,7 +129,7 @@ impl Registry {
     }
 
     /// Sources of stored defaults, in module order.
-    pub fn defaults_providers(&self) -> &[Arc<dyn DefaultsProvider>] {
+    pub(crate) fn defaults_providers(&self) -> &[Arc<dyn DefaultsProvider>] {
         &self.defaults_providers
     }
 

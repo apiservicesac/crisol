@@ -26,8 +26,7 @@ pub use environment::{
 };
 pub use error::OrmError;
 pub use method::{
-    ComputeArguments, MethodChain, MethodDefinition, MethodExposure, MethodHandler, MethodLink,
-    NextMethod,
+    ComputeArguments, MethodChain, MethodDefinition, MethodExposure, MethodHandler, NextMethod,
 };
 pub use module::{Module, ModuleDataFile, ModuleMigration, ModuleTranslationFile};
 pub use pdf::{PdfDocument, PdfEngine, PdfPaper};
@@ -35,12 +34,14 @@ pub use records::{
     DateGranularity, GroupRow, HtmlSanitizer, RecordSet, SelectionResolver, TransientVacuum,
 };
 pub use registry::{
-    AggregateTrigger, ChangeObserver, DefaultsProvider, DependencyPath, JobHandler, JobRun,
-    ModelSchema, PrecisionProvider, RecordObserver, Registry, RegistryBuilder, RegistryHandle,
-    RelatedTrigger, SignInObserver, ViewProcessor,
+    ChangeObserver, DefaultsProvider, JobHandler, JobRun, ModelSchema, PrecisionProvider,
+    RecordObserver, Registry, RegistryBuilder, RegistryHandle, SignInObserver, ViewProcessor,
 };
 pub use route::{
     ModuleRoute, RouteAccess, RouteAnswer, RouteAttemptKey, RouteAttemptLimit, RouteContract,
     RouteCookie, RouteMethod, RouteRequest, RouteResponse,
 };
 pub use schema::{SchemaReport, SchemaSynchronizer};
+
+pub(crate) use method::MethodLink;
+pub(crate) use registry::{AggregateTrigger, DependencyPath, RelatedTrigger};

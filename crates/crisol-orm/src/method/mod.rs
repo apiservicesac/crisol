@@ -11,5 +11,5 @@ pub use method_chain::MethodChain;
 pub use method_definition::MethodDefinition;
 pub use method_exposure::MethodExposure;
 pub use method_handler::MethodHandler;
-pub use method_link::MethodLink;
+pub(crate) use method_link::MethodLink;
 pub use next_method::NextMethod;

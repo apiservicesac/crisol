@@ -55,7 +55,7 @@ impl FieldAccess {
         self.level(field_name) == FieldAccessLevel::Hidden
     }
 
-    pub fn is_unrestricted(&self) -> bool {
+    pub(crate) fn is_unrestricted(&self) -> bool {
         self.levels.is_empty()
     }
 
@@ -71,7 +71,7 @@ impl FieldAccess {
     }
 
     /// Fails on the first value of a hidden or read-only field.
-    pub fn ensure_writable(&self, values: &FieldValues) -> Result<(), OrmError> {
+    pub(crate) fn ensure_writable(&self, values: &FieldValues) -> Result<(), OrmError> {
         match values
             .field_names()
             .find(|field_name| self.level(field_name) != FieldAccessLevel::Editable)
@@ -82,7 +82,7 @@ impl FieldAccess {
     }
 
     /// Fails on the first hidden field of the list (groupings, sums).
-    pub fn ensure_visible(&self, field_names: &[&str]) -> Result<(), OrmError> {
+    pub(crate) fn ensure_visible(&self, field_names: &[&str]) -> Result<(), OrmError> {
         match field_names
             .iter()
             .find(|field_name| self.is_hidden(field_name))

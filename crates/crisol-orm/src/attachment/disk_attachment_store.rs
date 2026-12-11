@@ -15,8 +15,8 @@ pub struct DiskAttachmentStore {
 }
 
 impl DiskAttachmentStore {
-    pub const FAN_OUT_DIGITS: usize = 2;
-    pub const TEMPORARY_SUFFIX: &'static str = ".partial";
+    pub(crate) const FAN_OUT_DIGITS: usize = 2;
+    pub(crate) const TEMPORARY_SUFFIX: &'static str = ".partial";
 
     pub fn new(directory: impl Into<PathBuf>) -> Self {
         Self {

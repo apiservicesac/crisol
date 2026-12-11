@@ -52,17 +52,17 @@ impl ModelSchema {
     pub const CREATE_UID: &'static str = "create_uid";
     pub const WRITE_UID: &'static str = "write_uid";
     pub const COMPANY_ID: &'static str = "company_id";
-    pub const USER_ID: &'static str = "user_id";
+    pub(crate) const USER_ID: &'static str = "user_id";
     pub const USER_MODEL: &'static str = "res.users";
     /// The materialized path of hierarchical models: `"1/5/12/"`.
-    pub const PARENT_PATH: &'static str = "parent_path";
+    pub(crate) const PARENT_PATH: &'static str = "parent_path";
     /// The default `rec_name`.
     pub const NAME: &'static str = "name";
     /// The boolean field that archives a record when false; searches skip
     /// archived records unless the domain mentions it.
     pub const ACTIVE: &'static str = "active";
     /// The many2one holding the currency of the monetary fields of a model.
-    pub const CURRENCY_FIELD: &'static str = "currency_id";
+    pub(crate) const CURRENCY_FIELD: &'static str = "currency_id";
 
     pub fn from_definition(definition: ModelDefinition, module: &str) -> Self {
         let mut schema = Self {
@@ -124,7 +124,7 @@ impl ModelSchema {
     }
 
     /// Records that a module declared or redefined a field.
-    pub fn add_field_module(&mut self, field_name: &str, module: &str) {
+    pub(crate) fn add_field_module(&mut self, field_name: &str, module: &str) {
         let modules = self.field_modules.entry(field_name.to_owned()).or_default();
         if !modules.iter().any(|known| known == module) {
             modules.push(module.to_owned());
@@ -151,13 +151,8 @@ impl ModelSchema {
             .any(|onchange| onchange.watches(field_name))
     }
 
-    /// Fields shown from a delegation parent, read and written through its link.
-    pub fn delegated_fields(&self) -> impl Iterator<Item = &FieldDefinition> {
-        self.fields.iter().filter(|field| field.is_delegated())
-    }
-
     /// Adds a field, or replaces it when an extension redefines it.
-    pub fn put_field(&mut self, field: FieldDefinition) {
+    pub(crate) fn put_field(&mut self, field: FieldDefinition) {
         match self.positions.get(&field.name) {
             Some(position) => self.fields[*position] = field,
             None => {
@@ -191,7 +186,7 @@ impl ModelSchema {
 
     /// Stored fields computed from the same record, each after the computed
     /// fields it depends on, otherwise in declaration order.
-    pub fn same_record_computed_fields(&self) -> impl Iterator<Item = &FieldDefinition> {
+    pub(crate) fn same_record_computed_fields(&self) -> impl Iterator<Item = &FieldDefinition> {
         let mut pending: Vec<&FieldDefinition> = self
             .fields
             .iter()

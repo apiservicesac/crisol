@@ -8,11 +8,11 @@ use super::TranslatedText;
 use crate::OrmError;
 
 /// Reads one column of a row into a `Value` according to the field kind.
-pub struct RowDecoder;
+pub(crate) struct RowDecoder;
 
 impl RowDecoder {
     /// Decodes a field's column; translatable fields give the text in `language`.
-    pub fn decode_field(
+    pub(crate) fn decode_field(
         row: &PgRow,
         index: usize,
         field: &FieldDefinition,
@@ -25,7 +25,7 @@ impl RowDecoder {
         Self::decode(row, index, &field.kind)
     }
 
-    pub fn decode(row: &PgRow, index: usize, kind: &FieldKind) -> Result<Value, OrmError> {
+    pub(crate) fn decode(row: &PgRow, index: usize, kind: &FieldKind) -> Result<Value, OrmError> {
         Ok(match kind {
             FieldKind::Char
             | FieldKind::Text

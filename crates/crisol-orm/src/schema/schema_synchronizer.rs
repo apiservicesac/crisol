@@ -18,8 +18,8 @@ pub struct SchemaSynchronizer;
 
 impl SchemaSynchronizer {
     /// Needs a role allowed to create extensions, or pg_trgm installed beforehand.
-    pub const TRIGRAM_EXTENSION_SQL: &'static str = "CREATE EXTENSION IF NOT EXISTS pg_trgm";
-    pub const JSONB: &'static str = "jsonb";
+    pub(crate) const TRIGRAM_EXTENSION_SQL: &'static str = "CREATE EXTENSION IF NOT EXISTS pg_trgm";
+    pub(crate) const JSONB: &'static str = "jsonb";
 
     pub async fn synchronize(environment: &mut Environment) -> Result<SchemaReport, OrmError> {
         let registry = environment.registry().clone();
