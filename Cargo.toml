@@ -70,7 +70,7 @@ http-body-util = "0.1.5"
 httparse = "1.10.1"
 image = { version = "0.25.10", default-features = false }
 ipnet = "2.12.3"
-lettre = { version = "0.11.25", default-features = false }
+lettre = { version = "0.11.26", default-features = false }
 lopdf = { version = "0.48.0", default-features = false }
 phonenumber = "0.3.10"
 proc-macro2 = "1.0.107"
