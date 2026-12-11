@@ -7,16 +7,11 @@ use crate::records::CompanyRule;
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
-/// Checks that records may go through some operations: the multi-company
-/// rule always, and the access policy's rules when the environment enforces
-/// them. Both are one query; nothing runs when no rule restricts records.
 pub(crate) struct RecordGuard;
 
 impl RecordGuard {
     pub(crate) const ALIAS: &'static str = "r0";
 
-    /// The rules of the operations, failing on one the user may not do at
-    /// all. Empty when the environment does not enforce access.
     pub(crate) async fn rules(
         environment: &mut Environment,
         model: &str,
@@ -37,7 +32,6 @@ impl RecordGuard {
         Ok(rules)
     }
 
-    /// Fails unless every record passes the company rule and the rules.
     pub(crate) async fn ensure(
         environment: &mut Environment,
         model: &str,
@@ -54,10 +48,6 @@ impl RecordGuard {
         Err(Self::refuse(model, rules, denied))
     }
 
-    /// After a create or a write by a user: fails unless the records still
-    /// meet the rules and the company rule, so nobody creates or moves a
-    /// record into a company they are not in. No query when neither
-    /// restricts records.
     pub(crate) async fn ensure_after(
         environment: &mut Environment,
         model: &str,
@@ -74,7 +64,6 @@ impl RecordGuard {
         Err(Self::refuse(model, rules, denied))
     }
 
-    /// The records that fail the company rule or one of the rules.
     async fn outside(
         environment: &mut Environment,
         model: &str,
@@ -101,8 +90,6 @@ impl RecordGuard {
             .collect()
     }
 
-    /// What a record (aliased `ALIAS`) must meet: the company rule and the
-    /// rules; `None` when nothing restricts records.
     pub(crate) fn condition(
         environment: &Environment,
         schema: &ModelSchema,

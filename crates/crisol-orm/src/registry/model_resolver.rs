@@ -4,9 +4,6 @@ use crisol_core::{CrisolError, FieldDefinition, FieldKind};
 
 use super::{ConstraintRegistration, ExtensionRegistration, ModelSchema};
 
-/// Resolves Odoo-style inheritance: applies the modules' extensions, gives
-/// every model the fields of the abstract models it inherits (mixins), adds
-/// the registered constraints and settles each model's record name.
 pub(crate) struct ModelResolver {
     pub(crate) models: BTreeMap<String, ModelSchema>,
     pub(crate) abstract_models: BTreeMap<String, ModelSchema>,
@@ -49,9 +46,6 @@ impl ModelResolver {
         Ok(())
     }
 
-    /// Gives every model the fields of the abstract models it inherits
-    /// (those they inherit first), keeping the fields it declares itself,
-    /// and lists them all in its `inherit`.
     pub(crate) fn apply_mixins(&mut self) -> Result<(), CrisolError> {
         let names: Vec<String> = self.abstract_models.keys().cloned().collect();
         for name in &names {
@@ -79,7 +73,6 @@ impl ModelResolver {
         Ok(())
     }
 
-    /// An abstract model with the fields of the abstract models it inherits.
     fn resolve_mixin(
         &self,
         name: &str,
@@ -114,8 +107,6 @@ impl ModelResolver {
         Ok(schema)
     }
 
-    /// Adds the mixin's fields the model lacks, owned by the modules that
-    /// declared them on the mixin.
     fn take_mixin(schema: &mut ModelSchema, mixin: &ModelSchema) {
         for field in mixin.fields() {
             if schema.has_field(&field.name) {
@@ -153,9 +144,6 @@ impl ModelResolver {
         Ok(())
     }
 
-    /// A monetary field without a `currency_field` takes the model's
-    /// `currency_id` when it has that many2one (Odoo's `get_currency_field`);
-    /// one with `digits` is an exact decimal (a rate), not an amount.
     pub(crate) fn resolve_currency_fields(models: &mut BTreeMap<String, ModelSchema>) {
         for schema in models.values_mut() {
             let has_currency = schema
@@ -181,8 +169,6 @@ impl ModelResolver {
         }
     }
 
-    /// A model's `rec_name` is a single-valued field; without one, `name`
-    /// when it has that field.
     pub(crate) fn resolve_record_names(
         models: &mut BTreeMap<String, ModelSchema>,
     ) -> Result<(), CrisolError> {

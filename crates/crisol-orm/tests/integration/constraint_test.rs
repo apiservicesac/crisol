@@ -7,7 +7,6 @@ use crisol_core::{
 };
 use crisol_orm::{Module, OrmError, RegistryBuilder};
 
-/// Refuses a discount above the price.
 struct DiscountBelowPrice;
 
 impl DiscountBelowPrice {
@@ -30,7 +29,6 @@ impl ModelConstraint for DiscountBelowPrice {
     }
 }
 
-/// Refuses codes with spaces.
 struct CodeWithoutSpaces;
 
 impl CodeWithoutSpaces {

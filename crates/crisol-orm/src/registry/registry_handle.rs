@@ -2,9 +2,6 @@ use std::sync::{Arc, RwLock};
 
 use super::Registry;
 
-/// The registry every new request and job uses. Installing or uninstalling
-/// modules replaces it; requests and jobs already running keep the one they
-/// started with.
 #[derive(Clone)]
 pub struct RegistryHandle {
     current: Arc<RwLock<Arc<Registry>>>,

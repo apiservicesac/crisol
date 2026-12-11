@@ -4,9 +4,6 @@ use crisol_core::{CrisolError, FieldValues};
 
 use crate::ModelSchema;
 
-/// Values written to related and delegated fields, taken out of a row and
-/// grouped by the many2one they go through, renamed to the linked model's
-/// fields: `{"partner_id": {"lang": "es_PE"}}`.
 pub(crate) struct RelatedValues;
 
 impl RelatedValues {

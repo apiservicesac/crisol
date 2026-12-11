@@ -1,19 +1,14 @@
 use crate::sql::SqlFragment;
 
-/// What a user may do with one operation on one model, compiled once and
-/// cached: whether the operation is granted at all, and on which records.
 #[derive(Debug, Clone)]
 pub struct AccessRule {
     pub model: String,
     pub operation: String,
-    /// Some grant gives the operation and no prohibition takes it away.
     pub allowed: bool,
-    /// Records the operation applies to; `None` means every record.
     pub predicate: Option<SqlFragment>,
 }
 
 impl AccessRule {
-    /// Every record, as the superuser sees them.
     pub fn unrestricted(model: &str, operation: &str) -> Self {
         Self {
             model: model.to_owned(),
@@ -31,7 +26,6 @@ impl AccessRule {
         }
     }
 
-    /// The record condition to add to queries, `None` when it holds for all.
     pub fn record_predicate(&self) -> Option<&SqlFragment> {
         self.predicate
             .as_ref()

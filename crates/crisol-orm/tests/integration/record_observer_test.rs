@@ -7,7 +7,6 @@ use crisol_orm::{Environment, ModelSchema, Module, OrmError, RecordObserver, Reg
 
 use crate::support::TestDatabase;
 
-/// Writes down what it is told, with the previous values of tracked fields.
 struct EventLog {
     events: Arc<Mutex<Vec<String>>>,
 }

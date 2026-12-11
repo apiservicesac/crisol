@@ -1,5 +1,3 @@
-/// A translation file of a module, by its path inside the module:
-/// `i18n/es.po`, `i18n_extra/es_PE.po`, or the template `i18n/base.pot`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModuleTranslationFile {
     pub path: String,
@@ -17,12 +15,10 @@ impl ModuleTranslationFile {
         }
     }
 
-    /// `i18n` or `i18n_extra`.
     pub fn folder(&self) -> &str {
         self.path.rsplit_once('/').map_or("", |(folder, _)| folder)
     }
 
-    /// The language of a `.po` file (`es_PE` for `i18n/es_PE.po`); `None` for templates.
     pub fn language(&self) -> Option<&str> {
         self.file_name()
             .strip_suffix(Self::TRANSLATION_EXTENSION)

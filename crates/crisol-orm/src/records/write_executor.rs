@@ -12,9 +12,6 @@ use crate::access::{NestedWriteGuard, Operation, RecordGuard};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, FieldAttachments, ModelSchema, OrmError, RecordObserver};
 
-/// Writes the same values on many records: one UPDATE for the columns, then
-/// many2many replacement, new one2many children, related and delegated values
-/// on the linked records, and change propagation.
 pub(crate) struct WriteExecutor;
 
 impl WriteExecutor {
@@ -61,7 +58,6 @@ impl WriteExecutor {
         Ok(())
     }
 
-    /// Reads what the observers want, then writes; answers what was read.
     async fn write_observed(
         environment: &mut Environment,
         model: &str,
@@ -74,8 +70,6 @@ impl WriteExecutor {
         Ok(previous)
     }
 
-    /// The values the observers want before the write, of the written
-    /// fields they watch, with each record's id; read as the superuser.
     async fn previous_values(
         environment: &mut Environment,
         model: &str,
@@ -102,8 +96,6 @@ impl WriteExecutor {
         ReadExecutor::read(environment, model, ids, &names).await
     }
 
-    /// Writing `active` alone archives or restores (operation `archive`);
-    /// any other field needs `write`.
     fn operations(values: &FieldValues) -> Vec<&'static str> {
         let mut operations = Vec::with_capacity(2);
         if values
@@ -118,9 +110,6 @@ impl WriteExecutor {
         operations
     }
 
-    /// Writes the records; when the inverses of the written fields read
-    /// stored fields the values lack, each record is written with its own
-    /// current values of them, so each inverse sees its record.
     async fn write_with_inverse_inputs(
         environment: &mut Environment,
         model: &str,
@@ -219,8 +208,6 @@ impl WriteExecutor {
         ConstraintChecker::check(environment, model, ids, Some(&changed)).await
     }
 
-    /// Writes related and delegated values on the records the link points to:
-    /// one query for the distinct links, then one write on the linked model.
     async fn write_linked(
         environment: &mut Environment,
         schema: &ModelSchema,

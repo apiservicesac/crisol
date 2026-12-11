@@ -7,7 +7,6 @@ use crisol_core::{
 };
 use crisol_orm::{Module, RegistryBuilder};
 
-/// Copies a text field, in upper case.
 struct Upper(&'static str);
 
 impl FieldComputer for Upper {

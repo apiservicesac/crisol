@@ -5,17 +5,9 @@ use crisol_core::BoxFuture;
 use super::{FieldAccess, FieldAccessLevel};
 use crate::{Environment, OrmError};
 
-/// The field access of a model for the environment's user: what the policy
-/// grants, narrowed by the fields hidden from everyone and by the access to
-/// the `_inherits` parents the model's delegated fields come from.
 pub(crate) struct FieldAccessResolver;
 
 impl FieldAccessResolver {
-    /// Hidden and read-only fields of `model`, `None` when access is not enforced.
-    /// Sensitive fields (password hashes, secrets, tokens) are hidden from
-    /// everyone: no read, search, order, grouping or write reaches them
-    /// outside `as_superuser`. Fields delegated from an `_inherits` parent
-    /// carry the parent's access as well.
     pub(crate) fn resolve<'a>(
         environment: &'a mut Environment,
         model: &'a str,

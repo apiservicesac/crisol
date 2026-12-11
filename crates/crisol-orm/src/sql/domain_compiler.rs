@@ -8,18 +8,11 @@ use super::{ColumnValues, SqlIdentifier, SqlParameters, TranslatedText};
 use crate::access::ReadAccess;
 use crate::{FieldAttachments, ModelSchema, OrmError, Registry};
 
-/// Compiles a domain into a SQL condition with bound parameters.
-/// Relations become `IN (SELECT ...)` or `EXISTS (...)` subqueries that the
-/// planner handles well; there is no implicit join explosion. Related and
-/// delegated fields compile through their path: `link IN (SELECT ...)`.
 pub struct DomainCompiler<'a> {
     registry: &'a Registry,
     parameters: &'a mut SqlParameters,
-    /// Language of translatable fields.
     language: &'a str,
     alias_count: usize,
-    /// The user's read rules for the subqueries on comodels; `None` (grant
-    /// domains, the superuser) compiles relations over every record.
     read_access: Option<&'a ReadAccess>,
 }
 
@@ -38,7 +31,6 @@ impl<'a> DomainCompiler<'a> {
         }
     }
 
-    /// Relations only match the comodel records the user may read.
     pub(crate) fn with_read_access(mut self, read_access: &'a ReadAccess) -> Self {
         self.read_access = Some(read_access);
         self
@@ -142,7 +134,6 @@ impl<'a> DomainCompiler<'a> {
         }
     }
 
-    /// `partner_id.name = x`, `order_line any [...]`: a subquery on the comodel.
     fn relation(
         &mut self,
         schema: &ModelSchema,
@@ -209,7 +200,6 @@ impl<'a> DomainCompiler<'a> {
         })
     }
 
-    /// `('line_ids', 'in', [1, 2])` or `('tag_ids', '=', false)` on x2many fields.
     fn relation_ids(
         &mut self,
         schema: &ModelSchema,
@@ -315,8 +305,6 @@ impl<'a> DomainCompiler<'a> {
         })
     }
 
-    /// Binary columns hold content references and properties are free-form
-    /// JSON: both can only be tested for being set (`!= false`) or empty (`= false`).
     fn check_operator(
         field: &FieldDefinition,
         operator: DomainOperator,

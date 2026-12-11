@@ -6,9 +6,6 @@ use super::{MethodOverride, MethodRegistration, ModelSchema};
 use crate::access::Operation;
 use crate::{MethodChain, MethodDefinition, MethodLink};
 
-/// Chains each model's methods: the declaration first, then the overrides
-/// of the modules depending on it in load order; models get the methods of
-/// the abstract models they inherit, with the overrides made on those.
 pub(crate) struct MethodChainBuilder<'registry> {
     models: &'registry BTreeMap<String, ModelSchema>,
     abstract_models: &'registry BTreeMap<String, ModelSchema>,
@@ -92,8 +89,6 @@ impl<'registry> MethodChainBuilder<'registry> {
             .collect())
     }
 
-    /// Gives every model the methods of the abstract models it inherits,
-    /// unless it declares a method of the same name itself.
     fn inherit_methods(
         &self,
         chains: &mut HashMap<(String, String), (MethodDefinition, Vec<MethodLink>)>,
@@ -129,8 +124,6 @@ impl<'registry> MethodChainBuilder<'registry> {
         Ok(())
     }
 
-    /// A named permission declared on an abstract model (`mail.thread.post`)
-    /// becomes the same operation of each model inheriting it.
     fn own_permission(model: &str, permission: Option<String>) -> Option<String> {
         let permission = permission?;
         let operation = permission.rsplit('.').next().unwrap_or_default();

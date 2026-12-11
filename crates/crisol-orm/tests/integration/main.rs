@@ -1,6 +1,3 @@
-//! Every integration test of the crate in one binary, so they all run in
-//! parallel. Modules are public, as each test file was a crate root before.
-
 pub mod access_policy_test;
 pub mod access_test;
 pub mod binary_field_test;

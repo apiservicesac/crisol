@@ -8,16 +8,10 @@ use crate::records::ParentPathMaintainer;
 use crate::sql::{ColumnType, ConstraintName, SqlIdentifier, SqlStatement, TranslatedText};
 use crate::{Environment, ModelSchema, OrmError};
 
-/// Brings the database in line with the registry. It only adds tables,
-/// columns, foreign keys and indexes, turns the column of a field that
-/// became translatable into `jsonb` (the old text becomes its `en_US`
-/// value, like Odoo) and lifts `NOT NULL` from the column of a field that
-/// is not required any more; it never drops anything. Destructive changes
-/// go in explicit, versioned module migrations.
 pub struct SchemaSynchronizer;
 
 impl SchemaSynchronizer {
-    /// Needs a role allowed to create extensions, or pg_trgm installed beforehand.
+    // Needs a role allowed to create extensions, or pg_trgm installed beforehand.
     pub(crate) const TRIGRAM_EXTENSION_SQL: &'static str = "CREATE EXTENSION IF NOT EXISTS pg_trgm";
     pub(crate) const JSONB: &'static str = "jsonb";
 
@@ -91,7 +85,6 @@ impl SchemaSynchronizer {
         Ok(report)
     }
 
-    /// Creates the table of a model with its magic columns.
     async fn create_table(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -117,8 +110,6 @@ impl SchemaSynchronizer {
         Ok(())
     }
 
-    /// Turns the column of a field that became translatable into `jsonb`
-    /// and lifts `NOT NULL` from a field that is not required any more.
     async fn update_column(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -152,8 +143,6 @@ impl SchemaSynchronizer {
         Ok(())
     }
 
-    /// Adds the column of a field; a new `parent_path` of an existing table
-    /// is filled at once.
     async fn add_column(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -178,7 +167,6 @@ impl SchemaSynchronizer {
         Ok(())
     }
 
-    /// The foreign key of a many2one, or the table of a many2many with its index.
     async fn ensure_relation(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -240,8 +228,6 @@ impl SchemaSynchronizer {
         Ok(())
     }
 
-    /// The btree and trigram indexes a stored, untranslated field asks for;
-    /// `pg_trgm` is created before the first trigram index.
     async fn ensure_field_indexes(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -271,7 +257,6 @@ impl SchemaSynchronizer {
         Ok(())
     }
 
-    /// The unique indexes and the SQL checks a model declares.
     async fn ensure_table_constraints(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -315,7 +300,6 @@ impl SchemaSynchronizer {
         )
     }
 
-    /// NOT NULL is only set on new tables: existing rows may lack a value.
     fn add_column_sql(
         table: &str,
         field: &FieldDefinition,
@@ -333,13 +317,10 @@ impl SchemaSynchronizer {
         ))
     }
 
-    /// Whether the field's column is `NOT NULL`: required, and given by
-    /// whoever writes the record rather than computed or related.
     fn needs_not_null(field: &FieldDefinition) -> bool {
         field.required && !field.is_computed() && field.related.is_none()
     }
 
-    /// `{"en_US": <old text>}`, keeping empty values empty.
     fn translatable_column_sql(table: &str, column: &str) -> Result<String, OrmError> {
         let column = SqlIdentifier::quote(column)?;
         Ok(format!(
@@ -370,9 +351,6 @@ impl SchemaSynchronizer {
         ))
     }
 
-    /// The first column of the model's default order when no btree index
-    /// starts with it (`id` has its primary key, unique constraints their
-    /// index): every list would sort the whole table.
     fn unindexed_order(schema: &ModelSchema) -> Option<&str> {
         let first = schema.order.split(',').next()?.split_whitespace().next()?;
         let field = schema.field(first).ok()?;
@@ -388,7 +366,6 @@ impl SchemaSynchronizer {
             .then_some(field.name.as_str())
     }
 
-    /// The indexes of a field: one, or a btree and a trigram index.
     fn field_index_sql(table: &str, field: &FieldDefinition) -> Result<Vec<String>, OrmError> {
         match field.index {
             FieldIndex::Prefix => Ok(vec![Self::prefix_index_sql(table, &field.name)?]),
@@ -457,7 +434,6 @@ impl SchemaSynchronizer {
         ))
     }
 
-    /// `(table, column)` → data type.
     async fn existing_columns(
         environment: &mut Environment,
     ) -> Result<HashMap<(String, String), String>, OrmError> {
@@ -476,7 +452,6 @@ impl SchemaSynchronizer {
             .collect()
     }
 
-    /// `(table, column)` of the columns declared `NOT NULL`.
     async fn not_null_columns(
         environment: &mut Environment,
     ) -> Result<HashSet<(String, String)>, OrmError> {
@@ -490,7 +465,6 @@ impl SchemaSynchronizer {
             .collect()
     }
 
-    /// Names of the foreign keys and checks already in the schema.
     async fn existing_constraints(
         environment: &mut Environment,
     ) -> Result<HashSet<String>, OrmError> {

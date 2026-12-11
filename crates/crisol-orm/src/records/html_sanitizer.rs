@@ -2,10 +2,6 @@ use std::collections::{HashMap, HashSet};
 
 use ammonia::Builder;
 
-/// Cleans the markup written to `html` fields with an allow-list (ammonia):
-/// formatting, lists, tables, links and images survive; scripts, styles,
-/// event handlers, forms, frames, SVG and MathML are removed, links get
-/// `rel="noopener noreferrer"` and only web, mail and phone URLs are kept.
 pub struct HtmlSanitizer {
     builder: Builder<'static>,
 }
@@ -64,7 +60,6 @@ impl HtmlSanitizer {
         "vertical-align",
     ];
     pub(crate) const URL_SCHEMES: [&'static str; 4] = ["http", "https", "mailto", "tel"];
-    /// Elements removed together with their content, not just unwrapped.
     pub(crate) const REMOVED_WITH_CONTENT: [&'static str; 2] = ["script", "style"];
     pub(crate) const LINK_REL: &'static str = "noopener noreferrer";
 

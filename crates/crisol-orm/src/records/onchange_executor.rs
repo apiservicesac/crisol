@@ -5,14 +5,6 @@ use crisol_core::{FieldComputation, FieldDefinition, FieldValues, InverseSource,
 use super::{ComputeRunner, DefaultResolver, ReadExecutor};
 use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 
-/// What changing one field of a form changes in the others, before saving
-/// (Odoo's `onchange`): the inverse of the changed field when it has one (and those of the fields it gives),
-/// then the onchange methods watching the fields changed so far (each once,
-/// Odoo's `@api.onchange`), then the related fields whose link changed, then every computed field of the record whose dependencies changed, in
-/// dependency order, from the form's values. Without a changed field, the
-/// form is a new record: the defaults of the fields it lacks, then every
-/// related and computed field it lacks. Paths through many2one fields read the linked
-/// records. Nothing is written.
 pub(crate) struct OnchangeExecutor;
 
 impl OnchangeExecutor {
@@ -90,8 +82,6 @@ impl OnchangeExecutor {
         Ok(result)
     }
 
-    /// Runs the inverse of the changed field, then those of the fields it
-    /// gives, each once.
     async fn apply_inverses(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -127,8 +117,6 @@ impl OnchangeExecutor {
         Ok(())
     }
 
-    /// Computes, in dependency order, the computed fields whose
-    /// dependencies changed (every one the form lacks for a new record).
     async fn recompute(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -175,9 +163,6 @@ impl OnchangeExecutor {
         Ok(())
     }
 
-    /// Runs each onchange method watching a changed field, once, with the
-    /// form's values; the values it answers join the form and may run
-    /// other onchange methods.
     async fn run_onchange_methods(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -209,8 +194,6 @@ impl OnchangeExecutor {
         }
     }
 
-    /// Every field computed from its record, each after the computed fields
-    /// it depends on.
     fn computed_in_order(schema: &ModelSchema) -> Vec<&FieldDefinition> {
         let mut pending: Vec<&FieldDefinition> = schema
             .fields()
@@ -239,11 +222,6 @@ impl OnchangeExecutor {
         ordered
     }
 
-    /// The value of a path dependency (`"parent_id.lang"`) for the linked
-    /// record the form points to.
-    /// The related fields (not delegated) whose link the form changed, or
-    /// that a new record lacks: their value read through the link, as Odoo
-    /// computes related fields in a form.
     async fn refresh_related(
         environment: &mut Environment,
         schema: &ModelSchema,

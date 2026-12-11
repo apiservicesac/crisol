@@ -8,11 +8,6 @@ use sqlx::Row;
 use crate::sql::{SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
-/// The defaults of one create call, resolved once for every row: values of
-/// the defaults providers (`ir.default`, many2many lists included), then dynamic defaults taken from the
-/// environment (today in the user's timezone, UTC without one, the user's
-/// language and timezone), then the
-/// fields' constant defaults.
 pub(crate) struct DefaultResolver {
     provided: FieldValues,
     user: Value,
@@ -76,7 +71,6 @@ impl DefaultResolver {
         })
     }
 
-    /// Today's date in the user's timezone, from PostgreSQL's timezone database.
     async fn today_in(
         environment: &mut Environment,
         timezone: &str,
@@ -95,8 +89,6 @@ impl DefaultResolver {
         Ok(row.try_get::<NaiveDate, _>(0)?)
     }
 
-    /// Fills the many2many fields the caller left out with the provided
-    /// defaults, before the links are split from the row.
     pub(crate) fn apply_links(&self, schema: &ModelSchema, row: &mut FieldValues) {
         for (field_name, value) in self.provided.iter() {
             let links = schema
@@ -108,7 +100,6 @@ impl DefaultResolver {
         }
     }
 
-    /// Fills every column of the row that the caller left out and has a default.
     pub(crate) fn apply(&self, schema: &ModelSchema, row: &mut FieldValues) {
         for (field_name, value) in self.provided.iter() {
             let column = schema

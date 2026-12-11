@@ -6,9 +6,6 @@ use super::{ComputeRunner, ReadExecutor};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 
-/// Recomputes stored same-record fields whose dependencies changed: one read
-/// of the dependencies, one compute batch per field, one UPDATE ... FROM
-/// unnest(...).
 pub(crate) struct SameRecordRecomputer;
 
 impl SameRecordRecomputer {
@@ -76,9 +73,6 @@ impl SameRecordRecomputer {
         Ok(targets.iter().map(|field| field.name.clone()).collect())
     }
 
-    /// Computed fields depending on a changed field, including fields that
-    /// depend on other computed fields of the same record; a field written
-    /// itself keeps the written value.
     fn affected_fields<'a>(
         computed: impl Iterator<Item = &'a FieldDefinition>,
         changed: &BTreeSet<String>,

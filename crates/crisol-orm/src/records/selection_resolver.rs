@@ -4,9 +4,6 @@ use crisol_core::{CrisolError, FieldDefinition, FieldKind, FieldValues, Selectio
 
 use crate::{Environment, ModelSchema, OrmError, RecordSet, Registry};
 
-/// The options of selection fields, the dynamic ones (`selection =
-/// "method"`, Odoo's `selection='_lang_get'`) asked to their method once per
-/// field and resolver, and checks written values against them.
 #[derive(Default)]
 pub struct SelectionResolver {
     known: HashMap<(String, String), Vec<SelectionOption>>,
@@ -17,8 +14,6 @@ impl SelectionResolver {
         Self::default()
     }
 
-    /// The options of a field; related and delegated fields take those of
-    /// the field they copy.
     pub async fn options(
         &mut self,
         environment: &mut Environment,
@@ -49,8 +44,6 @@ impl SelectionResolver {
         Ok(options)
     }
 
-    /// Fails when a value written on a dynamic selection of the model is not
-    /// one of its options.
     pub async fn check(
         &mut self,
         environment: &mut Environment,
@@ -77,8 +70,6 @@ impl SelectionResolver {
         Ok(())
     }
 
-    /// The model and field a field takes its options from, following
-    /// related and delegated paths.
     fn source<'a>(
         schema: &'a ModelSchema,
         registry: &'a Registry,

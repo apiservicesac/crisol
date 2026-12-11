@@ -1,6 +1,3 @@
-/// The operations a permission can grant. Besides these, a model method can
-/// declare a named operation (`#[api(write, permission = "sale.order.confirm")]`
-/// grants `confirm` on `sale.order`).
 pub struct Operation;
 
 impl Operation {
@@ -12,7 +9,6 @@ impl Operation {
     pub const EXPORT: &'static str = "export";
     pub const IMPORT: &'static str = "import";
     pub const PRINT: &'static str = "print";
-    /// Every operation of the model, named ones included.
     pub const ALL: &'static str = "*";
 
     pub const STANDARD: [&'static str; 8] = [
@@ -30,7 +26,6 @@ impl Operation {
         Self::STANDARD.contains(&operation)
     }
 
-    /// Whether `operation` is a valid name: lowercase letters, digits and `_`.
     pub fn is_valid_name(operation: &str) -> bool {
         operation == Self::ALL
             || (!operation.is_empty()
@@ -43,8 +38,6 @@ impl Operation {
                 }))
     }
 
-    /// The operation part of a permission name: `sale.order.confirm` on
-    /// `sale.order` is `confirm`; `None` when the name is not of that model.
     pub fn from_permission<'a>(model: &str, permission: &'a str) -> Option<&'a str> {
         permission
             .strip_prefix(model)

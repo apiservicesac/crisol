@@ -7,8 +7,6 @@ use crisol_core::{
 };
 use crisol_orm::{DefaultsProvider, Environment, Module, OrmError, RegistryBuilder};
 
-/// Stands in for `ir.default`: priority 5 and the first user as follower on
-/// every new task.
 struct StoredDefaults;
 
 impl DefaultsProvider for StoredDefaults {

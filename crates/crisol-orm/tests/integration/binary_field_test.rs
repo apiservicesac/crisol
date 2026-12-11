@@ -12,7 +12,6 @@ use crisol_orm::{
 };
 use serde_json::json;
 
-/// A 1×1 PNG.
 const PIXEL_PNG: &[u8] = b"\x89\x50\x4e\x47\x0d\x0a\x1a\x0a\x00\x00\x00\x0d\x49\x48\x44\x52\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\x0d\x49\x44\x41\x54\x78\xda\x63\xfc\xcf\xc0\x50\x0f\x00\x04\x85\x01\x80\x84\xa9\x8c\x21\x00\x00\x00\x00\x49\x45\x4e\x44\xae\x42\x60\x82";
 
 struct DocumentModule;
@@ -33,7 +32,6 @@ impl Module for DocumentModule {
     }
 }
 
-/// The columns `FieldAttachments` writes; base declares the full model.
 fn attachment_model() -> ModelDefinition {
     ModelDefinition::new("ir.attachment", "Attachment")
         .field(FieldDefinition::char("name"))

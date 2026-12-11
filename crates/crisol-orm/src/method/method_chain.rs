@@ -3,15 +3,12 @@ use std::sync::Arc;
 use super::{MethodExposure, MethodLink};
 use crate::access::Operation;
 
-/// Every implementation of a method, from the original (index 0) to the
-/// override of the last loaded module. Calls enter at the last link.
 #[derive(Clone)]
 pub struct MethodChain {
     pub model: String,
     pub method: String,
     pub exposure: MethodExposure,
     pub description: String,
-    /// The named permission of the method, see `MethodDefinition::permission`.
     pub permission: Option<String>,
     links: Arc<[MethodLink]>,
 }
@@ -39,8 +36,6 @@ impl MethodChain {
         self
     }
 
-    /// The operation a caller needs on the records: the named permission's,
-    /// else `read` or `write` after the exposure; none for private methods.
     pub fn operation(&self) -> Option<&str> {
         match (&self.permission, self.exposure) {
             (Some(permission), _) => Operation::from_permission(&self.model, permission),
@@ -62,7 +57,6 @@ impl MethodChain {
         self.links.is_empty()
     }
 
-    /// Modules in call order: the outermost override first, the original last.
     pub fn call_order(&self) -> Vec<&str> {
         self.links
             .iter()

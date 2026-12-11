@@ -7,18 +7,11 @@ use super::{AttachmentStore, FieldAttachments};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, OrmError};
 
-/// Deletes the stored contents no `ir.attachment` row points to any more
-/// (Odoo's `_gc_file_store`). Contents written during the last `grace`
-/// period are kept: a transaction that has not committed yet may be about
-/// to reference them.
 pub struct AttachmentGarbageCollector;
 
 impl AttachmentGarbageCollector {
-    /// Odoo keeps files touched by running transactions; Crisol keeps the
-    /// files of the last hour.
     pub const DEFAULT_GRACE: Duration = Duration::from_secs(60 * 60);
 
-    /// Returns the number of contents deleted.
     pub async fn collect(
         environment: &mut Environment,
         store: &dyn AttachmentStore,

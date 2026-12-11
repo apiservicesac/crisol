@@ -7,10 +7,6 @@ use super::StoredContent;
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError, Registry};
 
-/// Binary and image fields as Odoo keeps them: no column, one `ir.attachment`
-/// row per record and field (`res_model`, `res_field`, `res_id`) pointing at
-/// the content by its `checksum`. The model is declared by `base`; this type
-/// only relies on the columns of `REQUIRED_FIELDS`.
 pub struct FieldAttachments;
 
 impl FieldAttachments {
@@ -26,11 +22,8 @@ impl FieldAttachments {
         "file_size",
         "mimetype",
     ];
-    /// `type` of attachments whose content is in the store.
     pub const BINARY_TYPE: &'static str = "binary";
 
-    /// Fails when a model has binary fields but `ir.attachment` is missing
-    /// or lacks one of the columns this type writes.
     pub fn validate(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
         let owner = models.values().find_map(|schema| {
             schema
@@ -60,7 +53,6 @@ impl FieldAttachments {
         }
     }
 
-    /// The content references of `fields` for every record: one query.
     pub(crate) async fn read(
         environment: &mut Environment,
         model: &str,
@@ -89,9 +81,6 @@ impl FieldAttachments {
         Ok(references)
     }
 
-    /// Sets one field on many records: the previous attachments of those
-    /// records and field are deleted, then one row per record is inserted
-    /// when there is a content (`None` clears the field).
     pub async fn replace(
         environment: &mut Environment,
         model: &str,
@@ -104,7 +93,6 @@ impl FieldAttachments {
         Self::replace_each(environment, model, field_name, &entries).await
     }
 
-    /// Sets one field with a value per record (a create of several rows).
     pub(crate) async fn replace_each(
         environment: &mut Environment,
         model: &str,
@@ -178,8 +166,6 @@ impl FieldAttachments {
         Ok(())
     }
 
-    /// Deletes every attachment of deleted records, of their fields or not,
-    /// as Odoo's `unlink` does. Nothing happens without `ir.attachment`.
     pub(crate) async fn delete_for_records(
         environment: &mut Environment,
         model: &str,
@@ -201,8 +187,6 @@ impl FieldAttachments {
         Ok(())
     }
 
-    /// `field != false` (or `= false` when `negate`): whether the record has
-    /// an attachment for the field.
     pub(crate) fn exists_condition(
         schema: &ModelSchema,
         alias: &str,

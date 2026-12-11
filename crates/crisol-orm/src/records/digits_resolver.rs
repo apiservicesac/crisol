@@ -4,9 +4,6 @@ use crisol_core::FieldDigits;
 
 use crate::{Environment, ModelSchema, OrmError};
 
-/// The precision and scale of every float and monetary field of a model
-/// that declares digits, named precisions read once through the registry's
-/// `PrecisionProvider` (Odoo's `get_digits`).
 pub(crate) struct DigitsResolver;
 
 impl DigitsResolver {

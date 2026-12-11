@@ -4,11 +4,6 @@ use crisol_core::{CrisolError, FieldDefinition, FieldIndex, FieldKind, RelatedFi
 
 use super::ModelSchema;
 
-/// Gives every model with `inherits` the fields of its parents, as delegated
-/// related fields over the link. Parents are expanded first, so a chain
-/// (`C` inherits `B` inherits `A`) shows `A`'s fields on `C`; fields that
-/// modules add to a parent, such as localization fields, are included. The
-/// model's own fields win over the parent's.
 pub(crate) struct DelegationResolver;
 
 impl DelegationResolver {

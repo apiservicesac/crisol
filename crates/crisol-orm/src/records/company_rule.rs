@@ -3,8 +3,6 @@ use crisol_core::FieldKind;
 use crate::sql::{SqlIdentifier, SqlParameters};
 use crate::{ModelSchema, OrmError};
 
-/// The automatic multi-company record rule: records of the allowed companies,
-/// or shared records without company. Always an indexable condition.
 pub(crate) struct CompanyRule;
 
 impl CompanyRule {

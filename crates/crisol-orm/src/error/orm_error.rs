@@ -2,7 +2,6 @@ use crisol_core::CrisolError;
 use crisol_transport::TransportError;
 use thiserror::Error;
 
-/// Errors of the ORM: definition problems, validation, access and database failures.
 #[derive(Debug, Error)]
 pub enum OrmError {
     #[error(transparent)]
@@ -32,10 +31,6 @@ pub enum OrmError {
 }
 
 impl From<TransportError> for OrmError {
-    /// A refused file is refused to the user, in English: callers with an
-    /// environment translate it with `Environment::user_error`. A file that
-    /// cannot be read or written fails like the attachment store or the
-    /// PDF engine.
     fn from(error: TransportError) -> Self {
         match error {
             TransportError::Refused(term) => CrisolError::UserError(term.source.to_owned()).into(),

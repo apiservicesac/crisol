@@ -9,7 +9,6 @@ use crisol_orm::{
     RecordSet, RegistryBuilder, SelectionResolver,
 };
 
-/// The languages of `x.language` as `[[code, name], ...]`, Odoo's `_lang_get`.
 struct LanguageOptions;
 
 impl MethodHandler for LanguageOptions {

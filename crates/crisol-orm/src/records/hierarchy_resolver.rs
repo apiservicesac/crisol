@@ -8,11 +8,6 @@ use super::ParentPathMaintainer;
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
-/// Rewrites `child_of` and `parent_of` conditions before a search compiles:
-/// the paths of the given ids are read (one query per condition), then
-/// `child_of` becomes `parent_path =like '1/5/%'` (an indexed prefix search)
-/// and `parent_of` becomes `id in [ancestors]`. On a relational field the
-/// hierarchy is the comodel's: `('categ_id', 'child_of', 5)`.
 pub(crate) struct HierarchyResolver;
 
 impl HierarchyResolver {
@@ -122,7 +117,6 @@ impl HierarchyResolver {
         })
     }
 
-    /// The hierarchical model and the relational path leading to it.
     fn hierarchy(
         registry: &crate::Registry,
         model: &str,

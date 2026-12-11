@@ -5,8 +5,6 @@ use crisol_core::FieldValues;
 use super::FieldAccessLevel;
 use crate::OrmError;
 
-/// The fields of one model a user may not see or not write. Fields not
-/// listed are editable.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FieldAccess {
     model: String,
@@ -24,8 +22,6 @@ impl FieldAccess {
         }
     }
 
-    /// The same access with these levels added; a field keeps its most
-    /// restrictive level.
     pub(crate) fn restricting<'f>(
         &self,
         levels: impl IntoIterator<Item = (&'f str, FieldAccessLevel)>,
@@ -39,7 +35,6 @@ impl FieldAccess {
         access
     }
 
-    /// Everything editable.
     pub fn unrestricted(model: &str) -> Self {
         Self::new(model, HashMap::new())
     }
@@ -59,7 +54,6 @@ impl FieldAccess {
         self.levels.is_empty()
     }
 
-    /// Restricted fields and their level, sorted by name.
     pub fn restricted(&self) -> Vec<(&str, FieldAccessLevel)> {
         let mut restricted: Vec<(&str, FieldAccessLevel)> = self
             .levels
@@ -70,7 +64,6 @@ impl FieldAccess {
         restricted
     }
 
-    /// Fails on the first value of a hidden or read-only field.
     pub(crate) fn ensure_writable(&self, values: &FieldValues) -> Result<(), OrmError> {
         match values
             .field_names()
@@ -81,7 +74,6 @@ impl FieldAccess {
         }
     }
 
-    /// Fails on the first hidden field of the list (groupings, sums).
     pub(crate) fn ensure_visible(&self, field_names: &[&str]) -> Result<(), OrmError> {
         match field_names
             .iter()

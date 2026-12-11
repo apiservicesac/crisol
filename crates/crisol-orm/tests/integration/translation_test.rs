@@ -60,8 +60,6 @@ fn the_fallback_chain_goes_to_the_regional_and_base_languages_then_english() {
     );
 }
 
-/// The terms of `es_PE` come from `es.po`, `es_419.po` then `es_PE.po`,
-/// and a stored value falls back the same way: `es_419` before `es`.
 #[test]
 fn stored_values_of_peruvian_spanish_fall_back_to_latin_american_spanish() {
     assert_eq!(

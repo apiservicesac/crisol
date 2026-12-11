@@ -3,21 +3,15 @@ use serde_json::{Map, Value as Json};
 
 use super::SqlParameters;
 
-/// Values of translatable fields, stored as a `jsonb` object by language
-/// code. Reads fall back along the language's chain (`es_PE`, `es_419`,
-/// `es`, then `en_US`, as its translation files), then to any stored value.
 pub struct TranslatedText;
 
 impl TranslatedText {
-    /// The language every translatable value has: the source of translations.
     pub const SOURCE_LANGUAGE: &'static str = LanguageChain::SOURCE_LANGUAGE;
 
-    /// `es_PE` → `["es_PE", "es_419", "es", "en_US"]`.
     pub fn fallback_chain(language: &str) -> Vec<String> {
         LanguageChain::of(language).lookup_order()
     }
 
-    /// The text for a language out of the stored translations.
     pub fn pick(stored: Option<Json>, language: &str) -> Value {
         let Some(Json::Object(translations)) = stored else {
             return Value::Null;
@@ -29,8 +23,6 @@ impl TranslatedText {
             .map_or(Value::Null, |text| Value::Text(text.to_owned()))
     }
 
-    /// The stored value of a new record: the text in `en_US` and in the
-    /// current language.
     pub fn initial(value: &Value, language: &str) -> Value {
         match value {
             Value::Text(text) => {
@@ -43,8 +35,6 @@ impl TranslatedText {
         }
     }
 
-    /// The SQL text of a translatable column in a language, for searching,
-    /// ordering and grouping: `COALESCE(col->>$1, col->>$2, col->>$3)`.
     pub fn expression(column: &str, language: &str, parameters: &mut SqlParameters) -> String {
         let lookups: Vec<String> = Self::fallback_chain(language)
             .iter()
@@ -53,9 +43,6 @@ impl TranslatedText {
         format!("COALESCE({})", lookups.join(", "))
     }
 
-    /// The SQL assignment that replaces a term-translated value from its
-    /// source language: the other languages are dropped, the translation
-    /// import builds them again from the new terms.
     pub(crate) fn source_assignment(
         column: &str,
         value: &Value,
@@ -69,8 +56,6 @@ impl TranslatedText {
         format!("{column} = jsonb_build_object({source}::text, {text}::text)")
     }
 
-    /// The SQL assignment that sets one language of a translatable column:
-    /// a new value fills `en_US` too, `NULL` clears every language.
     pub fn assignment(
         column: &str,
         value: &Value,

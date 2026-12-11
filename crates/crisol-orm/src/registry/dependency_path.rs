@@ -4,17 +4,11 @@ use crisol_core::{CrisolError, FieldDefinition, FieldKind, RelatedField};
 
 use super::ModelSchema;
 
-/// A dependency of a computed field on a field of a linked record,
-/// `"parent_id.lang"`: every hop but the last is a many2one. It is read like
-/// a non-stored related field and triggers recomputation when its first
-/// many2one changes (Odoo's `@api.depends('parent_id')` reading
-/// `partner.parent_id.lang`).
 pub(crate) struct DependencyPath;
 
 impl DependencyPath {
     pub(crate) const SEPARATOR: char = '.';
 
-    /// The field of the record the dependency starts from.
     pub(crate) fn first_hop(dependency: &str) -> &str {
         dependency
             .split(Self::SEPARATOR)
@@ -22,8 +16,6 @@ impl DependencyPath {
             .unwrap_or(dependency)
     }
 
-    /// A field definition reading the dependency: the field itself, or a
-    /// related field named after the path.
     pub(crate) fn definition(
         models: &BTreeMap<String, ModelSchema>,
         schema: &ModelSchema,

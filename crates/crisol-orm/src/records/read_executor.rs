@@ -9,14 +9,9 @@ use crate::access::{AccessRule, Operation, RecordGuard};
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError, Registry};
 
-/// Reads records: one SELECT for the columns plus one per x2many field and
-/// one per related hop. Only requested fields are loaded; there is no
-/// implicit prefetch.
 pub(crate) struct ReadExecutor;
 
 impl ReadExecutor {
-    /// Reads with the company rule and, when access is enforced, the read
-    /// rule applied; hidden fields are left out of the result.
     pub(crate) async fn read(
         environment: &mut Environment,
         model: &str,
@@ -52,9 +47,6 @@ impl ReadExecutor {
         }
     }
 
-    /// Reads the dependencies of computed fields, without record rules:
-    /// fields of the model or paths through many2one fields
-    /// (`"parent_id.lang"`, see `DependencyPath`).
     pub(crate) async fn read_dependencies(
         environment: &mut Environment,
         model: &str,
@@ -77,7 +69,6 @@ impl ReadExecutor {
             .collect())
     }
 
-    /// Reads without record rules, for the ORM's own recomputations.
     pub(crate) async fn read_unchecked(
         environment: &mut Environment,
         model: &str,
@@ -87,8 +78,6 @@ impl ReadExecutor {
         Self::read_names(environment, model, ids, field_names, None).await
     }
 
-    /// Reads fields by name; with `guard`, the company rule and those rules
-    /// are checked by the SELECT of the columns itself.
     async fn read_names(
         environment: &mut Environment,
         model: &str,
@@ -116,12 +105,6 @@ impl ReadExecutor {
             .collect())
     }
 
-    /// Reads field definitions by id: one SELECT for the columns, one per
-    /// x2many field and, for related fields, one per hop shared by every
-    /// field that follows the same many2one. With `guard`, the SELECT of
-    /// the columns also checks the company rule and the rules (Odoo reads
-    /// with its record rules in the query too), failing before anything
-    /// else is read.
     async fn read_fields(
         environment: &mut Environment,
         model: &str,
@@ -182,9 +165,6 @@ impl ReadExecutor {
         Ok(records)
     }
 
-    /// The fields to read plus the dependencies of the fields computed on
-    /// read that were not asked for (their names are returned to drop them
-    /// from the result), dependencies of dependencies included.
     fn with_dependencies(
         registry: &Registry,
         schema: &ModelSchema,
@@ -218,8 +198,6 @@ impl ReadExecutor {
         Ok((all, added))
     }
 
-    /// Computes the fields computed on read, each after the computed fields
-    /// it depends on, from the values already read: one batch per field.
     async fn compute_on_read(
         environment: &mut Environment,
         model: &str,
@@ -269,8 +247,6 @@ impl ReadExecutor {
         Ok(())
     }
 
-    /// Follows the first hop of each related field, grouped by many2one, and
-    /// reads the rest of the path on the linked records in one batch.
     async fn read_related(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -335,8 +311,6 @@ impl ReadExecutor {
         Ok(())
     }
 
-    /// The field to read on the linked model: the last field itself, or a
-    /// related field over the rest of the path.
     fn remainder(
         environment: &Environment,
         comodel: &str,
@@ -432,8 +406,6 @@ impl ReadExecutor {
         Ok(records)
     }
 
-    /// Binary fields: the content reference of each record's attachment, one
-    /// query for all of them.
     async fn read_contents(
         environment: &mut Environment,
         model: &str,

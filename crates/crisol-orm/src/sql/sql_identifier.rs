@@ -1,7 +1,5 @@
 use crisol_core::CrisolError;
 
-/// Validates and quotes SQL identifiers. Names come from model definitions,
-/// never from users, but they are still checked before reaching SQL.
 pub struct SqlIdentifier;
 
 impl SqlIdentifier {
@@ -26,7 +24,6 @@ impl SqlIdentifier {
         }
     }
 
-    /// `alias."column"`.
     pub fn qualified(alias: &str, name: &str) -> Result<String, CrisolError> {
         Ok(format!("{alias}.{}", Self::quote(name)?))
     }

@@ -5,8 +5,6 @@ use crate::access::{Operation, RecordGuard};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, FieldAttachments, OrmError};
 
-/// Deletes records with one DELETE, then their attachments, and refreshes
-/// the parents' aggregates.
 pub(crate) struct UnlinkExecutor;
 
 impl UnlinkExecutor {

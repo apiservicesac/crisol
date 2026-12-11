@@ -7,7 +7,6 @@ use crisol_core::{
 };
 use crisol_orm::{Module, RegistryBuilder, SearchOptions};
 
-/// `kind`: `company` for companies, `person` otherwise (Odoo's `company_type`).
 struct ContactKind;
 
 impl FieldComputer for ContactKind {
@@ -42,7 +41,6 @@ impl FieldSearch for ContactKind {
     }
 }
 
-/// `nickname`: the name in lower case, unless someone wrote another one.
 struct Nickname;
 
 impl FieldComputer for Nickname {
@@ -54,8 +52,6 @@ impl FieldComputer for Nickname {
     }
 }
 
-/// `lang`: the parent's language when there is a parent, else the record's
-/// own (Odoo's `res.partner._compute_lang`).
 struct LanguageFromParent;
 
 impl FieldComputer for LanguageFromParent {
@@ -74,7 +70,6 @@ impl FieldComputer for LanguageFromParent {
     }
 }
 
-/// `parent_name`: the name of the parent, read through the path.
 struct ParentName;
 
 impl FieldComputer for ParentName {
@@ -83,7 +78,6 @@ impl FieldComputer for ParentName {
     }
 }
 
-/// `label`: the name followed by the kind, computed from another computed field.
 struct ContactLabel;
 
 impl FieldComputer for ContactLabel {
@@ -93,8 +87,6 @@ impl FieldComputer for ContactLabel {
     }
 }
 
-/// `vip`: whether the comma separated `tags` hold `vip`; writing it adds
-/// or removes that tag and keeps the record's others.
 struct VipTag;
 
 impl VipTag {
@@ -127,9 +119,6 @@ impl FieldInverse for VipTag {
     }
 }
 
-/// `secret_word`: a value that only lives in a form, as the password of an
-/// identity check: it depends on the record's id, reads empty and keeps
-/// nothing when written.
 struct FormOnlyWord;
 
 impl FieldComputer for FormOnlyWord {

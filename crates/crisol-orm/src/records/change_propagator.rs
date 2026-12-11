@@ -7,18 +7,9 @@ use super::{AggregateRefresher, ChangeOrigin, RelatedRefresher, SameRecordRecomp
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{AggregateTrigger, Environment, ModelSchema, OrmError};
 
-/// After a change, recomputes what depends on it, explicitly and set-based:
-/// stored related fields of the changed records, same-record fields (after a
-/// create, those depending on `id` or on a stored related field, which only
-/// get their values once the rows exist), stored
-/// related fields of other records copying them, then the parents'
-/// aggregates and whatever depends on those. Every step is declared in the
-/// registry.
 pub(crate) struct ChangePropagator;
 
 impl ChangePropagator {
-    /// `previous_parents`: parent ids per inverse field, read before the change
-    /// (records moved to another parent, or deleted).
     pub(crate) fn propagate<'a>(
         environment: &'a mut Environment,
         model: &'a str,
@@ -46,11 +37,6 @@ impl ChangePropagator {
         })
     }
 
-    /// After a create: the stored related fields and the same-record
-    /// fields depending on them or on `id` that could not be prepared
-    /// before the INSERT (`prepared` lists those that were), then the
-    /// parents' aggregates. When everything was prepared, no new row is
-    /// written twice.
     pub(crate) async fn propagate_created(
         environment: &mut Environment,
         model: &str,
@@ -76,8 +62,6 @@ impl ChangePropagator {
         Self::refresh_aggregates(environment, model, ids, &changed, &HashMap::new()).await
     }
 
-    /// The aggregates of the parents of the records (and of their previous
-    /// parents) that the changed fields affect, and what depends on them.
     async fn refresh_aggregates(
         environment: &mut Environment,
         model: &str,
@@ -129,8 +113,6 @@ impl ChangePropagator {
         Ok(())
     }
 
-    /// Stored related fields of other records that copy a changed field of
-    /// these records: refreshed, then propagated from the records that changed.
     async fn refresh_dependents(
         environment: &mut Environment,
         model: &str,
@@ -158,7 +140,6 @@ impl ChangePropagator {
         Ok(())
     }
 
-    /// Distinct values of a many2one column for the given records.
     pub(crate) async fn current_parents(
         environment: &mut Environment,
         model: &str,

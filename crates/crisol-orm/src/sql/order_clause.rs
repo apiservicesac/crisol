@@ -3,16 +3,10 @@ use crisol_core::{CrisolError, FieldDefinition};
 use super::{SqlIdentifier, SqlParameters, TranslatedText};
 use crate::{ModelSchema, Registry};
 
-/// Compiles an Odoo-style order (`"date_order desc, id"`) into SQL, checking
-/// every field. `id` is appended when missing so pagination is stable.
-/// Translatable fields order by their text in the environment's language;
-/// related and delegated fields add one `LEFT JOIN` per many2one hop (on the
-/// primary key, so rows never multiply).
 pub(crate) struct OrderClause<'a> {
     registry: &'a Registry,
     parameters: &'a mut SqlParameters,
     language: &'a str,
-    /// Joins already added, by the path of many2one fields they follow.
     joins: Vec<(Vec<String>, String)>,
     join_sql: Vec<String>,
 }
@@ -34,7 +28,6 @@ impl<'a> OrderClause<'a> {
         }
     }
 
-    /// The ORDER BY terms; `joins()` then gives the joins they need.
     pub(crate) fn compile(
         &mut self,
         schema: &ModelSchema,
@@ -74,7 +67,6 @@ impl<'a> OrderClause<'a> {
         Ok(terms.join(", "))
     }
 
-    /// `LEFT JOIN` clauses for the related fields of the compiled order.
     pub(crate) fn joins(&self) -> String {
         self.join_sql
             .iter()
@@ -108,8 +100,6 @@ impl<'a> OrderClause<'a> {
         })
     }
 
-    /// Joins every many2one of the path but the last field; returns the last
-    /// model and its alias.
     fn join_path(
         &mut self,
         schema: &ModelSchema,

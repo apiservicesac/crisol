@@ -5,12 +5,9 @@ use crisol_core::ConstraintDefinition;
 use super::ReadExecutor;
 use crate::{Environment, ModelSchema, OrmError};
 
-/// Runs the Rust constraints of a model on the records just created or
-/// written: one read of every field the triggered constraints need.
 pub(crate) struct ConstraintChecker;
 
 impl ConstraintChecker {
-    /// `changed`: the written fields, or `None` after a create (every constraint runs).
     pub(crate) async fn check(
         environment: &mut Environment,
         model: &str,

@@ -5,21 +5,9 @@ use crisol_core::{FieldComputation, FieldDefinition, FieldValues, InverseSource}
 use super::{ComputeRunner, ValuesValidator};
 use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 
-/// Runs the inverses of the computed fields being written (Odoo's
-/// `inverse=`): their values are checked, the values each inverse gives
-/// join the write, and fields without a column leave it. An inverse that
-/// gives another field with an inverse runs that one too, as writing
-/// `inverse_company_rate` writes `company_rate`, whose inverse writes
-/// `rate`. An inverse reads the values it is given; `missing_inputs` names
-/// the stored fields it depends on that a write lacks, which the writer
-/// reads from each record first, as Odoo's inverse methods see their record
-/// (the magic fields, `id` among them, are never written: an inverse
-/// depending on them gets the records' ids).
 pub(crate) struct InverseApplier;
 
 impl InverseApplier {
-    /// The stored fields the inverses of the written fields depend on, and
-    /// those of the inverses they lead to, that the values lack.
     pub(crate) fn missing_inputs(schema: &ModelSchema, values: &FieldValues) -> Vec<String> {
         let mut missing: Vec<String> = Vec::new();
         let mut pending: Vec<&FieldDefinition> = schema
@@ -56,7 +44,6 @@ impl InverseApplier {
         missing
     }
 
-    /// `ids`: the records written (none at create).
     pub(crate) async fn apply(
         environment: &mut Environment,
         schema: &ModelSchema,

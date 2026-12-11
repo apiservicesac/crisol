@@ -4,16 +4,11 @@ use sqlx::Row;
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
-/// Keeps `parent_path` (`"1/5/12/"`: the ids from the root down to the
-/// record) of `parent_store` models up to date with set-based statements:
-/// one UPDATE after a create, one cycle check and one UPDATE of the whole
-/// moved subtrees after the parent changes.
 pub(crate) struct ParentPathMaintainer;
 
 impl ParentPathMaintainer {
     pub(crate) const SEPARATOR: char = '/';
 
-    /// Sets the path of new records from their parent's path.
     pub(crate) async fn after_create(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -40,7 +35,6 @@ impl ParentPathMaintainer {
         Ok(())
     }
 
-    /// Refuses to make records descend from themselves (one query).
     pub(crate) async fn check_move(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -79,8 +73,6 @@ impl ParentPathMaintainer {
         Ok(())
     }
 
-    /// Rewrites the paths of the moved records and of all their descendants;
-    /// a descendant follows its nearest moved ancestor.
     pub(crate) async fn after_move(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -114,8 +106,6 @@ impl ParentPathMaintainer {
         Ok(())
     }
 
-    /// Computes every path from scratch (one recursive query), for tables
-    /// that existed before `parent_store` was enabled.
     pub(crate) async fn rebuild(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -140,7 +130,6 @@ impl ParentPathMaintainer {
         Ok(())
     }
 
-    /// The ids written in a path, root first.
     pub(crate) fn ids_of(path: &str) -> Vec<i64> {
         path.split(Self::SEPARATOR)
             .filter_map(|segment| segment.parse().ok())

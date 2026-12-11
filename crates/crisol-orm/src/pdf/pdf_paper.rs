@@ -1,6 +1,3 @@
-/// The page a document prints on, in millimetres: its size (already turned
-/// for landscape) and its margins. The header and the footer of a
-/// document print inside the top and bottom margins.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PdfPaper {
     pub width: f64,
@@ -12,7 +9,6 @@ pub struct PdfPaper {
 }
 
 impl PdfPaper {
-    /// A4 portrait with Odoo's default margins.
     pub const A4: Self = Self {
         width: 210.0,
         height: 297.0,

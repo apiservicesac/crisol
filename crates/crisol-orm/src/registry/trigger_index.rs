@@ -4,9 +4,6 @@ use crisol_core::{CrisolError, FieldComputation, FieldKind};
 
 use super::{AggregateTrigger, ModelSchema, RelatedTrigger};
 
-/// What a change to a model must refresh elsewhere: the aggregates of the
-/// parents summing it and the stored related fields copying it, by the
-/// changed model.
 pub(crate) struct TriggerIndex {
     pub(crate) aggregate_triggers: HashMap<String, Vec<AggregateTrigger>>,
     pub(crate) related_triggers: HashMap<String, Vec<RelatedTrigger>>,
@@ -55,7 +52,6 @@ impl TriggerIndex {
         Ok(triggers)
     }
 
-    /// For every stored related field, one trigger per hop of its path.
     fn related_triggers(
         models: &BTreeMap<String, ModelSchema>,
     ) -> Result<HashMap<String, Vec<RelatedTrigger>>, CrisolError> {

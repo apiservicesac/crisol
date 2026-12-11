@@ -6,8 +6,6 @@ use sqlx::postgres::PgArguments;
 
 use crate::OrmError;
 
-/// Typed values of one column. Bound as a scalar (first value) or as a
-/// PostgreSQL array, which is how Crisol inserts and updates in bulk with `unnest`.
 #[derive(Debug, Clone)]
 pub enum ColumnValues {
     Boolean(Vec<Option<bool>>),
@@ -45,7 +43,6 @@ impl ColumnValues {
         })
     }
 
-    /// The column of a field: translatable fields bind `jsonb` translations.
     pub(crate) fn for_field(field: &FieldDefinition) -> Result<Self, OrmError> {
         if field.translation.is_translated() {
             return Ok(Self::Json(Vec::new()));
@@ -63,7 +60,6 @@ impl ColumnValues {
         Ok(values)
     }
 
-    /// Appends a value, converting compatible representations (e.g. an integer into a decimal).
     pub fn push(&mut self, value: &Value) -> Result<(), OrmError> {
         let type_label = self.type_label();
         let mismatch = || {

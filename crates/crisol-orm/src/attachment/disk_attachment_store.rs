@@ -6,10 +6,7 @@ use crisol_core::{BoxFuture, ContentHash, CrisolError};
 use super::AttachmentStore;
 use crate::OrmError;
 
-/// Stores contents as files named by their SHA-256 under a directory,
-/// fanned out by the first two hex digits: `<directory>/ab/abcd...`.
-/// Files are written to a temporary name and renamed, so a reader never
-/// sees half a file; a content already present is not written again.
+// Written to a temporary name and renamed, so readers never see a partial file.
 pub struct DiskAttachmentStore {
     directory: PathBuf,
 }
@@ -79,8 +76,6 @@ impl AttachmentStore for DiskAttachmentStore {
         })
     }
 
-    /// Files named like a reference in the fan-out folders; temporary files
-    /// and anything else are left alone.
     fn references(&self) -> BoxFuture<'_, Result<Vec<(String, SystemTime)>, OrmError>> {
         Box::pin(async move {
             let mut found = Vec::new();

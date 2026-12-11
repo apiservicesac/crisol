@@ -7,8 +7,6 @@ use super::{DateGranularity, GroupRow, HierarchyResolver, SearchExecutor};
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, OrmError};
 
-/// Groups records by one field in a single `GROUP BY`, with record counts
-/// and sums, under the same archived and company rules as a search.
 pub(crate) struct GroupExecutor;
 
 impl GroupExecutor {

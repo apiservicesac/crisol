@@ -5,12 +5,9 @@ use crisol_core::CrisolError;
 use super::ModelSchema;
 use crate::sql::{ConstraintName, SqlIdentifier};
 
-/// The messages of the models' SQL checks, by the constraint name the
-/// database reports when one is violated.
 pub(crate) struct CheckMessages;
 
 impl CheckMessages {
-    /// Messages of the SQL checks, by the constraint name used in the database.
     pub(crate) fn of(
         models: &BTreeMap<String, ModelSchema>,
     ) -> Result<HashMap<String, String>, CrisolError> {

@@ -7,11 +7,9 @@ use sqlx::postgres::PgRow;
 use super::TranslatedText;
 use crate::OrmError;
 
-/// Reads one column of a row into a `Value` according to the field kind.
 pub(crate) struct RowDecoder;
 
 impl RowDecoder {
-    /// Decodes a field's column; translatable fields give the text in `language`.
     pub(crate) fn decode_field(
         row: &PgRow,
         index: usize,

@@ -3,14 +3,12 @@ use crisol_core::BoxFuture;
 use super::MethodChain;
 use crate::{Environment, OrmError, RecordSet};
 
-/// Handle to the next implementation in a chain (Odoo's `super()`).
 pub struct NextMethod {
     chain: MethodChain,
     position: Option<usize>,
 }
 
 impl NextMethod {
-    /// Entry point of a chain: the outermost override.
     pub fn entry(chain: MethodChain) -> Self {
         let position = chain.len().checked_sub(1);
         Self { chain, position }

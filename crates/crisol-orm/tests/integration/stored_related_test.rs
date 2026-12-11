@@ -8,7 +8,6 @@ use crisol_core::{
 use crisol_orm::{Environment, Module, RegistryBuilder, SearchOptions};
 use serde_json::json;
 
-/// `ES_PE` from `es_PE`: depends on a stored related field.
 struct UpperLanguage;
 
 impl FieldComputer for UpperLanguage {

@@ -5,7 +5,6 @@ use crate::support::TestDatabase;
 use crisol_core::{BoxFuture, CrisolError, FieldDefinition, ModelDefinition, ModuleManifest};
 use crisol_orm::{Environment, Module, OrmError, PrecisionProvider, RegistryBuilder};
 
-/// "Product Price" keeps 4 decimals; other names are unknown.
 struct FixedPrecisions;
 
 impl PrecisionProvider for FixedPrecisions {

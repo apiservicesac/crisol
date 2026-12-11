@@ -5,8 +5,6 @@ use crisol_core::BoxFuture;
 use crisol_orm::sql::{SqlFragment, SqlParameters};
 use crisol_orm::{AccessPolicy, AccessRule, Environment, FieldAccess, FieldAccessLevel, OrmError};
 
-/// A policy with fixed answers: partners of one city may be read, nothing
-/// may be created, `city` is read-only and `active` hidden.
 pub(crate) struct FixedPolicy {
     pub city: String,
 }

@@ -2,12 +2,6 @@ use crisol_core::{Domain, DomainCondition, DomainOperator, DomainParser};
 
 use crate::Registry;
 
-/// Every field a search reads, on the model it belongs to: the fields of
-/// each segment of a condition's path, of `any` subdomains, of the paths
-/// behind non-stored related and delegated fields, and of the order. The
-/// models the search enters through relations are kept too, so their read
-/// rules can join the subqueries. Unknown fields are skipped: compiling
-/// the domain reports them.
 #[derive(Debug, Default)]
 pub(crate) struct SearchPaths {
     fields: Vec<(String, String)>,
@@ -31,12 +25,10 @@ impl SearchPaths {
         paths
     }
 
-    /// `(model, field)` pairs, in the order they were met, without repeats.
     pub(crate) fn fields(&self) -> &[(String, String)] {
         &self.fields
     }
 
-    /// The models searched through relations, without repeats.
     pub(crate) fn comodels(&self) -> &[String] {
         &self.comodels
     }

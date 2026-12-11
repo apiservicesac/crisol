@@ -15,10 +15,6 @@ use crate::access::{NestedWriteGuard, Operation, RecordGuard};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError, StoredContent};
 
-/// Creates records in bulk: delegation parents first (one create per parent
-/// model), defaults, same-record computes, then one
-/// `INSERT ... SELECT * FROM unnest(...)` per batch, whatever the row count.
-/// One2many children are created together, batched across all parents.
 pub(crate) struct CreateExecutor;
 
 impl CreateExecutor {
@@ -137,8 +133,6 @@ impl CreateExecutor {
         })
     }
 
-    /// The values of the linked records the stored computed fields depend
-    /// on (`"parent_id.lang"`), per row: one read per path for every row.
     async fn path_inputs(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -190,11 +184,6 @@ impl CreateExecutor {
         Ok(inputs)
     }
 
-    /// The stored related fields the rows were not given, read before the
-    /// INSERT through their links (one read per field, none when no row
-    /// has a link): new rows are then written once, and the related
-    /// refresh after the INSERT is left to the fields whose link is
-    /// computed or whose value is translated. Answers the fields filled.
     async fn fill_related(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -256,11 +245,6 @@ impl CreateExecutor {
         Ok(filled)
     }
 
-    /// Takes the ids of the new rows from the table's sequence before the
-    /// INSERT when stored fields computed by functions depend on `id`
-    /// (`commercial_partner_id`), so they are computed with the other
-    /// values instead of by an UPDATE of every new row. Not when a method
-    /// computes such a field: it reads records, which do not exist yet.
     async fn allocate_ids(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -300,9 +284,6 @@ impl CreateExecutor {
         Ok(true)
     }
 
-    /// Splits out the relations and contents of a row checked by
-    /// `create_unguarded` and applies the defaults; answers the names of the
-    /// fields the caller gave.
     fn prepare(
         schema: &ModelSchema,
         defaults: &DefaultResolver,
@@ -343,9 +324,6 @@ impl CreateExecutor {
         Ok((row, relations, given))
     }
 
-    /// Computes the stored computed fields the rows were not given, field
-    /// by field in dependency order, one batch per field, from the rows'
-    /// values and the linked values their paths read.
     async fn compute_missing(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -451,9 +429,6 @@ impl CreateExecutor {
             .collect()
     }
 
-    /// Delegation inheritance: creates the parent record of every row that
-    /// does not link one yet, with its delegated values, in one create call
-    /// per parent model, and links it.
     async fn create_parents(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -482,8 +457,6 @@ impl CreateExecutor {
         Ok(())
     }
 
-    /// Writes the related values of the new rows on the records their links
-    /// point to, one write per distinct set of values.
     async fn write_linked(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -554,8 +527,6 @@ impl CreateExecutor {
         Ok(())
     }
 
-    /// One `ir.attachment` row per new record and binary field, one
-    /// statement per field.
     async fn attach_contents(
         environment: &mut Environment,
         schema: &ModelSchema,

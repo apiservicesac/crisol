@@ -1,12 +1,9 @@
-/// Order and paging of a search. Without an order, the model's default applies.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SearchOptions {
     pub order: Option<String>,
     pub limit: Option<i64>,
     pub offset: Option<i64>,
-    /// Also return archived records (`active = false`), Odoo's `active_test=False`.
     pub include_archived: bool,
-    /// Counts stop at this many records (`search_count_with`).
     pub count_limit: Option<i64>,
 }
 

@@ -1,6 +1,5 @@
 use super::SqlParameters;
 
-/// SQL text plus its bound parameters, ready to execute.
 #[derive(Debug)]
 pub struct SqlStatement {
     pub sql: String,

@@ -4,7 +4,6 @@ use sqlx::postgres::PgArguments;
 use super::{ColumnValues, SqlFragment};
 use crate::OrmError;
 
-/// Bound parameters of one statement; each push returns its `$n` placeholder.
 #[derive(Debug, Default, Clone)]
 pub struct SqlParameters {
     parameters: Vec<(ColumnValues, bool)>,
@@ -39,9 +38,6 @@ impl SqlParameters {
         self.parameters.is_empty()
     }
 
-    /// Appends a fragment compiled with its own parameters: its `$n`
-    /// placeholders are renumbered after the ones already pushed and its
-    /// `SqlFragment::ALIAS` becomes `alias`. Returns the SQL to embed.
     pub fn append(&mut self, fragment: &SqlFragment, alias: &str) -> String {
         let offset = self.parameters.len();
         self.parameters

@@ -11,8 +11,6 @@ use crisol_orm::{
 };
 use rust_decimal::Decimal;
 
-/// `active_language_count`: how many languages are active, read through the
-/// environment (Odoo's `res.partner._compute_active_lang_count`).
 struct ActiveLanguageCount;
 
 impl MethodHandler for ActiveLanguageCount {
@@ -35,8 +33,6 @@ impl MethodHandler for ActiveLanguageCount {
     }
 }
 
-/// `same_name_id`: another contact with the same name, the record itself
-/// left out (Odoo's `same_vat_partner_id`).
 struct SameNameContact;
 
 impl MethodHandler for SameNameContact {
@@ -75,7 +71,6 @@ impl MethodHandler for SameNameContact {
     }
 }
 
-/// The base rate every `x.rate` is relative to, kept on `x.setting`.
 struct BaseRate;
 
 impl BaseRate {
@@ -96,7 +91,6 @@ impl BaseRate {
     }
 }
 
-/// `company_rate = rate / base rate` (Odoo's `_compute_company_rate`).
 struct CompanyRate;
 
 impl MethodHandler for CompanyRate {
@@ -126,7 +120,6 @@ impl MethodHandler for CompanyRate {
     }
 }
 
-/// `rate = company_rate × base rate` (Odoo's `_inverse_company_rate`).
 struct CompanyRateInverse;
 
 impl MethodHandler for CompanyRateInverse {
@@ -148,8 +141,6 @@ impl MethodHandler for CompanyRateInverse {
     }
 }
 
-/// `onchange_name`: a form whose name changes gets the language its suffix
-/// names (`Ann (es_PE)` → `es_PE`), as Odoo's `@api.onchange('name')`.
 struct NameOnchange;
 
 impl MethodHandler for NameOnchange {
@@ -176,8 +167,6 @@ impl MethodHandler for NameOnchange {
     }
 }
 
-/// An override of `compute_active_language_count` in another module: one
-/// more than the original, as an Odoo module calling `super()`.
 struct ActiveLanguageCountPlusOne;
 
 impl MethodHandler for ActiveLanguageCountPlusOne {

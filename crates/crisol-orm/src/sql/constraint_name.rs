@@ -1,7 +1,6 @@
 use super::SqlIdentifier;
 
-/// Deterministic names of indexes and constraints, within PostgreSQL's
-/// 63 byte limit: `<table>__<column>_<suffix>`, hashed when too long.
+// PostgreSQL truncates names at 63 bytes, so longer ones are hashed.
 pub(crate) struct ConstraintName;
 
 impl ConstraintName {

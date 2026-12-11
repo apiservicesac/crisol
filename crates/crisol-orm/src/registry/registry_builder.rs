@@ -13,10 +13,6 @@ use super::{
 };
 use crate::{MethodDefinition, MethodHandler, Module, ModuleRoute};
 
-/// Collects what each module registers, in dependency order, and merges it
-/// into a `Registry`: `ModelResolver` resolves inheritance,
-/// `RegistryValidator` checks the result, `TriggerIndex` and
-/// `MethodChainBuilder` derive what the ORM runs.
 #[derive(Default)]
 pub struct RegistryBuilder {
     current_module: String,
@@ -38,7 +34,6 @@ pub struct RegistryBuilder {
 }
 
 impl RegistryBuilder {
-    /// Builds the registry for the requested modules among the available ones.
     pub fn build(available: &[&dyn Module], requested: &[String]) -> Result<Registry, CrisolError> {
         let graph = ModuleGraph::new(available.iter().map(|module| module.manifest()));
         let order = graph.load_order(&graph.closure(requested)?)?;
@@ -56,7 +51,6 @@ impl RegistryBuilder {
         Ok(registry)
     }
 
-    /// Records a problem found while a module registers; `build` returns it.
     pub fn report_error(&mut self, error: CrisolError) {
         self.errors.push(error);
     }
@@ -104,8 +98,6 @@ impl RegistryBuilder {
         });
     }
 
-    /// Registers a Rust validator on a model declared by this or another module
-    /// (what `#[constraint]` in a `#[methods]` block generates).
     pub fn constraint(&mut self, model: &str, constraint: ConstraintDefinition) {
         self.constraints.push(ConstraintRegistration {
             model: model.to_owned(),
@@ -113,13 +105,10 @@ impl RegistryBuilder {
         });
     }
 
-    /// Watches changes to some models, see `ChangeObserver`.
     pub fn change_observer(&mut self, observer: Arc<dyn ChangeObserver>) {
         self.change_observers.push(observer);
     }
 
-    /// Observes the records of some models as they are created, written
-    /// and deleted, see `RecordObserver`.
     pub fn record_observer(&mut self, observer: Arc<dyn RecordObserver>) {
         self.record_observers.push(observer);
     }
@@ -132,8 +121,6 @@ impl RegistryBuilder {
         self.view_processors.push(processor);
     }
 
-    /// Adds an HTTP route under `/api/v1` (`ModuleRoute`); a method and path
-    /// belong to one route.
     pub fn route(&mut self, route: impl ModuleRoute + 'static) {
         let taken = self
             .routes
@@ -150,18 +137,14 @@ impl RegistryBuilder {
         self.routes.push(Arc::new(route));
     }
 
-    /// One provider per registry: a later module replaces an earlier one.
     pub fn precision_provider(&mut self, provider: Arc<dyn PrecisionProvider>) {
         self.precision_provider = Some(provider);
     }
 
-    /// Adds a source of stored defaults; later modules win.
     pub fn defaults_provider(&mut self, provider: Arc<dyn DefaultsProvider>) {
         self.defaults_providers.push(provider);
     }
 
-    /// Registers a job handler under its name, which starts with the
-    /// module's name and a dot (`base.autovacuum`) and is unique.
     pub fn job(&mut self, handler: impl JobHandler + 'static) {
         let handler: Arc<dyn JobHandler> = Arc::new(handler);
         let name = handler.name().to_owned();

@@ -4,14 +4,9 @@ use crisol_core::{CrisolError, FieldDefinition, FieldKind};
 
 use super::ModelSchema;
 
-/// Checks related fields and prepares them for execution: every hop is a
-/// many2one, the declared kind matches the target (whose exact kind and
-/// `translate` flag are copied), hops through other non-stored related fields
-/// are expanded, and paths that cannot be written become read-only.
 pub(crate) struct RelatedResolver;
 
 impl RelatedResolver {
-    /// Guards against related fields that point at each other.
     pub(crate) const MAX_EXPANSIONS: usize = 32;
 
     pub(crate) fn resolve(models: &mut BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
@@ -85,7 +80,6 @@ impl RelatedResolver {
         Ok(resolved)
     }
 
-    /// Replaces hops that are non-stored related fields by their own paths.
     fn expand(
         models: &BTreeMap<String, ModelSchema>,
         schema: &ModelSchema,

@@ -4,17 +4,11 @@ use serde_json::json;
 use super::SearchOptions;
 use crate::{Environment, OrmError};
 
-/// Resolves external identifiers (`module.name`) to the record they name,
-/// reading `ir.model.data` as the superuser: Odoo's `env.ref`. Every
-/// module and kernel crate goes through `Environment::reference`.
 pub(crate) struct ExternalReference;
 
 impl ExternalReference {
-    /// The model that keeps the external identifiers.
     pub(crate) const MODEL: &'static str = "ir.model.data";
 
-    /// The record id of `module.name`, if the identifier exists (and names
-    /// a record of `model`, when given).
     pub(crate) async fn resolve(
         environment: &mut Environment,
         xml_id: &str,

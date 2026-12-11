@@ -5,22 +5,9 @@ use crisol_core::{
 
 use crate::{ComputeArguments, Environment, ModelSchema, OrmError, RecordSet};
 
-/// Runs the computer and the inverse of a computed field, whatever their
-/// source. A Rust type sees one record's values at a time; a method of the
-/// model is called once for the whole batch with the environment, so it may
-/// read and search other records:
-///
-/// - compute: `{"records": [{"id": 5, "rate": "1.5", ..}, ..]}` (the records'
-///   dependency values, `id` false for records not created yet; the record
-///   set holds the ids that exist) → one value per record, in order;
-/// - inverse: `{"values": {..}}` (the values being written, the field's new
-///   value among them; the record set holds the written records) → an object
-///   with the values of other fields of the model to write as well.
 pub(crate) struct ComputeRunner;
 
 impl ComputeRunner {
-    /// The values of a computed field for records given by their dependency
-    /// values (and `id` when they exist).
     pub(crate) async fn compute(
         environment: &mut Environment,
         model: &str,
@@ -61,7 +48,6 @@ impl ComputeRunner {
         }
     }
 
-    /// The values of other fields that writing a computed field gives.
     pub(crate) async fn inverse(
         environment: &mut Environment,
         schema: &ModelSchema,

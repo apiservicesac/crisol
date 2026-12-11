@@ -3,7 +3,6 @@ use crisol_core::{CrisolError, FieldValues, TypedModel};
 use super::{ReadExecutor, UnlinkExecutor, WriteExecutor};
 use crate::{Environment, NextMethod, Operation, OrmError};
 
-/// An ordered set of record ids of one model (Odoo's recordset).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RecordSet {
     model: String,
@@ -34,7 +33,6 @@ impl RecordSet {
         self.ids.is_empty()
     }
 
-    /// Reads the given fields (all fields when empty) in one query per table.
     pub async fn read(
         &self,
         environment: &mut Environment,
@@ -43,7 +41,6 @@ impl RecordSet {
         ReadExecutor::read(environment, &self.model, &self.ids, field_names).await
     }
 
-    /// Reads the fields of `T` and converts each record into a `T`.
     pub async fn read_as<T: TypedModel>(
         &self,
         environment: &mut Environment,
@@ -63,7 +60,6 @@ impl RecordSet {
             .collect::<Result<_, _>>()?)
     }
 
-    /// Writes the same values on every record with one UPDATE.
     pub async fn write(
         &self,
         environment: &mut Environment,
@@ -76,9 +72,6 @@ impl RecordSet {
         UnlinkExecutor::unlink(environment, &self.model, &self.ids).await
     }
 
-    /// Calls a model method through its full inheritance chain. When access
-    /// is enforced, the user needs the method's operation on every record:
-    /// its named permission, or `read` / `write` after its exposure.
     pub async fn call(
         &self,
         environment: &mut Environment,
@@ -96,8 +89,6 @@ impl RecordSet {
             .await
     }
 
-    /// Reads records to export them (Odoo's `export_data`): the user needs
-    /// `export` on every record besides `read`.
     pub async fn export(
         &self,
         environment: &mut Environment,

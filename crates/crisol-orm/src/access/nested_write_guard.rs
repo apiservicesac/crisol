@@ -3,10 +3,6 @@ use crisol_core::{BoxFuture, FieldKind, FieldValues, Value};
 use super::{Operation, RecordGuard};
 use crate::{Environment, OrmError};
 
-/// One2many children written with their parent (`line_ids` in a create or
-/// a write) are created by the ORM in sudo; when access is enforced they
-/// are checked first as the user's own creates of their model would be:
-/// the comodel's `create` operation and its field access, at any depth.
 pub(crate) struct NestedWriteGuard;
 
 impl NestedWriteGuard {

@@ -11,8 +11,6 @@ mod records;
 mod registry;
 mod route;
 mod schema;
-/// Raw SQL for the kernel crates (jobs, security, loader): statements,
-/// parameters and identifier quoting. Modules use the ORM's API.
 pub mod sql;
 
 pub use access::{AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, Operation};

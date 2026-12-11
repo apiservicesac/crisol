@@ -7,12 +7,6 @@ use crisol_transport::{ImageProcessor, MimeSniffer, TransportError};
 use super::HtmlSanitizer;
 use crate::{AttachmentStore, Environment, ModelSchema, OrmError, StoredContent};
 
-/// Rewrites written values into their stored form before they reach SQL:
-/// HTML is sanitized and binary content goes to the attachment store, leaving
-/// its reference and remembering what `ir.attachment` keeps about it. Images
-/// are checked, scaled to their field's bounds and their resized copies
-/// (`resized_from`) written along. One normalizer serves every row of a
-/// create or write.
 pub(crate) struct ValuesNormalizer {
     sanitizer: HtmlSanitizer,
     contents: HashMap<String, StoredContent>,
@@ -72,8 +66,6 @@ impl ValuesNormalizer {
         Ok(())
     }
 
-    /// The image scaled to each bound; a refused image (not an image, too
-    /// many pixels) is refused to the user in their language.
     async fn fit(
         environment: &Environment,
         content: &[u8],
@@ -87,14 +79,10 @@ impl ValuesNormalizer {
             })
     }
 
-    /// What `ir.attachment` keeps about a content this normalizer stored.
     pub(crate) fn content(&self, reference: &str) -> Option<&StoredContent> {
         self.contents.get(reference)
     }
 
-    /// The bytes to store for a written value: the bytes themselves, or the
-    /// content of an existing reference; `None` for an empty value or a
-    /// reference this normalizer already stored as it is.
     async fn content_of(
         &self,
         environment: &Environment,
@@ -125,8 +113,6 @@ impl ValuesNormalizer {
         }
     }
 
-    /// Checks the image, keeps it scaled to the field's bounds and writes
-    /// every image resized from it in `values`.
     async fn keep_image(
         &mut self,
         environment: &Environment,
@@ -169,7 +155,6 @@ impl ValuesNormalizer {
         Ok(reference)
     }
 
-    /// Emptying an image empties its resized copies.
     fn clear_resized(schema: &ModelSchema, field: &FieldDefinition, values: &mut FieldValues) {
         if values.get(&field.name).is_some_and(Value::is_null) {
             for resized in Self::resized_fields(schema, field) {
@@ -188,7 +173,6 @@ impl ValuesNormalizer {
             .filter(|candidate| candidate.resized_from.as_deref() == Some(field.name.as_str()))
     }
 
-    /// Stores a content and remembers its size and type (detected unless known).
     async fn keep(
         &mut self,
         store: &Arc<dyn AttachmentStore>,

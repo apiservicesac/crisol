@@ -13,7 +13,6 @@ use sqlx::Row;
 
 use crate::support::TestDatabase;
 
-/// Answers the module that implemented it, then what the next link answers.
 struct Trace(&'static str);
 
 impl MethodHandler for Trace {
@@ -34,8 +33,6 @@ impl MethodHandler for Trace {
     }
 }
 
-/// An abstract `test.thread` inheriting `test.followable`, a model that
-/// inherits it when declared and one that inherits it through an extension.
 struct ThreadModule;
 
 impl Module for ThreadModule {

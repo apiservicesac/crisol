@@ -2,8 +2,6 @@ use crisol_core::{CrisolError, FieldKind, FieldValues, Value};
 
 use crate::ModelSchema;
 
-/// Checks values before they reach SQL: known fields, no writes to computed
-/// or magic fields, allowed selection options and required values.
 pub(crate) struct ValuesValidator;
 
 impl ValuesValidator {

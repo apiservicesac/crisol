@@ -45,7 +45,6 @@ impl Module for BaseModule {
     }
 }
 
-/// A localization module adding a field to contacts.
 struct LocalizationModule;
 
 impl Module for LocalizationModule {

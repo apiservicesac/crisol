@@ -5,15 +5,9 @@ use crisol_core::{ComputeSource, CrisolError, FieldComputation, FieldKind, Inver
 use super::{DependencyPath, ModelSchema};
 use crate::{FieldAttachments, MethodChain};
 
-/// The checks a registry passes before it is used: relations point to
-/// models that exist, constraints, hierarchies, record references, resized
-/// images and settings name fields that fit, and the methods fields and
-/// onchanges name exist.
 pub(crate) struct RegistryValidator;
 
 impl RegistryValidator {
-    /// Everything but relations (checked before related fields resolve)
-    /// and methods (checked once the method chains are built).
     pub(crate) fn validate_models(
         models: &BTreeMap<String, ModelSchema>,
     ) -> Result<(), CrisolError> {
@@ -26,8 +20,6 @@ impl RegistryValidator {
         FieldAttachments::validate(models)
     }
 
-    /// Computers, inverses and onchanges given as method names name methods
-    /// of their model.
     pub(crate) fn validate_methods(
         models: &BTreeMap<String, ModelSchema>,
         methods: &HashMap<(String, String), MethodChain>,
@@ -91,8 +83,6 @@ impl RegistryValidator {
         Ok(())
     }
 
-    /// Computers and inverses given as method names must name methods of
-    /// their model.
     fn validate_compute_methods(
         models: &BTreeMap<String, ModelSchema>,
         methods: &HashMap<(String, String), MethodChain>,
@@ -126,7 +116,6 @@ impl RegistryValidator {
         Ok(())
     }
 
-    /// Onchange methods name fields and a method of their model.
     fn validate_onchange_methods(
         models: &BTreeMap<String, ModelSchema>,
         methods: &HashMap<(String, String), MethodChain>,
@@ -169,7 +158,6 @@ impl RegistryValidator {
         Ok(())
     }
 
-    /// `parent_store` needs a stored many2one to the model itself.
     fn validate_hierarchies(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
         for schema in models.values() {
             let Some(parent_name) = &schema.parent_store else {
@@ -187,8 +175,6 @@ impl RegistryValidator {
         Ok(())
     }
 
-    /// A record reference is an integer whose `model_field` is a char field
-    /// of the same model.
     fn validate_model_references(
         models: &BTreeMap<String, ModelSchema>,
     ) -> Result<(), CrisolError> {
@@ -216,8 +202,6 @@ impl RegistryValidator {
         Ok(())
     }
 
-    /// A resized image copies an image field of its own model that is not a
-    /// resized copy itself.
     fn validate_resized_images(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
         for schema in models.values() {
             for field in schema.fields() {
@@ -240,8 +224,6 @@ impl RegistryValidator {
         Ok(())
     }
 
-    /// `digits` only fit float and monetary fields, and a monetary field's
-    /// `currency_field` names a many2one of its model.
     fn validate_numeric_attributes(
         models: &BTreeMap<String, ModelSchema>,
     ) -> Result<(), CrisolError> {
@@ -280,8 +262,6 @@ impl RegistryValidator {
         Ok(())
     }
 
-    /// `group` and `implied_group` only make sense on boolean and selection
-    /// fields (Odoo's `_valid_field_parameter`).
     fn validate_settings_parameters(
         models: &BTreeMap<String, ModelSchema>,
     ) -> Result<(), CrisolError> {
