@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::fmt::Write;
 
 use crisol_core::{Domain, FieldKind, Value};
@@ -164,17 +165,19 @@ impl SearchExecutor {
             && schema
                 .field(ModelSchema::ACTIVE)
                 .is_ok_and(|field| field.kind == FieldKind::Boolean);
-        let domain = &if hides_archived {
-            domain
-                .clone()
-                .and(Domain::equal(ModelSchema::ACTIVE, true.into()))
+        let domain = if hides_archived {
+            Cow::Owned(
+                domain
+                    .clone()
+                    .and(Domain::equal(ModelSchema::ACTIVE, true.into())),
+            )
         } else {
-            domain.clone()
+            Cow::Borrowed(domain)
         };
         let mut condition =
             DomainCompiler::new(registry, parameters, environment.context().language())
                 .with_read_access(access)
-                .compile(schema, Self::ALIAS, domain)?;
+                .compile(schema, Self::ALIAS, &domain)?;
         if let Some(rule) = CompanyRule::condition(
             schema,
             Self::ALIAS,
