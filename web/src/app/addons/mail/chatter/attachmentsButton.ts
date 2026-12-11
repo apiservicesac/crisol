@@ -10,10 +10,6 @@ import { ActionStack } from '../../../core/router/actionStack';
 import { CrisolUrl } from '../../../core/router/crisolUrl';
 import type { ResolvedStackEntry } from '../../../core/router/resolvedStackEntry';
 
-/**
- * The paperclip of the chatter header, as Odoo's: how many files and links a saved record has, opening their list
- * nested under the record (`/crisol/contacts/5/attachments`). Hidden when the user may not open attachments.
- */
 @Component({
   selector: 'crisol-attachments-button',
   imports: [Icon, TranslocoPipe],

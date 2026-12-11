@@ -11,10 +11,6 @@ import { GroupNode } from './groupNode';
 import { NotebookNode } from './notebookNode';
 import { TitleNode } from './titleNode';
 
-/**
- * Renders one node of a form arch and recurses into its children. Group and notebook receive the child template
- * instead of importing this component, which keeps the recursion in one place.
- */
 @Component({
   selector: 'crisol-form-node',
   imports: [ButtonNode, FieldNode, GroupNode, NotebookNode, TitleNode, RibbonNode],
@@ -23,7 +19,6 @@ import { TitleNode } from './titleNode';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormNode {
-  /** Classes of the elements that carry text in wizards; any other element is a block. */
   private static readonly textClasses: Readonly<Record<string, string>> = {
     field: 'contents',
     group: 'contents',
@@ -39,12 +34,6 @@ export class FormNode {
     button: 'mr-1.5 mb-1.5 inline-block',
   };
 
-  /**
-   * Elements styled by an arch class: Odoo's `alert` (a note of the form, such as the warnings of wizards; `alert-warning`
-   * a warning, such as the possible duplicates of a contact) and
-   * `o_setting_row` (a setting: its title and help on the left, what changes it on the right, as the preferences'
-   * Security tab), and `oe_title` (the title block, which sits beside the avatar left of it).
-   */
   private static readonly classStyles: Readonly<Record<string, string>> = {
     'alert-warning': 'mb-3 block rounded-md bg-warning-soft px-3 py-2 text-ink',
     alert: 'mb-3 block rounded-md bg-accent-soft px-3 py-2 text-ink',
@@ -64,10 +53,6 @@ export class FormNode {
   protected readonly invisible = computed(() =>
     ExpressionEvaluator.evaluateModifier(this.node().attrs['invisible'], this.form.state.values()),
   );
-  /**
-   * Elements and the text between them (Odoo's wizard sentences); the button box renders in the control panel, not
-   * in the sheet.
-   */
   protected readonly children = computed(() =>
     this.node().children.flatMap((child): { element: ArchElement | null; text: string }[] => {
       if (!ArchElementReader.isElement(child)) {
@@ -77,17 +62,14 @@ export class FormNode {
     }),
   );
   protected readonly text = computed(() => ArchElementReader.text(this.node()));
-  /** Fields inside a sentence (`<span>`, `<strong>`) read inline, as the possible duplicates of a contact. */
   protected readonly childDisplay = computed<WidgetDisplay>(() =>
     FormNode.inlineTags.has(this.node().tag) ? 'inline' : this.display(),
   );
-  /** A `<label>`: its `string`, its text, else the label of the field it is `for`. */
   protected readonly labelText = computed(() => {
     const node = this.node();
     const forField = node.attrs['for'];
     return node.attrs['string'] ?? (this.text() || (forField ? (this.form.fields()[forField]?.string ?? '') : ''));
   });
-  /** An invisible element takes no room: its box (an alert's background) goes too. */
   protected readonly hostClasses = computed(() => {
     if (this.invisible()) {
       return 'hidden';

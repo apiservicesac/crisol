@@ -5,7 +5,6 @@ import { Icon } from '../../design/icon/icon';
 import type { ViewTypeDefinition } from '../../core/registry/viewTypeDefinition';
 import { isIconName, type IconName } from '../../design/icon/iconSet';
 
-/** The view switcher: one icon per view type joined in one box, the current one tinted. */
 @Component({
   selector: 'crisol-view-switcher',
   imports: [ButtonGroup, Icon, TranslocoPipe],

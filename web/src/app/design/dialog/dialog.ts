@@ -5,12 +5,6 @@ import { IconButton } from '../iconButton/iconButton';
 
 export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'select';
 
-/**
- * The frame of every modal opened with `DialogService`: a header with the title and the ×, the body and a footer of
- * actions, the primary one first on the left. 460 (`sm`, a confirmation), 760, 920, 1140 or 1000 (`select`) pixels
- * wide, never taller than the screen less 96 pixels. The × closes the dialog unless `closeOnDismiss` is off, in
- * which case the host decides on `dismissed` (a form with changes). `flush` leaves the body without padding.
- */
 @Component({
   selector: 'crisol-dialog',
   imports: [IconButton, TranslocoPipe],

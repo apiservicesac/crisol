@@ -7,10 +7,6 @@ import { FieldPresentation } from '../../core/format/fieldPresentation';
 
 export type ProgressTone = 'success' | 'warning' | 'danger' | 'info' | 'muted';
 
-/**
- * Odoo's `<progressbar field="activity_state" colors='{"planned": "success"}' sum_field="expected_revenue"/>` of a
- * kanban: each column shows how its cards split by the field's values in those colors, and the sum of `sum_field`.
- */
 export class KanbanProgress {
   private static readonly tones: readonly ProgressTone[] = ['success', 'warning', 'danger', 'info', 'muted'];
 
@@ -18,11 +14,9 @@ export class KanbanProgress {
     readonly field: string,
     readonly colors: ReadonlyMap<string, ProgressTone>,
     readonly sumField: string | null,
-    /** How the sum reads (an amount with its currency); null without `sum_field`. */
     readonly sum: FieldPresentation | null,
   ) {}
 
-  /** The arch's progress bar, null without one. */
   static of(arch: ArchElement, fields: FieldDescriptions): KanbanProgress | null {
     const element = ArchElementReader.children(arch).find((child) => child.tag === 'progressbar');
     const field = element?.attrs['field'];
@@ -49,7 +43,6 @@ export class KanbanProgress {
       : new KanbanProgress(field, colors, null, null);
   }
 
-  /** The fields its column reads from the cards: the split field, the summed one and an amount's currency. */
   fieldNames(): string[] {
     return [this.field, this.sumField, this.sum?.currencyField ?? null].filter((name): name is string => name !== null);
   }

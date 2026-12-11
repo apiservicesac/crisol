@@ -1,11 +1,6 @@
 import type { ServerRecord } from '../../../../core/api/types/recordValues';
 import type { SampleModel } from '../sampleModel';
 
-/**
- * Orders as Odoo's quotations show them: a header with buttons and statusbar, smart buttons, every field type in its
- * widget (monetary, dates, digits, toggles, tags, code, files) and a list of lines, grouped by state in lists and
- * kanban columns.
- */
 export class SampleOrderModel {
   static readonly modelName = 'catalog.order';
 

@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { MenuItem as AriaMenuItem } from '@angular/aria/menu';
 
-/** A row of a menu: full width, 32 pixels high, tinted under the pointer; `indented` under a section heading. */
 @Component({
   selector: 'crisol-menu-item',
   template: `<ng-content />`,

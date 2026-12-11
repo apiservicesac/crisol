@@ -3,12 +3,6 @@ import { Icon } from '../icon/icon';
 
 export type SearchBoxAppearance = 'boxed' | 'pill' | 'bare';
 
-/**
- * The frame of every search field: the magnifier, then the content (a `crisolSearchInput`, the search facets). `pill`
- * is the control panel's search: a rounded hairline that warms towards the accent under the pointer and takes the
- * accent and its ring with the focus; `boxed` the other search fields (settings, dialogs); `bare` the command
- * palette's.
- */
 @Component({
   selector: '[crisol-search-box]',
   imports: [Icon],

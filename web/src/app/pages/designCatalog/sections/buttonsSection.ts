@@ -5,7 +5,6 @@ import { IconButton, type IconButtonVariant } from '../../../design/iconButton/i
 import { CatalogSection } from '../catalogSection';
 import { CatalogSpecimen } from '../catalogSpecimen';
 
-/** Every variant of the text and icon buttons, in each state, and the sizes. */
 @Component({
   selector: 'crisol-buttons-section',
   imports: [Button, CatalogSection, CatalogSpecimen, IconButton, TranslocoPipe],

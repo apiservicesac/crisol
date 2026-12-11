@@ -3,7 +3,6 @@ import type { ResolvedStackEntry } from '../router/resolvedStackEntry';
 import { ArchButtonHost } from './archButtonHost';
 import type { MethodOutcome } from './methodOutcome';
 
-/** The buttons of a stored record outside a form: a kanban card, a line of a one2many. */
 export class RecordButtonHost extends ArchButtonHost {
   constructor(
     private readonly mutations: RecordMutations,

@@ -6,10 +6,6 @@ import type { FileResponse } from '../../core/api/types/fileResponse';
 import type { ReportAction } from '../../core/api/types/reportAction';
 import { ToastStore } from '../../core/feedback/toastStore';
 
-/**
- * Prints records with a report: a PDF downloads, an HTML report opens in a new tab. Many records print in a job on
- * the server; the client tells the user, asks until the file is ready and downloads it then.
- */
 @Injectable({ providedIn: 'root' })
 export class ReportPrinter {
   static readonly pdfTypePrefix = 'qweb-pdf';
@@ -38,7 +34,6 @@ export class ReportPrinter {
     }
   }
 
-  /** Asks for the job until its file is ready (then downloads it) or it failed. */
   private async await(jobId: number, name: string, converter: string): Promise<void> {
     for (let poll = 0; poll < ReportPrinter.maxPolls; poll++) {
       await new Promise((resolve) => setTimeout(resolve, ReportPrinter.pollMilliseconds));

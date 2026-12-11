@@ -7,7 +7,6 @@ import { Icon } from '../../../design/icon/icon';
 import { HighlightText } from '../../../views/settings/highlightText';
 import { SettingsContext } from '../../../views/settings/settingsContext';
 
-/** Odoo's `res_config_dev_tool`: the Developer Tools block, to turn developer mode on or off in this browser. */
 @Component({
   selector: 'crisol-developer-tools-widget',
   imports: [HighlightText, Icon, TranslocoPipe],

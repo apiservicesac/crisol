@@ -1,6 +1,5 @@
 import type { WindowAction } from '../../../../core/api/types/menuItem';
 
-/** The window actions of the catalog's screens: each shows a sample model in one state of its views. */
 export class SampleActions {
   static readonly contacts = 'catalog-contacts';
   static readonly contactsKanban = 'catalog-contacts-kanban';

@@ -6,7 +6,6 @@ import { ListView } from './listView';
 import { MobileListGroup } from './mobile/mobileListGroup';
 import { MobileRecordRow } from './mobile/mobileRecordRow';
 
-/** The `list` view type of an action: the desktop list, or one row per record (or group) on a phone. */
 @Component({
   selector: 'crisol-list-collection-view',
   imports: [ListSkeleton, ListView, MobileListGroup, MobileRecordRow],

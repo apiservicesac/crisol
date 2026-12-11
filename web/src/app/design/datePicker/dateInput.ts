@@ -9,13 +9,6 @@ import { Icon } from '../icon/icon';
 import { Input } from '../input/input';
 import { DatePicker, type RangeRole } from './datePicker';
 
-/**
- * A date (or date and time) field: the value in the language's pattern, typed over or picked from the date picker
- * that opens under it, left edge on the field's, above it when there is no room below. Typed text is read when the
- * field is left or Enter is pressed, in the pattern or as a shortcut (today, +3d, 24/12); what fits neither marks the
- * field invalid until corrected. While the picker is open the arrows and Page keys move its day and Enter picks it;
- * Alt+Down opens it. A calendar shows at the end of the field under the pointer.
- */
 @Component({
   selector: 'crisol-date-input',
   imports: [CdkConnectedOverlay, CdkOverlayOrigin, DatePicker, Icon, Input],
@@ -93,7 +86,6 @@ export class DateInput {
   protected readonly open = signal(false);
   protected readonly typed = signal<string | null>(null);
   protected readonly unreadable = signal(false);
-  /** The language's pattern (`%d/%m/%Y`), in which the value is written and typed text is read. */
   protected readonly pattern = computed(() =>
     this.withTime() ? this.dates.dateTimePattern() : this.dates.datePattern(),
   );
@@ -139,7 +131,6 @@ export class DateInput {
     }
   }
 
-  /** Reads what was typed: empty clears the value, the pattern or a shortcut sets it, anything else is invalid. */
   protected commit(): void {
     const typed = this.typed();
     if (typed === null) {
@@ -175,14 +166,12 @@ export class DateInput {
     this.open.set(false);
   }
 
-  /** A click outside the picker closes it, unless it is on the field itself. */
   protected closeFrom(event: MouseEvent): void {
     if (!(event.target instanceof HTMLElement && event.target.id === this.inputId() && this.inputId() !== null)) {
       this.open.set(false);
     }
   }
 
-  /** A shortcut names a day: a date and time keeps the time it had (nine in the morning without one). */
   private withCurrentTime(day: Date | null): Date | null {
     if (!day || !this.withTime()) {
       return day;

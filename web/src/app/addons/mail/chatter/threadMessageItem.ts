@@ -11,11 +11,6 @@ import type { IconName } from '../../../design/icon/iconSet';
 import { MimetypeIcon } from '../../../design/icon/mimetypeIcon';
 import { TrackingValue } from './trackingValue';
 
-/**
- * One message of the chatter, as Odoo 19 draws it: the author's avatar and name, the time, a Note mark on internal
- * notes, the body (sanitized by the server) in a bubble for discussions, each tracked change as old → new (field),
- * and the attached files.
- */
 @Component({
   selector: 'crisol-thread-message-item',
   imports: [Avatar, Icon, TranslocoPipe],
@@ -42,7 +37,6 @@ export class ThreadMessageItem {
   protected readonly isNote = computed(
     () => this.message().is_note && this.message().message_type === ThreadMessageItem.commentType,
   );
-  /** Notes show their text on the sunken tone; messages and system messages do not. */
   protected readonly bubble = this.isNote;
   protected readonly time = computed(() => this.dates.timeOfDay(new Date(this.message().date)));
   protected readonly fullDate = computed(() => this.dates.dateTime(new Date(this.message().date)));

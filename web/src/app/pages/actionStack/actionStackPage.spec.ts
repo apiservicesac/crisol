@@ -15,7 +15,6 @@ describe('ActionStackPage', () => {
     vi.unstubAllGlobals();
   });
 
-  /** Lets the answers given arrive and render; a held request keeps the fixture from ever being stable. */
   async function flush(testing: ComponentTesting<ActionStackPage>): Promise<void> {
     for (let round = 0; round < 50; round++) {
       await new Promise((resolve) => setTimeout(resolve));

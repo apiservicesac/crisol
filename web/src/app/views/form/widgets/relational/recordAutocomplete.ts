@@ -8,11 +8,6 @@ import type { ComboboxCommand, ComboboxCommandChoice, ComboboxOption } from '../
 import { SearchText } from '../../../../core/format/searchText';
 import type { InputAppearance } from '../../../../design/input/input';
 
-/**
- * The combobox of a related model, shared by many2one and many2many: `name_search` on every keystroke, the first
- * eight records, then «Search more…» when there are more, «Create "…"» (unless `no_create`) and «Create and edit…»
- * (unless `no_create_edit`).
- */
 @Component({
   selector: 'crisol-record-autocomplete',
   imports: [Combobox, TranslocoPipe],
@@ -59,15 +54,11 @@ export class RecordAutocomplete {
   readonly appearance = input<InputAppearance>('inline');
   readonly caret = input(true);
   readonly withTool = input(false);
-  /** Offers «Create "…"» for the typed text. */
   readonly creatable = input(false);
-  /** Offers «Create and edit…» for the typed text. */
   readonly editable = input(false);
-  /** Offers «Search more…» when there are more records than shown. */
   readonly searchable = input(false);
   readonly selected = output<Many2oneValue>();
   readonly cleared = output();
-  /** The typed text, for the record to create, create and edit, or search among all. */
   readonly createRequested = output<string>();
   readonly createAndEditRequested = output<string>();
   readonly searchMoreRequested = output<string>();

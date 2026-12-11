@@ -1,6 +1,5 @@
 import type { ThreadData } from '../../../../addons/mail/api/threadData';
 
-/** The chatter of a sample contact: a message, a note, a tracked change, followers and activities in each state. */
 export class SampleThread {
   static data(): ThreadData {
     return {

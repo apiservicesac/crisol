@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ColorDot } from '../colorDot/colorDot';
 
-/** Odoo's twelve tag colors to pick one from, the selected one ringed. */
 @Component({
   selector: 'crisol-color-palette',
   imports: [ColorDot, TranslocoPipe],

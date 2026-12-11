@@ -1,7 +1,6 @@
 import type { Many2oneValue } from '../../../core/api/types/recordValues';
 import type { ActivityState } from './threadData';
 
-/** One of the user's open activities in the activity menu. */
 export interface ActivitySummaryItem {
   id: number;
   res_id: number;
@@ -13,7 +12,6 @@ export interface ActivitySummaryItem {
   state: ActivityState;
 }
 
-/** The user's open activities of one model, `mail.activity.systray_activity_groups`. */
 export interface ActivityGroup {
   model: string;
   name: string;

@@ -7,7 +7,6 @@ import { ScreenTrail } from '../../core/router/screenTrail';
 import { FormContext } from '../form/host/formContext';
 import { UnsavedChanges } from '../form/host/unsavedChanges';
 
-/** The buttons of the settings: a method runs on the settings record, and leaving asks about unsaved changes first. */
 @Injectable()
 export class SettingsButtonHost extends ArchButtonHost {
   private readonly form = inject(FormContext);

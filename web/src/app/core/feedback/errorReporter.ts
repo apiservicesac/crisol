@@ -3,10 +3,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { ApiError } from '../api/apiError';
 import { ToastStore } from './toastStore';
 
-/**
- * The one way errors reach the user. Server messages arrive translated; only transport and unexpected failures need
- * our own text. A 401 already led to the login, so it shows nothing.
- */
 @Injectable({ providedIn: 'root' })
 export class ErrorReporter {
   private readonly transloco = inject(TranslocoService);
@@ -28,7 +24,6 @@ export class ErrorReporter {
     return this.transloco.translate('errors.unknown');
   }
 
-  /** Shows the error as a toast; a validation error (422, 400) goes to `onValidation` instead when given. */
   report(error: unknown, onValidation: ((message: string) => void) | null = null): void {
     if (error instanceof ApiError && error.isUnauthorized) {
       return;
@@ -40,7 +35,6 @@ export class ErrorReporter {
     }
   }
 
-  /** Runs an operation, `busy` while it runs, and reports its failure; resolves to whether it succeeded. */
   async attempt(operation: () => Promise<unknown>, busy: WritableSignal<boolean> | null = null): Promise<boolean> {
     busy?.set(true);
     try {

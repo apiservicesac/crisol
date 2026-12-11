@@ -31,10 +31,6 @@ import {
 import type { Provider } from '@angular/core';
 import { RegistryTokens } from '../../core/registry/registryTokens';
 
-/**
- * The icons root menus and modules may name (`icon` of GET /menus and of `ir.module.module`, a Lucide name) for the
- * apps of the modules this client knows; an app's addon registers the icons its own menus name.
- */
 export class BaseAppIcons {
   static provide(): Provider {
     return RegistryTokens.provideAppIcons({

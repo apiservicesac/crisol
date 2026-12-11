@@ -12,10 +12,6 @@ import { HighlightText } from './highlightText';
 import { SettingsArchReader } from './settingsArchReader';
 import { SettingsContext } from './settingsContext';
 
-/**
- * `<setting string help documentation company_dependent>`: the checkbox of its boolean field on the left, then
- * its title, help and content; hidden while the search box finds nothing in it.
- */
 @Component({
   selector: 'crisol-searchable-setting',
   imports: [Checkbox, HighlightText, Icon, NgTemplateOutlet, Tooltip, TranslocoPipe],
@@ -28,7 +24,6 @@ export class SearchableSetting {
   private readonly context = inject(SettingsContext);
   readonly node = input.required<ArchElement>();
   readonly childTemplate = input.required<TemplateRef<unknown>>();
-  /** Shown whatever the search, because its block matched by title. */
   readonly revealed = input(false);
 
   protected readonly header = computed(() => SettingsArchReader.headerField(this.node(), this.form.fields()));
@@ -60,7 +55,6 @@ export class SearchableSetting {
       (this.revealed() || SettingsArchReader.settingMatches(this.node(), this.form.fields(), this.context.query())),
   );
 
-  /** The header checkbox; the server's onchange runs when one watches it (Enforce two-factor authentication). */
   protected toggle(checked: boolean): void {
     const name = this.header()?.attrs['name'];
     if (name) {

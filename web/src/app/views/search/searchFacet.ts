@@ -6,7 +6,6 @@ export interface FieldSearch {
   text: string;
 }
 
-/** A chip of the search bar. `key` identifies what removing it clears. */
 export interface SearchFacet {
   key: string;
   icon: IconName | null;

@@ -1,9 +1,3 @@
-/**
- * Reads back what a person typed in the strftime pattern of their language (`%d/%m/%Y %H:%M`), the inverse of
- * `StrftimeFormatter`: days, months (also by name in the locale), years, hours, minutes, seconds and AM/PM. Separators
- * may be any non-digit, so `7-12-2026` reads as `07/12/2026`. Answers null when the text does not fit or names a day
- * that does not exist.
- */
 export class StrftimeParser {
   private static readonly numericDirectives: Record<string, string> = {
     d: '(\\d{1,2})',
@@ -90,7 +84,6 @@ export class StrftimeParser {
     return fits ? date : null;
   }
 
-  /** A month named in the locale, long or short; -1 (no date fits) when none is. */
   private monthOf(name: string): number {
     const wanted = name.replace('.', '').toLocaleLowerCase(this.locale);
     for (let month = 0; month < 12; month++) {

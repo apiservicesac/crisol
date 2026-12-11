@@ -26,7 +26,6 @@ export class FormLayoutReader {
     };
   }
 
-  /** Every field the arch shows or its modifiers read, plus `name` and `active` when the model has them. */
   static formFieldNames(arch: ArchElement | null, fields: FieldDescriptions): string[] {
     if (!arch) {
       return [];
@@ -36,7 +35,6 @@ export class FormLayoutReader {
     return [...names].filter((name) => fields[name] !== undefined);
   }
 
-  /** The fields of the form's own model: a one2many's sub-view (its `<list>` or `<kanban>`) belongs to the lines. */
   private static collectFieldNames(element: ArchElement, names: Set<string>): void {
     const fieldName = element.attrs['name'];
     if (element.tag === 'field' && fieldName) {

@@ -14,12 +14,6 @@ import { ActionResolver } from '../router/actionResolver';
 import { ActionStack } from '../router/actionStack';
 import { CrisolUrl } from '../router/crisolUrl';
 
-/**
- * Follows what a method answered, as Odoo's action service: `reload` reloads the page, `display_notification` shows
- * its message as a toast, `see_as_user` shows the application as another user, a window action with `target: new`
- * opens its form in a dialog (and follows what that dialog's buttons answer), any other window action opens above
- * the screen of the button that ran it (its host's breadcrumbs).
- */
 @Injectable({ providedIn: 'root' })
 export class ActionService {
   static readonly reloadTag = 'reload';
@@ -53,11 +47,6 @@ export class ActionService {
     }
   }
 
-  /**
-   * A window action of the menus or of a form's gear that opens in a dialog: its form on a new record, which gets the
-   * record it was opened from in the field its context names (`active_id_field`). The dialog stays while the page
-   * behind it changes.
-   */
   async openWindowAction(
     action: WindowAction,
     host: ArchButtonHost | null,
@@ -70,7 +59,6 @@ export class ActionService {
     }
   }
 
-  /** A window action of the menus or of a form's gear that opens in a dialog. */
   async openAction(action: WindowAction, activeId: number | null = null): Promise<void> {
     const context = new ActionContext(action.context).withActiveId(activeId).values;
     await this.run(
@@ -87,7 +75,6 @@ export class ActionService {
     );
   }
 
-  /** Opens an action (one of its records) above the host's screen in the breadcrumbs, once the host may be left. */
   private async openAbove(host: ArchButtonHost, action: WindowAction | null, resId: number | null): Promise<void> {
     const trail = host.trail();
     if (action && trail && (await host.canLeave())) {
@@ -117,7 +104,6 @@ export class ActionService {
     }
   }
 
-  /** Resolves to what the dialog's button answered, null when it was closed. */
   private async openDialog(
     action: WindowActionResult,
     resId: number | null,
@@ -134,7 +120,6 @@ export class ActionService {
     return this.openFormDialog(request, keepOnNavigation);
   }
 
-  /** Opens a form in a dialog (a one2many line, a wizard); resolves to what it closed with, null when dismissed. */
   openFormDialog(request: FormDialogRequest, keepOnNavigation = false): Promise<unknown> {
     return this.formDialog.open(request, keepOnNavigation);
   }

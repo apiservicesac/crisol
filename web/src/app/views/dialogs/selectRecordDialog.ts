@@ -17,11 +17,6 @@ import { ActionSearchContext } from '../search/actionSearchContext';
 import { SearchBar } from '../search/searchBar';
 import type { SelectRecordRequest } from './selectRecordRequest';
 
-/**
- * Search more…: the related model's list in a dialog, with its search pill (facets, filters, grouping) and pager.
- * A click picks a record; for a many2many the rows are checked and Select picks them all. New opens the model's
- * form in a dialog over it and picks the record it saves.
- */
 @Component({
   selector: 'crisol-select-record-dialog',
   imports: [Button, Dialog, ListSkeleton, ListView, Pager, SearchBar, TranslocoPipe],
@@ -31,7 +26,6 @@ import type { SelectRecordRequest } from './selectRecordRequest';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectRecordDialog {
-  /** Each dialog searches with a search state of its own, under an action of its own. */
   private static nextActionId = -1;
 
   protected readonly data = inject<SelectRecordRequest>(DIALOG_DATA);
@@ -88,7 +82,6 @@ export class SelectRecordDialog {
     void this.pick([...this.collection.selection.ids()]);
   }
 
-  /** New: the model's form over this dialog; the record it saves is picked. */
   protected async create(): Promise<void> {
     const savedId = await this.actionService.openFormDialog({
       model: this.data.model,

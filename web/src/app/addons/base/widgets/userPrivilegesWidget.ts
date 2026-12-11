@@ -10,11 +10,6 @@ import type { ComboboxOption } from '../../../design/combobox/comboboxItems';
 import { FieldWidget } from '../../../views/form/widgets/fieldWidget';
 import { ScreenLoads } from '../../../views/shared/screenLoads';
 
-/**
- * The groups of a user as Odoo 19's user form shows them: one line per privilege of each application, whose
- * options are the privilege's groups, plus the groups outside any privilege as checkboxes. The value stays the
- * `group_ids` list.
- */
 @Component({
   selector: 'crisol-user-privileges-widget',
   imports: [Skeleton, Checkbox, Combobox, TranslocoPipe],
@@ -50,7 +45,6 @@ export class UserPrivilegesWidget extends FieldWidget {
     return privilege.groups.map((group) => ({ key: String(group.id), label: group.name }));
   }
 
-  /** The highest group of the privilege the user has, as Odoo shows it. */
   protected chosen(privilege: Privilege): string {
     const highest = [...privilege.groups].reverse().find((group) => this.ids().includes(group.id));
     return highest ? String(highest.id) : '';

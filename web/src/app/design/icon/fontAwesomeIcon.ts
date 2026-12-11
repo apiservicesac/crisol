@@ -1,6 +1,5 @@
 import type { IconName } from './iconSet';
 
-/** The Font Awesome icons Odoo's archs name (`icon="fa-truck"`, `class="fa fa-globe"`) and the Lucide icon drawn. */
 export class FontAwesomeIcon {
   private static readonly icons: Readonly<Record<string, IconName>> = {
     'fa-globe': 'globe',
@@ -29,7 +28,6 @@ export class FontAwesomeIcon {
     'fa-clock-o': 'clock',
   };
 
-  /** The Lucide icon of the first Font Awesome name among `names` that has one; null when none has. */
   static of(names: readonly string[]): IconName | null {
     return names.map((name) => FontAwesomeIcon.icons[name]).find((icon) => icon !== undefined) ?? null;
   }

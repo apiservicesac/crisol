@@ -12,12 +12,6 @@ import { ListView, type RecordOpening } from '../../../list/listView';
 import { FieldWidget } from '../fieldWidget';
 import { RecordAutocomplete } from './recordAutocomplete';
 
-/**
- * Odoo's default many2many: the related records as a list (the field's own `<list>`, else the related model's
- * primary one), as the users of a group. A row opens its record in a dialog; while the form is editable, each row
- * has a remove button and "Add a line" picks another record. The ids are saved with the form. `mode="kanban"` shows
- * the records as read-only cards.
- */
 @Component({
   selector: 'crisol-many2many-list-widget',
   imports: [IconButton, KanbanCard, ListView, RecordAutocomplete, Skeleton, TranslocoPipe],
@@ -32,12 +26,10 @@ export class Many2manyListWidget extends FieldWidget {
 
   protected readonly relation = computed(() => this.field().relation ?? '');
   protected readonly ids = computed(() => ServerJson.relationIds(this.value()));
-  /** `mode="kanban"`: the records as cards, read-only (the modules an uninstall takes along). */
   protected readonly kanban = computed(() => this.node().attrs['mode'] === 'kanban');
   protected readonly adding = signal(false);
 
   protected readonly subView = inject(SubViewLoader);
-  /** The related records are only listed here: none is edited in place. */
   protected readonly columns = computed(() => this.subView.columns().map((column) => ({ ...column, editable: false })));
 
   constructor() {

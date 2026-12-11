@@ -8,10 +8,6 @@ import { ToastStore } from '../../core/feedback/toastStore';
 import { SessionStore } from '../../core/session/sessionStore';
 import { CollectionController } from '../collection/collectionController';
 
-/**
- * The Favorites of an action (`ir.filters`): saving and removing them, and the default one (the user's own first)
- * applied when the action opens without a search, else the action's `search_default_<filter>`.
- */
 @Injectable()
 export class FavoritesController {
   private readonly collection = inject(CollectionController);
@@ -36,7 +32,6 @@ export class FavoritesController {
     this.collection.awaitDefaultSearch();
     effect(() => {
       const state = this.collection.state();
-      // Without its favorites the action still opens, with its search defaults.
       const favorites = this.query.isError() ? [] : this.query.data();
       if (!favorites || !this.collection.searchReady() || state.defaultFavoriteHandled()) {
         return;
@@ -56,7 +51,6 @@ export class FavoritesController {
     });
   }
 
-  /** Saves the current search under Favorites, for this action. */
   async save(choice: FavoriteChoice): Promise<void> {
     const user = this.sessionStore.user();
     if (!user) {

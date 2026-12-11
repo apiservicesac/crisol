@@ -3,7 +3,6 @@ import { DateInput } from '../../../../design/datePicker/dateInput';
 import { FieldWidget } from '../fieldWidget';
 import { DateRange } from './dateRange';
 
-/** Datetimes travel as RFC 3339 UTC and are edited in the browser's local time, in the language's pattern. */
 @Component({
   selector: 'crisol-datetime-widget',
   imports: [DateInput],

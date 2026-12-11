@@ -6,7 +6,6 @@ import type { MenuDestination, NavigationEntry, NavigationLink, NavigationSectio
 import { ActionStack } from '../router/actionStack';
 import { CrisolUrl } from '../router/crisolUrl';
 
-/** The menu tree of the session and everything derived from it: apps, navbar entries and URLs. */
 @Injectable({ providedIn: 'root' })
 export class MenuStore {
   private readonly menuApi = inject(MenuApi);
@@ -31,12 +30,10 @@ export class MenuStore {
     ]),
   );
 
-  /** The app a window action belongs to: the root menu above a menu that opens it. */
   appOfAction(actionId: number): MenuItem | null {
     return this.apps().find((app) => this.leaves(app).some((leaf) => leaf.action.id === actionId)) ?? null;
   }
 
-  /** The first app with an action on the model (an activity's app in the systray), null without one. */
   appOfModel(model: string): MenuItem | null {
     return this.apps().find((app) => this.leaves(app).some((leaf) => leaf.action.model === model)) ?? null;
   }
@@ -50,7 +47,6 @@ export class MenuStore {
     return this.crisolUrl.serialize(this.actionStack.of(action.path));
   }
 
-  /** Navbar entries of an app: leaves are links, submenus are dropdowns with one section per nested submenu. */
   navigation(app: MenuItem): NavigationEntry[] {
     const entries: NavigationEntry[] = [];
     for (const child of app.children) {
@@ -68,7 +64,6 @@ export class MenuStore {
     return entries;
   }
 
-  /** A submenu's dropdown in the menus' order: its leaves, and each nested submenu as a section under its name. */
   private sections(submenu: MenuItem): NavigationSection[] {
     const sections: NavigationSection[] = [];
     for (const child of submenu.children) {

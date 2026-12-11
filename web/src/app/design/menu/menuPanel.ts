@@ -3,11 +3,6 @@ import { Menu } from '@angular/aria/menu';
 
 export type MenuPanelAlign = 'start' | 'end';
 
-/**
- * A menu's popover: 12 pixel corners, a hairline and the overlay shadow, 4 pixels under its trigger, at least 180
- * pixels wide. Keyboard navigation, typeahead and ARIA roles come from @angular/aria's `ngMenu`. Place it next to
- * its `ngMenuTrigger` inside a `relative` wrapper. `tall` lets a long menu reach the bottom of the screen.
- */
 @Component({
   selector: 'crisol-menu-panel',
   template: `<ng-content />`,

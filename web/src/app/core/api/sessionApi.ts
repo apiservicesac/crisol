@@ -15,17 +15,14 @@ export class SessionApi {
       queryFn: () => this.client.get<SessionInfo>('/session'),
       staleTime: Infinity,
       retry: false,
-      // Without a session the guard leads to the login.
       meta: { errorDisplay: 'silent' },
     });
   }
 
-  /** The session, or the second factor still due (`docs/03-api.md`). */
   login(login: string, password: string): Promise<SessionInfo | SecondFactorChallenge> {
     return this.client.post<SessionInfo | SecondFactorChallenge>('/session/login', { login, password });
   }
 
-  /** The code of a pending login's second factor; `remember` trusts this browser. */
   verifySecondFactor(code: string, remember: boolean): Promise<SessionInfo> {
     return this.client.post<SessionInfo>('/session/mfa', { code, remember });
   }

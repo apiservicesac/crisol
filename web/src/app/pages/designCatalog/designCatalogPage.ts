@@ -4,10 +4,6 @@ import { AppShell } from '../../shell/appShell';
 import { SampleSections } from './sampleSections';
 import { ShellSection } from './sections/shellSection';
 
-/**
- * The design catalog (developer mode, `/crisol/design-catalog`): every component of the client, labelled and in each
- * of its states, drawn by the real components on sample data, to review the design and to screenshot.
- */
 @Component({
   selector: 'crisol-design-catalog-page',
   imports: [AppShell, SampleSections, ShellSection, TranslocoPipe],

@@ -49,12 +49,6 @@ import { SettingsNode } from './settingsNode';
 import { ScreenReadiness } from '../shared/screenReadiness';
 import { ScreenLoads } from '../shared/screenLoads';
 
-/**
- * Odoo's settings form (`js_class="base_settings"`): the `<app>` sections of `res.config.settings` with their
- * logos on the left, a search box that hides what does not match and highlights what does, and Save / Discard.
- * Opening it creates the settings record from `default_get`; Save writes the changes and calls `execute`,
- * after confirming the modules that would be installed or uninstalled.
- */
 @Component({
   selector: 'crisol-settings-form-view',
   imports: [
@@ -103,9 +97,7 @@ export class SettingsFormView implements LeaveConfirmation {
   private readonly transloco = inject(TranslocoService);
   private readonly errorReporter = inject(ErrorReporter);
 
-  /** The resolved stack; its top entry is the settings action. */
   readonly trail = input.required<ResolvedStackEntry[]>();
-  /** The settings record, its form and the breadcrumbs have loaded: the screen can show complete. */
   readonly screenReady = output();
 
   protected readonly action = computed(() => {
@@ -126,7 +118,6 @@ export class SettingsFormView implements LeaveConfirmation {
   }));
   private readonly loadError = signal<string | null>(null);
   private loadStarted = false;
-  /** The settings record of this visit, created from `default_get`. */
   private readonly settingsRecordId = signal<number | null>(null);
   private readonly settingsRecord = signal<ServerRecord | null>(null);
 
@@ -135,13 +126,11 @@ export class SettingsFormView implements LeaveConfirmation {
     return arch ? SettingsArchReader.settingsApps(arch) : [];
   });
   private readonly fragment = signal(this.currentFragment());
-  /** The app of the URL anchor (`#general_settings`), else the action's `module` context, else the first one. */
   protected readonly selectedApp = computed(() => {
     const apps = this.apps();
     const wanted = this.fragment() ?? this.action().context['module'];
     return apps.find((app) => app.name === wanted) ?? apps[0] ?? null;
   });
-  /** While searching, every app shows its matches; otherwise only the selected one. */
   protected readonly shownApps = computed(() => {
     const selected = this.selectedApp();
     const query = this.context.query();
@@ -150,7 +139,6 @@ export class SettingsFormView implements LeaveConfirmation {
     }
     return selected ? [selected] : [];
   });
-  /** Nothing in any app matches the search box. */
   protected readonly noMatches = computed(() => {
     const query = this.context.query();
     if (query.trim() === '') {
@@ -205,7 +193,6 @@ export class SettingsFormView implements LeaveConfirmation {
     });
   }
 
-  /** An app shows while searching when one of its SettingsArchReader.blocks, or its Developer Tools, matches. */
   private appMatches(app: SettingsApp, query: string): boolean {
     const developerTools = this.transloco.translate('settings.developerTools');
     return (
@@ -216,7 +203,6 @@ export class SettingsFormView implements LeaveConfirmation {
     );
   }
 
-  /** The color of an app: the one of the root menu with the same icon. */
   protected appColor(logo: string | null): string | null {
     return this.menuStore.apps().find((app) => app.icon === logo)?.color ?? null;
   }
@@ -240,7 +226,6 @@ export class SettingsFormView implements LeaveConfirmation {
     this.form.state.discard();
   }
 
-  /** Saves: confirms module changes, writes the changes, runs `execute` and follows its reload. */
   protected async save(): Promise<void> {
     const recordId = this.form.recordId();
     if (recordId === null || this.form.busy() || !this.form.state.dirty()) {
@@ -270,7 +255,6 @@ export class SettingsFormView implements LeaveConfirmation {
     }
   }
 
-  /** Creates the settings record from the current values, then reads it back with every field. */
   private async load(): Promise<void> {
     this.loadError.set(null);
     try {
@@ -287,7 +271,6 @@ export class SettingsFormView implements LeaveConfirmation {
     }
   }
 
-  /** The modules the changed `module_*` fields install and uninstall; null when the user cancels. */
   private async moduleChanges(): Promise<ModuleChanges | null> {
     const install: string[] = [];
     const uninstall: string[] = [];

@@ -1,8 +1,3 @@
-/**
- * Formats dates with the strftime patterns of a language (`res.lang.date_format` and `time_format`, Odoo's
- * `%d/%m/%Y` and `%H:%M:%S`): days, months, years, hours, minutes, seconds, AM/PM and month and weekday names in the
- * locale. Unknown directives are kept as written.
- */
 export class StrftimeFormatter {
   constructor(private readonly locale: string) {}
 

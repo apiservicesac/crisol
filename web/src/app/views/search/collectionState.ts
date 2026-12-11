@@ -7,28 +7,18 @@ import type { GroupBySpec } from '../../core/api/types/groupBySpec';
 import type { SearchArch } from './searchArch';
 import type { FieldSearch, SearchFacet } from './searchFacet';
 
-/** How an action shows its records: from a list or a kanban arch. */
-/**
- * What the user did on one action: view type, search facets, grouping, order, page and the ids last shown
- * (the form pager walks them). It outlives the screen so going back from a record restores it.
- */
 export class CollectionState {
   static readonly pageSize = 80;
-  /** Lists count their records up to this many, then show `10000+` (Odoo's `count_limit`). */
   static readonly countLimit = 10000;
 
-  /** null until the user switches views: the action's first view mode applies. */
   readonly viewType = signal<string | null>(null);
 
   readonly fieldSearches = signal<FieldSearch[]>([]);
   readonly activeFilters = signal<string[]>([]);
   readonly groupBy = signal<GroupBySpec | null>(null);
-  /** The favorite applied, whose domain joins the search. */
   readonly favorite = signal<Favorite | null>(null);
-  /** Whether the action's default favorite was applied (or the user searched first). */
   readonly defaultFavoriteHandled = signal(false);
   readonly order = signal('');
-  /** The value picked in each section of the search panel, by field; a section without one shows all. */
   readonly panelValues = signal<Readonly<Record<string, number | string>>>({});
   readonly offset = signal(0);
   readonly shownOptionalColumns = signal<string[]>([]);
@@ -46,7 +36,6 @@ export class CollectionState {
     this.offset.set(0);
   }
 
-  /** Picks a value of a search panel section, or none (All). */
   selectPanelValue(fieldName: string, value: number | string | null): void {
     this.panelValues.update((values) => {
       const others = Object.entries(values).filter(([name]) => name !== fieldName);
@@ -60,7 +49,6 @@ export class CollectionState {
     this.offset.set(0);
   }
 
-  /** Replaces the search with a favorite: its domain and grouping. */
   applyFavorite(favorite: Favorite): void {
     this.fieldSearches.set([]);
     this.activeFilters.set([]);
@@ -70,10 +58,6 @@ export class CollectionState {
     this.offset.set(0);
   }
 
-  /**
-   * The filters (and the grouping) an action turns on by its context, Odoo's `search_default_<filter name>`, when it
-   * opens without a default favorite.
-   */
   applySearchDefaults(context: ActionContext, arch: SearchArch): void {
     const wanted = context.searchDefaults();
     const filters = arch.filterGroups.flat().filter((filter) => wanted.includes(filter.name));
@@ -147,22 +131,16 @@ export class CollectionState {
     return facets;
   }
 
-  /**
-   * Action domain AND the favorite AND each field facet (its values OR-ed) AND each filter group (its filters
-   * OR-ed) AND the values picked in the search panel.
-   */
   domain(arch: SearchArch, actionDomain: Domain): Domain {
     return DomainAlgebra.domainAnd([actionDomain, this.searchDomain(arch), this.panelDomain()]);
   }
 
-  /** The values picked in the search panel. */
   panelDomain(): Domain {
     return DomainAlgebra.domainAnd(
       Object.entries(this.panelValues()).map(([fieldName, value]): Domain => [[fieldName, '=', value]]),
     );
   }
 
-  /** The domain of the facets alone, which a favorite saves. */
   searchDomain(arch: SearchArch): Domain {
     const fieldDomains = [...this.searchesByField()].map(([fieldName, searches]) =>
       DomainAlgebra.domainOr(searches.map((search): Domain => [[fieldName, 'ilike', search.text]])),

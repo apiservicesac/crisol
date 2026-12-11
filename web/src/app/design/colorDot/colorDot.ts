@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/** The 14 pixel dot of a color index (0 to 11, the tag colors of `tokens.css`); 0 is "no color". */
 @Component({
   selector: 'crisol-color-dot',
   template: ``,

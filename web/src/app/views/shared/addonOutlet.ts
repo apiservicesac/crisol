@@ -4,7 +4,6 @@ import { AddonComponent } from '../../core/registry/addonComponent';
 import type { AddonDefinition } from '../../core/registry/addonDefinition';
 import { ScreenLoads } from './screenLoads';
 
-/** Draws the component of a registry entry (a systray item, a settings widget, the chatter) once it has loaded. */
 @Component({
   selector: 'crisol-addon-outlet',
   imports: [NgComponentOutlet],

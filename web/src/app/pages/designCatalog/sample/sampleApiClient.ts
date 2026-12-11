@@ -5,7 +5,6 @@ import type { FileResponse } from '../../../core/api/types/fileResponse';
 import { SampleBackend } from './sampleBackend';
 import { SampleTranslator } from './sampleTranslator';
 
-/** The API client of the design catalog's screens: every request is answered by the sample backend, in memory. */
 @Injectable()
 export class SampleApiClient extends ApiClient {
   private readonly backend = inject(SampleBackend);

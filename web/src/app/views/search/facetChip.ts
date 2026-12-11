@@ -3,10 +3,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../../design/icon/icon';
 import type { SearchFacet } from './searchFacet';
 
-/**
- * A facet of the search pill: 22 pixels on the sunken tone, its kind's icon on an accent tile (filters, grouping,
- * favorite) or the searched field's name in grey, the values joined by «or», and the × that removes it.
- */
 @Component({
   selector: 'crisol-facet-chip',
   imports: [Icon, TranslocoPipe],

@@ -2,10 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
 
 export type PopoverAlign = 'start' | 'end';
 
-/**
- * A popover under its trigger (place both in a `relative` wrapper): 12 pixel corners, a hairline and the overlay
- * shadow, 4 pixels below. A click outside or Escape closes it. Its content brings its own padding.
- */
 @Component({
   selector: 'crisol-popover',
   template: `@if (open()) {

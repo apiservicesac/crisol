@@ -5,17 +5,12 @@ import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { AddressNode } from './addressNode';
 import { LabeledRowNode } from './labeledRowNode';
 
-/**
- * One entry of a group: a node, an address label with its address block, or a label with the `o_row` of elements it
- * names (each one row).
- */
 interface GroupEntry {
   element: ArchElement;
   address: ArchElement | null;
   row: ArchElement | null;
 }
 
-/** `<group>`: nested groups become columns; fields inside get a label column. */
 @Component({
   selector: 'crisol-group-node',
   imports: [AddressNode, LabeledRowNode, NgTemplateOutlet],
@@ -54,7 +49,6 @@ export class GroupNode {
 
   protected readonly children = computed(() => ArchElementReader.children(this.node()));
   protected readonly hasColumns = computed(() => this.children().some((child) => child.tag === 'group'));
-  /** Odoo's address label (`o_td_label`) and the address block after it share one row, as a label and its `o_row`. */
   protected readonly entries = computed(() => {
     const entries: GroupEntry[] = [];
     const children = this.children();

@@ -8,16 +8,11 @@ import { SearchText } from '../core/format/searchText';
 import { MenuStore } from '../core/menus/menuStore';
 import { UserActions } from './userActions';
 
-/** A row of the palette: an action for the user or a menu by its path. */
 interface PaletteEntry {
   label: string;
   run: () => void;
 }
 
-/**
- * Ctrl K: the user's actions (My Preferences, Sign out) and every menu by its path, searched as typed; «/» first
- * searches only the menus. The arrows move, Enter runs.
- */
 @Component({
   selector: 'crisol-command-palette',
   imports: [SearchInput, SearchBox, TranslocoPipe],
@@ -69,12 +64,10 @@ export class CommandPalette {
     this.flat().length > 0 ? `command-palette-option-${this.activeIndex()}` : null,
   );
 
-  /** The row's number across the groups. */
   protected indexOf(entry: PaletteEntry): number {
     return this.flat().indexOf(entry);
   }
 
-  /** Typing goes on after the text the palette opened with. */
   protected placeCaretAtEnd(event: FocusEvent): void {
     if (event.target instanceof HTMLInputElement) {
       event.target.setSelectionRange(event.target.value.length, event.target.value.length);

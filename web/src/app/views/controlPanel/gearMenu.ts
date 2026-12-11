@@ -17,11 +17,6 @@ export interface GearAction {
   hint?: string;
 }
 
-/**
- * The actions menu (⋮) next to the title: the reports printing the current record (`printModel`, `printIds`)
- * first, then the actions on it. `boxed` draws the phone's button; `labeled` draws Odoo's Actions button of a
- * selection, with its gear and its name. Hidden when it has nothing to offer.
- */
 @Component({
   selector: 'crisol-gear-menu',
   imports: [Button, Icon, MenuItem, MenuPanel, MenuSeparator, MenuTrigger, TranslocoPipe],
@@ -66,7 +61,6 @@ export class GearMenu {
   readonly actions = input.required<GearAction[]>();
   readonly boxed = input(false);
   readonly labeled = input(false);
-  /** The model and the records the Print entries print; none without a model. */
   readonly printModel = input('');
   readonly printIds = input<readonly number[]>([]);
   readonly selected = output<string>();

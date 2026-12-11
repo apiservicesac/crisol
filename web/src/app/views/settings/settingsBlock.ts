@@ -8,7 +8,6 @@ import { HighlightText } from './highlightText';
 import { SettingsArchReader } from './settingsArchReader';
 import { SettingsContext } from './settingsContext';
 
-/** `<block title help>`: a titled group of settings in two columns, hidden while the search finds nothing in it. */
 @Component({
   selector: 'crisol-settings-block',
   imports: [HighlightText, NgTemplateOutlet],
@@ -44,7 +43,6 @@ export class SettingsBlock {
   protected readonly visible = computed(() =>
     SettingsArchReader.blockMatches(this.node(), this.form.fields(), this.context.query()),
   );
-  /** A block found by its title shows all its settings. */
   protected readonly titleMatches = computed(() =>
     SearchText.matchesSearch(this.node().attrs['title'] ?? '', this.context.query()),
   );

@@ -1,7 +1,6 @@
 import type { MentionQuery } from './mentionQuery';
 
 export class MentionFinder {
-  /** The text after the caret's `@`, when the `@` starts a word and no line break or second space follows it. */
   static findMentionQuery(text: string, caret: number): MentionQuery | null {
     const before = text.slice(0, caret);
     const start = before.lastIndexOf('@');
@@ -16,7 +15,6 @@ export class MentionFinder {
     return { start, query };
   }
 
-  /** The text with the mention typed at `mention` replaced by `@Name `, and the caret after it. */
   static insertMention(text: string, mention: MentionQuery, name: string): { text: string; caret: number } {
     const inserted = `@${name} `;
     const end = mention.start + 1 + mention.query.length;

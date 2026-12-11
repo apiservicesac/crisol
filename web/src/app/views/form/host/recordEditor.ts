@@ -7,7 +7,6 @@ import { ToastStore } from '../../../core/feedback/toastStore';
 import { FormContext } from './formContext';
 import type { MethodOutcome } from '../../../core/actions/methodOutcome';
 
-/** Writes of one form: save, object buttons, archive and delete, through `RecordMutations`. */
 @Injectable()
 export class RecordEditor {
   private readonly form = inject(FormContext);
@@ -17,10 +16,8 @@ export class RecordEditor {
   private readonly errorReporter = inject(ErrorReporter);
   private readonly transloco = inject(TranslocoService);
 
-  /** The record this editor created last: a form view gives it its own URL. */
   readonly created = signal<number | null>(null);
 
-  /** Saves when needed and resolves to the record id, or null when nothing could be saved. */
   async persist(): Promise<number | null> {
     const arch = this.form.arch();
     if (!arch) {
@@ -51,10 +48,6 @@ export class RecordEditor {
     });
   }
 
-  /**
-   * Saves first (a method runs on a stored record), then calls it with the arguments. Resolves to the record id and
-   * what the method answered, or null when it could not run.
-   */
   async callMethod(methodName: string, methodArguments: object = {}): Promise<MethodOutcome | null> {
     const savedId = await this.persist();
     if (savedId === null) {
@@ -76,7 +69,6 @@ export class RecordEditor {
     }
   }
 
-  /** Asks, then deletes. Resolves to whether the record is gone. */
   async delete(recordId: number, recordName: string): Promise<boolean> {
     const confirmed = await this.confirmation.ask({
       title: this.transloco.translate('form.deleteTitle'),

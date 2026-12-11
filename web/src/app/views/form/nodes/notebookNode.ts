@@ -65,7 +65,6 @@ export class NotebookNode {
         children: ArchElementReader.children(page),
       })),
   );
-  /** The page the user opened, kept while it stays visible (a value changing re-reads the pages); else the first. */
   protected readonly selectedPage = linkedSignal<{ key: string }[], string | undefined>({
     source: this.pages,
     computation: (pages, previous) =>

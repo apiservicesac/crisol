@@ -11,7 +11,6 @@ import { unsavedChangesGuard } from './views/form/host/unsavedChangesGuard';
 export const appRoutes: Routes = [
   { path: 'login', component: LoginPage, title: 'login.title' },
   { path: '', pathMatch: 'full', redirectTo: 'crisol' },
-  // Developer mode only; otherwise the URL is not found, as an unknown action path.
   {
     path: 'crisol/design-catalog',
     loadComponent: () => import('./pages/designCatalog/designCatalogPage').then((module) => module.DesignCatalogPage),

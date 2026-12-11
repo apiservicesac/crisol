@@ -1,5 +1,4 @@
 export class SearchText {
-  /** Case and accent insensitive matching, so "panaderia" finds "Panadería". */
   static normalizeSearchText(text: string): string {
     return text
       .normalize('NFD')

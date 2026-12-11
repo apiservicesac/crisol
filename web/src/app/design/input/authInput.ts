@@ -1,6 +1,5 @@
 import { Directive } from '@angular/core';
 
-/** The boxed 38 pixel field of the sign-in pages: a hairline box that darkens under the pointer, accent on focus. */
 @Directive({
   selector: 'input[crisolAuthInput]',
   host: {

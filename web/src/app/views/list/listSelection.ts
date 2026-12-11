@@ -1,6 +1,5 @@
 import { computed, signal } from '@angular/core';
 
-/** Checked rows of a list, shared by its groups and the bulk actions. */
 export class ListSelection {
   readonly ids = signal<ReadonlySet<number>>(new Set());
   readonly count = computed(() => this.ids().size);

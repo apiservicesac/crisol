@@ -6,7 +6,6 @@ import { SimulationStore } from '../core/session/simulationStore';
 import { Button } from '../design/button/button';
 import { Icon } from '../design/icon/icon';
 
-/** Shown while the application is seen as another user: who, and the way back. Nothing is saved meanwhile. */
 @Component({
   selector: 'crisol-simulation-banner',
   imports: [Button, Icon, TranslocoPipe],

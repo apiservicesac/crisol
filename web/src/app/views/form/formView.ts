@@ -44,7 +44,6 @@ import { Statusbar } from './statusbar';
 import { RecordEditor } from './host/recordEditor';
 import type { LeaveConfirmation } from './host/unsavedChangesGuard';
 
-/** The record on top of the stack in its form view, with control panel, header, sheet and history. */
 @Component({
   selector: 'crisol-form-view',
   imports: [
@@ -79,9 +78,7 @@ import type { LeaveConfirmation } from './host/unsavedChangesGuard';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormView implements LeaveConfirmation {
-  /** Gear entries of the actions bound to the model: `action:<id>`. */
   private static readonly boundActionPrefix = 'action:';
-  /** A field every model that inherits `mail.thread` has: only those show the chatter. */
   private static readonly threadField = 'message_is_follower';
 
   protected readonly form = inject(FormContext);
@@ -100,9 +97,7 @@ export class FormView implements LeaveConfirmation {
   private readonly actionService = inject(ActionService);
   private readonly actionResolver = inject(ActionResolver);
 
-  /** The resolved breadcrumb stack; its last entry is the record shown (`resId` an id or `new`). */
   readonly trail = input.required<ResolvedStackEntry[]>();
-  /** The record (or a new one's defaults), its form and the breadcrumbs have loaded: the screen can show complete. */
   readonly screenReady = output();
 
   private readonly top = computed(() => {
@@ -119,19 +114,16 @@ export class FormView implements LeaveConfirmation {
   });
   private readonly model = computed(() => this.action().model);
   protected readonly isNew = computed(() => this.recordId() === null);
-  /** The record the Print menu prints: the one shown, once saved. */
   protected readonly printedIds = computed(() => {
     const id = this.recordId();
     return id === null ? [] : [id];
   });
-  /** The previous breadcrumb: the list or kanban the record was opened from. */
   protected readonly parentUrl = computed(() => this.crisolUrl.serialize(this.actionStack.parent(this.trail())));
 
   private readonly arch = computed(() => this.loader.arch());
   private readonly fields = computed(() => this.loader.fields());
 
   protected readonly layout = computed(() => FormLayoutReader.describeFormLayout(this.arch()));
-  /** The header's buttons their `invisible` leaves shown: on a phone the first stays and the rest go to a menu. */
   protected readonly visibleHeaderButtons = computed(() =>
     this.layout().headerButtons.filter(
       (element) => !ExpressionEvaluator.evaluateModifier(element.attrs['invisible'], this.form.state.values()),
@@ -139,16 +131,11 @@ export class FormView implements LeaveConfirmation {
   );
   private readonly chatters = (inject(RegistryTokens.formChatter, { optional: true }) ?? []).flat();
   private readonly addons = inject(InstalledAddons);
-  /**
-   * Odoo's `<chatter/>`: shown on records of `mail.thread` models by the module that brings it (`mail`), nothing on
-   * the others.
-   */
   protected readonly chatter = computed(() =>
     this.layout().chatter && FormView.threadField in this.fields()
       ? (this.addons.filter(this.chatters).at(-1) ?? null)
       : null,
   );
-  /** Odoo's `create`, `edit` and `delete` of the form arch: New, editing, archiving and deleting. */
   private readonly capabilities = computed(() => ArchCapabilities.of(this.arch()));
   protected readonly canCreate = computed(() => this.capabilities().create);
 
@@ -312,7 +299,6 @@ export class FormView implements LeaveConfirmation {
     }
   }
 
-  /** A record created by this form gets its own URL (and a place in the pager). */
   private async openSaved(savedId: number): Promise<void> {
     if (!this.isNew()) {
       return;
@@ -323,7 +309,6 @@ export class FormView implements LeaveConfirmation {
     await this.showRecord(savedId, true);
   }
 
-  /** Another record of the same action in this form: pager, "New", a record just created. */
   private showRecord(resId: RecordReference, replaceUrl = false): Promise<boolean> {
     return this.router.navigateByUrl(
       this.crisolUrl.serialize(this.actionStack.withRecordReplaced(this.trail(), resId)),

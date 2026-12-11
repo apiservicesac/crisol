@@ -2,10 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 export type RibbonTone = 'success' | 'danger' | 'warning' | 'info' | 'accent';
 
-/**
- * The `web_ribbon` widget: a band across the top right corner of the sheet, such as Archived or Paid; under the smart
- * buttons when the sheet has them.
- */
 @Component({
   selector: 'crisol-ribbon',
   template: `<span [class]="bandClasses()">{{ title() }}</span>`,

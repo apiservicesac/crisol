@@ -3,7 +3,6 @@ import type { MenuItem } from '../core/api/types/menuItem';
 import { Navbar } from './navbar';
 import { SimulationBanner } from './simulationBanner';
 
-/** Layout of everything inside an app: its navbar on top and the screen below. */
 @Component({
   selector: 'crisol-app-shell',
   imports: [Navbar, SimulationBanner],

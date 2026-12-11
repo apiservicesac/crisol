@@ -6,11 +6,6 @@ import { RegistryTokens } from '../../core/registry/registryTokens';
 
 export type AppTileSize = 'tile' | 'module' | 'chip' | 'glyph' | 'xs';
 
-/**
- * App icon: the app's glyph in its color, as root menus describe it. `tile` is the home's 70 pixel tile with 8 pixel
- * corners and a soft layered shadow; `chip` a 28 pixel hairline square (the activity menu); `glyph` the navbar's 20
- * pixel glyph alone, `module` a 30 pixel one (an app card's) and `xs` a 16 pixel one. At night the glyph is lightened.
- */
 @Component({
   selector: 'crisol-app-tile',
   imports: [IconGlyph],

@@ -18,11 +18,6 @@ import { AuthAlert } from '../../design/authAlert/authAlert';
 import { Checkbox } from '../../design/checkbox/checkbox';
 import { CodeInput } from '../../design/codeInput/codeInput';
 
-/**
- * The login's second step (Odoo's `auth_totp_form`): the six-digit code of the authenticator app, or of the email
- * `totp_mail` sent (which can be sent again), in six boxes that verify once full, and "Trust this device". Cancel
- * logs the pending session out.
- */
 @Component({
   selector: 'crisol-second-factor-form',
   imports: [AuthAlert, Button, Checkbox, CodeInput, TranslocoPipe],
@@ -36,7 +31,6 @@ export class SecondFactorForm {
   private readonly transloco = inject(TranslocoService);
 
   readonly kind = input.required<SecondFactorKind>();
-  /** Why the code could not be sent when the password step asked for it. */
   readonly initialError = input<string | null>(null);
   readonly verified = output();
   readonly cancelled = output();

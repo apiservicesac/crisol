@@ -13,10 +13,6 @@ import { RecordAutocomplete } from './recordAutocomplete';
 import { FieldWidget } from '../fieldWidget';
 import { ScreenLoads } from '../../../shared/screenLoads';
 
-/**
- * Tags: the related records' names as chips in their colors (`options="{'color_field': 'color'}"`), removable, and
- * after them the combobox that adds one.
- */
 @Component({
   selector: 'crisol-many2many-tags-widget',
   imports: [RecordAutocomplete, Tag, TranslocoPipe],
@@ -65,10 +61,8 @@ export class Many2manyTagsWidget extends FieldWidget {
     super();
     ScreenLoads.holdWhile(computed(() => this.names.isLoading()));
   }
-  /** Names of tags just picked, shown until the read of the related records catches up. */
   private readonly pickedNames = signal<ReadonlyMap<number, string>>(new Map());
 
-  /** `options="{'color_field': 'color'}"`: the related field holding each tag's color. */
   private readonly colorField = computed(() => new ArchElementReader(this.node()).optionText('color_field'));
 
   protected readonly tags = computed<RelatedTag[]>(() => {
@@ -86,7 +80,6 @@ export class Many2manyTagsWidget extends FieldWidget {
     });
   });
 
-  /** Invalid (after a failed save): the danger line, as the other fields. */
   protected readonly stateClasses = computed(() => {
     if (this.invalid()) {
       return 'border-danger';
@@ -99,7 +92,6 @@ export class Many2manyTagsWidget extends FieldWidget {
     this.setValue([...this.ids(), record[0]]);
   }
 
-  /** Search more…: the related records to check, added together. */
   protected async searchMore(text: string): Promise<void> {
     const { SelectRecordDialog } = await import('../../../dialogs/selectRecordDialog');
     const picked = await this.dialogs.open<Many2oneValue[], SelectRecordRequest>(SelectRecordDialog, {

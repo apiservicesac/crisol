@@ -6,10 +6,6 @@ import { Checkbox } from '../../../design/checkbox/checkbox';
 import { Toggle } from '../../../design/toggle/toggle';
 import type { ListColumn } from '../listColumn';
 
-/**
- * A boolean a list changes in place: Odoo's `boolean_toggle` switch, or the checkbox of an editable list's column.
- * Either saves the record at once, without opening or editing the row.
- */
 @Component({
   selector: 'crisol-boolean-cell',
   imports: [Checkbox, Toggle],
@@ -54,7 +50,6 @@ export class BooleanCell {
       this.saving,
     );
     if (!saved) {
-      // The checkbox shows the stored value again.
       await this.mutations.refresh(column.model);
     }
   }

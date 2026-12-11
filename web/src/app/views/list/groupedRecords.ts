@@ -17,7 +17,6 @@ export interface GroupRecordsSource {
   expanded: Signal<boolean>;
 }
 
-/** The records of one expanded group (the search domain AND the group's own domain), loaded on demand. */
 export function injectGroupRecords(source: GroupRecordsSource) {
   const recordApi = inject(RecordApi);
   const searchContext = inject(ActionSearchContext, { optional: true });

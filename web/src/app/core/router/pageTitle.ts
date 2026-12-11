@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 
-/** The browser tab's title: the screen shown (the action, the record) before the brand, as Odoo's. */
 @Injectable({ providedIn: 'root' })
 export class PageTitle {
   static readonly brand = 'Crisol';

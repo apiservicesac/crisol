@@ -3,7 +3,6 @@ import { queryOptions } from '@tanstack/angular-query';
 import { ApiClient } from './apiClient';
 import type { CompanyBrand } from './types/companyBrand';
 
-/** The company's brand on the sign-in pages, read without a session (the `web` module's public route). */
 @Injectable({ providedIn: 'root' })
 export class BrandApi {
   private readonly client = inject(ApiClient);

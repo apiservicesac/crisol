@@ -14,12 +14,6 @@ import { RecordEditor } from '../../form/host/recordEditor';
 import type { ListColumn } from '../listColumn';
 import type { ListEditing } from './listEditing';
 
-/**
- * The row of an editable list being edited in place, as Odoo's: each column's field widget over one record (or a
- * new line with the list's defaults), saved with Enter, the check button or by moving to another row, and dropped
- * with Escape or the cross. It reuses the form's context and editor, so widgets, onchange and validation behave as in
- * a form.
- */
 @Component({
   selector: 'tr[crisol-editable-row]',
   imports: [Checkbox, FieldNode, IconButton, TranslocoPipe],
@@ -76,10 +70,8 @@ export class EditableRow {
   readonly arch = input.required<ArchElement>();
   readonly fields = input.required<FieldDescriptions>();
   readonly columns = input.required<ListColumn[]>();
-  /** The record edited; null for the new line. */
   readonly record = input.required<ServerRecord | null>();
   readonly editing = input.required<ListEditing>();
-  /** A first cell under the selection column of the list, with the record's checkbox (none on a new line). */
   readonly leadingCell = input(false);
   readonly selected = input(false);
   readonly toggled = output<boolean>();
@@ -128,7 +120,6 @@ export class EditableRow {
     void this.save();
   }
 
-  /** Saves the line when it changed (a new line always); resolves to whether it is saved. */
   private async persist(): Promise<boolean> {
     if (this.recordId() !== null && !this.form.state.dirty()) {
       return true;

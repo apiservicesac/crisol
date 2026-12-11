@@ -17,12 +17,6 @@ import { PasswordStrength } from '../../design/passwordStrength/passwordStrength
 import { Skeleton } from '../../design/skeleton/skeleton';
 import { SecondFactorForm } from '../login/secondFactorForm';
 
-/**
- * `/reset-password`, Odoo's `/web/reset_password` and `/web/signup`: with the `token` of an invitation or reset link,
- * whose account it opens and the new password twice (its strength measured), which logs the user in (through their
- * second factor when they have one); without one, a login or an email to send a reset link to, then Check your email
- * with the link sent again after half a minute.
- */
 @Component({
   selector: 'crisol-reset-password-page',
   imports: [
@@ -53,7 +47,6 @@ export class ResetPasswordPage {
   private readonly brandApi = inject(BrandApi);
   protected readonly brand = injectQuery(() => this.brandApi.brandQuery());
 
-  /** The `token` query parameter of the link. */
   readonly token = input<string>();
 
   protected readonly info = signal<SignupInfo | null>(null);
@@ -64,10 +57,8 @@ export class ResetPasswordPage {
   protected readonly submitting = signal(false);
   protected readonly requested = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
-  /** Seconds before the reset link can be sent again. */
   protected readonly resendWait = signal(0);
   private resendTimer: ReturnType<typeof setInterval> | null = null;
-  /** The second factor the new password still needs, until it is given. */
   protected readonly secondFactor = signal<SecondFactorChallenge | null>(null);
 
   constructor() {

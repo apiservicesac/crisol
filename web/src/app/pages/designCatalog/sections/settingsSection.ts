@@ -5,7 +5,6 @@ import { CatalogSection } from '../catalogSection';
 import { SampleActions } from '../sample/data/sampleActions';
 import { SampleTrails } from '../sampleTrails';
 
-/** The real settings screen on a sample settings model: its app, blocks and settings rows. */
 @Component({
   selector: 'crisol-settings-section',
   imports: [CatalogScreen, CatalogSection, SettingsFormView],

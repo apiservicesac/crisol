@@ -6,20 +6,13 @@ import { RecordApi } from '../../../core/api/recordApi';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { FormLayoutReader } from '../formLayoutReader';
 
-/** Which form a host loads: the model, the record (null for a new one), the form view, or the arch it already has. */
 export interface FormRequest {
   model: Signal<string>;
   recordId: Signal<number | null>;
-  /** External identifier of the form view; null for the model's primary one. */
   viewXmlId?: Signal<string | null>;
-  /** A form the arch writes inside a one2many field, shown instead of a view. */
   inlineArch?: Signal<ArchElement | null>;
 }
 
-/**
- * Loads what a form shows (the model's fields, the form arch and the record with the fields it uses) for the form
- * view and the form dialog, and tells whether it is loading, failed or found nothing.
- */
 @Injectable()
 export class FormLoader {
   private readonly modelApi = inject(ModelApi);
@@ -52,7 +45,6 @@ export class FormLoader {
   }));
 
   readonly record = computed(() => this.recordQuery.data()?.[0] ?? null);
-  /** Fields and arch are there: a new record can start. */
   readonly ready = computed(
     () => this.fieldsQuery.isSuccess() && (this.inlineArch() !== null || this.viewQuery.isSuccess()),
   );
@@ -62,7 +54,6 @@ export class FormLoader {
       (this.inlineArch() === null && this.viewQuery.isPending()) ||
       (this.recordId() !== null && this.recordQuery.isPending()),
   );
-  /** Why the form cannot show; a record that no longer exists is `notFound` instead. */
   readonly setupError = computed(() => {
     const recordError = this.recordQuery.error();
     const missingRecord = recordError instanceof ApiError && recordError.isNotFound;
@@ -72,7 +63,6 @@ export class FormLoader {
     () => this.recordId() !== null && this.recordQuery.isSuccess() && this.recordQuery.data().length === 0,
   );
 
-  /** Called once by the host, from its constructor. */
   load(request: FormRequest): void {
     this.request.set(request);
   }

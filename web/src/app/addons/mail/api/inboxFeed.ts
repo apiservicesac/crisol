@@ -1,6 +1,5 @@
 import type { Many2oneValue } from '../../../core/api/types/recordValues';
 
-/** A message delivered to the user's inbox. */
 export interface InboxNotification {
   id: number;
   message_id: number;
@@ -15,7 +14,6 @@ export interface InboxNotification {
   message_type: string;
 }
 
-/** `mail.notification.inbox_data`. */
 export interface InboxFeed {
   unread: number;
   notifications: InboxNotification[];

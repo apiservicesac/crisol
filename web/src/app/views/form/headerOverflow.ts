@@ -5,7 +5,6 @@ import type { ArchElement } from '../../core/api/types/viewArch';
 import { IconButton } from '../../design/iconButton/iconButton';
 import { FormNode } from './nodes/formNode';
 
-/** On a phone, the form header's buttons after the first, as Odoo's: a «⋯» button opening them one under another. */
 @Component({
   selector: 'crisol-header-overflow',
   imports: [CdkConnectedOverlay, CdkOverlayOrigin, FormNode, IconButton, TranslocoPipe],

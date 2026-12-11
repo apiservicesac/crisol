@@ -11,10 +11,6 @@ import { ServerJson } from '../../../core/api/serverJson';
 import { DecorationTone } from '../../shared/decorationTone';
 import { RelatedTags } from '../../shared/relatedTags';
 
-/**
- * Phone row of a list: the portrait when the arch has an image (initials without one), name, the first
- * `widget="badge"` column as a badge, up to two lines of the other columns and the `many2many_tags` in their colors.
- */
 @Component({
   selector: 'crisol-mobile-record-row',
   imports: [Avatar, Badge, RelatedTags],
@@ -57,7 +53,6 @@ export class MobileRecordRow {
   private readonly contentUrls = inject(ContentUrls);
   readonly record = input.required<ServerRecord>();
   readonly columns = input.required<ListColumn[]>();
-  /** The list arch's `decoration-muted`, as the desktop row reads it. */
   readonly mutedWhen = input<string | undefined>(undefined);
   protected readonly muted = computed(() => ExpressionEvaluator.evaluateModifier(this.mutedWhen(), this.record()));
   readonly opened = output();
@@ -87,7 +82,6 @@ export class MobileRecordRow {
     return [rest[0], rest.slice(1, 3).join(' · ')].filter((line): line is string => Boolean(line));
   });
 
-  /** The `many2many_tags` columns holding tags, drawn as tags instead of a count. */
   protected readonly tagColumns = computed(() =>
     this.columns()
       .filter((column) => MobileRecordRow.isTags(column))

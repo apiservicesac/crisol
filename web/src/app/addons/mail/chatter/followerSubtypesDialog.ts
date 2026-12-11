@@ -10,14 +10,12 @@ import { Checkbox } from '../../../design/checkbox/checkbox';
 import { Dialog } from '../../../design/dialog/dialog';
 import { Skeleton } from '../../../design/skeleton/skeleton';
 
-/** Which follower to edit, on which record. */
 export interface FollowerSubtypesRequest {
   model: string;
   recordId: number;
   follower: ThreadFollower;
 }
 
-/** Edit Subscription: what a follower is told of (Discussions, Activities, Note...); closes with the subtypes chosen. */
 @Component({
   selector: 'crisol-follower-subtypes-dialog',
   imports: [Button, Checkbox, Dialog, Skeleton, TranslocoPipe],

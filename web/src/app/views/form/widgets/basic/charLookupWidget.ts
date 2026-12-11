@@ -8,12 +8,6 @@ import { Input } from '../../../../design/input/input';
 import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import { FieldWidget } from '../fieldWidget';
 
-/**
- * A text input with a lookup button, as Odoo's partner autocomplete on the tax ID: the button sends the text to the
- * model method `options="{'method': ...}"` names (`{"number"}` → `{"values"}`) and the values it answers fill the
- * form, unsaved. It shows while the form field `options="{'enabled_field': ...}"` names is true; its label is the
- * field's `title` (`l10n_pe`'s Look up RUC/DNI).
- */
 @Component({
   selector: 'crisol-char-lookup-widget',
   imports: [Button, Input],

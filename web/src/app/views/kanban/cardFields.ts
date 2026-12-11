@@ -5,7 +5,6 @@ import { ArchElementReader } from '../../core/arch/archElementReader';
 import type { CardField } from './kanbanCard';
 
 export class CardFields {
-  /** The fields a kanban arch shows on its cards, with their widget, `invisible` and tag color field. */
   static buildCardFields(arch: ArchElement, fields: FieldDescriptions): CardField[] {
     return ArchElementReader.fields(arch).flatMap((element) => {
       const name = element.attrs['name'] ?? '';
@@ -26,10 +25,6 @@ export class CardFields {
     });
   }
 
-  /**
-   * The buttons and links of a kanban arch's `<footer>`, on every card: object buttons, `<a type="open">` (Odoo's
-   * Module Info) and links to a field's URL (`<a t-att-href="record.website.raw_value">`, Learn More).
-   */
   static buildCardButtons(arch: ArchElement): ArchElement[] {
     return ArchElementReader.children(arch)
       .filter((element) => element.tag === 'footer')

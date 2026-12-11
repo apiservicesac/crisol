@@ -19,7 +19,6 @@ export function provideI18n(): EnvironmentProviders[] {
     }),
     provideAppInitializer(() => {
       const transloco = inject(TranslocoService);
-      // Created eagerly so its effect applies the user's language before the first screen renders.
       inject(LocaleStore);
       return Promise.all(['es', 'en'].map((language) => firstValueFrom(transloco.load(language))));
     }),

@@ -9,12 +9,6 @@ import { FontAwesomeIcon } from '../../../design/icon/fontAwesomeIcon';
 import { IconButton } from '../../../design/iconButton/iconButton';
 import { FormContext } from '../host/formContext';
 
-/**
- * A `<button>` of a form, run by `ArchButtonRunner` on the form's host: `type="object"` saves the record if needed,
- * then calls the method with its `context` (Odoo's `context="{'password': password}"`); `type="action"` opens the
- * window action the server put in `name` (Odoo's `%(module.action)d`). A button with only a Font Awesome icon (`class="fa fa-globe"`) shows the
- * matching Lucide icon, titled by its `title`.
- */
 @Component({
   selector: 'crisol-button-node',
   imports: [Button, IconButton],

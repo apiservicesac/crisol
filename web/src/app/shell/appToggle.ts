@@ -5,10 +5,6 @@ import type { MenuItem } from '../core/api/types/menuItem';
 import { AppTile } from '../design/appTile/appTile';
 import { Icon } from '../design/icon/icon';
 
-/**
- * The navbar's first entry, back to the apps menu: the app's glyph and name; under the pointer the glyph turns away
- * and a «<» slides in while the name steps left. Outside an app only the «<» shows.
- */
 @Component({
   selector: 'crisol-app-toggle',
   imports: [AppTile, Icon, RouterLink, TranslocoPipe],

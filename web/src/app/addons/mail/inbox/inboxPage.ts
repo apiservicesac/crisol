@@ -15,11 +15,6 @@ import { Skeleton } from '../../../design/skeleton/skeleton';
 import { AppShell } from '../../../shell/appShell';
 import { RecordLinks } from '../../../core/router/recordLinks';
 
-/**
- * The Inbox (`/crisol/inbox`), Odoo's Discuss Inbox as a plain page: the messages delivered to the user's inbox
- * (mentions, followed records, assigned activities), newest first, each linked to its record, marked read one by one
- * or all at once.
- */
 @Component({
   selector: 'crisol-inbox-page',
   imports: [AppShell, Avatar, Button, EmptyState, Icon, RouterLink, Skeleton, TranslocoPipe],

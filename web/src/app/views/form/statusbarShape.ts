@@ -1,4 +1,3 @@
-/** The outline and fill of a statusbar step by its place: an arrow, the first without a notch, the last without a tip. */
 export class StatusbarShape {
   private static readonly single = { outer: 'rounded-md px-3.5', inner: 'rounded-[5px]' };
   private static readonly first = {

@@ -5,11 +5,6 @@ import { CatalogSection } from '../catalogSection';
 import { SampleActions } from '../sample/data/sampleActions';
 import { SampleTrails } from '../sampleTrails';
 
-/**
- * The real action screen (control panel, search, pager, view switcher) over sample records: a list with avatars,
- * tags and totals, a grouped list with badges and toggles, an editable list, kanban cards and columns, and the empty
- * view.
- */
 @Component({
   selector: 'crisol-collections-section',
   imports: [ActionPage, CatalogScreen, CatalogSection],

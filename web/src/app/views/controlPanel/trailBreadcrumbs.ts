@@ -7,16 +7,11 @@ import { CrisolUrl } from '../../core/router/crisolUrl';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import type { Breadcrumb } from './breadcrumbs';
 
-/** The breadcrumbs of a screen, and whether the names of its records are read. */
 export interface TrailBreadcrumbs {
   crumbs: Signal<Breadcrumb[]>;
   loaded: Signal<boolean>;
 }
 
-/**
- * The breadcrumbs of a stack: each action by its name and each record by its name, linked to the URL of its
- * stack; the last one is the screen shown, labelled by the screen itself.
- */
 export function injectTrailBreadcrumbs(
   trail: Signal<readonly ResolvedStackEntry[]>,
   currentLabel: Signal<string>,
@@ -30,7 +25,6 @@ export function injectTrailBreadcrumbs(
       .slice(0, -1)
       .flatMap((entry) => (typeof entry.resId === 'number' ? [{ model: entry.action.model, id: entry.resId }] : [])),
   );
-  // One query per record, under its model's key, so renaming it refreshes the breadcrumb.
   const names = injectQueries(() => ({
     queries: parentRecords().map((record) => recordApi.recordNameQuery(record.model, record.id)),
   }));

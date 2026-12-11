@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Icon } from '../icon/icon';
 
-/** The room for a sign-in page's message: empty, or the failure in the danger tone on one line. */
 @Component({
   selector: 'crisol-auth-alert',
   imports: [Icon],

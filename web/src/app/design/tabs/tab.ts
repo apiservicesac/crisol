@@ -3,12 +3,6 @@ import { Tab as AriaTab } from '@angular/aria/tabs';
 
 export type TabAppearance = 'underline' | 'boxed';
 
-/**
- * A tab of an `ngTabs` / `ngTabList` set (@angular/aria handles roles, selection and arrow keys). `underline` marks
- * the selected tab with the accent line (settings, dialogs); `boxed` is the form notebook's: every tab a bordered box
- * on the canvas, its label centred, the selected one on the view color with a 2 px accent top and text, joined to its
- * page.
- */
 @Component({
   selector: 'crisol-tab',
   template: `<ng-content />`,

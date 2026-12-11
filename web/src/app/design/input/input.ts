@@ -2,12 +2,6 @@ import { Directive, ElementRef, computed, inject, input } from '@angular/core';
 
 export type InputAppearance = 'boxed' | 'inline' | 'title' | 'bare';
 
-/**
- * Text control look. `inline` is the form field: no box, a line under it on hover and in the accent on focus;
- * `title` is the same in the form title's large type; `boxed` has a hairline box (notes, invitations); `bare` has no
- * line, for a control that draws its own (the many2many tags). A text area grows from three lines. An invalid control
- * (after a failed save) has the danger line.
- */
 @Directive({
   selector: 'input[crisolInput], textarea[crisolInput]',
   host: {

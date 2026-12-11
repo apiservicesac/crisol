@@ -1,8 +1,4 @@
 export class XmlIndenter {
-  /**
-   * Writes XML one element per line, indented by depth, as Odoo's code editor shows a view architecture. Texts stay on
-   * the line of their element; XML that does not parse is returned as it is.
-   */
   static indentXml(source: string, indent = '    '): string {
     const document = new DOMParser().parseFromString(source, 'application/xml');
     if (document.getElementsByTagName('parsererror').length > 0) {

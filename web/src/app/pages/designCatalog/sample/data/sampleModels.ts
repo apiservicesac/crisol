@@ -7,7 +7,6 @@ import { SampleSettingsModel } from './sampleSettingsModel';
 import { SampleTagModel } from './sampleTagModel';
 import { SampleWizardModel } from './sampleWizardModel';
 
-/** Every model of the catalog's sample backend, fresh on each visit. */
 export class SampleModels {
   static all(): SampleModel[] {
     return [

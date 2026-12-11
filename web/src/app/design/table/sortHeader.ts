@@ -3,10 +3,6 @@ import { Icon } from '../icon/icon';
 
 export type SortDirection = 'asc' | 'desc' | null;
 
-/**
- * A list's column header: 13 pixel grey text that turns ink under the pointer, with an arrow that shows faintly there
- * and fully once the column sorts the list (down ascending, up descending). Numbers align right.
- */
 @Component({
   selector: 'th[crisol-sort-header]',
   imports: [Icon],

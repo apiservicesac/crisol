@@ -9,12 +9,6 @@ import type { CalendarDay } from './calendarDay';
 export type CalendarView = 'days' | 'months' | 'years';
 export type RangeRole = 'start' | 'end';
 
-/**
- * The date picker: a month of days in the user's locale (today ringed, the chosen day filled, the keyboard's day
- * tinted, a range's days on the accent's soft tone), whose title climbs to the months of the year and the years of
- * the decade. Today and Clear at its foot; with `withTime` the hour and minute (typed or stepped by five) and Apply,
- * as a date and time is only kept once applied.
- */
 @Component({
   selector: 'crisol-date-picker',
   imports: [Button, Icon, TranslocoPipe],
@@ -36,16 +30,13 @@ export class DatePicker {
   readonly withTime = input(false);
   readonly rangeStart = input<Date | null>(null);
   readonly rangeEnd = input<Date | null>(null);
-  /** Which end of a range this field is, announced over the days. */
   readonly rangeRole = input<RangeRole | null>(null);
   readonly picked = output<Date>();
   readonly cleared = output();
 
   protected readonly view = signal<CalendarView>('days');
-  /** The first day of the month shown. */
   protected readonly month = signal(DatePicker.firstOfMonth(new Date()));
   protected readonly focused = signal(DatePicker.day(new Date()));
-  /** A date and time picked but not applied yet. */
   private readonly pending = signal<Date | null>(null);
   protected readonly hour = signal(9);
   protected readonly minute = signal(0);
@@ -63,7 +54,6 @@ export class DatePicker {
     const decade = Math.floor(month.getFullYear() / 10) * 10;
     return `${String(decade)} – ${String(decade + 9)}`;
   });
-  /** Sunday first in the United States, Monday elsewhere. */
   private readonly firstWeekday = computed(() => (this.locale().endsWith('-US') ? 0 : 1));
   protected readonly weekdays = computed(() =>
     Array.from({ length: 7 }, (_, index) =>
@@ -136,7 +126,6 @@ export class DatePicker {
     });
   }
 
-  /** The arrows, Page Up and Page Down from the field: the keyboard's day moves; Enter picks it. */
   handleKey(event: KeyboardEvent): boolean {
     const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
     const step = steps[event.key];
@@ -215,7 +204,6 @@ export class DatePicker {
     this.retime();
   }
 
-  /** Five minutes earlier or later, carrying into the hour. */
   protected stepMinutes(direction: number): void {
     const total = (this.hour() * 60 + this.minute() + direction * DatePicker.minuteStep + 24 * 60) % (24 * 60);
     this.hour.set(Math.floor(total / 60));

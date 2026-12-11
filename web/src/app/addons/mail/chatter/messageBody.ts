@@ -1,5 +1,4 @@
 export class MessageBody {
-  /** The HTML of a message typed as plain text: escaped, one paragraph per blank line, line breaks kept. */
   static composeMessageBody(text: string): string {
     const escaped = text
       .trim()
@@ -16,7 +15,6 @@ export class MessageBody {
       .join('');
   }
 
-  /** The partners whose `@Name` is still in the text: a mention erased after it was chosen notifies nobody. */
   static mentionedPartners(text: string, mentions: ReadonlyMap<number, string>): number[] {
     return [...mentions].filter(([, name]) => text.includes(`@${name}`)).map(([partnerId]) => partnerId);
   }

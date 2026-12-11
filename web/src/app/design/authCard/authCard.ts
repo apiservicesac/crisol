@@ -1,11 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-/**
- * The sign-in pages' card on the dot grid: a 375 pixel panel, the company's logo centred and large (or its initial
- * and name without one) over a hairline, the form, and «Powered by Crisol» under another hairline. On a phone the
- * panel takes the screen.
- */
 @Component({
   selector: 'crisol-auth-card',
   imports: [TranslocoPipe],

@@ -5,10 +5,6 @@ export interface SimulatedUser {
   name: string;
 }
 
-/**
- * "See as another user": while set, every API request carries `X-Crisol-Simulate-User` and the server answers
- * as that user, never saving anything. Kept for the browser tab only.
- */
 @Injectable({ providedIn: 'root' })
 export class SimulationStore {
   static readonly header = 'X-Crisol-Simulate-User';

@@ -1,7 +1,6 @@
 import type { Domain, DomainTerm } from '../../../core/api/types/domain';
 import type { ServerRecord } from '../../../core/api/types/recordValues';
 
-/** Whether a sample record matches a domain: the operators the catalog's views send, in Polish notation. */
 export class SampleDomainFilter {
   private position = 0;
 
@@ -13,7 +12,6 @@ export class SampleDomainFilter {
   static matches(domain: Domain, record: ServerRecord): boolean {
     let matches = true;
     const filter = new SampleDomainFilter(domain, record);
-    // Top-level expressions are joined by an implicit `&`.
     while (filter.position < domain.length) {
       matches = filter.expression() && matches;
     }
@@ -56,7 +54,6 @@ export class SampleDomainFilter {
     }
   }
 
-  /** A many2one compares by its id, a many2many by any of its ids. */
   private static comparable(value: unknown): unknown {
     return Array.isArray(value) && value.length === 2 && typeof value[1] === 'string' ? value[0] : (value ?? false);
   }

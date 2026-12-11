@@ -1,7 +1,6 @@
 import type { IconName } from './iconSet';
 
 export class MimetypeIcon {
-  /** The icon of each kind of file, by the start of its MIME type; the first match wins. */
   private static readonly iconsByMimetypePrefix: readonly (readonly [string, IconName])[] = [
     ['image/', 'image'],
     ['text/csv', 'fileSpreadsheet'],
@@ -23,7 +22,6 @@ export class MimetypeIcon {
     ['application/vnd.oasis.opendocument.text', 'fileText'],
   ];
 
-  /** Odoo's `image_mimetype`: the icon of a file's type, from its MIME type. */
   static mimetypeIcon(mimetype: string): IconName {
     return MimetypeIcon.iconsByMimetypePrefix.find(([prefix]) => mimetype.startsWith(prefix))?.[1] ?? 'file';
   }

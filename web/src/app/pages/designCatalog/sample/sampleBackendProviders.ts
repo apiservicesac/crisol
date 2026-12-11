@@ -26,11 +26,6 @@ import { SampleApiClient } from './sampleApiClient';
 import { SampleBackend } from './sampleBackend';
 import { SampleTranslator } from './sampleTranslator';
 
-/**
- * Scopes the design catalog to the sample backend: its own query cache and a new instance of every service that
- * reaches the API (and of the dialogs, whose content inherits this injector), so the real views below it read the
- * sample models while the rest of the app keeps the real server.
- */
 export class SampleBackendProviders {
   static provide(): Provider[] {
     return [
@@ -61,7 +56,6 @@ export class SampleBackendProviders {
     ];
   }
 
-  /** A cache of its own, so sample records never mix with the server's under the same keys. */
   private static queryClient(): QueryClient {
     const client = new QueryClient({
       defaultOptions: { queries: { staleTime: Infinity, retry: false, refetchOnWindowFocus: false } },

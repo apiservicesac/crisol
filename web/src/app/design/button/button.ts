@@ -5,11 +5,6 @@ import type { IconName } from '../icon/iconSet';
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'light' | 'link' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
-/**
- * A button: `primary` the screen's main action, `secondary` the others, `outline` a form's New, `light` a quiet
- * action in a bar, `link` reads as a link, `danger` confirms a deletion. `pressed` keeps a secondary button lit (a
- * toggled composer). `loading` shows a spinner in place of the icon and keeps the button from being pressed again.
- */
 @Component({
   selector: 'button[crisol-button], a[crisol-button]',
   imports: [Icon],

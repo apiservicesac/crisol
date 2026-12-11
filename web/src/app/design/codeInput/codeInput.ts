@@ -1,10 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, input, output, signal, viewChildren } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-/**
- * A six-digit code in six boxes, a dash after the third: typing moves to the next box, Backspace and the arrows move
- * back and forth, a pasted code fills them all; `completed` gives the code once every box has its digit.
- */
 @Component({
   selector: 'crisol-code-input',
   imports: [TranslocoPipe],
@@ -47,7 +43,6 @@ export class CodeInput {
   protected readonly digits = signal<string[]>(Array.from({ length: CodeInput.digitCount }, () => ''));
   private readonly boxes = viewChildren<ElementRef<HTMLInputElement>>('box');
 
-  /** Empties the boxes and focuses the first (after a wrong code). */
   clear(): void {
     this.digits.set(Array.from({ length: CodeInput.digitCount }, () => ''));
     this.focus(0);

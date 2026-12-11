@@ -1,6 +1,5 @@
 import type { SampleModel } from '../sampleModel';
 
-/** The currencies amounts are written in: their symbol, its side and the decimals. */
 export class SampleCurrencyModel {
   static model(): SampleModel {
     return {

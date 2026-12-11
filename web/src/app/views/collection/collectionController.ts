@@ -33,11 +33,6 @@ import { CollectionState } from '../search/collectionState';
 import { CollectionStateStore } from '../search/collectionStateStore';
 import { SearchArchParser } from '../search/searchArchParser';
 
-/**
- * The records a list or kanban action shows: its views (the one chosen, the search view), the search state of the
- * action, the domain with the record it was opened from, the page or the groups read, and what the arch allows.
- * Provided by the action page; the control panel and the body read it.
- */
 @Injectable()
 export class CollectionController {
   private readonly stateStore = inject(CollectionStateStore);
@@ -66,7 +61,6 @@ export class CollectionController {
   readonly actionContext = computed(() => new ActionContext(this.action().context));
   private readonly addons = inject(InstalledAddons);
   private readonly registeredViewTypes = (inject(RegistryTokens.viewTypes, { optional: true }) ?? []).flat();
-  /** The view types of the action an installed module draws, in the action's order; the list without any. */
   readonly viewDefinitions = computed(() => {
     const available = this.addons.filter(this.registeredViewTypes);
     const definitions = this.action().view_modes.flatMap((mode) =>
@@ -84,13 +78,11 @@ export class CollectionController {
   readonly viewDefinition = computed(
     () => this.viewDefinitions().find((definition) => definition.viewType === this.viewType()) ?? null,
   );
-  /** The phone's switch button: the next view type of the action. */
   readonly nextViewDefinition = computed(() => {
     const definitions = this.viewDefinitions();
     const index = definitions.findIndex((definition) => definition.viewType === this.viewType());
     return definitions[(index + 1) % definitions.length] ?? null;
   });
-  /** The checked records of a list, which the gear and Print menus act on. */
   readonly selection = new ListSelection();
 
   private readonly fieldsQuery = injectQuery(() => ({
@@ -112,7 +104,6 @@ export class CollectionController {
   readonly searchArch = computed(() =>
     SearchArchParser.parseSearchArch(this.searchViewQuery.data()?.arch, this.fields()),
   );
-  /** The search view is read (or failed, leaving no filters): the search defaults can apply. */
   readonly searchReady = computed(() => !this.searchViewQuery.isPending());
   readonly groupableFields = computed(() =>
     Object.entries(this.fields())
@@ -143,30 +134,24 @@ export class CollectionController {
     }
     return CardFields.buildCardFields(arch, this.fields());
   });
-  /** The kanban arch's `<progressbar>`: each column's split and sum. */
   readonly kanbanProgress = computed(() => {
     const arch = this.viewQuery.data()?.arch;
     return arch && this.viewType() === 'kanban' ? KanbanProgress.of(arch, this.fields()) : null;
   });
-  /** Odoo's `create`, `edit` and `delete` of the list or kanban arch: New, archiving and deleting. */
   readonly capabilities = computed(() => ArchCapabilities.of(this.viewQuery.data()?.arch));
   readonly canCreate = computed(() => this.capabilities().create);
   readonly listArch = computed(() => (this.viewType() === 'list' ? (this.viewQuery.data()?.arch ?? null) : null));
-  /** Odoo's `editable="top"` or `"bottom"` on the list arch: rows and new records are edited in place. */
   readonly editing = computed(() => {
     const position = this.capabilities().editable;
     return position && this.viewType() === 'list' && this.capabilities().edit
       ? new ListEditing(position, () => this.actionContext().defaults())
       : null;
   });
-  /** The buttons and links of the kanban arch's `<footer>`. */
   readonly cardButtons = computed<ArchElement[]>(() => {
     const arch = this.viewQuery.data()?.arch;
     return arch && this.viewType() === 'kanban' ? CardFields.buildCardButtons(arch) : [];
   });
-  /** Odoo's `can_open="0"` (the Apps): a card opens its record only through its Module Info link. */
   readonly cardsOpen = computed(() => this.capabilities().open);
-  /** An `o_modules_kanban` arch (the Apps): cards of apps, with their icon tile and ⋮ menu. */
   readonly appCards = computed(() => {
     const arch = this.viewQuery.data()?.arch;
     return (
@@ -177,7 +162,6 @@ export class CollectionController {
     const arch = this.viewQuery.data()?.arch;
     return arch ? this.fieldNamesOf(this.viewType(), arch) : [];
   });
-  /** Whether the records wait for the default favorite or search defaults (`FavoritesController`) before loading. */
   private readonly defaultSearchAwaited = signal(false);
   private readonly ready = computed(
     () =>
@@ -186,7 +170,6 @@ export class CollectionController {
       (!this.defaultSearchAwaited() || this.state().defaultFavoriteHandled()),
   );
 
-  /** The record this action was opened from (`/crisol/contacts/5/attachments`): the model of the breadcrumb before. */
   readonly activeRecord = computed(() => {
     const trail = this.trail();
     const top = trail.at(-1);
@@ -194,15 +177,10 @@ export class CollectionController {
     const activeId = top?.activeId ?? null;
     return activeId !== null && previous ? { model: previous.action.model, id: activeId } : null;
   });
-  /**
-   * Opened from a record, an action whose context names `active_model_field` and `active_id_field` shows only the
-   * records pointing at it (the attachments of a contact).
-   */
   private readonly activeDomain = computed<Domain>(() => this.actionContext().activeDomain(this.activeRecord()));
   readonly domain = computed(() =>
     this.state().domain(this.searchArch(), DomainAlgebra.domainAnd([this.action().domain, this.activeDomain()])),
   );
-  /** What the search finds before the search panel, whose counts follow it. */
   readonly panelBaseDomain = computed(() =>
     DomainAlgebra.domainAnd([this.action().domain, this.activeDomain(), this.state().searchDomain(this.searchArch())]),
   );
@@ -228,7 +206,6 @@ export class CollectionController {
   readonly totalLimited = computed(() => this.recordsQuery.data()?.total_limited ?? false);
   readonly setupError = computed(() => this.fieldsQuery.error() ?? this.viewQuery.error());
   private readonly viewComponentLoad = new AddonComponent(this.viewDefinition);
-  /** The component that draws the chosen view type, once its chunk has loaded. */
   readonly viewComponent = this.viewComponentLoad.component;
   readonly loading = computed(
     () =>
@@ -236,11 +213,9 @@ export class CollectionController {
       this.viewQuery.isPending() ||
       (this.ungrouped() ? this.recordsQuery.isPending() : this.groupsQuery.isPending()),
   );
-  /** Everything the records' screen shows has loaded, or failed and shows why. */
   readonly settled = computed(
     () => this.setupError() !== null || (!this.loading() && !this.viewComponentLoad.loading()),
   );
-  /** The action's help, the empty view's title and text. */
   readonly help = computed(() => ActionHelpParser.parseActionHelp(this.action().help));
   readonly hasFacets = computed(() => this.state().facets(this.searchArch()).length > 0);
   readonly isEmpty = computed(() => {
@@ -270,20 +245,14 @@ export class CollectionController {
     });
   }
 
-  /** Called once by the action page, from its constructor, with its breadcrumb stack. */
   follow(trail: Signal<readonly ResolvedStackEntry[]>): void {
     this.trailSource.set(trail);
   }
 
-  /** The records wait until the default search of the action is applied (`state().defaultFavoriteHandled`). */
   awaitDefaultSearch(): void {
     this.defaultSearchAwaited.set(true);
   }
 
-  /**
-   * Shows the records in another view type once its arch and records have loaded, so the current view stays until
-   * the next one can show at once.
-   */
   async switchView(viewType: ViewType): Promise<void> {
     const definition = this.viewDefinitions().find((candidate) => candidate.viewType === viewType);
     try {
@@ -328,7 +297,6 @@ export class CollectionController {
     return (column.optional === 'show') !== this.state().shownOptionalColumns().includes(column.name);
   }
 
-  /** The columns (with their image and what computed columns depend on, for in-place edits), or the card fields. */
   private fieldNamesOf(viewType: string, arch: ArchElement): string[] {
     if (viewType !== 'list') {
       return CardFields.buildCardFields(arch, this.fields()).map((entry) => entry.name);
@@ -387,7 +355,6 @@ export class CollectionController {
     );
   }
 
-  /** Opens a record of the collection above it in the breadcrumbs; the form's pager walks `recordIds`. */
   openRecord(opening: RecordOpening): void {
     this.state().recordIds.set(opening.recordIds);
     void this.router.navigateByUrl(
@@ -395,7 +362,6 @@ export class CollectionController {
     );
   }
 
-  /** New: a line edited in place in an editable list, else the form of a new record. */
   createRecord(): void {
     const editing = this.editing();
     if (editing && !this.grouping() && !this.viewport.isPhone()) {

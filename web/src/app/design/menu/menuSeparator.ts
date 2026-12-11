@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-/** A hairline across the menu between its sections. */
 @Component({
   selector: 'crisol-menu-separator',
   template: '',

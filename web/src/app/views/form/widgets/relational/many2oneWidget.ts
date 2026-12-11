@@ -11,10 +11,6 @@ import { FieldWidget } from '../fieldWidget';
 import type { Many2oneValue } from '../../../../core/api/types/recordValues';
 import type { SelectRecordRequest } from '../../../dialogs/selectRecordRequest';
 
-/**
- * A many2one: the linked record's name with the caret, or with the arrow that opens the record on hover (unless
- * `no_open`); its list offers «Create "…"» and «Create and edit…» (unless `no_create`) and «Search more…».
- */
 @Component({
   selector: 'crisol-many2one-widget',
   imports: [IconButton, RecordAutocomplete, TranslocoPipe],
@@ -77,10 +73,8 @@ export class Many2oneWidget extends FieldWidget {
   private readonly options = computed(() => new ArchElementReader(this.node()));
   protected readonly creatable = computed(() => !this.options().optionFlag('no_create'));
   protected readonly editable = computed(() => this.creatable() && !this.options().optionFlag('no_create_edit'));
-  /** With a record and without `no_open`: the open arrow on hover takes the caret's place. */
   protected readonly linkable = computed(() => this.linkedId() !== null && !this.options().optionFlag('no_open'));
 
-  /** Odoo's quick create: a record named as typed. */
   protected async create(name: string): Promise<void> {
     try {
       const id = await this.recordApi.create(this.relation(), { name });
@@ -90,7 +84,6 @@ export class Many2oneWidget extends FieldWidget {
     }
   }
 
-  /** The related model's form in a dialog, named as typed; the record it saves becomes the value. */
   protected async createAndEdit(name: string): Promise<void> {
     const savedId = await this.actionService.openFormDialog({
       model: this.relation(),
@@ -116,7 +109,6 @@ export class Many2oneWidget extends FieldWidget {
     }
   }
 
-  /** The linked record in a dialog; its name is read again once saved. */
   protected async openLinked(): Promise<void> {
     const id = this.linkedId();
     if (id === null) {

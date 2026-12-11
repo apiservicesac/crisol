@@ -10,7 +10,6 @@ import { OverlaysSection } from './sections/overlaysSection';
 import { SettingsSection } from './sections/settingsSection';
 import { SkeletonsSection } from './sections/skeletonsSection';
 
-/** The sections drawn on sample data: everything below reads the in-memory sample backend instead of the server. */
 @Component({
   selector: 'crisol-sample-sections',
   imports: [

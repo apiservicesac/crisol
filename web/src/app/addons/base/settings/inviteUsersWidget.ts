@@ -9,10 +9,6 @@ import { Input } from '../../../design/input/input';
 import { ToastStore } from '../../../core/feedback/toastStore';
 import { ScreenLoads } from '../../../views/shared/screenLoads';
 
-/**
- * Odoo's `res_config_invite_users` of General Settings: email addresses to invite (`web_create_users`, which with
- * `auth_signup` emails each one their invitation) and the users who never logged in yet.
- */
 @Component({
   selector: 'crisol-invite-users-widget',
   imports: [Button, Input, Skeleton, TranslocoPipe],
@@ -74,7 +70,6 @@ export class InviteUsersWidget {
       .map((address) => address.trim())
       .filter((address) => address.includes('@')),
   );
-  /** Users who never logged in, as Odoo's pending invitations. */
   protected readonly pending = injectQuery(() =>
     this.recordApi.searchReadQuery(InviteUsersWidget.userModel, {
       domain: [['login_date', '=', false]],

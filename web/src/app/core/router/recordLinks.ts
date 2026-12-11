@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { ActionResolver } from './actionResolver';
 import { CrisolUrl } from './crisolUrl';
 
-/** The URL of a record (`/crisol/contacts/5`) through the first action of its model the user may open. */
 @Injectable({ providedIn: 'root' })
 export class RecordLinks {
   private readonly resolver = inject(ActionResolver);

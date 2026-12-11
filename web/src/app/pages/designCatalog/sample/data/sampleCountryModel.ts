@@ -1,6 +1,5 @@
 import type { SampleModel } from '../sampleModel';
 
-/** The countries a contact's many2one offers. */
 export class SampleCountryModel {
   static model(): SampleModel {
     return {

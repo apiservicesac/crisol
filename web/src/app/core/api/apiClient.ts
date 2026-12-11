@@ -23,12 +23,10 @@ export class ApiClient {
     return this.request<Result>('POST', path, body);
   }
 
-  /** A multipart upload; the browser sets the content type with its boundary. */
   postForm<Result>(path: string, form: FormData): Promise<Result> {
     return this.send<Result>('POST', path, {}, form);
   }
 
-  /** A file (a printed report): its content and name, or the job a `202 Accepted` names (`{"job_id"}`). */
   getFile(path: string, fallbackName: string): Promise<FileResponse> {
     return this.pendingRequests.track(async () => {
       const response = await this.perform('GET', path, {});
@@ -63,7 +61,6 @@ export class ApiClient {
     });
   }
 
-  /** The response of a successful request; an `ApiError` otherwise (a 401 leads to the login). */
   private async perform(
     method: string,
     path: string,

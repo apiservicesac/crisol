@@ -17,11 +17,6 @@ import { HighlightText } from './highlightText';
 import { SearchableSetting } from './searchableSetting';
 import { SettingsBlock } from './settingsBlock';
 
-/**
- * Renders one node of a settings app and recurses: blocks, settings, fields (read-only ones as text, like the
- * counts of General Settings) with their `<label for>`, action and object buttons, the settings widgets, and plain
- * markup whose texts the search highlights.
- */
 @Component({
   selector: 'crisol-settings-node',
   imports: [AddonOutlet, Button, FieldNode, HighlightText, Icon, SearchableSetting, SettingsBlock],
@@ -37,7 +32,6 @@ export class SettingsNode {
   private readonly host = inject(ArchButtonHost);
   private readonly formatter = inject(FieldFormatter);
   readonly node = input.required<ArchNode>();
-  /** Inside a block found by its title: its settings show whatever the search. */
   readonly revealed = input(false);
 
   protected readonly element = computed(() => {
@@ -53,7 +47,6 @@ export class SettingsNode {
   );
   private readonly field = computed(() => this.form.fields()[this.element()?.attrs['name'] ?? '']);
   protected readonly isReadonly = computed(() => Boolean(this.field()?.readonly));
-  /** Read-only fields show their value as text; empty ones show nothing. */
   protected readonly readonlyText = computed(() => {
     const field = this.field();
     if (!field?.readonly) {
@@ -68,7 +61,6 @@ export class SettingsNode {
       this.formatter.format(values[element.attrs['name'] ?? ''], FieldPresentation.of(element, field), values) || null
     );
   });
-  /** Odoo's `fw-bold` and `text-muted` on read-only fields. */
   protected readonly textClasses = computed(() => {
     const element = this.element();
     const reader = element ? new ArchElementReader(element) : null;
@@ -76,13 +68,11 @@ export class SettingsNode {
       .filter(Boolean)
       .join(' ');
   });
-  /** The settings widget the arch names (`<widget name="res_config_dev_tool"/>`), when its module is installed. */
   protected readonly settingsWidget = computed(() => {
     const name = this.element()?.attrs['name'];
     return this.addons.filter(this.settingsWidgets).findLast((definition) => definition.name === name) ?? null;
   });
   protected readonly label = computed(() => this.element()?.attrs['string'] ?? this.element()?.attrs['name'] ?? '');
-  /** `<label for="field"/>`: its `string`, else the field's label, as Odoo's settings rows. */
   protected readonly labelText = computed(() => {
     const element = this.element();
     return element?.attrs['string'] ?? this.form.fields()[element?.attrs['for'] ?? '']?.string ?? '';
@@ -94,7 +84,6 @@ export class SettingsNode {
     return reader !== null && (reader.hasClass('btn-link') || reader.hasClass('oe_link'));
   });
 
-  /** A button of the settings, run by `ArchButtonRunner`: it opens the action it names or its method answers. */
   protected run(): void {
     const element = this.element();
     if (element) {

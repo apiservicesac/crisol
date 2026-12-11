@@ -14,16 +14,9 @@ import { RelatedTags } from '../../shared/relatedTags';
 import { BooleanCell } from './booleanCell';
 import type { ListColumn } from '../listColumn';
 
-/** How a cell shows its value, from the column's field type and the arch's `widget`. */
 type CellPresentation =
   'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 'color' | 'priority' | 'badge' | 'tags' | 'text';
 
-/**
- * One cell, as Odoo's list renders it: the column carrying the arch's image and a `many2one_avatar` get an avatar
- * (initials while the image is empty); booleans a checkbox, read-only or, in an editable list, saving at once
- * (`boolean_toggle` a switch that saves at once); `color_picker` the color's dot; `widget="badge"` a badge; `many2many_tags` the tags in their colors; the rest
- * formatted text. A model without image has no avatar.
- */
 @Component({
   selector: 'td[crisol-list-cell]',
   imports: [Avatar, Badge, BooleanCell, Checkbox, ColorDot, PriorityStars, RelatedTags],
@@ -75,25 +68,21 @@ type CellPresentation =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListCell {
-  /** The image a `many2one_avatar` shows of the linked record. */
   private static readonly avatarField = 'image_128';
 
   private readonly formatter = inject(FieldFormatter);
   private readonly contentUrls = inject(ContentUrls);
   readonly column = input.required<ListColumn>();
   readonly record = input.required<ServerRecord>();
-  /** The first column reads in ink; the texts of the others in grey. */
   readonly first = input(false);
   protected readonly secondary = computed(
     () => !this.first() && ['char', 'text'].includes(this.column().field.type) && this.column().widget === null,
   );
   protected readonly value = computed(() => this.record()[this.column().name]);
-  /** The badge's tone from the column's `decoration-*`. */
   protected readonly badgeTone = computed(() => DecorationTone.of(this.column().node, this.record()));
   protected readonly text = computed(() =>
     this.formatter.format(this.value(), this.column().presentation, this.record()),
   );
-  /** `widget="priority"`: a star per selection value above the first, filled up to the record's. */
   protected readonly priorityLabels = computed(() =>
     (this.column().field.selection ?? []).slice(1).map(([, label]) => label),
   );

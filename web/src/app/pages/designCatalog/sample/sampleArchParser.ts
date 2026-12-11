@@ -1,6 +1,5 @@
 import type { ArchElement, ArchNode } from '../../../core/api/types/viewArch';
 
-/** Reads the XML of a sample view into the arch the server sends (`ViewDescription.arch`). */
 export class SampleArchParser {
   static parse(xml: string): ArchElement {
     const document = new DOMParser().parseFromString(xml, 'application/xml');

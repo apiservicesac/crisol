@@ -7,7 +7,6 @@ import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
 import type { NavigationSection } from '../core/menus/navigationEntry';
 
-/** A navbar menu with submenus: its leaves, and a section under a heading for each submenu, a hairline before it. */
 @Component({
   selector: 'crisol-navbar-dropdown',
   imports: [MenuHeading, MenuItem, MenuPanel, MenuSeparator, MenuTrigger],

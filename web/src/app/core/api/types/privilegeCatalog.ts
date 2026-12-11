@@ -20,7 +20,6 @@ export interface PrivilegeCategory {
   privileges: Privilege[];
 }
 
-/** `GET /permissions/privileges`: the lines of the user form. */
 export interface PrivilegeCatalog {
   categories: PrivilegeCategory[];
   other_groups: PrivilegeGroup[];

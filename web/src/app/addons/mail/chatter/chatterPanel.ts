@@ -19,11 +19,6 @@ import { ScreenLoads } from '../../../views/shared/screenLoads';
 
 export type ComposerKind = 'message' | 'note';
 
-/**
- * Odoo 19's chatter. On a record of a model that inherits `mail.thread` (the `mail` module): Send message, Log note
- * and Activities, the attachments' paperclip, the followers and Follow, the planned activities and the messages with
- * their tracked changes, refreshed by polling (`MailApi`).
- */
 @Component({
   selector: 'crisol-chatter-panel',
   imports: [
@@ -49,7 +44,6 @@ export class ChatterPanel {
   private readonly actionService = inject(ActionService);
   private readonly dates = inject(DateTimeFormatter);
   private readonly transloco = inject(TranslocoService);
-  /** The breadcrumb stack of the form, under which the attachments open. */
   readonly trail = input.required<ResolvedStackEntry[]>();
   readonly model = input.required<string>();
   readonly recordId = input.required<number | null>();
@@ -73,7 +67,6 @@ export class ChatterPanel {
     this.composer.set(this.composer() === kind ? null : kind);
   }
 
-  /** Activities: Odoo's planning dialog, a new `mail.activity` of the record in its popup form. */
   protected async scheduleActivity(): Promise<void> {
     const recordId = this.recordId();
     if (recordId === null) {

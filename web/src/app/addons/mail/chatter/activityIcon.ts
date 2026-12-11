@@ -1,7 +1,6 @@
 import type { IconName } from '../../../design/icon/iconSet';
 
 export class ActivityIcon {
-  /** The Lucide icon of an activity type's Font Awesome icon (`fa-phone`), Odoo's activity data. */
   private static readonly iconsByFontAwesome: Readonly<Record<string, IconName>> = {
     'fa-envelope': 'mail',
     'fa-phone': 'phone',

@@ -3,11 +3,6 @@ import { StableColor } from '../../core/format/stableColor';
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'card' | 'kanban' | 'portrait';
 
-/**
- * A record's image (`src`, from the image endpoint) or, without one or when it fails to load, its initial on a color
- * that is stable per name: people, companies and record portraits. From 20 pixels (a many2one's value) and 22 (a
- * menu row) to 64 (a kanban card); `portrait` fills its box.
- */
 @Component({
   selector: 'crisol-avatar',
   template: `
@@ -39,7 +34,6 @@ export class Avatar {
 
   readonly name = input.required<string>();
   readonly size = input<AvatarSize>('lg');
-  /** URL of the image; the initials show while it is missing or broken. */
   readonly src = input<string | null>(null);
 
   protected readonly failed = signal(false);

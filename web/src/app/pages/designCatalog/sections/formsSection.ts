@@ -5,10 +5,6 @@ import { CatalogSection } from '../catalogSection';
 import { SampleActions } from '../sample/data/sampleActions';
 import { SampleTrails } from '../sampleTrails';
 
-/**
- * The real form view on sample records: a document with header buttons, statusbar, smart buttons and notebook; a
- * contact with avatar, radio, address groups and chatter; and a new record.
- */
 @Component({
   selector: 'crisol-forms-section',
   imports: [CatalogScreen, CatalogSection, FormView],

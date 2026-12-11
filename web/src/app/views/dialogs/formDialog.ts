@@ -21,12 +21,6 @@ import { RecordEditor } from '../form/host/recordEditor';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
 
-/**
- * A form in a dialog, Odoo's `target: new` window actions (wizards, My Preferences): the sheet of the form view and
- * the buttons of its `<footer>`. An object button saves the record, calls its method and closes the dialog with what
- * the method answered, which `ActionService` follows; `special="cancel"` closes it. A one2many line opened from its
- * record shows the form its field writes, and saves or discards it.
- */
 @Component({
   selector: 'crisol-form-dialog',
   imports: [Button, Dialog, FormNode, FormSkeleton, Icon, TranslocoPipe],
@@ -36,7 +30,6 @@ import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormDialog {
-  /** The `dialog_size` of an action's context and the frame's size. */
   static readonly sizes: Readonly<Record<string, DialogSize>> = {
     'extra-large': 'xl',
     large: 'lg',
@@ -60,7 +53,6 @@ export class FormDialog {
     const arch = this.arch();
     return arch ? FormDialog.footerButtons(arch) : [];
   });
-  /** A one2many line without buttons of its own gets Save & Close and Discard. */
   protected readonly savesRecord = computed(
     () => this.request.recordDialog === true && this.footerButtons().length === 0,
   );
@@ -108,7 +100,6 @@ export class FormDialog {
     this.dialogRef.close(null);
   }
 
-  /** Save & Close: saves the record and closes with its id. */
   protected async saveAndClose(): Promise<void> {
     const savedId = await this.editor.persist();
     if (savedId !== null) {

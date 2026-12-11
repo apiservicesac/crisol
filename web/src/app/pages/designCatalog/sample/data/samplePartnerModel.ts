@@ -1,7 +1,6 @@
 import type { SampleModel } from '../sampleModel';
 import { SampleThread } from './sampleThread';
 
-/** Contacts as Odoo's `res.partner` shows them: the list, kanban, search and form (with chatter) of the catalog. */
 export class SamplePartnerModel {
   static readonly modelName = 'catalog.partner';
 

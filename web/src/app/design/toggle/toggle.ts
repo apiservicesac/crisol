@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
-/** A 30 by 18 pixel switch: grey when off, the accent when on. */
 @Component({
   selector: 'button[crisol-toggle]',
   template: `<span

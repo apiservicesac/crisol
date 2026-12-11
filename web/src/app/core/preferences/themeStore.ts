@@ -6,11 +6,6 @@ import { SessionStore } from '../session/sessionStore';
 
 export type ColorScheme = 'system' | 'light' | 'dark';
 
-/**
- * Light or dark, as Odoo 20's color scheme: the user's Theme in My Preferences (`res.users.color_scheme` of the
- * `web` module, kept on the server for each user); the system's preference while it is System and before anyone
- * signs in. The theme in use is `data-theme` on `<html>`, which switches the tokens (`styles/darkTheme.css`).
- */
 @Injectable({ providedIn: 'root' })
 export class ThemeStore {
   static readonly userModel = 'res.users';
@@ -33,13 +28,11 @@ export class ThemeStore {
     };
   });
 
-  /** The user's choice; System without a user or before their settings load. */
   readonly colorScheme = computed<ColorScheme>(() => {
     const value = this.userColorScheme.data()?.[0]?.[ThemeStore.colorSchemeField];
     return value === 'light' || value === 'dark' ? value : 'system';
   });
 
-  /** Whether the dark theme is in use. */
   readonly dark = computed(
     () => this.colorScheme() === 'dark' || (this.colorScheme() === 'system' && this.systemPrefersDark()),
   );

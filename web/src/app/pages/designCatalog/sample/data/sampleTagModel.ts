@@ -1,6 +1,5 @@
 import type { SampleModel } from '../sampleModel';
 
-/** Tags in Odoo's colors, listed in an editable list (as Odoo's contact tags). */
 export class SampleTagModel {
   static model(): SampleModel {
     const names = ['vip', 'b2b', 'distributor', 'supplier', 'export', 'new'];

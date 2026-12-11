@@ -25,25 +25,13 @@ import { RelatedTags } from '../shared/relatedTags';
 export interface CardField {
   name: string;
   field: FieldDescription;
-  /** The arch's `widget`; `badge` shows the value as a badge. */
   widget: string | null;
-  /** The arch's `invisible`: the field is read (for the buttons' modifiers) but not shown. */
   invisible?: string | undefined;
-  /** `many2many_tags` with `options="{'color_field': 'color'}"`: the related field holding each tag's color. */
   colorField?: string | null;
-  /** How its value reads: the widget, `digits` and an amount's currency field. */
   presentation: FieldPresentation;
-  /** The arch's `<field>`, whose `decoration-*` tint a badge. */
   node: ArchElement;
 }
 
-/**
- * Kanban card as Odoo 20's contacts: the arch's image filling the card's 95 px left side (none without one), the
- * title in bold, contact lines with their icons in the accent color and badges, and the buttons of the arch's `<footer>` (Odoo's card buttons, such as the Apps' Activate), run
- * on the card's record by `ArchButtonRunner`, as a form's: the action they answer is followed, a window action opening
- * above the screen. `many2many_tags` show their tags in
- * their colors; other lines of related records (one2many and many2many counts) are left out.
- */
 @Component({
   selector: 'crisol-kanban-card',
   imports: [Avatar, Badge, Button, Icon, PriorityStars, RelatedTags],
@@ -65,7 +53,6 @@ export class KanbanCard {
   readonly record = input.required<ServerRecord>();
   readonly fields = input.required<CardField[]>();
   readonly buttons = input<ArchElement[]>([]);
-  /** A card of a form's one2many: a 44 pixel portrait and a tighter frame. */
   readonly compact = input(false);
   readonly opened = output();
 
@@ -84,7 +71,6 @@ export class KanbanCard {
     this.fields().filter((cardField) => !ExpressionEvaluator.evaluateModifier(cardField.invisible, this.record())),
   );
   protected readonly busy = signal(false);
-  /** Whether clicking the card opens its record (Odoo's `can_open`); `<a type="open">` always does. */
   readonly openable = input(true);
   protected readonly visibleButtons = computed(() =>
     this.buttons().filter(
@@ -100,7 +86,6 @@ export class KanbanCard {
       text: this.formatter.format(this.record()[cardField.name], cardField.presentation, this.record()),
     })),
   );
-  /** The card's title: the first field of the arch that is not an image (nor a file type icon). */
   protected readonly titleField = computed(
     () =>
       this.texts().find(
@@ -114,7 +99,6 @@ export class KanbanCard {
     const displayName = this.record()['display_name'];
     return this.titleField()?.text || (typeof displayName === 'string' ? displayName : `#${this.record().id}`);
   });
-  /** The first image field of the arch: the card's portrait. */
   private readonly imageField = computed(
     () => this.fields().find((cardField) => cardField.field.type === 'image')?.name ?? null,
   );
@@ -125,11 +109,9 @@ export class KanbanCard {
     }
     return this.typeIcon() ? 'grid-cols-[44px_minmax(0,1fr)] gap-x-3.5' : 'grid-cols-1';
   });
-  /** The portrait's 128 px copy, cached by checksum; without an image the card shows the title's initials. */
   protected readonly imageUrl = computed(() =>
     this.contentUrls.recordImage(this.model(), this.record(), this.imageField()),
   );
-  /** Odoo's `image_mimetype`: the field holding the MIME type shows as the icon of the file's type. */
   protected readonly typeIcon = computed(() => {
     const mimetypeField = this.fields().find((cardField) => cardField.widget === FieldWidgetName.ImageMimetype);
     const mimetype = mimetypeField ? this.record()[mimetypeField.name] : null;
@@ -149,7 +131,6 @@ export class KanbanCard {
       )
       .map((entry) => ({ name: entry.name, text: entry.text })),
   );
-  /** `many2many_tags` fields: their tags under the lines. */
   protected readonly tagFields = computed(() =>
     this.shownFields().flatMap((cardField) => {
       const ids = ServerJson.relationIds(this.record()[cardField.name]);
@@ -166,7 +147,6 @@ export class KanbanCard {
       .map((entry) => ({ text: entry.text, tone: DecorationTone.of(entry.node, this.record()) })),
   );
 
-  /** `widget="priority"` fields: their stars beside the badges. */
   protected readonly priorities = computed(() =>
     this.shownFields()
       .filter((cardField) => cardField.widget === FieldWidgetName.Priority)
@@ -191,14 +171,12 @@ export class KanbanCard {
     return button.attrs['string'] ?? (ArchElementReader.text(button) || (button.attrs['name'] ?? ''));
   }
 
-  /** The URL of a link to a field of the card (Odoo's `t-att-href="record.website.raw_value"`), null otherwise. */
   protected linkOf(button: ArchElement): string | null {
     const fieldName = KanbanCard.hrefField.exec(button.attrs['t-att-href'] ?? '')?.[1];
     const url = fieldName ? this.record()[fieldName] : null;
     return button.tag === 'a' && typeof url === 'string' && url !== '' ? url : null;
   }
 
-  /** Runs a button of the card's `<footer>` on its record; window actions it answers open above the screen. */
   protected async press(button: ArchElement): Promise<void> {
     this.busy.set(true);
     try {

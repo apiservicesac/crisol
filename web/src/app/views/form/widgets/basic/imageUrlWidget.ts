@@ -1,10 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { FieldWidget } from '../fieldWidget';
 
-/**
- * Odoo's `image_url`: a char field holding the address of an image, shown as the image (the QR code of the
- * two-factor activation is a `data:image/svg+xml` URL). Only images and web addresses are shown.
- */
 @Component({
   selector: 'crisol-image-url-widget',
   template: `

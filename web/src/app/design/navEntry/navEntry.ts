@@ -2,11 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { Icon } from '../icon/icon';
 import type { IconName } from '../icon/iconSet';
 
-/**
- * An entry of the navbar: a menu, a systray icon or the company. 30 pixels high, tinted under the pointer and more
- * while its menu is open (`active`). With only an `icon` it is a 34 pixel square with an 18 pixel glyph and, when
- * `badge` counts something, a red counter at its top right.
- */
 @Component({
   selector: 'button[crisol-nav-entry], a[crisol-nav-entry]',
   imports: [Icon],
@@ -32,9 +27,7 @@ export class NavEntry {
   readonly icon = input<IconName | null>(null);
   readonly badge = input(0);
   readonly active = input(false);
-  /** Opens a menu: `aria-expanded` follows `active`. */
   readonly expandable = input(false);
-  /** Only the icon: the square systray button. */
   readonly iconOnly = input(false);
 
   protected readonly classes = computed(

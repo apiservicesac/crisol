@@ -1,10 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { Icon } from '../icon/icon';
 
-/**
- * A tag chip in one of the twelve tag colors (`tokens.css`, 0 is grey): a pale tint of the color with a darker
- * text and a hairline of it. With `removeLabel` it ends in a small × that emits `removed`.
- */
 @Component({
   selector: 'crisol-tag',
   imports: [Icon],
@@ -35,7 +31,6 @@ export class Tag {
   static readonly colorCount = 12;
 
   readonly color = input(0);
-  /** The accessible name of the remove button; without it the tag cannot be removed. */
   readonly removeLabel = input<string | null>(null);
   readonly removed = output();
 

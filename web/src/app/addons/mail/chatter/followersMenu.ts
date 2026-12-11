@@ -11,10 +11,6 @@ import { IconButton } from '../../../design/iconButton/iconButton';
 import { AddFollowersDialog } from './addFollowersDialog';
 import { FollowerSubtypesDialog, type FollowerSubtypesRequest } from './followerSubtypesDialog';
 
-/**
- * The followers of the chatter header, as Odoo 20's: their count opening the list, with Follow or Unfollow first,
- * then Add Followers and each follower's subtypes and removal for those who may change them.
- */
 @Component({
   selector: 'crisol-followers-menu',
   imports: [Avatar, Icon, IconButton, TranslocoPipe],
@@ -36,7 +32,6 @@ export class FollowersMenu {
   readonly followers = input.required<ThreadFollower[]>();
   readonly isFollower = input(false);
   readonly canWrite = input(false);
-  /** The user's own contact. */
   readonly partnerId = input<number | null>(null);
 
   protected readonly open = signal(false);

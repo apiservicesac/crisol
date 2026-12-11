@@ -4,11 +4,6 @@ import { Router } from '@angular/router';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { ActionService } from '../../core/actions/actionService';
 
-/**
- * The URL of an action that opens in a dialog (`target: new`, a wizard such as Explain Access): as Odoo, the dialog
- * opens over the screen the user came from, which the browser goes back to (the app home when the URL was opened
- * directly).
- */
 @Component({
   selector: 'crisol-dialog-action-page',
   template: ``,
@@ -35,7 +30,6 @@ export class DialogActionPage {
     });
   }
 
-  /** Angular numbers its navigations in the history state; the first one is the page load. */
   private static cameFromAnotherScreen(): boolean {
     const state: unknown = window.history.state;
     const navigationId =

@@ -57,7 +57,6 @@ export class OptionalColumns {
   readonly toggled = output<string>();
   protected readonly open = signal(false);
 
-  /** Under the toggle, aligned to its right edge, like Odoo's optional columns menu. */
   protected readonly positions: ConnectedPosition[] = [
     { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
     { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },

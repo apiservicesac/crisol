@@ -18,7 +18,6 @@ import { SamplePartnerModel } from '../sample/data/samplePartnerModel';
 import { SampleBackend } from '../sample/sampleBackend';
 import { SampleTranslator } from '../sample/sampleTranslator';
 
-/** What opens above the screen: dialogs (confirmation, a record's form, a wizard), toasts and dropdown menus. */
 @Component({
   selector: 'crisol-overlays-section',
   imports: [
@@ -46,7 +45,6 @@ export class OverlaysSection {
   private readonly translator = inject(SampleTranslator);
 
   protected readonly toastTones: ToastTone[] = ['success', 'info', 'warning', 'danger'];
-  /** Fixed days, so the pickers draw the same month whatever the day the catalog is seen. */
   protected readonly pickedDay = new Date(2026, 2, 12, 9, 30);
   protected readonly rangeStart = new Date(2026, 2, 9);
   protected readonly rangeEnd = new Date(2026, 2, 19);

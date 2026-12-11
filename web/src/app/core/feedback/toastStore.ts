@@ -1,6 +1,5 @@
 import { Injectable, signal } from '@angular/core';
 
-/** Odoo's notification types: done, for information, to look at, failed. */
 export type ToastTone = 'success' | 'info' | 'warning' | 'danger';
 
 export interface Toast {

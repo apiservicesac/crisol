@@ -29,10 +29,6 @@ import { SearchPanel } from '../../views/search/searchPanel';
 import { ScreenReadiness } from '../../views/shared/screenReadiness';
 import { ScreenLoads } from '../../views/shared/screenLoads';
 
-/**
- * The window action on top of the stack shown as a list or kanban: its control panel (New, breadcrumbs, gear and
- * print menus, search, pager, view switcher) over the records `CollectionController` reads.
- */
 @Component({
   selector: 'crisol-action-page',
   imports: [
@@ -63,19 +59,15 @@ export class ActionPage {
   protected readonly favorites = inject(FavoritesController);
   private readonly transloco = inject(TranslocoService);
 
-  /** The resolved breadcrumb stack; its last entry is this action without a record. */
   readonly trail = input.required<ResolvedStackEntry[]>();
-  /** The records, views and breadcrumbs have loaded: the screen can show complete. */
   readonly screenReady = output();
 
-  /** The selected records, which the Print menu prints. */
   protected readonly selectedIds = computed(() => [...this.collection.selection.ids()]);
   protected readonly phoneSearchOpen = signal(false);
   protected readonly breadcrumbs = injectTrailBreadcrumbs(
     this.trail,
     computed(() => this.collection.action().name),
   );
-  /** Attachments are added by uploading files, of the active record when there is one. */
   protected readonly acceptsUploads = computed(() => this.collection.model() === ContentApi.attachmentModel);
   protected selectAll(): void {
     this.collection.selection.setMany(

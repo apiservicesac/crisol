@@ -7,10 +7,6 @@ interface HotkeyBinding {
   whileDialogOpen: boolean;
 }
 
-/**
- * The application's keyboard shortcuts (Ctrl/⌘ + a key), in one document listener. The screen registered last
- * handles a key (a form opened above another), and a screen's shortcut waits while a dialog is open over it.
- */
 @Injectable({ providedIn: 'root' })
 export class HotkeyRegistry {
   private readonly dialog = inject(Dialog);
@@ -22,7 +18,6 @@ export class HotkeyRegistry {
     });
   }
 
-  /** Binds Ctrl/⌘ + `key` for the life of the caller (its `DestroyRef`). */
   register(key: string, handler: () => void, options: { whileDialogOpen?: boolean } = {}): void {
     const binding: HotkeyBinding = { handler, whileDialogOpen: options.whileDialogOpen ?? false };
     const name = key.toLowerCase();

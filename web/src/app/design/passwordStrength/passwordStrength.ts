@@ -2,16 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../icon/icon';
 
-/** A rule of a new password and whether it holds. */
 interface PasswordRule {
   key: string;
   met: boolean;
 }
 
-/**
- * How strong a new password is: four bars (red, amber, then green) with their word, and the rules it meets ticked
- * in green: eight characters, upper and lower case, a number, a symbol.
- */
 @Component({
   selector: 'crisol-password-strength',
   imports: [Icon, TranslocoPipe],
@@ -53,7 +48,6 @@ export class PasswordStrength {
       { key: 'symbol', met: /[^\w\s]/.test(password) },
     ];
   });
-  /** 0 without a password, else 1 to 4 by the rules met (at least 1). */
   protected readonly score = computed(() =>
     this.password() === '' ? 0 : Math.max(1, this.rules().filter((rule) => rule.met).length),
   );

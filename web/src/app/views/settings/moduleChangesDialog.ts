@@ -5,7 +5,6 @@ import { Button } from '../../design/button/button';
 import { Dialog } from '../../design/dialog/dialog';
 import type { ModuleChanges } from './moduleChanges';
 
-/** Asks before saving settings that install or uninstall modules, listing them with their dependencies. */
 @Component({
   selector: 'crisol-module-changes-dialog',
   imports: [Button, Dialog, TranslocoPipe],

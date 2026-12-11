@@ -6,15 +6,10 @@ import { Checkbox } from '../../design/checkbox/checkbox';
 import type { ListColumn } from './listColumn';
 import { ListCell } from './cells/listCell';
 
-/** What a row offers at its end: the object buttons of a one2many line, its trash. */
 export interface RowActionsContext {
   $implicit: ServerRecord;
 }
 
-/**
- * A row of a list in read mode: its selection checkbox (when the list selects), one cell per column, its actions. It
- * is in the tab order and opens with Enter or Space, as with a click.
- */
 @Component({
   selector: 'tr[crisol-list-row]',
   imports: [Checkbox, ListCell, NgTemplateOutlet],
@@ -52,10 +47,8 @@ export class ListRow {
   readonly selected = input(false);
   readonly selectable = input(true);
   readonly actions = input<TemplateRef<RowActionsContext> | null>(null);
-  /** The list arch's `decoration-muted` (`not active`): the row reads muted when it holds for the record. */
   readonly mutedWhen = input<string | undefined>(undefined);
   protected readonly muted = computed(() => ExpressionEvaluator.evaluateModifier(this.mutedWhen(), this.record()));
-  /** Selected rows take the accent's soft tone, muted ones the subtle text. */
   protected readonly stateClasses = computed(
     () => `${this.selected() ? '[&>td]:bg-accent-soft!' : ''} ${this.muted() ? '[&>td]:text-subtle!' : ''}`,
   );
@@ -67,7 +60,6 @@ export class ListRow {
     return typeof name === 'string' ? name : null;
   });
 
-  /** Enter or Space on the focused row opens it, as a click; keys typed in its cells stay theirs. */
   protected openFromKeyboard(event: Event): void {
     if (event.target === event.currentTarget) {
       event.preventDefault();
@@ -75,7 +67,6 @@ export class ListRow {
     }
   }
 
-  /** A click on a row's actions does not open the row. */
   protected stopWhenActions(event: Event): void {
     if (this.actions()) {
       event.stopPropagation();

@@ -3,7 +3,6 @@ import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import { Input } from '../../../../design/input/input';
 import { FieldWidget } from '../fieldWidget';
 
-/** A text input; `password="True"` hides what is typed. */
 @Component({
   selector: 'crisol-char-widget',
   imports: [Input],

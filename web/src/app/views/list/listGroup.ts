@@ -16,7 +16,6 @@ import type { ListEditing } from './editing/listEditing';
 import { ListRow } from './listRow';
 import type { ListSelection } from './listSelection';
 
-/** A group of a grouped list: a collapsible header with count and totals, then its rows. */
 @Component({
   selector: 'tbody[crisol-list-group]',
   imports: [Checkbox, EditableRow, Icon, ListRow, Skeleton],
@@ -31,12 +30,10 @@ export class ListGroup {
   readonly columns = input.required<ListColumn[]>();
   readonly order = input.required<string>();
   readonly selection = input<ListSelection | null>(null);
-  /** In-place editing of an editable list; null opens the records instead. */
   readonly editing = input<ListEditing | null>(null);
   readonly arch = input<ArchElement | null>(null);
   readonly fields = input<FieldDescriptions>({});
   readonly opened = output<{ recordId: number; recordIds: number[] }>();
-  /** The group's records once read, for the totals of the whole list. */
   readonly loaded = output<ServerRecord[]>();
 
   protected readonly expanded = signal(true);
@@ -56,7 +53,6 @@ export class ListGroup {
 
   protected readonly recordIds = computed(() => this.groupRecords.records().map((record) => record.id));
 
-  /** The group label spans the leading columns; columns the arch sums or averages show the group's value. */
   protected readonly labelSpan = computed(() => {
     const firstAggregated = this.columns().findIndex((column) => column.aggregate !== null);
     return firstAggregated === -1 ? this.columns().length : Math.max(firstAggregated, 1);
@@ -71,7 +67,6 @@ export class ListGroup {
     return editing;
   });
 
-  /** The list arch when this record is the row being edited. */
   protected editedArch(recordId: number): ArchElement | null {
     return this.editing()?.row() === recordId ? this.arch() : null;
   }

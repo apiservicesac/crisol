@@ -1,4 +1,3 @@
-/** An attachment created by `POST /api/v1/attachments`. */
 export interface UploadedAttachment {
   id: number;
   name: string;

@@ -5,15 +5,9 @@ import type { ArchElement } from '../../../core/api/types/viewArch';
 import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
 
-/**
- * Edited values over the stored record. The form is metadata driven, so values are one signal map keyed by field
- * name instead of a typed form model.
- */
 export class FormState {
   readonly record = signal<ServerRecord | null>(null);
-  /** A new record's defaults and computed values, under what the user edits. */
   readonly defaults = signal<RecordValues>({});
-  /** A new record's values given by its action (`default_<field>`): not edits, but saved with the record. */
   readonly given = signal<RecordValues>({});
   readonly changes = signal<RecordValues>({});
   readonly validationRequested = signal(false);
@@ -42,17 +36,14 @@ export class FormState {
     this.serverError.set(null);
   }
 
-  /** Request encoding: a many2one goes as its id, an empty value as false. */
   serializedChanges(fields: FieldDescriptions): RecordValues {
     return FormState.serialized(this.changes(), fields);
   }
 
-  /** What creating the record sends: the values its action gave and the edits. */
   serializedCreation(fields: FieldDescriptions): RecordValues {
     return FormState.serialized({ ...this.given(), ...this.changes() }, fields);
   }
 
-  /** Computed fields that take no writes stay out: an onchange shows them, the server computes them. */
   private static serialized(values: RecordValues, fields: FieldDescriptions): RecordValues {
     return Object.fromEntries(
       Object.entries(values)
@@ -67,7 +58,6 @@ export class FormState {
     );
   }
 
-  /** Every value of the form in request encoding, for an onchange; the id and lines stay out. */
   serializedValues(fields: FieldDescriptions): RecordValues {
     return Object.fromEntries(
       Object.entries(this.values())
@@ -79,12 +69,10 @@ export class FormState {
     );
   }
 
-  /** Values an onchange computed join the edited ones, so saving sends them too. */
   applyComputed(values: RecordValues): void {
     this.changes.update((changes) => ({ ...changes, ...values }));
   }
 
-  /** Visible, editable, required fields that are still empty; hidden branches are skipped. */
   missingRequiredFields(element: ArchElement, fields: FieldDescriptions): string[] {
     const values = this.values();
     if (ExpressionEvaluator.evaluateModifier(element.attrs['invisible'], values)) {

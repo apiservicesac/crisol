@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { FieldWidget } from '../fieldWidget';
 
-/** Odoo's `color` widget of a char field holding a hex color (`#1f3a5f`): a swatch to pick it and its code. */
 @Component({
   selector: 'crisol-color-widget',
   template: `

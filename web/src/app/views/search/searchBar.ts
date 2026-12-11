@@ -20,10 +20,6 @@ import type { FavoriteChoice } from '../../core/api/types/favoriteChoice';
 import type { SearchArch } from './searchArch';
 import { SearchMenu } from './searchMenu';
 
-/**
- * The search pill: facet chips, then free text that becomes a field search («Search Name for: …»). A click in it
- * opens the filters, groupings and favorites, centred under it.
- */
 @Component({
   selector: 'crisol-search-bar',
   imports: [SearchInput, SearchBox, FacetChip, SearchMenu, TranslocoPipe],
@@ -42,7 +38,6 @@ export class SearchBar {
   readonly arch = input.required<SearchArch>();
   readonly groupableFields = input.required<ComboboxOption[]>();
   readonly favorites = input<Favorite[]>([]);
-  /** The Favorites column of the panel; a dialog's search has none. */
   readonly favoritesShown = input(true);
   readonly favoriteSaved = output<FavoriteChoice>();
   readonly favoriteRemoved = output<number>();
@@ -62,7 +57,6 @@ export class SearchBar {
     }
   }
 
-  /** A click in the pill (not on a facet's ×) focuses the text and, without text, opens the panel. */
   protected focusInput(event: MouseEvent): void {
     const target = event.target;
     if (!(target instanceof Element) || !target.closest('[crisol-search-box]') || target.closest('button')) {

@@ -12,7 +12,6 @@ interface BadgeOption {
   stored: FieldValue;
 }
 
-/** Odoo's `selection_badge`: the options of a selection, or the records of a many2one, as buttons to pick one. */
 @Component({
   selector: 'crisol-selection-badge-widget',
   imports: [Skeleton],
@@ -46,7 +45,6 @@ interface BadgeOption {
 export class SelectionBadgeWidget extends FieldWidget {
   private readonly recordApi = inject(RecordApi);
 
-  /** The options of a many2one are read first. */
   protected readonly loading = computed(() => this.records.isPending() && this.records.isEnabled());
   private readonly records = injectQuery(() => ({
     ...this.recordApi.nameSearchQuery(this.field().relation ?? '', ''),

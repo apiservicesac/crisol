@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-/** One group of the design catalog: an anchor, its title, what it shows, and its specimens. */
 @Component({
   selector: 'crisol-catalog-section',
   imports: [TranslocoPipe],

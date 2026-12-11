@@ -14,10 +14,6 @@ import { AuthInput } from '../../design/input/authInput';
 import { PasswordInput } from '../../design/passwordInput/passwordInput';
 import { SecondFactorForm } from './secondFactorForm';
 
-/**
- * `/login`: the company's card on the dot grid with the login and the password (shown on demand, Caps Lock
- * warned), then the second factor when one is due.
- */
 @Component({
   selector: 'crisol-login-page',
   imports: [AuthAlert, AuthCard, AuthInput, Button, PasswordInput, RouterLink, SecondFactorForm, TranslocoPipe],
@@ -39,7 +35,6 @@ export class LoginPage {
   protected readonly password = signal('');
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
-  /** The second factor the password step asked for, until it is given. */
   protected readonly secondFactor = signal<SecondFactorChallenge | null>(null);
 
   protected inputValue(event: Event): string {

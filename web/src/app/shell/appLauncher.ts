@@ -19,11 +19,6 @@ import { EmptyState } from '../design/emptyState/emptyState';
 import { Icon } from '../design/icon/icon';
 import { Skeleton } from '../design/skeleton/skeleton';
 
-/**
- * The apps menu: the apps in rows of six in an 850 px column. Typing anywhere opens its search bar, which narrows the
- * apps and lists the menus whose path matches; the arrows move between the apps and Enter opens the one marked.
- * Phones always show the search bar.
- */
 @Component({
   selector: 'crisol-app-launcher',
   imports: [AppTile, EmptyState, Icon, RouterLink, Skeleton, TranslocoPipe],
@@ -47,7 +42,6 @@ export class AppLauncher {
   protected readonly apps = computed(() =>
     this.menuStore.apps().filter((app) => SearchText.matchesSearch(app.name, this.query())),
   );
-  /** Menus below an app whose path matches, when searching. */
   protected readonly menus = computed(() => {
     const query = this.query();
     if (query.trim() === '') {

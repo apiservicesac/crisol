@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-/** The heading of a menu's section, small and grey. */
 @Component({
   selector: 'crisol-menu-heading',
   template: `<ng-content />`,

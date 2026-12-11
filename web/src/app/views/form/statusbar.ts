@@ -7,11 +7,6 @@ import { Icon } from '../../design/icon/icon';
 import { StatusbarShape } from './statusbarShape';
 import { FormContext } from './host/formContext';
 
-/**
- * `<field widget="statusbar">` in the header: the selection as arrow steps, clickable with `clickable="1"`. As in
- * Odoo, every step is outlined and the current one is tinted with the accent; the outline is the step's own shape
- * drawn one pixel larger than its fill. On a phone only the current step shows, opening the list of steps.
- */
 @Component({
   selector: 'crisol-statusbar',
   imports: [CdkConnectedOverlay, CdkOverlayOrigin, Icon],
@@ -24,7 +19,6 @@ export class Statusbar {
   protected readonly viewport = inject(Viewport);
   readonly node = input.required<ArchElement>();
 
-  /** Under the current step, aligned with its right edge (it sits at the end of the header). */
   protected readonly positions: ConnectedPosition[] = [
     { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
   ];
@@ -45,7 +39,6 @@ export class Statusbar {
       .map(([value, label]) => ({ value, label }));
   });
 
-  /** A step: an arrow outlined in the strong line, the current one in the accent's soft tone. */
   protected stepClasses(active: boolean, first: boolean, last: boolean): string {
     return (
       'relative flex h-7.5 items-center bg-line-strong text-sm whitespace-nowrap disabled:cursor-default ' +

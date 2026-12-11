@@ -14,11 +14,6 @@ import { Icon } from '../../design/icon/icon';
 import { MenuItem } from '../../design/menu/menuItem';
 import { MenuPanel } from '../../design/menu/menuPanel';
 
-/**
- * Smart buttons of `<div name="button_box">` across the top of the sheet, right aligned and split by hairlines: the
- * button's icon (`icon="fa-truck"`) on the left, its figure in the accent
- * (the button's field) over its label; past the first ones, the rest go to a More menu.
- */
 @Component({
   selector: 'crisol-stat-buttons',
   imports: [Icon, MenuItem, MenuPanel, MenuTrigger, TranslocoPipe],
@@ -72,7 +67,6 @@ import { MenuPanel } from '../../design/menu/menuPanel';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatButtons {
-  /** The buttons shown before the More menu takes the rest (Odoo moves them as the screen narrows). */
   private static readonly shownCount = 3;
   protected readonly form = inject(FormContext);
   private readonly runner = inject(ArchButtonRunner);
@@ -107,7 +101,6 @@ export class StatButtons {
       }),
   );
 
-  /** With one button too many, all show: a More menu holding a single button saves nothing. */
   protected readonly shownButtons = computed(() =>
     this.buttons().length > StatButtons.shownCount + 1
       ? this.buttons().slice(0, StatButtons.shownCount)

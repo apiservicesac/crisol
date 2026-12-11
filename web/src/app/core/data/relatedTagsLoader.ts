@@ -10,11 +10,6 @@ interface PendingRead {
   read: Promise<Map<number, RelatedTag>>;
 }
 
-/**
- * Names and colors of the records many2many tags show in lists and kanban cards, cached as queries of the related
- * model (so renaming a tag refreshes them). The tags every row or card asks for in the same turn are read together,
- * one read per related model.
- */
 @Injectable({ providedIn: 'root' })
 export class RelatedTagsLoader {
   private static readonly nameField = 'name';
@@ -34,7 +29,6 @@ export class RelatedTagsLoader {
     });
   }
 
-  /** Joins the read of this turn for the model (and color field), started once the turn ends. */
   private load(relation: string, ids: readonly number[], colorField: string | null): Promise<Map<number, RelatedTag>> {
     const key = `${relation}|${colorField ?? ''}`;
     let batch = this.pending.get(key);

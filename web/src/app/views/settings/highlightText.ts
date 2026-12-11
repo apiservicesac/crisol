@@ -7,7 +7,6 @@ interface TextPart {
   match: boolean;
 }
 
-/** A text of the settings with the parts matching the search box marked, ignoring case and accents. */
 @Component({
   selector: 'crisol-highlight-text',
   template: `@for (part of parts(); track $index) {
@@ -29,7 +28,6 @@ export class HighlightText {
     if (query === '') {
       return [{ text, match: false }];
     }
-    // One folded character per original one, so positions found in the folded text cut the original.
     const folded = text
       .split('')
       .map((character) => SearchText.normalizeSearchText(character).charAt(0) || character)

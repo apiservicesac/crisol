@@ -5,10 +5,6 @@ import type { IconName } from '../icon/iconSet';
 export type IconButtonVariant = 'light' | 'muted' | 'accent';
 export type IconButtonSize = 'xs' | 'sm' | 'md';
 
-/**
- * Square icon-only button; `label` is its accessible name and tooltip. `light` in ink, `muted` in grey until hovered,
- * `accent` for a link-like tool (a many2one's open arrow); 22, 28 or 32 pixels.
- */
 @Component({
   selector: 'button[crisol-icon-button], a[crisol-icon-button]',
   imports: [Icon],

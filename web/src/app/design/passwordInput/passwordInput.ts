@@ -2,10 +2,6 @@ import { ChangeDetectionStrategy, Component, input, model, signal } from '@angul
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../icon/icon';
 
-/**
- * A password field of the sign-in pages: the boxed field with the show and hide button attached at its end, and a
- * warning under it while Caps Lock is on.
- */
 @Component({
   selector: 'crisol-password-input',
   imports: [Icon, TranslocoPipe],
@@ -64,7 +60,6 @@ export class PasswordInput {
     }
   }
 
-  /** Browsers' autofill sends plain `keydown`/`keyup` events, without modifier state: those leave the hint as is. */
   protected checkCaps(event: Event): void {
     if (event instanceof KeyboardEvent && typeof event.getModifierState === 'function') {
       this.capsLock.set(event.getModifierState('CapsLock'));

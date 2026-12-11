@@ -79,7 +79,6 @@ import {
 } from 'lucide';
 import type { IconData } from '../../core/registry/iconData';
 
-/** The interface icons. Only these are bundled; templates name them through `IconName`. */
 export const uiIcons = {
   apps: LayoutGrid,
   optionalColumns: SlidersHorizontal,
@@ -162,7 +161,6 @@ export const uiIcons = {
 
 export type IconName = keyof typeof uiIcons;
 
-/** Whether a name from an arch (`icon="trash"`) is one of the bundled icons. */
 export function isIconName(name: string): name is IconName {
   return Object.hasOwn(uiIcons, name);
 }

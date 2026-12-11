@@ -50,7 +50,6 @@ describe('SecondFactorForm', () => {
     return native;
   }
 
-  /** Checks Trust this device, then types the code into the first box, which spreads it and verifies once full. */
   async function type(fixture: ComponentFixture<SecondFactorForm>, code: string, remember: boolean): Promise<void> {
     const root = element(fixture);
     const firstBox = root.querySelector('crisol-code-input input');

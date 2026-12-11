@@ -18,7 +18,6 @@ export class App {
     const sessionStore = inject(SessionStore);
     inject(ThemeStore);
     const paletteLauncher = inject(CommandPaletteLauncher);
-    // Ctrl K: the command palette, once signed in.
     inject(HotkeyRegistry).register('k', () => {
       if (sessionStore.user()) {
         paletteLauncher.open();

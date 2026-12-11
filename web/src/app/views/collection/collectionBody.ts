@@ -6,10 +6,6 @@ import { Button } from '../../design/button/button';
 import { EmptyState } from '../../design/emptyState/emptyState';
 import { CollectionController } from './collectionController';
 
-/**
- * The records of a list or kanban action: its errors, the empty view (the action's help, or clearing the search),
- * else the component of its view type (`RegistryTokens.viewTypes`, loaded by `CollectionController`).
- */
 @Component({
   selector: 'crisol-collection-body',
   imports: [Button, EmptyState, NgComponentOutlet, TranslocoPipe],

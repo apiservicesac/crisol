@@ -1,10 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-/**
- * A component in one state, captioned with the state. `state` names a pseudo-class (`hover`, `focus`, `active`) the
- * screenshot tests force on the first control inside; a person sees it by pointing at the control.
- */
 @Component({
   selector: 'crisol-catalog-specimen',
   imports: [TranslocoPipe],

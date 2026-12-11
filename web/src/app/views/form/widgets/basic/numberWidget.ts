@@ -5,11 +5,6 @@ import { NumberFormatter } from '../../../../core/format/numberFormatter';
 import { Input } from '../../../../design/input/input';
 import { FieldWidget } from '../fieldWidget';
 
-/**
- * Integer, float and monetary, as Odoo writes them also while editable: the locale's separators and decimals, and an
- * amount's currency symbol. While focused the number shows without symbol and what is typed is read in the locale.
- * Monetary arrives as a decimal string and is sent back as a number.
- */
 @Component({
   selector: 'crisol-number-widget',
   imports: [Input],

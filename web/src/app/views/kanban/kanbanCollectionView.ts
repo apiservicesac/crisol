@@ -3,7 +3,6 @@ import { CollectionController } from '../collection/collectionController';
 import { KanbanSkeleton } from './kanbanSkeleton';
 import { KanbanView } from './kanbanView';
 
-/** The `kanban` view type of an action: its cards, in columns when grouped. */
 @Component({
   selector: 'crisol-kanban-collection-view',
   imports: [KanbanSkeleton, KanbanView],

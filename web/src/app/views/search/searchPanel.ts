@@ -6,10 +6,6 @@ import type { CollectionState } from './collectionState';
 import type { SearchArch } from './searchArch';
 import { SearchPanelSectionList } from './searchPanelSectionList';
 
-/**
- * The search panel (`<searchpanel>` of the search view): a 224 pixel sidebar of sections that filter the view,
- * folded to a 40 pixel strip by the «<» of its first heading.
- */
 @Component({
   selector: 'crisol-search-panel',
   imports: [Icon, SearchPanelSectionList, TranslocoPipe],

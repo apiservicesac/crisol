@@ -55,7 +55,6 @@ export class ListColumnBuilder {
     return element.attrs['sum'] !== undefined ? 'sum' : element.attrs['avg'] !== undefined ? 'avg' : null;
   }
 
-  /** The value a column's footer or group row shows: its sum, or the average over the records counted. */
   static aggregatedValue(column: ListColumn, sum: number | undefined, count: number): number | undefined {
     if (column.aggregate === null || sum === undefined) {
       return undefined;

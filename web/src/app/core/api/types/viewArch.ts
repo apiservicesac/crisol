@@ -10,7 +10,6 @@ export interface ArchText {
 
 export type ArchNode = ArchElement | ArchText;
 
-/** A view type of the arch endpoint: `list`, `form`, `kanban`, `search`, or one an addon brings. */
 export type ViewType = string;
 
 export interface ViewDescription {

@@ -7,7 +7,6 @@ import { ServerJson } from './serverJson';
 import type { Domain } from './types/domain';
 import type { SearchReadResult } from './types/recordValues';
 
-/** What saving the current search sends. */
 export interface FavoriteDraft {
   name: string;
   model: string;
@@ -19,7 +18,6 @@ export interface FavoriteDraft {
   userId: number;
 }
 
-/** Favorites of the search panel, stored as `ir.filters` records. */
 @Injectable({ providedIn: 'root' })
 export class FavoriteApi {
   static readonly model = 'ir.filters';
@@ -29,7 +27,6 @@ export class FavoriteApi {
     return QueryKeys.recordQuery(FavoriteApi.model, 'favorites', model, actionId);
   }
 
-  /** The user's own and shared favorites of a model, for this action or every action. */
   favoritesQuery(model: string, actionId: number, groupLabel: (fieldName: string) => string) {
     return queryOptions({
       queryKey: FavoriteApi.queryKey(model, actionId),

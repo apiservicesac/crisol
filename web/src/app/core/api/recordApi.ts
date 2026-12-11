@@ -12,7 +12,6 @@ import type {
   ServerRecord,
 } from './types/recordValues';
 
-/** Record endpoints; their query keys hang under the model's (`QueryKeys.records`), so a write refreshes them all. */
 @Injectable({ providedIn: 'root' })
 export class RecordApi {
   private readonly client = inject(ApiClient);
@@ -57,7 +56,6 @@ export class RecordApi {
     });
   }
 
-  /** The name of a record shown in breadcrumbs: its `name`, or `#id` when the model has none or it cannot be read. */
   recordNameQuery(model: string, id: number) {
     return queryOptions({
       queryKey: QueryKeys.recordQuery(model, 'name', id),
@@ -69,7 +67,6 @@ export class RecordApi {
     });
   }
 
-  /** The records whose name matches `query`, as `[id, name]`: 8 for an autocomplete, more for Search More. */
   nameSearchQuery(model: string, query: string, limit = 8) {
     return queryOptions({
       queryKey: QueryKeys.recordQuery(model, 'name_search', `${String(limit)}:${query}`),
@@ -93,10 +90,6 @@ export class RecordApi {
     await this.client.post<{ ok: boolean }>(`/models/${model}/write`, { ids, values });
   }
 
-  /**
-   * What a form's computed fields become when `field` changes, nothing saved; without a field, the defaults and
-   * computed values of a new record (`docs/03-api.md`).
-   */
   async onchange(model: string, values: RecordValues, field: string | null): Promise<RecordValues> {
     const result = await this.client.post<{ values: RecordValues }>(`/models/${model}/onchange`, { values, field });
     return result.values;

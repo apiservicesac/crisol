@@ -10,12 +10,6 @@ import type { ArchButtonHost } from './archButtonHost';
 import type { MethodOutcome } from './methodOutcome';
 import { ActionService } from './actionService';
 
-/**
- * Runs a button of an arch wherever it is (form header and sheet, dialog footer, kanban card, one2many line,
- * settings), as Odoo: `special="cancel"` closes the dialog, `type="object"` calls the method with the button's
- * evaluated `context` and follows the action it answers, `type="action"` opens the window action the server put in
- * `name`, `type="open"` opens the card's record.
- */
 @Injectable({ providedIn: 'root' })
 export class ArchButtonRunner {
   static readonly cancelSpecial = 'cancel';
@@ -50,7 +44,6 @@ export class ArchButtonRunner {
     }
   }
 
-  /** Calls a method on the host's record and follows what it answers, as an object button. */
   async runObject(methodName: string, methodArguments: object, host: ArchButtonHost): Promise<void> {
     let outcome: MethodOutcome | null;
     try {

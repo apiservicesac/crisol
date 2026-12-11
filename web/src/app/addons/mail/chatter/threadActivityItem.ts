@@ -10,10 +10,6 @@ import { Input } from '../../../design/input/input';
 import { ActivityDeadline } from './activityDeadline';
 import { ActivityIcon } from './activityIcon';
 
-/**
- * A planned activity of the chatter, as Odoo's: its deadline (Today, 3 days overdue, Due in 2 days) in the color of
- * its state, type, summary, assignee and note, with Mark Done (and its feedback), Edit and Cancel.
- */
 @Component({
   selector: 'crisol-thread-activity-item',
   imports: [Button, Icon, Input, TranslocoPipe],
@@ -40,11 +36,9 @@ export class ThreadActivityItem {
 
   readonly activity = input.required<ThreadActivity>();
   readonly canWrite = input(false);
-  /** Edit: the parent opens the activity's form in a dialog. */
   readonly edit = output<number>();
 
   protected readonly feedbackOpen = signal(false);
-  /** The summary, left out when it only repeats the activity's type ("Call" for a Call). */
   protected readonly shownSummary = computed(() => {
     const summary = this.activity().summary;
     const activityType = this.activity().activity_type;

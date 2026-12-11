@@ -14,16 +14,11 @@ export interface SearchFilter {
   domain: Domain;
 }
 
-/** A section of the search panel (Odoo's `<searchpanel>`): the values of a field, each with its count. */
 export interface SearchPanelSection {
   name: string;
   label: string;
 }
 
-/**
- * The search view, read once: text fields, filters split by separators, predefined groupings and the sections of its
- * search panel.
- */
 export interface SearchArch {
   fields: SearchField[];
   filterGroups: SearchFilter[][];

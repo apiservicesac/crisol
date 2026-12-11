@@ -9,9 +9,6 @@ import { injectGroupRecords } from '../list/groupedRecords';
 import type { RecordOpening } from '../list/listView';
 import { KanbanCard, type CardField } from './kanbanCard';
 
-/**
- * A column of a grouped kanban: one group of read_group and its cards, with the arch's progress bar and sum, as Odoo's.
- */
 @Component({
   selector: 'crisol-kanban-column',
   imports: [KanbanCard, Skeleton],
@@ -65,12 +62,9 @@ export class KanbanColumn {
   readonly group = input.required<RecordGroup>();
   readonly fields = input.required<CardField[]>();
   readonly order = input.required<string>();
-  /** The buttons and links of the arch's `<footer>`, on every card. */
   readonly buttons = input<ArchElement[]>([]);
-  /** Whether clicking a card opens its record (Odoo's `can_open`). */
   readonly openable = input(true);
   readonly opened = output<RecordOpening>();
-  /** The arch's `<progressbar>`: how the column's cards split and what they add up to. */
   readonly progress = input<KanbanProgress | null>(null);
   private readonly formatter = inject(FieldFormatter);
 
@@ -87,7 +81,6 @@ export class KanbanColumn {
   });
   protected readonly recordIds = computed(() => this.groupRecords.records().map((record) => record.id));
 
-  /** The share of the cards of each value of the progress field, in its color (grey for the others). */
   protected readonly segments = computed(() => {
     const progress = this.progress();
     const records = this.groupRecords.records();

@@ -1,6 +1,5 @@
 import type { SampleModel } from '../sampleModel';
 
-/** A settings form (Odoo's `res.config.settings`): apps, blocks and settings with checkboxes, selects and buttons. */
 export class SampleSettingsModel {
   static model(): SampleModel {
     return {

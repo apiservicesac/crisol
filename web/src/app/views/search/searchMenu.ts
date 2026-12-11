@@ -12,10 +12,6 @@ import type { Favorite } from '../../core/api/types/favorite';
 import type { FavoriteChoice } from '../../core/api/types/favoriteChoice';
 import type { SearchArch } from './searchArch';
 
-/**
- * Filters, Group by and Favorites (saved searches, `ir.filters`) in three columns centred under the search pill; a
- * chosen entry is in the accent with a tick at its left.
- */
 @Component({
   selector: 'crisol-search-menu',
   imports: [Button, Checkbox, Icon, IconButton, Input, Combobox, TranslocoPipe],

@@ -65,12 +65,10 @@ export class Systray {
 
   private readonly addons = inject(InstalledAddons);
   private readonly registeredItems = (inject(RegistryTokens.systrayItems, { optional: true }) ?? []).flat();
-  /** The icons the installed modules add, the highest sequence first (leftmost), as Odoo's navbar. */
   protected readonly items = computed(() =>
     this.addons.filter(this.registeredItems).sort((left, right) => right.sequence - left.sequence),
   );
 
-  /** The user's picture: the image of their contact, an initial avatar when it has none. */
   protected avatarUrl(userId: number): string {
     return this.contentUrls.image('res.users', userId, 'image_128', 128);
   }

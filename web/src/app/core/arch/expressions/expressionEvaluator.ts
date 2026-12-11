@@ -3,15 +3,9 @@ import type { RecordValues } from '../../api/types/recordValues';
 import type { ComparisonOperator, Expression } from './expression';
 import { Truthiness } from './truthiness';
 
-// Parsed sources are cached because the same modifiers are evaluated on every render.
-
 export class ExpressionEvaluator {
   private static readonly parsedSources = new Map<string, Expression | null>();
 
-  /**
-   * Evaluates a compiled modifier (`invisible`, `readonly`, `required`, `column_invisible`) against the values being
-   * edited. An absent attribute is false; an unreadable one is false too so the UI stays usable.
-   */
   static evaluateModifier(source: string | undefined, values: RecordValues): boolean {
     if (source === undefined || source === '') {
       return false;
@@ -20,16 +14,11 @@ export class ExpressionEvaluator {
     return expression !== null && Truthiness.isTruthy(ExpressionEvaluator.evaluate(expression, values));
   }
 
-  /**
-   * The value of a compiled expression, such as a button's `context` dict (`{'password': password}`), against the
-   * values being edited; null when the source is absent or unreadable.
-   */
   static evaluateExpression(source: string | undefined, values: RecordValues): unknown {
     const expression = source ? ExpressionEvaluator.parse(source) : null;
     return expression === null ? null : ExpressionEvaluator.evaluate(expression, values);
   }
 
-  /** Field names an expression reads, so they can be fetched even when the view does not show them. */
   static modifierFieldNames(source: string | undefined): string[] {
     const expression = source ? ExpressionEvaluator.parse(source) : null;
     const names = new Set<string>();
@@ -85,7 +74,6 @@ export class ExpressionEvaluator {
       case 'not':
         return !Truthiness.isTruthy(ExpressionEvaluator.evaluate(expression.operand, values));
       case 'and': {
-        // Python's: the first falsy operand, else the last one (`is_company and 'contact' or 'other'`).
         const left = ExpressionEvaluator.evaluate(expression.left, values);
         return Truthiness.isTruthy(left) ? ExpressionEvaluator.evaluate(expression.right, values) : left;
       }
@@ -102,7 +90,6 @@ export class ExpressionEvaluator {
     }
   }
 
-  /** A many2one counts by its id and a missing value reads as false, like an empty Odoo field. */
   private static fieldValue(values: RecordValues, fieldName: string): unknown {
     const value = values[fieldName];
     if (value === undefined || value === null) {

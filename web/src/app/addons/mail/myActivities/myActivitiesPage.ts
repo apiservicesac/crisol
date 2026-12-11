@@ -15,10 +15,6 @@ import { RecordLinks } from '../../../core/router/recordLinks';
 import { ActivityDeadline } from '../chatter/activityDeadline';
 import { ActivityIcon } from '../chatter/activityIcon';
 
-/**
- * My Activities (`/crisol/my-activities[?model=res.partner]`): the user's open activities by model, as the systray's
- * activity menu opens them, each linked to its record with Mark Done.
- */
 @Component({
   selector: 'crisol-my-activities-page',
   imports: [AppShell, Button, EmptyState, Icon, RouterLink, Skeleton, TranslocoPipe],
@@ -44,7 +40,6 @@ export class MyActivitiesPage {
   private readonly recordLinks = inject(RecordLinks);
   private readonly errorReporter = inject(ErrorReporter);
 
-  /** The `model` query parameter: only that model's activities. */
   readonly model = input<string>();
 
   protected readonly groups = injectQuery(() => this.mailApi.activityGroupsQuery());

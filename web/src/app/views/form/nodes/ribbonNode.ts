@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { Ribbon, type RibbonTone } from '../../../design/ribbon/ribbon';
 
-/** `<widget name="web_ribbon" title="..." bg_color="text-bg-danger"/>` of a form: the ribbon in its color. */
 @Component({
   selector: 'crisol-ribbon-node',
   imports: [Ribbon],
@@ -11,7 +10,6 @@ import { Ribbon, type RibbonTone } from '../../../design/ribbon/ribbon';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RibbonNode {
-  /** Bootstrap's background classes of Odoo's archs (`text-bg-danger`, `bg-success`) and the ribbon's tone. */
   private static readonly tones: Readonly<Record<string, RibbonTone>> = {
     success: 'success',
     danger: 'danger',

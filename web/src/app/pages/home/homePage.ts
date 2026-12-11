@@ -3,7 +3,6 @@ import { PageTitle } from '../../core/router/pageTitle';
 import { AppLauncher } from '../../shell/appLauncher';
 import { Systray } from '../../shell/systray';
 
-/** The apps menu over the dot grid, under a navbar with only the systray. */
 @Component({
   selector: 'crisol-home-page',
   imports: [AppLauncher, Systray],

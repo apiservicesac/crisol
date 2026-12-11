@@ -24,16 +24,6 @@ import { ArchCapabilities } from '../../../../core/arch/archCapabilities';
 import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import { FieldWidget } from '../fieldWidget';
 
-/**
- * A one2many as Odoo draws it: with `mode="kanban"` the lines are cards (with the object buttons of the kanban's
- * `<footer>`, such as a device's Log out) that open in a dialog with the field's own `<form>` (else the related
- * model's), and the last card ("Add <field>", or the field's `add-label`) opens a new line there with the field's
- * `context` defaults; otherwise a list with the object buttons of the list on each line (an API
- * key's trash). The sub-view is the field's own `<list>` or `<kanban>`, else the related model's primary one. An
- * editable list (`editable="bottom"`) edits its lines in place, adds them with "Add a line" (the record pointing back
- * and the field's `context` defaults given) and deletes them with their trash; lines are saved at once, so the record
- * must be saved first.
- */
 @Component({
   selector: 'crisol-one2many-widget',
   imports: [Icon, IconButton, KanbanCard, ListView, Skeleton, TranslocoPipe],
@@ -69,7 +59,6 @@ export class One2manyWidget extends FieldWidget {
       : [];
   });
 
-  /** The lines are edited in place when the list says so and the record may change. */
   private readonly inPlace = computed(() => {
     const arch = this.subArch();
     return arch !== null && !this.kanban() && !this.readonly() && ArchCapabilities.of(arch).editable !== null;
@@ -83,18 +72,14 @@ export class One2manyWidget extends FieldWidget {
     const arch = this.subArch();
     return this.inPlace() && arch !== null && ArchCapabilities.of(arch).delete;
   });
-  /** Cards open their line in a dialog with the field's own `<form>`, else the related model's primary form. */
   private readonly lineFormArch = computed(
     () => ArchElementReader.children(this.node()).find((element) => element.tag === 'form') ?? null,
   );
-  /** Odoo's `can_open="0"` keeps the cards closed (a device). */
   protected readonly openable = computed(() => ArchCapabilities.of(this.subArch()).open);
-  /** Odoo 20's last card adding a line, when the record may change and the kanban allows creating. */
   protected readonly addable = computed(() => {
     const arch = this.subArch();
     return this.kanban() && !this.readonly() && arch !== null && ArchCapabilities.of(arch).create;
   });
-  /** The add card's text: the field's `add-label`, else "Add" and the field's label in lower case. */
   protected readonly addLabel = computed(
     () =>
       this.node().attrs['add-label'] ??
@@ -113,7 +98,6 @@ export class One2manyWidget extends FieldWidget {
     return isIconName(icon) ? icon : 'arrowRight';
   }
 
-  /** A line's own button (an API key's trash) runs on the line, as a card's; the record's lines refresh after. */
   protected async press(button: ArchElement, recordId: number): Promise<void> {
     const host = new RecordButtonHost(
       this.mutations,
@@ -125,7 +109,6 @@ export class One2manyWidget extends FieldWidget {
     await this.run(() => this.runner.run(button, line, host));
   }
 
-  /** Opens a line (null: a new one, with the field's `context` defaults and the record) in a dialog. */
   protected async openLine(recordId: number | null): Promise<void> {
     await this.run(async () => {
       await this.actionService.openFormDialog({
@@ -147,7 +130,6 @@ export class One2manyWidget extends FieldWidget {
     });
   }
 
-  /** A new line: the record it belongs to, and the `default_<field>` values of the field's `context`. */
   private newLineValues(): RecordValues {
     const values = this.fieldContext().defaults();
     const inverse = this.field().relation_field;
@@ -155,7 +137,6 @@ export class One2manyWidget extends FieldWidget {
     return inverse && recordId !== null ? { ...values, [inverse]: recordId } : values;
   }
 
-  /** The context of a new line: the field's `context` and the record it belongs to, as `default_` values. */
   private newLineContext(): Record<string, unknown> {
     const inverse = this.field().relation_field;
     const recordId = this.form.recordId();
@@ -163,14 +144,12 @@ export class One2manyWidget extends FieldWidget {
     return (inverse && recordId !== null ? context.withDefaults({ [inverse]: recordId }) : context).values;
   }
 
-  /** The field's `context` attribute, evaluated on the record. */
   private fieldContext(): ActionContext {
     return ActionContext.of(
       ExpressionEvaluator.evaluateExpression(this.node().attrs['context'], this.form.state.values()),
     );
   }
 
-  /** Runs a change of the lines, then refreshes them and the record (its computed fields may follow them). */
   private async run(operation: () => Promise<void>): Promise<void> {
     await this.errorReporter.attempt(operation, this.busy);
     await this.mutations.refresh(this.relation());

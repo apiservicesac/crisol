@@ -1,6 +1,5 @@
 import type { SampleModel } from '../sampleModel';
 
-/** A wizard (an action with `target: new`): explanation text, a few fields and footer buttons. */
 export class SampleWizardModel {
   static model(): SampleModel {
     return {

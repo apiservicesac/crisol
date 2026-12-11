@@ -3,7 +3,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../../core/api/recordApi';
 
-/** Odoo's `res_config_edition`: the About block's version of Crisol ERP and its license. */
 @Component({
   selector: 'crisol-edition-widget',
   imports: [TranslocoPipe],

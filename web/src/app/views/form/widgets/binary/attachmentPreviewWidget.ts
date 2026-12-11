@@ -5,10 +5,6 @@ import { Button } from '../../../../design/button/button';
 import { Icon } from '../../../../design/icon/icon';
 import { FieldWidget } from '../fieldWidget';
 
-/**
- * `widget="attachment_preview"` on an `ir.attachment` form: the image itself when it is one, otherwise its type,
- * with download and open links. The field holds the checksum; the content comes from the attachment endpoint.
- */
 @Component({
   selector: 'crisol-attachment-preview-widget',
   imports: [Button, Icon, TranslocoPipe],

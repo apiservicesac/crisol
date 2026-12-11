@@ -7,10 +7,6 @@ export interface Breadcrumb {
   url: string | null;
 }
 
-/**
- * The breadcrumbs: the screens before on a small line of accent links split by «/», then the current one (17 pixels
- * alone, 15 under its parents), followed by projected controls (the ⋮ actions menu).
- */
 @Component({
   selector: 'crisol-breadcrumbs',
   imports: [RouterLink, TranslocoPipe],

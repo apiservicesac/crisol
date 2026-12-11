@@ -13,7 +13,6 @@ import { FieldWidgetResolver } from '../../../core/registry/fieldWidgetResolver'
 import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
 import { ScreenLoads } from '../../shared/screenLoads';
 
-/** A field with its label (in groups) and the widget of its type; read-only simple values render as text. */
 @Component({
   selector: 'crisol-field-node',
   imports: [HelpTip, NgComponentOutlet],
@@ -87,9 +86,7 @@ export class FieldNode {
   );
   protected readonly invalid = computed(() => this.form.invalidFieldNames().has(this.fieldName()));
   protected readonly help = computed(() => this.field()?.help ?? '');
-  /** The field's technical name, shown with its help in developer mode. */
   protected readonly technicalName = computed(() => (this.developerMode.enabled() ? this.fieldName() : ''));
-  /** Widgets taller than a line (texts, code, images, lists): their label sits at the top, as Odoo's. */
   protected readonly tallWidget = computed(() => {
     const widget = this.node().attrs['widget'] ?? '';
     return FieldNode.tallTypes.has(this.field()?.type ?? '') || FieldNode.tallWidgets.has(widget);
@@ -113,7 +110,6 @@ export class FieldNode {
         )
       : '';
   });
-  /** The arch's widget, else the field type's (a many2many in a cell of an edited list shows its tags, as Odoo). */
   private readonly widgetDefinition = computed(() =>
     this.widgets.find(this.field()?.type ?? 'char', this.node().attrs['widget'], this.display()),
   );
@@ -123,7 +119,6 @@ export class FieldNode {
   constructor() {
     ScreenLoads.holdWhile(this.loadedWidget.loading);
   }
-  /** Odoo's `oe_avatar`: the record's picture sits left of the title, as Odoo 19 and 20 Enterprise. */
   private readonly isAvatar = computed(() => new ArchElementReader(this.node()).hasClass('oe_avatar'));
   protected readonly widgetInputs = computed(() => ({
     fieldName: this.fieldName(),
@@ -134,7 +129,6 @@ export class FieldNode {
     inputId: this.inputId(),
     display: this.display(),
   }));
-  /** A field of a group has its label beside it, unless the arch says `nolabel="1"` (it then takes the row). */
   protected readonly labeled = computed(
     () => this.display() === 'row' && !new ArchElementReader(this.node()).isTrue('nolabel'),
   );

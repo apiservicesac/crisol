@@ -7,7 +7,6 @@ import { ToastStore } from '../../core/feedback/toastStore';
 import { PluralKey } from '../../core/i18n/pluralKey';
 import { Button } from '../../design/button/button';
 
-/** Upload of the attachments list: the files picked become attachments, of the record it was opened from if any. */
 @Component({
   selector: 'crisol-attachment-upload-button',
   imports: [Button, TranslocoPipe],

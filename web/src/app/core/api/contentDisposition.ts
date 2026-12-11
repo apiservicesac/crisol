@@ -1,5 +1,4 @@
 export class ContentDisposition {
-  /** The file name of a `Content-Disposition` header: the UTF-8 `filename*`, else `filename`. */
   static contentDispositionName(header: string | null, fallback: string): string {
     if (!header) {
       return fallback;

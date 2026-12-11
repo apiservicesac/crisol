@@ -3,7 +3,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 export type CatalogScreenHeight = 'md' | 'lg' | 'xl';
 
-/** A whole screen of the client (a list, a form, settings) drawn in a frame of the given height. */
 @Component({
   selector: 'crisol-catalog-screen',
   imports: [TranslocoPipe],

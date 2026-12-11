@@ -64,7 +64,6 @@ describe('FormView', () => {
     expect(backend.server.bodies('/models/res.partner/write')).toEqual([
       { ids: [5], values: { email: 'ana@crisol.dev' } },
     ]);
-    // Saved: the status indicator keeps its place, hidden.
     expect(testing.button('form.saveShortcut')?.parentElement?.classList.contains('invisible')).toBe(true);
     expect(input(testing, 'email').value).toBe('ana@crisol.dev');
   });

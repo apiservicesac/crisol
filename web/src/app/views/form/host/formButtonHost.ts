@@ -6,10 +6,6 @@ import type { ResolvedStackEntry } from '../../../core/router/resolvedStackEntry
 import { ScreenTrail } from '../../../core/router/screenTrail';
 import { RecordEditor } from './recordEditor';
 
-/**
- * The buttons of a form: a method runs on the record once saved; in a dialog the button's answer closes it, in a
- * form view the window actions it answers open above the record.
- */
 @Injectable()
 export class FormButtonHost extends ArchButtonHost {
   private readonly editor = inject(RecordEditor);

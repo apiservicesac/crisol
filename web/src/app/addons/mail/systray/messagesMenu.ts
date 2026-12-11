@@ -11,11 +11,6 @@ import { Popover } from '../../../design/popover/popover';
 import { MailApi } from '../api/mailApi';
 import type { InboxNotification } from '../api/inboxFeed';
 
-/**
- * The systray's messages: the unread inbox notifications counted on the icon, and in its popover the latest ones
- * (author, record, time, a line of the message; an accent dot while unread), each opening its record, with the way
- * to the whole Inbox. Hidden without `mail`.
- */
 @Component({
   selector: 'crisol-messages-menu',
   imports: [Avatar, NavEntry, Popover, RouterLink, TranslocoPipe],

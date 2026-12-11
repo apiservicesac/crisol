@@ -4,11 +4,6 @@ import { RegistryTokens } from '../../core/registry/registryTokens';
 import { ModuleGuard } from '../../core/session/moduleGuard';
 import { sessionGuard } from '../../core/session/sessionGuard';
 
-/**
- * The `mail` module's client: the chatter of `mail.thread` forms, the systray's messages and activity menu, and the
- * Inbox and My Activities pages. Everything loads in its own chunk and only shows while `mail` is installed.
- * Registered before `provideRouter`, so its routes come before the action stack's.
- */
 export function provideMail(): Provider[] {
   const module = 'mail';
   const routes: Routes = [

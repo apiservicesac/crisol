@@ -1,10 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/**
- * The bar under the navbar of every view, on the canvas without a border, in three fixed zones: New, breadcrumbs and
- * actions; the search (at most 464 pixels); pager and view switcher. An empty zone keeps its column, so the end zone
- * always sits on the right. On phones the zones wrap into rows.
- */
 @Component({
   selector: 'crisol-control-panel',
   template: `

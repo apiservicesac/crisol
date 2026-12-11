@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 export type BadgeTone = 'neutral' | 'accent' | 'info' | 'warning' | 'success' | 'danger';
 
-/** A state badge: a rounded pill in a soft tone (neutral has a hairline). */
 @Component({
   selector: 'crisol-badge',
   template: `<ng-content />`,

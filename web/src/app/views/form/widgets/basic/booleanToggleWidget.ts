@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Toggle } from '../../../../design/toggle/toggle';
 import { FieldWidget } from '../fieldWidget';
 
-/** Odoo's `boolean_toggle`: a switch instead of a checkbox. */
 @Component({
   selector: 'crisol-boolean-toggle-widget',
   imports: [Toggle],

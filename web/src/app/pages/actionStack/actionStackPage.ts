@@ -25,12 +25,6 @@ import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { ScreenSwitch } from './screenSwitch';
 import type { StackScreen, StackScreenKind } from './stackScreen';
 
-/**
- * Every URL under `/crisol`: the apps without a stack, else the breadcrumb stack of the URL, its top entry shown as a
- * list or kanban, a form or the settings of a form-only action, inside the app the action belongs to. Anything outside
- * the grammar is not found. The screen shown stays while the next one loads out of sight (`ScreenSwitch`), so a new
- * screen appears complete; only a first load with nothing to show draws a skeleton.
- */
 @Component({
   selector: 'crisol-action-stack-page',
   imports: [ActionPage, AppShell, DialogActionPage, FormView, HomePage, ListSkeleton, NotFoundPage, SettingsFormView],
@@ -80,13 +74,11 @@ export class ActionStackPage implements LeaveConfirmation {
   private readonly crisolUrl = inject(CrisolUrl);
   protected readonly screenSwitch = inject(ScreenSwitch);
 
-  /** The URL after `/crisol/`, set by `actionStackMatcher`; empty for the apps. */
   readonly stack = input.required<string>();
 
   private readonly formViews = viewChildren(FormView);
   private readonly settingsViews = viewChildren(SettingsFormView);
 
-  /** The screen the URL asks for; null until the actions are known. */
   private readonly requested = computed<StackScreen | null>(() => {
     const key = this.stack();
     if (key === '') {
@@ -114,7 +106,6 @@ export class ActionStackPage implements LeaveConfirmation {
     });
   }
 
-  /** Every form or settings screen drawn agrees to leave, asked one after the other. */
   async canLeave(): Promise<boolean> {
     for (const view of [...this.formViews(), ...this.settingsViews()]) {
       if (!(await view.canLeave())) {
@@ -124,7 +115,6 @@ export class ActionStackPage implements LeaveConfirmation {
     return true;
   }
 
-  /** The app of the deepest action that has a menu, as the action shows which app it belongs to. */
   protected appOf(trail: readonly ResolvedStackEntry[]) {
     for (const entry of [...trail].reverse()) {
       const app = this.menuStore.appOfAction(entry.action.id);
@@ -135,10 +125,6 @@ export class ActionStackPage implements LeaveConfirmation {
     return null;
   }
 
-  /**
-   * A record shows its form; an action that opens in a dialog (`target: new`) opens over the screen shown; an action
-   * that only has a form shows the settings of its model; any other action its records.
-   */
   private static kindOf(trail: readonly ResolvedStackEntry[]): StackScreenKind {
     const top = trail.at(-1);
     if (top?.resId !== null) {

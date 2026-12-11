@@ -5,10 +5,6 @@ import { RegistryTokens } from '../../../core/registry/registryTokens';
 
 type WidgetLoader = () => Promise<Type<unknown>>;
 
-/**
- * The widgets of the form views: the editor of every field type (adding a type to the API without one fails to
- * compile) and the widgets archs name with `widget="..."`.
- */
 export function provideFormWidgets(): Provider {
   const char: WidgetLoader = () => import('./basic/charWidget').then((module) => module.CharWidget);
   const text: WidgetLoader = () => import('./basic/textWidget').then((module) => module.TextWidget);
@@ -63,7 +59,6 @@ export function provideFormWidgets(): Provider {
     ...Object.entries(typeEditors).flatMap(([fieldType, load]) =>
       isFieldType(fieldType) ? [{ fieldTypes: [fieldType], load }] : [],
     ),
-    // A many2many in a cell of an edited list row shows its tags, as Odoo's.
     { fieldTypes: ['many2many'], displays: ['cell'], load: tags },
     ...Object.entries(named).map(([name, load]) => ({ name, load })),
   ];

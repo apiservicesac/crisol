@@ -7,7 +7,6 @@ import type { InboxFeed } from './inboxFeed';
 import type { FollowerSubtype, ThreadData } from './threadData';
 import { QueryKeys } from '../../../core/api/queryKeys';
 
-/** What a message posted from the chatter carries. */
 export interface MessageDraft {
   body: string;
   note: boolean;
@@ -15,10 +14,6 @@ export interface MessageDraft {
   attachmentIds: number[];
 }
 
-/**
- * The `mail` module's chatter, inbox and activity menu, through model methods (`docs/11-messaging.md`). There is no
- * real-time bus yet: the queries poll every `pollMilliseconds`, and every change refetches them.
- */
 @Injectable({ providedIn: 'root' })
 export class MailApi {
   static readonly pollMilliseconds = 30_000;
@@ -31,7 +26,6 @@ export class MailApi {
 
   threadQuery(model: string, id: number) {
     return queryOptions({
-      // Under the model's record keys, so saving the record (which may log tracked changes) refetches its chatter.
       queryKey: QueryKeys.recordQuery(model, MailApi.threadKey, id),
       queryFn: async () => ServerJson.trustServerJson<ThreadData>(await this.call(model, 'mail_thread_data', [id])),
       refetchInterval: MailApi.pollMilliseconds,
@@ -103,13 +97,11 @@ export class MailApi {
     await this.refresh();
   }
 
-  /** Marks notifications read; all unread ones of the user without ids. */
   async markRead(notificationIds: number[]): Promise<void> {
     await this.call(MailApi.notificationModel, 'mark_as_read', notificationIds);
     await this.refresh();
   }
 
-  /** Refetches the chatters, the inbox and the activity menu. */
   async refresh(): Promise<void> {
     await this.queryClient.invalidateQueries({
       predicate: (query) => query.queryKey[0] === QueryKeys.mail()[0] || query.queryKey[2] === MailApi.threadKey,

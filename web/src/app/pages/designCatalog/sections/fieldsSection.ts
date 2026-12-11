@@ -3,7 +3,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { CatalogSection } from '../catalogSection';
 import { FieldStates, type FieldStatesMode } from '../fieldStates';
 
-/** The field widgets of forms (every field type and named widget) side by side in each state. */
 @Component({
   selector: 'crisol-fields-section',
   imports: [CatalogSection, FieldStates, TranslocoPipe],

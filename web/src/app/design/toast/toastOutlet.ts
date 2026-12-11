@@ -4,7 +4,6 @@ import { Icon } from '../icon/icon';
 import type { IconName } from '../icon/iconSet';
 import { ToastStore, type ToastTone } from '../../core/feedback/toastStore';
 
-/** The toasts: top right under the navbar, each with the bar and the icon of its tone at its left. */
 @Component({
   selector: 'crisol-toast-outlet',
   imports: [Icon, TranslocoPipe],

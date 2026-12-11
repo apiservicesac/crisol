@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { NumberFormatter } from './numberFormatter';
 
-/** Odoo's `human_size`: a byte count as `32 bytes`, `1.21 KB`, `3.40 MB`. */
 @Injectable({ providedIn: 'root' })
 export class SizeFormatter {
   private static readonly units = ['bytes', 'KB', 'MB', 'GB', 'TB'];

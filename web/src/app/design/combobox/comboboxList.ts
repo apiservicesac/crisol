@@ -4,11 +4,6 @@ import { Icon } from '../icon/icon';
 import { Skeleton } from '../skeleton/skeleton';
 import type { ComboboxCommand, ComboboxOption } from './comboboxItems';
 
-/**
- * The list of a combobox: a 4 pixel rounded panel with a light shadow and a thin scrollbar, its choices (the current
- * one bold with a tick, the highlighted one tinted) and then its commands in the accent. Rows are numbered choices
- * first; `chosen` and `hovered` give that number.
- */
 @Component({
   selector: 'crisol-combobox-list',
   imports: [Icon, Skeleton, TranslocoPipe],

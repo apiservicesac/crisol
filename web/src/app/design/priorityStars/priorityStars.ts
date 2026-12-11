@@ -1,10 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { Icon } from '../icon/icon';
 
-/**
- * Odoo's priority stars: one star per level above the lowest, filled up to the current one. Clicking a star sets its
- * level, clicking the current one again clears it; read-only stars only show it.
- */
 @Component({
   selector: 'crisol-priority-stars',
   imports: [Icon],
@@ -28,9 +24,7 @@ import { Icon } from '../icon/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PriorityStars {
-  /** The name of each level above the lowest, one star each. */
   readonly labels = input.required<readonly string[]>();
-  /** How many stars are filled. */
   readonly level = input(0);
   readonly readonly = input(false);
   readonly picked = output<number>();

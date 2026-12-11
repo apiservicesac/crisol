@@ -16,14 +16,6 @@ import type { ComboboxCommand, ComboboxCommandChoice, ComboboxOption } from './c
 import { ComboboxList } from './comboboxList';
 import { SearchText } from '../../core/format/searchText';
 
-/**
- * The one dropdown list attached to a field (selection, many2one, many2many tags, privileges): the field's text with
- * a caret, and under it a list whose left edge is the field's, as wide as its longest choice and never narrower
- * than the field, that opens upwards when there is no room below. The current choice is bold with a tick; typing
- * filters (`filterLocally`) or hands the text to the parent (`queryChange`, a server search); the arrows, Enter and
- * Escape drive it. `commands` follow the choices in the accent. A tool (a many2one's open arrow) is projected with
- * `crisolComboboxTool` and replaces the caret.
- */
 @Component({
   selector: 'crisol-combobox',
   imports: [CdkConnectedOverlay, ComboboxList, Icon, Input],
@@ -37,12 +29,10 @@ export class Combobox {
 
   protected readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly inputId = input.required<string>();
-  /** The current choice's text, shown while nothing is typed. */
   readonly text = input('');
   readonly currentKey = input<string | null>(null);
   readonly options = input<readonly ComboboxOption[]>([]);
   readonly commands = input<readonly ComboboxCommand[]>([]);
-  /** Filters `options` by the typed text here, instead of the parent searching for them. */
   readonly filterLocally = input(false);
   readonly loading = input(false);
   readonly errorText = input<string | null>(null);
@@ -52,15 +42,12 @@ export class Combobox {
   readonly disabled = input(false);
   readonly appearance = input<InputAppearance>('inline');
   readonly caret = input(true);
-  /** Leaves room for a projected tool at the end of the field. */
   readonly withTool = input(false);
-  /** A muted text, for a value that means "none" (No access). */
   readonly mutedText = input(false);
 
   readonly queryChange = output<string>();
   readonly picked = output<ComboboxOption>();
   readonly commandChosen = output<ComboboxCommandChoice>();
-  /** Emitted when the text was erased and the field left: the parent may clear the value. */
   readonly cleared = output();
   readonly openedChange = output<boolean>();
 
@@ -81,7 +68,6 @@ export class Combobox {
       ? options.filter((option) => SearchText.matchesSearch(option.label, query))
       : options;
   });
-  /** Choices then commands, as the arrows walk them. */
   private readonly rows = computed(() => [...this.shownOptions(), ...this.commands()]);
   protected readonly activeRowId = computed(() =>
     this.open() && this.activeIndex() >= 0 ? this.rowId(this.activeIndex()) : null,
@@ -181,7 +167,6 @@ export class Combobox {
     }
   }
 
-  /** Typing highlights the first choice; otherwise the current one, or none. */
   private initialIndex(): number {
     if (this.typedText()) {
       return this.rows().length > 0 ? 0 : -1;

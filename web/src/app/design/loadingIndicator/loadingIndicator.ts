@@ -3,11 +3,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { PendingRequests } from '../../core/api/pendingRequests';
 import { Icon } from '../icon/icon';
 
-/**
- * "Loading…" in the bottom right corner while any request to the server is on its way (`PendingRequests`): shown
- * only when the server takes longer than `delayMs`, so quick answers don't flicker it, and kept `lingerMs` after the
- * last answer, so a chain of requests shows one steady pill.
- */
 @Component({
   selector: 'crisol-loading-indicator',
   imports: [Icon, TranslocoPipe],
@@ -27,7 +22,6 @@ import { Icon } from '../icon/icon';
 })
 export class LoadingIndicator {
   static readonly delayMs = 400;
-  /** Once shown, it stays this long after the last answer, so requests that follow one another keep it steady. */
   static readonly lingerMs = 250;
   private readonly busy = inject(PendingRequests).active;
   protected readonly visible = signal(false);

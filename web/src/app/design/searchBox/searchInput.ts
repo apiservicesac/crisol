@@ -1,6 +1,5 @@
 import { Directive } from '@angular/core';
 
-/** The text input inside a `crisol-search-box`: no frame of its own, it takes the remaining width. */
 @Directive({
   selector: 'input[crisolSearchInput]',
   host: {

@@ -5,7 +5,6 @@ import type { ArchElement } from '../../../core/api/types/viewArch';
 import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
 import { FormContext } from '../host/formContext';
 
-/** Inputs and value access shared by every field widget; widgets read and write the form through `FormContext`. */
 @Directive()
 export abstract class FieldWidget {
   protected readonly form = inject(FormContext);

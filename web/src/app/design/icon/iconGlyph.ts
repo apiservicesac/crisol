@@ -1,10 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { IconData } from '../../core/registry/iconData';
 
-/**
- * Draws an icon given as data: one component for every glyph, instead of a compiled component per icon. Lucide's
- * glyphs use these six SVG elements.
- */
 @Component({
   selector: 'svg[crisol-icon-glyph]',
   template: `
@@ -65,7 +61,6 @@ import type { IconData } from '../../core/registry/iconData';
 })
 export class IconGlyph {
   readonly data = input.required<IconData>();
-  /** Pixels; null lets CSS size it. */
   readonly size = input<number | null>(null);
   readonly strokeWidth = input(1.6);
 }

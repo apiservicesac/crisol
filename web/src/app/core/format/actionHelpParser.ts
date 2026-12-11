@@ -1,10 +1,6 @@
 import type { ActionHelp } from './actionHelp';
 
 export class ActionHelpParser {
-  /**
-   * Reads an action's help: HTML (Odoo writes `<p class="o_view_nocontent_smiling_face">Title</p><p>Text</p>`) or plain
-   * text. Its first paragraph is the title, the others the description; only their text is kept.
-   */
   static parseActionHelp(help: string | false): ActionHelp | null {
     if (!help || help.trim() === '') {
       return null;

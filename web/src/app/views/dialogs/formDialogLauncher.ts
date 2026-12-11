@@ -3,7 +3,6 @@ import { FormDialogOpener } from '../../core/actions/formDialogOpener';
 import type { FormDialogRequest } from '../../core/actions/formDialogRequest';
 import { DialogService } from '../../design/dialog/dialogService';
 
-/** The form dialog of `FormDialogOpener`, loaded on demand: forms are a lazy chunk. */
 @Injectable()
 export class FormDialogLauncher extends FormDialogOpener {
   private readonly dialogs = inject(DialogService);

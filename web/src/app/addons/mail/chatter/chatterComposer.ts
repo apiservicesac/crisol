@@ -21,10 +21,6 @@ import { MessageBody } from './messageBody';
 import { type MentionQuery } from './mentionQuery';
 import { MentionFinder } from './mentionFinder';
 
-/**
- * Odoo's chatter composer for Send message and Log note: the text, files attached to the record, and `@` mentions
- * of contacts, who are notified whatever they follow. Ctrl+Enter sends, Escape closes.
- */
 @Component({
   selector: 'crisol-chatter-composer',
   imports: [Avatar, Button, Icon, IconButton, Input, TranslocoPipe],
@@ -44,9 +40,7 @@ export class ChatterComposer {
 
   readonly model = input.required<string>();
   readonly recordId = input.required<number>();
-  /** Log note (internal) instead of Send message. */
   readonly note = input(false);
-  /** How many followers a message reaches, shown under it. */
   readonly followerCount = input(0);
   readonly posted = output();
   readonly cancelled = output();
@@ -109,7 +103,6 @@ export class ChatterComposer {
     this.mention.set(null);
   }
 
-  /** The @ button: types an @ at the caret, which opens the suggestions. */
   protected startMention(editor: HTMLTextAreaElement): void {
     const caret = editor.selectionStart;
     const before = editor.value.slice(0, caret);

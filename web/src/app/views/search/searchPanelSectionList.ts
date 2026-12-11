@@ -10,17 +10,12 @@ import type { CollectionState } from './collectionState';
 import type { SearchPanelSection } from './searchArch';
 import { ScreenLoads } from '../shared/screenLoads';
 
-/** A value of a search panel section: the record (or option) and how many records have it. */
 interface PanelValue {
   value: number | string;
   label: string;
   count: number;
 }
 
-/**
- * One section of Odoo's search panel: All, then each value of the field with its count among the records the search
- * finds; picking one filters the view.
- */
 @Component({
   selector: 'crisol-search-panel-section',
   imports: [Icon, Skeleton, TranslocoPipe],
@@ -59,7 +54,6 @@ export class SearchPanelSectionList {
   readonly model = input.required<string>();
   readonly section = input.required<SearchPanelSection>();
   readonly state = input.required<CollectionState>();
-  /** What the search finds without the panel, so the counts follow the other facets. */
   readonly domain = input.required<Domain>();
 
   protected readonly groups = injectQuery(() =>

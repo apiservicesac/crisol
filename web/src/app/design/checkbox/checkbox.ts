@@ -33,7 +33,6 @@ export class Checkbox {
   readonly checked = model(false);
   readonly indeterminate = input(false);
   readonly disabled = input(false);
-  /** Shows the value at full strength but cannot be changed (a read-only field), unlike `disabled`. */
   readonly readonly = input(false);
   readonly label = input<string | null>(null);
   readonly inputId = input<string | null>(null);

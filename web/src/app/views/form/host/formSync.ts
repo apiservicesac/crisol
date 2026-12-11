@@ -2,12 +2,6 @@ import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { FormContext } from './formContext';
 import type { FormSource } from './formSource';
 
-/**
- * The one lifecycle of a form's values, shared by the form view, the form dialog, the settings and an edited list
- * row: what the host shows goes into its `FormContext`, another record drops the edits, the stored record shows
- * under them, a new record starts with its context's defaults and the server's, and once saving was tried the
- * missing required fields follow the edits.
- */
 @Injectable()
 export class FormSync {
   private readonly form = inject(FormContext);
@@ -56,7 +50,6 @@ export class FormSync {
     });
   }
 
-  /** Called once by the host, from its constructor. */
   follow(source: FormSource): void {
     this.source.set(source);
   }

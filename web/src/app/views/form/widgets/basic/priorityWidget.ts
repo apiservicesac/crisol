@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { PriorityStars } from '../../../../design/priorityStars/priorityStars';
 import { FieldWidget } from '../fieldWidget';
 
-/** Odoo's `widget="priority"` of a selection: a star per value above the first, filled up to the record's. */
 @Component({
   selector: 'crisol-priority-widget',
   imports: [PriorityStars],

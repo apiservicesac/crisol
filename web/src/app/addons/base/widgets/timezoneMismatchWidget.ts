@@ -7,11 +7,6 @@ import { Tooltip } from '../../../design/tooltip/tooltip';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FieldWidget } from '../../../views/form/widgets/fieldWidget';
 
-/**
- * Odoo's `timezone_mismatch`: the timezone select, with a warning when it differs from the browser's (the offset is
- * the field `options="{'tz_offset_field': ...}"` names, `tz_offset` by default) or when there is none; the chosen
- * timezone then shows its current time.
- */
 @Component({
   selector: 'crisol-timezone-mismatch-widget',
   imports: [Combobox, Icon, Tooltip, TranslocoPipe],
@@ -50,7 +45,6 @@ export class TimezoneMismatchWidget extends FieldWidget {
     const value = this.value();
     return typeof value === 'string' ? value : '';
   });
-  /** The user's offset, `+0530`. */
   private readonly userOffset = computed(() => {
     const offset =
       this.form.state.values()[new ArchElementReader(this.node()).optionText('tz_offset_field') ?? 'tz_offset'];
@@ -78,7 +72,6 @@ export class TimezoneMismatchWidget extends FieldWidget {
     this.setValue(value === '' ? false : value);
   }
 
-  /** The time now in the chosen timezone, written as the browser's local time. */
   private userTime(): string {
     const match = /([+-])(\d{2})(\d{2})/.exec(this.userOffset());
     if (!match) {
@@ -90,7 +83,6 @@ export class TimezoneMismatchWidget extends FieldWidget {
     return this.dates.dateTime(shifted);
   }
 
-  /** The browser's offset as `+HHMM`. */
   private static browserOffset(): string {
     const minutes = -new Date().getTimezoneOffset();
     const sign = minutes < 0 ? '-' : '+';

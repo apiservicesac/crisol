@@ -10,11 +10,6 @@ import { MonetaryFormatter } from './monetaryFormatter';
 import { NumberFormatter } from './numberFormatter';
 import { SizeFormatter } from './sizeFormatter';
 
-/**
- * Text of a stored value as lists, cards and read-only fields show it, by field type: numbers with the arch's
- * `digits` (2 without), amounts with their currency, dates and times in the formats of the user's language, byte
- * counts as sizes with `binary_size`. Empty values give "".
- */
 @Injectable({ providedIn: 'root' })
 export class FieldFormatter {
   private static readonly defaultDecimals = 2;
@@ -26,7 +21,6 @@ export class FieldFormatter {
   private readonly amounts = inject(MonetaryFormatter);
   private readonly currencies = inject(CurrencyStore);
 
-  /** `record` holds the currency of an amount (`currencyField` of the presentation). */
   format(value: FieldValue | undefined, presentation: FieldPresentation, record: RecordValues = {}): string {
     const field = presentation.field;
     if (presentation.widget === FieldWidgetName.BinarySize && typeof value === 'number') {
@@ -44,10 +38,6 @@ export class FieldFormatter {
     return this.text(value, presentation, record);
   }
 
-  /**
-   * A column's sum or average in a footer or group row. An amount takes the currency of the records it adds up when
-   * they all share one (the symbol is left out otherwise, as sums of several currencies mean nothing).
-   */
   formatAggregate(
     value: number | undefined,
     presentation: FieldPresentation,
@@ -102,7 +92,6 @@ export class FieldFormatter {
     return this.amounts.format(amount, currency, presentation.digits);
   }
 
-  /** The id of a many2one value (`[id, name]` or a bare id); null without one. */
   private static relationId(value: FieldValue | undefined): number | null {
     const id = Array.isArray(value) ? value[0] : value;
     return typeof id === 'number' ? id : null;

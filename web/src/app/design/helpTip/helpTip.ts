@@ -1,10 +1,6 @@
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 
-/**
- * Odoo's field help: a superscript «?» after a label that shows the help in a popover while pointed at or focused,
- * with the technical name under it (developer mode).
- */
 @Component({
   selector: 'crisol-help-tip',
   imports: [CdkConnectedOverlay, CdkOverlayOrigin],

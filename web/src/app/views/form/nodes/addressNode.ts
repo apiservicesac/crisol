@@ -7,12 +7,6 @@ import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FormContext } from '../host/formContext';
 import { FieldNode } from './fieldNode';
 
-/**
- * The address block in a group: the label of `<span class="o_td_label">` (or `<label string>`) beside the fields of
- * `<div class="o_address_format">`, one per line except city, state and zip, which share a line in the order the
- * server arranged them after the company's country (`docs/03-api.md`). When the block is too narrow for three, they
- * wrap two per line.
- */
 @Component({
   selector: 'crisol-address-node',
   imports: [FieldNode],
@@ -52,7 +46,6 @@ export class AddressNode {
   readonly labelNode = input.required<ArchElement>();
   readonly node = input.required<ArchElement>();
 
-  /** The visible parts of the label: texts, and field values such as Odoo's `type_address_label`. */
   protected readonly label = computed(() => {
     const values = this.form.state.values();
     const string = this.labelNode().attrs['string'];

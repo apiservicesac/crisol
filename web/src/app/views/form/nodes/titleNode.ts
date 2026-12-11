@@ -5,10 +5,6 @@ import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { FormContext } from '../host/formContext';
 import { FieldNode } from './fieldNode';
 
-/**
- * `<h1>` of the sheet: the name in large type. As in Odoo, the record's picture is the arch's own image field
- * (`class="oe_avatar"`), never a portrait made up for models without image.
- */
 @Component({
   selector: 'crisol-title-node',
   imports: [FieldNode],
@@ -26,7 +22,6 @@ export class TitleNode {
   private readonly form = inject(FormContext);
   readonly node = input.required<ArchElement>();
 
-  /** The title's fields that their `invisible` leaves shown (Odoo's two name fields, company and person). */
   protected readonly fields = computed(() =>
     ArchElementReader.fields(this.node()).filter(
       (element) => !ExpressionEvaluator.evaluateModifier(element.attrs['invisible'], this.form.state.values()),

@@ -3,10 +3,6 @@ import type { FieldValue, RecordValues } from '../../../../core/api/types/record
 import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import type { RangeRole } from '../../../../design/datePicker/datePicker';
 
-/**
- * A date range (`widget="daterange"` with `options="{'end_date_field': 'date_end'}"` on the start, or
- * `start_date_field` on the end): which end a field is and both dates, for the picker to shade the days between.
- */
 export class DateRange {
   static readonly none = new DateRange(null, null, null);
 
@@ -29,7 +25,6 @@ export class DateRange {
     return DateRange.none;
   }
 
-  /** A stored date (`2026-12-08`) as the local day, a datetime (RFC 3339) as its moment. */
   static parsed(value: FieldValue | undefined): Date | null {
     if (typeof value !== 'string' || value === '') {
       return null;

@@ -7,7 +7,6 @@ import { Icon } from '../design/icon/icon';
 import { IconButton } from '../design/iconButton/iconButton';
 import type { NavigationEntry } from '../core/menus/navigationEntry';
 
-/** Phone drawer with the menus the desktop navbar shows as links and dropdowns. */
 @Component({
   selector: 'crisol-mobile-menu',
   imports: [CdkTrapFocus, Icon, IconButton, RouterLink, TranslocoPipe],

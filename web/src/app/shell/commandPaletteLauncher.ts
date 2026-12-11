@@ -8,7 +8,6 @@ export class CommandPaletteLauncher {
   private readonly dialogs = inject(DialogService);
   private readonly transloco = inject(TranslocoService);
 
-  /** Opens the palette, searching `query` already (the home's typing). */
   open(query = ''): void {
     if (this.dialogs.isOpen(CommandPalette)) {
       return;

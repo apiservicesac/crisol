@@ -1,9 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/**
- * Icon buttons joined in one hairline box (the pager, the view switcher): 34 pixels each (36 with `wide`), split by
- * hairlines, the pressed one (`aria-pressed`) tinted, a disabled one faded.
- */
 @Component({
   selector: 'crisol-button-group',
   template: `<ng-content />`,

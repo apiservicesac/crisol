@@ -72,14 +72,10 @@ export class KanbanView {
   readonly fields = input.required<CardField[]>();
   readonly records = input<ServerRecord[]>([]);
   readonly grouped = input<ReadGroupResult | null>(null);
-  /** The arch's `<progressbar>` of the columns. */
   readonly progress = input<KanbanProgress | null>(null);
-  /** An `o_modules_kanban` arch: the cards of apps, three to a row. */
   readonly appCards = input(false);
   readonly order = input.required<string>();
-  /** The buttons and links of the arch's `<footer>`, on every card. */
   readonly buttons = input<ArchElement[]>([]);
-  /** Whether clicking a card opens its record (Odoo's `can_open`). */
   readonly openable = input(true);
   readonly stale = input(false);
   readonly opened = output<RecordOpening>();

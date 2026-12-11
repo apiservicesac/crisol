@@ -5,10 +5,6 @@ import type { ComboboxOption } from '../../../../design/combobox/comboboxItems';
 import { Radio } from '../../../../design/radio/radio';
 import { FieldWidget } from '../fieldWidget';
 
-/**
- * A selection: the shared combobox, its label as text when read-only, or radios with `widget="radio"` (one under the
- * other, side by side with `options="{'horizontal': true}"`).
- */
 @Component({
   selector: 'crisol-selection-widget',
   imports: [Combobox, Radio],

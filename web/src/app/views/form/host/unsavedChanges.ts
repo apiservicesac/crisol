@@ -4,14 +4,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Confirmation } from '../../../design/confirmDialog/confirmation';
 import { FormContext } from './formContext';
 
-/**
- * Leaving a form with unsaved changes, the same in every host (form, settings): asks first and drops the changes
- * when the user leaves, and has the browser ask before the tab closes. The settings ask their own question
- * (`messageKey`).
- */
 @Injectable()
 export class UnsavedChanges {
-  /** The translation key of the question. */
   static readonly messageKey = new InjectionToken<string>('UnsavedChanges.messageKey', {
     factory: () => 'form.unsavedMessage',
   });
@@ -49,7 +43,6 @@ export class UnsavedChanges {
     return leave;
   }
 
-  /** The browser's own question when the tab closes or reloads with changes. */
   private warnBeforeUnload(event: BeforeUnloadEvent): void {
     if (this.form.state.dirty()) {
       event.preventDefault();

@@ -10,10 +10,6 @@ import { SampleArchParser } from './sampleArchParser';
 import { SampleDomainFilter } from './sampleDomainFilter';
 import type { SampleModel } from './sampleModel';
 
-/**
- * The server of the design catalog: the JSON API of `docs/03-api.md` answered from sample models kept in memory, so
- * the real views render fixed data and nothing the catalog does reaches the database.
- */
 @Injectable()
 export class SampleBackend {
   private static readonly modelPath = /^\/models\/([^/]+)\/(.+)$/;
@@ -37,7 +33,6 @@ export class SampleBackend {
     return this.modelAnswer(this.model(modelName), endpoint, ServerJson.isRecordObject(body) ? body : {});
   }
 
-  /** The sample actions the catalog's screens show, by path. */
   action(path: string): WindowAction {
     const found = SampleActions.all().find((action) => action.path === path);
     if (!found) {

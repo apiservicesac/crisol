@@ -4,7 +4,6 @@ import { Button } from '../../../../design/button/button';
 import { ToastStore } from '../../../../core/feedback/toastStore';
 import { FieldWidget } from '../fieldWidget';
 
-/** Odoo's `CopyClipboardChar`: a text shown as is with a button that copies it, such as a new API key. */
 @Component({
   selector: 'crisol-copy-clipboard-widget',
   imports: [Button, TranslocoPipe],

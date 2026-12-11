@@ -6,10 +6,6 @@ import { IconButton } from '../../../../design/iconButton/iconButton';
 import { ContentUpload } from './contentUpload';
 import { FieldWidget } from '../fieldWidget';
 
-/**
- * A binary field, as Odoo's `widget="binary"`: the file name (from the field named by `filename`), download once
- * saved, upload and clear. Uploading also fills the file name field.
- */
 @Component({
   selector: 'crisol-binary-widget',
   imports: [Icon, IconButton, TranslocoPipe],

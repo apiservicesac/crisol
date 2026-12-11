@@ -1,7 +1,6 @@
 import type { ChatterDay } from './chatterDay';
 
 export class ChatterDays {
-  /** Entries arrive newest first; consecutive entries of the same local day share a separator. */
   static groupByDay<Entry extends { date: string }>(
     entries: readonly Entry[],
     dayLabel: (date: Date) => string,

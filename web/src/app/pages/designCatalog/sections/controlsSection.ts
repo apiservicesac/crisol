@@ -22,7 +22,6 @@ import { Tooltip } from '../../../design/tooltip/tooltip';
 import { CatalogSection } from '../catalogSection';
 import { CatalogSpecimen } from '../catalogSpecimen';
 
-/** The design layer's controls on their own: text inputs, selects, checkboxes, toggles, radios, tags and badges. */
 @Component({
   selector: 'crisol-controls-section',
   imports: [

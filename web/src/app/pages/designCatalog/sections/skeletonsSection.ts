@@ -9,7 +9,6 @@ import { ListSkeleton } from '../../../views/list/listSkeleton';
 import { CatalogSection } from '../catalogSection';
 import { CatalogSpecimen } from '../catalogSpecimen';
 
-/** What shows while a screen loads (the skeletons of each view) and when it has nothing or failed. */
 @Component({
   selector: 'crisol-skeletons-section',
   imports: [

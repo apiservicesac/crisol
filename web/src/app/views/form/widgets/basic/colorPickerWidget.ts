@@ -5,10 +5,6 @@ import { ColorDot } from '../../../../design/colorDot/colorDot';
 import { ColorPalette } from '../../../../design/colorPalette/colorPalette';
 import { FieldWidget } from '../fieldWidget';
 
-/**
- * Odoo's `color_picker` of an integer color index: the color's dot, and the twelve colors to pick from, in the form's
- * row or, in a list cell, in a popover the dot opens (so the row keeps its columns).
- */
 @Component({
   selector: 'crisol-color-picker-widget',
   imports: [CdkConnectedOverlay, CdkOverlayOrigin, ColorDot, ColorPalette, TranslocoPipe],

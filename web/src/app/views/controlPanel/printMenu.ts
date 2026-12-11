@@ -6,7 +6,6 @@ import { MenuItem } from '../../design/menu/menuItem';
 import { MenuPanel } from '../../design/menu/menuPanel';
 import { ReportChoices } from './reportChoices';
 
-/** Odoo's Print menu of a selection: the reports of the model for the selected records. Hidden without reports. */
 @Component({
   selector: 'crisol-print-menu',
   imports: [Icon, MenuItem, MenuPanel, MenuTrigger, TranslocoPipe],

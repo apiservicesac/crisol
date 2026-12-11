@@ -9,7 +9,6 @@ import { Dialog } from '../../../design/dialog/dialog';
 import { IconButton } from '../../../design/iconButton/iconButton';
 import { Input } from '../../../design/input/input';
 
-/** Add Followers: contacts searched by name, chosen as chips; closes with their ids. */
 @Component({
   selector: 'crisol-add-followers-dialog',
   imports: [Button, Dialog, IconButton, Input, TranslocoPipe],

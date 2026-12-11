@@ -1,10 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { ActionStackEntry, RecordReference } from './actionStackEntry';
 
-/**
- * The web client URL, Odoo 19's grammar under `/crisol`: one `[activeId/]path[/resId|new]` group per entry of
- * the breadcrumb stack, e.g. `/crisol/contacts/5/companies/3`. `/crisol` alone is the home screen.
- */
 @Injectable({ providedIn: 'root' })
 export class CrisolUrl {
   static readonly root = '/crisol';
@@ -31,7 +27,6 @@ export class CrisolUrl {
     return [CrisolUrl.root, ...segments].join('/');
   }
 
-  /** The stack of a URL path (query and fragment are ignored); null when it is not a Crisol URL. */
   parse(url: string): ActionStackEntry[] | null {
     const [path = ''] = url.split(/[?#]/);
     const [empty, prefix, ...segments] = path.replace(/\/$/, '').split('/');
@@ -41,7 +36,6 @@ export class CrisolUrl {
     return this.parseSegments(segments);
   }
 
-  /** The stack of the segments after `/crisol`; null when one of them is not part of the grammar. */
   parseSegments(segments: readonly string[]): ActionStackEntry[] | null {
     const isAction = (index: number) => {
       const segment = segments[index];
@@ -74,7 +68,6 @@ export class CrisolUrl {
     );
   }
 
-  /** A record segment is the record of the action before it or the active id of the action after it. */
   private static belongsToAction(segment: string, afterAction: boolean, beforeAction: boolean): boolean {
     if (segment === CrisolUrl.newRecord) {
       return afterAction;

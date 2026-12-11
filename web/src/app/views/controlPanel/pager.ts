@@ -3,7 +3,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonGroup } from '../../design/buttonGroup/buttonGroup';
 import { Icon } from '../../design/icon/icon';
 
-/** The pager: the range shown in grey, then the previous and next buttons joined in one box. */
 @Component({
   selector: 'crisol-pager',
   imports: [ButtonGroup, Icon, TranslocoPipe],

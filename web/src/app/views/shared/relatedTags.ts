@@ -4,7 +4,6 @@ import { RelatedTagsLoader } from '../../core/data/relatedTagsLoader';
 import { Tag } from '../../design/tag/tag';
 import { ScreenLoads } from './screenLoads';
 
-/** Odoo's `many2many_tags` outside forms (list cells, kanban cards): the records' names as chips in their colors. */
 @Component({
   selector: 'crisol-related-tags',
   imports: [Tag],
@@ -23,9 +22,7 @@ export class RelatedTags {
   private readonly loader = inject(RelatedTagsLoader);
   readonly relation = input.required<string>();
   readonly ids = input.required<readonly number[]>();
-  /** The arch's `options="{'color_field': 'color'}"`: the field of the related model holding the color index. */
   readonly colorField = input<string | null>(null);
-  /** On one line, cutting the tags that do not fit (a list cell keeps its row's height, as Odoo's). */
   readonly singleLine = input(false);
 
   private readonly query = injectQuery(() => ({
@@ -36,7 +33,6 @@ export class RelatedTags {
   constructor() {
     ScreenLoads.holdWhile(computed(() => this.query.isLoading()));
   }
-  /** Unread tags show their id until the read answers. */
   protected readonly tags = computed(
     () => this.query.data() ?? this.ids().map((id) => ({ id, name: `#${id.toString()}`, color: 0 })),
   );

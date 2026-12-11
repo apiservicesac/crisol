@@ -4,10 +4,6 @@ import { Input } from '../../../../design/input/input';
 import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import { FieldWidget } from '../fieldWidget';
 
-/**
- * `widget="code"`: source code such as a view architecture, monospaced and kept as typed; with
- * `options="{'mode': 'xml'}"` the XML shows one element per line, indented, until it is edited.
- */
 @Component({
   selector: 'crisol-code-widget',
   imports: [Input],

@@ -1,13 +1,8 @@
-/**
- * Reads a Python literal as Odoo writes `options` in archs (`{'color_field': 'color', 'no_create': True}`): dicts,
- * lists and tuples, strings, numbers, `True`, `False` and `None`. Anything else makes the whole literal unreadable.
- */
 export class PythonLiteralParser {
   private position = 0;
 
   constructor(private readonly source: string) {}
 
-  /** The value of the literal, or `undefined` when it is not one. */
   parse(): unknown {
     try {
       const value = this.value();

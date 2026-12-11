@@ -13,10 +13,6 @@ import { SampleTranslator } from './sample/sampleTranslator';
 
 export type FieldStatesMode = 'editable' | 'readonly' | 'invalid' | 'empty' | 'dirty';
 
-/**
- * Every field widget of the form in one state, rendered by the real form nodes over a form context of its own: the
- * sample order's values editable, read-only, invalid (after a failed save), empty (a new record) or edited.
- */
 @Component({
   selector: 'crisol-field-states',
   imports: [FormNode],

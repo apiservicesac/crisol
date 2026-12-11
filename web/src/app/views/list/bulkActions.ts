@@ -19,14 +19,11 @@ interface BulkRequest {
 export interface BulkActionsSource {
   model: Signal<string>;
   archivable: Signal<boolean>;
-  /** The arch allows deleting (`delete="0"` turns it off). */
   deletable: Signal<boolean>;
   selection: ListSelection;
 }
 
-/** The gear menu of a list or kanban: archive, unarchive and delete the selected records (export comes later). */
 export function injectBulkActions(source: BulkActionsSource) {
-  /** The translation keys of each operation: its gear entry and what is said once done (`.one`, `.other`). */
   const operationKeys: Readonly<Record<BulkOperation, { label: string; done: string }>> = {
     archive: { label: 'actions.archive', done: 'actions.done.archive' },
     unarchive: { label: 'actions.unarchive', done: 'actions.done.unarchive' },

@@ -3,7 +3,6 @@ import { DateInput } from '../../../../design/datePicker/dateInput';
 import { FieldWidget } from '../fieldWidget';
 import { DateRange } from './dateRange';
 
-/** A date (`2026-12-07`) in the language's pattern, with the date picker. */
 @Component({
   selector: 'crisol-date-widget',
   imports: [DateInput],

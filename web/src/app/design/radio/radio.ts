@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-/** A 16 pixel radio and its label; the label takes the color of where it is placed. */
 @Component({
   selector: 'crisol-radio',
   template: `
