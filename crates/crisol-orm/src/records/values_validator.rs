@@ -15,7 +15,13 @@ impl ValuesValidator {
             let field = schema.field(field_name)?;
             let is_maintained_path =
                 schema.parent_store.is_some() && field_name == ModelSchema::PARENT_PATH;
-            if ModelSchema::is_magic(field_name) || !field.accepts_writes() || is_maintained_path {
+            if ModelSchema::is_magic(field_name) || is_maintained_path {
+                return Err(CrisolError::Validation(format!(
+                    "`{}.{field_name}` is maintained by the server and cannot be written",
+                    schema.name
+                )));
+            }
+            if !field.accepts_writes() {
                 return Err(CrisolError::Validation(format!(
                     "`{}.{field_name}` is computed and cannot be written",
                     schema.name
