@@ -1,0 +1,13 @@
+{
+  "body": {
+    "values": {
+      "company_id": [
+        1,
+        "My Company"
+      ],
+      "company_name": "My Company"
+    }
+  },
+  "request": "POST /api/v1/models/res.config.settings/onchange {\"values\":{}}",
+  "status": 200
+}

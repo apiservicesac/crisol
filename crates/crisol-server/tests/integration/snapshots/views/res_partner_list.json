@@ -1,0 +1,110 @@
+{
+  "body": {
+    "arch": {
+      "attrs": {
+        "multi_edit": "1",
+        "string": "Contactos"
+      },
+      "children": [
+        {
+          "attrs": {
+            "name": "image_128",
+            "widget": "image"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "complete_name",
+            "string": "Nombre"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "vat",
+            "optional": "hide",
+            "readonly": "{\"value\":1}"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "email",
+            "optional": "show"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "phone",
+            "optional": "show"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "street",
+            "optional": "hide"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "city",
+            "optional": "hide"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "state_id",
+            "optional": "hide",
+            "readonly": "{\"value\":1}"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "country_id",
+            "optional": "show",
+            "readonly": "{\"value\":1}"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "category_id",
+            "optional": "hide",
+            "options": "{'color_field': 'color'}",
+            "widget": "many2many_tags"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "company_id",
+            "optional": "hide",
+            "readonly": "{\"value\":1}"
+          },
+          "children": [],
+          "tag": "field"
+        }
+      ],
+      "tag": "list"
+    },
+    "xml_id": "base.view_partner_list"
+  },
+  "request": "GET /api/v1/models/res.partner/views/list",
+  "status": 200
+}

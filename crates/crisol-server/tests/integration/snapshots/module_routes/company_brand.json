@@ -1,0 +1,8 @@
+{
+  "body": {
+    "logo": null,
+    "name": "My Company"
+  },
+  "request": "GET /api/v1/web/company_brand",
+  "status": 200
+}

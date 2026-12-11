@@ -1,0 +1,39 @@
+{
+  "body": {
+    "companies": [
+      {
+        "id": 1,
+        "name": "My Company"
+      }
+    ],
+    "company": {
+      "id": 1,
+      "name": "My Company"
+    },
+    "groups": [
+      "base.group_no_one",
+      "base.group_user",
+      "base.group_partner_manager",
+      "base.group_allow_export",
+      "base.group_erp_manager",
+      "base.group_system"
+    ],
+    "lang_parameters": {
+      "date_format": "%d/%m/%Y",
+      "time_format": "%H:%M:%S"
+    },
+    "modules": [
+      "base",
+      "auth_totp",
+      "web"
+    ],
+    "user": {
+      "id": 1,
+      "lang": "es_PE",
+      "login": "admin",
+      "name": "Administrator"
+    }
+  },
+  "request": "GET /api/v1/session",
+  "status": 200
+}

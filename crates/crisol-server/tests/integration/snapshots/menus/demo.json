@@ -1,0 +1,43 @@
+{
+  "body": [
+    {
+      "action": null,
+      "children": [
+        {
+          "action": {
+            "binding_model": false,
+            "context": {
+              "default_is_company": true
+            },
+            "domain": [],
+            "help": "Create a Contact in your address book.",
+            "id": 2,
+            "model": "res.partner",
+            "name": "Contacts",
+            "path": "contacts",
+            "target": "current",
+            "view_modes": [
+              "list",
+              "kanban",
+              "form"
+            ],
+            "xml_id": "base.action_partners"
+          },
+          "children": [],
+          "color": null,
+          "icon": null,
+          "id": 2,
+          "name": "Contacts",
+          "sequence": 2
+        }
+      ],
+      "color": "#0d7680",
+      "icon": "users",
+      "id": 1,
+      "name": "Contacts",
+      "sequence": 20
+    }
+  ],
+  "request": "GET /api/v1/menus",
+  "status": 200
+}

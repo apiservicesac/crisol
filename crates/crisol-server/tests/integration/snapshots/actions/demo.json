@@ -1,0 +1,509 @@
+{
+  "body": [
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 1,
+      "model": "report.paperformat",
+      "name": "Paper Format General Configuration",
+      "path": "paper-formats",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.paper_format_action"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "default_is_company": true
+      },
+      "domain": [],
+      "help": "Create a Contact in your address book.",
+      "id": 2,
+      "model": "res.partner",
+      "name": "Contacts",
+      "path": "contacts",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "kanban",
+        "form"
+      ],
+      "xml_id": "base.action_partners"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Assign tags to your contacts to organize, filter and track them.",
+      "id": 3,
+      "model": "res.partner.category",
+      "name": "Contact Tags",
+      "path": "contact-tags",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_partner_category_form"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Specify industries to classify your contacts and draw up reports.",
+      "id": 4,
+      "model": "res.partner.industry",
+      "name": "Industries",
+      "path": "industries",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.res_partner_industry_action"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Banks are the financial institutions at which you and your contacts have their accounts.",
+      "id": 5,
+      "model": "res.bank",
+      "name": "Banks",
+      "path": "banks",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_res_bank_form"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "From here you can manage all bank accounts linked to you and your contacts.",
+      "id": 6,
+      "model": "res.partner.bank",
+      "name": "Bank Accounts",
+      "path": "bank-accounts",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_res_partner_bank_account_form"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "default_is_company": true
+      },
+      "domain": [],
+      "help": false,
+      "id": 7,
+      "model": "res.company",
+      "name": "Companies",
+      "path": "companies",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_companies"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 8,
+      "model": "res.users",
+      "name": "Users",
+      "path": "users",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_users"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 9,
+      "model": "res.groups",
+      "name": "Groups",
+      "path": "groups",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_groups"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 10,
+      "model": "res.groups.privilege",
+      "name": "Privileges",
+      "path": "privileges",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_privileges"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "active_test": false
+      },
+      "domain": [],
+      "help": false,
+      "id": 14,
+      "model": "res.currency",
+      "name": "Currencies",
+      "path": "currencies",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_currencies"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 15,
+      "model": "res.currency.rate",
+      "name": "Currency Rates",
+      "path": "currency-rates",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_currency_rates"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 16,
+      "model": "res.country",
+      "name": "Countries",
+      "path": "countries",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_countries"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 17,
+      "model": "res.country.state",
+      "name": "Fed. States",
+      "path": "country-states",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_country_states"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 18,
+      "model": "res.country.group",
+      "name": "Country Group",
+      "path": "country-groups",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_country_groups"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 19,
+      "model": "res.lang",
+      "name": "Languages",
+      "path": "languages",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_languages"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 21,
+      "model": "ir.sequence",
+      "name": "Sequences",
+      "path": "sequences",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_sequences"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 24,
+      "model": "res.users.apikeys",
+      "name": "API Keys Listing",
+      "path": "api-keys",
+      "target": "current",
+      "view_modes": [
+        "list"
+      ],
+      "xml_id": "base.action_apikeys_admin"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [
+        [
+          "active",
+          "=",
+          false
+        ]
+      ],
+      "help": false,
+      "id": 25,
+      "model": "res.lang",
+      "name": "Add Languages",
+      "path": "add-languages",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_view_base_language_install"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "active_id_field": "res_id",
+        "active_model_field": "res_model"
+      },
+      "domain": [
+        [
+          "res_field",
+          "=",
+          false
+        ]
+      ],
+      "help": "Attachments are files and links attached to records, or kept on their own.",
+      "id": 28,
+      "model": "ir.attachment",
+      "name": "Attachments",
+      "path": "attachments",
+      "target": "current",
+      "view_modes": [
+        "kanban",
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_attachment"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Manage and customize the items available and displayed in your Crisol system menu. You can delete an item by clicking on the box at the beginning of each line and then delete it through the button that appeared. Items can be assigned to specific groups in order to make them accessible to some users within the system.",
+      "id": 29,
+      "model": "ir.ui.menu",
+      "name": "Menu Items",
+      "path": "menu-items",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.grant_menu_access"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 30,
+      "model": "ir.actions.report",
+      "name": "Reports",
+      "path": "reports",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.ir_action_report"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 31,
+      "model": "ir.actions.act_window",
+      "name": "Window Actions",
+      "path": "window-actions",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.ir_action_window"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Views allows you to personalize each view of Crisol. You can add new fields, move fields, rename them or delete the ones that you do not need.",
+      "id": 32,
+      "model": "ir.ui.view",
+      "name": "Views",
+      "path": "views",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_ui_view"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 33,
+      "model": "ir.model",
+      "name": "Models",
+      "path": "models",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_model_model"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 34,
+      "model": "ir.model.fields",
+      "name": "Fields",
+      "path": "fields",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_model_fields"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 35,
+      "model": "ir.model.fields.selection",
+      "name": "Fields Selection",
+      "path": "fields-selection",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_model_fields_selection"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 36,
+      "model": "decimal.precision",
+      "name": "Decimal Accuracy",
+      "path": "decimal-accuracy",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_decimal_precision_form"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 38,
+      "model": "res.device",
+      "name": "User Devices",
+      "path": "user-device",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "kanban",
+        "form"
+      ],
+      "xml_id": "base.action_user_device"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 43,
+      "model": "ir.filters",
+      "name": "User-defined Filters",
+      "path": "user-filters",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.actions_ir_filters_view"
+    }
+  ],
+  "request": "GET /api/v1/actions",
+  "status": 200
+}

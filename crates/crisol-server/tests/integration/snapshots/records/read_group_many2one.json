@@ -1,0 +1,41 @@
+{
+  "body": {
+    "groups": [
+      {
+        "aggregates": {},
+        "count": 1,
+        "domain": [
+          [
+            "parent_id",
+            "=",
+            4
+          ]
+        ],
+        "label": "Acme",
+        "value": [
+          4,
+          "Acme"
+        ]
+      },
+      {
+        "aggregates": {},
+        "count": 4,
+        "domain": [
+          [
+            "parent_id",
+            "=",
+            false
+          ]
+        ],
+        "label": "None",
+        "value": false
+      }
+    ],
+    "totals": {
+      "aggregates": {},
+      "count": 5
+    }
+  },
+  "request": "POST /api/v1/models/res.partner/read_group {\"aggregates\":[],\"domain\":[[\"name\",\"ilike\",\"a\"]],\"groupby\":\"parent_id\"}",
+  "status": 200
+}

@@ -1,0 +1,10 @@
+{
+  "body": {
+    "error": {
+      "code": "validation",
+      "message": "No hay ningún motor PDF configurado: instale Paper Muncher o indique su ruta con --paper-muncher-path (o imprima en HTML)."
+    }
+  },
+  "request": "GET /api/v1/report/pdf/base.snapshot_contact_card?ids=5",
+  "status": 422
+}

@@ -1,0 +1,131 @@
+{
+  "body": {
+    "categories": [
+      {
+        "id": 3,
+        "name": "Tipos de usuario",
+        "privileges": [
+          {
+            "description": false,
+            "groups": [
+              {
+                "comment": "Acceso al menú de inicio",
+                "id": 2,
+                "implied_ids": [
+                  1
+                ],
+                "name": "Usuario interno",
+                "share": false
+              },
+              {
+                "comment": "Los miembros del portal tienen permisos de acceso específicos (como reglas de registro y menús restringidos).",
+                "id": 3,
+                "implied_ids": [],
+                "name": "Portal",
+                "share": true
+              },
+              {
+                "comment": "Los usuarios públicos tienen permisos de acceso específicos (como reglas de registro y menús restringidos).",
+                "id": 4,
+                "implied_ids": [],
+                "name": "Público",
+                "share": true
+              }
+            ],
+            "id": 1,
+            "name": "Tipo de usuario",
+            "placeholder": false
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "Datos maestros",
+        "privileges": [
+          {
+            "description": false,
+            "groups": [
+              {
+                "comment": "Crear, modificar y eliminar contactos",
+                "id": 5,
+                "implied_ids": [],
+                "name": "Creación",
+                "share": false
+              }
+            ],
+            "id": 2,
+            "name": "Contacto",
+            "placeholder": false
+          },
+          {
+            "description": false,
+            "groups": [
+              {
+                "comment": "Exportar registros a un archivo",
+                "id": 6,
+                "implied_ids": [],
+                "name": "Permitido",
+                "share": false
+              }
+            ],
+            "id": 3,
+            "name": "Exportar",
+            "placeholder": false
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "Administración",
+        "privileges": [
+          {
+            "description": false,
+            "groups": [
+              {
+                "comment": "Gestionar usuarios, grupos y permisos",
+                "id": 7,
+                "implied_ids": [
+                  2
+                ],
+                "name": "Permisos de acceso",
+                "share": false
+              },
+              {
+                "comment": "Acceso a los ajustes para configurar las aplicaciones",
+                "id": 8,
+                "implied_ids": [
+                  5,
+                  6,
+                  7
+                ],
+                "name": "Ajustes",
+                "share": false
+              }
+            ],
+            "id": 4,
+            "name": "Administración",
+            "placeholder": false
+          }
+        ]
+      }
+    ],
+    "other_groups": [
+      {
+        "comment": false,
+        "id": 1,
+        "implied_ids": [],
+        "name": "Características técnicas",
+        "share": false
+      },
+      {
+        "comment": false,
+        "id": 9,
+        "implied_ids": [],
+        "name": "Acceso por defecto para nuevos usuarios",
+        "share": false
+      }
+    ]
+  },
+  "request": "GET /api/v1/permissions/privileges",
+  "status": 200
+}

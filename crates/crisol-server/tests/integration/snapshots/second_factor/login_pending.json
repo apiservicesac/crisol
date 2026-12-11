@@ -1,0 +1,7 @@
+{
+  "body": {
+    "mfa": "totp"
+  },
+  "request": "POST /api/v1/session/login (a user with an authenticator)",
+  "status": 200
+}

@@ -1,0 +1,5 @@
+{
+  "body": null,
+  "request": "POST /api/v1/session/logout {}",
+  "status": 204
+}

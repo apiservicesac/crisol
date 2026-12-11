@@ -1,0 +1,123 @@
+{
+  "body": {
+    "deciding_grant_ids": [
+      37
+    ],
+    "decision": "allowed",
+    "fields": [
+      [
+        "active",
+        "readonly"
+      ],
+      [
+        "company_id",
+        "readonly"
+      ],
+      [
+        "company_ids",
+        "readonly"
+      ],
+      [
+        "group_ids",
+        "readonly"
+      ],
+      [
+        "login",
+        "readonly"
+      ],
+      [
+        "partner_id",
+        "readonly"
+      ]
+    ],
+    "grants": [
+      {
+        "applies": true,
+        "covers": false,
+        "domain": null,
+        "effect": "allow",
+        "group_id": 2,
+        "id": 36,
+        "matches": null,
+        "name": "Usuarios para usuarios",
+        "operations": [
+          "read"
+        ],
+        "scope": "all",
+        "user_id": null
+      },
+      {
+        "applies": true,
+        "covers": true,
+        "domain": null,
+        "effect": "allow",
+        "group_id": 2,
+        "id": 37,
+        "matches": null,
+        "name": "Preferencias propias",
+        "operations": [
+          "write"
+        ],
+        "scope": "own",
+        "user_id": null
+      },
+      {
+        "applies": false,
+        "covers": true,
+        "domain": null,
+        "effect": "allow",
+        "group_id": 7,
+        "id": 38,
+        "matches": null,
+        "name": "Usuarios para gestores de permisos",
+        "operations": [
+          "read",
+          "write",
+          "archive",
+          "create",
+          "import",
+          "unlink"
+        ],
+        "scope": "all",
+        "user_id": null
+      },
+      {
+        "applies": false,
+        "covers": false,
+        "domain": null,
+        "effect": "allow",
+        "group_id": 6,
+        "id": 85,
+        "matches": null,
+        "name": "Exportar para usuarios autorizados",
+        "operations": [
+          "export"
+        ],
+        "scope": "all",
+        "user_id": null
+      },
+      {
+        "applies": true,
+        "covers": false,
+        "domain": null,
+        "effect": "allow",
+        "group_id": 2,
+        "id": 86,
+        "matches": null,
+        "name": "Imprimir para usuarios",
+        "operations": [
+          "print"
+        ],
+        "scope": "all",
+        "user_id": null
+      }
+    ],
+    "model": "res.users",
+    "operation": "write",
+    "reason": "granted",
+    "record_id": null,
+    "user_id": 2
+  },
+  "request": "POST /api/v1/permissions/explain {\"model\":\"res.users\",\"operation\":\"write\",\"user_id\":2}",
+  "status": 200
+}

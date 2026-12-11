@@ -1,0 +1,36 @@
+{
+  "body": {
+    "companies": [
+      {
+        "id": 1,
+        "name": "My Company"
+      }
+    ],
+    "company": {
+      "id": 1,
+      "name": "My Company"
+    },
+    "groups": [
+      "base.group_no_one",
+      "base.group_user",
+      "base.group_partner_manager"
+    ],
+    "lang_parameters": {
+      "date_format": "%m/%d/%Y",
+      "time_format": "%I:%M:%S %p"
+    },
+    "modules": [
+      "base",
+      "auth_totp",
+      "web"
+    ],
+    "user": {
+      "id": 2,
+      "lang": "en_US",
+      "login": "demo",
+      "name": "Demo"
+    }
+  },
+  "request": "POST /api/v1/session/login",
+  "status": 200
+}

@@ -1,0 +1,65 @@
+{
+  "body": {
+    "records": [
+      {
+        "active": true,
+        "active_lang_count": 2,
+        "bank_ids": [],
+        "category_id": [],
+        "child_ids": [
+          5
+        ],
+        "city": "Lima",
+        "color": 0,
+        "comment": false,
+        "commercial_company_name": "Acme",
+        "commercial_partner_id": [
+          4,
+          "Acme"
+        ],
+        "company_id": false,
+        "company_name": false,
+        "company_registry": false,
+        "company_type": "company",
+        "complete_name": "Acme",
+        "country_id": false,
+        "create_date": "<datetime>",
+        "create_uid": 2,
+        "email": false,
+        "function": false,
+        "id": 4,
+        "image_1024": false,
+        "image_128": false,
+        "image_1920": false,
+        "image_256": false,
+        "image_512": false,
+        "industry_id": false,
+        "is_company": true,
+        "lang": "en_US",
+        "name": "Acme",
+        "parent_commercial_company_name": false,
+        "parent_commercial_partner_id": false,
+        "parent_id": false,
+        "parent_name": false,
+        "phone": false,
+        "ref": false,
+        "same_company_registry_partner_id": false,
+        "same_vat_partner_id": false,
+        "state_id": false,
+        "street": false,
+        "street2": false,
+        "type": "contact",
+        "tz": false,
+        "tz_offset": "+0000",
+        "user_ids": [],
+        "vat": false,
+        "website": false,
+        "write_date": "<datetime>",
+        "write_uid": 2,
+        "zip": false
+      }
+    ]
+  },
+  "request": "POST /api/v1/models/res.partner/read {\"fields\":[],\"ids\":[4]}",
+  "status": 200
+}

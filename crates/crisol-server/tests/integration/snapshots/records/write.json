@@ -1,0 +1,7 @@
+{
+  "body": {
+    "ok": true
+  },
+  "request": "POST /api/v1/models/res.partner/write {\"ids\":[4],\"values\":{\"city\":\"Arequipa\"}}",
+  "status": 200
+}

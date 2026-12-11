@@ -1,0 +1,22 @@
+{
+  "body": [
+    {
+      "id": 2,
+      "multi": false,
+      "name": "Company Card",
+      "report_name": "base.snapshot_contact_card_template",
+      "report_type": "qweb-pdf",
+      "xml_id": "base.snapshot_company_card"
+    },
+    {
+      "id": 1,
+      "multi": false,
+      "name": "Contact Card",
+      "report_name": "base.snapshot_contact_card_template",
+      "report_type": "qweb-html",
+      "xml_id": "base.snapshot_contact_card"
+    }
+  ],
+  "request": "GET /api/v1/reports?model=res.partner",
+  "status": 200
+}

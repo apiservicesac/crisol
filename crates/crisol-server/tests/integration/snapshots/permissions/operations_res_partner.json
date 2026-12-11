@@ -1,0 +1,46 @@
+{
+  "body": [
+    {
+      "description": false,
+      "method": false,
+      "name": "read"
+    },
+    {
+      "description": false,
+      "method": false,
+      "name": "create"
+    },
+    {
+      "description": false,
+      "method": false,
+      "name": "write"
+    },
+    {
+      "description": false,
+      "method": false,
+      "name": "unlink"
+    },
+    {
+      "description": false,
+      "method": false,
+      "name": "archive"
+    },
+    {
+      "description": false,
+      "method": false,
+      "name": "export"
+    },
+    {
+      "description": false,
+      "method": false,
+      "name": "import"
+    },
+    {
+      "description": false,
+      "method": false,
+      "name": "print"
+    }
+  ],
+  "request": "GET /api/v1/permissions/operations/res.partner",
+  "status": 200
+}

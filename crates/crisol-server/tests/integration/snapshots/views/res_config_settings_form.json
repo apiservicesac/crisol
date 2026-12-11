@@ -1,0 +1,506 @@
+{
+  "body": {
+    "arch": {
+      "attrs": {
+        "class": "oe_form_configuration",
+        "js_class": "base_settings",
+        "string": "Ajustes"
+      },
+      "children": [
+        {
+          "attrs": {
+            "logo": "sliders-horizontal",
+            "name": "general_settings",
+            "string": "Ajustes generales"
+          },
+          "children": [
+            {
+              "attrs": {
+                "id": "invite_users"
+              },
+              "children": [
+                {
+                  "attrs": {
+                    "name": "users_setting_container",
+                    "title": "Usuarios"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "id": "invite_users_setting"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "name": "res_config_invite_users"
+                          },
+                          "children": [],
+                          "tag": "widget"
+                        }
+                      ],
+                      "tag": "setting"
+                    },
+                    {
+                      "attrs": {
+                        "id": "active_user_setting"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "class": "w-auto ps-3 fw-bold",
+                            "name": "active_user_count"
+                          },
+                          "children": [],
+                          "tag": "field"
+                        },
+                        {
+                          "attrs": {
+                            "class": "o_form_label",
+                            "invisible": "{\"left\":{\"field\":\"active_user_count\"},\"op\":\">\",\"right\":{\"value\":1}}"
+                          },
+                          "children": [
+                            {
+                              "text": "Usuario activo"
+                            }
+                          ],
+                          "tag": "span"
+                        },
+                        {
+                          "attrs": {
+                            "class": "o_form_label",
+                            "invisible": "{\"left\":{\"field\":\"active_user_count\"},\"op\":\"<=\",\"right\":{\"value\":1}}"
+                          },
+                          "children": [
+                            {
+                              "text": "Usuarios activos"
+                            }
+                          ],
+                          "tag": "span"
+                        },
+                        {
+                          "attrs": {},
+                          "children": [],
+                          "tag": "br"
+                        },
+                        {
+                          "attrs": {
+                            "class": "btn-link",
+                            "icon": "oi-arrow-right",
+                            "name": "8",
+                            "string": "Gestionar usuarios",
+                            "type": "action"
+                          },
+                          "children": [],
+                          "tag": "button"
+                        }
+                      ],
+                      "tag": "setting"
+                    }
+                  ],
+                  "tag": "block"
+                }
+              ],
+              "tag": "div"
+            },
+            {
+              "attrs": {
+                "id": "languages"
+              },
+              "children": [
+                {
+                  "attrs": {
+                    "name": "languages_setting_container",
+                    "title": "Idiomas"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "id": "languages_setting"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "class": "w-50"
+                          },
+                          "children": [
+                            {
+                              "attrs": {
+                                "class": "w-auto ps-1 fw-bold",
+                                "name": "language_count"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "class": "o_form_label",
+                                "invisible": "{\"left\":{\"field\":\"language_count\"},\"op\":\">\",\"right\":{\"value\":1}}"
+                              },
+                              "children": [
+                                {
+                                  "text": "Idioma"
+                                }
+                              ],
+                              "tag": "span"
+                            },
+                            {
+                              "attrs": {
+                                "class": "o_form_label",
+                                "invisible": "{\"left\":{\"field\":\"language_count\"},\"op\":\"<=\",\"right\":{\"value\":1}}"
+                              },
+                              "children": [
+                                {
+                                  "text": "Idiomas"
+                                }
+                              ],
+                              "tag": "span"
+                            }
+                          ],
+                          "tag": "div"
+                        },
+                        {
+                          "attrs": {
+                            "class": "mt8"
+                          },
+                          "children": [
+                            {
+                              "attrs": {
+                                "class": "btn-link",
+                                "icon": "oi-arrow-right",
+                                "name": "25",
+                                "string": "Añadir idiomas",
+                                "type": "action"
+                              },
+                              "children": [],
+                              "tag": "button"
+                            }
+                          ],
+                          "tag": "div"
+                        }
+                      ],
+                      "tag": "setting"
+                    }
+                  ],
+                  "tag": "block"
+                }
+              ],
+              "tag": "div"
+            },
+            {
+              "attrs": {
+                "id": "companies"
+              },
+              "children": [
+                {
+                  "attrs": {
+                    "name": "companies_setting_container",
+                    "title": "Compañías"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "invisible": "{\"value\":1}",
+                        "name": "company_id"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    },
+                    {
+                      "attrs": {
+                        "id": "company_details_settings"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "class": "fw-bold",
+                            "name": "company_name",
+                            "nolabel": "1"
+                          },
+                          "children": [],
+                          "tag": "field"
+                        },
+                        {
+                          "attrs": {},
+                          "children": [],
+                          "tag": "br"
+                        },
+                        {
+                          "attrs": {
+                            "class": "text-muted",
+                            "name": "company_informations"
+                          },
+                          "children": [],
+                          "tag": "field"
+                        },
+                        {
+                          "attrs": {},
+                          "children": [],
+                          "tag": "br"
+                        },
+                        {
+                          "attrs": {
+                            "class": "btn-link",
+                            "icon": "oi-arrow-right",
+                            "name": "open_company",
+                            "string": "Actualizar información",
+                            "type": "object"
+                          },
+                          "children": [],
+                          "tag": "button"
+                        }
+                      ],
+                      "tag": "setting"
+                    },
+                    {
+                      "attrs": {
+                        "id": "companies_setting"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "class": "w-auto ps-1 fw-bold",
+                            "name": "company_count",
+                            "nolabel": "1"
+                          },
+                          "children": [],
+                          "tag": "field"
+                        },
+                        {
+                          "attrs": {
+                            "class": "o_form_label",
+                            "invisible": "{\"left\":{\"field\":\"company_count\"},\"op\":\">\",\"right\":{\"value\":1}}"
+                          },
+                          "children": [
+                            {
+                              "text": "Compañía"
+                            }
+                          ],
+                          "tag": "span"
+                        },
+                        {
+                          "attrs": {
+                            "class": "o_form_label",
+                            "invisible": "{\"left\":{\"field\":\"company_count\"},\"op\":\"<=\",\"right\":{\"value\":1}}"
+                          },
+                          "children": [
+                            {
+                              "text": "Compañías"
+                            }
+                          ],
+                          "tag": "span"
+                        },
+                        {
+                          "attrs": {},
+                          "children": [],
+                          "tag": "br"
+                        },
+                        {
+                          "attrs": {
+                            "class": "mt8"
+                          },
+                          "children": [
+                            {
+                              "attrs": {
+                                "class": "btn-link",
+                                "icon": "oi-arrow-right",
+                                "name": "7",
+                                "string": "Gestionar compañías",
+                                "type": "action"
+                              },
+                              "children": [],
+                              "tag": "button"
+                            }
+                          ],
+                          "tag": "div"
+                        }
+                      ],
+                      "tag": "setting"
+                    },
+                    {
+                      "attrs": {
+                        "company_dependent": "1",
+                        "help": "Elija el diseño de sus documentos",
+                        "id": "document_layout_setting",
+                        "string": "Diseño de documentos"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "class": "content-group"
+                          },
+                          "children": [
+                            {
+                              "attrs": {
+                                "class": "mt8"
+                              },
+                              "children": [
+                                {
+                                  "attrs": {
+                                    "class": "btn-link",
+                                    "icon": "oi-arrow-right",
+                                    "name": "44",
+                                    "string": "Configurar el diseño de los documentos",
+                                    "type": "action"
+                                  },
+                                  "children": [],
+                                  "tag": "button"
+                                }
+                              ],
+                              "tag": "div"
+                            }
+                          ],
+                          "tag": "div"
+                        }
+                      ],
+                      "tag": "setting"
+                    }
+                  ],
+                  "tag": "block"
+                }
+              ],
+              "tag": "div"
+            },
+            {
+              "attrs": {
+                "id": "contacts_settings"
+              },
+              "children": [
+                {
+                  "attrs": {
+                    "name": "contacts_setting_container",
+                    "title": "Contactos"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "help": "Envíe mensajes de texto a sus contactos",
+                        "id": "sms",
+                        "string": "Enviar SMS"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "name": "module_sms"
+                          },
+                          "children": [],
+                          "tag": "field"
+                        }
+                      ],
+                      "tag": "setting"
+                    }
+                  ],
+                  "tag": "block"
+                }
+              ],
+              "tag": "div"
+            },
+            {
+              "attrs": {
+                "id": "user_default_rights",
+                "title": "Permisos"
+              },
+              "children": [
+                {
+                  "attrs": {
+                    "help": "Configure reglas de acceso personalizadas para usuarios nuevos",
+                    "id": "access_rights",
+                    "string": "Permisos de acceso por defecto",
+                    "title": "Por defecto, los nuevos usuarios reciben los derechos de acceso con mayor jerarquía en todas las aplicaciones instaladas. Si no está seleccionada, los nuevos usuarios solo tendrán acceso básico como empleados."
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "class": "content-group"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "class": "mt8"
+                          },
+                          "children": [
+                            {
+                              "attrs": {
+                                "class": "btn-link",
+                                "icon": "oi-arrow-right",
+                                "name": "open_new_user_default_groups",
+                                "string": "Permisos de acceso por defecto",
+                                "type": "object"
+                              },
+                              "children": [],
+                              "tag": "button"
+                            }
+                          ],
+                          "tag": "div"
+                        }
+                      ],
+                      "tag": "div"
+                    }
+                  ],
+                  "tag": "setting"
+                },
+                {
+                  "attrs": {
+                    "groups": "base.group_system",
+                    "help": "Las claves API permiten que sus usuarios accedan a Crisol con herramientas externas.",
+                    "string": "Claves API"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "class": "btn-link",
+                        "icon": "oi-arrow-right",
+                        "name": "24",
+                        "string": "Gestionar claves API",
+                        "type": "action"
+                      },
+                      "children": [],
+                      "tag": "button"
+                    }
+                  ],
+                  "tag": "setting"
+                }
+              ],
+              "tag": "block"
+            },
+            {
+              "attrs": {
+                "name": "res_config_dev_tool"
+              },
+              "children": [],
+              "tag": "widget"
+            },
+            {
+              "attrs": {
+                "id": "about"
+              },
+              "children": [
+                {
+                  "attrs": {
+                    "name": "about_setting_container",
+                    "title": "Sobre"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "name": "res_config_edition"
+                      },
+                      "children": [],
+                      "tag": "widget"
+                    }
+                  ],
+                  "tag": "block"
+                }
+              ],
+              "tag": "div"
+            }
+          ],
+          "tag": "app"
+        }
+      ],
+      "tag": "form"
+    },
+    "xml_id": "base.res_config_settings_view_form"
+  },
+  "request": "GET /api/v1/models/res.config.settings/views/form",
+  "status": 200
+}

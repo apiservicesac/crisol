@@ -1,0 +1,60 @@
+{
+  "body": {
+    "models": [
+      {
+        "fields": [],
+        "limited": [],
+        "model": "res.partner",
+        "operations": [
+          "read",
+          "create",
+          "write",
+          "unlink",
+          "archive",
+          "import",
+          "print"
+        ]
+      },
+      {
+        "fields": [
+          [
+            "active",
+            "readonly"
+          ],
+          [
+            "company_id",
+            "readonly"
+          ],
+          [
+            "company_ids",
+            "readonly"
+          ],
+          [
+            "group_ids",
+            "readonly"
+          ],
+          [
+            "login",
+            "readonly"
+          ],
+          [
+            "partner_id",
+            "readonly"
+          ]
+        ],
+        "limited": [
+          "write"
+        ],
+        "model": "res.users",
+        "operations": [
+          "read",
+          "write",
+          "print"
+        ]
+      }
+    ],
+    "user_id": 2
+  },
+  "request": "POST /api/v1/permissions/simulate {\"models\":[\"res.partner\",\"res.users\"],\"user_id\":2}",
+  "status": 200
+}

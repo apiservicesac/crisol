@@ -1,0 +1,38 @@
+{
+  "body": {
+    "groups": [
+      {
+        "aggregates": {},
+        "count": 3,
+        "domain": [
+          [
+            "is_company",
+            "=",
+            false
+          ]
+        ],
+        "label": "No",
+        "value": false
+      },
+      {
+        "aggregates": {},
+        "count": 2,
+        "domain": [
+          [
+            "is_company",
+            "=",
+            true
+          ]
+        ],
+        "label": "Yes",
+        "value": true
+      }
+    ],
+    "totals": {
+      "aggregates": {},
+      "count": 5
+    }
+  },
+  "request": "POST /api/v1/models/res.partner/read_group {\"aggregates\":[],\"domain\":[[\"name\",\"ilike\",\"a\"]],\"groupby\":\"is_company\"}",
+  "status": 200
+}

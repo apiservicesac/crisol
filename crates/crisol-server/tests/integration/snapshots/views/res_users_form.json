@@ -1,0 +1,448 @@
+{
+  "body": {
+    "arch": {
+      "attrs": {
+        "string": "Usuarios"
+      },
+      "children": [
+        {
+          "attrs": {},
+          "children": [
+            {
+              "attrs": {
+                "groups": "base.group_erp_manager",
+                "invisible": "{\"op\":\"not\",\"operand\":{\"field\":\"id\"}}",
+                "name": "action_see_as",
+                "string": "Ver como este usuario",
+                "type": "object"
+              },
+              "children": [],
+              "tag": "button"
+            }
+          ],
+          "tag": "header"
+        },
+        {
+          "attrs": {},
+          "children": [
+            {
+              "attrs": {
+                "class": "oe_button_box",
+                "name": "button_box"
+              },
+              "children": [],
+              "tag": "div"
+            },
+            {
+              "attrs": {
+                "class": "oe_avatar",
+                "name": "image_1920",
+                "widget": "image"
+              },
+              "children": [],
+              "tag": "field"
+            },
+            {
+              "attrs": {
+                "class": "oe_title"
+              },
+              "children": [
+                {
+                  "attrs": {},
+                  "children": [
+                    {
+                      "attrs": {
+                        "name": "name",
+                        "placeholder": "p. ej., Juan Pérez",
+                        "required": "{\"value\":1}"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    }
+                  ],
+                  "tag": "h1"
+                },
+                {
+                  "attrs": {
+                    "name": "login",
+                    "placeholder": "Usuario"
+                  },
+                  "children": [],
+                  "tag": "field"
+                },
+                {
+                  "attrs": {
+                    "invisible": "{\"left\":{\"field\":\"login\"},\"op\":\"==\",\"right\":{\"field\":\"email\"}}",
+                    "name": "email",
+                    "placeholder": "Correo electrónico",
+                    "widget": "email"
+                  },
+                  "children": [],
+                  "tag": "field"
+                },
+                {
+                  "attrs": {
+                    "name": "phone",
+                    "placeholder": "Teléfono",
+                    "widget": "phone"
+                  },
+                  "children": [],
+                  "tag": "field"
+                }
+              ],
+              "tag": "div"
+            },
+            {
+              "attrs": {},
+              "children": [
+                {
+                  "attrs": {
+                    "invisible": "{\"op\":\"not\",\"operand\":{\"field\":\"id\"}}",
+                    "name": "partner_id",
+                    "readonly": "{\"value\":1}",
+                    "required": "{\"value\":0}"
+                  },
+                  "children": [],
+                  "tag": "field"
+                },
+                {
+                  "attrs": {
+                    "name": "active"
+                  },
+                  "children": [],
+                  "tag": "field"
+                }
+              ],
+              "tag": "group"
+            },
+            {
+              "attrs": {},
+              "children": [
+                {
+                  "attrs": {
+                    "name": "access_rights",
+                    "string": "Permisos de acceso"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "string": "Compañías"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "name": "company_ids",
+                            "options": "{'no_create': True, 'color_field': 'color'}",
+                            "string": "Compañías",
+                            "widget": "many2many_tags"
+                          },
+                          "children": [],
+                          "tag": "field"
+                        },
+                        {
+                          "attrs": {
+                            "name": "company_id",
+                            "string": "Compañía predeterminada"
+                          },
+                          "children": [],
+                          "tag": "field"
+                        }
+                      ],
+                      "tag": "group"
+                    },
+                    {
+                      "attrs": {
+                        "name": "group_ids",
+                        "nolabel": "1",
+                        "widget": "user_privileges"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    }
+                  ],
+                  "tag": "page"
+                },
+                {
+                  "attrs": {
+                    "name": "preferences",
+                    "string": "Preferencias"
+                  },
+                  "children": [
+                    {
+                      "attrs": {},
+                      "children": [
+                        {
+                          "attrs": {
+                            "name": "preferences_main"
+                          },
+                          "children": [
+                            {
+                              "attrs": {
+                                "for": "lang"
+                              },
+                              "children": [],
+                              "tag": "label"
+                            },
+                            {
+                              "attrs": {
+                                "class": "o_row"
+                              },
+                              "children": [
+                                {
+                                  "attrs": {
+                                    "name": "lang",
+                                    "required": "{\"value\":1}"
+                                  },
+                                  "children": [],
+                                  "tag": "field"
+                                },
+                                {
+                                  "attrs": {
+                                    "aria-label": "Agregar un idioma",
+                                    "class": "oe_edit_only btn-sm btn-link mb4 fa fa-globe",
+                                    "groups": "base.group_system",
+                                    "name": "25",
+                                    "title": "Agregar un idioma",
+                                    "type": "action"
+                                  },
+                                  "children": [],
+                                  "tag": "button"
+                                }
+                              ],
+                              "tag": "div"
+                            },
+                            {
+                              "attrs": {
+                                "name": "signature"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            }
+                          ],
+                          "tag": "group"
+                        },
+                        {
+                          "attrs": {
+                            "name": "other_preferences"
+                          },
+                          "children": [
+                            {
+                              "attrs": {
+                                "name": "color_scheme",
+                                "options": "{'horizontal': true}",
+                                "string": "Tema",
+                                "widget": "radio"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            }
+                          ],
+                          "tag": "group"
+                        }
+                      ],
+                      "tag": "group"
+                    }
+                  ],
+                  "tag": "page"
+                },
+                {
+                  "attrs": {
+                    "name": "calendar",
+                    "string": "Calendario"
+                  },
+                  "children": [
+                    {
+                      "attrs": {},
+                      "children": [
+                        {
+                          "attrs": {
+                            "name": "calendar_preferences"
+                          },
+                          "children": [
+                            {
+                              "attrs": {
+                                "name": "tz",
+                                "options": "{'tz_offset_field': 'tz_offset'}",
+                                "readonly": "{\"value\":0}",
+                                "widget": "timezone_mismatch"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "invisible": "{\"value\":1}",
+                                "name": "tz_offset"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            }
+                          ],
+                          "tag": "group"
+                        },
+                        {
+                          "attrs": {
+                            "name": "other_calendar_preferences"
+                          },
+                          "children": [],
+                          "tag": "group"
+                        }
+                      ],
+                      "tag": "group"
+                    }
+                  ],
+                  "tag": "page"
+                },
+                {
+                  "attrs": {
+                    "invisible": "{\"op\":\"not\",\"operand\":{\"field\":\"id\"}}",
+                    "name": "page_security",
+                    "string": "Seguridad"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "name": "security"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "name": "login_date"
+                          },
+                          "children": [],
+                          "tag": "field"
+                        }
+                      ],
+                      "tag": "group"
+                    },
+                    {
+                      "attrs": {
+                        "class": "o_setting_row",
+                        "name": "auth_2fa"
+                      },
+                      "children": [
+                        {
+                          "attrs": {},
+                          "children": [
+                            {
+                              "attrs": {},
+                              "children": [
+                                {
+                                  "text": "Autenticación de dos factores"
+                                }
+                              ],
+                              "tag": "h4"
+                            },
+                            {
+                              "attrs": {},
+                              "children": [
+                                {
+                                  "text": "Recomendado para mayor seguridad."
+                                }
+                              ],
+                              "tag": "p"
+                            }
+                          ],
+                          "tag": "div"
+                        },
+                        {
+                          "attrs": {
+                            "name": "div_action_totp_enable_wizard"
+                          },
+                          "children": [
+                            {
+                              "attrs": {
+                                "invisible": "{\"value\":1}",
+                                "name": "totp_enabled"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "class": "fw-bold",
+                                "invisible": "{\"field\":\"totp_enabled\"}"
+                              },
+                              "children": [
+                                {
+                                  "text": "Desactivado"
+                                }
+                              ],
+                              "tag": "div"
+                            },
+                            {
+                              "attrs": {
+                                "class": "fw-bold",
+                                "invisible": "{\"op\":\"not\",\"operand\":{\"field\":\"totp_enabled\"}}"
+                              },
+                              "children": [
+                                {
+                                  "text": "Activado"
+                                }
+                              ],
+                              "tag": "div"
+                            },
+                            {
+                              "attrs": {
+                                "class": "btn btn-secondary",
+                                "invisible": "{\"op\":\"not\",\"operand\":{\"field\":\"totp_enabled\"}}",
+                                "name": "action_totp_disable",
+                                "string": "Deshabilitar",
+                                "type": "object"
+                              },
+                              "children": [],
+                              "tag": "button"
+                            }
+                          ],
+                          "tag": "div"
+                        }
+                      ],
+                      "tag": "div"
+                    },
+                    {
+                      "attrs": {
+                        "string": "Claves API"
+                      },
+                      "children": [],
+                      "tag": "separator"
+                    },
+                    {
+                      "attrs": {
+                        "name": "api_key_ids",
+                        "nolabel": "1"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    },
+                    {
+                      "attrs": {
+                        "string": "Dispositivos"
+                      },
+                      "children": [],
+                      "tag": "separator"
+                    },
+                    {
+                      "attrs": {
+                        "name": "device_ids",
+                        "nolabel": "1"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    }
+                  ],
+                  "tag": "page"
+                }
+              ],
+              "tag": "notebook"
+            }
+          ],
+          "tag": "sheet"
+        }
+      ],
+      "tag": "form"
+    },
+    "xml_id": "base.view_users_form"
+  },
+  "request": "GET /api/v1/models/res.users/views/form",
+  "status": 200
+}

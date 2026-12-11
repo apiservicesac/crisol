@@ -1,0 +1,7 @@
+{
+  "body": {
+    "ok": true
+  },
+  "request": "POST /api/v1/models/res.partner/unlink {\"ids\":[4]}",
+  "status": 200
+}

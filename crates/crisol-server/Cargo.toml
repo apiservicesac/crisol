@@ -28,7 +28,9 @@ tower-http = { workspace = true, features = ["compression-gzip", "fs", "set-head
 tracing.workspace = true
 
 [dev-dependencies]
+crisol-module-auth-totp.workspace = true
 crisol-module-base.workspace = true
+crisol-module-web.workspace = true
 crisol-testkit.workspace = true
 http-body-util.workspace = true
 image = { workspace = true, features = ["png"] }

@@ -1,0 +1,28 @@
+{
+  "body": {
+    "records": [
+      {
+        "file_size": 17,
+        "id": 1,
+        "mimetype": "application/pdf",
+        "name": "contract.pdf",
+        "res_id": 4,
+        "res_model": "res.partner",
+        "type": "binary"
+      },
+      {
+        "file_size": 5,
+        "id": 2,
+        "mimetype": "text/plain",
+        "name": "notes.txt",
+        "res_id": 4,
+        "res_model": "res.partner",
+        "type": "binary"
+      }
+    ],
+    "total": 2,
+    "total_limited": false
+  },
+  "request": "POST /api/v1/models/ir.attachment/search_read {\"domain\":[[\"res_model\",\"=\",\"res.partner\"]],\"fields\":[\"name\",\"mimetype\",\"file_size\",\"res_model\",\"res_id\",\"type\"],\"order\":\"name\"}",
+  "status": 200
+}

@@ -1,0 +1,7 @@
+{
+  "body": {
+    "id": 6
+  },
+  "request": "POST /api/v1/models/res.partner/create {\"values\":{\"city\":\"Cusco\",\"name\":\"Beta\"}}",
+  "status": 200
+}

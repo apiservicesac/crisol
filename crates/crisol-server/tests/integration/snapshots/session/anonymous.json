@@ -1,0 +1,10 @@
+{
+  "body": {
+    "error": {
+      "code": "not_authenticated",
+      "message": "Please log in"
+    }
+  },
+  "request": "GET /api/v1/session",
+  "status": 401
+}

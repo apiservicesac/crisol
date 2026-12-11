@@ -1,0 +1,889 @@
+{
+  "body": {
+    "arch": {
+      "attrs": {
+        "string": "Contactos"
+      },
+      "children": [
+        {
+          "attrs": {
+            "class": "alert alert-warning oe_edit_only",
+            "invisible": "{\"left\":{\"op\":\"not\",\"operand\":{\"field\":\"same_vat_partner_id\"}},\"op\":\"and\",\"right\":{\"op\":\"not\",\"operand\":{\"field\":\"same_company_registry_partner_id\"}}}",
+            "name": "warning_tax",
+            "role": "alert"
+          },
+          "children": [
+            {
+              "text": "Posibles duplicados:"
+            },
+            {
+              "attrs": {
+                "invisible": "{\"left\":{\"op\":\"not\",\"operand\":{\"field\":\"same_vat_partner_id\"}},\"op\":\"or\",\"right\":{\"field\":\"same_company_registry_partner_id\"}}"
+              },
+              "children": [
+                {
+                  "attrs": {
+                    "context": "{\"dict\":{\"show_address\":{\"value\":false},\"show_vat\":{\"value\":false}}}",
+                    "name": "same_vat_partner_id"
+                  },
+                  "children": [],
+                  "tag": "field"
+                },
+                {
+                  "text": "(mismo"
+                },
+                {
+                  "attrs": {
+                    "for": "vat"
+                  },
+                  "children": [],
+                  "tag": "label"
+                },
+                {
+                  "text": ")"
+                }
+              ],
+              "tag": "span"
+            },
+            {
+              "attrs": {
+                "invisible": "{\"left\":{\"field\":\"same_vat_partner_id\"},\"op\":\"or\",\"right\":{\"op\":\"not\",\"operand\":{\"field\":\"same_company_registry_partner_id\"}}}"
+              },
+              "children": [
+                {
+                  "attrs": {
+                    "context": "{\"dict\":{\"show_address\":{\"value\":false},\"show_vat\":{\"value\":false}}}",
+                    "name": "same_company_registry_partner_id"
+                  },
+                  "children": [],
+                  "tag": "field"
+                },
+                {
+                  "text": "(mismo"
+                },
+                {
+                  "attrs": {
+                    "for": "company_registry"
+                  },
+                  "children": [],
+                  "tag": "label"
+                },
+                {
+                  "text": ")"
+                }
+              ],
+              "tag": "span"
+            },
+            {
+              "attrs": {
+                "invisible": "{\"op\":\"not\",\"operand\":{\"left\":{\"left\":{\"field\":\"same_vat_partner_id\"},\"op\":\"and\",\"right\":{\"field\":\"same_company_registry_partner_id\"}},\"op\":\"and\",\"right\":{\"left\":{\"field\":\"same_vat_partner_id\"},\"op\":\"==\",\"right\":{\"field\":\"same_company_registry_partner_id\"}}}}"
+              },
+              "children": [
+                {
+                  "attrs": {
+                    "context": "{\"dict\":{\"show_address\":{\"value\":false},\"show_vat\":{\"value\":false}}}",
+                    "name": "same_vat_partner_id"
+                  },
+                  "children": [],
+                  "tag": "field"
+                },
+                {
+                  "text": "(mismo"
+                },
+                {
+                  "attrs": {
+                    "for": "vat"
+                  },
+                  "children": [],
+                  "tag": "label"
+                },
+                {
+                  "text": "y"
+                },
+                {
+                  "attrs": {
+                    "for": "company_registry"
+                  },
+                  "children": [],
+                  "tag": "label"
+                },
+                {
+                  "text": ")"
+                }
+              ],
+              "tag": "span"
+            },
+            {
+              "attrs": {
+                "invisible": "{\"op\":\"not\",\"operand\":{\"left\":{\"left\":{\"field\":\"same_vat_partner_id\"},\"op\":\"and\",\"right\":{\"field\":\"same_company_registry_partner_id\"}},\"op\":\"and\",\"right\":{\"left\":{\"field\":\"same_vat_partner_id\"},\"op\":\"!=\",\"right\":{\"field\":\"same_company_registry_partner_id\"}}}}"
+              },
+              "children": [
+                {
+                  "attrs": {
+                    "context": "{\"dict\":{\"show_address\":{\"value\":false},\"show_vat\":{\"value\":false}}}",
+                    "name": "same_vat_partner_id"
+                  },
+                  "children": [],
+                  "tag": "field"
+                },
+                {
+                  "text": "(mismo"
+                },
+                {
+                  "attrs": {
+                    "for": "vat"
+                  },
+                  "children": [],
+                  "tag": "label"
+                },
+                {
+                  "text": ") y"
+                },
+                {
+                  "attrs": {
+                    "context": "{\"dict\":{\"show_address\":{\"value\":false},\"show_vat\":{\"value\":false}}}",
+                    "name": "same_company_registry_partner_id"
+                  },
+                  "children": [],
+                  "tag": "field"
+                },
+                {
+                  "text": "(mismo"
+                },
+                {
+                  "attrs": {
+                    "for": "company_registry"
+                  },
+                  "children": [],
+                  "tag": "label"
+                },
+                {
+                  "text": ")"
+                }
+              ],
+              "tag": "span"
+            }
+          ],
+          "tag": "div"
+        },
+        {
+          "attrs": {},
+          "children": [
+            {
+              "attrs": {
+                "class": "oe_button_box",
+                "name": "button_box"
+              },
+              "children": [],
+              "tag": "div"
+            },
+            {
+              "attrs": {
+                "class": "oe_avatar",
+                "name": "image_1920",
+                "widget": "image"
+              },
+              "children": [],
+              "tag": "field"
+            },
+            {
+              "attrs": {
+                "class": "oe_title"
+              },
+              "children": [
+                {
+                  "attrs": {
+                    "name": "company_type",
+                    "options": "{'horizontal': true}",
+                    "widget": "radio"
+                  },
+                  "children": [],
+                  "tag": "field"
+                },
+                {
+                  "attrs": {},
+                  "children": [
+                    {
+                      "attrs": {
+                        "invisible": "{\"op\":\"not\",\"operand\":{\"field\":\"is_company\"}}",
+                        "name": "name",
+                        "placeholder": "p. ej., Maderas S.A.",
+                        "required": "{\"left\":{\"field\":\"type\"},\"op\":\"==\",\"right\":{\"value\":\"contact\"}}"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    },
+                    {
+                      "attrs": {
+                        "invisible": "{\"field\":\"is_company\"}",
+                        "name": "name",
+                        "placeholder": "p. ej., Brandon Freeman",
+                        "required": "{\"left\":{\"field\":\"type\"},\"op\":\"==\",\"right\":{\"value\":\"contact\"}}"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    }
+                  ],
+                  "tag": "h1"
+                },
+                {
+                  "attrs": {
+                    "name": "email",
+                    "placeholder": "Correo electrónico",
+                    "widget": "email"
+                  },
+                  "children": [],
+                  "tag": "field"
+                },
+                {
+                  "attrs": {
+                    "name": "phone",
+                    "placeholder": "Teléfono",
+                    "widget": "phone"
+                  },
+                  "children": [],
+                  "tag": "field"
+                }
+              ],
+              "tag": "div"
+            },
+            {
+              "attrs": {},
+              "children": [
+                {
+                  "attrs": {
+                    "name": "address"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "domain": "[[\"is_company\", \"=\", true]]",
+                        "invisible": "{\"field\":\"is_company\"}",
+                        "name": "parent_id",
+                        "placeholder": "Nombre de la compañía...",
+                        "string": "Compañía"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    },
+                    {
+                      "attrs": {
+                        "invisible": "{\"left\":{\"op\":\"not\",\"operand\":{\"field\":\"company_name\"}},\"op\":\"or\",\"right\":{\"field\":\"is_company\"}}",
+                        "name": "company_name"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    },
+                    {
+                      "attrs": {
+                        "invisible": "{\"left\":{\"field\":\"is_company\"},\"op\":\"or\",\"right\":{\"op\":\"not\",\"operand\":{\"field\":\"parent_id\"}}}",
+                        "name": "type"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    },
+                    {
+                      "attrs": {
+                        "class": "o_form_label o_td_label o_address_type",
+                        "name": "address_name"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "invisible": "{\"left\":{\"field\":\"is_company\"},\"op\":\"or\",\"right\":{\"left\":{\"field\":\"type\"},\"op\":\"!=\",\"right\":{\"value\":\"invoice\"}}}"
+                          },
+                          "children": [
+                            {
+                              "text": "Dirección de facturación"
+                            }
+                          ],
+                          "tag": "div"
+                        },
+                        {
+                          "attrs": {
+                            "invisible": "{\"left\":{\"field\":\"is_company\"},\"op\":\"or\",\"right\":{\"left\":{\"field\":\"type\"},\"op\":\"!=\",\"right\":{\"value\":\"delivery\"}}}"
+                          },
+                          "children": [
+                            {
+                              "text": "Dirección de entrega"
+                            }
+                          ],
+                          "tag": "div"
+                        },
+                        {
+                          "attrs": {
+                            "invisible": "{\"left\":{\"left\":{\"field\":\"is_company\"},\"op\":\"or\",\"right\":{\"left\":{\"field\":\"type\"},\"op\":\"!=\",\"right\":{\"value\":\"contact\"}}},\"op\":\"or\",\"right\":{\"op\":\"not\",\"operand\":{\"field\":\"parent_id\"}}}"
+                          },
+                          "children": [
+                            {
+                              "text": "Dirección de la empresa"
+                            }
+                          ],
+                          "tag": "div"
+                        },
+                        {
+                          "attrs": {
+                            "invisible": "{\"left\":{\"op\":\"not\",\"operand\":{\"field\":\"is_company\"}},\"op\":\"and\",\"right\":{\"left\":{\"left\":{\"field\":\"type\"},\"op\":\"in\",\"right\":{\"list\":[\"invoice\",\"delivery\"]}},\"op\":\"or\",\"right\":{\"left\":{\"left\":{\"field\":\"type\"},\"op\":\"==\",\"right\":{\"value\":\"contact\"}},\"op\":\"and\",\"right\":{\"field\":\"parent_id\"}}}}"
+                          },
+                          "children": [
+                            {
+                              "text": "Dirección"
+                            }
+                          ],
+                          "tag": "div"
+                        }
+                      ],
+                      "tag": "span"
+                    },
+                    {
+                      "attrs": {
+                        "class": "o_address_format"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "class": "o_address_street",
+                            "name": "street",
+                            "placeholder": "Calle..."
+                          },
+                          "children": [],
+                          "tag": "field"
+                        },
+                        {
+                          "attrs": {
+                            "class": "o_address_street",
+                            "name": "street2",
+                            "placeholder": "Calle 2..."
+                          },
+                          "children": [],
+                          "tag": "field"
+                        },
+                        {
+                          "attrs": {
+                            "class": "o_address_city",
+                            "name": "city",
+                            "placeholder": "Ciudad"
+                          },
+                          "children": [],
+                          "tag": "field"
+                        },
+                        {
+                          "attrs": {
+                            "class": "o_address_state",
+                            "name": "state_id",
+                            "placeholder": "Estado"
+                          },
+                          "children": [],
+                          "tag": "field"
+                        },
+                        {
+                          "attrs": {
+                            "class": "o_address_zip",
+                            "name": "zip",
+                            "placeholder": "Código postal"
+                          },
+                          "children": [],
+                          "tag": "field"
+                        },
+                        {
+                          "attrs": {
+                            "class": "o_address_country",
+                            "name": "country_id",
+                            "placeholder": "País"
+                          },
+                          "children": [],
+                          "tag": "field"
+                        }
+                      ],
+                      "tag": "div"
+                    }
+                  ],
+                  "tag": "group"
+                },
+                {
+                  "attrs": {
+                    "name": "details"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "invisible": "{\"field\":\"is_company\"}",
+                        "name": "function",
+                        "placeholder": "p. ej., Director de ventas"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    },
+                    {
+                      "attrs": {
+                        "name": "vat",
+                        "placeholder": "p. ej., BE0477472701"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    },
+                    {
+                      "attrs": {
+                        "name": "website",
+                        "placeholder": "p. ej., https://www.example.com",
+                        "string": "Sitio web",
+                        "widget": "url"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    },
+                    {
+                      "attrs": {
+                        "invisible": "{\"left\":{\"field\":\"active_lang_count\"},\"op\":\"<=\",\"right\":{\"value\":1}}",
+                        "name": "lang"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    },
+                    {
+                      "attrs": {
+                        "name": "category_id",
+                        "options": "{'color_field': 'color', 'no_create_edit': True}",
+                        "placeholder": "p. ej., \"B2B\", \"VIP\", \"Consultoría\", ...",
+                        "widget": "many2many_tags"
+                      },
+                      "children": [],
+                      "tag": "field"
+                    }
+                  ],
+                  "tag": "group"
+                }
+              ],
+              "tag": "group"
+            },
+            {
+              "attrs": {},
+              "children": [
+                {
+                  "attrs": {
+                    "name": "contact_addresses",
+                    "string": "Contactos"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "context": "{\"dict\":{\"default_city\":{\"field\":\"city\"},\"default_country_id\":{\"field\":\"country_id\"},\"default_lang\":{\"field\":\"lang\"},\"default_parent_id\":{\"field\":\"id\"},\"default_state_id\":{\"field\":\"state_id\"},\"default_street\":{\"field\":\"street\"},\"default_street2\":{\"field\":\"street2\"},\"default_type\":{\"left\":{\"left\":{\"field\":\"is_company\"},\"op\":\"and\",\"right\":{\"value\":\"contact\"}},\"op\":\"or\",\"right\":{\"value\":\"other\"}},\"default_zip\":{\"field\":\"zip\"}}}",
+                        "mode": "kanban",
+                        "name": "child_ids"
+                      },
+                      "children": [
+                        {
+                          "attrs": {},
+                          "children": [
+                            {
+                              "attrs": {
+                                "name": "image_128"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "name": "name"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "invisible": "{\"value\":1}",
+                                "name": "type"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "invisible": "{\"value\":1}",
+                                "name": "is_company"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "name": "email"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "name": "phone"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "invisible": "{\"left\":{\"op\":\"not\",\"operand\":{\"field\":\"function\"}},\"op\":\"or\",\"right\":{\"field\":\"is_company\"}}",
+                                "name": "function"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "invisible": "{\"left\":{\"field\":\"type\"},\"op\":\"==\",\"right\":{\"value\":\"contact\"}}",
+                                "name": "city"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "invisible": "{\"left\":{\"field\":\"type\"},\"op\":\"==\",\"right\":{\"value\":\"contact\"}}",
+                                "name": "country_id"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            }
+                          ],
+                          "tag": "kanban"
+                        },
+                        {
+                          "attrs": {
+                            "string": "Contacto / dirección"
+                          },
+                          "children": [
+                            {
+                              "attrs": {},
+                              "children": [
+                                {
+                                  "attrs": {
+                                    "name": "type",
+                                    "options": "{'horizontal': true}",
+                                    "required": "{\"value\":1}",
+                                    "widget": "radio"
+                                  },
+                                  "children": [],
+                                  "tag": "field"
+                                },
+                                {
+                                  "attrs": {
+                                    "class": "oe_avatar",
+                                    "name": "image_1920",
+                                    "widget": "image"
+                                  },
+                                  "children": [],
+                                  "tag": "field"
+                                },
+                                {
+                                  "attrs": {
+                                    "class": "oe_title"
+                                  },
+                                  "children": [
+                                    {
+                                      "attrs": {},
+                                      "children": [
+                                        {
+                                          "attrs": {
+                                            "name": "name",
+                                            "placeholder": "p. ej., Brandon Freeman",
+                                            "required": "{\"left\":{\"field\":\"type\"},\"op\":\"==\",\"right\":{\"value\":\"contact\"}}"
+                                          },
+                                          "children": [],
+                                          "tag": "field"
+                                        }
+                                      ],
+                                      "tag": "h1"
+                                    },
+                                    {
+                                      "attrs": {
+                                        "name": "email",
+                                        "placeholder": "Correo electrónico",
+                                        "widget": "email"
+                                      },
+                                      "children": [],
+                                      "tag": "field"
+                                    },
+                                    {
+                                      "attrs": {
+                                        "name": "phone",
+                                        "placeholder": "Teléfono",
+                                        "widget": "phone"
+                                      },
+                                      "children": [],
+                                      "tag": "field"
+                                    },
+                                    {
+                                      "attrs": {
+                                        "invisible": "{\"left\":{\"field\":\"is_company\"},\"op\":\"or\",\"right\":{\"left\":{\"field\":\"type\"},\"op\":\"!=\",\"right\":{\"value\":\"contact\"}}}",
+                                        "name": "function",
+                                        "placeholder": "Nombre del puesto"
+                                      },
+                                      "children": [],
+                                      "tag": "field"
+                                    }
+                                  ],
+                                  "tag": "div"
+                                },
+                                {
+                                  "attrs": {
+                                    "invisible": "{\"left\":{\"field\":\"type\"},\"op\":\"==\",\"right\":{\"value\":\"contact\"}}",
+                                    "name": "other_info"
+                                  },
+                                  "children": [
+                                    {
+                                      "attrs": {},
+                                      "children": [
+                                        {
+                                          "attrs": {
+                                            "class": "o_form_label o_td_label o_address_type"
+                                          },
+                                          "children": [
+                                            {
+                                              "attrs": {
+                                                "invisible": "{\"left\":{\"field\":\"type\"},\"op\":\"!=\",\"right\":{\"value\":\"invoice\"}}"
+                                              },
+                                              "children": [
+                                                {
+                                                  "text": "Dirección de facturación"
+                                                }
+                                              ],
+                                              "tag": "div"
+                                            },
+                                            {
+                                              "attrs": {
+                                                "invisible": "{\"left\":{\"field\":\"type\"},\"op\":\"!=\",\"right\":{\"value\":\"delivery\"}}"
+                                              },
+                                              "children": [
+                                                {
+                                                  "text": "Dirección de entrega"
+                                                }
+                                              ],
+                                              "tag": "div"
+                                            },
+                                            {
+                                              "attrs": {
+                                                "invisible": "{\"left\":{\"field\":\"type\"},\"op\":\"!=\",\"right\":{\"value\":\"other\"}}"
+                                              },
+                                              "children": [
+                                                {
+                                                  "text": "Dirección"
+                                                }
+                                              ],
+                                              "tag": "div"
+                                            }
+                                          ],
+                                          "tag": "span"
+                                        },
+                                        {
+                                          "attrs": {
+                                            "class": "o_address_format",
+                                            "name": "div_address"
+                                          },
+                                          "children": [
+                                            {
+                                              "attrs": {
+                                                "class": "o_address_street",
+                                                "name": "street",
+                                                "placeholder": "Calle..."
+                                              },
+                                              "children": [],
+                                              "tag": "field"
+                                            },
+                                            {
+                                              "attrs": {
+                                                "class": "o_address_street",
+                                                "name": "street2",
+                                                "placeholder": "Calle 2..."
+                                              },
+                                              "children": [],
+                                              "tag": "field"
+                                            },
+                                            {
+                                              "attrs": {
+                                                "class": "o_address_city",
+                                                "name": "city",
+                                                "placeholder": "Ciudad"
+                                              },
+                                              "children": [],
+                                              "tag": "field"
+                                            },
+                                            {
+                                              "attrs": {
+                                                "class": "o_address_state",
+                                                "name": "state_id",
+                                                "placeholder": "Estado"
+                                              },
+                                              "children": [],
+                                              "tag": "field"
+                                            },
+                                            {
+                                              "attrs": {
+                                                "class": "o_address_zip",
+                                                "name": "zip",
+                                                "placeholder": "Código postal"
+                                              },
+                                              "children": [],
+                                              "tag": "field"
+                                            },
+                                            {
+                                              "attrs": {
+                                                "class": "o_address_country",
+                                                "name": "country_id",
+                                                "placeholder": "País"
+                                              },
+                                              "children": [],
+                                              "tag": "field"
+                                            }
+                                          ],
+                                          "tag": "div"
+                                        }
+                                      ],
+                                      "tag": "group"
+                                    }
+                                  ],
+                                  "tag": "group"
+                                },
+                                {
+                                  "attrs": {},
+                                  "children": [
+                                    {
+                                      "attrs": {
+                                        "for": "comment"
+                                      },
+                                      "children": [],
+                                      "tag": "label"
+                                    },
+                                    {
+                                      "attrs": {
+                                        "name": "comment",
+                                        "nolabel": "1",
+                                        "placeholder": "Notas internas..."
+                                      },
+                                      "children": [],
+                                      "tag": "field"
+                                    }
+                                  ],
+                                  "tag": "group"
+                                },
+                                {
+                                  "attrs": {
+                                    "invisible": "{\"value\":1}",
+                                    "name": "is_company"
+                                  },
+                                  "children": [],
+                                  "tag": "field"
+                                },
+                                {
+                                  "attrs": {
+                                    "invisible": "{\"value\":true}",
+                                    "name": "lang"
+                                  },
+                                  "children": [],
+                                  "tag": "field"
+                                }
+                              ],
+                              "tag": "sheet"
+                            }
+                          ],
+                          "tag": "form"
+                        }
+                      ],
+                      "tag": "field"
+                    }
+                  ],
+                  "tag": "page"
+                },
+                {
+                  "attrs": {
+                    "name": "sales_purchases",
+                    "string": "Ventas y compras"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "name": "container_row_2"
+                      },
+                      "children": [
+                        {
+                          "attrs": {
+                            "name": "misc",
+                            "string": "Varios"
+                          },
+                          "children": [
+                            {
+                              "attrs": {
+                                "invisible": "{\"left\":{\"field\":\"parent_id\"},\"op\":\"or\",\"right\":{\"op\":\"not\",\"operand\":{\"field\":\"is_company\"}}}",
+                                "name": "company_registry"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "name": "ref",
+                                "string": "Referencia"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "name": "company_id",
+                                "placeholder": "Visible para todos",
+                                "readonly": "{\"field\":\"parent_id\"}"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
+                                "invisible": "{\"op\":\"not\",\"operand\":{\"field\":\"is_company\"}}",
+                                "name": "industry_id"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            }
+                          ],
+                          "tag": "group"
+                        }
+                      ],
+                      "tag": "group"
+                    }
+                  ],
+                  "tag": "page"
+                },
+                {
+                  "attrs": {
+                    "name": "internal_notes",
+                    "string": "Notas"
+                  },
+                  "children": [
+                    {
+                      "attrs": {
+                        "name": "comment",
+                        "placeholder": "Notas internas..."
+                      },
+                      "children": [],
+                      "tag": "field"
+                    }
+                  ],
+                  "tag": "page"
+                }
+              ],
+              "tag": "notebook"
+            }
+          ],
+          "tag": "sheet"
+        },
+        {
+          "attrs": {},
+          "children": [],
+          "tag": "chatter"
+        }
+      ],
+      "tag": "form"
+    },
+    "xml_id": "base.view_partner_form"
+  },
+  "request": "GET /api/v1/models/res.partner/views/form",
+  "status": 200
+}

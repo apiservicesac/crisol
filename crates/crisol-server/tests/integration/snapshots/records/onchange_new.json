@@ -1,0 +1,25 @@
+{
+  "body": {
+    "values": {
+      "active": true,
+      "active_lang_count": 2,
+      "color": 0,
+      "commercial_company_name": false,
+      "commercial_partner_id": false,
+      "company_type": "person",
+      "complete_name": false,
+      "is_company": false,
+      "lang": "en_US",
+      "parent_commercial_company_name": false,
+      "parent_commercial_partner_id": false,
+      "parent_name": false,
+      "same_company_registry_partner_id": false,
+      "same_vat_partner_id": false,
+      "type": "contact",
+      "tz": false,
+      "tz_offset": "+0000"
+    }
+  },
+  "request": "POST /api/v1/models/res.partner/onchange {\"values\":{}}",
+  "status": 200
+}

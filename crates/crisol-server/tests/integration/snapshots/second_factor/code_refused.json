@@ -1,0 +1,10 @@
+{
+  "body": {
+    "error": {
+      "code": "validation",
+      "message": "Verification failed, please double-check the 6-digit code"
+    }
+  },
+  "request": "POST /api/v1/session/mfa (wrong code)",
+  "status": 422
+}

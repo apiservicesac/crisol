@@ -15,6 +15,7 @@ Every commit leaves the repository green, so it can be reverted or bisected on i
 | Changed | Run |
 |---|---|
 | Any Rust code, data file, view or `.po` | `make fmt`, then `make lint` and `make test` |
+| An answer of the API, on purpose | `make snapshots` (rewrites `crates/crisol-server/tests/integration/snapshots/`), and read the diff: only the endpoints you meant to change |
 | The web client (`web/`) | `make web-check` (Prettier, ESLint, type check, unit tests and build, zero warnings) |
 | A screen the Playwright suite covers, or `web/e2e` | `make web-build`, `make e2e-server` in one terminal and `make web-e2e` in another |
 | A component of the design catalog, on purpose | `make web-e2e ARGS="--update-snapshots=changed designCatalog"` (against `make e2e-server`; it rewrites only the screenshots that differ), and look at them before committing |

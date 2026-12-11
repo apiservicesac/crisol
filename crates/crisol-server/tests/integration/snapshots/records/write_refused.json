@@ -1,0 +1,10 @@
+{
+  "body": {
+    "error": {
+      "code": "access_denied",
+      "message": "access denied (write) to `res.users` records [1]"
+    }
+  },
+  "request": "POST /api/v1/models/res.users/write {\"ids\":[1],\"values\":{\"name\":\"Not allowed\"}}",
+  "status": 403
+}

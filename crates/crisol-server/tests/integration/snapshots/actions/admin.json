@@ -1,0 +1,756 @@
+{
+  "body": [
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 1,
+      "model": "report.paperformat",
+      "name": "Configuración general del formato de papel",
+      "path": "paper-formats",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.paper_format_action"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "default_is_company": true
+      },
+      "domain": [],
+      "help": "Cree un contacto en su libreta de direcciones.",
+      "id": 2,
+      "model": "res.partner",
+      "name": "Contactos",
+      "path": "contacts",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "kanban",
+        "form"
+      ],
+      "xml_id": "base.action_partners"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Asigne etiquetas a sus contactos para organizarlos, filtrarlos y darles seguimiento.",
+      "id": 3,
+      "model": "res.partner.category",
+      "name": "Etiquetas de contacto",
+      "path": "contact-tags",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_partner_category_form"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Especifique industrias para clasificar sus contactos y elaborar reportes.",
+      "id": 4,
+      "model": "res.partner.industry",
+      "name": "Industrias",
+      "path": "industries",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.res_partner_industry_action"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Los bancos son las instituciones financieras en las que usted y sus contactos tienen sus cuentas.",
+      "id": 5,
+      "model": "res.bank",
+      "name": "Bancos",
+      "path": "banks",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_res_bank_form"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Desde aquí puede gestionar todas las cuentas bancarias vinculadas a usted y a sus contactos.",
+      "id": 6,
+      "model": "res.partner.bank",
+      "name": "Cuentas bancarias",
+      "path": "bank-accounts",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_res_partner_bank_account_form"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "default_is_company": true
+      },
+      "domain": [],
+      "help": false,
+      "id": 7,
+      "model": "res.company",
+      "name": "Compañías",
+      "path": "companies",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_companies"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 8,
+      "model": "res.users",
+      "name": "Usuarios",
+      "path": "users",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_users"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 9,
+      "model": "res.groups",
+      "name": "Grupos",
+      "path": "groups",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_groups"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 10,
+      "model": "res.groups.privilege",
+      "name": "Privilegios",
+      "path": "privileges",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_privileges"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "default_effect": "restrict"
+      },
+      "domain": [
+        [
+          "effect",
+          "in",
+          [
+            "restrict",
+            "deny"
+          ]
+        ]
+      ],
+      "help": "Cree una restricción: los registros a los que se limita un grupo, un usuario o todos, o que nunca ven.",
+      "id": 11,
+      "model": "crisol.grant",
+      "name": "Restricciones",
+      "path": "restrictions",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_restrictions"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "search_default_group_model": 1
+      },
+      "domain": [],
+      "help": "Oculte un campo o hágalo de solo lectura para un grupo, un usuario o todos.",
+      "id": 12,
+      "model": "crisol.field.access",
+      "name": "Acceso a campos",
+      "path": "field-access",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_field_access"
+    },
+    {
+      "binding_model": "res.users",
+      "context": {
+        "active_id_field": "user_id"
+      },
+      "domain": [],
+      "help": false,
+      "id": 13,
+      "model": "crisol.access.explain",
+      "name": "Explicar acceso",
+      "path": "access-explain",
+      "target": "new",
+      "view_modes": [
+        "form"
+      ],
+      "xml_id": "base.action_access_explain"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "active_test": false
+      },
+      "domain": [],
+      "help": false,
+      "id": 14,
+      "model": "res.currency",
+      "name": "Monedas",
+      "path": "currencies",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_currencies"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 15,
+      "model": "res.currency.rate",
+      "name": "Tasas de cambio",
+      "path": "currency-rates",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_currency_rates"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 16,
+      "model": "res.country",
+      "name": "Países",
+      "path": "countries",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_countries"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 17,
+      "model": "res.country.state",
+      "name": "Estados federales",
+      "path": "country-states",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_country_states"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 18,
+      "model": "res.country.group",
+      "name": "Grupo de países",
+      "path": "country-groups",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_country_groups"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 19,
+      "model": "res.lang",
+      "name": "Idiomas",
+      "path": "languages",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_languages"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "search_default_allow": 1
+      },
+      "domain": [],
+      "help": "Cree un permiso: lo que un grupo, un usuario o todos pueden hacer en un modelo.",
+      "id": 20,
+      "model": "crisol.grant",
+      "name": "Permisos de acceso",
+      "path": "access-rights",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_access"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 21,
+      "model": "ir.sequence",
+      "name": "Secuencias",
+      "path": "sequences",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_sequences"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "search_default_app": 1
+      },
+      "domain": [],
+      "help": "No se encontró ningún módulo. Pruebe con otros criterios de búsqueda.",
+      "id": 22,
+      "model": "ir.module.module",
+      "name": "Aplicaciones",
+      "path": "apps",
+      "target": "current",
+      "view_modes": [
+        "kanban",
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_modules"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "module": "general_settings"
+      },
+      "domain": [],
+      "help": false,
+      "id": 23,
+      "model": "res.config.settings",
+      "name": "Ajustes",
+      "path": "settings",
+      "target": "current",
+      "view_modes": [
+        "form"
+      ],
+      "xml_id": "base.action_general_configuration"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 24,
+      "model": "res.users.apikeys",
+      "name": "Listado de claves API",
+      "path": "api-keys",
+      "target": "current",
+      "view_modes": [
+        "list"
+      ],
+      "xml_id": "base.action_apikeys_admin"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [
+        [
+          "active",
+          "=",
+          false
+        ]
+      ],
+      "help": false,
+      "id": 25,
+      "model": "res.lang",
+      "name": "Añadir idiomas",
+      "path": "add-languages",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_view_base_language_install"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 26,
+      "model": "ir.default",
+      "name": "Valores por defecto del usuario",
+      "path": "user-defined-defaults",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.ir_default_menu_action"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 27,
+      "model": "ir.config_parameter",
+      "name": "Parámetros del sistema",
+      "path": "system-parameters",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.ir_config_list_action"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "active_id_field": "res_id",
+        "active_model_field": "res_model"
+      },
+      "domain": [
+        [
+          "res_field",
+          "=",
+          false
+        ]
+      ],
+      "help": "Los archivos adjuntos son archivos y enlaces adjuntos a registros o guardados por separado.",
+      "id": 28,
+      "model": "ir.attachment",
+      "name": "Archivos adjuntos",
+      "path": "attachments",
+      "target": "current",
+      "view_modes": [
+        "kanban",
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_attachment"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Gestione y personalice los elementos disponibles y mostrados en el menú de Crisol. Puede eliminar un elemento marcando la casilla al inicio de cada línea y luego eliminarlo con el botón que aparece. Los elementos se pueden asignar a grupos específicos para que solo algunos usuarios del sistema puedan acceder a ellos.",
+      "id": 29,
+      "model": "ir.ui.menu",
+      "name": "Elementos del menú",
+      "path": "menu-items",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.grant_menu_access"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 30,
+      "model": "ir.actions.report",
+      "name": "Reportes",
+      "path": "reports",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.ir_action_report"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 31,
+      "model": "ir.actions.act_window",
+      "name": "Acciones de ventana",
+      "path": "window-actions",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.ir_action_window"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Las vistas le permiten personalizar cada pantalla de Crisol. Puede añadir campos nuevos, moverlos, renombrarlos o eliminar los que no necesite.",
+      "id": 32,
+      "model": "ir.ui.view",
+      "name": "Vistas",
+      "path": "views",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_ui_view"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 33,
+      "model": "ir.model",
+      "name": "Modelos",
+      "path": "models",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_model_model"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 34,
+      "model": "ir.model.fields",
+      "name": "Campos",
+      "path": "fields",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_model_fields"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 35,
+      "model": "ir.model.fields.selection",
+      "name": "Opciones de campos de selección",
+      "path": "fields-selection",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_model_fields_selection"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 36,
+      "model": "decimal.precision",
+      "name": "Precisión decimal",
+      "path": "decimal-accuracy",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_decimal_precision_form"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 37,
+      "model": "ir.model.data",
+      "name": "Identificadores externos",
+      "path": "external-identifiers",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_model_data"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 38,
+      "model": "res.device",
+      "name": "Dispositivos de usuarios",
+      "path": "user-device",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "kanban",
+        "form"
+      ],
+      "xml_id": "base.action_user_device"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "search_default_all": 1
+      },
+      "domain": [],
+      "help": false,
+      "id": 39,
+      "model": "ir.cron",
+      "name": "Acciones planificadas",
+      "path": "crons",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.ir_cron_act"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 40,
+      "model": "ir.cron.trigger",
+      "name": "Activadores de tareas programadas",
+      "path": "cron-triggers",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.ir_cron_trigger_action"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Aquí aparece el trabajo que las acciones planificadas o los módulos ponen en cola para los procesos en segundo plano.",
+      "id": 41,
+      "model": "crisol.job",
+      "name": "Trabajos",
+      "path": "jobs",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.crisol_job_action"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": "Todavía no hay servidores salientes",
+      "id": 42,
+      "model": "ir.mail_server",
+      "name": "Servidores de correo de salida",
+      "path": "mail-servers",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.action_ir_mail_server_list"
+    },
+    {
+      "binding_model": false,
+      "context": {},
+      "domain": [],
+      "help": false,
+      "id": 43,
+      "model": "ir.filters",
+      "name": "Filtros definidos por el usuario",
+      "path": "user-filters",
+      "target": "current",
+      "view_modes": [
+        "list",
+        "form"
+      ],
+      "xml_id": "base.actions_ir_filters_view"
+    },
+    {
+      "binding_model": false,
+      "context": {
+        "dialog_size": "extra-large"
+      },
+      "domain": [],
+      "help": false,
+      "id": 44,
+      "model": "base.document.layout",
+      "name": "Configure el diseño de sus documentos",
+      "path": "document-layout",
+      "target": "new",
+      "view_modes": [
+        "form"
+      ],
+      "xml_id": "web.action_base_document_layout_configurator"
+    }
+  ],
+  "request": "GET /api/v1/actions",
+  "status": 200
+}

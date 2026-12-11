@@ -1,0 +1,5 @@
+{
+  "body": [],
+  "request": "GET /api/v1/reports?model=res.users",
+  "status": 200
+}

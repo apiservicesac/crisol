@@ -53,6 +53,19 @@ impl ApiTestClient {
         (answer.status, answer.json(), answer.cookie())
     }
 
+    /// A JSON call with extra headers, answered whole.
+    pub(crate) async fn exchange(
+        &self,
+        method: &str,
+        path: &str,
+        cookie: Option<&str>,
+        body: Value,
+        headers: &[(&str, &str)],
+    ) -> ApiAnswer {
+        self.send(Self::request(method, path, cookie, body, headers))
+            .await
+    }
+
     /// A multipart POST with text fields and `(file name, bytes)` files.
     pub(crate) async fn upload(
         &self,

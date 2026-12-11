@@ -1,0 +1,60 @@
+{
+  "body": {
+    "records": [
+      {
+        "child_ids": [
+          5
+        ],
+        "city": "Lima",
+        "email": false,
+        "id": 4,
+        "is_company": true,
+        "name": "Acme",
+        "parent_id": false
+      },
+      {
+        "child_ids": [],
+        "city": false,
+        "email": false,
+        "id": 2,
+        "is_company": false,
+        "name": "Administrator",
+        "parent_id": false
+      },
+      {
+        "child_ids": [],
+        "city": false,
+        "email": "ana@acme.example",
+        "id": 5,
+        "is_company": false,
+        "name": "Ana Acme",
+        "parent_id": [
+          4,
+          "Acme"
+        ]
+      },
+      {
+        "child_ids": [],
+        "city": "Cusco",
+        "email": false,
+        "id": 6,
+        "is_company": false,
+        "name": "Beta",
+        "parent_id": false
+      },
+      {
+        "child_ids": [],
+        "city": false,
+        "email": false,
+        "id": 1,
+        "is_company": true,
+        "name": "My Company",
+        "parent_id": false
+      }
+    ],
+    "total": 5,
+    "total_limited": false
+  },
+  "request": "POST /api/v1/models/res.partner/search_read {\"domain\":[[\"name\",\"ilike\",\"a\"]],\"fields\":[\"name\",\"parent_id\",\"email\",\"is_company\",\"city\",\"child_ids\"],\"limit\":10,\"order\":\"name\"}",
+  "status": 200
+}

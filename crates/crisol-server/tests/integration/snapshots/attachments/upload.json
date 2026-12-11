@@ -1,0 +1,28 @@
+{
+  "body": {
+    "attachments": [
+      {
+        "checksum": "096d13eda09b562b3eaa39836d9d553d25c07a1d4877f59445bd0b0ed77a9745",
+        "file_size": 17,
+        "id": 1,
+        "mimetype": "application/pdf",
+        "name": "contract.pdf",
+        "res_id": 4,
+        "res_model": "res.partner",
+        "type": "binary"
+      },
+      {
+        "checksum": "ab5aa97074c454a0632057e704220d9a6678fbf773a0a5806fc09b8173b07309",
+        "file_size": 5,
+        "id": 2,
+        "mimetype": "text/plain",
+        "name": "notes.txt",
+        "res_id": 4,
+        "res_model": "res.partner",
+        "type": "binary"
+      }
+    ]
+  },
+  "request": "POST /api/v1/attachments (contract.pdf, notes.txt on a partner)",
+  "status": 200
+}

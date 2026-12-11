@@ -1,0 +1,10 @@
+{
+  "body": {
+    "error": {
+      "code": "not_authenticated",
+      "message": "wrong login or password"
+    }
+  },
+  "request": "POST /api/v1/session/login (wrong password)",
+  "status": 401
+}

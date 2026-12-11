@@ -1,0 +1,16 @@
+{
+  "body": {
+    "results": [
+      [
+        4,
+        "Acme"
+      ],
+      [
+        5,
+        "Acme, Ana Acme"
+      ]
+    ]
+  },
+  "request": "POST /api/v1/models/res.partner/name_search {\"query\":\"acme\"}",
+  "status": 200
+}

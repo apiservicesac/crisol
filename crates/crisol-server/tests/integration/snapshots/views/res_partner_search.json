@@ -1,0 +1,132 @@
+{
+  "body": {
+    "arch": {
+      "attrs": {
+        "string": "Buscar contacto"
+      },
+      "children": [
+        {
+          "attrs": {
+            "name": "complete_name",
+            "string": "Nombre"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "domain": "[[\"is_company\", \"=\", true]]",
+            "name": "parent_id",
+            "operator": "child_of"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "email"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "phone"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "category_id",
+            "operator": "child_of",
+            "string": "Etiqueta"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "vat"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
+            "name": "ref"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {},
+          "children": [],
+          "tag": "separator"
+        },
+        {
+          "attrs": {
+            "domain": "[[\"is_company\", \"=\", false]]",
+            "name": "type_person",
+            "string": "Personas"
+          },
+          "children": [],
+          "tag": "filter"
+        },
+        {
+          "attrs": {
+            "domain": "[[\"is_company\", \"=\", true]]",
+            "name": "type_company",
+            "string": "Compañías"
+          },
+          "children": [],
+          "tag": "filter"
+        },
+        {
+          "attrs": {},
+          "children": [],
+          "tag": "separator"
+        },
+        {
+          "attrs": {
+            "domain": "[[\"active\", \"=\", false]]",
+            "name": "inactive",
+            "string": "Archivados"
+          },
+          "children": [],
+          "tag": "filter"
+        },
+        {
+          "attrs": {
+            "name": "group_by"
+          },
+          "children": [
+            {
+              "attrs": {
+                "group_by": "parent_id",
+                "name": "group_company",
+                "string": "Compañía"
+              },
+              "children": [],
+              "tag": "filter"
+            },
+            {
+              "attrs": {
+                "group_by": "country_id",
+                "name": "group_country",
+                "string": "País"
+              },
+              "children": [],
+              "tag": "filter"
+            }
+          ],
+          "tag": "group"
+        }
+      ],
+      "tag": "search"
+    },
+    "xml_id": "base.view_partner_search"
+  },
+  "request": "GET /api/v1/models/res.partner/views/search",
+  "status": 200
+}
