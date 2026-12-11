@@ -9,7 +9,7 @@ Crisol's permission engine follows Odoo 19/20's groups, `ir.model.access`, `ir.r
 | `res.groups` | Groups: `name`, `privilege_id`, `sequence`, `comment`, `share`, `implied_ids`, `user_ids`. |
 | `res.groups.privilege` | One line of the user form, whose options are its groups, lowest first (Odoo 19). `category_id` is its application. |
 | `ir.module.category` | Applications privileges are grouped by (User types, Master Data, Administration...). |
-| `crisol.grant` | A permission: `model` (or `*`), `effect` (`allow`, `restrict`, `deny`), subject (`group_id`, `user_id`, or neither for everyone), `operations`, `scope`, `related_field`, `domain`, `active`, `note`. `perm_read`, `perm_create`, `perm_write`, `perm_unlink`, `perm_archive`, `perm_export`, `perm_import` and `perm_print` are one checkbox per standard operation, as Odoo's `ir.model.access`: computed from `operations` and written back to it (`GrantOperationFlag`), keeping its named operations. |
+| `crisol.grant` | A permission: `model` (or `*`), `effect` (`allow`, `restrict`, `deny`), subject (`group_id`, `user_id`, or neither for everyone), `operations`, `scope`, `related_field`, `domain`, `active`, `note`, and `imported_from` for the grants an import created. `perm_read`, `perm_create`, `perm_write`, `perm_unlink`, `perm_archive`, `perm_export`, `perm_import` and `perm_print` are one checkbox per standard operation, as Odoo's `ir.model.access`: computed from `operations` and written back to it (`GrantOperationFlag`), keeping its named operations. |
 | `crisol.field.access` | `hidden`, `readonly` or `editable` for a field (`model` and `field` names) of a model, for a group, a user or everyone. `field_id` points at the field's `ir.model.fields` record, kept from the names by `FieldAccessLink` in the same transaction, so the field's form lists its entries (`access_ids`). Groups list their permissions and field access (`grant_ids`, `field_access_ids`). |
 | `crisol.permission.state` | The permission generation, see "Cache". |
 
@@ -82,7 +82,7 @@ Data files named `ir.model.access.csv` or `ir.access.csv`, and `ir.rule`, `ir.ac
 | group `ir.rule` | `allow` grant per group with the domain; its operations are taken out of that group's imported access grants on the model, as Odoo 20 merged them |
 | `ir.access` with group / without | `allow` / `restrict` grant; `[(field, 'access', op)]` becomes the `related` scope |
 
-Python domains are translated (`user.id`, `uid`, `company_ids`, `user.partner_id.id`, `user.company_id.id`, `user.groups_id.ids`, literals, tuples, `&`, `|`, `!`); a domain that cannot be translated leaves the grant inactive with the reason in `note`. A group rule whose group has no access row on the model gives its operations and is reported for review.
+Python domains are translated (`user.id`, `uid`, `company_ids`, `user.partner_id.id`, `user.company_id.id`, `user.groups_id.ids`, literals, tuples, `&`, `|`, `!`); a domain that cannot be translated leaves the grant inactive with the reason in `note`. Every imported grant records the kind of row it came from in `imported_from` (`model_access`, `record_rule`, `access`); a group rule narrows the grants marked `model_access`. Base 0.3.0 marks the grants imported before the field existed, recognized by their note. A group rule whose group has no access row on the model gives its operations and is reported for review.
 
 ## Screens
 

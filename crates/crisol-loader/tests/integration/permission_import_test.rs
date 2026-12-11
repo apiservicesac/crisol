@@ -131,9 +131,9 @@ async fn access_rows_rules_and_ir_access_become_permissions() {
         .search_read(
             "crisol.grant",
             &Domain::condition(
-                "note",
-                DomainOperator::InsensitiveLike,
-                json!("Imported from Odoo"),
+                AccessFileImporter::IMPORTED_FROM,
+                DomainOperator::NotEqual,
+                json!(false),
             ),
             &[
                 "name",
@@ -144,6 +144,8 @@ async fn access_rows_rules_and_ir_access_become_permissions() {
                 "related_field",
                 "active",
                 "group_id",
+                "imported_from",
+                "note",
             ],
             &SearchOptions::new().include_archived(),
         )
@@ -165,8 +167,11 @@ async fn access_rows_rules_and_ir_access_become_permissions() {
     assert_eq!(everyone.get("group_id"), Some(&Value::Null));
     let named = grant(&rows, "Named partners only");
     assert_eq!(text(&named, "effect"), "restrict");
+    assert_eq!(text(&access, "imported_from"), "model_access");
+    assert_eq!(text(&own, "imported_from"), "record_rule");
     let untranslatable = grant(&rows, "Today only");
     assert_eq!(untranslatable.get("active"), Some(&Value::Boolean(false)));
+    assert!(text(&untranslatable, "note").starts_with("Inactive: "));
     let states = grant(&rows, "States follow their country");
     assert_eq!(
         (

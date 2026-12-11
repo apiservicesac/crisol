@@ -14,6 +14,14 @@ impl AccessFileKind {
         }
     }
 
+    pub fn imported_from(self) -> &'static str {
+        match self {
+            Self::ModelAccess => "model_access",
+            Self::RecordRule => "record_rule",
+            Self::Access => "access",
+        }
+    }
+
     pub(crate) fn from_model(model: &str) -> Option<Self> {
         [Self::ModelAccess, Self::RecordRule, Self::Access]
             .into_iter()

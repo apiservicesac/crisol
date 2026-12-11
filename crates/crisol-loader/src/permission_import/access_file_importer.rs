@@ -11,9 +11,7 @@ pub struct AccessFileImporter;
 
 impl AccessFileImporter {
     pub const GRANT_MODEL: &'static str = "crisol.grant";
-    pub(crate) const IMPORTED_ACCESS: &'static str = "Imported from Odoo ir.model.access";
-    pub(crate) const IMPORTED_RULE: &'static str = "Imported from Odoo ir.rule";
-    pub(crate) const IMPORTED_ACCESS_20: &'static str = "Imported from Odoo ir.access";
+    pub const IMPORTED_FROM: &'static str = "imported_from";
     const MODEL_PREFIX: &'static str = "model_";
 
     pub async fn import(
@@ -68,12 +66,9 @@ impl AccessFileImporter {
             .with(ModelSchema::ACTIVE, permission.active)
             .with("scope", "all")
             .with("domain", Value::Null)
-            .with("related_field", Value::Null);
-        let mut note = match permission.source {
-            AccessFileKind::ModelAccess => Self::IMPORTED_ACCESS.to_owned(),
-            AccessFileKind::RecordRule => Self::IMPORTED_RULE.to_owned(),
-            AccessFileKind::Access => Self::IMPORTED_ACCESS_20.to_owned(),
-        };
+            .with("related_field", Value::Null)
+            .with("note", Value::Null)
+            .with(Self::IMPORTED_FROM, permission.source.imported_from());
         match ImportedDomainTranslator::translate(permission.domain.as_deref().unwrap_or_default())
         {
             Ok(ImportedDomain::Records(Some(domain))) => {
@@ -86,13 +81,12 @@ impl AccessFileImporter {
             }
             Err(reason) => {
                 values.insert(ModelSchema::ACTIVE, Value::Boolean(false));
-                note = format!("{note}; inactive: {reason}");
+                values.insert("note", Value::Text(format!("Inactive: {reason}")));
                 report
                     .warnings
                     .push(format!("{label}: left inactive, {reason}"));
             }
         }
-        values.insert("note", Value::Text(note));
         let restriction = groups.is_empty() && permission.source != AccessFileKind::ModelAccess;
         values.insert(
             "effect",
@@ -141,7 +135,10 @@ impl AccessFileImporter {
     ) -> Result<Vec<String>, LoaderError> {
         let domain = Domain::equal("model", json!(model))
             .and(Domain::equal("group_id", json!(group_id)))
-            .and(Domain::equal("note", json!(Self::IMPORTED_ACCESS)));
+            .and(Domain::equal(
+                Self::IMPORTED_FROM,
+                json!(AccessFileKind::ModelAccess.imported_from()),
+            ));
         let grants = environment
             .search_read(
                 Self::GRANT_MODEL,

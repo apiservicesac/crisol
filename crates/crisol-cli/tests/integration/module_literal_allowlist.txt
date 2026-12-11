@@ -12,9 +12,6 @@
 1 crates/crisol-core/src/access/base_groups.rs base.group_user
 1 crates/crisol-jobs/src/models/cron.rs base.autovacuum
 1 crates/crisol-jobs/src/models/job.rs base.autovacuum
-1 crates/crisol-loader/src/permission_import/access_file_importer.rs ir.access
-1 crates/crisol-loader/src/permission_import/access_file_importer.rs ir.model.access
-1 crates/crisol-loader/src/permission_import/access_file_importer.rs ir.rule
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.access
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.model.access
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.rule
