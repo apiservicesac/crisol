@@ -1,7 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crisol_core::{
-    BoxFuture, ComputeSource, FieldComputation, FieldDefinition, FieldKind, FieldValues, Value,
+    BoxFuture, ComputeSource, CrisolError, FieldComputation, FieldDefinition, FieldKind,
+    FieldValues, Value,
 };
 use sqlx::Row;
 
@@ -498,26 +499,27 @@ impl CreateExecutor {
         }
         for (field_name, (owners, targets)) in pairs {
             let field = schema.field(field_name)?;
-            if let FieldKind::Many2many {
+            let FieldKind::Many2many {
                 relation,
                 column,
                 comodel_column,
                 ..
             } = &field.kind
-            {
-                let mut parameters = SqlParameters::new();
-                let owners = parameters.push_ids(&owners);
-                let targets = parameters.push_ids(&targets);
-                let sql = format!(
-                    "INSERT INTO {} ({}, {}) SELECT * FROM unnest({owners}, {targets}) ON CONFLICT DO NOTHING",
-                    SqlIdentifier::quote(relation)?,
-                    SqlIdentifier::quote(column)?,
-                    SqlIdentifier::quote(comodel_column)?
-                );
-                environment
-                    .execute(SqlStatement::new(sql, parameters))
-                    .await?;
-            }
+            else {
+                return Err(Self::not_relational(schema, field_name));
+            };
+            let mut parameters = SqlParameters::new();
+            let owners = parameters.push_ids(&owners);
+            let targets = parameters.push_ids(&targets);
+            let sql = format!(
+                "INSERT INTO {} ({}, {}) SELECT * FROM unnest({owners}, {targets}) ON CONFLICT DO NOTHING",
+                SqlIdentifier::quote(relation)?,
+                SqlIdentifier::quote(column)?,
+                SqlIdentifier::quote(comodel_column)?
+            );
+            environment
+                .execute(SqlStatement::new(sql, parameters))
+                .await?;
         }
         Ok(())
     }
@@ -557,17 +559,27 @@ impl CreateExecutor {
         for (id, relations) in ids.iter().zip(relational) {
             for (field_name, children) in relations.children {
                 let field = schema.field(&field_name)?;
-                if let FieldKind::One2many { inverse, .. } = &field.kind {
-                    let rows = grouped.entry(field_name.clone()).or_default();
-                    rows.extend(children.into_iter().map(|child| child.with(inverse, *id)));
-                }
+                let FieldKind::One2many { inverse, .. } = &field.kind else {
+                    return Err(Self::not_relational(schema, &field_name));
+                };
+                let rows = grouped.entry(field_name.clone()).or_default();
+                rows.extend(children.into_iter().map(|child| child.with(inverse, *id)));
             }
         }
         for (field_name, rows) in grouped {
-            if let Some(comodel) = schema.field(&field_name)?.kind.comodel() {
-                Self::create(environment, comodel, rows).await?;
-            }
+            let Some(comodel) = schema.field(&field_name)?.kind.comodel() else {
+                return Err(Self::not_relational(schema, &field_name));
+            };
+            Self::create(environment, comodel, rows).await?;
         }
         Ok(())
+    }
+
+    fn not_relational(schema: &ModelSchema, field_name: &str) -> OrmError {
+        CrisolError::Internal(format!(
+            "`{}.{field_name}` was sorted as a relation but is not one",
+            schema.name
+        ))
+        .into()
     }
 }
