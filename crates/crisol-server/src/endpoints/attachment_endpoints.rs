@@ -134,12 +134,7 @@ impl AttachmentEndpoints {
                 (scope.environment, attachment, true)
             }
             Err(error) if error.status == StatusCode::UNAUTHORIZED => {
-                let mut environment = Environment::begin_with(
-                    state.registry.current(),
-                    &state.pool,
-                    &state.environment_services(),
-                )
-                .await?;
+                let mut environment = state.begin_environment().await?;
                 let Ok(attachment) = Self::attachment(&mut environment, id).await else {
                     return Err(error);
                 };

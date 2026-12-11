@@ -1,7 +1,9 @@
 use std::sync::Arc;
 
 use crisol_loader::{CatalogLanguageLoader, TranslationCatalog};
-use crisol_orm::{AttachmentStore, EnvironmentServices, Module, PdfEngine, RegistryHandle};
+use crisol_orm::{
+    AttachmentStore, Environment, EnvironmentServices, Module, OrmError, PdfEngine, RegistryHandle,
+};
 use crisol_security::{AttemptLimiter, PermissionEngine};
 use ipnet::IpNet;
 use sqlx::PgPool;
@@ -41,8 +43,17 @@ pub struct ServerState {
 }
 
 impl ServerState {
-    /// The services every environment of a request begins with.
-    pub fn environment_services(&self) -> EnvironmentServices {
+    /// A transaction on the current registry with the services of a request.
+    pub async fn begin_environment(&self) -> Result<Environment, OrmError> {
+        Environment::begin_with(
+            self.registry.current(),
+            &self.pool,
+            &self.environment_services(),
+        )
+        .await
+    }
+
+    fn environment_services(&self) -> EnvironmentServices {
         EnvironmentServices {
             attachment_store: Some(self.attachment_store.clone()),
             pdf_engine: self.pdf_engine.clone(),

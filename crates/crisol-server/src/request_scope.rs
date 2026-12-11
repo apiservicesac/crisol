@@ -43,12 +43,7 @@ impl RequestScope {
     pub(crate) const BEARER_PREFIX: &'static str = "Bearer ";
 
     pub(crate) async fn open(state: &ServerState, headers: &HeaderMap) -> Result<Self, ApiError> {
-        let mut environment = Environment::begin_with(
-            state.registry.current(),
-            &state.pool,
-            &state.environment_services(),
-        )
-        .await?;
+        let mut environment = state.begin_environment().await?;
         let (mut user, mut policy) = match Self::bearer_key(headers) {
             Some(key) => {
                 let user = ApiKeyAuthenticator::resolve(&mut environment, key).await?;

@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crisol_core::{Domain, FieldValues, Value};
 use crisol_loader::{InstallReport, ModuleInstaller, OrphanCleaner};
-use crisol_orm::{Environment, Module, RegistryBuilder, SearchOptions};
+use crisol_orm::{Module, RegistryBuilder, SearchOptions};
 use serde_json::json;
 
 use crate::{ApiError, ServerState};
@@ -24,10 +24,8 @@ impl ModuleOperations {
     pub const UNINSTALLED: &'static str = "uninstalled";
 
     pub async fn apply_pending(state: &ServerState) -> Result<(), ApiError> {
-        let current = state.registry.current();
-        let mut environment =
-            Environment::begin_with(current.clone(), &state.pool, &state.environment_services())
-                .await?;
+        let mut environment = state.begin_environment().await?;
+        let current = environment.registry().clone();
         let pending = environment
             .search_read(
                 Self::MODULE_MODEL,

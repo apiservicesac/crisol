@@ -6,8 +6,7 @@ use axum::extract::{Query, State};
 use axum::http::{HeaderMap, Method, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use crisol_orm::{
-    Environment, ModuleRoute, RouteAccess, RouteAttemptKey, RouteMethod, RouteRequest,
-    RouteResponse,
+    ModuleRoute, RouteAccess, RouteAttemptKey, RouteMethod, RouteRequest, RouteResponse,
 };
 use crisol_security::{AttemptKind, Authenticator};
 use serde_json::Value as JsonValue;
@@ -62,7 +61,7 @@ impl ModuleRouteEndpoints {
         mut request: RouteRequest,
         headers: HeaderMap,
     ) -> Result<Response, ApiError> {
-        let mut environment = Self::environment(&state).await?;
+        let mut environment = state.begin_environment().await?;
         let pending = match route.access() {
             RouteAccess::Public => None,
             RouteAccess::PendingSession => {
@@ -124,7 +123,7 @@ impl ModuleRouteEndpoints {
         route: &dyn ModuleRoute,
         request: &RouteRequest,
     ) -> Result<(), ApiError> {
-        let mut environment = Self::environment(state).await?;
+        let mut environment = state.begin_environment().await?;
         environment
             .as_superuser(async |environment| route.handle(environment, request).await)
             .await?;
@@ -171,15 +170,6 @@ impl ModuleRouteEndpoints {
             client_address: client.ip_address,
             user_id: None,
         })
-    }
-
-    async fn environment(state: &ServerState) -> Result<Environment, ApiError> {
-        Ok(Environment::begin_with(
-            state.registry.current(),
-            &state.pool,
-            &state.environment_services(),
-        )
-        .await?)
     }
 
     fn unknown() -> ApiError {
