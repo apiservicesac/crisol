@@ -1,6 +1,3 @@
-/// The string literals of a Rust source file, comments left out: plain,
-/// raw and byte strings, each with its escapes turned into spaces so a
-/// `\n` never glues itself to the word after it.
 pub(crate) struct RustStringLiterals {
     characters: Vec<char>,
     position: usize,
@@ -46,7 +43,6 @@ impl RustStringLiterals {
         }
     }
 
-    /// Block comments nest in Rust.
     fn skip_block_comment(&mut self) {
         let mut depth = 0;
         while let Some(character) = self.peek(0) {
@@ -71,7 +67,6 @@ impl RustStringLiterals {
         }
     }
 
-    /// `'a'`, `'\''` and `'\u{e9}'` are characters; `'a` alone is a lifetime.
     fn skip_character_or_lifetime(&mut self) {
         if self.peek(1) == Some('\\') {
             self.position += 2;
@@ -86,7 +81,6 @@ impl RustStringLiterals {
         }
     }
 
-    /// `r"…"`, `r#"…"#`, `b"…"` or `br#"…"#`, not an identifier such as `bar`.
     fn starts_raw_or_byte_string(&self) -> bool {
         let mut offset = usize::from(self.peek(0) == Some('b'));
         if self.peek(offset) == Some('r') {

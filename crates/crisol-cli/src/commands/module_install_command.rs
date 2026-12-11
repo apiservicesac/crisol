@@ -7,10 +7,6 @@ use sqlx::postgres::PgPoolOptions;
 use crate::installed_modules::InstalledModules;
 use crate::module_catalog::ModuleCatalog;
 
-/// `crisol module-install sale,stock`: one transaction, all or nothing. The
-/// modules already installed are updated with them, as Odoo keeps every
-/// installed module in its registry; their records no longer shipped are
-/// removed.
 pub(crate) struct ModuleInstallCommand;
 
 impl ModuleInstallCommand {

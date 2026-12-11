@@ -13,8 +13,6 @@ use crisol_orm::{Module, RegistryBuilder, RouteMethod};
 use crisol_server::OpenApiDocument;
 use serde_json::Value;
 
-/// A path with its parameters unnamed (`/api/v1/models/{}/read`), to
-/// compare the router with the document.
 fn shape(path: &str) -> String {
     let mut shape = String::new();
     let mut in_parameter = false;
@@ -35,8 +33,6 @@ fn shape(path: &str) -> String {
     shape
 }
 
-/// Every `.route("<path>", <method>(..))` of the server's router, written on
-/// one line or split by rustfmt, as `(method, full path)`.
 fn router_routes() -> Vec<(String, String)> {
     let source = std::fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../crisol-server/src/crisol_server.rs"),
@@ -64,7 +60,6 @@ fn router_routes() -> Vec<(String, String)> {
         .collect()
 }
 
-/// Every `$ref` of `value`.
 fn references(value: &Value, found: &mut Vec<String>) {
     match value {
         Value::Object(object) => {
@@ -80,10 +75,6 @@ fn references(value: &Value, found: &mut Vec<String>) {
     }
 }
 
-/// The OpenAPI document of a binary with every module installed lists every
-/// route of the server's router and of the modules, each with its request
-/// body (or query), a success answer with its schema, and references that
-/// all resolve.
 #[test]
 fn the_openapi_document_describes_every_route() {
     let modules: [&dyn Module; 9] = [

@@ -10,16 +10,6 @@ use crate::source_fingerprint::SourceFingerprint;
 use crate::stale_database_sweeper::StaleDatabaseSweeper;
 use crate::template_scope::TemplateScope;
 
-/// The dev PostgreSQL the tests run on (`DATABASE_URL`) and how this
-/// process names its databases there. Every name starts with the checkout's
-/// prefix (`CRISOL_TEST_DATABASE_PREFIX`), so checkouts never touch each
-/// other's databases:
-///
-/// - `<prefix>_r<run token>_<number>_<label>`: one per test, dropped when the
-///   test ends; swept by a later run if the process died first.
-/// - `<prefix>_t<source fingerprint>_<key>`: a template, kept between runs
-///   while the content of the sources it follows does not change (see
-///   `SourceFingerprint`).
 pub(crate) struct TestCluster {
     admin_url: String,
     server_url: String,
@@ -33,7 +23,6 @@ impl TestCluster {
     const RUN_MARKER: &'static str = "_r";
     const TEMPLATE_MARKER: &'static str = "_t";
 
-    /// The cluster of this process, started (and swept) on first use.
     pub(crate) fn shared() -> &'static Self {
         static SHARED: OnceLock<TestCluster> = OnceLock::new();
         SHARED.get_or_init(Self::start)
@@ -64,7 +53,6 @@ impl TestCluster {
         cluster
     }
 
-    /// A connection to the maintenance database, to create and drop others.
     pub(crate) async fn admin_connection(&self) -> PgConnection {
         PgConnection::connect(&self.admin_url)
             .await
@@ -79,7 +67,6 @@ impl TestCluster {
         format!("{}/{name}", self.server_url)
     }
 
-    /// A new name for a test database of this run, unique in the process.
     pub(crate) fn run_database_name(&self, label: &str) -> String {
         static NEXT_NUMBER: AtomicU64 = AtomicU64::new(1);
         let number = NEXT_NUMBER.fetch_add(1, Ordering::Relaxed);
@@ -92,7 +79,6 @@ impl TestCluster {
         &self.sources
     }
 
-    /// The template database of `key` for the current sources of `scope`.
     pub(crate) fn template_database_name(&self, key: &str, scope: &TemplateScope) -> String {
         let fingerprint = scope.fingerprint(&self.sources);
         let name = format!("{}{fingerprint}_{key}", self.template_prefix());

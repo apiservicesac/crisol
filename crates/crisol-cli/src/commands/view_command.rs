@@ -7,7 +7,6 @@ use sqlx::postgres::PgPoolOptions;
 
 use crate::module_catalog::ModuleCatalog;
 
-/// `crisol view base.view_partner_form`: the arch the web client receives.
 pub(crate) struct ViewCommand;
 
 impl ViewCommand {

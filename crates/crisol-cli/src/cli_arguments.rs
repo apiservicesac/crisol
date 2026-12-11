@@ -4,7 +4,6 @@ use clap::Parser;
 
 use crate::cli_command::CliCommand;
 
-/// Command line of the `crisol` binary.
 #[derive(Parser)]
 #[command(name = "crisol", version, about = "Crisol ERP")]
 pub(crate) struct CliArguments {
@@ -15,7 +14,7 @@ pub(crate) struct CliArguments {
         default_value = "postgres://crisol:crisol@127.0.0.1:55432/crisol"
     )]
     pub database_url: String,
-    /// Folder with XML-only modules (like Odoo's addons_path).
+    /// Folder with XML-only modules.
     #[arg(long, env = "CRISOL_ADDONS_PATH", global = true)]
     pub addons_path: Option<PathBuf>,
     /// Folder of the attachment contents; `filestore/<database name>` by default.

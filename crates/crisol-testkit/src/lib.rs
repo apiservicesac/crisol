@@ -1,9 +1,4 @@
 //! Test databases for Crisol's test suites.
-//!
-//! Every test gets its own database, named after the checkout prefix, the
-//! run and the test, and dropped when the test ends, even on a panic. Costly
-//! starting states (modules installed) are built once per source fingerprint
-//! as template databases, and each test clones one.
 
 mod advisory_lock;
 mod blocking_runtime;

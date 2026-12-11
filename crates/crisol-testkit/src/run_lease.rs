@@ -7,20 +7,13 @@ use sqlx::{Connection, PgConnection};
 use crate::advisory_lock::AdvisoryLock;
 use crate::blocking_runtime::BlockingRuntime;
 
-/// Marks this test process as alive: an advisory lock named after a random
-/// run token, held by a connection that lives as long as the process. The
-/// databases of a run whose lock is free belong to a finished (or killed)
-/// process and can be swept.
 pub(crate) struct RunLease {
     token: String,
 }
 
 impl RunLease {
-    /// Hex digits of the token, kept short to leave room in database names.
     pub(crate) const TOKEN_LENGTH: usize = 12;
 
-    /// Takes the lock of a new run token and keeps it on a background thread
-    /// until the process exits.
     pub(crate) fn acquire(admin_url: &str) -> Self {
         let token = Self::new_token();
         let (ready_sender, ready_receiver) = mpsc::channel();
@@ -44,7 +37,6 @@ impl RunLease {
         &self.token
     }
 
-    /// The advisory lock held while the run with this token is alive.
     pub(crate) fn lock_name(token: &str) -> String {
         format!("crisol test run {token}")
     }

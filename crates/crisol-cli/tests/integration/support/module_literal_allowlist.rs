@@ -2,9 +2,6 @@ use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::path::{Path, PathBuf};
 
-/// The module words the kernel crates still spell, file by file
-/// (`module_literal_allowlist.txt`): what is left to move into modules.
-/// Each line is `<count> <file> <word>`; `#` starts a comment.
 pub(crate) struct ModuleLiteralAllowlist {
     file: PathBuf,
     header: String,
@@ -12,8 +9,6 @@ pub(crate) struct ModuleLiteralAllowlist {
 }
 
 impl ModuleLiteralAllowlist {
-    /// Rewrites the list with the entries that shrank or went away when set
-    /// to `1`; an entry is never added or raised this way.
     pub(crate) const UPDATE_VARIABLE: &'static str = "CRISOL_UPDATE_SNAPSHOTS";
 
     pub(crate) fn read(file: &Path) -> Self {
@@ -43,7 +38,6 @@ impl ModuleLiteralAllowlist {
         }
     }
 
-    /// Words found more often than allowed: new dependencies on a module.
     pub(crate) fn exceeded_by(&self, found: &BTreeMap<(String, String), usize>) -> Vec<String> {
         found
             .iter()
@@ -52,7 +46,6 @@ impl ModuleLiteralAllowlist {
             .collect()
     }
 
-    /// Entries above what is found: moved out already, the list must shrink.
     pub(crate) fn stale_for(&self, found: &BTreeMap<(String, String), usize>) -> Vec<String> {
         self.entries
             .iter()
@@ -61,7 +54,6 @@ impl ModuleLiteralAllowlist {
             .collect()
     }
 
-    /// Lowers each entry to what is found, never above what it allowed.
     pub(crate) fn shrink_to(&self, found: &BTreeMap<(String, String), usize>) {
         let mut content = self.header.clone();
         for (key, allowed) in &self.entries {

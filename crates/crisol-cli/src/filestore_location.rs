@@ -3,9 +3,6 @@ use std::str::FromStr;
 
 use sqlx::postgres::PgConnectOptions;
 
-/// Where a database keeps its attachment contents: `--filestore` when given,
-/// otherwise `filestore/<database name>`, so two databases never share (and
-/// garbage-collect) each other's files.
 pub(crate) struct FilestoreLocation;
 
 impl FilestoreLocation {

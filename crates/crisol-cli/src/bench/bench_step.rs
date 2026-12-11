@@ -1,6 +1,5 @@
 use std::time::Duration;
 
-/// One measured step of the benchmark.
 pub(crate) struct BenchStep {
     pub name: String,
     pub rows: usize,

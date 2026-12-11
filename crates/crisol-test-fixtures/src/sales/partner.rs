@@ -3,7 +3,6 @@ use crisol_macros::model;
 
 use super::Company;
 
-/// A customer of the sales example.
 #[model(name = "res.partner", description = "Contact", order = "name")]
 pub struct Partner {
     #[field(required)]

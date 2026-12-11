@@ -51,7 +51,7 @@ pub(crate) enum CliCommand {
         /// so database administrators cannot reach the host's network.
         #[arg(long, env = "CRISOL_ALLOW_PRIVATE_EGRESS")]
         allow_private_egress: bool,
-        /// Largest uploaded file, in bytes (Odoo's web.max_file_upload_size: 128 MiB).
+        /// Largest uploaded file, in bytes.
         #[arg(long, env = "CRISOL_MAX_UPLOAD_SIZE", default_value_t = 128 * 1024 * 1024)]
         max_upload_size: usize,
         /// Jobs a worker process runs at the same time.

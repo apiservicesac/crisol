@@ -7,8 +7,6 @@ use sqlx::postgres::PgPoolOptions;
 use crate::installed_modules::InstalledModules;
 use crate::module_catalog::ModuleCatalog;
 
-/// `crisol language-install es_PE`: activates languages and loads the terms
-/// of every installed module for them.
 pub(crate) struct LanguageInstallCommand;
 
 impl LanguageInstallCommand {

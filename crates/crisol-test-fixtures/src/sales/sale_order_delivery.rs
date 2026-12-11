@@ -2,8 +2,6 @@ use crisol_core::FieldValues;
 use crisol_macros::{extend, methods};
 use crisol_orm::{Environment, NextMethod, OrmError, RecordSet};
 
-/// The bridge's extension of `sale.order`: a delivery status, and
-/// `action_confirm` overridden to set it.
 #[extend(model = "sale.order")]
 pub struct SaleOrderDelivery {
     #[field(

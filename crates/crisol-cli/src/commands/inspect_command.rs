@@ -3,7 +3,6 @@ use crisol_orm::{Registry, RegistryBuilder};
 
 use crate::module_catalog::ModuleCatalog;
 
-/// `crisol inspect`: prints a model's fields or a method's inheritance chain.
 pub(crate) struct InspectCommand;
 
 impl InspectCommand {

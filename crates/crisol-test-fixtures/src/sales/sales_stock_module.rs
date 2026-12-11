@@ -3,7 +3,6 @@ use crisol_orm::{Module, RegistryBuilder};
 
 use super::SaleOrderDelivery;
 
-/// A bridge module: adds a field to `sale.order` and overrides `action_confirm`.
 pub struct SalesStockModule;
 
 impl Module for SalesStockModule {

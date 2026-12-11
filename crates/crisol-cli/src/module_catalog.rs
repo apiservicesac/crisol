@@ -13,8 +13,6 @@ use crisol_module_sms::SmsModule;
 use crisol_module_web::WebModule;
 use crisol_orm::Module;
 
-/// Modules available to this binary: the compiled ones plus the XML-only
-/// modules found in the addons path, listed once.
 pub(crate) struct ModuleCatalog {
     modules: Vec<Arc<dyn Module>>,
 }
@@ -46,7 +44,6 @@ impl ModuleCatalog {
         self.modules.iter().map(|module| module.as_ref()).collect()
     }
 
-    /// The same modules, shared, for a server that installs modules while it runs.
     pub(crate) fn shared_modules(&self) -> Vec<Arc<dyn Module>> {
         self.modules.clone()
     }

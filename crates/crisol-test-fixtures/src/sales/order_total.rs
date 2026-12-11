@@ -1,7 +1,6 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 use rust_decimal::Decimal;
 
-/// Order total: untaxed amount plus 18% tax.
 pub(crate) struct OrderTotal;
 
 impl FieldComputer for OrderTotal {

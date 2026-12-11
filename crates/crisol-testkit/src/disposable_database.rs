@@ -5,25 +5,20 @@ use sqlx::{AssertSqlSafe, PgConnection};
 use crate::blocking_runtime::BlockingRuntime;
 use crate::test_cluster::TestCluster;
 
-/// A database of its own for one test, dropped when the value is dropped:
-/// at the end of the test, or while unwinding from a failed assertion.
 pub struct DisposableDatabase {
     name: String,
     pub pool: PgPool,
 }
 
 impl DisposableDatabase {
-    /// Connections of the pool a test works with.
     pub(crate) const POOL_CONNECTIONS: u32 = 4;
 
-    /// An empty database.
     pub async fn create(label: &str) -> Self {
         let cluster = TestCluster::shared();
         let mut admin = cluster.admin_connection().await;
         Self::create_on(&mut admin, label, None).await
     }
 
-    /// A new database on `admin`'s server, a copy of `template` if given.
     pub(crate) async fn create_on(
         admin: &mut PgConnection,
         label: &str,

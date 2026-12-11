@@ -12,13 +12,6 @@ use sqlx::{AssertSqlSafe, Executor};
 use crate::bench::{BenchModule, BenchOptions, BenchReference, BenchStep};
 use crate::module_catalog::ModuleCatalog;
 
-/// `crisol bench`: installs the modules on a fresh database and runs the
-/// typical ERP operations, printing time and statements per step. The
-/// contact steps run as `--user` with their permissions (with `mail`, the
-/// chatter and tracking run as in production); the order steps run as the
-/// superuser, as the benchmark models grant nothing. With `--check`, the
-/// statements of each step are checked against the budgets of a reference
-/// file (`bench/reference.json`, run in CI).
 pub(crate) struct BenchCommand;
 
 impl BenchCommand {
@@ -277,7 +270,6 @@ impl BenchCommand {
         Ok(())
     }
 
-    /// The user context of a login, to run steps with their permissions.
     async fn user(
         registry: &Arc<Registry>,
         pool: &PgPool,
@@ -327,7 +319,6 @@ impl BenchCommand {
         (Instant::now(), environment.query_count())
     }
 
-    /// The step measured since `started`, printed.
     fn step(
         environment: &Environment,
         started: (Instant, u64),

@@ -1,20 +1,12 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-/// What only modules may name: their model names (`res.partner`), the
-/// tables of those models (`res_partner`, `res_groups_users_rel`), their
-/// external identifiers (`base.group_user`) and anything else under the
-/// namespace of a module (`web.base.url`). The models the kernel crates own
-/// are left out: they are the kernel's to name.
 pub(crate) struct ModuleVocabulary {
     namespaces: BTreeSet<String>,
     tables: BTreeSet<String>,
 }
 
 impl ModuleVocabulary {
-    /// The models the kernel crates own or will own (`docs/01-architecture.md`,
-    /// "What the kernel owns"): naming them in a kernel crate is not a
-    /// dependency on a module.
     pub(crate) const KERNEL_OWNED_MODELS: [&'static str; 17] = [
         "auth.session",
         "crisol.field.access",
@@ -38,8 +30,6 @@ impl ModuleVocabulary {
     const NAME_ARGUMENT: &'static str = "name = \"";
     const RELATION_TABLE_SUFFIX: &'static str = "_rel";
 
-    /// Read from the module folders of the workspace: every module's name
-    /// and the models its `#[model(name = "…")]` declare.
     pub(crate) fn of_workspace(root: &Path) -> Self {
         let modules = root.join("modules");
         let mut namespaces = BTreeSet::new();
@@ -101,7 +91,6 @@ impl ModuleVocabulary {
             .collect()
     }
 
-    /// The words of a string literal that belong to a module.
     pub(crate) fn module_words(&self, literal: &str) -> Vec<String> {
         literal
             .split(|character: char| {

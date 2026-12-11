@@ -5,9 +5,6 @@ use crate::advisory_lock::AdvisoryLock;
 use crate::run_lease::RunLease;
 use crate::source_fingerprint::SourceFingerprint;
 
-/// Drops what earlier runs of the same checkout left behind: test databases
-/// of runs that are no longer alive (killed before their guards ran) and
-/// templates whose fingerprint is none of the current sources'.
 pub(crate) struct StaleDatabaseSweeper {
     admin_url: String,
     run_prefix: String,
@@ -73,8 +70,6 @@ impl StaleDatabaseSweeper {
             .expect("list the test databases")
     }
 
-    /// The hex code (run token or fingerprint) right after `prefix` and
-    /// followed by `_`, or nothing if the name does not follow the pattern.
     fn code_after<'name>(name: &'name str, prefix: &str, length: usize) -> Option<&'name str> {
         let rest = name.strip_prefix(prefix)?;
         let code = rest.get(..length)?;
@@ -83,7 +78,6 @@ impl StaleDatabaseSweeper {
         well_formed.then_some(code)
     }
 
-    /// Drops a database even if it is a template or has open connections.
     async fn drop_database(connection: &mut PgConnection, name: &str) {
         let quoted = SqlIdentifier::quote(name).expect("test database names are identifiers");
         sqlx::query(AssertSqlSafe(format!(

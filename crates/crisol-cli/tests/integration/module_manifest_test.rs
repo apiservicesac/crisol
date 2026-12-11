@@ -12,9 +12,6 @@ use crisol_module_sms::SmsModule;
 use crisol_module_web::WebModule;
 use crisol_orm::Module;
 
-/// Every compiled module declares what its `manifest.toml` says: identity,
-/// dependencies, data files in order, renamed identifiers, and the `.po`
-/// and `.pot` files of its `i18n` folders.
 #[test]
 fn compiled_modules_match_their_manifest_files() {
     let modules: [&dyn Module; 9] = [

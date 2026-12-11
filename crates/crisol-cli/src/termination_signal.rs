@@ -1,5 +1,3 @@
-/// Ctrl+C, or `SIGTERM` (`docker stop`, systemd) on Unix: the process stops
-/// gracefully.
 pub(crate) struct TerminationSignal;
 
 impl TerminationSignal {

@@ -3,8 +3,6 @@ use std::path::Path;
 
 use crate::support::{ModuleLiteralAllowlist, ModuleVocabulary, RustStringLiterals};
 
-/// Every module word written in a string literal of a kernel crate
-/// (`crates/*/src`, comments left out), counted by file and word.
 fn module_words_of_kernel(root: &Path) -> BTreeMap<(String, String), usize> {
     let vocabulary = ModuleVocabulary::of_workspace(root);
     let mut files = Vec::new();
@@ -27,11 +25,6 @@ fn module_words_of_kernel(root: &Path) -> BTreeMap<(String, String), usize> {
     found
 }
 
-/// The kernel knows no module: a model, table or external identifier of a
-/// module spelled in `crates/*/src` fails, unless the allowlist still
-/// carries it from before the kernel was cut loose. The list only shrinks:
-/// an entry the code no longer needs fails too, until it is removed
-/// (`make snapshots` removes it).
 #[test]
 fn kernel_crates_name_no_module_beyond_the_allowlist() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

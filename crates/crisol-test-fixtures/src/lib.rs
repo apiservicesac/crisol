@@ -1,6 +1,4 @@
-//! Modules the test suites of several crates share: the «sales» example
-//! (company, partner, orders and lines, and a bridge module), declared with
-//! the macros. Only tests depend on this crate.
+//! Modules the test suites of several crates share.
 
 mod sales;
 

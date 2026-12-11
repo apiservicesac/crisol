@@ -8,7 +8,6 @@ use sqlx::postgres::PgPoolOptions;
 use crate::installed_modules::InstalledModules;
 use crate::module_catalog::ModuleCatalog;
 
-/// `crisol attachment-gc`: deletes the stored contents no attachment uses.
 pub(crate) struct AttachmentGcCommand;
 
 impl AttachmentGcCommand {

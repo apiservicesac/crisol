@@ -4,8 +4,6 @@ use crisol_server::ServerMessages;
 
 use crate::module_catalog::ModuleCatalog;
 
-/// `crisol i18n-export base [--lang es]`: prints the `.pot` template of a
-/// module, or its `.po` file for a language, in Odoo's format.
 pub(crate) struct TranslationExportCommand;
 
 impl TranslationExportCommand {

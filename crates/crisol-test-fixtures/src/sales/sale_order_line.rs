@@ -4,7 +4,6 @@ use rust_decimal::Decimal;
 
 use super::{LineSubtotal, SaleOrder};
 
-/// A line of a sales order, with its computed subtotal.
 #[model(name = "sale.order.line", description = "Sales order line")]
 pub struct SaleOrderLine {
     #[field(required, on_delete = "cascade")]

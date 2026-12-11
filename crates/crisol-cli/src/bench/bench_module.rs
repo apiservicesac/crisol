@@ -7,8 +7,6 @@ use crisol_orm::{Module, RegistryBuilder};
 
 use super::line_subtotal::LineSubtotal;
 
-/// Orders and lines with computed subtotals and aggregated totals, the
-/// shape of the sales workload, for `crisol bench`.
 pub(crate) struct BenchModule;
 
 impl BenchModule {

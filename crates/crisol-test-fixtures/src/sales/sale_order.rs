@@ -6,7 +6,6 @@ use rust_decimal::Decimal;
 
 use super::{OrderTotal, Partner, SaleOrderLine};
 
-/// A sales order: lines, aggregated amounts and a confirmation method.
 #[model(name = "sale.order", description = "Sales order", order = "id desc")]
 pub struct SaleOrder {
     pub id: i64,

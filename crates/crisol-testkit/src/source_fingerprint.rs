@@ -3,24 +3,6 @@ use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
 
-/// Short hashes of the content of the workspace sources template databases
-/// are built from, so a template is rebuilt when something that can change
-/// its content changed, and only then. Only paths and contents count, never
-/// a modification time: checking files out again (as `git rebase -x` does on
-/// every commit) or touching them keeps every fingerprint.
-///
-/// - The build sources: the workspace's `Cargo.toml` and `Cargo.lock` and
-///   every file of the crates under `crates/` and `modules/` (code,
-///   manifests, data, views, security, translations, migrations), except
-///   each crate's `tests/` directory and the crates neither a module nor the
-///   testkit depends on (`UNBUILT_CRATES`). Templates of workspace modules
-///   follow them alone, shared by every crate's tests.
-/// - One per crate: the build sources and every file of the crate, its tests
-///   included. A template built by test code (a build closure, a module the
-///   test defines) follows the crate of that code.
-///
-/// So a change in the web client, the docs, the server, the command line or
-/// a test rebuilds no template of workspace modules.
 pub struct SourceFingerprint {
     root: PathBuf,
     build_sources: String,
@@ -29,9 +11,6 @@ pub struct SourceFingerprint {
 
 impl SourceFingerprint {
     pub const LENGTH: usize = 12;
-    /// The server, the command line and the PDF engine: no module nor the
-    /// testkit depends on them, so their code never builds a template of
-    /// workspace modules.
     pub const UNBUILT_CRATES: [&'static str; 3] = [
         "crates/crisol-cli",
         "crates/crisol-pdf",
@@ -43,13 +22,11 @@ impl SourceFingerprint {
     const TESTS_DIRECTORY: &'static str = "tests";
     const SKIPPED_DIRECTORIES: [&'static str; 2] = ["target", "node_modules"];
 
-    /// The fingerprints of this checkout.
     pub fn of_workspace() -> Self {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         Self::of(&std::fs::canonicalize(&root).unwrap_or(root))
     }
 
-    /// The fingerprints of the workspace at `root`.
     pub fn of(root: &Path) -> Self {
         let mut build_files: Vec<PathBuf> =
             Self::WORKSPACE_FILES.iter().map(PathBuf::from).collect();
@@ -87,14 +64,10 @@ impl SourceFingerprint {
         }
     }
 
-    /// The fingerprint of templates built from the build sources alone.
     pub fn build_sources(&self) -> &str {
         &self.build_sources
     }
 
-    /// The fingerprint of templates built by code of the crate holding
-    /// `file`, relative to the workspace root (as `file!()` gives it) or
-    /// absolute.
     pub fn of_crate_holding(&self, file: &Path) -> &str {
         let file = file.strip_prefix(&self.root).unwrap_or(file);
         self.crates
@@ -104,14 +77,11 @@ impl SourceFingerprint {
             .expect("templates are built by code of a workspace crate")
     }
 
-    /// Whether `name` is a workspace module (`modules/<name>`), whose
-    /// sources are build sources.
     pub fn covers_module(&self, name: &str) -> bool {
         self.crates
             .contains_key(&Path::new(Self::MODULE_DIRECTORY).join(name))
     }
 
-    /// Every fingerprint a template of these sources may carry.
     pub fn current(&self) -> impl Iterator<Item = &str> {
         std::iter::once(self.build_sources.as_str()).chain(self.crates.values().map(String::as_str))
     }
@@ -122,8 +92,6 @@ impl SourceFingerprint {
             .any(|unbuilt| Path::new(unbuilt) == crate_directory)
     }
 
-    /// A hash of `seed` and the path and content of `files` (relative to
-    /// `root`), in path order.
     fn digest(root: &Path, seed: &str, mut files: Vec<PathBuf>) -> String {
         files.sort();
         let mut hasher = Sha256::new();
@@ -146,7 +114,6 @@ impl SourceFingerprint {
             })
     }
 
-    /// Every file below `directory` (relative to `root`) but `excluded`.
     fn collect(root: &Path, directory: &Path, excluded: Option<&Path>, files: &mut Vec<PathBuf>) {
         for entry in Self::entries(root, directory) {
             let relative = directory.join(entry.file_name());
@@ -161,8 +128,6 @@ impl SourceFingerprint {
         }
     }
 
-    /// The entries of `directory` (relative to `root`), but hidden ones and
-    /// build output.
     fn entries(root: &Path, directory: &Path) -> impl Iterator<Item = std::fs::DirEntry> {
         std::fs::read_dir(root.join(directory))
             .into_iter()

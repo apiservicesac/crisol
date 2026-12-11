@@ -5,7 +5,6 @@ use sqlx::postgres::PgPoolOptions;
 
 use crate::module_catalog::ModuleCatalog;
 
-/// `crisol db-sync`: aligns the database schema with the installed modules.
 pub(crate) struct DatabaseSyncCommand;
 
 impl DatabaseSyncCommand {

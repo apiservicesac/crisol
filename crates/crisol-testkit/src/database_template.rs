@@ -11,17 +11,6 @@ use crate::template_scope::TemplateScope;
 use crate::test_cluster::TestCluster;
 use crate::test_database::TestDatabase;
 
-/// A starting state shared by many tests, built once for the current
-/// sources and cloned by each test with `CREATE DATABASE … TEMPLATE`.
-///
-/// Its advisory lock (named after the template database) is taken
-/// exclusively to build it and shared to clone it, so parallel tests and
-/// test processes build it once and never clone a half-built template.
-/// The key names the state: two callers that build differently must use
-/// different keys. Its name carries the fingerprint of the sources it
-/// follows (`TemplateScope`): a template built by a test's own code is
-/// rebuilt when that test's crate changes, a template of workspace modules
-/// only when the build sources change.
 pub struct DatabaseTemplate {
     name: String,
 }
@@ -29,8 +18,6 @@ pub struct DatabaseTemplate {
 impl DatabaseTemplate {
     const IS_READY: &'static str = "SELECT datistemplate FROM pg_database WHERE datname = $1";
 
-    /// The template of `key`, built by `build` on an empty database unless
-    /// it already exists for the current sources of the caller's crate.
     #[track_caller]
     pub fn prepare<Build>(key: &str, build: Build) -> impl Future<Output = Self>
     where
@@ -39,8 +26,6 @@ impl DatabaseTemplate {
         Self::prepare_in(TemplateScope::CallerCrate(Location::caller()), key, build)
     }
 
-    /// The template of `key` with `requested` (and what it depends on)
-    /// installed among `modules`.
     #[track_caller]
     pub fn with_modules(
         key: &str,
@@ -50,9 +35,6 @@ impl DatabaseTemplate {
         Self::with_modules_asked_at(Location::caller(), key, modules, requested)
     }
 
-    /// `with_modules`, asked for by the code at `caller`: the template
-    /// follows the build sources alone when every module is a workspace
-    /// module, else also the caller's crate, which defines the others.
     pub(crate) async fn with_modules_asked_at(
         caller: &'static Location<'static>,
         key: &str,
@@ -67,7 +49,6 @@ impl DatabaseTemplate {
         .await
     }
 
-    /// A new database of one test, a copy of this template.
     pub(crate) async fn instantiate(&self, label: &str) -> DisposableDatabase {
         let mut admin = TestCluster::shared().admin_connection().await;
         AdvisoryLock::acquire_shared(&mut admin, &self.name).await;
@@ -100,8 +81,6 @@ impl DatabaseTemplate {
             .unwrap_or(false)
     }
 
-    /// Builds the template from scratch (dropping what an interrupted build
-    /// left) and marks it as a template nobody connects to.
     async fn build<Build>(admin: &mut PgConnection, name: &str, build: Build)
     where
         Build: AsyncFnOnce(&PgPool),

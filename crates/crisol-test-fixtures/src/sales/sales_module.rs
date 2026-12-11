@@ -3,8 +3,6 @@ use crisol_orm::{Module, RegistryBuilder};
 
 use super::{Company, Partner, SaleOrder, SaleOrderLine};
 
-/// The sales example the ORM and macro tests share: company, partner,
-/// order and lines, declared with the macros.
 pub struct SalesModule;
 
 impl Module for SalesModule {

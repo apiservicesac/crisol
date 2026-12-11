@@ -8,9 +8,6 @@ use sqlx::postgres::PgPoolOptions;
 use crate::installed_modules::InstalledModules;
 use crate::module_catalog::ModuleCatalog;
 
-/// `crisol permission-import --module odoo_sales ir.model.access.csv rules.xml`:
-/// turns Odoo access rows, record rules and `ir.access` records into
-/// Crisol permissions, named `<module>.<Odoo id>`.
 pub(crate) struct PermissionImportCommand;
 
 impl PermissionImportCommand {

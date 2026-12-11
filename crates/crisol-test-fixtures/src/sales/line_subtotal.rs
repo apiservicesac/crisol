@@ -1,6 +1,5 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
-/// Line subtotal: quantity times unit price.
 pub struct LineSubtotal;
 
 impl FieldComputer for LineSubtotal {

@@ -13,8 +13,6 @@ use crisol_module_web::WebModule;
 use crisol_orm::Module;
 use crisol_server::ServerMessages;
 
-/// Every `CodeTerm::new("<module>", "<text>", file!())` written in the
-/// sources, by module.
 fn declared_terms(root: &Path) -> BTreeMap<String, BTreeSet<String>> {
     let mut files = Vec::new();
     for folder in ["crates", "modules"] {
@@ -46,8 +44,6 @@ fn declared_terms(root: &Path) -> BTreeMap<String, BTreeSet<String>> {
     terms
 }
 
-/// The text of a Rust string literal: line continuations (`\` and the
-/// line break with the next line's indentation) and `\n` resolved.
 fn unescape(literal: &str) -> String {
     let mut text = String::new();
     let mut lines = literal.split("\\\n");
@@ -73,10 +69,6 @@ fn collect_sources(folder: &Path, files: &mut Vec<PathBuf>) {
     }
 }
 
-/// A message declared in the code but missing from its module's
-/// `code_terms()` would never reach the translation files: every declared
-/// term is listed (the server's through `ServerMessages`, exported with
-/// `base`), and nothing else.
 #[test]
 fn every_declared_code_term_is_exported_by_its_module() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

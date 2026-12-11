@@ -1,6 +1,5 @@
 use sqlx::{PgPool, Row};
 
-/// The modules installed in a database, read from `ir.module.module`.
 pub(crate) struct InstalledModules;
 
 impl InstalledModules {

@@ -1,6 +1,5 @@
 use clap::ValueEnum;
 
-/// What a `crisol serve` process does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub(crate) enum ServerRole {
     /// The API and the web client only (to scale behind a load balancer).

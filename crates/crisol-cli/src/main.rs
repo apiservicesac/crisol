@@ -1,3 +1,5 @@
+//! The `crisol` command line: serve, install modules, manage the database.
+
 #[cfg(feature = "bench")]
 mod bench;
 mod cli_arguments;

@@ -3,10 +3,6 @@ use std::sync::{Arc, Mutex};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
 
-/// A throwaway SMTP server on a free local port that keeps every message it
-/// receives (its raw `DATA`), for tests of outgoing mail: nothing leaves
-/// the machine. Recipients listed in `refused` get a permanent `550`, and
-/// while `failing` is set every `MAIL FROM` gets a temporary `451`.
 pub struct SmtpCatcher {
     pub port: u16,
     messages: Arc<Mutex<Vec<String>>>,
@@ -37,7 +33,6 @@ impl SmtpCatcher {
         }
     }
 
-    /// The raw messages received so far.
     pub fn messages(&self) -> Vec<String> {
         self.messages
             .lock()
@@ -45,7 +40,6 @@ impl SmtpCatcher {
             .unwrap_or_default()
     }
 
-    /// Answers every new message with a temporary failure, or stops doing so.
     pub fn set_failing(&self, failing: bool) {
         if let Ok(mut flag) = self.failing.lock() {
             *flag = failing;

@@ -18,10 +18,6 @@ use crate::pdf_engine_choice::PdfEngineChoice;
 use crate::serve_options::ServeOptions;
 use crate::termination_signal::TerminationSignal;
 
-/// `crisol serve`: the API and the web client (`--role web`), the job
-/// workers and the scheduler (`--role worker`), or both (`--role all`), for
-/// the modules installed in the database. Ctrl+C or `SIGTERM` stops it
-/// after the requests and jobs in flight.
 pub(crate) struct ServeCommand;
 
 impl ServeCommand {
@@ -103,8 +99,6 @@ impl ServeCommand {
         Ok(())
     }
 
-    /// The engine of `--pdf-engine`; without its program the server still
-    /// runs, printing reports as HTML only.
     async fn pdf_engine(options: &ServeOptions) -> Option<Arc<dyn PdfEngine>> {
         if options.pdf_engine == PdfEngineChoice::None {
             println!("pdf engine: none, reports print as HTML only");
@@ -133,7 +127,6 @@ impl ServeCommand {
         }
     }
 
-    /// `host:pid`, naming this process in the jobs it runs.
     fn worker_name() -> String {
         let host = std::env::var("HOSTNAME").unwrap_or_else(|_| "crisol".to_owned());
         format!("{host}:{}", std::process::id())

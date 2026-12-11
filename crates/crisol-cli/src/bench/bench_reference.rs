@@ -4,12 +4,6 @@ use serde_json::Value as Json;
 
 use super::BenchStep;
 
-/// The query budgets of a benchmark run, from a JSON file kept in the
-/// repository (`bench/reference.json`): the records and modules it was
-/// measured with and the most statements each step may run. Statement
-/// counts do not depend on the machine, so CI fails on a regression of
-/// set-based SQL (a loop per record) whatever the runner's speed; times
-/// are printed, not checked.
 pub(crate) struct BenchReference {
     pub records: usize,
     pub modules: Vec<String>,
@@ -48,9 +42,6 @@ impl BenchReference {
         })
     }
 
-    /// Fails when the run is not comparable or a step ran more statements
-    /// than its budget; a step the reference lacks fails too, so new steps
-    /// get a budget.
     pub(crate) fn check(
         &self,
         records: usize,

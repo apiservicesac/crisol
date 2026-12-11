@@ -4,8 +4,6 @@ use std::time::{Duration, SystemTime};
 
 use crisol_testkit::SourceFingerprint;
 
-/// A throwaway workspace: a kernel crate, a module and the server, each
-/// with its tests, plus the web client and the docs.
 fn workspace(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!(
         "crisol-source-fingerprint-{name}-{}",
@@ -49,7 +47,6 @@ fn write(root: &Path, file: &str, content: &str) {
     std::fs::write(path, content).unwrap();
 }
 
-/// Every fingerprint of the workspace: the build sources', then each crate's.
 fn fingerprints(root: &Path) -> Vec<String> {
     let fingerprint = SourceFingerprint::of(root);
     let mut fingerprints = vec![fingerprint.build_sources().to_owned()];
@@ -140,8 +137,6 @@ fn only_workspace_modules_are_covered_by_the_build_sources() {
     assert!(!fingerprint.covers_module("crisol-orm"));
 }
 
-/// The crates left out of the build sources must never run while a
-/// template builds: no other crate depends on them.
 #[test]
 fn no_crate_of_the_build_sources_depends_on_an_unbuilt_crate() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

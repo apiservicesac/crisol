@@ -8,7 +8,6 @@ use sqlx::postgres::PgPool;
 use crate::database_template::DatabaseTemplate;
 use crate::disposable_database::DisposableDatabase;
 
-/// A test's own database with the registry of the modules it works with.
 pub struct TestDatabase {
     pub pool: PgPool,
     pub registry: Arc<Registry>,
@@ -16,12 +15,8 @@ pub struct TestDatabase {
 }
 
 impl TestDatabase {
-    /// The company of a fresh database (`base.main_company`).
     pub const MAIN_COMPANY: i64 = 1;
 
-    /// A copy of the template where `modules` are installed, the last one
-    /// being the module under test (the template is named after it): list
-    /// it after what it depends on, `&[&BaseModule, &MailModule]`.
     #[track_caller]
     pub fn with_modules(label: &str, modules: &[&dyn Module]) -> impl Future<Output = Self> {
         let caller = Location::caller();
@@ -36,7 +31,6 @@ impl TestDatabase {
         }
     }
 
-    /// An empty database with the tables of the registry's models.
     pub async fn synchronized(label: &str, modules: &[&dyn Module], requested: &[&str]) -> Self {
         let database = Self::new(DisposableDatabase::create(label).await, modules, requested);
         let mut environment = database.environment().await;
@@ -47,16 +41,12 @@ impl TestDatabase {
         database
     }
 
-    /// An empty database where `requested` (and what it depends on) is
-    /// installed among `modules`.
     pub async fn installed(label: &str, modules: &[&dyn Module], requested: &[&str]) -> Self {
         let database = Self::new(DisposableDatabase::create(label).await, modules, requested);
         Self::install(&database.pool, database.registry.clone(), modules).await;
         database
     }
 
-    /// A copy of `template`, used with the registry of `requested` among
-    /// `modules`.
     pub async fn from_template(
         template: &DatabaseTemplate,
         label: &str,
@@ -66,8 +56,6 @@ impl TestDatabase {
         Self::new(template.instantiate(label).await, modules, requested)
     }
 
-    /// A copy of the template of `key`, where `requested` (and what it
-    /// depends on) is installed among `modules`.
     #[track_caller]
     pub fn installed_from_template(
         key: &str,
@@ -96,7 +84,6 @@ impl TestDatabase {
             .expect("an environment begins")
     }
 
-    /// An environment working in the main company, as most tests do.
     pub async fn company_environment(&self) -> Environment {
         self.environment().await.with_context(|context| {
             context
@@ -105,7 +92,6 @@ impl TestDatabase {
         })
     }
 
-    /// The name of the database, unique in the run.
     pub fn name(&self) -> &str {
         self.database.name()
     }
@@ -115,7 +101,6 @@ impl TestDatabase {
         Arc::new(RegistryBuilder::build(modules, &requested).expect("registry builds"))
     }
 
-    /// Installs the registry's modules in one committed transaction.
     pub(crate) async fn install(pool: &PgPool, registry: Arc<Registry>, modules: &[&dyn Module]) {
         let mut environment = Environment::begin(registry, pool)
             .await
