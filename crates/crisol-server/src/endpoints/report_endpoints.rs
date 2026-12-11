@@ -7,7 +7,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use crisol_core::{Domain, DomainParser, FieldValues, Value};
 use crisol_loader::ExternalIdentifierStore;
-use crisol_orm::{Environment, SearchOptions};
+use crisol_orm::{Environment, Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
 
 use crate::content::{ContentDisposition, ContentResponse};
@@ -28,7 +28,6 @@ impl ReportEndpoints {
     pub(crate) const REPORT_MODEL: &'static str = "ir.actions.report";
     pub(crate) const MODEL_MODEL: &'static str = "ir.model";
     pub(crate) const RENDER_METHOD: &'static str = "render_report";
-    pub(crate) const PRINT: &'static str = "print";
     pub(crate) const JOB_MODEL: &'static str = "crisol.job";
     pub(crate) const ATTACHMENT_MODEL: &'static str = "ir.attachment";
 
@@ -41,7 +40,7 @@ impl ReportEndpoints {
             .clone()
             .ok_or_else(|| ApiError::bad_request("`model` is missing"))?;
         let ids = query.ids()?;
-        if !scope.may(&model, Self::PRINT).await? {
+        if !scope.may(&model, Operation::PRINT).await? {
             scope.commit().await?;
             return Ok(Json(json!([])));
         }
