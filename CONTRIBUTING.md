@@ -4,6 +4,8 @@ Thank you for helping. This page says how to set up, what a commit must pass, ho
 
 Everything is written in English: code, comments, docs and commit messages. Spanish and other languages go to `.po` files (`docs/07-translations.md`).
 
+Code carries almost no comments: names and code say what a type, function, field or line does, and an unclear name is renamed rather than explained. A comment stays only where a reader would otherwise make a mistake (a protocol or security constraint, a lock order, a block left empty on purpose), in one short line; each crate keeps a one-line `//!` summary. Comments are never data: the description of an API method is its `description = ".."`, the help of a command its clap doc comment.
+
 ## Set up
 
 Follow the README's quick start: Git, GNU Make and Docker are all you need; every command runs in a container. `make test` needs the development PostgreSQL (`make db-up`), where each test clones its own database.
