@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
@@ -58,15 +59,14 @@ impl ReadExecutor {
         }
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
-        let fields: Vec<FieldDefinition> = dependencies
+        let fields: Vec<Cow<'_, FieldDefinition>> = dependencies
             .iter()
-            .map(|dependency| DependencyPath::definition(&registry.models, schema, dependency))
+            .map(|dependency| {
+                DependencyPath::definition(&registry.models, schema, dependency).map(Cow::Owned)
+            })
             .collect::<Result<_, _>>()?;
-        let records = Self::read_fields(environment, model, ids, &fields, None).await?;
-        Ok(ids
-            .iter()
-            .filter_map(|id| records.get(id).cloned())
-            .collect())
+        let records = Self::read_fields(environment, model, ids, fields, None).await?;
+        Ok(Self::in_order(ids, records))
     }
 
     pub(crate) async fn read_unchecked(
@@ -90,38 +90,47 @@ impl ReadExecutor {
         }
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
-        let fields: Vec<FieldDefinition> = if field_names.is_empty() {
-            schema.fields().to_vec()
+        let fields: Vec<Cow<'_, FieldDefinition>> = if field_names.is_empty() {
+            schema.fields().iter().map(Cow::Borrowed).collect()
         } else {
             field_names
                 .iter()
-                .map(|name| schema.field(name).cloned())
+                .map(|name| schema.field(name).map(Cow::Borrowed))
                 .collect::<Result<_, _>>()?
         };
-        let records = Self::read_fields(environment, model, ids, &fields, guard).await?;
-        Ok(ids
-            .iter()
+        let records = Self::read_fields(environment, model, ids, fields, guard).await?;
+        Ok(Self::in_order(ids, records))
+    }
+
+    fn in_order(ids: &[i64], mut records: HashMap<i64, FieldValues>) -> Vec<FieldValues> {
+        if records.len() == ids.len() {
+            return ids.iter().filter_map(|id| records.remove(id)).collect();
+        }
+        ids.iter()
             .filter_map(|id| records.get(id).cloned())
-            .collect())
+            .collect()
     }
 
     async fn read_fields(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
-        fields: &[FieldDefinition],
+        fields: Vec<Cow<'_, FieldDefinition>>,
         guard: Option<&[Arc<AccessRule>]>,
     ) -> Result<HashMap<i64, FieldValues>, OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         let (fields, dependencies) = Self::with_dependencies(&registry, schema, fields)?;
+        let fields: Vec<&FieldDefinition> = fields.iter().map(AsRef::as_ref).collect();
         let fields = fields.as_slice();
         let mut columns: Vec<&FieldDefinition> = fields
             .iter()
+            .copied()
             .filter(|field| field.has_column() && field.name != ModelSchema::ID)
             .collect();
         let related: Vec<&FieldDefinition> = fields
             .iter()
+            .copied()
             .filter(|field| field.is_related_through_path())
             .collect();
         let mut hidden_links = Vec::new();
@@ -137,7 +146,7 @@ impl ReadExecutor {
         }
         let mut records = Self::read_columns(environment, schema, ids, &columns, guard).await?;
         let mut contents = Vec::new();
-        for field in fields.iter().filter(|field| {
+        for field in fields.iter().copied().filter(|field| {
             !field.has_column() && !field.is_related_through_path() && !field.is_computed_on_read()
         }) {
             if field.kind.is_binary() {
@@ -168,12 +177,12 @@ impl ReadExecutor {
         Ok(records)
     }
 
-    fn with_dependencies(
+    fn with_dependencies<'a>(
         registry: &Registry,
         schema: &ModelSchema,
-        fields: &[FieldDefinition],
-    ) -> Result<(Vec<FieldDefinition>, Vec<String>), OrmError> {
-        let mut all = fields.to_vec();
+        fields: Vec<Cow<'a, FieldDefinition>>,
+    ) -> Result<(Vec<Cow<'a, FieldDefinition>>, Vec<String>), OrmError> {
+        let mut all = fields;
         let mut added = Vec::new();
         let mut position = 0;
         while position < all.len() {
@@ -183,15 +192,22 @@ impl ReadExecutor {
                 ..
             }) = &all[position].computation
             {
-                for depend in depends.clone() {
-                    let known = depend == ModelSchema::ID
-                        || all.iter().any(|definition| definition.name == depend);
+                let unknown: Vec<String> = depends
+                    .iter()
+                    .filter(|depend| {
+                        depend.as_str() != ModelSchema::ID
+                            && !all.iter().any(|definition| &definition.name == *depend)
+                    })
+                    .cloned()
+                    .collect();
+                for depend in unknown {
+                    let known = all.iter().any(|definition| definition.name == depend);
                     if !known {
-                        all.push(DependencyPath::definition(
+                        all.push(Cow::Owned(DependencyPath::definition(
                             &registry.models,
                             schema,
                             &depend,
-                        )?);
+                        )?));
                         added.push(depend);
                     }
                 }
@@ -204,11 +220,12 @@ impl ReadExecutor {
     async fn compute_on_read(
         environment: &mut Environment,
         model: &str,
-        fields: &[FieldDefinition],
+        fields: &[&FieldDefinition],
         records: &mut HashMap<i64, FieldValues>,
     ) -> Result<(), OrmError> {
         let mut pending: Vec<&FieldDefinition> = fields
             .iter()
+            .copied()
             .filter(|field| field.is_computed_on_read())
             .collect();
         if pending.is_empty() {
@@ -276,10 +293,10 @@ impl ReadExecutor {
                 .iter()
                 .map(|field| Self::remainder(environment, comodel, field))
                 .collect::<Result<_, _>>()?;
-            let mut unique: Vec<FieldDefinition> = Vec::with_capacity(remainders.len());
+            let mut unique: Vec<Cow<'_, FieldDefinition>> = Vec::with_capacity(remainders.len());
             for remainder in &remainders {
                 if !unique.iter().any(|known| known.name == remainder.name) {
-                    unique.push(remainder.clone());
+                    unique.push(Cow::Borrowed(remainder));
                 }
             }
             let linked = if targets.is_empty() {
@@ -289,7 +306,7 @@ impl ReadExecutor {
                     environment,
                     comodel,
                     &targets,
-                    &unique,
+                    unique,
                     None,
                 ))
                 .await?
