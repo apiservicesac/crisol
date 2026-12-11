@@ -56,7 +56,7 @@ crisol user-password admin           # sets a user's password, read from CRISOL_
 crisol i18n-export base [--lang es]  # prints a module's .pot (or a language's .po), without a database
 crisol view base.view_partner_form   # prints a view with every extension applied
 crisol inspect res.partner           # prints a model, or a method chain (res.partner.archive)
-crisol permission-import --module m files...  # imports Odoo's ir.model.access.csv, ir.rule and ir.access
+crisol permission-import --module m files...  # imports ir.model.access.csv, ir.rule and ir.access files
 crisol attachment-gc                 # deletes stored files no attachment references
 crisol bench                         # benchmark, built with the `bench` feature (`make bench`)
 ```
@@ -160,7 +160,7 @@ crisol/
 │   ├── crisol-security/          # authentication/, permissions/, grants/, users/; SecuritySchema
 │   ├── crisol-jobs/              # models/ (crisol.job, ir.cron, ir.cron.trigger), queue/, cron/, workers/
 │   ├── crisol-loader/            # install/ (migrations, reflection), data/, identifiers/, translations/,
-│   │                             # views/, odoo_import/
+│   │                             # views/, permission_import/
 │   ├── crisol-pdf/               # Paper Muncher PDF engine (a sandboxed process)
 │   ├── crisol-server/            # HTTP only: endpoints/, requests/, responses/, views/, content/, http/,
 │   │                             # openapi/ (OpenApiDocument)

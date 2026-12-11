@@ -5,9 +5,8 @@ use crisol_orm::{Environment, ModuleDataFile};
 use crisol_views::{DataFileParser, DataRecord, XmlDocumentWriter};
 
 use crate::{
-    CsvDataReader, DataValueConverter, ExternalIdentifier, ExternalIdentifierStore,
-    LoadedIdentifiers, LoaderError, OdooPermissionImporter, OdooPermissionReader,
-    PermissionImportReport, RecordOutcome,
+    AccessFileImporter, AccessFileReader, CsvDataReader, DataValueConverter, ExternalIdentifier,
+    ExternalIdentifierStore, LoadedIdentifiers, LoaderError, PermissionImportReport, RecordOutcome,
 };
 
 pub struct DataFileLoader;
@@ -24,22 +23,21 @@ impl DataFileLoader {
     ) -> Result<(usize, usize), LoaderError> {
         let mut counts = (0, 0);
         let mut imported = PermissionImportReport::default();
-        let records = if OdooPermissionReader::is_odoo_csv(&file.path) {
-            let permissions = OdooPermissionReader::read_csv(&file.path, &file.content)?;
-            OdooPermissionImporter::import(environment, module, &permissions, &mut imported)
-                .await?;
+        let records = if AccessFileReader::is_access_csv(&file.path) {
+            let permissions = AccessFileReader::read_csv(&file.path, &file.content)?;
+            AccessFileImporter::import(environment, module, &permissions, &mut imported).await?;
             Vec::new()
         } else if CsvDataReader::is_csv(&file.path) {
             CsvDataReader::read(&file.path, &file.content)?
         } else {
-            let mut root = OdooPermissionReader::parse(&file.content)?;
-            let permissions = OdooPermissionReader::read_xml(&root);
+            let mut root = AccessFileReader::parse(&file.content)?;
+            let permissions = AccessFileReader::read_xml(&root);
             if permissions.is_empty() {
                 DataFileParser::parse(&file.content)?.records
             } else {
-                OdooPermissionImporter::import(environment, module, &permissions, &mut imported)
+                AccessFileImporter::import(environment, module, &permissions, &mut imported)
                     .await?;
-                OdooPermissionReader::strip(&mut root);
+                AccessFileReader::strip(&mut root);
                 DataFileParser::parse(&XmlDocumentWriter::write(&root))?.records
             }
         };

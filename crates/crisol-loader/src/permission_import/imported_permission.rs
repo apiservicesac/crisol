@@ -1,9 +1,9 @@
-use crate::OdooPermissionSource;
+use crate::AccessFileKind;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct OdooPermission {
+pub struct ImportedPermission {
     pub xml_id: String,
-    pub source: OdooPermissionSource,
+    pub source: AccessFileKind,
     pub name: String,
     pub model_reference: String,
     pub group_references: Vec<String>,
@@ -12,7 +12,7 @@ pub struct OdooPermission {
     pub active: bool,
 }
 
-impl OdooPermission {
+impl ImportedPermission {
     pub(crate) fn operations_of(
         read: bool,
         write: bool,

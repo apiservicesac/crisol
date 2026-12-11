@@ -94,8 +94,8 @@ pub(crate) enum CliCommand {
         #[arg(long)]
         overwrite: bool,
     },
-    /// Import Odoo permissions (`ir.model.access.csv`, `ir.access.csv`, XML
-    /// with `ir.rule` or `ir.access` records) as Crisol permissions.
+    /// Import access files (`ir.model.access.csv`, `ir.access.csv`, XML with
+    /// `ir.rule` or `ir.access` records) as permissions.
     PermissionImport {
         /// Module the external identifiers belong to.
         #[arg(long)]

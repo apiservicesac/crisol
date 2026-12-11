@@ -1,5 +1,5 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum OdooDomain {
+pub enum ImportedDomain {
     Records(Option<String>),
     Related(String),
 }

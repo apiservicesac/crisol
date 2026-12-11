@@ -3,13 +3,13 @@ use crisol_orm::{Environment, ModelSchema, SearchOptions};
 use serde_json::json;
 
 use crate::{
-    ExternalIdentifier, ExternalIdentifierStore, LoaderError, OdooDomain, OdooDomainTranslator,
-    OdooPermission, OdooPermissionSource, PermissionImportReport,
+    AccessFileKind, ExternalIdentifier, ExternalIdentifierStore, ImportedDomain,
+    ImportedDomainTranslator, ImportedPermission, LoaderError, PermissionImportReport,
 };
 
-pub struct OdooPermissionImporter;
+pub struct AccessFileImporter;
 
-impl OdooPermissionImporter {
+impl AccessFileImporter {
     pub const GRANT_MODEL: &'static str = "crisol.grant";
     pub(crate) const IMPORTED_ACCESS: &'static str = "Imported from Odoo ir.model.access";
     pub(crate) const IMPORTED_RULE: &'static str = "Imported from Odoo ir.rule";
@@ -19,7 +19,7 @@ impl OdooPermissionImporter {
     pub async fn import(
         environment: &mut Environment,
         module: &str,
-        permissions: &[OdooPermission],
+        permissions: &[ImportedPermission],
         report: &mut PermissionImportReport,
     ) -> Result<(), LoaderError> {
         for permission in permissions {
@@ -31,7 +31,7 @@ impl OdooPermissionImporter {
     async fn import_one(
         environment: &mut Environment,
         module: &str,
-        permission: &OdooPermission,
+        permission: &ImportedPermission,
         report: &mut PermissionImportReport,
     ) -> Result<(), LoaderError> {
         let label = format!("{} `{}`", permission.source.model(), permission.xml_id);
@@ -70,14 +70,17 @@ impl OdooPermissionImporter {
             .with("domain", Value::Null)
             .with("related_field", Value::Null);
         let mut note = match permission.source {
-            OdooPermissionSource::ModelAccess => Self::IMPORTED_ACCESS.to_owned(),
-            OdooPermissionSource::RecordRule => Self::IMPORTED_RULE.to_owned(),
-            OdooPermissionSource::Access => Self::IMPORTED_ACCESS_20.to_owned(),
+            AccessFileKind::ModelAccess => Self::IMPORTED_ACCESS.to_owned(),
+            AccessFileKind::RecordRule => Self::IMPORTED_RULE.to_owned(),
+            AccessFileKind::Access => Self::IMPORTED_ACCESS_20.to_owned(),
         };
-        match OdooDomainTranslator::translate(permission.domain.as_deref().unwrap_or_default()) {
-            Ok(OdooDomain::Records(Some(domain))) => values.insert("domain", Value::Text(domain)),
-            Ok(OdooDomain::Records(None)) => {}
-            Ok(OdooDomain::Related(field)) => {
+        match ImportedDomainTranslator::translate(permission.domain.as_deref().unwrap_or_default())
+        {
+            Ok(ImportedDomain::Records(Some(domain))) => {
+                values.insert("domain", Value::Text(domain))
+            }
+            Ok(ImportedDomain::Records(None)) => {}
+            Ok(ImportedDomain::Related(field)) => {
                 values.insert("scope", Value::from("related"));
                 values.insert("related_field", Value::Text(field));
             }
@@ -90,8 +93,7 @@ impl OdooPermissionImporter {
             }
         }
         values.insert("note", Value::Text(note));
-        let restriction =
-            groups.is_empty() && permission.source != OdooPermissionSource::ModelAccess;
+        let restriction = groups.is_empty() && permission.source != AccessFileKind::ModelAccess;
         values.insert(
             "effect",
             Value::from(if restriction { "restrict" } else { "allow" }),
@@ -103,7 +105,7 @@ impl OdooPermissionImporter {
         }
         for (position, (group_name, group_id)) in groups.iter().enumerate() {
             let mut operations = permission.operations.clone();
-            if permission.source == OdooPermissionSource::RecordRule {
+            if permission.source == AccessFileKind::RecordRule {
                 operations = Self::narrow_access(
                     environment,
                     &model,

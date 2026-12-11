@@ -1,11 +1,11 @@
 use crisol_expression::{Expression, ExpressionLiteral, ExpressionParser, UnaryOperator};
 use serde_json::{Value as Json, json};
 
-use crate::OdooDomain;
+use crate::ImportedDomain;
 
-pub struct OdooDomainTranslator;
+pub struct ImportedDomainTranslator;
 
-impl OdooDomainTranslator {
+impl ImportedDomainTranslator {
     pub(crate) const CONTEXT_NAMES: [(&'static str, &'static str); 12] = [
         ("user.id", "${user_id}"),
         ("uid", "${user_id}"),
@@ -22,9 +22,9 @@ impl OdooDomainTranslator {
     ];
     pub(crate) const ACCESS_OPERATOR: &'static str = "access";
 
-    pub fn translate(source: &str) -> Result<OdooDomain, String> {
+    pub fn translate(source: &str) -> Result<ImportedDomain, String> {
         if source.trim().is_empty() {
-            return Ok(OdooDomain::Records(None));
+            return Ok(ImportedDomain::Records(None));
         }
         let parsed = ExpressionParser::parse(source.trim()).map_err(|error| error.to_string())?;
         let Json::Array(items) = Self::value(&parsed)? else {
@@ -36,7 +36,7 @@ impl OdooDomainTranslator {
             return condition
                 .first()
                 .and_then(Json::as_str)
-                .map(|field| OdooDomain::Related(field.to_owned()))
+                .map(|field| ImportedDomain::Related(field.to_owned()))
                 .ok_or_else(|| format!("invalid access condition in `{source}`"));
         }
         if items.iter().any(|item| {
@@ -49,9 +49,11 @@ impl OdooDomainTranslator {
             ));
         }
         if items.is_empty() || items == [json!([1, "=", 1])] {
-            return Ok(OdooDomain::Records(None));
+            return Ok(ImportedDomain::Records(None));
         }
-        Ok(OdooDomain::Records(Some(Json::Array(items).to_string())))
+        Ok(ImportedDomain::Records(Some(
+            Json::Array(items).to_string(),
+        )))
     }
 
     fn value(expression: &Expression) -> Result<Json, String> {
@@ -88,7 +90,7 @@ impl OdooDomainTranslator {
         let name = expression.to_string();
         Self::CONTEXT_NAMES
             .iter()
-            .find(|(odoo, _)| *odoo == name)
+            .find(|(source, _)| *source == name)
             .map(|(_, placeholder)| Json::String((*placeholder).to_owned()))
             .ok_or_else(|| format!("`{name}` cannot be translated"))
     }

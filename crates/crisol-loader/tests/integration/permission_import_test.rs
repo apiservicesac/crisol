@@ -1,7 +1,7 @@
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_loader::{
-    DataFileLoader, LoadedIdentifiers, OdooDomain, OdooDomainTranslator, OdooPermissionImporter,
-    OdooPermissionReader, PermissionImportReport,
+    AccessFileImporter, AccessFileReader, DataFileLoader, ImportedDomain, ImportedDomainTranslator,
+    LoadedIdentifiers, PermissionImportReport,
 };
 use crisol_module_base::BaseModule;
 use crisol_orm::{ModuleDataFile, SearchOptions};
@@ -52,10 +52,10 @@ const RULES_XML: &str = r#"<?xml version="1.0"?>
 #[test]
 fn python_domains_become_json_domains() {
     assert_eq!(
-        OdooDomainTranslator::translate(
+        ImportedDomainTranslator::translate(
             "['|', ('user_id', '=', user.id), ('company_id', 'in', company_ids)]"
         ),
-        Ok(OdooDomain::Records(Some(
+        Ok(ImportedDomain::Records(Some(
             json!([
                 "|",
                 ["user_id", "=", "${user_id}"],
@@ -65,18 +65,18 @@ fn python_domains_become_json_domains() {
         )))
     );
     assert_eq!(
-        OdooDomainTranslator::translate("[(1, '=', 1)]"),
-        Ok(OdooDomain::Records(None))
+        ImportedDomainTranslator::translate("[(1, '=', 1)]"),
+        Ok(ImportedDomain::Records(None))
     );
     assert_eq!(
-        OdooDomainTranslator::translate("[('res_id', 'access', 'read')]"),
-        Ok(OdooDomain::Related("res_id".to_owned()))
+        ImportedDomainTranslator::translate("[('res_id', 'access', 'read')]"),
+        Ok(ImportedDomain::Related("res_id".to_owned()))
     );
     assert_eq!(
-        OdooDomainTranslator::translate(
+        ImportedDomainTranslator::translate(
             "[(\"state\", \"not in\", (\"draft\", \"cancel\")), ('active', '=', True)]"
         ),
-        Ok(OdooDomain::Records(Some(
+        Ok(ImportedDomain::Records(Some(
             json!([
                 ["state", "not in", ["draft", "cancel"]],
                 ["active", "=", true]
@@ -84,24 +84,29 @@ fn python_domains_become_json_domains() {
             .to_string()
         )))
     );
-    assert!(OdooDomainTranslator::translate("[('date', '<', time.time())]").is_err());
+    assert!(ImportedDomainTranslator::translate("[('date', '<', time.time())]").is_err());
 }
 
 #[tokio::test]
-async fn odoo_access_rows_rules_and_ir_access_become_permissions() {
-    let database = TestDatabase::with_modules("odoo_permission_import", &[&BaseModule]).await;
+async fn access_rows_rules_and_ir_access_become_permissions() {
+    let database = TestDatabase::with_modules("permission_import", &[&BaseModule]).await;
     let mut environment = database.environment().await;
 
     let permissions =
-        OdooPermissionReader::read_csv("security/ir.model.access.csv", ACCESS_CSV).unwrap();
+        AccessFileReader::read_csv("security/ir.model.access.csv", ACCESS_CSV).unwrap();
     let mut report = PermissionImportReport::default();
-    OdooPermissionImporter::import(&mut environment, "odoo_sales", &permissions, &mut report)
-        .await
-        .unwrap();
+    AccessFileImporter::import(
+        &mut environment,
+        "imported_sales",
+        &permissions,
+        &mut report,
+    )
+    .await
+    .unwrap();
     assert_eq!((report.created, report.skipped), (2, 1));
     let (created, _) = DataFileLoader::load(
         &mut environment,
-        "odoo_sales",
+        "imported_sales",
         &ModuleDataFile::new("security/rules.xml", RULES_XML),
         &mut LoadedIdentifiers::new(),
     )

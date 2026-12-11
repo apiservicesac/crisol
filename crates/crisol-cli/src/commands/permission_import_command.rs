@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use crisol_loader::{OdooPermissionImporter, OdooPermissionReader, PermissionImportReport};
+use crisol_loader::{AccessFileImporter, AccessFileReader, PermissionImportReport};
 use crisol_orm::{Environment, RegistryBuilder};
 use sqlx::postgres::PgPoolOptions;
 
@@ -27,17 +27,17 @@ impl PermissionImportCommand {
         for path in files {
             let content = std::fs::read_to_string(path)?;
             let name = path.to_string_lossy();
-            if OdooPermissionReader::is_odoo_csv(&name) {
-                permissions.extend(OdooPermissionReader::read_csv(&name, &content)?);
+            if AccessFileReader::is_access_csv(&name) {
+                permissions.extend(AccessFileReader::read_csv(&name, &content)?);
             } else {
-                permissions.extend(OdooPermissionReader::read_xml(
-                    &OdooPermissionReader::parse(&content)?,
-                ));
+                permissions.extend(AccessFileReader::read_xml(&AccessFileReader::parse(
+                    &content,
+                )?));
             }
         }
         let mut report = PermissionImportReport::default();
         let mut environment = Environment::begin(registry, &pool).await?;
-        OdooPermissionImporter::import(&mut environment, module, &permissions, &mut report).await?;
+        AccessFileImporter::import(&mut environment, module, &permissions, &mut report).await?;
         environment.commit().await?;
         for warning in &report.warnings {
             println!("warning: {warning}");

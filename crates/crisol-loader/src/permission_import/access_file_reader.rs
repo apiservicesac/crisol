@@ -1,30 +1,30 @@
 use crisol_views::{XmlDocumentParser, XmlElement, XmlNode};
 
-use crate::{LoaderError, OdooPermission, OdooPermissionSource};
+use crate::{AccessFileKind, ImportedPermission, LoaderError};
 
-pub struct OdooPermissionReader;
+pub struct AccessFileReader;
 
-impl OdooPermissionReader {
+impl AccessFileReader {
     pub(crate) const RECORD_RULE_GROUPS: &'static str = "groups";
     const TRUE_VALUES: [&'static str; 3] = ["1", "True", "true"];
 
-    pub fn is_odoo_csv(path: &str) -> bool {
+    pub fn is_access_csv(path: &str) -> bool {
         Self::csv_source(path).is_some()
     }
 
-    fn csv_source(path: &str) -> Option<OdooPermissionSource> {
+    fn csv_source(path: &str) -> Option<AccessFileKind> {
         let file_name = path.rsplit('/').next().unwrap_or(path);
-        OdooPermissionSource::from_model(file_name.strip_suffix(".csv")?)
-            .filter(|source| *source != OdooPermissionSource::RecordRule)
+        AccessFileKind::from_model(file_name.strip_suffix(".csv")?)
+            .filter(|source| *source != AccessFileKind::RecordRule)
     }
 
-    pub fn read_csv(path: &str, content: &str) -> Result<Vec<OdooPermission>, LoaderError> {
+    pub fn read_csv(path: &str, content: &str) -> Result<Vec<ImportedPermission>, LoaderError> {
         let invalid = |reason: String| LoaderError::File {
             path: path.to_owned(),
             reason,
         };
-        let source = Self::csv_source(path)
-            .ok_or_else(|| invalid("not an Odoo security file".to_owned()))?;
+        let source =
+            Self::csv_source(path).ok_or_else(|| invalid("not an access file".to_owned()))?;
         let mut reader = csv::ReaderBuilder::new()
             .trim(csv::Trim::All)
             .from_reader(content.as_bytes());
@@ -47,10 +47,10 @@ impl OdooPermissionReader {
             };
             let flag = |name: &str| Self::TRUE_VALUES.contains(&cell(name).as_str());
             let operations = match source {
-                OdooPermissionSource::Access => {
-                    OdooPermission::operations_of_letters(&cell("operation"))
+                AccessFileKind::Access => {
+                    ImportedPermission::operations_of_letters(&cell("operation"))
                 }
-                _ => OdooPermission::operations_of(
+                _ => ImportedPermission::operations_of(
                     flag("perm_read"),
                     flag("perm_write"),
                     flag("perm_create"),
@@ -60,7 +60,7 @@ impl OdooPermissionReader {
             let group = cell("group_id:id");
             let domain = cell("domain");
             let active = cell("active");
-            permissions.push(OdooPermission {
+            permissions.push(ImportedPermission {
                 xml_id: cell("id"),
                 source,
                 name: cell("name"),
@@ -78,22 +78,22 @@ impl OdooPermissionReader {
         Ok(permissions)
     }
 
-    pub fn read_xml(root: &XmlElement) -> Vec<OdooPermission> {
+    pub fn read_xml(root: &XmlElement) -> Vec<ImportedPermission> {
         let mut permissions = Vec::new();
         Self::collect(root, &mut permissions);
         permissions
     }
 
-    pub(crate) fn is_odoo_record(element: &XmlElement) -> bool {
+    pub(crate) fn is_access_record(element: &XmlElement) -> bool {
         element.name == "record"
             && element
                 .attribute("model")
-                .is_some_and(|model| OdooPermissionSource::from_model(model).is_some())
+                .is_some_and(|model| AccessFileKind::from_model(model).is_some())
     }
 
     pub fn strip(element: &mut XmlElement) {
         element.children.retain(|node| match node {
-            XmlNode::Element(child) => !Self::is_odoo_record(child),
+            XmlNode::Element(child) => !Self::is_access_record(child),
             XmlNode::Text(_) => true,
         });
         for node in &mut element.children {
@@ -107,9 +107,9 @@ impl OdooPermissionReader {
         Ok(XmlDocumentParser::parse(content)?)
     }
 
-    fn collect(element: &XmlElement, permissions: &mut Vec<OdooPermission>) {
+    fn collect(element: &XmlElement, permissions: &mut Vec<ImportedPermission>) {
         for child in element.child_elements() {
-            if Self::is_odoo_record(child) {
+            if Self::is_access_record(child) {
                 permissions.push(Self::record(child));
             } else {
                 Self::collect(child, permissions);
@@ -117,11 +117,11 @@ impl OdooPermissionReader {
         }
     }
 
-    fn record(element: &XmlElement) -> OdooPermission {
+    fn record(element: &XmlElement) -> ImportedPermission {
         let source = element
             .attribute("model")
-            .and_then(OdooPermissionSource::from_model)
-            .unwrap_or(OdooPermissionSource::RecordRule);
+            .and_then(AccessFileKind::from_model)
+            .unwrap_or(AccessFileKind::RecordRule);
         let field = |name: &str| {
             element
                 .child_elements()
@@ -144,17 +144,17 @@ impl OdooPermissionReader {
             text(name).map_or(default, |value| Self::TRUE_VALUES.contains(&value.trim()))
         };
         let groups = match source {
-            OdooPermissionSource::RecordRule => field(Self::RECORD_RULE_GROUPS)
+            AccessFileKind::RecordRule => field(Self::RECORD_RULE_GROUPS)
                 .and_then(|field| field.attribute("eval"))
                 .map(Self::references)
                 .unwrap_or_default(),
             _ => reference("group_id").into_iter().collect(),
         };
         let operations = match source {
-            OdooPermissionSource::Access => {
-                OdooPermission::operations_of_letters(&text("operation").unwrap_or_default())
+            AccessFileKind::Access => {
+                ImportedPermission::operations_of_letters(&text("operation").unwrap_or_default())
             }
-            _ => OdooPermission::operations_of(
+            _ => ImportedPermission::operations_of(
                 flag("perm_read", true),
                 flag("perm_write", true),
                 flag("perm_create", true),
@@ -162,10 +162,10 @@ impl OdooPermissionReader {
             ),
         };
         let domain = match source {
-            OdooPermissionSource::RecordRule => text("domain_force"),
+            AccessFileKind::RecordRule => text("domain_force"),
             _ => text("domain"),
         };
-        OdooPermission {
+        ImportedPermission {
             xml_id: element.attribute("id").unwrap_or_default().to_owned(),
             source,
             name: text("name").unwrap_or_default(),

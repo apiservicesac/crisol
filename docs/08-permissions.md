@@ -71,11 +71,11 @@ With a warm cache a permission check costs no query: a search is one query, a re
 - `POST /api/v1/permissions/simulate` `{ "user_id", "models"? }` → per model, the operations the user may do (and which are limited to some records) and the restricted fields.
 - `X-Crisol-Simulate-User: <id>` makes any request run as another user, for users who may read permissions and only as a user whose groups they all have; the transaction is always rolled back and write methods are refused, since their effects outside the database (mail, gateways) would not roll back. The user form's "See as this user" (`action_see_as`) turns it on in the web client and logs who looked as whom through `tracing`.
 
-## Odoo import
+## Permission import
 
 Data files named `ir.model.access.csv` or `ir.access.csv`, and `ir.rule`, `ir.access` or `ir.model.access` records in XML data files, are turned into grants when a module is installed; `crisol permission-import --module my_module files...` does the same on a database.
 
-| Odoo | Crisol |
+| Imported | Grant |
 |---|---|
 | `ir.model.access` row | `allow` grant of the group (everyone without group): read → `read`, write → `write,archive`, create → `create,import`, unlink → `unlink` |
 | global `ir.rule` | `restrict` grant with the translated domain |

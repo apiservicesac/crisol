@@ -1,11 +1,11 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum OdooPermissionSource {
+pub enum AccessFileKind {
     ModelAccess,
     RecordRule,
     Access,
 }
 
-impl OdooPermissionSource {
+impl AccessFileKind {
     pub fn model(self) -> &'static str {
         match self {
             Self::ModelAccess => "ir.model.access",

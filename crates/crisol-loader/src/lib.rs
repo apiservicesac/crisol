@@ -4,7 +4,7 @@ mod data;
 mod identifiers;
 mod install;
 mod loader_error;
-mod odoo_import;
+mod permission_import;
 mod translations;
 mod views;
 
@@ -22,9 +22,9 @@ pub use install::{
     OrphanCleaner,
 };
 pub use loader_error::LoaderError;
-pub use odoo_import::{
-    OdooDomain, OdooDomainTranslator, OdooPermission, OdooPermissionImporter, OdooPermissionReader,
-    OdooPermissionSource, PermissionImportReport,
+pub use permission_import::{
+    AccessFileImporter, AccessFileKind, AccessFileReader, ImportedDomain, ImportedDomainTranslator,
+    ImportedPermission, PermissionImportReport,
 };
 pub(crate) use translations::ExportedRecord;
 pub(crate) use translations::PoString;
