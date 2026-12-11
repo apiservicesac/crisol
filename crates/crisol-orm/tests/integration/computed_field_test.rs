@@ -636,7 +636,7 @@ async fn onchange_applies_the_inverse_and_recomputes_without_writing() {
     assert_eq!(changed.get("parent_name"), Some(&Value::from("Acme")));
     assert_eq!(
         environment
-            .search_count("x.contact", &Domain::all())
+            .search_count("x.contact", &Domain::all(), &SearchOptions::new())
             .await
             .unwrap(),
         1

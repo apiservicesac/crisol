@@ -1,3 +1,4 @@
+use crisol_orm::SearchOptions;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -45,7 +46,11 @@ async fn xml_module_extends_model_and_view_and_reinstall_updates() {
         .await
         .unwrap();
     let protected = environment
-        .search_count("ir.model.data", &Domain::equal("noupdate", json!(true)))
+        .search_count(
+            "ir.model.data",
+            &Domain::equal("noupdate", json!(true)),
+            &SearchOptions::new(),
+        )
         .await
         .unwrap();
     assert_eq!(

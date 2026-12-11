@@ -43,7 +43,7 @@ impl TotpRateLimit {
         environment
             .as_superuser(async |environment| {
                 if environment
-                    .search_count(RateLimitLog::NAME, &domain)
+                    .search_count(RateLimitLog::NAME, &domain, &SearchOptions::new())
                     .await?
                     >= Self::LIMIT
                 {

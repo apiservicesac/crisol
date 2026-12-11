@@ -262,7 +262,10 @@ impl ReportEndpoints {
         let parsed: JsonValue = serde_json::from_str(domain)
             .map_err(|error| ApiError::bad_request(format!("invalid report domain: {error}")))?;
         let domain = DomainParser::parse(&parsed)?.and(Domain::is_in("id", json!(ids)));
-        let count = scope.environment.search_count(model, &domain).await?;
+        let count = scope
+            .environment
+            .search_count(model, &domain, &SearchOptions::new())
+            .await?;
         Ok(count == ids.len() as i64)
     }
 }

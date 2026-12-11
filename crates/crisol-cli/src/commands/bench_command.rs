@@ -98,7 +98,9 @@ impl BenchCommand {
                 &SearchOptions::new().limit(Self::PAGE_SIZE),
             )
             .await?;
-        environment.search_count(Partner::NAME, &domain).await?;
+        environment
+            .search_count(Partner::NAME, &domain, &SearchOptions::new())
+            .await?;
         steps.push(Self::step(
             &environment,
             started,
@@ -116,7 +118,7 @@ impl BenchCommand {
             )
             .await?;
         environment
-            .search_count_with(
+            .search_count(
                 Partner::NAME,
                 &broad,
                 &SearchOptions::new().count_limit(10_001),

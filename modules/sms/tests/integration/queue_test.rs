@@ -1,6 +1,7 @@
 use crisol_core::{FieldValues, Value};
 use crisol_module_base::services::ConfigParameters;
 use crisol_module_sms::services::{SmsFailure, SmsQueue};
+use crisol_orm::SearchOptions;
 use serde_json::json;
 
 use crate::support::{GatewayCatcher, SmsFixture};
@@ -47,6 +48,7 @@ async fn an_sms_to_a_contact_is_logged_queued_and_sent_through_the_gateway() {
         .search_count(
             "ir.cron.trigger",
             &crisol_core::DomainParser::parse(&json!([])).unwrap(),
+            &SearchOptions::new(),
         )
         .await
         .unwrap();

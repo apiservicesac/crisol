@@ -1,6 +1,7 @@
 use chrono::{Duration, Utc};
 use crisol_core::{CodeTerm, Domain, DomainOperator, FieldKind, Value};
 use crisol_module_base::services::ConfigParameters;
+use crisol_orm::SearchOptions;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError};
 use serde_json::json;
@@ -40,7 +41,11 @@ impl SmsSendingLimit {
             json!(since.to_rfc3339()),
         ));
         let sent = environment
-            .as_superuser(async |environment| environment.search_count(Sms::NAME, &domain).await)
+            .as_superuser(async |environment| {
+                environment
+                    .search_count(Sms::NAME, &domain, &SearchOptions::new())
+                    .await
+            })
             .await;
         let wanted = i64::try_from(count).unwrap_or(i64::MAX);
         if sent?.saturating_add(wanted) > limit {

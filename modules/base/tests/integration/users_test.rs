@@ -152,7 +152,7 @@ async fn devices_follow_sessions_and_revoking_logs_them_out() {
     );
     assert_eq!(
         environment
-            .search_count("res.device.log", &Domain::all())
+            .search_count("res.device.log", &Domain::all(), &SearchOptions::new())
             .await
             .unwrap(),
         1,
@@ -167,7 +167,7 @@ async fn devices_follow_sessions_and_revoking_logs_them_out() {
         .unwrap();
     assert_eq!(
         environment
-            .search_count("res.device.log", &Domain::all())
+            .search_count("res.device.log", &Domain::all(), &SearchOptions::new())
             .await
             .unwrap(),
         2,

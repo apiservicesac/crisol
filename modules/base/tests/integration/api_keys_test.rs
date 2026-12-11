@@ -196,7 +196,11 @@ async fn new_api_keys_ask_for_the_password_then_show_the_key_once() {
     );
     assert_eq!(
         environment
-            .search_count("res.users.apikeys.description", &Domain::all())
+            .search_count(
+                "res.users.apikeys.description",
+                &Domain::all(),
+                &SearchOptions::new()
+            )
             .await
             .unwrap(),
         0,

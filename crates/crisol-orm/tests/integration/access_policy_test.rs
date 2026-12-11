@@ -40,7 +40,7 @@ async fn an_access_policy_filters_searches_and_guards_every_operation() {
     assert_eq!(found.ids(), [lima, other_lima]);
     assert_eq!(
         scoped
-            .search_count("res.partner", &Domain::all())
+            .search_count("res.partner", &Domain::all(), &SearchOptions::new())
             .await
             .unwrap(),
         2

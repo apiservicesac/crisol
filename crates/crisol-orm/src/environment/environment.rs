@@ -241,10 +241,6 @@ impl Environment {
         Ok(RecordSet::new(model, ids))
     }
 
-    pub async fn search_count(&mut self, model: &str, domain: &Domain) -> Result<i64, OrmError> {
-        SearchExecutor::count(self, model, domain, false, None).await
-    }
-
     pub async fn search_read(
         &mut self,
         model: &str,
@@ -256,20 +252,13 @@ impl Environment {
         records.read(self, field_names).await
     }
 
-    pub async fn search_count_with(
+    pub async fn search_count(
         &mut self,
         model: &str,
         domain: &Domain,
         options: &SearchOptions,
     ) -> Result<i64, OrmError> {
-        SearchExecutor::count(
-            self,
-            model,
-            domain,
-            options.include_archived,
-            options.count_limit,
-        )
-        .await
+        SearchExecutor::count(self, model, domain, options).await
     }
 
     pub async fn read_group(

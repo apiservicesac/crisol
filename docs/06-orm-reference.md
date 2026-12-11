@@ -291,6 +291,8 @@ Searches read the paths of the given ids (one query) and rewrite the condition b
 ModelDefinition::new("account.account", "Account").rec_name("code")   // #[model(.., rec_name = "code")]
 ```
 
+Searches and counts skip archived records (`active` false) unless the domain mentions `active`, `SearchOptions::include_archived()` is set, or the context's `active_test` is off; either switch alone shows them. `environment.search_count(model, domain, &options)` takes the same options as `search`, with `count_limit` to stop counting early.
+
 `rec_name` defaults to `name` when the model has it. `environment.display_names(model, ids)` returns it for many2one values (`"<description> #<id>"` when the model has none, archived records included, one query); `environment.name_search(model, query, limit)` searches it with `ilike`. The server's many2one values and `name_search` endpoint use both.
 
 ### Constraints

@@ -1,3 +1,4 @@
+use crisol_orm::SearchOptions;
 use std::sync::Arc;
 
 use crisol_core::{Domain, FieldDefinition, ModelDefinition, ModuleManifest};
@@ -52,7 +53,11 @@ async fn install(pool: &PgPool, module: &ShopModule) -> InstallReport {
 
 async fn count(environment: &mut Environment, model: &str, domain: serde_json::Value) -> i64 {
     environment
-        .search_count(model, &crisol_core::DomainParser::parse(&domain).unwrap())
+        .search_count(
+            model,
+            &crisol_core::DomainParser::parse(&domain).unwrap(),
+            &SearchOptions::new(),
+        )
         .await
         .unwrap()
 }
@@ -126,6 +131,7 @@ async fn models_fields_and_options_that_left_the_code_leave_the_reflection() {
             .search_count(
                 ExternalIdentifierStore::MODEL,
                 &Domain::equal("name", json!("model_shop_log")),
+                &SearchOptions::new(),
             )
             .await
             .unwrap(),

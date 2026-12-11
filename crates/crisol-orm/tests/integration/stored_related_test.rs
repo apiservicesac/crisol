@@ -199,7 +199,7 @@ async fn stored_related_fields_follow_their_sources() {
 
     let domain = DomainParser::parse(&json!([["country_code", "=", "PER"]])).unwrap();
     let count = environment
-        .search_count("sale.order", &domain)
+        .search_count("sale.order", &domain, &SearchOptions::new())
         .await
         .unwrap();
     assert_eq!(count, 501);

@@ -40,7 +40,7 @@ impl InboxFeed {
 
         environment.as_superuser(async |environment| {
             let unread = environment
-                .search_count(Notification::NAME, &unread_domain)
+                .search_count(Notification::NAME, &unread_domain, &SearchOptions::new())
                 .await?;
             let notifications = environment
                 .search_read(

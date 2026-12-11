@@ -224,7 +224,7 @@ async fn binary_fields_live_in_attachments_linked_by_res_field() {
     assert_eq!(found.ids(), &files.ids()[..1]);
     assert_eq!(
         environment
-            .search_count("ir.attachment", &Domain::all())
+            .search_count("ir.attachment", &Domain::all(), &SearchOptions::new())
             .await
             .unwrap(),
         1
@@ -240,7 +240,7 @@ async fn binary_fields_live_in_attachments_linked_by_res_field() {
         .unwrap();
     assert_eq!(
         environment
-            .search_count("ir.attachment", &Domain::all())
+            .search_count("ir.attachment", &Domain::all(), &SearchOptions::new())
             .await
             .unwrap(),
         2
@@ -275,7 +275,7 @@ async fn deleting_records_deletes_their_attachments() {
     files.unlink(&mut environment).await.unwrap();
     assert_eq!(
         environment
-            .search_count("ir.attachment", &Domain::all())
+            .search_count("ir.attachment", &Domain::all(), &SearchOptions::new())
             .await
             .unwrap(),
         0

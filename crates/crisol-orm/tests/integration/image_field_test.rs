@@ -190,7 +190,7 @@ async fn clearing_an_image_clears_its_copies() {
     assert_eq!(row.get("image_128"), Some(&Value::Null));
     assert_eq!(
         environment
-            .search_count("ir.attachment", &Domain::all())
+            .search_count("ir.attachment", &Domain::all(), &SearchOptions::new())
             .await
             .unwrap(),
         0

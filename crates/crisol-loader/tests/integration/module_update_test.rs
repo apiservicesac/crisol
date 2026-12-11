@@ -1,3 +1,4 @@
+use crisol_orm::SearchOptions;
 use std::sync::Arc;
 
 use crisol_core::{Domain, FieldDefinition, ModelDefinition, ModuleManifest, OnDelete, Value};
@@ -156,7 +157,7 @@ async fn an_update_deletes_the_records_a_module_no_longer_ships() {
     let tags_domain = Domain::equal("id", serde_json::json!(tags_menu));
     assert_eq!(
         environment
-            .search_count("ir.ui.menu", &tags_domain)
+            .search_count("ir.ui.menu", &tags_domain, &SearchOptions::new())
             .await
             .unwrap(),
         0
@@ -204,6 +205,7 @@ async fn a_record_another_module_also_names_survives_when_one_drops_it() {
         .search_count(
             "ir.ui.menu",
             &Domain::equal("id", serde_json::json!(shared)),
+            &SearchOptions::new(),
         )
         .await
         .unwrap();

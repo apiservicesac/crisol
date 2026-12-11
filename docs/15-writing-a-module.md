@@ -566,7 +566,7 @@ A module adds an HTTP endpoint under `/api/v1` with `registry.route(..)` (Odoo's
 use crisol_core::{BoxFuture, Domain};
 use crisol_orm::{
     Environment, ModuleRoute, OrmError, RouteAnswer, RouteContract, RouteMethod, RouteRequest,
-    RouteResponse,
+    RouteResponse, SearchOptions,
 };
 use serde_json::json;
 
@@ -614,7 +614,7 @@ impl ModuleRoute for BookAvailabilityRoute {
             let isbn = request.query.get("isbn").cloned().unwrap_or_default();
             let on_shelf =
                 Domain::equal("isbn", json!(isbn)).and(Domain::equal("state", json!("available")));
-            let copies = environment.search_count(Book::NAME, &on_shelf).await?;
+            let copies = environment.search_count(Book::NAME, &on_shelf, &SearchOptions::new()).await?;
             Ok(RouteResponse::Json(
                 json!({ "isbn": isbn, "available": copies > 0 }),
             ))

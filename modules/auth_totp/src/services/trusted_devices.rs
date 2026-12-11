@@ -71,7 +71,9 @@ impl TrustedDevices {
             );
         let count = environment
             .as_superuser(async |environment| {
-                environment.search_count(TrustedDevice::NAME, &domain).await
+                environment
+                    .search_count(TrustedDevice::NAME, &domain, &SearchOptions::new())
+                    .await
             })
             .await;
         Ok(count? > 0)

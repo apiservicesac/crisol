@@ -60,7 +60,9 @@ async fn sensitive_fields_cannot_be_grouped_filtered_or_ordered() {
         "password_hash",
     );
     assert_field_denied(
-        environment.search_count("res.users", &by_hash).await,
+        environment
+            .search_count("res.users", &by_hash, &SearchOptions::new())
+            .await,
         "password_hash",
     );
     assert_field_denied(
@@ -126,7 +128,7 @@ async fn the_engine_itself_still_reads_sensitive_fields() {
     );
     assert_eq!(
         environment
-            .search_count("res.users", &by_login)
+            .search_count("res.users", &by_login, &SearchOptions::new())
             .await
             .unwrap(),
         1

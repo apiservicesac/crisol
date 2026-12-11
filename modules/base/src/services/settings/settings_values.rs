@@ -173,7 +173,7 @@ impl SettingsValues {
         let count = environment
             .as_superuser(async |environment| {
                 environment
-                    .search_count(InstalledModule::NAME, &domain)
+                    .search_count(InstalledModule::NAME, &domain, &SearchOptions::new())
                     .await
             })
             .await;
@@ -224,7 +224,7 @@ impl SettingsValues {
         let count = environment
             .as_superuser(async |environment| {
                 environment
-                    .search_count_with(model, &domain, &SearchOptions::new().include_archived())
+                    .search_count(model, &domain, &SearchOptions::new().include_archived())
                     .await
             })
             .await;

@@ -23,7 +23,11 @@ impl MethodHandler for ActiveLanguageCount {
     ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
         Box::pin(async move {
             let count = environment
-                .search_count("x.language", &Domain::equal("active", true.into()))
+                .search_count(
+                    "x.language",
+                    &Domain::equal("active", true.into()),
+                    &SearchOptions::new(),
+                )
                 .await?;
             let records = ComputeArguments::records(&arguments).to_vec();
             Ok(serde_json::Value::Array(
@@ -588,7 +592,7 @@ async fn onchange_methods_fill_other_fields_of_the_form() {
     assert!(!unchanged.contains("lang"));
     assert_eq!(
         environment
-            .search_count("x.contact", &Domain::all())
+            .search_count("x.contact", &Domain::all(), &SearchOptions::new())
             .await
             .unwrap(),
         0,

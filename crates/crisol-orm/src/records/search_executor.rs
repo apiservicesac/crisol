@@ -21,20 +21,18 @@ impl SearchExecutor {
         domain: &Domain,
         options: &SearchOptions,
     ) -> Result<Vec<i64>, OrmError> {
-        let access =
-            Self::read_access(environment, model, domain, options.order.as_deref()).await?;
-        let domain = &HierarchyResolver::resolve(environment, model, domain).await?;
-        let registry = environment.registry().clone();
-        let schema = registry.model(model)?;
         let mut parameters = SqlParameters::new();
-        let condition = Self::condition(
+        let condition = Self::planned_condition(
             environment,
             model,
             domain,
+            options.order.as_deref(),
             options.include_archived,
-            &access,
             &mut parameters,
-        )?;
+        )
+        .await?;
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
         let language = environment.context().language().to_owned();
         let mut order_clause = OrderClause::new(&registry, &mut parameters, &language);
         let order = order_clause.compile(
@@ -67,24 +65,22 @@ impl SearchExecutor {
         environment: &mut Environment,
         model: &str,
         domain: &Domain,
-        include_archived: bool,
-        limit: Option<i64>,
+        options: &SearchOptions,
     ) -> Result<i64, OrmError> {
-        let access = Self::read_access(environment, model, domain, None).await?;
-        let domain = &HierarchyResolver::resolve(environment, model, domain).await?;
-        let registry = environment.registry().clone();
-        let schema = registry.model(model)?;
         let mut parameters = SqlParameters::new();
-        let condition = Self::condition(
+        let condition = Self::planned_condition(
             environment,
             model,
             domain,
-            include_archived,
-            &access,
+            None,
+            options.include_archived,
             &mut parameters,
-        )?;
+        )
+        .await?;
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
         let table = SqlIdentifier::quote(&schema.table)?;
-        let sql = match limit {
+        let sql = match options.count_limit {
             Some(limit) => {
                 let limit = parameters.push_integer(limit);
                 format!(
@@ -104,6 +100,26 @@ impl SearchExecutor {
             .first()
             .ok_or_else(|| CrisolError::Internal("a count answered no row".to_owned()))?;
         Ok(row.try_get::<i64, _>(0)?)
+    }
+
+    async fn planned_condition(
+        environment: &mut Environment,
+        model: &str,
+        domain: &Domain,
+        order: Option<&str>,
+        include_archived: bool,
+        parameters: &mut SqlParameters,
+    ) -> Result<String, OrmError> {
+        let access = Self::read_access(environment, model, domain, order).await?;
+        let domain = HierarchyResolver::resolve(environment, model, domain).await?;
+        Self::condition(
+            environment,
+            model,
+            &domain,
+            include_archived,
+            &access,
+            parameters,
+        )
     }
 
     pub(crate) async fn read_access(

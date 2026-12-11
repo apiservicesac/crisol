@@ -24,7 +24,7 @@ impl GeneralSettings {
             "language_count".to_owned(),
             json!(
                 environment
-                    .search_count(Language::NAME, &Domain::all())
+                    .search_count(Language::NAME, &Domain::all(), &SearchOptions::new())
                     .await?
             ),
         );
@@ -32,7 +32,7 @@ impl GeneralSettings {
             "company_count".to_owned(),
             json!(
                 environment
-                    .search_count(Company::NAME, &Domain::all())
+                    .search_count(Company::NAME, &Domain::all(), &SearchOptions::new())
                     .await?
             ),
         );
@@ -61,6 +61,7 @@ impl GeneralSettings {
             .search_count(
                 User::NAME,
                 &Domain::is_in("group_ids", json!(internal_groups)),
+                &SearchOptions::new(),
             )
             .await
     }

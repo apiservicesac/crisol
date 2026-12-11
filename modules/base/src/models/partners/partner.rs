@@ -344,7 +344,9 @@ impl Partner {
         let domain = Domain::equal("active", true.into());
         let count = environment
             .as_superuser(async |environment| {
-                environment.search_count(Language::NAME, &domain).await
+                environment
+                    .search_count(Language::NAME, &domain, &SearchOptions::new())
+                    .await
             })
             .await;
         Ok(ComputeArguments::same_for_all(&arguments, count?.into()))

@@ -141,7 +141,11 @@ async fn create_and_read_through_the_parent_within_budget() {
         "one INSERT for the partners, one for the users"
     );
     let partners = environment
-        .search_count("res.partner", &crisol_core::Domain::all())
+        .search_count(
+            "res.partner",
+            &crisol_core::Domain::all(),
+            &SearchOptions::new(),
+        )
         .await
         .unwrap();
     assert_eq!(partners, 1000);
@@ -330,7 +334,7 @@ async fn an_existing_parent_can_be_linked_and_chains_create_every_level() {
     let domain = DomainParser::parse(&json!([["name", "=", "Platinum"]])).unwrap();
     assert_eq!(
         environment
-            .search_count("res.partner", &domain)
+            .search_count("res.partner", &domain, &SearchOptions::new())
             .await
             .unwrap(),
         1

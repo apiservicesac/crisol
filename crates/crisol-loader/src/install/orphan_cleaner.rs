@@ -116,7 +116,11 @@ impl OrphanCleaner {
                 json!(excluded),
             ));
         Ok(environment
-            .search_count(ExternalIdentifierStore::MODEL, &domain)
+            .search_count(
+                ExternalIdentifierStore::MODEL,
+                &domain,
+                &SearchOptions::new(),
+            )
             .await?
             > 0)
     }
@@ -128,7 +132,7 @@ impl OrphanCleaner {
     ) -> Result<bool, LoaderError> {
         let domain = Domain::equal("id", json!(record_id));
         Ok(environment
-            .search_count_with(model, &domain, &SearchOptions::new().include_archived())
+            .search_count(model, &domain, &SearchOptions::new().include_archived())
             .await?
             > 0)
     }

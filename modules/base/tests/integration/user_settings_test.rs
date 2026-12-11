@@ -78,6 +78,7 @@ async fn the_migration_gives_settings_to_the_users_without_them() {
         .search_count(
             "res.users.settings",
             &Domain::equal("user_id", json!(user_id)),
+            &SearchOptions::new(),
         )
         .await
         .unwrap();

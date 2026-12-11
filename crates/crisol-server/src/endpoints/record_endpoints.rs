@@ -48,7 +48,7 @@ impl RecordEndpoints {
             Some(count_limit) => {
                 let counted = scope
                     .environment
-                    .search_count_with(
+                    .search_count(
                         &model,
                         &domain,
                         &SearchOptions::new().count_limit(count_limit.max(0) + 1),
@@ -57,7 +57,10 @@ impl RecordEndpoints {
                 (counted.min(count_limit), counted > count_limit)
             }
             None => (
-                scope.environment.search_count(&model, &domain).await?,
+                scope
+                    .environment
+                    .search_count(&model, &domain, &SearchOptions::new())
+                    .await?,
                 false,
             ),
         };
