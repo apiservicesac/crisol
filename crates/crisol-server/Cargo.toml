@@ -23,6 +23,7 @@ sqlx = { workspace = true, features = ["postgres", "runtime-tokio"] }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net"] }
 ipnet.workspace = true
 subtle.workspace = true
+tower = { workspace = true, features = ["util"] }
 tower-http = { workspace = true, features = ["fs", "set-header"] }
 tracing.workspace = true
 
@@ -32,4 +33,3 @@ crisol-testkit.workspace = true
 http-body-util.workspace = true
 image = { workspace = true, features = ["png"] }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
-tower = { workspace = true, features = ["util"] }

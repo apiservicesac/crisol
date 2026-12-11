@@ -12,3 +12,4 @@ pub mod second_factor_test;
 pub mod session_api_test;
 mod support;
 pub mod view_api_test;
+pub mod web_client_test;

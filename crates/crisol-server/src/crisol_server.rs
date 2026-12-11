@@ -5,14 +5,13 @@ use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::middleware;
 use axum::routing::{get, post};
-use tower_http::services::{ServeDir, ServeFile};
 
 use crate::endpoints::{
     ActionEndpoints, AttachmentEndpoints, ContentEndpoints, GroupEndpoints, ImageEndpoints,
     MenuEndpoints, MetadataEndpoints, ModuleRouteEndpoints, OpenApiEndpoints, PermissionEndpoints,
     RecordEndpoints, ReportEndpoints, SessionEndpoints,
 };
-use crate::{CrossSiteGuard, ForwardedHeaders, SecurityHeaders, ServerState};
+use crate::{CrossSiteGuard, ForwardedHeaders, SecurityHeaders, ServerState, WebClient};
 
 /// Builds the router and serves it.
 pub struct CrisolServer;
@@ -106,10 +105,7 @@ impl CrisolServer {
             .route("/api/openapi.json", get(OpenApiEndpoints::document))
             .with_state(state);
         let router = match web_directory {
-            Some(directory) => {
-                let index = ServeFile::new(directory.join("index.html"));
-                router.fallback_service(ServeDir::new(directory).fallback(index))
-            }
+            Some(directory) => router.merge(WebClient::router(directory)),
             None => router,
         };
         SecurityHeaders::apply(router, secure)

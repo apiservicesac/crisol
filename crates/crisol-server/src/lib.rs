@@ -17,6 +17,7 @@ mod second_factor;
 mod server_messages;
 mod server_state;
 mod views;
+mod web_delivery;
 
 pub use api_error::ApiError;
 use api_result::ApiResult;
@@ -27,3 +28,4 @@ pub use openapi::OpenApiDocument;
 pub use responses::FieldLabelCache;
 pub use server_messages::ServerMessages;
 pub use server_state::ServerState;
+pub use web_delivery::WebClient;
