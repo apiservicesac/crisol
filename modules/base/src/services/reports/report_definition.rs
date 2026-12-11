@@ -4,8 +4,6 @@ use serde_json::json;
 
 use crate::models::ReportAction;
 
-/// What printing needs of an `ir.actions.report`, found by its external
-/// identifier or by its `report_name` (Odoo's `_get_report`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReportDefinition {
     pub id: i64,
@@ -32,7 +30,6 @@ impl ReportDefinition {
         "attachment_use",
         "group_ids",
     ];
-    /// Report types printed by a PDF engine: `qweb-pdf`, `qweb-pdf-<engine>`.
     pub const PDF_TYPE: &'static str = "qweb-pdf";
 
     pub async fn load(environment: &mut Environment, reference: &str) -> Result<Self, OrmError> {
@@ -63,12 +60,10 @@ impl ReportDefinition {
         })
     }
 
-    /// Whether the report prints as PDF.
     pub fn is_pdf(&self) -> bool {
         self.report_type.starts_with(Self::PDF_TYPE)
     }
 
-    /// The engine a `qweb-pdf-<engine>` report asks for.
     pub fn engine(&self) -> Option<&str> {
         self.report_type
             .strip_prefix(Self::PDF_TYPE)

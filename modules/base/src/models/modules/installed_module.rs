@@ -7,8 +7,6 @@ use serde_json::{Value as Json, json};
 use crate::models::{ModuleCategory, ModuleDependency, ModuleUninstall};
 use crate::services::ModuleChanges;
 
-/// `ir.module.module`: the modules of this database, with the metadata of
-/// their manifest shown in the Apps screen.
 #[model(
     name = "ir.module.module",
     description = "Module",
@@ -110,8 +108,6 @@ pub struct InstalledModule {
 
 #[methods]
 impl InstalledModule {
-    /// What the web client does after a module change: reload everything,
-    /// menus, views and models change (Odoo's `reload` client action).
     pub const RELOAD: &'static str = "reload";
     pub const BASE: &'static str = "base";
     pub const INSTALLED: &'static str = "installed";
@@ -120,8 +116,6 @@ impl InstalledModule {
         CodeTerm::new("base", "The `base` module cannot be uninstalled", file!());
     pub const MESSAGES: [CodeTerm; 1] = [Self::BASE_UNINSTALL];
 
-    /// Activate: installs the modules with their dependencies once the
-    /// request commits
     #[api(write)]
     async fn button_immediate_install(
         environment: &mut Environment,
@@ -134,7 +128,6 @@ impl InstalledModule {
         Ok(Self::reload())
     }
 
-    /// Upgrade: updates the installed modules once the request commits
     #[api(write)]
     async fn button_immediate_upgrade(
         environment: &mut Environment,
@@ -151,7 +144,6 @@ impl InstalledModule {
         Ok(Self::reload())
     }
 
-    /// Uninstall: the confirmation listing the modules that go too
     #[api(write)]
     async fn button_uninstall_wizard(
         environment: &mut Environment,
@@ -168,7 +160,6 @@ impl InstalledModule {
 }
 
 impl InstalledModule {
-    /// Technical names of modules by id.
     pub async fn names(
         environment: &mut Environment,
         ids: &[i64],

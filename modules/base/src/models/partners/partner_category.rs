@@ -3,7 +3,6 @@ use crisol_macros::model;
 
 use crate::models::Partner;
 
-/// `res.partner.category`: tags of contacts, nested and colored.
 #[model(
     name = "res.partner.category",
     description = "Partner Tags",

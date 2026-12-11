@@ -3,8 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{CountryGroup, CountryState, Currency};
 
-/// `res.country`: ISO 3166-1 countries with their calling code, address
-/// layout and the name of their tax identification number.
 #[model(
     name = "res.country",
     description = "Country",

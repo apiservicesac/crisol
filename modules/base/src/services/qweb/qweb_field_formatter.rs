@@ -11,10 +11,6 @@ use sqlx::Row;
 use crate::models::{Company, Currency, Partner};
 use crate::services::{CurrencyFormat, LanguageFormats, PartnerAddress};
 
-/// Formats values as Odoo's `ir.qweb.field.*` converters do for `t-field`
-/// and for `t-out` with a `widget`: numbers, amounts, dates and times in
-/// the user's language and timezone, selections by label, relations by
-/// name, text with line breaks, images as `<img>`, contacts as addresses.
 pub struct QwebFieldFormatter;
 
 impl QwebFieldFormatter {
@@ -22,7 +18,6 @@ impl QwebFieldFormatter {
     pub const CONTACT_FIELDS: [&'static str; 4] = ["name", "address", "phone", "email"];
     pub const COMMERCIAL_NAME: &'static str = "commercial_company_name";
 
-    /// `t-field` of a record's field; `None` when the field is empty.
     pub async fn field(
         environment: &mut Environment,
         formats: &LanguageFormats,
@@ -80,7 +75,6 @@ impl QwebFieldFormatter {
         Ok(Some(html))
     }
 
-    /// `t-out` with `widget` (and the widget of a `t-field`).
     pub async fn widget(
         environment: &mut Environment,
         formats: &LanguageFormats,
@@ -125,8 +119,6 @@ impl QwebFieldFormatter {
         Ok(Some(html))
     }
 
-    /// Odoo's `format_amount`: the amount rounded and written with the
-    /// currency's symbol; without a currency, the company's.
     pub async fn monetary(
         environment: &mut Environment,
         formats: &LanguageFormats,
@@ -148,7 +140,6 @@ impl QwebFieldFormatter {
         })
     }
 
-    /// A UTC moment in the user's timezone, written in their language.
     pub async fn datetime(
         environment: &mut Environment,
         formats: &LanguageFormats,
@@ -162,8 +153,6 @@ impl QwebFieldFormatter {
         })
     }
 
-    /// The moment in the environment's timezone (UTC without one), from
-    /// PostgreSQL's timezone database.
     pub async fn local_time(
         environment: &mut Environment,
         moment: DateTime<Utc>,
@@ -201,7 +190,6 @@ impl QwebFieldFormatter {
         }
     }
 
-    /// Text with its line breaks kept.
     fn text(text: &str) -> String {
         HtmlEscaper::escape(text).replace('\n', "<br/>")
     }
@@ -228,7 +216,6 @@ impl QwebFieldFormatter {
         )
     }
 
-    /// The image type of base64 content, from its first bytes.
     pub fn image_mime(base64_content: &str) -> &'static str {
         match base64_content.get(..4) {
             Some("iVBO") => "image/png",
@@ -240,7 +227,6 @@ impl QwebFieldFormatter {
         }
     }
 
-    /// The display names of linked records, comma separated.
     async fn names(
         environment: &mut Environment,
         linked: &QwebRecords,
@@ -257,9 +243,6 @@ impl QwebFieldFormatter {
             .join(", "))
     }
 
-    /// Odoo's `contact` widget: the partner's name, postal address and the
-    /// `fields` asked for (`name`, `address`, `phone`, `mobile`, `email`,
-    /// `website`, `vat`), one line each.
     async fn contact(
         environment: &mut Environment,
         partners: &QwebRecords,
@@ -328,8 +311,6 @@ impl QwebFieldFormatter {
         Ok(html)
     }
 
-    /// The address without its first line when that line is the company's
-    /// name (Odoo's `without_company`): the name has its own line.
     fn without_company(address: &str, company: Option<&str>) -> String {
         match (address.split_once('\n'), company) {
             (Some((first, rest)), Some(company)) if first.trim() == company => rest.to_owned(),
@@ -337,7 +318,6 @@ impl QwebFieldFormatter {
         }
     }
 
-    /// The currency of a record: its `currency_id`, else its company's.
     async fn record_currency(
         environment: &mut Environment,
         records: &QwebRecords,
@@ -404,7 +384,6 @@ impl QwebFieldFormatter {
         QwebValue::dict(entries)
     }
 
-    /// `False`, `None`, an empty string or an empty recordset.
     fn is_empty(value: &QwebValue) -> bool {
         match value {
             QwebValue::Records(records) => records.is_empty(),

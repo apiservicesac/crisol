@@ -6,8 +6,6 @@ use crisol_core::{FieldDefinition, FieldKind, Value};
 use crisol_orm::ModelSchema;
 use crisol_qweb::{QwebRecords, QwebValue};
 
-/// Field values as templates see them, as Odoo gives them: relations as
-/// recordsets, empty values as `False`, HTML as Markup, binaries in base64.
 pub struct QwebValueConverter;
 
 impl QwebValueConverter {
@@ -29,7 +27,6 @@ impl QwebValueConverter {
         }
     }
 
-    /// A value read without its field: JSON objects, computed values.
     pub fn plain(value: Value) -> QwebValue {
         match value {
             Value::Null => QwebValue::Boolean(false),
@@ -68,7 +65,6 @@ impl QwebValueConverter {
         }
     }
 
-    /// The model a field points at; `create_uid` and `write_uid` point at users.
     pub fn comodel(field: &FieldDefinition) -> Option<&str> {
         match &field.kind {
             FieldKind::Many2one { comodel, .. }

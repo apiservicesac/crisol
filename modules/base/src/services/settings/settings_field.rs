@@ -3,7 +3,6 @@ use crisol_orm::ModelSchema;
 
 use crate::services::SettingKind;
 
-/// One field of `res.config.settings` with the kind of setting it is.
 #[derive(Debug, Clone)]
 pub struct SettingsField {
     pub name: String,
@@ -15,12 +14,9 @@ impl SettingsField {
     pub const DEFAULT_PREFIX: &'static str = "default_";
     pub const GROUP_PREFIX: &'static str = "group_";
     pub const MODULE_PREFIX: &'static str = "module_";
-    /// The value of a selection `group_*` or `module_*` field that means on.
     pub const SELECTION_ON: &'static str = "1";
     pub const SELECTION_OFF: &'static str = "0";
 
-    /// Every declared field of the settings model, magic fields left out,
-    /// classified; a misdeclared setting is an error, as in Odoo.
     pub fn classify(schema: &ModelSchema) -> Result<Vec<Self>, CrisolError> {
         schema
             .fields()
@@ -107,7 +103,6 @@ impl SettingsField {
         })
     }
 
-    /// Whether a value of this field means on, for `group_*` and `module_*`.
     pub fn is_on(&self, value: &Value) -> bool {
         match value {
             Value::Boolean(flag) => *flag,
@@ -116,7 +111,6 @@ impl SettingsField {
         }
     }
 
-    /// The JSON value of a switch: a boolean, or `"1"` / `"0"` for a selection.
     pub fn switch_json(&self, on: bool) -> serde_json::Value {
         match self.definition.kind {
             FieldKind::Selection(_) => serde_json::Value::from(if on {

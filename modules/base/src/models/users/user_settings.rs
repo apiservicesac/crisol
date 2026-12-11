@@ -3,9 +3,6 @@ use crisol_macros::model;
 
 use crate::models::User;
 
-/// `res.users.settings`: the settings of one user that the user changes
-/// for themselves, like Odoo's. Modules add their own fields (the web
-/// client's color scheme); `UserSettingsCreator` gives every user theirs.
 #[model(
     name = "res.users.settings",
     description = "User Settings",

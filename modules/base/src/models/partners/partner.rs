@@ -10,8 +10,6 @@ use crate::models::{
 };
 use crate::services::{PartnerAddress, PartnerDuplicates, TimezoneOffset, Timezones};
 
-/// `res.partner`: any person or organization we deal with, and their
-/// addresses. A person of a company shows as `Company, Person`.
 #[model(
     name = "res.partner",
     description = "Contact",
@@ -294,7 +292,6 @@ pub struct Partner {
 
 #[methods]
 impl Partner {
-    /// Archive the contacts
     #[api(write)]
     async fn archive(
         environment: &mut Environment,
@@ -308,7 +305,6 @@ impl Partner {
         Ok(serde_json::Value::from(records.len()))
     }
 
-    /// The active languages as selection options, by name (Odoo's `_lang_get`)
     #[api(private)]
     async fn lang_get(
         environment: &mut Environment,
@@ -338,8 +334,6 @@ impl Partner {
         ))
     }
 
-    /// How many languages are active, which hides the language of contacts
-    /// while there is only one, whoever reads it (Odoo's `_compute_active_lang_count`)
     #[api(private)]
     async fn compute_active_lang_count(
         environment: &mut Environment,
@@ -356,7 +350,6 @@ impl Partner {
         Ok(ComputeArguments::same_for_all(&arguments, count?.into()))
     }
 
-    /// The current UTC offset of each contact's timezone (Odoo's `_compute_tz_offset`)
     #[api(private)]
     async fn compute_tz_offset(
         environment: &mut Environment,
@@ -367,7 +360,6 @@ impl Partner {
         TimezoneOffset::of(environment, &arguments).await
     }
 
-    /// Another contact with the same tax ID (Odoo's `_compute_same_vat_partner_id`)
     #[api(private)]
     async fn compute_same_vat_partner_id(
         environment: &mut Environment,
@@ -378,7 +370,6 @@ impl Partner {
         PartnerDuplicates::same_vat(environment, &arguments).await
     }
 
-    /// Another contact with the same company registry number
     #[api(private)]
     async fn compute_same_company_registry_partner_id(
         environment: &mut Environment,
@@ -389,7 +380,6 @@ impl Partner {
         PartnerDuplicates::same_company_registry(environment, &arguments).await
     }
 
-    /// The timezones as selection options (Odoo's `_tz_get`)
     #[api(private)]
     async fn tz_get(
         environment: &mut Environment,
@@ -400,8 +390,6 @@ impl Partner {
         Ok(Timezones::options())
     }
 
-    /// The postal address of each contact, laid out as its country writes
-    /// addresses, keyed by contact id
     #[api(read)]
     async fn display_address(
         environment: &mut Environment,

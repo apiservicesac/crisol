@@ -3,8 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{AccessExplanationWizard, ReflectedField};
 
-/// `crisol.access.explain.field`: a field of the model the user may not see
-/// or change, in an explanation.
 #[model(
     name = "crisol.access.explain.field",
     description = "Access Explanation Field",

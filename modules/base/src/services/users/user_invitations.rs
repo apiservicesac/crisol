@@ -4,15 +4,9 @@ use serde_json::Value as Json;
 
 use crate::models::User;
 
-/// Users created from their email (General Settings' Invite New Users,
-/// Odoo's `web_create_users`): login, email and name are the address, and
-/// they work in the inviting user's current company, as Odoo's signup.
-/// Sending the invitation is `auth_signup`'s override.
 pub struct UserInvitations;
 
 impl UserInvitations {
-    /// The addresses of the request: `{"emails": [..]}`, trimmed, without
-    /// blanks and duplicates.
     pub fn emails(arguments: &Json) -> Vec<String> {
         let mut emails: Vec<String> = arguments
             .get("emails")
@@ -32,7 +26,6 @@ impl UserInvitations {
         emails
     }
 
-    /// Creates one user per address with the caller's rights; answers their ids.
     pub async fn create(
         environment: &mut Environment,
         emails: &[String],

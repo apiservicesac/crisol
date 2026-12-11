@@ -6,9 +6,6 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use crate::models::{Company, SequenceDateRange};
 use crate::services::SequenceNumber;
 
-/// `ir.sequence`: numbering of documents (`INV/2026/00042`). A number is taken
-/// with a short row lock when a document is confirmed, never for drafts;
-/// sequences using date ranges number each range (a year by default) apart.
 #[model(name = "ir.sequence", description = "Sequence", order = "name, id")]
 pub struct Sequence {
     pub id: i64,
@@ -90,7 +87,6 @@ impl Sequence {
         CodeTerm::new("base", "Invalid prefix or suffix for the sequence", file!());
     pub const MESSAGES: [CodeTerm; 1] = [Self::INVALID_AFFIX];
 
-    /// Draw the next number of each sequence
     #[api(write)]
     async fn next_by_id(
         environment: &mut Environment,

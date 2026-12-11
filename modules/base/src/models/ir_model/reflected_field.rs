@@ -3,9 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{FieldPermission, ReflectedModel, ReflectedSelection};
 
-/// `ir.model.fields`: one record per field of every model, written at
-/// every install and update; `field_description` and `help` are the
-/// translatable label and tooltip the client shows.
 #[model(
     name = "ir.model.fields",
     description = "Fields",

@@ -1,13 +1,6 @@
 use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
 
-/// The prefix or suffix of a sequence with its date placeholders filled in,
-/// as Odoo's `_get_prefix_suffix`: `%(year)s`, `%(month)s`, `%(day)s`,
-/// `%(y)s`, `%(doy)s`, `%(woy)s`, `%(weekday)s`, `%(h24)s`, `%(h12)s`,
-/// `%(min)s`, `%(sec)s`, `%(isoyear)s`, `%(isoy)s` and `%(isoweek)s` take the
-/// date of the document; with `range_` the start of the date range, with
-/// `current_` the current moment. `%%` writes a percent sign.
 pub struct SequenceAffix {
-    /// The document's moment, the date range's start and now.
     moments: [NaiveDateTime; 3],
 }
 
@@ -31,8 +24,6 @@ impl SequenceAffix {
     pub const RANGE_PREFIX: &'static str = "range_";
     pub const CURRENT_PREFIX: &'static str = "current_";
 
-    /// `date`: the document's date (now when empty); `range_start`: the first
-    /// day of the date range used (the document's date when empty).
     pub fn new(
         now: DateTime<Utc>,
         date: Option<NaiveDate>,
@@ -48,7 +39,6 @@ impl SequenceAffix {
         }
     }
 
-    /// The filled text, or `None` when it names an unknown placeholder.
     pub fn fill(&self, template: &str) -> Option<String> {
         let mut filled = String::with_capacity(template.len());
         let mut rest = template;

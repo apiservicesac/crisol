@@ -3,13 +3,9 @@ use crisol_orm::{Environment, OrmError};
 
 use crate::models::{Company, Country};
 
-/// A field of the current company's country, read as the superuser: views
-/// follow it as Odoo's do (`self.env.company.country_id`).
 pub struct CompanyCountry;
 
 impl CompanyCountry {
-    /// The value of `field_name` on the country of the current company;
-    /// `None` without a company or a country.
     pub async fn read(
         environment: &mut Environment,
         field_name: &str,

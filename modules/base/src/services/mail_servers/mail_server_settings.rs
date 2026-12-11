@@ -4,8 +4,6 @@ use crisol_transport::SmtpSettings;
 
 use crate::models::MailServer;
 
-/// Reads how to reach an `ir.mail_server` (as the superuser) into the
-/// `SmtpSettings` that `SmtpDelivery` connects with.
 pub struct MailServerSettings;
 
 impl MailServerSettings {

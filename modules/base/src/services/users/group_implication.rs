@@ -6,12 +6,9 @@ use serde_json::json;
 
 use crate::models::Group;
 
-/// Groups implying other groups (Odoo's `_apply_group` and `_remove_group`),
-/// as the superuser: what `group_*` settings switch on and off.
 pub struct GroupImplication;
 
 impl GroupImplication {
-    /// The groups and every group they imply, transitively.
     pub async fn all_implied(
         environment: &mut Environment,
         group_ids: &[i64],
@@ -29,9 +26,6 @@ impl GroupImplication {
         Ok(found)
     }
 
-    /// The group and every group implying it, transitively: a user has
-    /// the group when one of their groups is among these. One search per
-    /// level of implication, whatever the number of users checked.
     pub async fn implying(
         environment: &mut Environment,
         group_id: i64,
@@ -57,7 +51,6 @@ impl GroupImplication {
         Ok(found)
     }
 
-    /// Makes every group that does not imply `implied_id` yet imply it.
     pub async fn apply(
         environment: &mut Environment,
         group_ids: &[i64],
@@ -80,8 +73,6 @@ impl GroupImplication {
         Ok(())
     }
 
-    /// Removes `implied_id` from the groups implied by the groups (themselves
-    /// included) that imply it directly.
     pub async fn remove(
         environment: &mut Environment,
         group_ids: &[i64],

@@ -6,12 +6,6 @@ use serde_json::{Value as Json, json};
 use crate::models::{Company, Group, WindowAction};
 use crate::services::{GeneralSettings, ModuleChanges, NewUserGroups, SettingsValues};
 
-/// `res.config.settings`: the settings screen, a transient record whose
-/// fields say where their value lives (Odoo's conventions, see
-/// `SettingKind`): `default_get` reads them, `execute` saves them through
-/// `set_values` and asks the server to install or uninstall the modules of
-/// `module_*` fields. Modules add fields with `#[extend]` and their own
-/// values through `get_values` and `set_values` overrides.
 #[model(
     name = "res.config.settings",
     description = "Config Settings",
@@ -37,11 +31,8 @@ pub struct ConfigSettings {
 
 #[methods]
 impl ConfigSettings {
-    /// What the web client does after saving: reload everything (Odoo's
-    /// `reload` client action), since menus, views and modules may change.
     pub const RELOAD: &'static str = "reload";
 
-    /// The current value of every setting, to create the settings record from.
     #[api(read)]
     async fn default_get(
         environment: &mut Environment,
@@ -56,8 +47,6 @@ impl ConfigSettings {
         Ok(Json::Object(values))
     }
 
-    /// Values of the fields no convention covers: General Settings' counts
-    /// and company card here; modules override it for theirs.
     #[api(private)]
     async fn get_values(
         environment: &mut Environment,
@@ -68,7 +57,6 @@ impl ConfigSettings {
         Ok(Json::Object(GeneralSettings::values(environment).await?))
     }
 
-    /// Update Info: the current company in its form.
     #[api(read)]
     async fn open_company(
         environment: &mut Environment,
@@ -86,8 +74,6 @@ impl ConfigSettings {
         }))
     }
 
-    /// Default Access Rights: the group whose implied groups every new user
-    /// gets (`base.default_user_group`), in its form.
     #[api(read)]
     async fn open_new_user_default_groups(
         environment: &mut Environment,
@@ -106,8 +92,6 @@ impl ConfigSettings {
         }))
     }
 
-    /// Saves defaults, groups and parameters; modules override it for their
-    /// own fields.
     #[api(private)]
     async fn set_values(
         environment: &mut Environment,
@@ -126,8 +110,6 @@ impl ConfigSettings {
         Ok(Json::Null)
     }
 
-    /// Save: `set_values`, then the modules to install and uninstall are
-    /// marked for the server. Answers Odoo's `reload` client action.
     #[api(write)]
     async fn execute(
         environment: &mut Environment,
@@ -149,9 +131,6 @@ impl ConfigSettings {
         Ok(json!({ "type": "ir.actions.client", "tag": Self::RELOAD }))
     }
 
-    /// The modules saving would install and uninstall, dependencies and
-    /// dependents included, for the confirmation the client shows:
-    /// `{"install": ["sale"], "uninstall": []}` → `{"install": [{"name", "summary"}], ..}`.
     #[api(read)]
     async fn module_changes(
         environment: &mut Environment,

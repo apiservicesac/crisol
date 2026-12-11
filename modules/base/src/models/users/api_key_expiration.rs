@@ -1,9 +1,6 @@
 use chrono::{Duration, Utc};
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
-/// `expiration_date` of the new API key wizard: today plus the chosen
-/// number of days, none for a persistent key, the date the user wrote for a
-/// custom one (Odoo's `_compute_expiration_date`).
 pub struct ApiKeyExpiration;
 
 impl FieldComputer for ApiKeyExpiration {

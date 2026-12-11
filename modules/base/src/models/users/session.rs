@@ -4,7 +4,6 @@ use crisol_macros::model;
 
 use crate::models::User;
 
-/// `auth.session`: a logged-in browser. Only a hash of the token is stored.
 #[model(
     name = "auth.session",
     description = "Session",

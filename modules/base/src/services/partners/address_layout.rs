@@ -1,15 +1,10 @@
 use std::collections::HashMap;
 
-/// A country's address format (`res.country.address_format`), such as
-/// `%(street)s\n%(city)s %(zip)s\n%(country_name)s`, filled with the values
-/// of an address. Unknown placeholders are left empty and empty lines are
-/// dropped. A company name, when given, goes on the first line, as Odoo does.
 pub struct AddressLayout {
     format: String,
 }
 
 impl AddressLayout {
-    /// Odoo's default format, for countries without one.
     pub const DEFAULT_FORMAT: &'static str =
         "%(street)s\n%(street2)s\n%(city)s %(state_code)s %(zip)s\n%(country_name)s";
     pub const COMPANY_NAME: &'static str = "company_name";

@@ -10,8 +10,6 @@ use rust_decimal::Decimal;
 use crate::models::{CurrencyInverseRate, CurrencyRate};
 use crate::services::CompanyRates;
 
-/// `res.currency`: ISO 4217 currencies, how amounts in them are rounded and
-/// written, and their exchange rates.
 #[model(
     name = "res.currency",
     description = "Currency",
@@ -94,7 +92,6 @@ pub struct Currency {
 
 #[methods]
 impl Currency {
-    /// The rate today against the current company's currency (Odoo's `_compute_current_rate`)
     #[api(private)]
     async fn compute_current_rate(
         environment: &mut Environment,
@@ -105,7 +102,6 @@ impl Currency {
         CompanyRates::current(environment, &arguments).await
     }
 
-    /// The day of the currency's latest rate (Odoo's `_compute_date`)
     #[api(private)]
     async fn compute_date(
         environment: &mut Environment,
@@ -148,7 +144,6 @@ impl Currency {
         ))
     }
 
-    /// Whether the currency is the current company's (Odoo's `_compute_is_current_company_currency`)
     #[api(private)]
     async fn compute_is_current_company_currency(
         environment: &mut Environment,

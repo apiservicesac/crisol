@@ -7,13 +7,9 @@ use crate::services::{
     ConfigParameters, DefaultValues, GroupImplication, SettingKind, SettingsField,
 };
 
-/// Reads and saves `res.config.settings` the way Odoo's `default_get` and
-/// `set_values` do, by the kind of each field (`SettingKind`). Values are
-/// API JSON (a many2one is its id).
 pub struct SettingsValues;
 
 impl SettingsValues {
-    /// States of `ir.module.module` that count as installed.
     pub const INSTALLED_STATES: [&'static str; 3] = ["installed", "to install", "to upgrade"];
 
     pub fn fields(environment: &Environment) -> Result<Vec<SettingsField>, OrmError> {
@@ -23,8 +19,6 @@ impl SettingsValues {
         )?)
     }
 
-    /// The current value of every default, group, module and parameter
-    /// setting; secret parameters (gateway keys) are never read back.
     pub async fn current(environment: &mut Environment) -> Result<Map<String, Json>, OrmError> {
         let mut values = Map::new();
         for field in Self::fields(environment)? {
@@ -61,9 +55,7 @@ impl SettingsValues {
         Ok(values)
     }
 
-    /// Saves the defaults, groups and parameters of a settings record whose
-    /// value differs from the current one; groups switched off go first. A
-    /// secret parameter left blank keeps its value.
+    // A secret parameter left blank keeps its value.
     pub async fn apply(
         environment: &mut Environment,
         record: &FieldValues,
@@ -110,7 +102,6 @@ impl SettingsValues {
         Ok(())
     }
 
-    /// The modules the record switches on and off: `(install, uninstall)`.
     pub async fn module_switches(
         environment: &mut Environment,
         record: &FieldValues,
@@ -189,7 +180,6 @@ impl SettingsValues {
         Ok(count? > 0)
     }
 
-    /// A parameter converted to the field's type; the field's default when unset.
     async fn parameter(
         environment: &mut Environment,
         field: &SettingsField,
@@ -225,7 +215,6 @@ impl SettingsValues {
         }))
     }
 
-    /// The id when the record still exists (a parameter may name a deleted one).
     async fn existing(
         environment: &mut Environment,
         model: &str,
@@ -242,7 +231,6 @@ impl SettingsValues {
         Ok((count? > 0).then_some(id))
     }
 
-    /// Stores a parameter as Odoo does: blank texts and zero numbers unset it.
     async fn save_parameter(
         environment: &mut Environment,
         field: &SettingsField,

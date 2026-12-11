@@ -11,9 +11,6 @@ use crate::models::{
 };
 use crate::services::{DeviceRevocation, IdentityCheck, UserInvitations};
 
-/// `res.users`: people who log in. Like Odoo, a user is a contact
-/// (delegation to `res.partner`): name, email, language, timezone and
-/// image live on the contact. The password hash never leaves the server.
 #[model(
     name = "res.users",
     description = "User",
@@ -94,9 +91,7 @@ pub struct User {
 
 #[methods]
 impl User {
-    /// The form of the user's own preferences (Odoo's `view_users_form_simple_modif`).
     pub const PREFERENCES_VIEW: &'static str = "base.view_users_form_simple_modif";
-    /// The client action showing the application as another user.
     pub const SEE_AS_TAG: &'static str = "see_as_user";
     pub const COMPANY_NOT_ALLOWED: CodeTerm = CodeTerm::new(
         "base",
@@ -105,8 +100,6 @@ impl User {
     );
     pub const MESSAGES: [CodeTerm; 1] = [Self::COMPANY_NOT_ALLOWED];
 
-    /// Odoo's `_check_company`: the current company is one of the user's
-    /// allowed companies (users without any keep their single company).
     #[constraint(fields = ["company_id", "company_ids"])]
     fn check_company(records: &[FieldValues]) -> Result<(), UserMessage> {
         let outside = records.iter().any(|record| {
@@ -124,8 +117,6 @@ impl User {
         Ok(())
     }
 
-    /// My Preferences: the current user's preferences in a dialog (Odoo's
-    /// `action_get`, which reads `base.action_res_users_my`)
     #[api(read)]
     async fn action_get(
         environment: &mut Environment,
@@ -142,8 +133,6 @@ impl User {
         }))
     }
 
-    /// See as this user: the web client shows the whole application as the
-    /// user (`X-Crisol-Simulate-User`), for readers of `crisol.grant`
     #[api(read)]
     async fn action_see_as(
         environment: &mut Environment,
@@ -175,7 +164,6 @@ impl User {
         }))
     }
 
-    /// Update Preferences: the page reloads in the new language and timezone
     #[api(write)]
     async fn preference_save(
         environment: &mut Environment,
@@ -186,8 +174,6 @@ impl User {
         Ok(json!({ "type": "ir.actions.client", "tag": "reload" }))
     }
 
-    /// Change password: after the identity check, the dialog asking for the
-    /// new password
     #[api(write)]
     async fn preference_change_password(
         environment: &mut Environment,
@@ -212,8 +198,6 @@ impl User {
         }))
     }
 
-    /// Invite New Users of General Settings (`{"emails": [..]}`): creates a
-    /// user per address and answers their ids (Odoo's `web_create_users`).
     #[api(write)]
     async fn web_create_users(
         environment: &mut Environment,
@@ -225,8 +209,6 @@ impl User {
         Ok(json!(UserInvitations::create(environment, &emails).await?))
     }
 
-    /// Log out from all devices: after the identity check, every session of
-    /// the user ends but this one, and the page reloads
     #[api(write)]
     async fn action_revoke_all_devices(
         environment: &mut Environment,
@@ -252,7 +234,6 @@ impl User {
         Ok(json!({ "type": "ir.actions.client", "tag": "reload" }))
     }
 
-    /// Add API Key: after the identity check, the New API Key dialog
     #[api(write)]
     async fn api_key_wizard(
         environment: &mut Environment,

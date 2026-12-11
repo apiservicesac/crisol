@@ -3,10 +3,6 @@ use crisol_macros::model;
 
 use crate::models::Company;
 
-/// `ir.attachment`: a file or a link, attached to a record (`res_model`,
-/// `res_id`) or on its own. The content lives in the attachment store, found
-/// by its `checksum`; binary and image fields of other models are
-/// attachments too, with `res_field` naming the field.
 #[model(name = "ir.attachment", description = "Attachment", order = "id desc")]
 pub struct Attachment {
     pub id: i64,

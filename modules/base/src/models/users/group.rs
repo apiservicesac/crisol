@@ -3,8 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{FieldPermission, Grant, GroupPrivilege, User};
 
-/// `res.groups`: access groups. A group implies others (Odoo's `implied_ids`)
-/// and may be one option of a privilege of the user form.
 #[model(
     name = "res.groups",
     description = "Access Groups",

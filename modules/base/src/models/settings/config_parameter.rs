@@ -1,7 +1,5 @@
 use crisol_macros::model;
 
-/// `ir.config_parameter`: per-database configuration, one text value per
-/// key. Read and written with types through `ConfigParameters`.
 #[model(
     name = "ir.config_parameter",
     description = "System Parameter",

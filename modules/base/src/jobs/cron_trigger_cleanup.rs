@@ -3,9 +3,6 @@ use crisol_jobs::{Cron, CronTrigger};
 use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
-/// `base.cron_trigger_gc`: deletes the triggers of inactive scheduled
-/// actions older than a week; active ones lose theirs when they run (Odoo's
-/// `_gc_cron_triggers`).
 pub struct CronTriggerCleanup;
 
 impl CronTriggerCleanup {

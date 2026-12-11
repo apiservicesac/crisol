@@ -4,9 +4,6 @@ use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 use crate::models::DeviceLog;
 
-/// `base.device_log_gc`: keeps the last device log entry of each session,
-/// platform, browser and address (Odoo's `_gc_device_log`); after a first
-/// run, only entries superseded since the last one are looked at.
 pub struct DeviceLogCleanup;
 
 impl DeviceLogCleanup {

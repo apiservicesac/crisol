@@ -3,7 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{Country, CountryState};
 
-/// `res.bank`: a financial institution where contacts hold accounts.
 #[model(name = "res.bank", description = "Bank", order = "name, id")]
 pub struct Bank {
     pub id: i64,

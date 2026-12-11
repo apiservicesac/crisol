@@ -6,9 +6,6 @@ use crisol_orm::{ComputeArguments, Environment, OrmError};
 use serde_json::Value as Json;
 use sqlx::Row;
 
-/// The current UTC offset of each record's timezone as `+HHMM` (Odoo's
-/// `tz_offset`, `strftime('%z')`), taken from PostgreSQL's timezone
-/// database; no timezone, or an unknown one, is UTC.
 pub struct TimezoneOffset;
 
 impl TimezoneOffset {
@@ -55,7 +52,6 @@ impl TimezoneOffset {
         ))
     }
 
-    /// `+HHMM` for an offset in minutes.
     fn format(minutes: i64) -> String {
         let sign = if minutes < 0 { '-' } else { '+' };
         let minutes = minutes.abs();

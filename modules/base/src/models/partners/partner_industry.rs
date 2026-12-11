@@ -1,6 +1,5 @@
 use crisol_macros::model;
 
-/// `res.partner.industry`: the sector a contact works in.
 #[model(
     name = "res.partner.industry",
     description = "Industry",

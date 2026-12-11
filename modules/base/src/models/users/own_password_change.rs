@@ -7,8 +7,6 @@ use serde_json::{Value as Json, json};
 use crate::models::{FormOnlyValue, InstalledModule, User};
 use crate::services::IdentityCheck;
 
-/// `change.password.own`: Change Password of the user's preferences, Odoo
-/// 19's: the new password twice, sent with the button and never stored.
 #[model(
     name = "change.password.own",
     description = "User, change own password wizard",
@@ -48,8 +46,6 @@ impl OwnPasswordChange {
     );
     pub const MESSAGES: [CodeTerm; 2] = [Self::MISMATCH, Self::EMPTY];
 
-    /// Change Password: after the identity check, sets the user's password
-    /// and reloads the page
     #[api(write)]
     async fn change_password(
         environment: &mut Environment,
@@ -87,8 +83,6 @@ impl OwnPasswordChange {
 }
 
 impl OwnPasswordChange {
-    /// Sets the password of a user, as the superuser: users may not write
-    /// their password hash themselves.
     async fn set_password(
         environment: &mut Environment,
         user_id: i64,

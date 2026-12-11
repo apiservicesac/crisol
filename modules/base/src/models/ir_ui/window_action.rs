@@ -4,7 +4,6 @@ use crisol_macros::{methods, model};
 
 use crate::models::ReflectedModel;
 
-/// `ir.actions.act_window`: opens a model in the web client.
 #[model(
     name = "ir.actions.act_window",
     description = "Window action",
@@ -95,8 +94,6 @@ impl WindowAction {
         Self::RESERVED_NEW,
     ];
 
-    /// Odoo's rule for action paths: `[a-z][a-z0-9_-]*`, without the
-    /// segments the web client gives another meaning.
     #[constraint(fields = ["path"])]
     fn check_path(records: &[FieldValues]) -> Result<(), UserMessage> {
         let violation = records

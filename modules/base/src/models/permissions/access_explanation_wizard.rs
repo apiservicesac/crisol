@@ -10,12 +10,6 @@ use crate::models::{
     WindowAction,
 };
 
-/// `crisol.access.explain`: Explain Access, the wizard that answers why a
-/// user may or may not do an operation on a model or one of its records,
-/// standard or named by a method (`#[api(permission = ..)]`):
-/// the decision, its reason and how each permission of the model weighs,
-/// the deciding ones first, with the fields restricted to the user. The
-/// wizard belongs to who opened it (`create_uid`), not to the user explained.
 #[model(
     name = "crisol.access.explain",
     description = "Explain Access",
@@ -90,7 +84,6 @@ pub struct AccessExplanationWizard {
 
 #[methods]
 impl AccessExplanationWizard {
-    /// The named operations of every model as selection options
     #[api(private)]
     async fn permission_get(
         environment: &mut Environment,
@@ -106,8 +99,6 @@ impl AccessExplanationWizard {
         ))
     }
 
-    /// Explain: fills the decision, its reason and the lines, and shows the
-    /// wizard again
     #[api(write)]
     async fn action_explain(
         environment: &mut Environment,
@@ -172,8 +163,6 @@ impl AccessExplanationWizard {
 }
 
 impl AccessExplanationWizard {
-    /// The named operations methods declare (`res.users.apikeys.generate`),
-    /// by name.
     fn named_permissions(environment: &Environment) -> Vec<String> {
         let registry = environment.registry();
         let mut names: Vec<String> = registry
@@ -186,7 +175,6 @@ impl AccessExplanationWizard {
         names
     }
 
-    /// Replaces the result of the wizard with an explanation.
     async fn store(
         environment: &mut Environment,
         wizard_id: i64,
@@ -248,7 +236,6 @@ impl AccessExplanationWizard {
             .await
     }
 
-    /// One line per restricted field, pointing at its `ir.model.fields`.
     async fn field_lines(
         environment: &mut Environment,
         wizard_id: i64,
@@ -284,7 +271,6 @@ impl AccessExplanationWizard {
             .collect())
     }
 
-    /// The technical name of an `ir.model`.
     async fn model_name(environment: &mut Environment, model_id: i64) -> Result<String, OrmError> {
         Ok(environment
             .browse(ReflectedModel::NAME, vec![model_id])

@@ -4,10 +4,6 @@ use crisol_core::BoxFuture;
 use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
-/// `base.autovacuum`, the handler of Odoo's "Base: Auto-vacuum internal
-/// data" scheduled action: runs every job handler that declares itself an
-/// autovacuum one (Odoo's `@api.autovacuum`), each in a savepoint, so one
-/// that fails is rolled back and logged without stopping the others.
 pub struct Autovacuum;
 
 impl Autovacuum {

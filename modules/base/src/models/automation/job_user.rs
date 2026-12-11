@@ -3,7 +3,6 @@ use crisol_macros::extend;
 
 use crate::models::User;
 
-/// The user a queued job (`crisol.job`, declared by crisol-jobs) runs as.
 #[extend(model = "crisol.job")]
 pub struct JobUser {
     #[field(

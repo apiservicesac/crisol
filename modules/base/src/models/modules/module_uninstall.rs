@@ -7,9 +7,6 @@ use serde_json::{Value as Json, json};
 use crate::models::{InstalledModule, WindowAction};
 use crate::services::ModuleChanges;
 
-/// `base.module.uninstall`: the confirmation Odoo shows before uninstalling
-/// a module, listing the installed applications that go with it, or every
-/// module with Show All (on by default when no application is chosen).
 #[model(
     name = "base.module.uninstall",
     description = "Module Uninstall",
@@ -45,8 +42,6 @@ pub struct ModuleUninstall {
 
 #[methods]
 impl ModuleUninstall {
-    /// Uninstall: marks the modules and the ones depending on them; the
-    /// server removes them once the request commits
     #[api(write)]
     async fn action_uninstall(
         environment: &mut Environment,
@@ -65,8 +60,6 @@ impl ModuleUninstall {
         Ok(json!({ "type": "ir.actions.client", "tag": InstalledModule::RELOAD }))
     }
 
-    /// The modules uninstalling takes along, applications first; without
-    /// Show All, only the applications (Odoo's `_compute_impacted_module_ids`)
     #[api(private)]
     async fn compute_impacted_module_ids(
         environment: &mut Environment,
@@ -92,8 +85,6 @@ impl ModuleUninstall {
 }
 
 impl ModuleUninstall {
-    /// The wizard for some modules, with the installed modules uninstalling
-    /// them takes along.
     pub async fn open(environment: &mut Environment, module_ids: &[i64]) -> Result<Json, OrmError> {
         let applications = environment
             .browse(InstalledModule::NAME, module_ids.to_vec())
@@ -121,8 +112,6 @@ impl ModuleUninstall {
         }))
     }
 
-    /// The installed modules uninstalling `module_ids` takes along (them
-    /// included), applications first, then by sequence.
     async fn impacted(
         environment: &mut Environment,
         module_ids: &[i64],

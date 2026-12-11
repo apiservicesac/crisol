@@ -3,9 +3,6 @@ use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 use crate::models::Language;
 
-/// Turning languages on (`res.lang`, `active = true`) loads the terms of
-/// every installed module for them, like Odoo's `_activate_lang`, whatever
-/// writes it.
 pub struct LanguageActivation;
 
 impl LanguageActivation {

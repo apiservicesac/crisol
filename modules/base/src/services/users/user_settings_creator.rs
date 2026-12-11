@@ -4,17 +4,12 @@ use serde_json::json;
 
 use crate::models::{User, UserSettings};
 
-/// Gives every user their `res.users.settings` record, linked through
-/// `res_users_settings_id`, as Odoo creates it with the user: when a user
-/// is created, and for the users of a database that predates the model.
 pub struct UserSettingsCreator;
 
 impl UserSettingsCreator {
     pub const LINK_FIELD: &'static str = "res_users_settings_id";
     pub const USER_FIELD: &'static str = "user_id";
 
-    /// Creates the settings of the users that have none yet, archived ones
-    /// included.
     pub async fn create_missing(environment: &mut Environment) -> Result<(), OrmError> {
         let users = environment
             .as_superuser(async |environment| {
@@ -30,7 +25,6 @@ impl UserSettingsCreator {
         Self::create_for(environment, users.ids()).await
     }
 
-    /// Creates one settings record per user and links it to the user.
     pub async fn create_for(
         environment: &mut Environment,
         user_ids: &[i64],

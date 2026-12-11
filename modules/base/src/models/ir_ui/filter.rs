@@ -3,8 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{User, WindowAction};
 
-/// `ir.filters`: searches saved from the search panel (Favorites), for some
-/// users or shared with everyone, one of them applied by default.
 #[model(
     name = "ir.filters",
     description = "Filters",

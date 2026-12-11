@@ -3,10 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{Group, ReflectedField, User};
 
-/// `crisol.field.access`: hides a field or makes it read-only for a group, a
-/// user or everyone. A user's own entries win over their groups' entries,
-/// which win over entries for everyone; at the same level the most
-/// permissive wins.
 #[model(
     name = "crisol.field.access",
     description = "Field access",

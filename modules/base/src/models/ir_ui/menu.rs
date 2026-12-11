@@ -3,7 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{Group, WindowAction};
 
-/// `ir.ui.menu`: the navigation tree of the web client.
 #[model(name = "ir.ui.menu", description = "Menu", order = "sequence, id")]
 pub struct Menu {
     pub id: i64,

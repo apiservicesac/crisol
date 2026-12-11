@@ -5,9 +5,6 @@ use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 use crate::models::{Device, DeviceLog, Session};
 use crate::services::DeviceRevocation;
 
-/// `base.session_gc`: deletes expired sessions and marks revoked the
-/// devices and device log entries whose session no longer exists (Odoo's
-/// session store vacuum and `res.device.log` `__update_revoked`).
 pub struct ExpiredSessionsCleanup;
 
 impl ExpiredSessionsCleanup {

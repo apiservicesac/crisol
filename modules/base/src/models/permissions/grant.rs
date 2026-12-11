@@ -3,9 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{GrantOperationFlag, Group, User};
 
-/// `crisol.grant`: what a group, a user or everyone may do on a model.
-/// Grants of a user are combined with OR; restrictions and prohibitions
-/// are combined with AND and always win (`docs/08-permissions.md`).
 #[model(
     name = "crisol.grant",
     description = "Permission",

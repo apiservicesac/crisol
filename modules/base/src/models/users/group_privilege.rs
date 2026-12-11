@@ -3,8 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{Group, ModuleCategory};
 
-/// `res.groups.privilege`: one line of the user form, whose options are its
-/// groups from the lowest to the highest (Sales: User / Administrator).
 #[model(
     name = "res.groups.privilege",
     description = "Privilege",

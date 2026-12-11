@@ -4,11 +4,6 @@ use crisol_views::{XmlElement, XmlNode};
 
 use super::CompanyCountry;
 
-/// Orders the zip, city and state fields of the address blocks of a form
-/// (`<div class="o_address_format">`) as the address format of the current
-/// company's country writes them, Odoo's `_view_get_address`: the first of
-/// them in the format's city line stays where it is, the others of that line
-/// follow it in the format's order, and those the line lacks come after.
 pub struct AddressFormatProcessor;
 
 impl AddressFormatProcessor {
@@ -37,8 +32,6 @@ impl AddressFormatProcessor {
         Ok(())
     }
 
-    /// The fields of the format's city line, in its order (`state_code` and
-    /// `state_name` are the state field).
     pub fn city_line_order(format: &str) -> Vec<&'static str> {
         let Some(line) = format
             .lines()
@@ -65,7 +58,6 @@ impl AddressFormatProcessor {
         order
     }
 
-    /// Reorders the address blocks of an arch for a city line order.
     pub fn arrange(element: &mut XmlElement, order: &[&str]) {
         if Self::is_address_block(element) {
             Self::arrange_block(element, order);
@@ -124,7 +116,6 @@ impl AddressFormatProcessor {
         })
     }
 
-    /// The address format of the current company's country.
     async fn company_format(environment: &mut Environment) -> Result<Option<String>, OrmError> {
         Ok(CompanyCountry::read(environment, Self::FORMAT_FIELD)
             .await?

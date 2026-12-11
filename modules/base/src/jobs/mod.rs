@@ -1,6 +1,3 @@
-//! The job handlers of base: Odoo's autovacuum and the cleanups it runs,
-//! and the printing of large reports.
-
 mod attachment_files_cleanup;
 mod autovacuum;
 mod cron_trigger_cleanup;

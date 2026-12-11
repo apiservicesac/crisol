@@ -1,14 +1,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// The data and translation files of every module, checked for invisible
-/// formatting characters.
 struct ModuleTextFiles;
 
 impl ModuleTextFiles {
-    /// Characters that sources such as CLDR leave in names and symbols
-    /// (`د.إ.\u{200f}`): they cannot be seen in a review, make equal looking
-    /// values differ and reorder the text around them.
     const INVISIBLE_CHARACTERS: [(char, &str); 17] = [
         ('\u{200b}', "ZERO WIDTH SPACE"),
         ('\u{200c}', "ZERO WIDTH NON-JOINER"),

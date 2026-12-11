@@ -9,9 +9,6 @@ use crate::jobs::ReportBatch;
 use crate::models::{Group, PaperFormat, ReflectedModel};
 use crate::services::ReportRenderer;
 
-/// `ir.actions.report`: prints records of a model with a QWeb template
-/// (`report_name`), as HTML or as PDF. Bound to a model
-/// (`binding_model_id`), it shows in the Print menu of its forms and lists.
 #[model(
     name = "ir.actions.report",
     description = "Report Action",
@@ -103,10 +100,6 @@ pub struct ReportAction {
 
 #[methods]
 impl ReportAction {
-    /// Prints records (`{"report", "converter": "pdf" | "html", "ids"}`):
-    /// answers the file as `{"content" (base64), "mimetype", "filename"}`,
-    /// or `{"job_id"}` when so many records print as PDF that a job prints
-    /// them (`ReportBatch`). The server's report download calls it.
     #[api(private)]
     async fn render_report(
         environment: &mut Environment,

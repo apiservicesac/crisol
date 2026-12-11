@@ -6,9 +6,6 @@ use serde_json::Value as Json;
 use crate::models::FormOnlyValue;
 use crate::services::IdentityCheck;
 
-/// `res.users.identitycheck`: the password dialog of Odoo's identity check.
-/// It keeps the action that asked for it and runs it once the password is
-/// confirmed; the password itself is never stored.
 #[model(
     name = "res.users.identitycheck",
     description = "Password Check Wizard",
@@ -42,7 +39,6 @@ pub struct IdentityCheckWizard {
 
 #[methods]
 impl IdentityCheckWizard {
-    /// Confirm Password: checks it, then runs the action that asked for it
     #[api(write)]
     async fn run_check(
         environment: &mut Environment,

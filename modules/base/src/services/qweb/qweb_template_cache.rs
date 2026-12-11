@@ -3,14 +3,9 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use crisol_qweb::CompiledTemplate;
 
-/// Compiled QWeb templates shared by every request of the process, by
-/// database, view and language. Each entry keeps the stamp of the views it
-/// was compiled from (`QwebTemplateStore::stamp`): any change to the views
-/// of the database, in any process, makes it stale.
 pub struct QwebTemplateCache;
 
 impl QwebTemplateCache {
-    /// Beyond this many templates the cache starts over.
     pub const CAPACITY: usize = 4096;
 
     pub fn get(key: &(String, i64, String), stamp: &str) -> Option<Arc<CompiledTemplate>> {

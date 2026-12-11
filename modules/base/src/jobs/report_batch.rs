@@ -6,21 +6,16 @@ use serde_json::json;
 use crate::models::Attachment;
 use crate::services::ReportRenderer;
 
-/// `base.report_render_batch`: prints many records at once outside the
-/// request, as the user who asked; the file becomes an attachment of the
-/// job, which the user downloads when it is done.
 pub struct ReportBatch;
 
 impl ReportBatch {
     pub const NAME: &'static str = "base.report_render_batch";
-    /// More PDF records than this print through a job.
     pub const THRESHOLD: usize = 20;
 
     pub fn is_batch(converter: &str, ids: &[i64]) -> bool {
         converter == ReportRenderer::PDF && ids.len() > Self::THRESHOLD
     }
 
-    /// Queues the printing; answers the job.
     pub async fn queue(
         environment: &mut Environment,
         report: &str,

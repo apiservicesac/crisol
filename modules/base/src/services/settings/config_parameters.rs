@@ -4,27 +4,15 @@ use serde_json::json;
 
 use crate::models::ConfigParameter;
 
-/// Typed access to system parameters, as Odoo 20's `get_str`, `get_int`,
-/// `get_float`, `get_bool` and their `set_*`. A parameter that is missing,
-/// blank or not of the asked type reads as `None`; setting `None` leaves it
-/// blank (undefined). Values are stored as Odoo stores them (`True`, `42`,
-/// `0.5`), so databases moved from Odoo read the same. Runs as the
-/// superuser: callers check who may read or change the setting.
 pub struct ConfigParameters;
 
 impl ConfigParameters {
-    /// Texts Odoo's `str2bool` reads as true and as false.
     pub const TRUE_TEXTS: [&'static str; 6] = ["true", "1", "yes", "y", "t", "on"];
     pub const FALSE_TEXTS: [&'static str; 6] = ["false", "0", "no", "n", "f", "off"];
-    /// The address users reach the server at, saved when an administrator
-    /// logs in: the links of emails are built from it.
     pub const BASE_URL: &'static str = "web.base.url";
-    /// Set, `web.base.url` keeps its value when administrators log in.
     pub const BASE_URL_FREEZE: &'static str = "web.base.url.freeze";
-    /// The base URL before any administrator logged in.
     pub const DEFAULT_BASE_URL: &'static str = "http://localhost:8090";
 
-    /// `web.base.url`, without a trailing slash; the default one when unset.
     pub async fn base_url(environment: &mut Environment) -> Result<String, OrmError> {
         Ok(Self::get_str(environment, Self::BASE_URL)
             .await?
@@ -33,7 +21,6 @@ impl ConfigParameters {
             .to_owned())
     }
 
-    /// `web.base.url` when it is set.
     pub async fn configured_base_url(
         environment: &mut Environment,
     ) -> Result<Option<String>, OrmError> {
@@ -117,7 +104,6 @@ impl ConfigParameters {
         Self::set(environment, key, text).await
     }
 
-    /// Creates the parameter or writes it when its value changes.
     async fn set(
         environment: &mut Environment,
         key: &str,
@@ -146,7 +132,6 @@ impl ConfigParameters {
             .await
     }
 
-    /// The id and value of a parameter, read as the superuser.
     async fn find(
         environment: &mut Environment,
         key: &str,

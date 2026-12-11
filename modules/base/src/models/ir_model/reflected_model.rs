@@ -3,8 +3,6 @@ use crisol_macros::model;
 
 use crate::models::ReflectedField;
 
-/// `ir.model`: one record per model of the registry, written at every
-/// install and update; its translatable `name` is the model's label.
 #[model(
     name = "ir.model",
     description = "Models",

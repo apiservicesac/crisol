@@ -6,15 +6,9 @@ use serde_json::{Value as Json, json};
 
 use crate::models::Group;
 
-/// How long the current user's API keys may live (Odoo's
-/// `_selection_duration` and `_check_expiration_date`): administrators
-/// choose freely, a persistent key included; other users up to the longest
-/// `api_key_duration` of their groups, one day when none sets it.
 pub struct ApiKeyDuration;
 
 impl ApiKeyDuration {
-    /// Days and label of each duration offered; labels are server messages,
-    /// translated when the options are served.
     pub const DURATIONS: [(&'static str, CodeTerm); 6] = [
         ("1", CodeTerm::new("base", "1 Day", file!())),
         ("7", CodeTerm::new("base", "1 Week", file!())),
@@ -48,7 +42,6 @@ impl ApiKeyDuration {
         Self::CUSTOM.1,
     ];
 
-    /// The longest duration in days, `None` for administrators (no limit).
     pub async fn max_days(environment: &mut Environment) -> Result<Option<f64>, OrmError> {
         let user_id = environment.context().user_id().unwrap_or_default();
 
@@ -57,7 +50,6 @@ impl ApiKeyDuration {
             .await
     }
 
-    /// The durations the user may choose, `[[days, label], ...]`.
     pub async fn options(environment: &mut Environment) -> Result<Json, OrmError> {
         let max_days = Self::max_days(environment).await?;
         let mut options: Vec<(&str, CodeTerm)> = Self::DURATIONS
@@ -78,7 +70,6 @@ impl ApiKeyDuration {
         ))
     }
 
-    /// Fails when a key of the user may not expire then.
     pub async fn check(
         environment: &mut Environment,
         expiration: Option<DateTime<Utc>>,

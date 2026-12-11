@@ -5,12 +5,9 @@ use sqlx::Row;
 
 use crate::models::Device;
 
-/// Logs devices out: the sessions they stand for are deleted, and the
-/// devices and their log are marked revoked, in one statement.
 pub struct DeviceRevocation;
 
 impl DeviceRevocation {
-    /// Characters of the session token hash that name a device.
     pub const IDENTIFIER_LENGTH: i64 = 32;
 
     pub async fn revoke(
@@ -41,8 +38,6 @@ impl DeviceRevocation {
         Ok(())
     }
 
-    /// Every device of the users but the one of the current session, which
-    /// stays logged in (Odoo's `_action_revoke_all_devices`).
     pub async fn revoke_others(
         environment: &mut Environment,
         user_ids: &[i64],

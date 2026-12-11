@@ -6,8 +6,6 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use crate::models::User;
 use crate::services::DeviceRevocation;
 
-/// `res.device`: a browser or app a user is logged in with, one per session,
-/// with its last address and activity. Revoking it logs the session out.
 #[model(
     name = "res.device",
     description = "Devices",
@@ -64,8 +62,6 @@ pub struct Device {
 
 #[methods]
 impl Device {
-    /// Log the devices out: their sessions end at once. A user may revoke
-    /// the devices they can see: their own, every one for administrators.
     #[api(read)]
     async fn revoke(
         environment: &mut Environment,

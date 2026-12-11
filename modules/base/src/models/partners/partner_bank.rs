@@ -3,7 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{Bank, Company, Currency, Partner, SanitizedAccountNumber};
 
-/// `res.partner.bank`: a bank account of a contact or of the company.
 #[model(
     name = "res.partner.bank",
     description = "Bank Accounts",

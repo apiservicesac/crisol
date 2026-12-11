@@ -1,4 +1,3 @@
-/// What a sequence needs to give a number.
 pub(crate) struct SequenceSettings {
     pub(crate) prefix: Option<String>,
     pub(crate) suffix: Option<String>,

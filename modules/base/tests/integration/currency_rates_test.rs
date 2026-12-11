@@ -36,7 +36,6 @@ async fn rates(environment: &mut Environment, id: i64) -> (Decimal, Decimal, Dec
     )
 }
 
-/// A company in soles (3.75 per dollar), the environment working in it.
 async fn company_in_soles(database: &TestDatabase) -> (Environment, i64) {
     let mut environment = database.environment().await;
     let company = environment

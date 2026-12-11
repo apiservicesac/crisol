@@ -11,10 +11,6 @@ use serde_json::json;
 
 use crate::services::{LanguageFormats, QwebFieldFormatter, QwebTemplateStore, QwebValueConverter};
 
-/// What QWeb templates reach through the ORM: templates of `ir.ui.view`,
-/// fields of records read with the user's rights (each field read for every
-/// record of the same model met so far, as Odoo's prefetching does), the
-/// `ir.qweb.field` formatting and the user's groups.
 pub struct RecordQwebContext<'e> {
     environment: &'e mut Environment,
     known_ids: HashMap<String, Vec<i64>>,
@@ -26,10 +22,8 @@ pub struct RecordQwebContext<'e> {
 }
 
 impl<'e> RecordQwebContext<'e> {
-    /// Most records whose field is read in one query.
     pub const PREFETCH_LIMIT: usize = 1000;
     pub const DISPLAY_NAME: &'static str = "display_name";
-    /// `record._fields`: the names of the model's fields (`'company_id' in o._fields`).
     pub const FIELDS: &'static str = "_fields";
 
     pub fn new(environment: &'e mut Environment) -> Self {
@@ -44,7 +38,6 @@ impl<'e> RecordQwebContext<'e> {
         }
     }
 
-    /// Records whose fields are read together with the ones read next.
     pub fn remember(&mut self, records: &QwebRecords) {
         let known = self.known_ids.entry(records.model.to_string()).or_default();
         for id in records.ids.iter() {
@@ -54,7 +47,6 @@ impl<'e> RecordQwebContext<'e> {
         }
     }
 
-    /// The ORM error that stopped the rendering, when there was one.
     pub fn take_failure(&mut self) -> Option<OrmError> {
         self.failure.take()
     }
@@ -167,8 +159,6 @@ impl<'e> RecordQwebContext<'e> {
         }
     }
 
-    /// A binary or image field's content in base64, as Odoo gives it to
-    /// templates (`image_data_uri(company.logo)`); reads give its reference.
     async fn content(
         &mut self,
         key: &(String, i64, String),
@@ -230,8 +220,6 @@ impl<'e> RecordQwebContext<'e> {
         QwebFieldFormatter::widget(self.environment, &formats, value, options).await
     }
 
-    /// Odoo's QWeb helpers: `format_date`, `format_datetime`,
-    /// `format_amount`, `is_html_empty` and `image_data_uri`.
     async fn call_function(
         &mut self,
         name: &str,
@@ -286,7 +274,6 @@ impl<'e> RecordQwebContext<'e> {
         }))
     }
 
-    /// Whether HTML shows nothing: no text and no image.
     fn is_html_empty(value: &QwebValue) -> bool {
         let html = match value {
             value if !value.is_truthy() => return true,
@@ -326,8 +313,6 @@ impl<'e> RecordQwebContext<'e> {
         )))
     }
 
-    /// Odoo's `groups="a,b,!c"`: one of the groups without `!` (when there
-    /// are some) and none of those with it. The superuser passes.
     async fn user_has_groups(&mut self, groups: &str) -> Result<bool, OrmError> {
         let Some(user_id) = self.environment.context().user_id() else {
             return Ok(true);

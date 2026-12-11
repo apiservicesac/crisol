@@ -1,9 +1,6 @@
 use crisol_core::BoxFuture;
 use crisol_orm::{AttachmentGarbageCollector, Environment, JobHandler, JobRun, OrmError};
 
-/// `base.attachment_gc`: deletes the stored contents no attachment
-/// references, older than an hour (Odoo's `_gc_file_store`, the command
-/// `crisol attachment-gc`). Nothing to do without an attachment store.
 pub struct AttachmentFilesCleanup;
 
 impl AttachmentFilesCleanup {

@@ -4,8 +4,6 @@ use crisol_macros::{methods, model};
 
 use crate::models::{PaperPrintHeight, PaperPrintWidth, PaperSize, ReportAction};
 
-/// `report.paperformat`: the paper a report prints on, its orientation
-/// and its margins in millimetres.
 #[model(
     name = "report.paperformat",
     description = "Paper Format Config",
@@ -113,7 +111,6 @@ impl PaperFormat {
     );
     pub const MESSAGES: [CodeTerm; 1] = [Self::FORMAT_OR_PAGE];
 
-    /// Odoo's `_check_format_or_page`: a standard format or a page size, not both.
     #[constraint(fields = ["format", "page_width", "page_height"])]
     fn check_format_or_page(records: &[FieldValues]) -> Result<(), UserMessage> {
         let both = records.iter().any(|record| {

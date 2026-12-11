@@ -1,7 +1,5 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
-/// `ir.ui.view.mode`: `extension` for a view inheriting another one,
-/// `primary` otherwise, as Odoo sets it when a view is created.
 pub struct ViewMode;
 
 impl FieldComputer for ViewMode {

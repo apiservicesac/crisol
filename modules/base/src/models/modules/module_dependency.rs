@@ -3,7 +3,6 @@ use crisol_macros::model;
 
 use crate::models::InstalledModule;
 
-/// `ir.module.module.dependency`: a module another one depends on.
 #[model(
     name = "ir.module.module.dependency",
     description = "Module dependency",

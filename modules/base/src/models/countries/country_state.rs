@@ -3,8 +3,6 @@ use crisol_macros::model;
 
 use crate::models::Country;
 
-/// `res.country.state`: subdivisions of a country, such as states,
-/// departments, regions or provinces, with the codes Odoo gives them.
 #[model(
     name = "res.country.state",
     description = "Country state",

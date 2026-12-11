@@ -1,9 +1,5 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
-/// `ir.ui.view.type`: the root element of the architecture when it is a
-/// view (`list`, `form`, `kanban`, `search`), `qweb` for a QWeb template
-/// (root `<t t-name>`); extensions, whose root is an `xpath` or `data`,
-/// have none.
 pub struct ViewType;
 
 impl ViewType {

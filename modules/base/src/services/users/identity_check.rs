@@ -6,9 +6,7 @@ use serde_json::{Value as Json, json};
 
 use crate::models::{IdentityCheckWizard, Session, WindowAction};
 
-/// Odoo's `check_identity`: sensitive actions (API keys) ask for the
-/// password again unless it was confirmed in this session in the last ten
-/// minutes. They run only in an interactive session, never with an API key.
+// Interactive sessions only: never with an API key.
 pub struct IdentityCheck;
 
 impl IdentityCheck {
@@ -25,9 +23,6 @@ impl IdentityCheck {
     );
     pub const MESSAGES: [CodeTerm; 2] = [Self::HTTP_ONLY, Self::WRONG_PASSWORD];
 
-    /// `None` when the identity was checked recently enough to run
-    /// `method` on `records`; otherwise the password dialog that runs it
-    /// once the password is confirmed.
     pub async fn require(
         environment: &mut Environment,
         records: &RecordSet,
@@ -67,7 +62,6 @@ impl IdentityCheck {
         })))
     }
 
-    /// Checks the user's password and marks the session as checked now.
     pub async fn confirm(environment: &mut Environment, password: &str) -> Result<(), OrmError> {
         let session_id = Self::session(environment)?;
         let user_id = environment.context().user_id().unwrap_or_default();

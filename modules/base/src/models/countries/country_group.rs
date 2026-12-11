@@ -3,8 +3,6 @@ use crisol_macros::model;
 
 use crate::models::Country;
 
-/// `res.country.group`: named sets of countries, such as the European Union
-/// or the Andean Community.
 #[model(
     name = "res.country.group",
     description = "Country Group",

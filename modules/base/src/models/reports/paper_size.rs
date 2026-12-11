@@ -1,5 +1,3 @@
-/// A standard paper size of `report.paperformat.format`, in millimetres,
-/// portrait.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PaperSize {
     pub key: &'static str,

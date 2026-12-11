@@ -6,8 +6,6 @@ use serde_json::json;
 
 use crate::models::DecimalPrecision;
 
-/// The digits of named precisions read from `decimal.precision`, as the
-/// superuser (Odoo's `precision_get`).
 pub struct DecimalPrecisions;
 
 impl PrecisionProvider for DecimalPrecisions {

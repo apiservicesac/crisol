@@ -3,8 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{AccessExplanationWizard, Grant};
 
-/// `crisol.access.explain.line`: how one permission of the model weighs in
-/// an explanation; the lines that decide come first.
 #[model(
     name = "crisol.access.explain.line",
     description = "Access Explanation Line",

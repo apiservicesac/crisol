@@ -1,8 +1,5 @@
 use scraper::{Html, Selector};
 
-/// A rendered report split as Odoo's `_prepare_html` does: the page's
-/// `<head>`, and the `div.header`, `div.article` and `div.footer` of its
-/// layout. A template without a layout is all article.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReportHtmlParts {
     pub head: String,
@@ -55,7 +52,6 @@ impl ReportHtmlParts {
         }
     }
 
-    /// A complete page with the report's `<head>` around some content.
     pub fn page(&self, content: &str) -> String {
         format!(
             "<!DOCTYPE html><html><head>{}</head><body class=\"o_body_pdf\">{content}</body></html>",

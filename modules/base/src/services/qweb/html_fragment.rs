@@ -1,9 +1,6 @@
 use crisol_views::{XmlAttribute, XmlDocumentParser, XmlElement, XmlNode};
 use scraper::{ElementRef, Html, Node};
 
-/// An HTML fragment (the body of an email template) as the arch of a QWeb
-/// template: read as XML when it is well-formed, which keeps `<t ... />`
-/// self-closed, else as HTML, as browsers read it.
 pub struct HtmlFragment;
 
 impl HtmlFragment {

@@ -30,7 +30,6 @@ use crate::services::{
     ReportRenderer, UserSettingsCreator, VatLabelProcessor,
 };
 
-/// Registers the base models, methods, data, views, menus and translations.
 pub struct BaseModule;
 
 #[module(manifest = "manifest.toml")]

@@ -8,9 +8,6 @@ use serde_json::{Value as Json, json};
 use crate::models::{ApiKeyExpiration, ApiKeyShow, WindowAction};
 use crate::services::{ApiKeyDuration, IdentityCheck};
 
-/// `res.users.apikeys.description`: the New API Key dialog of the user's
-/// preferences, Odoo 19's: a description and a duration (or a custom
-/// expiration date) for the key `make_key` generates.
 #[model(
     name = "res.users.apikeys.description",
     description = "API Key Description",
@@ -45,7 +42,6 @@ impl ApiKeyDescription {
         CodeTerm::new("base", "Only internal users can create API keys", file!());
     pub const MESSAGES: [CodeTerm; 1] = [Self::INTERNAL_ONLY];
 
-    /// The durations the user may choose (Odoo's `_selection_duration`)
     #[api(private)]
     async fn selection_duration(
         environment: &mut Environment,
@@ -56,8 +52,6 @@ impl ApiKeyDescription {
         ApiKeyDuration::options(environment).await
     }
 
-    /// Generate key: after the identity check, creates the key and shows it
-    /// once
     #[api(write)]
     async fn make_key(
         environment: &mut Environment,

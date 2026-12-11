@@ -3,9 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{Company, ReflectedField, User};
 
-/// `ir.default`: user-defined default values for fields, for everyone or
-/// for one user or company. `DefaultValues` sets and reads them; the ORM
-/// applies them when records are created.
 #[model(
     name = "ir.default",
     description = "Default Values",

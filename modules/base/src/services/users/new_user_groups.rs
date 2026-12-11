@@ -4,10 +4,6 @@ use crisol_orm::{DefaultsProvider, Environment, OrmError};
 use crate::models::User;
 use crate::services::GroupImplication;
 
-/// The groups of a new user when none are given, as Odoo's
-/// `res.users._default_groups`: Internal User, plus the groups that
-/// "Default access for new users" (`base.default_user_group`, edited from
-/// Settings ▸ Permissions) implies.
 pub struct NewUserGroups;
 
 impl NewUserGroups {

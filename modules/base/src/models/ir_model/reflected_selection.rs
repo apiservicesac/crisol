@@ -3,8 +3,6 @@ use crisol_macros::model;
 
 use crate::models::ReflectedField;
 
-/// `ir.model.fields.selection`: one record per option of a selection
-/// field; `name` is the translatable label of the option.
 #[model(
     name = "ir.model.fields.selection",
     description = "Fields Selection",

@@ -1,5 +1,4 @@
-//! The `base` module: companies, contacts and the system models that every
-//! Crisol database needs (installed modules, external identifiers, views).
+//! The `base` module: companies, contacts and the system models every database needs.
 
 pub mod jobs;
 pub mod migrations;

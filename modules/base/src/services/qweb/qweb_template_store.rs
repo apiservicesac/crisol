@@ -11,10 +11,6 @@ use sqlx::Row;
 use crate::models::View;
 use crate::services::QwebTemplateCache;
 
-/// Finds QWeb templates by external identifier (`web.external_layout`) or
-/// by view id (`t-call="{{ company.external_report_layout_id.id }}"`),
-/// applies their active extensions in the requested language and compiles
-/// them, once per change of the database's views (`QwebTemplateCache`).
 pub struct QwebTemplateStore;
 
 impl QwebTemplateStore {
@@ -45,7 +41,6 @@ impl QwebTemplateStore {
         Ok(template)
     }
 
-    /// The database and a stamp of its views that changes with any of them.
     async fn stamp(environment: &mut Environment) -> Result<(String, String), OrmError> {
         let table = environment.registry().model(View::NAME)?.table.clone();
         let sql = format!(

@@ -6,10 +6,6 @@ use serde_json::{Value as Json, json};
 
 use crate::models::InstalledModule;
 
-/// Which modules switching `module_*` settings installs and uninstalls, and
-/// the marks that ask the server to do it (Odoo's `to install` and
-/// `to remove` states). Installing a module brings the modules it depends
-/// on; uninstalling one takes the installed modules that depend on it.
 pub struct ModuleChanges;
 
 impl ModuleChanges {
@@ -17,7 +13,6 @@ impl ModuleChanges {
     pub const TO_REMOVE: &'static str = "to remove";
     pub const UNINSTALLED: &'static str = "uninstalled";
 
-    /// `(to install, to uninstall)` with their dependencies and dependents.
     pub fn plan(
         environment: &Environment,
         install: &[String],
@@ -64,7 +59,6 @@ impl ModuleChanges {
         Ok((to_install, to_uninstall))
     }
 
-    /// The plan as the client shows it: names and summaries.
     pub fn plan_json(
         environment: &Environment,
         install: &[String],
@@ -80,8 +74,6 @@ impl ModuleChanges {
         Ok(json!({ "install": describe(to_install), "uninstall": describe(to_uninstall) }))
     }
 
-    /// Marks the modules of the plan in `ir.module.module`; the server
-    /// installs and uninstalls them once the transaction commits.
     pub async fn mark(
         environment: &mut Environment,
         install: &[String],

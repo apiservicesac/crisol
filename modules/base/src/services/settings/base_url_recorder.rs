@@ -5,9 +5,6 @@ use crisol_security::UserContextLoader;
 
 use super::ConfigParameters;
 
-/// Saves the address administrators reach the server at as `web.base.url`
-/// when they sign in, as Odoo does, unless `web.base.url.freeze` is set:
-/// the links of emails (signup, notifications) are built from it.
 pub struct BaseUrlRecorder;
 
 impl BaseUrlRecorder {

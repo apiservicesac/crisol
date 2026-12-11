@@ -4,8 +4,6 @@ use crisol_transport::{EgressPolicy, HttpClient, HttpRequest};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
-/// A one-shot HTTP server on a local port: answers `answer` to the first
-/// request and hands back what it received.
 async fn serve_once(answer: &'static [u8]) -> (String, tokio::task::JoinHandle<Vec<u8>>) {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();
@@ -42,7 +40,6 @@ async fn serve_once(answer: &'static [u8]) -> (String, tokio::task::JoinHandle<V
     (format!("http://{address}"), handle)
 }
 
-/// A request to the local test servers, which the default policy refuses.
 async fn local(
     request: &HttpRequest,
 ) -> Result<crisol_transport::HttpResponse, crisol_transport::DeliveryFailure> {

@@ -1,8 +1,5 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
-/// `lang` of a contact: its company's language when it belongs to one that
-/// has a language, else its own, which defaults to the language of the user
-/// who creates it (Odoo's `_compute_lang`, stored and writable).
 pub struct PartnerLanguage;
 
 impl PartnerLanguage {

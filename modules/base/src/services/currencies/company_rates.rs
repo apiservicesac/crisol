@@ -8,18 +8,11 @@ use serde_json::Value as Json;
 
 use crate::models::{Company, CurrencyRate};
 
-/// Rates against a company's currency (Odoo's `company_rate` and its
-/// inverse, and a currency's current `rate`): a technical `rate` is
-/// relative to the currency of rate 1, and a company rate divides it by the
-/// latest rate of the company's currency, for that company or for every
-/// company. A rate without a company is the current company's. Rates are
-/// read as the superuser.
 pub struct CompanyRates;
 
 impl CompanyRates {
     pub const DECIMALS: u32 = 12;
 
-    /// `company_rate` of each record of a compute.
     pub async fn compute(
         environment: &mut Environment,
         arguments: &Json,
@@ -36,7 +29,6 @@ impl CompanyRates {
         Ok(Json::Array(answer))
     }
 
-    /// The technical `rate` a written `company_rate` gives.
     pub async fn inverse(
         environment: &mut Environment,
         arguments: &Json,
@@ -48,9 +40,6 @@ impl CompanyRates {
         Ok(serde_json::json!({ "rate": Self::json(rate.round_dp(Self::DECIMALS)) }))
     }
 
-    /// `rate` of each currency of a compute: its rate today against the
-    /// current company's currency (Odoo's `_compute_current_rate`), every
-    /// currency's rate read at once.
     pub async fn current(
         environment: &mut Environment,
         arguments: &Json,
@@ -83,7 +72,6 @@ impl CompanyRates {
         ))
     }
 
-    /// `is_current_company_currency` of each currency of a compute.
     pub async fn is_company_currency(
         environment: &mut Environment,
         arguments: &Json,
@@ -122,7 +110,6 @@ impl CompanyRates {
         Ok(rate)
     }
 
-    /// The latest rate of the company's currency, 1 without one.
     async fn last_rate(
         environment: &mut Environment,
         company: Option<i64>,
@@ -153,8 +140,6 @@ impl CompanyRates {
             .and_then(|row| row.get("currency_id").and_then(Value::as_integer)))
     }
 
-    /// The latest rate of a currency, for the company or every company, 1
-    /// without one.
     async fn latest_rate(
         environment: &mut Environment,
         currency: i64,
@@ -168,8 +153,6 @@ impl CompanyRates {
             .unwrap_or(Decimal::ONE))
     }
 
-    /// The latest rate (up to a day) of each currency that has one, for the
-    /// company or every company, in one read.
     async fn latest_rates(
         environment: &mut Environment,
         currencies: &[i64],

@@ -3,9 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{ViewMode, ViewType};
 
-/// `ir.ui.view`: XML views, QWeb templates (`type` `qweb`, no model) and
-/// the extensions other modules apply to them. Archived views are left out
-/// when views are resolved.
 #[model(name = "ir.ui.view", description = "View", order = "priority, id")]
 pub struct View {
     pub id: i64,

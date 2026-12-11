@@ -8,15 +8,11 @@ use serde_json::json;
 use crate::models::Attachment;
 use crate::services::{QwebRendering, ReportDefinition};
 
-/// The PDFs a report keeps as attachments of their records (`attachment`,
-/// an expression naming the file) and reloads instead of printing again
-/// (`attachment_use`), as Odoo does for posted invoices.
 pub struct ReportAttachments;
 
 impl ReportAttachments {
     pub const PDF_MIMETYPE: &'static str = "application/pdf";
 
-    /// The attachment's name for a record, when the report keeps them.
     pub async fn name(
         environment: &mut Environment,
         report: &ReportDefinition,
@@ -36,7 +32,6 @@ impl ReportAttachments {
             .filter(|name| !name.trim().is_empty()))
     }
 
-    /// The content of the record's attachment of that name.
     pub async fn find(
         environment: &mut Environment,
         model: &str,

@@ -6,20 +6,16 @@ use serde_json::json;
 
 use crate::models::Language;
 
-/// How a language writes numbers, dates and times (`res.lang`), for
-/// printed documents and emails.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LanguageFormats {
     pub date_format: String,
     pub time_format: String,
     pub decimal_point: String,
     pub thousands_separator: String,
-    /// Sizes of the digit groups from the right; a final 0 repeats the last one.
     pub grouping: Vec<i64>,
 }
 
 impl LanguageFormats {
-    /// The formats of a language code (`es_PE`); English's when it is unknown.
     pub async fn load(environment: &mut Environment, code: &str) -> Result<Self, OrmError> {
         let domain = Domain::equal("code", json!(code));
         let rows = environment
@@ -86,7 +82,6 @@ impl LanguageFormats {
         )
     }
 
-    /// `-1234567.50` with the language's separators: `-1,234,567.50`.
     fn number(&self, plain: &str) -> String {
         let (sign, digits) = match plain.strip_prefix('-') {
             Some(rest) => ("-", rest),
@@ -129,7 +124,6 @@ impl LanguageFormats {
         groups.join(&self.thousands_separator)
     }
 
-    /// `[3,0]` as `[3, 0]`.
     fn parse_grouping(text: &str) -> Vec<i64> {
         text.trim_matches(|character| character == '[' || character == ']')
             .split(',')
@@ -139,7 +133,6 @@ impl LanguageFormats {
 }
 
 impl Default for LanguageFormats {
-    /// English (`en_US`).
     fn default() -> Self {
         Self {
             date_format: ServerDateFormat::LANGUAGE_DATE.to_owned(),

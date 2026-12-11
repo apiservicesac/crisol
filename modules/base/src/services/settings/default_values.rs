@@ -8,15 +8,9 @@ use sqlx::Row;
 
 use crate::models::{DefaultValue, ReflectedField};
 
-/// Odoo's `ir.default.set` and `_get`, and the defaults provider that makes
-/// the ORM apply them at create: for each field, the default of the current
-/// user wins over the one of the current company, which wins over the one
-/// for everyone. Defaults with a condition are only set and read explicitly.
 pub struct DefaultValues;
 
 impl DefaultValues {
-    /// Sets the default of `model.field` for everyone, a user or a company,
-    /// replacing the one of the same scope. The value is the field's API JSON.
     pub async fn set(
         environment: &mut Environment,
         model: &str,
@@ -43,7 +37,6 @@ impl DefaultValues {
             .await
     }
 
-    /// The default of `model.field` for exactly this scope, as API JSON.
     pub async fn get(
         environment: &mut Environment,
         model: &str,
@@ -92,7 +85,6 @@ impl DefaultValues {
         }
     }
 
-    /// The id and JSON of the default of one scope, without condition.
     async fn find(
         environment: &mut Environment,
         model: &str,
@@ -146,8 +138,6 @@ impl DefaultValues {
         })
     }
 
-    /// The defaults that apply to the environment's user and company, one
-    /// query: rows of the user first, then of the company, then for everyone.
     async fn applicable(
         environment: &mut Environment,
         model: &str,

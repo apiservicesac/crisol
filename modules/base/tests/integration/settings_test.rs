@@ -5,7 +5,6 @@ use crisol_orm::{Module, ModuleDataFile, RegistryBuilder, SearchOptions};
 use crisol_testkit::TestDatabase;
 use serde_json::json;
 
-/// A module with one setting of each kind.
 struct SalesModule;
 
 impl Module for SalesModule {
@@ -38,7 +37,6 @@ impl Module for SalesModule {
     }
 }
 
-/// Installed by the setting `module_sales_margin`; it brings `sales_reports`.
 struct MarginModule;
 
 impl Module for MarginModule {

@@ -6,9 +6,6 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use crate::models::User;
 use crate::services::IdentityCheck;
 
-/// `res.users.apikeys`: keys a user's programs send as `Authorization: Bearer
-/// <key>` instead of logging in. Only a hash of the key is stored; the key
-/// itself is shown once, when it is generated.
 #[model(
     name = "res.users.apikeys",
     description = "Users API Keys",

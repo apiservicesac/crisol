@@ -6,9 +6,6 @@ use crate::services::MailServerSettings;
 use crisol_core::{CodeTerm, CrisolError};
 use crisol_transport::SmtpDelivery;
 
-/// `ir.mail_server`: an SMTP server outgoing emails go through (Odoo's,
-/// without certificate and command line authentication). The one with the
-/// lowest `sequence` sends the mails that name none.
 #[model(
     name = "ir.mail_server",
     description = "Mail Server",
@@ -80,8 +77,6 @@ impl MailServer {
 
 #[methods]
 impl MailServer {
-    /// Test Connection: connects, greets and authenticates without sending
-    /// anything, and answers Odoo's success notification.
     #[api(write)]
     async fn test_smtp_connection(
         environment: &mut Environment,

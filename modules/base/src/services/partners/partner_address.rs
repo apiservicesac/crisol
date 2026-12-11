@@ -6,9 +6,6 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use crate::models::{Country, CountryState};
 use crate::services::AddressLayout;
 
-/// Lays out the postal address of contacts as their country writes it
-/// (Odoo's `_display_address`), with three reads whatever the number of
-/// contacts: the contacts, their states and their countries.
 pub struct PartnerAddress;
 
 impl PartnerAddress {
@@ -22,7 +19,6 @@ impl PartnerAddress {
         "commercial_company_name",
     ];
 
-    /// `{ "<id>": "<address>" }` for every record.
     pub async fn display(
         environment: &mut Environment,
         records: &RecordSet,

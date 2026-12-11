@@ -5,8 +5,6 @@ use crisol_orm::{OrmError, PdfDocument, PdfEngine};
 use lopdf::content::{Content, Operation};
 use lopdf::{Document, Object, Stream, dictionary};
 
-/// A PDF engine for tests: keeps the documents it is given and answers a
-/// one-page PDF for each.
 #[derive(Default)]
 pub(crate) struct RecordingPdfEngine {
     pub documents: Mutex<Vec<PdfDocument>>,

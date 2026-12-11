@@ -4,17 +4,9 @@ use serde_json::Value as Json;
 
 use crate::models::Partner;
 
-/// Another contact sharing a contact's tax ID or company registry number,
-/// archived ones included, so that it can be reactivated instead of
-/// duplicated (Odoo's `_compute_same_vat_partner_id`). Only contacts without
-/// a parent company are checked, and the contact's own people and
-/// addresses (its children, or those it is the commercial entity of) and
-/// contacts of other companies or countries never count.
 pub struct PartnerDuplicates;
 
 impl PartnerDuplicates {
-    /// `same_vat_partner_id` of each record of a compute; a one-character
-    /// tax ID (Odoo's "no tax ID" mark, `/`) is not checked.
     pub async fn same_vat(
         environment: &mut Environment,
         arguments: &Json,
@@ -37,7 +29,6 @@ impl PartnerDuplicates {
         Ok(Json::Array(answer))
     }
 
-    /// `same_company_registry_partner_id` of each record of a compute.
     pub async fn same_company_registry(
         environment: &mut Environment,
         arguments: &Json,
@@ -63,13 +54,10 @@ impl PartnerDuplicates {
         record["parent_id"].as_i64().is_some()
     }
 
-    /// `field` is the record's value or empty.
     fn own_or_none(field_name: &str, id: i64) -> Domain {
         Domain::is_in(field_name, serde_json::json!([id, false]))
     }
 
-    /// The first other contact matching `domain` within the record's
-    /// company, as the superuser.
     async fn first(
         environment: &mut Environment,
         domain: Domain,

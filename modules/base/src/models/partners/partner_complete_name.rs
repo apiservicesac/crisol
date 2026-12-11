@@ -1,12 +1,8 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
-/// `complete_name`, the display name of contacts: `Company, Person` for a
-/// person of a company, and the address type (`Acme, Invoice`) for an
-/// address without a name, as Odoo's `_get_complete_name`.
 pub struct PartnerCompleteName;
 
 impl PartnerCompleteName {
-    /// Address types shown in place of a missing name.
     pub const DISPLAYED_TYPES: [(&'static str, &'static str); 3] = [
         ("invoice", "Invoice"),
         ("delivery", "Delivery"),

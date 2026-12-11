@@ -4,8 +4,6 @@ use crisol_macros::model;
 
 use crate::models::Sequence;
 
-/// `ir.sequence.date_range`: the numbering of a sequence over a period, such
-/// as one fiscal year.
 #[model(
     name = "ir.sequence.date_range",
     description = "Sequence Date Range",

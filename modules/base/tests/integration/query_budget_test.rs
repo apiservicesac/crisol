@@ -5,7 +5,6 @@ use crisol_orm::sql::SqlStatement;
 use crisol_testkit::{QueryBudget, TestDatabase};
 use sqlx::Row;
 
-/// Contacts each budget is checked with.
 const RECORDS: usize = 100;
 
 #[tokio::test]
@@ -70,7 +69,6 @@ async fn creating_contacts_is_set_based() {
     );
 }
 
-/// Rows of `res_partner` updated so far by the transaction.
 async fn updated_partners(environment: &mut Environment) -> i64 {
     let rows = environment
         .fetch_all(SqlStatement::without_parameters(

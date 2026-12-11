@@ -9,11 +9,6 @@ use crate::services::{
     QwebRendering, ReportAttachments, ReportDefinition, ReportHtmlParts, ReportOutput, ReportPaper,
 };
 
-/// Prints records with a report (Odoo's `_render_qweb_html` and
-/// `_render_qweb_pdf`): the report's template renders each record, a PDF
-/// engine prints it with its layout's header and footer on every page, and
-/// the documents are joined. Records are read with the user's rights, who
-/// must be allowed to `print` them and to belong to the report's groups.
 pub struct ReportRenderer;
 
 impl ReportRenderer {
@@ -71,8 +66,6 @@ impl ReportRenderer {
         })
     }
 
-    /// The report's HTML for the records: its template with `docs`,
-    /// `doc_ids`, `doc_model` and `report_type`.
     pub async fn html(
         environment: &mut Environment,
         report: &ReportDefinition,
@@ -95,8 +88,6 @@ impl ReportRenderer {
         QwebRendering::render(environment, &report.report_name, scope, &[docs]).await
     }
 
-    /// A report rendered as a whole page gets its doctype, which templates
-    /// cannot write, so browsers lay it out in standards mode.
     fn page(html: String) -> String {
         match html.trim_start().starts_with(Self::HTML_ROOT) {
             true => format!("{}{}", Self::DOCTYPE, html.trim_start()),
@@ -104,8 +95,6 @@ impl ReportRenderer {
         }
     }
 
-    /// One PDF per record (reloaded from its attachment when the report
-    /// says so, saved as one when it keeps them), joined in order.
     async fn pdf(
         environment: &mut Environment,
         report: &ReportDefinition,
@@ -154,8 +143,6 @@ impl ReportRenderer {
         Ok(PdfMerger::merge(&documents)?)
     }
 
-    /// The downloaded file's name, without extension: `print_report_name`
-    /// for one record, the report's name otherwise.
     async fn filename(
         environment: &mut Environment,
         report: &ReportDefinition,

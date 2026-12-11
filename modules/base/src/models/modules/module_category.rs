@@ -1,8 +1,6 @@
 use crisol_core::typed::{Many2one, One2many};
 use crisol_macros::model;
 
-/// `ir.module.category`: the applications privileges are grouped by in the
-/// user form (Sales, Contacts, Administration).
 #[model(
     name = "ir.module.category",
     description = "Application",

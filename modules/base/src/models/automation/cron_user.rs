@@ -3,8 +3,6 @@ use crisol_macros::extend;
 
 use crate::models::{ReflectedModel, User};
 
-/// The model and the user of a scheduled action (`ir.cron`, declared by
-/// crisol-jobs): the user its jobs run as.
 #[extend(model = "ir.cron")]
 pub struct CronUser {
     #[field(

@@ -3,7 +3,6 @@ use crisol_orm::{Environment, OrmError, PdfPaper};
 
 use crate::models::{Company, PaperFormat, PaperPageSize};
 
-/// The paper of a report: its own paper format, else its company's, else A4.
 pub struct ReportPaper;
 
 impl ReportPaper {

@@ -4,8 +4,6 @@ use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 use crate::models::ApiKey;
 
-/// `base.api_key_gc`: deletes the API keys past their expiration date
-/// (Odoo's `_gc_user_apikeys`).
 pub struct ExpiredApiKeysCleanup;
 
 impl ExpiredApiKeysCleanup {

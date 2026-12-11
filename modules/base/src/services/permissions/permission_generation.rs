@@ -4,9 +4,6 @@ use crisol_orm::{ChangeObserver, Environment, OrmError};
 
 use crate::models::{FieldPermission, Grant, Group, PermissionState, User};
 
-/// Grows the generation of `crisol.permission.state` with every change of
-/// groups, users, permissions or field access, in the same
-/// transaction, so every process drops the rules it compiled before.
 pub struct PermissionGeneration;
 
 impl PermissionGeneration {

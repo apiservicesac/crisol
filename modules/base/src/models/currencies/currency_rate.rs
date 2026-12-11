@@ -7,8 +7,6 @@ use rust_decimal::Decimal;
 use crate::models::{Company, Currency, InverseRate};
 use crate::services::CompanyRates;
 
-/// `res.currency.rate`: the rate of a currency on a date, for one company or
-/// for all of them, against the currency whose rate is 1.
 #[model(
     name = "res.currency.rate",
     description = "Currency Rate",
@@ -61,7 +59,6 @@ pub struct CurrencyRate {
 
 #[methods]
 impl CurrencyRate {
-    /// The rate against the company's currency (Odoo's `_compute_company_rate`)
     #[api(private)]
     async fn compute_company_rate(
         environment: &mut Environment,
@@ -72,7 +69,6 @@ impl CurrencyRate {
         CompanyRates::compute(environment, &arguments).await
     }
 
-    /// The technical rate of a written company rate (Odoo's `_inverse_company_rate`)
     #[api(private)]
     async fn inverse_company_rate(
         environment: &mut Environment,

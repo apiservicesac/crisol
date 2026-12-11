@@ -1,7 +1,5 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
-/// The account number without spaces nor punctuation, in upper case, as
-/// Odoo's `sanitize_account_number`: `pe 12-345 678` gives `PE12345678`.
 pub struct SanitizedAccountNumber;
 
 impl SanitizedAccountNumber {

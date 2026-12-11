@@ -1,8 +1,6 @@
 use crisol_core::BoxFuture;
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError, TransientVacuum};
 
-/// `base.transient_vacuum`: deletes the old rows of every transient model
-/// (Odoo's `_transient_vacuum` autovacuum).
 pub struct TransientRecordsCleanup;
 
 impl TransientRecordsCleanup {

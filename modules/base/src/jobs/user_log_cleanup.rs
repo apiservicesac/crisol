@@ -4,8 +4,6 @@ use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
 use crate::models::UserLog;
 
-/// `base.user_log_gc`: keeps the last login of each user (Odoo's
-/// `_gc_user_logs`).
 pub struct UserLogCleanup;
 
 impl UserLogCleanup {

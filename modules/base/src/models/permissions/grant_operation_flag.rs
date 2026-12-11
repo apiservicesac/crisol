@@ -1,11 +1,6 @@
 use crisol_core::{CrisolError, FieldComputer, FieldInverse, FieldValues, Value};
 use crisol_orm::Operation;
 
-/// One checkbox per standard operation of a permission (`perm_read`,
-/// `perm_create`... as Odoo's `ir.model.access`): checked when `operations`
-/// names it (or holds `*`); checking or unchecking it adds or removes it,
-/// keeping the named operations. Only an interface over `operations`, which
-/// the permission engine reads.
 pub struct GrantOperationFlag {
     pub field: &'static str,
     pub operation: &'static str,
@@ -26,7 +21,6 @@ impl GrantOperationFlag {
         Self { field, operation }
     }
 
-    /// The operations a permission lists; `*` stands for every standard one.
     fn operations(values: &FieldValues) -> Vec<String> {
         let listed: Vec<String> = values
             .get(Self::OPERATIONS_FIELD)

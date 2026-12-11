@@ -3,8 +3,6 @@ use crisol_jobs::{Job, JobState};
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 
-/// `base.job_gc`: deletes the jobs done or cancelled more than
-/// `RETENTION_DAYS` ago; failed jobs stay until someone looks at them.
 pub struct FinishedJobsCleanup;
 
 impl FinishedJobsCleanup {

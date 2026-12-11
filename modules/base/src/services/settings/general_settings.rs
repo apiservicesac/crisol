@@ -5,8 +5,6 @@ use serde_json::{Map, Value as Json, json};
 use crate::models::{Company, Country, CountryState, Group, Language, ReflectedField, User};
 use crate::services::GroupImplication;
 
-/// The values of General Settings (Odoo's `base_setup`): active internal
-/// users, active languages and companies, and the current company's card.
 pub struct GeneralSettings;
 
 impl GeneralSettings {
@@ -45,7 +43,6 @@ impl GeneralSettings {
         Ok(values)
     }
 
-    /// Active users who are internal: members of a group that implies Internal User.
     async fn internal_users(environment: &mut Environment) -> Result<i64, OrmError> {
         let internal = environment.reference(BaseGroups::INTERNAL_USER).await?;
         let groups = environment
@@ -68,9 +65,6 @@ impl GeneralSettings {
             .await
     }
 
-    /// The address and tax id of the current company, as Odoo's
-    /// `company_informations`: street, street 2, zip and city, state,
-    /// country, then the tax id with the country's label.
     async fn company_informations(environment: &mut Environment) -> Result<String, OrmError> {
         let Some(company_id) = environment.context().company_id() else {
             return Ok(String::new());
@@ -139,7 +133,6 @@ impl GeneralSettings {
         Ok(lines.join("\n"))
     }
 
-    /// The label of the company's tax id field, in the user's language.
     async fn vat_field_label(environment: &mut Environment) -> Result<String, OrmError> {
         let domain =
             Domain::equal("model", json!(Company::NAME)).and(Domain::equal("name", json!("vat")));

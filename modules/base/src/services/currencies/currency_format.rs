@@ -5,8 +5,6 @@ use rust_decimal::Decimal;
 use crate::models::Currency;
 use crate::services::LanguageFormats;
 
-/// How a currency writes amounts: its symbol before or after the amount
-/// and its decimal places (Odoo's `format_amount`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CurrencyFormat {
     pub symbol: String,

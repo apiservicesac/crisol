@@ -1,8 +1,5 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
-/// `commercial_company_name`: the name of the company a contact belongs to,
-/// else the free `company_name` it was given (Odoo's
-/// `_compute_commercial_company_name`).
 pub struct CommercialCompanyName;
 
 impl FieldComputer for CommercialCompanyName {

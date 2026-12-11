@@ -1,10 +1,5 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
-/// `commercial_partner_id`: the company a contact belongs to, the contact
-/// itself when it is a company or has no parent, as Odoo's
-/// `_compute_commercial_partner`. The parent's commercial partner is read from
-/// the stored related `parent_commercial_partner_id`, so a change climbs down
-/// the whole hierarchy.
 pub struct CommercialPartner;
 
 impl FieldComputer for CommercialPartner {

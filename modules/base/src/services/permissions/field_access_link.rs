@@ -4,10 +4,6 @@ use crisol_orm::{ChangeObserver, Environment, OrmError};
 
 use crate::models::{FieldPermission, ReflectedField};
 
-/// Points every field access entry at its `ir.model.fields` record
-/// (`field_id`) from its model and field names, in the same transaction as
-/// any change, so a field's form lists its access entries. The names stay
-/// what the permission engine reads.
 pub struct FieldAccessLink;
 
 impl FieldAccessLink {

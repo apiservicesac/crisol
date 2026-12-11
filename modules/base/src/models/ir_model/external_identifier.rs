@@ -1,7 +1,5 @@
 use crisol_macros::model;
 
-/// `ir.model.data`: external identifiers (`module.name`) of records loaded
-/// from data files, so updates find the same record again.
 #[model(
     name = "ir.model.data",
     description = "External identifier",

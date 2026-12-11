@@ -4,10 +4,6 @@ use crisol_views::{XmlElement, XmlNode};
 
 use super::CompanyCountry;
 
-/// Labels the tax ID of contact and company forms as the current company's
-/// country calls it (`vat_label`: RUC, NIF, EIN...), Odoo's
-/// `format.vat.label.mixin`: `<field name="vat">` and `<label for="vat">`
-/// take it as their `string`.
 pub struct VatLabelProcessor;
 
 impl VatLabelProcessor {

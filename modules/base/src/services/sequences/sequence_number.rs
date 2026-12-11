@@ -7,15 +7,10 @@ use sqlx::Row;
 use crate::models::{Sequence, SequenceDateRange};
 use crate::services::{SequenceAffix, SequenceSettings};
 
-/// Takes the next number of an `ir.sequence` with one UPDATE that locks the
-/// sequence row (or its date range's row) only until the transaction ends,
-/// so numbers never repeat nor skip. Call it when a document is confirmed,
-/// never for drafts, so the lock stays short.
+// Locks the sequence row until commit: call it on confirmation, never for drafts.
 pub struct SequenceNumber;
 
 impl SequenceNumber {
-    /// The next number of the sequence with this code: the current company's
-    /// one first, then a shared one (Odoo's `next_by_code`).
     pub async fn next(environment: &mut Environment, code: &str) -> Result<String, OrmError> {
         Self::next_by_code(environment, code, None).await
     }
@@ -51,8 +46,6 @@ impl SequenceNumber {
         Self::next_by_id(environment, id, date).await
     }
 
-    /// The next number of a sequence; `date` (today when empty) picks the
-    /// date range and fills the date placeholders.
     pub async fn next_by_id(
         environment: &mut Environment,
         id: i64,
@@ -116,8 +109,6 @@ impl SequenceNumber {
         })
     }
 
-    /// Adds the step to `number_next` and returns the number taken, locking
-    /// the row until the transaction ends.
     async fn increment(
         environment: &mut Environment,
         table: &str,
@@ -141,9 +132,6 @@ impl SequenceNumber {
             .try_get(0)?)
     }
 
-    /// The date range of the sequence holding `day`, created when missing:
-    /// the calendar year of `day`, shortened so it does not overlap the
-    /// existing ranges (Odoo's `_create_date_range_seq`).
     async fn date_range(
         environment: &mut Environment,
         sequence_id: i64,

@@ -1,9 +1,5 @@
 use crisol_core::{CrisolError, FieldComputer, FieldInverse, FieldValues, Value};
 
-/// `company_type`, the Person / Company choice of the contact form: computed
-/// from `is_company` and written back to it (Odoo's `_compute_company_type`
-/// and `_write_company_type`). Only an interface field: business logic reads
-/// `is_company`.
 pub struct CompanyType;
 
 impl CompanyType {

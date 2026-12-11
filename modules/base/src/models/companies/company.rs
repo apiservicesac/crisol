@@ -3,9 +3,6 @@ use crisol_macros::model;
 
 use crate::models::{Currency, PaperFormat, Partner, User, View};
 
-/// `res.company`: a legal entity using the database. As in Odoo, a company
-/// is a contact: its name, address, phone, email, website, tax ID and bank
-/// accounts live on its partner (delegation to `res.partner`).
 #[model(
     name = "res.company",
     description = "Companies",
