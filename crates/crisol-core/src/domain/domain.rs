@@ -1,6 +1,5 @@
 use super::DomainCondition;
 
-/// A search filter as a tree. Parsed from Odoo's prefix notation by `DomainParser`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Domain {
     True,
@@ -24,17 +23,14 @@ impl Domain {
         Self::Condition(DomainCondition::new(path, operator, value))
     }
 
-    /// `[path, "=", value]`.
     pub fn equal(path: &str, value: serde_json::Value) -> Self {
         Self::condition(path, super::DomainOperator::Equal, value)
     }
 
-    /// `[path, "in", values]`.
     pub fn is_in(path: &str, values: serde_json::Value) -> Self {
         Self::condition(path, super::DomainOperator::In, values)
     }
 
-    /// Records matching either domain (`["|", self, other]`).
     pub fn or(self, other: Self) -> Self {
         match (self, other) {
             (Self::False, domain) | (domain, Self::False) => domain,
@@ -61,7 +57,6 @@ impl Domain {
         }
     }
 
-    /// Odoo's prefix notation, the inverse of `DomainParser::parse`.
     pub fn to_json(&self) -> serde_json::Value {
         let mut items = Vec::new();
         self.push_json(&mut items);
@@ -105,7 +100,6 @@ impl Domain {
         }
     }
 
-    /// Whether any condition starts with this field.
     pub fn mentions(&self, field_name: &str) -> bool {
         match self {
             Self::True | Self::False => false,

@@ -1,10 +1,5 @@
 use crate::CodeTerm;
 
-/// A message for the user, not translated yet: a module's `CodeTerm` and
-/// the values of its `%s` placeholders, in order (Odoo's
-/// `_("...", value)`). Code without an environment, such as a model
-/// constraint, answers one; whoever has the environment translates it
-/// (`Environment::user_error`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UserMessage {
     pub term: CodeTerm,
@@ -21,13 +16,11 @@ impl UserMessage {
         }
     }
 
-    /// The value of the next `%s`.
     pub fn argument(mut self, value: impl Into<String>) -> Self {
         self.arguments.push(value.into());
         self
     }
 
-    /// The translated text with the arguments in place of its placeholders.
     pub fn render(&self, translated: &str) -> String {
         let mut text = String::new();
         let mut rest = translated;

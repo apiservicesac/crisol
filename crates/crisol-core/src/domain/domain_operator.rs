@@ -1,6 +1,5 @@
 use crate::CrisolError;
 
-/// Operators accepted in a domain condition (Odoo compatible subset).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DomainOperator {
     Equal,
@@ -17,12 +16,9 @@ pub enum DomainOperator {
     NotInsensitiveLike,
     RawLike,
     RawInsensitiveLike,
-    /// `('order_line', 'any', [domain])` on relational fields.
     Any,
     NotAny,
-    /// `('id', 'child_of', ids)`: the records and all their descendants.
     ChildOf,
-    /// `('id', 'parent_of', ids)`: the records and all their ancestors.
     ParentOf,
 }
 
@@ -55,7 +51,6 @@ impl DomainOperator {
         })
     }
 
-    /// The operator as written in a domain.
     pub fn symbol(self) -> &'static str {
         match self {
             Self::Equal => "=",

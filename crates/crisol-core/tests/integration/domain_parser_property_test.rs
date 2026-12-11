@@ -2,8 +2,6 @@ use crisol_core::DomainParser;
 use proptest::prelude::*;
 use serde_json::{Value as Json, json};
 
-/// JSON shaped like domains: operators, conditions with any operator and
-/// value, nested lists, and the odd scalar.
 fn domain_json() -> impl Strategy<Value = Json> {
     let scalar = prop_oneof![
         Just(Json::Null),
@@ -34,8 +32,6 @@ fn domain_json() -> impl Strategy<Value = Json> {
 }
 
 proptest! {
-    /// Domains come from clients and data files: any JSON is a domain or an
-    /// error, never a panic.
     #[test]
     fn any_json_parses_or_fails_cleanly(domain in domain_json()) {
         let _ = DomainParser::parse(&domain);

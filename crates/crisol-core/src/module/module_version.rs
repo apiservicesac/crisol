@@ -3,9 +3,6 @@ use std::fmt;
 
 use crate::CrisolError;
 
-/// A module version as its manifest writes it (`1.1.0`, Odoo's
-/// `19.0.1.1`): numbers separated by dots, compared number by number, a
-/// missing number counting as 0 (`1.1` equals `1.1.0`).
 #[derive(Debug, Clone, Eq)]
 pub struct ModuleVersion {
     numbers: Vec<u64>,

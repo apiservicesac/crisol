@@ -3,8 +3,6 @@ use serde_json::{Map, Value as Json};
 use super::{FromFieldValue, ValueMismatch};
 use crate::{CrisolError, Value};
 
-/// The value of a `properties` field: a JSON object (empty when unset).
-/// In a `#[model]` struct, a field of this type declares a `properties` field.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Properties(Map<String, Json>);
 

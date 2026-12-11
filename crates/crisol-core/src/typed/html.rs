@@ -3,8 +3,6 @@ use std::fmt;
 use super::{FromFieldValue, ValueMismatch};
 use crate::{CrisolError, Value};
 
-/// The value of an `html` field: sanitized markup. In a `#[model]` struct,
-/// a field of this type declares an `html` field.
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct Html(String);
 

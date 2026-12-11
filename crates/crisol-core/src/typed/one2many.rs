@@ -4,7 +4,6 @@ use std::marker::PhantomData;
 use super::{FromFieldValue, ModelName, ValueMismatch};
 use crate::{CrisolError, Value};
 
-/// A one2many field of a typed record: the ids of the related `M` records.
 pub struct One2many<M: ModelName> {
     ids: Vec<i64>,
     model: PhantomData<fn() -> M>,
@@ -23,7 +22,6 @@ impl<M: ModelName> One2many<M> {
     }
 }
 
-/// `Null` reads as an empty set of ids.
 impl<M: ModelName> FromFieldValue for One2many<M> {
     fn from_field_value(value: &Value) -> Result<Self, CrisolError> {
         match value {

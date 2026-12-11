@@ -1,6 +1,5 @@
 use thiserror::Error;
 
-/// Why a text is not an expression of the supported subset.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum ExpressionError {
     #[error("invalid expression `{expression}`: {reason}")]

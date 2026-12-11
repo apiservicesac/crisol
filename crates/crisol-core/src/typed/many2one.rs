@@ -4,7 +4,6 @@ use std::marker::PhantomData;
 use super::{FromFieldValue, ModelName, ValueMismatch};
 use crate::{CrisolError, Value};
 
-/// A many2one field of a typed record: the id of one `M` record, if any.
 pub struct Many2one<M: ModelName> {
     id: Option<i64>,
     model: PhantomData<fn() -> M>,

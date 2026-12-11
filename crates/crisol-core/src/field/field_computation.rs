@@ -3,25 +3,15 @@ use std::sync::Arc;
 
 use super::{AggregateDefinition, ComputeSource, FieldSearch, InverseSource};
 
-/// How a computed field gets its value. There are no implicit cascades:
-/// a field depends either on its own record or on one one2many.
 #[derive(Clone)]
 pub enum FieldComputation {
-    /// Computed per record from its declared dependencies (fields of the
-    /// record and paths through many2one fields); a method computer may
-    /// also read other records through the environment. Stored fields are
-    /// recomputed in the same write when a dependency changes; the others
-    /// (Odoo's default `store=False`) are computed each time they are read.
     SameRecord {
         depends: Vec<String>,
         computer: ComputeSource,
         stored: bool,
-        /// Makes the field writable: written values go through it.
         inverse: Option<InverseSource>,
-        /// Makes a field without a column searchable.
         search: Option<Arc<dyn FieldSearch>>,
     },
-    /// Stored, refreshed with one set-based UPDATE when the children change.
     Aggregate(AggregateDefinition),
 }
 

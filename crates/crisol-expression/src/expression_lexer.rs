@@ -1,10 +1,8 @@
 use crate::{ExpressionError, ExpressionToken};
 
-/// Splits an expression into tokens.
 pub(crate) struct ExpressionLexer;
 
 impl ExpressionLexer {
-    /// Longest first, so `**` wins over `*`.
     const SYMBOLS: [&'static str; 23] = [
         "**", "//", "==", "!=", "<=", ">=", "(", ")", "[", "]", "{", "}", ",", ":", ".", "+", "-",
         "*", "/", "%", "<", ">", "=",

@@ -1,7 +1,6 @@
 use super::FromFieldValue;
 use crate::{CrisolError, FieldValues};
 
-/// Reads one field of a record into a Rust type, naming the field in errors.
 pub struct FieldReader;
 
 impl FieldReader {

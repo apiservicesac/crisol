@@ -1,4 +1,3 @@
-/// One allowed value of a selection field.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SelectionOption {
     pub value: String,

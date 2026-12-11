@@ -2,7 +2,6 @@ use std::collections::BTreeMap;
 
 use super::Value;
 
-/// Field name to value map of one record, kept in a stable order.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct FieldValues {
     values: BTreeMap<String, Value>,
@@ -13,7 +12,6 @@ impl FieldValues {
         Self::default()
     }
 
-    /// Builder style insertion: `FieldValues::new().with("name", "Acme")`.
     pub fn with(mut self, field_name: &str, value: impl Into<Value>) -> Self {
         self.values.insert(field_name.to_owned(), value.into());
         self

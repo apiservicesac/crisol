@@ -57,7 +57,6 @@ fn unary_operator() -> impl Strategy<Value = UnaryOperator> {
     ]
 }
 
-/// Every kind of expression the parser builds, nested a few levels deep.
 fn expression() -> impl Strategy<Value = Expression> {
     let leaf = prop_oneof![
         literal().prop_map(Expression::Literal),
@@ -127,13 +126,11 @@ fn expression() -> impl Strategy<Value = Expression> {
 }
 
 proptest! {
-    /// Any text is parsed or refused, never a panic.
     #[test]
     fn any_text_parses_or_fails_cleanly(source in "\\PC{0,40}") {
         let _ = ExpressionParser::parse(&source);
     }
 
-    /// Texts made of the expression alphabet reach the parser's deeper paths.
     #[test]
     fn python_like_text_parses_or_fails_cleanly(
         source in "[a-c0-9 ()\\[\\]{},.:'=<>!+*/%-]{0,40}|(not |and |or |in |is |if |else |lambda )+[a-c]"
@@ -141,7 +138,6 @@ proptest! {
         let _ = ExpressionParser::parse(&source);
     }
 
-    /// Displayed as Python and parsed again, an expression stays the same tree.
     #[test]
     fn display_round_trips(expression in expression()) {
         let written = expression.to_string();

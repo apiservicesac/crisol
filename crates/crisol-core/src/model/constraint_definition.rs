@@ -3,11 +3,9 @@ use std::sync::Arc;
 
 use super::ModelConstraint;
 
-/// A Rust validator registered on a model, run when one of its fields changes.
 #[derive(Clone)]
 pub struct ConstraintDefinition {
     pub name: String,
-    /// Fields read for the check; a write touching none of them skips it.
     pub fields: Vec<String>,
     pub checker: Arc<dyn ModelConstraint>,
 }

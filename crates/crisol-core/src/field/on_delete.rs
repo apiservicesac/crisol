@@ -1,4 +1,3 @@
-/// What happens to a many2one column when the referenced record is deleted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OnDelete {
     SetNull,

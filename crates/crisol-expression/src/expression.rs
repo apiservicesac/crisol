@@ -3,9 +3,6 @@ use std::sync::Arc;
 
 use crate::{BinaryOperator, ComparisonOperator, ExpressionLiteral, UnaryOperator};
 
-/// A parsed expression: the subset of Python that Odoo's views, templates
-/// and domains use. Displayed, it is Python again, with every compound
-/// operand in parentheses, so parsing the text gives the same tree.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expression {
     Literal(ExpressionLiteral),
@@ -58,8 +55,6 @@ pub enum Expression {
 }
 
 impl Expression {
-    /// The dotted path of a name and its attributes (`parent.state`,
-    /// `user.partner_id.id`); `None` for anything else.
     pub fn dotted_name(&self) -> Option<String> {
         match self {
             Self::Name(name) => Some(name.clone()),
@@ -68,8 +63,6 @@ impl Expression {
         }
     }
 
-    /// Whether it displays without parentheses as the operand of another
-    /// expression: names, literals, displays, attributes, calls, subscripts.
     fn is_atomic(&self) -> bool {
         matches!(
             self,

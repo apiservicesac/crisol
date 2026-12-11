@@ -3,9 +3,6 @@ use serde_json::Value as Json;
 use super::{Domain, DomainCondition, DomainOperator};
 use crate::CrisolError;
 
-/// Parses Odoo's domain notation: a JSON list in prefix (Polish) notation
-/// where `&` and `|` take two operands, `!` takes one, and leaves are
-/// `[path, operator, value]`. Consecutive leaves are joined with an implicit AND.
 pub struct DomainParser;
 
 impl DomainParser {

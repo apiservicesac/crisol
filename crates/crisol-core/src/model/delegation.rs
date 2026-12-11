@@ -1,6 +1,3 @@
-/// Delegation inheritance (Odoo `_inherits`): the model owns a required
-/// many2one `link_field` to `parent_model` and shows every parent field as
-/// its own; values live in the parent's table.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Delegation {
     pub parent_model: String,

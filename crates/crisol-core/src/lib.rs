@@ -1,5 +1,4 @@
 //! Crisol core: model metadata, values, domains and the module graph.
-//! Nothing here touches the database; execution lives in `crisol-orm`.
 
 pub mod access;
 pub mod domain;

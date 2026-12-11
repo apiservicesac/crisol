@@ -5,10 +5,6 @@ use crate::{
     ExpressionLiteral, ExpressionToken, UnaryOperator,
 };
 
-/// Parses the Python subset: literals, lists, tuples
-/// and dicts, names, attributes, subscripts and slices, calls with keyword
-/// arguments, arithmetic, comparisons, `not`/`and`/`or`, `a if c else b`
-/// and `lambda`.
 pub struct ExpressionParser {
     source: String,
     tokens: Vec<ExpressionToken>,
@@ -16,8 +12,6 @@ pub struct ExpressionParser {
 }
 
 impl ExpressionParser {
-    /// Attributes such as `__class__` reach Python internals; Odoo's
-    /// `safe_eval` refuses them, and so does Crisol.
     pub(crate) const PRIVATE_PREFIX: &'static str = "__";
 
     pub fn parse(source: &str) -> Result<Expression, ExpressionError> {
@@ -327,7 +321,6 @@ impl ExpressionParser {
         Ok(Expression::Tuple(items))
     }
 
-    /// Comma-separated expressions up to `closing`, a trailing comma allowed.
     fn items(&mut self, closing: &'static str) -> Result<Vec<Expression>, ExpressionError> {
         let mut items = Vec::new();
         while !self.accept_symbol(closing) {

@@ -7,7 +7,6 @@ use serde_json::Value as Json;
 use super::FieldValues;
 use crate::{ContentHash, CrisolError, FieldKind};
 
-/// A dynamically typed field value, as stored in a record.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
     Null,
@@ -19,19 +18,12 @@ pub enum Value {
     Date(NaiveDate),
     DateTime(DateTime<Utc>),
     Json(serde_json::Value),
-    /// Raw content written to a binary or image field.
     Bytes(Vec<u8>),
-    /// Ids of a one2many or many2many field.
     Ids(Vec<i64>),
-    /// New child records for a one2many field, created with their parent.
     Children(Vec<FieldValues>),
 }
 
 impl Value {
-    /// The value of API or domain JSON for a field of this kind. Follows
-    /// Odoo: `false` means "no value" for every non-boolean field. Binary
-    /// fields take base64 content, or an existing content reference (64 hex
-    /// digits) to reuse stored content.
     pub fn from_json(kind: &FieldKind, json: &Json) -> Result<Self, CrisolError> {
         let invalid =
             || CrisolError::Validation(format!("{json} is not a valid {} value", kind.type_name()));
@@ -43,8 +35,6 @@ impl Value {
                 Self::Text(text.clone())
             }
             (FieldKind::Selection(options), Json::String(text)) => {
-                // A selection without options takes them from a method; the
-                // ORM checks those when the value is written.
                 if !options.is_empty() && !options.iter().any(|option| &option.value == text) {
                     return Err(CrisolError::Validation(format!(
                         "`{text}` is not an allowed option"
@@ -92,7 +82,6 @@ impl Value {
         })
     }
 
-    /// Reads a JSON list (for `in` / `not in`), or a single value as a list of one.
     pub fn list_from_json(kind: &FieldKind, json: &Json) -> Result<Vec<Self>, CrisolError> {
         match json {
             Json::Array(items) => items
@@ -129,8 +118,6 @@ impl Value {
         }
     }
 
-    /// JSON representation used by the API (Odoo style: null becomes `false`,
-    /// bytes become base64).
     pub fn to_json(&self) -> serde_json::Value {
         match self {
             Self::Null => serde_json::Value::Bool(false),

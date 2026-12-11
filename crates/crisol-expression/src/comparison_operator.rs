@@ -1,4 +1,3 @@
-/// A comparison of an expression; Python chains them (`a < b < c`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ComparisonOperator {
     Equal,
@@ -14,7 +13,6 @@ pub enum ComparisonOperator {
 }
 
 impl ComparisonOperator {
-    /// The operator as Python writes it.
     pub fn symbol(self) -> &'static str {
         match self {
             Self::Equal => "==",

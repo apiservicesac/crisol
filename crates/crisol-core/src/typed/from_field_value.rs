@@ -4,10 +4,6 @@ use rust_decimal::Decimal;
 use super::ValueMismatch;
 use crate::{CrisolError, Value};
 
-/// Converts a stored field value into a Rust type.
-///
-/// `Null` becomes `None` for `Option<T>` and `false` for `bool` (as in Odoo);
-/// any other non-optional type reading `Null` is an error.
 pub trait FromFieldValue: Sized {
     fn from_field_value(value: &Value) -> Result<Self, CrisolError>;
 }
@@ -78,7 +74,6 @@ impl FromFieldValue for DateTime<Utc> {
     }
 }
 
-/// JSON fields keep `Null` as JSON `null`.
 impl FromFieldValue for serde_json::Value {
     fn from_field_value(value: &Value) -> Result<Self, CrisolError> {
         match value {

@@ -1,4 +1,3 @@
-/// SQL aggregate used by an aggregate field.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AggregateFunction {
     Sum,

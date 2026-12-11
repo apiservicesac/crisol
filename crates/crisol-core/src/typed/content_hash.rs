@@ -1,6 +1,5 @@
 use sha2::{Digest, Sha256};
 
-/// The reference of a stored content: its SHA-256 as 64 lowercase hex digits.
 pub struct ContentHash;
 
 impl ContentHash {
@@ -13,7 +12,6 @@ impl ContentHash {
             .collect()
     }
 
-    /// Whether the text has the shape of a reference (it is safe as a file name).
     pub fn is_valid(reference: &str) -> bool {
         reference.len() == Self::LENGTH
             && reference

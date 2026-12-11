@@ -3,9 +3,6 @@ use std::fmt;
 use super::{FromFieldValue, ValueMismatch};
 use crate::{CrisolError, Value};
 
-/// The value of an `image` field as read: the SHA-256 reference of its content
-/// in the attachment store. In a `#[model]` struct, a field of this type
-/// declares an `image` field; use `Option<Image>` when it may be empty.
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct Image(String);
 
@@ -14,7 +11,6 @@ impl Image {
         Self(reference.to_owned())
     }
 
-    /// The content reference, to load the bytes from the attachment store.
     pub fn reference(&self) -> &str {
         &self.0
     }

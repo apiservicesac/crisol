@@ -1,7 +1,4 @@
-//! The safe subset of Python that Odoo writes in views, QWeb templates and
-//! record rule domains: one lexer, one parser and one syntax tree. Each user
-//! keeps its own reading of the tree: views compile it for the web client,
-//! QWeb evaluates it and the loader translates Odoo's domains.
+//! The safe Python expression subset of views, templates and domains.
 
 mod binary_operator;
 mod comparison_operator;

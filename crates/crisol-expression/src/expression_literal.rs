@@ -1,9 +1,7 @@
 use std::fmt;
 
-/// A constant written in an expression.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ExpressionLiteral {
-    /// Python `None`.
     None,
     Boolean(bool),
     Integer(i64),
@@ -12,7 +10,6 @@ pub enum ExpressionLiteral {
 }
 
 impl fmt::Display for ExpressionLiteral {
-    /// The literal as Python writes it; texts in single quotes.
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::None => formatter.write_str("None"),

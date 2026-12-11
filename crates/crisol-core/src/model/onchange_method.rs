@@ -1,6 +1,3 @@
-/// A model method run when a form changes one of `fields`, before saving
-/// (Odoo's `@api.onchange('phone', 'country_id')`): it receives the form's
-/// values and answers the values of other fields the form takes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OnchangeMethod {
     pub fields: Vec<String>,
@@ -15,7 +12,6 @@ impl OnchangeMethod {
         }
     }
 
-    /// Whether changing `field_name` runs the method.
     pub fn watches(&self, field_name: &str) -> bool {
         self.fields.iter().any(|field| field == field_name)
     }

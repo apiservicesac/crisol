@@ -3,9 +3,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::ModuleManifest;
 use crate::CrisolError;
 
-/// Resolves which modules get loaded and in which order.
-/// The order is a topological sort with ties broken by name, so it is
-/// the same on every machine: this is Crisol's equivalent of Odoo's MRO.
 pub struct ModuleGraph {
     manifests: BTreeMap<String, ModuleManifest>,
 }
@@ -20,8 +17,6 @@ impl ModuleGraph {
         }
     }
 
-    /// Expands the requested modules with their dependencies and with every
-    /// auto-install module whose dependencies end up installed.
     pub fn closure(&self, requested: &[String]) -> Result<BTreeSet<String>, CrisolError> {
         let mut selected = BTreeSet::new();
         for name in requested {
@@ -49,7 +44,6 @@ impl ModuleGraph {
         }
     }
 
-    /// Load order of the given modules: dependencies first, ties by name.
     pub fn load_order(&self, modules: &BTreeSet<String>) -> Result<Vec<String>, CrisolError> {
         let mut ordered = Vec::with_capacity(modules.len());
         let mut placed = BTreeSet::new();
