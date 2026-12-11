@@ -1,7 +1,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
-use crisol_core::{BoxFuture, CrisolError, FieldKind, FieldValues, Value};
+use crisol_core::{BoxFuture, FieldKind, FieldValues, Value};
 
 use super::{
     ChangeOrigin, ChangePropagator, ConstraintChecker, CreateExecutor, InverseApplier,
@@ -340,11 +340,11 @@ impl WriteExecutor {
                 CreateExecutor::create(environment, comodel, rows).await?;
             }
             (_, other) => {
-                return Err(CrisolError::Validation(format!(
-                    "`{}.{field_name}` cannot be set from {other:?}",
-                    schema.name
-                ))
-                .into());
+                return Err(OrmError::unsupported_value(
+                    &schema.name,
+                    field_name,
+                    &other,
+                ));
             }
         }
         Ok(())

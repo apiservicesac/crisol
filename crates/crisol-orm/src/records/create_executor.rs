@@ -1,8 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crisol_core::{
-    BoxFuture, ComputeSource, CrisolError, FieldComputation, FieldDefinition, FieldKind,
-    FieldValues, Value,
+    BoxFuture, ComputeSource, FieldComputation, FieldDefinition, FieldKind, FieldValues, Value,
 };
 use sqlx::Row;
 
@@ -311,11 +310,11 @@ impl CreateExecutor {
                 }
                 (Some(Value::Null), kind) if kind.is_binary() => {}
                 (Some(other), _) => {
-                    return Err(CrisolError::Validation(format!(
-                        "`{}.{}` cannot be set from {other:?}",
-                        schema.name, field.name
-                    ))
-                    .into());
+                    return Err(OrmError::unsupported_value(
+                        &schema.name,
+                        &field.name,
+                        &other,
+                    ));
                 }
             }
         }
