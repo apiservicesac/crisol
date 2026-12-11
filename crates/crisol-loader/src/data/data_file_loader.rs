@@ -139,15 +139,15 @@ impl DataFileLoader {
         record_id: i64,
         translations: BTreeMap<&str, FieldValues>,
     ) -> Result<(), LoaderError> {
-        let original = environment.context().language().to_owned();
         for (language, values) in translations {
-            environment.context_mut().set_language(language);
-            let written = environment
-                .browse(model, vec![record_id])
-                .write(environment, values)
-                .await;
-            environment.context_mut().set_language(&original);
-            written?;
+            environment
+                .in_language(language, async |environment| {
+                    environment
+                        .browse(model, vec![record_id])
+                        .write(environment, values)
+                        .await
+                })
+                .await?;
         }
         Ok(())
     }

@@ -118,6 +118,18 @@ impl Environment {
         result
     }
 
+    pub async fn in_language<T>(
+        &mut self,
+        language: &str,
+        operation: impl AsyncFnOnce(&mut Self) -> T,
+    ) -> T {
+        let previous = self.context().language().to_owned();
+        self.context_mut().set_language(language);
+        let result = operation(self).await;
+        self.context_mut().set_language(&previous);
+        result
+    }
+
     pub async fn access_rule(
         &mut self,
         model: &str,

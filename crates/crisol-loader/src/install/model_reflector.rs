@@ -24,13 +24,11 @@ impl ModelReflector {
         if environment.registry().model(Self::SELECTION_MODEL).is_err() {
             return Ok(());
         }
-        let language = environment.context().language().to_owned();
         environment
-            .context_mut()
-            .set_language(TranslatedText::SOURCE_LANGUAGE);
-        let reflected = Self::reflect_registry(environment, report).await;
-        environment.context_mut().set_language(&language);
-        reflected
+            .in_language(TranslatedText::SOURCE_LANGUAGE, async |environment| {
+                Self::reflect_registry(environment, report).await
+            })
+            .await
     }
 
     pub(crate) fn model_xml_name(model: &str) -> String {
