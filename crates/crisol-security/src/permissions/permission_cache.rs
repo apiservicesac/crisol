@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::ModelPermissions;
 
@@ -12,7 +12,7 @@ impl PermissionCache {
     pub const CAPACITY: usize = 20_000;
 
     pub fn get(&self, generation: i64, key: &str) -> Option<Arc<ModelPermissions>> {
-        let state = self.state.lock().ok()?;
+        let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         if state.0 != generation {
             return None;
         }
@@ -20,9 +20,7 @@ impl PermissionCache {
     }
 
     pub fn store(&self, generation: i64, key: String, permissions: Arc<ModelPermissions>) {
-        let Ok(mut state) = self.state.lock() else {
-            return;
-        };
+        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         // A late store from an older generation must not overwrite newer permissions.
         if generation < state.0 {
             return;
@@ -37,8 +35,9 @@ impl PermissionCache {
     pub fn len(&self) -> usize {
         self.state
             .lock()
-            .map(|state| state.1.len())
-            .unwrap_or_default()
+            .unwrap_or_else(PoisonError::into_inner)
+            .1
+            .len()
     }
 
     pub fn is_empty(&self) -> bool {

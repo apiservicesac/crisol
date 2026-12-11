@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use crisol_core::BoxFuture;
 use crisol_orm::sql::SqlFragment;
@@ -57,16 +57,19 @@ impl PermissionPolicy {
     }
 
     fn cached(&self, key: &str) -> Option<Arc<ModelPermissions>> {
-        match self.changed.lock().ok()?.as_ref() {
+        match self
+            .changed
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .as_ref()
+        {
             Some(private) => private.get(key).cloned(),
             None => self.engine.cache.get(self.subject.generation, key),
         }
     }
 
     fn store(&self, key: String, permissions: Arc<ModelPermissions>) {
-        let Ok(mut changed) = self.changed.lock() else {
-            return;
-        };
+        let mut changed = self.changed.lock().unwrap_or_else(PoisonError::into_inner);
         match changed.as_mut() {
             Some(private) => {
                 private.insert(key, permissions);
@@ -250,9 +253,7 @@ impl PermissionPolicy {
         if !Self::WATCHED_MODELS.contains(&model) {
             return Ok(());
         }
-        if let Ok(mut changed) = self.changed.lock() {
-            *changed = Some(HashMap::new());
-        }
+        *self.changed.lock().unwrap_or_else(PoisonError::into_inner) = Some(HashMap::new());
         if Self::VALIDATED_MODELS.contains(&model) {
             GrantValidator::validate(environment, &self.subject).await?;
         }
