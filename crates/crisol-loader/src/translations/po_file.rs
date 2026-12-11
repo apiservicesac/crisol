@@ -13,13 +13,6 @@ pub struct PoFile {
 }
 
 impl PoFile {
-    pub fn metadata_value(&self, key: &str) -> Option<&str> {
-        self.metadata
-            .iter()
-            .find(|(existing, _)| existing == key)
-            .map(|(_, value)| value.as_str())
-    }
-
     /// Takes modules, comments and references from the module's template,
     /// like Odoo (the `.pot` is regenerated from the code, `.po` comments
     /// get outdated): an entry with the same context and source takes them,

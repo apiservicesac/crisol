@@ -54,7 +54,10 @@ msgstr ""
 #[test]
 fn reads_odoo_entries_with_comments_references_and_escapes() {
     let file = PoReader::read("base/i18n/es.po", SPANISH).unwrap();
-    assert_eq!(file.metadata_value("Language"), Some("es"));
+    assert!(
+        file.metadata
+            .contains(&("Language".to_owned(), "es".to_owned()))
+    );
     assert_eq!(file.header_comments[0], "Translation of Crisol.");
     assert_eq!(file.entries.len(), 4, "the obsolete entry is skipped");
 
@@ -336,7 +339,11 @@ fn export_lists_labels_records_view_terms_and_code_messages() {
         TranslationExporter::export(&registry, &modules, "partner_note", &code_terms, Some("es"))
             .unwrap();
     let parsed = PoReader::read("es.po", &spanish).unwrap();
-    assert_eq!(parsed.metadata_value("Language"), Some("es"));
+    assert!(
+        parsed
+            .metadata
+            .contains(&("Language".to_owned(), "es".to_owned()))
+    );
     let translated: Vec<(&str, &str)> = parsed
         .entries
         .iter()
