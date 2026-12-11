@@ -2,9 +2,6 @@ use std::collections::HashMap;
 
 use crisol_orm::{Environment, OrmError};
 
-/// Display names of records for many2one values: the model's `rec_name`
-/// (`name` by default), or `Model #id` when there is none. Archived records
-/// keep their name. One query per model.
 pub(crate) struct DisplayNames;
 
 impl DisplayNames {

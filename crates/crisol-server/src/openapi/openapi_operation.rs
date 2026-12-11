@@ -2,9 +2,6 @@ use serde_json::{Map, Value as Json, json};
 
 use super::OpenApiSchemas;
 
-/// One operation of the OpenAPI document, built step by step. It needs a
-/// session or an API key unless `public`, and every operation may answer
-/// 500.
 pub(crate) struct OpenApiOperation {
     summary: String,
     security: Option<Json>,
@@ -24,20 +21,17 @@ impl OpenApiOperation {
         }
     }
 
-    /// Without a session: login, signup links.
     pub(crate) fn public(mut self) -> Self {
         self.security = Some(json!([]));
         self
     }
 
-    /// With or without a session: public attachments and access tokens.
     pub(crate) fn session_optional(mut self) -> Self {
         self.security =
             Some(json!([{}, { OpenApiSchemas::SESSION: [] }, { OpenApiSchemas::API_KEY: [] }]));
         self
     }
 
-    /// With a session still waiting for its second factor.
     pub(crate) fn pending_session(mut self) -> Self {
         self.security = Some(json!([{ OpenApiSchemas::SESSION: [] }]));
         self.refusing(&[401])
@@ -48,17 +42,14 @@ impl OpenApiOperation {
         self
     }
 
-    /// A query parameter.
     pub(crate) fn query(self, name: &str, required: bool, schema: Json, description: &str) -> Self {
         self.parameter(json!({ "name": name, "in": "query", "required": required, "schema": schema, "description": description }))
     }
 
-    /// A path parameter.
     pub(crate) fn path(self, name: &str, schema: Json) -> Self {
         self.parameter(json!({ "name": name, "in": "path", "required": true, "schema": schema }))
     }
 
-    /// A JSON body of the component schema `name`.
     pub(crate) fn body(self, name: &str) -> Self {
         self.body_schema("application/json", OpenApiSchemas::reference(name))
     }
@@ -69,12 +60,10 @@ impl OpenApiOperation {
         self
     }
 
-    /// 200 with JSON of the component schema `name`.
     pub(crate) fn answer(self, description: &str, name: &str) -> Self {
         self.answer_schema(200, description, OpenApiSchemas::reference(name))
     }
 
-    /// `status` with JSON of `schema`.
     pub(crate) fn answer_schema(mut self, status: u16, description: &str, schema: Json) -> Self {
         self.responses.insert(
             status.to_string(),
@@ -83,14 +72,12 @@ impl OpenApiOperation {
         self
     }
 
-    /// `status` without a body.
     pub(crate) fn answer_empty(mut self, status: u16, description: &str) -> Self {
         self.responses
             .insert(status.to_string(), json!({ "description": description }));
         self
     }
 
-    /// 200 with a file of any type.
     pub(crate) fn answer_file(mut self, description: &str) -> Self {
         self.responses.insert(
             "200".to_owned(),
@@ -99,7 +86,6 @@ impl OpenApiOperation {
         self
     }
 
-    /// The error answers of these statuses (`{"error": {"code", "message"}}`).
     pub(crate) fn refusing(mut self, statuses: &[u16]) -> Self {
         for status in statuses {
             self.responses

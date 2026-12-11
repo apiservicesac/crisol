@@ -13,19 +13,6 @@ use crate::http::RequestClient;
 use crate::http::SessionCookie;
 use crate::{ApiError, RequestStatistics, ServerState};
 
-/// One authenticated request: the logged-in user and an environment with
-/// their user id, companies, language, timezone and permission policy,
-/// inside one transaction. The ORM enforces the policy on every operation.
-///
-/// A user who may read permissions can send `X-Crisol-Simulate-User` to see
-/// the application as another user whose groups they all have: the
-/// request runs with that user's policy, its transaction is always rolled
-/// back, and methods that change data (and may reach outside, such as
-/// sending mail) are refused.
-///
-/// `X-Crisol-Debug: 1` marks a request of the web client in developer mode,
-/// where Technical Features count among the user's groups
-/// (`InterfaceGroups`).
 pub(crate) struct RequestScope {
     pub environment: Environment,
     pub user: UserContext,
@@ -120,8 +107,6 @@ impl RequestScope {
         })
     }
 
-    /// The API key of `Authorization: Bearer <key>`, which programs send
-    /// instead of the session cookie.
     fn bearer_key(headers: &HeaderMap) -> Option<&str> {
         headers
             .get(header::AUTHORIZATION)
@@ -131,7 +116,6 @@ impl RequestScope {
             .filter(|key| !key.is_empty())
     }
 
-    /// Whether the user may do an operation on a model at all.
     pub(crate) async fn may(&mut self, model: &str, operation: &str) -> Result<bool, ApiError> {
         if self.environment.registry().model(model).is_err() {
             return Ok(false);
@@ -143,14 +127,12 @@ impl RequestScope {
             .is_none_or(|rule| rule.allowed))
     }
 
-    /// Fails unless the user may do the operation on the model at all.
     pub(crate) async fn ensure(&mut self, model: &str, operation: &str) -> Result<(), ApiError> {
         self.environment.registry().model(model)?;
         self.environment.check_operation(model, operation).await?;
         Ok(())
     }
 
-    /// Commits the request, or rolls it back when simulating another user.
     pub(crate) async fn commit(self) -> Result<(), ApiError> {
         self.statistics.record(self.environment.query_count());
         if self.simulating {
@@ -163,7 +145,6 @@ impl RequestScope {
 impl FromRequestParts<ServerState> for RequestScope {
     type Rejection = ApiError;
 
-    /// The scope of an authenticated request, as a handler argument.
     async fn from_request_parts(
         parts: &mut Parts,
         state: &ServerState,

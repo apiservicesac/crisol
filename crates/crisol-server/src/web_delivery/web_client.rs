@@ -11,10 +11,6 @@ use tower_http::services::{ServeDir, ServeFile};
 
 use super::AssetPath;
 
-/// Serves the built web client: its files, and its page for every screen
-/// path. Files named after their content are kept a year by browsers; the
-/// page is checked on every visit, so a new build is picked up at once and
-/// never mixed with an old one.
 pub struct WebClient;
 
 impl WebClient {
@@ -33,9 +29,6 @@ impl WebClient {
             .layer(middleware::from_fn(Self::cache_headers))
     }
 
-    /// A screen path answers the client's page; a missing file is not found,
-    /// so a page left open across a new build learns its files are gone
-    /// instead of running the page as a script.
     async fn screen_or_missing(page: &Path, request: Request) -> Response {
         if AssetPath::new(request.uri().path()).names_file() {
             return StatusCode::NOT_FOUND.into_response();

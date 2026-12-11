@@ -7,8 +7,6 @@ use tower::ServiceExt;
 
 use super::ApiAnswer;
 
-/// Sends requests to a server's router as the web client does: JSON calls
-/// with the session cookie, and the login that gets it.
 #[derive(Clone)]
 pub(crate) struct ApiTestClient {
     pub(crate) router: Router,
@@ -39,7 +37,6 @@ impl ApiTestClient {
         }
     }
 
-    /// A JSON call: its status, its JSON body and the cookie it sets.
     pub(crate) async fn call(
         &self,
         method: &str,
@@ -53,7 +50,6 @@ impl ApiTestClient {
         (answer.status, answer.json(), answer.cookie())
     }
 
-    /// A JSON call with extra headers, answered whole.
     pub(crate) async fn exchange(
         &self,
         method: &str,
@@ -66,7 +62,6 @@ impl ApiTestClient {
             .await
     }
 
-    /// A multipart POST with text fields and `(file name, bytes)` files.
     pub(crate) async fn upload(
         &self,
         path: &str,
@@ -110,7 +105,6 @@ impl ApiTestClient {
         self.send(request).await
     }
 
-    /// A JSON call seen as another user (`X-Crisol-Simulate-User`).
     pub(crate) async fn call_simulating(
         &self,
         method: &str,
@@ -127,7 +121,6 @@ impl ApiTestClient {
         (answer.status, answer.json())
     }
 
-    /// Logs in and answers the session cookie.
     pub(crate) async fn login(&self, login: &str, password: &str) -> String {
         let (status, _, cookie) = self
             .call(

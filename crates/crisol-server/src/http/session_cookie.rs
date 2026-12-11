@@ -1,7 +1,6 @@
 use axum::http::{HeaderMap, HeaderValue, header};
 use crisol_security::{Authenticator, SessionToken};
 
-/// The `crisol_session` cookie.
 pub(crate) struct SessionCookie;
 
 impl SessionCookie {

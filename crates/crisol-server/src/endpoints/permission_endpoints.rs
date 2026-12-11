@@ -11,15 +11,11 @@ use crate::request_scope::RequestScope;
 use crate::requests::{ExplainRequest, SimulateRequest};
 use crate::{ApiError, ApiResult, ServerState};
 
-/// The permission screens' endpoints: operations of a model, explain,
-/// simulate a user, review a grant's SQL, and the privileges of the user form.
 pub(crate) struct PermissionEndpoints;
 
 impl PermissionEndpoints {
-    /// Who may look at other users' permissions: readers of `crisol.grant`.
     pub(crate) const GRANT_MODEL: &'static str = "crisol.grant";
 
-    /// `GET /permissions/operations/{model}`: standard and named operations.
     pub(crate) async fn operations(
         State(state): State<ServerState>,
         scope: RequestScope,
@@ -45,7 +41,6 @@ impl PermissionEndpoints {
         Ok(Json(JsonValue::Array(operations)))
     }
 
-    /// `POST /permissions/explain`: why a user may or may not do something.
     pub(crate) async fn explain(
         State(state): State<ServerState>,
         mut scope: RequestScope,
@@ -69,7 +64,6 @@ impl PermissionEndpoints {
         ))
     }
 
-    /// `POST /permissions/simulate`: what a user may do on each model.
     pub(crate) async fn simulate(
         State(state): State<ServerState>,
         mut scope: RequestScope,
@@ -132,8 +126,6 @@ impl PermissionEndpoints {
         ))
     }
 
-    /// `GET /permissions/grants/{id}/review`: the SQL of a grant and whether
-    /// PostgreSQL's plan for it reads the whole table.
     pub(crate) async fn review(
         State(state): State<ServerState>,
         mut scope: RequestScope,
@@ -206,8 +198,6 @@ impl PermissionEndpoints {
         }
     }
 
-    /// `GET /permissions/privileges`: applications, their privileges and
-    /// the groups each offers, lowest first, for the user form.
     pub(crate) async fn privileges(mut scope: RequestScope) -> ApiResult {
         let environment = &mut scope.environment;
         let loaded = environment

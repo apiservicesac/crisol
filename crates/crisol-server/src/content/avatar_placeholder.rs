@@ -1,17 +1,11 @@
 use crisol_core::ContentHash;
 
-/// The image of a record without one, as Odoo's `_avatar_generate_svg`: the
-/// first letter of its name, white on a colour derived from the name and the
-/// creation date, so it stays the same for the record and differs between
-/// records.
 pub(crate) struct AvatarPlaceholder;
 
 impl AvatarPlaceholder {
     pub(crate) const MIMETYPE: &'static str = "image/svg+xml";
     pub(crate) const SIZE: u32 = 180;
 
-    /// SVG bytes for a record called `name`; `seed` adds what tells two
-    /// records with the same name apart (their creation date).
     pub(crate) fn svg(name: &str, seed: &str) -> Vec<u8> {
         let initial = name
             .trim()
@@ -32,8 +26,6 @@ impl AvatarPlaceholder {
         .into_bytes()
     }
 
-    /// `hsl(hue, saturation, 45%)` from a hash of the seed, like Odoo's
-    /// `get_hsl_from_seed`: any hue, saturation between 40% and 70%.
     fn color(seed: &str) -> String {
         let digest = ContentHash::of(seed.as_bytes());
         let byte = |position: usize| {

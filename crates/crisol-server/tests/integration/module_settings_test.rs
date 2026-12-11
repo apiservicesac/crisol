@@ -16,7 +16,6 @@ use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-/// Installed: adds the `module_notes` setting.
 struct NotesSettingModule;
 
 impl Module for NotesSettingModule {
@@ -32,7 +31,6 @@ impl Module for NotesSettingModule {
     }
 }
 
-/// Available, installed from the settings.
 struct NotesModule;
 
 impl Module for NotesModule {
@@ -100,7 +98,6 @@ async fn request(
     )
 }
 
-/// Saves the settings with `module_notes` on or off, as the web client does.
 async fn save_notes_setting(router: &Router, cookie: &str, on: bool) {
     let (status, current, _) = request(
         router,

@@ -6,13 +6,10 @@ use crisol_loader::TranslationCatalog;
 
 use super::FieldLabels;
 
-/// Human text for a field value: option labels, record names, Yes/No, "File"
-/// for contents, or "None" for empty values, in the user's language.
 pub(crate) struct ValueLabeler<'a> {
     pub translations: &'a TranslationCatalog,
     pub language: &'a str,
     pub labels: &'a FieldLabels,
-    /// Display names of the many2one values involved, by id.
     pub names: &'a HashMap<i64, String>,
 }
 
@@ -20,7 +17,6 @@ impl ValueLabeler<'_> {
     pub(crate) const EMPTY: CodeTerm = CodeTerm::new("base", "None", file!());
     pub(crate) const YES: CodeTerm = CodeTerm::new("base", "Yes", file!());
     pub(crate) const NO: CodeTerm = CodeTerm::new("base", "No", file!());
-    /// A binary or image value: its checksum means nothing to a reader.
     pub(crate) const FILE: CodeTerm = CodeTerm::new("base", "File", file!());
 
     pub(crate) fn label(&self, field: &FieldDefinition, value: &Value) -> String {

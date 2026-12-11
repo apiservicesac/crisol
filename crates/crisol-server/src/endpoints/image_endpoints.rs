@@ -10,11 +10,6 @@ use crate::request_scope::RequestScope;
 use crate::requests::ContentQuery;
 use crate::{ApiError, ServerState};
 
-/// `GET /api/v1/image/{model}/{id}/{field}[/{size}]`: an image field of a
-/// record, like Odoo's `/web/image`. With a size, the resized copy of that
-/// size is served (`image_1920` at 128 serves `image_128`), or the image is
-/// scaled on the fly when the model keeps none. A record without image gets
-/// a generated avatar with its initial.
 pub(crate) struct ImageEndpoints;
 
 impl ImageEndpoints {
@@ -130,9 +125,6 @@ impl ImageEndpoints {
         .respond(&headers))
     }
 
-    /// The image field of the model holding `field` at `size`: one of the
-    /// copies resized from the same source (by its bound), or the field
-    /// named like it with the size (`image_1920` → `image_128`).
     fn stored_copy<'a>(
         schema: &'a ModelSchema,
         field: &FieldDefinition,

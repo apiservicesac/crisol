@@ -2,7 +2,6 @@ use crisol_core::{FieldDefinition, FieldKind};
 use crisol_orm::ModelSchema;
 use crisol_views::{XmlAttribute, XmlElement, XmlNode};
 
-/// A plain view generated from the fields when a model has no view of a type.
 pub(crate) struct DefaultViewBuilder;
 
 impl DefaultViewBuilder {
@@ -32,7 +31,6 @@ impl DefaultViewBuilder {
         }
     }
 
-    /// `name` first, then the declared order, without magic or sensitive fields.
     fn visible_fields(schema: &ModelSchema) -> Vec<&FieldDefinition> {
         let mut fields: Vec<&FieldDefinition> = schema
             .fields()

@@ -15,9 +15,6 @@ use serde_json::{Value, json};
 
 use crate::support::{ApiAnswer, ApiTestClient};
 
-/// A server on a fresh database with base, the administrator and `demo`,
-/// an internal user who may manage contacts.
-/// The server of the attachment tests: `base` with a demo internal user.
 struct AttachmentTestServer {
     client: ApiTestClient,
     _database: TestDatabase,
@@ -25,7 +22,6 @@ struct AttachmentTestServer {
 
 impl AttachmentTestServer {
     const MAX_UPLOAD: usize = 64 * 1024;
-    /// `base` installed with a demo internal user, both users with passwords.
     const TEMPLATE: &'static str = "server_attachments";
 
     async fn start(name: &str) -> Self {

@@ -7,15 +7,9 @@ use serde_json::json;
 
 use crate::ApiError;
 
-/// Labels, tooltips and option labels of a model's fields in the
-/// environment's language, read from `ir.model.fields` and
-/// `ir.model.fields.selection` (translated like any record). Fields that
-/// are not reflected keep the labels of their definition.
 #[derive(Debug, Default)]
 pub struct FieldLabels {
-    /// Field name → (label, tooltip).
     fields: HashMap<String, (String, String)>,
-    /// (field name, option value) → option label.
     options: HashMap<(String, String), String>,
 }
 
@@ -94,7 +88,6 @@ impl FieldLabels {
             .map_or(field.help.as_str(), |(_, help)| help.as_str())
     }
 
-    /// The label of a selection option, `fallback` (its declared label) when unknown.
     pub fn option<'a>(
         &'a self,
         field: &FieldDefinition,

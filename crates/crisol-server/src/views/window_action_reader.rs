@@ -7,9 +7,6 @@ use serde_json::{Value as Json, json};
 use crate::ApiError;
 use crate::request_scope::RequestScope;
 
-/// The window actions a user may open (those whose model they may read), as
-/// the web client receives them: names and help in the user's language, the
-/// `path` of their URL and their external identifier.
 pub(crate) struct WindowActionReader;
 
 impl WindowActionReader {
@@ -18,7 +15,6 @@ impl WindowActionReader {
     pub(crate) const MODEL_MODEL: &'static str = "ir.model";
     pub(crate) const CURRENT_TARGET: &'static str = "current";
 
-    /// Readable actions by id.
     pub(crate) async fn readable(
         scope: &mut RequestScope,
     ) -> Result<BTreeMap<i64, Json>, ApiError> {
@@ -65,8 +61,6 @@ impl WindowActionReader {
         Ok(actions)
     }
 
-    /// Every action, the external identifiers and the technical names of the
-    /// models actions are bound to, read as the superuser.
     #[allow(clippy::type_complexity)]
     async fn load(
         environment: &mut Environment,
@@ -94,7 +88,6 @@ impl WindowActionReader {
         Ok((rows, xml_ids, binding_models))
     }
 
-    /// `model` of each `ir.model` an action is bound to (Odoo's `binding_model_id`), by id.
     async fn binding_models(
         environment: &mut Environment,
         rows: &[FieldValues],
@@ -124,7 +117,6 @@ impl WindowActionReader {
             .collect())
     }
 
-    /// `module.name` of every action loaded from a data file, by action id.
     async fn xml_ids(environment: &mut Environment) -> Result<HashMap<i64, String>, ApiError> {
         let domain = Domain::equal("model", json!(Self::ACTION_MODEL));
         let rows = environment

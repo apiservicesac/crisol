@@ -4,9 +4,6 @@ use serde_json::{Map, Value as Json};
 
 use crate::ApiError;
 
-/// Reads the `values` of a create or write request into typed values,
-/// refusing magic and sensitive fields and computed fields that take no
-/// writes (those with an inverse or declared writable do).
 pub(crate) struct ValuesReader;
 
 impl ValuesReader {
@@ -35,8 +32,6 @@ impl ValuesReader {
         Ok(typed)
     }
 
-    /// Reads the values a form holds, for an onchange: every value of a
-    /// field the request may send, others (id, lines, secrets) ignored.
     pub(crate) fn read_form(
         schema: &ModelSchema,
         values: &Map<String, Json>,

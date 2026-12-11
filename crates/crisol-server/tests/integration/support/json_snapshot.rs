@@ -4,10 +4,6 @@ use serde_json::{Value, json};
 
 use super::{ApiAnswer, SnapshotMask};
 
-/// A frozen answer of the API: `snapshots/<endpoint>/<case>.json` holds the
-/// request, the status and the body (masked by `SnapshotMask`). An answer
-/// that differs fails the test; `make snapshots` rewrites the files, for a
-/// deliberate change of the API only.
 pub(crate) struct JsonSnapshot;
 
 impl JsonSnapshot {
@@ -43,7 +39,6 @@ impl JsonSnapshot {
         }
     }
 
-    /// The JSON body, or the text of another (a printed HTML report).
     fn body(answer: &ApiAnswer) -> Value {
         match serde_json::from_slice(&answer.body) {
             Ok(json) => json,
@@ -59,7 +54,6 @@ impl JsonSnapshot {
             .join(format!("{case}.json"))
     }
 
-    /// Where the two values first differ, as a JSON pointer with both sides.
     fn first_difference(frozen: &Value, taken: &Value, pointer: &str) -> Option<String> {
         match (frozen, taken) {
             (Value::Object(frozen_map), Value::Object(taken_map)) => {

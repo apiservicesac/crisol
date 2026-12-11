@@ -1,5 +1,4 @@
-//! HTTP server: the JSON API of `docs/03-api.md`, file contents and images,
-//! and the web client files.
+//! HTTP server: the JSON API, file contents and the web client.
 
 mod api_error;
 mod api_result;

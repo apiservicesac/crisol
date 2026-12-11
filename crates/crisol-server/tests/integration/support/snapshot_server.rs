@@ -18,10 +18,6 @@ use serde_json::json;
 
 use super::ApiTestClient;
 
-/// The server the API snapshots are taken on: `base`, `web` (a module
-/// route) and `auth_totp` (the second factor), the administrator in
-/// Spanish (Peru) and `demo`, an internal user who manages contacts, in
-/// English.
 pub(crate) struct SnapshotServer {
     pub(crate) client: ApiTestClient,
     pub(crate) database: TestDatabase,
@@ -125,7 +121,6 @@ impl SnapshotServer {
             .unwrap();
     }
 
-    /// The id of the user who signs in as `login`.
     pub(crate) async fn user_id(&self, login: &str) -> i64 {
         let mut environment = self.database.environment().await;
         let domain = Domain::equal("login", json!(login));
@@ -136,7 +131,6 @@ impl SnapshotServer {
             .ids()[0]
     }
 
-    /// Loads a data file into `base`, as if `base` declared it.
     pub(crate) async fn load_base_data(&self, path: &'static str, content: &'static str) {
         let mut environment = self.database.environment().await;
         DataFileLoader::load(
@@ -150,7 +144,6 @@ impl SnapshotServer {
         environment.commit().await.unwrap();
     }
 
-    /// The id of a record by external identifier (`base.user_admin`).
     pub(crate) async fn reference(&self, xml_id: &str) -> i64 {
         let mut environment = self.database.environment().await;
         environment.reference(xml_id).await.unwrap()

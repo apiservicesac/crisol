@@ -1,7 +1,5 @@
 use serde_json::Value;
 
-/// Makes an answer comparable from one run to the next: what changes with
-/// the clock is replaced by a placeholder.
 pub(crate) struct SnapshotMask;
 
 impl SnapshotMask {
@@ -20,7 +18,6 @@ impl SnapshotMask {
         }
     }
 
-    /// `2026-12-11 10:20:30` or `2026-12-11T10:20:30…`.
     fn is_datetime(text: &str) -> bool {
         let bytes = text.as_bytes();
         bytes.len() >= 19

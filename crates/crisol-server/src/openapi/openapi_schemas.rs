@@ -1,21 +1,15 @@
 use serde_json::{Map, Value as Json, json};
 
-/// The `components` of the OpenAPI document: the JSON bodies of the
-/// generic API (`docs/03-api.md`), its error answers and how to sign in.
 pub(crate) struct OpenApiSchemas;
 
 impl OpenApiSchemas {
-    /// The session cookie scheme, as `security` names it.
     pub(crate) const SESSION: &'static str = "session";
-    /// The API key scheme (`Authorization: Bearer`).
     pub(crate) const API_KEY: &'static str = "apiKey";
 
-    /// A reference to the schema `name`.
     pub(crate) fn reference(name: &str) -> Json {
         json!({ "$ref": format!("#/components/schemas/{name}") })
     }
 
-    /// The error answer of a status, by its `components.responses` name.
     pub(crate) fn error_response(status: u16) -> Json {
         let name = match status {
             400 => "BadRequest",
@@ -68,7 +62,6 @@ impl OpenApiSchemas {
         })
     }
 
-    /// One `json!` per schema: a single one would exceed the macro's recursion limit.
     fn schemas() -> Json {
         let ids = json!({ "type": "array", "items": { "type": "integer" } });
         let strings = json!({ "type": "array", "items": { "type": "string" } });

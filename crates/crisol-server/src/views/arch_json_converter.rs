@@ -1,8 +1,6 @@
 use crisol_views::{XmlElement, XmlNode};
 use serde_json::{Map, Value as Json, json};
 
-/// Turns a resolved arch into the JSON tree of the API. The arch comes
-/// already translated: views are translated term by term in the database.
 pub(crate) struct ArchJsonConverter;
 
 impl ArchJsonConverter {

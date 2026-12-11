@@ -4,11 +4,9 @@ use serde_json::{Value, json};
 
 use crate::support::TestServer;
 
-/// Contacts the list and write budgets are checked with.
 const RECORDS: usize = 100;
 
 impl TestServer {
-    /// Statements of one request, with its answer.
     async fn measured(&self, method: &str, path: &str, cookie: Option<&str>, body: Value) -> u64 {
         let before = self.statistics.statements();
         let (status, answer, _) = self.call(method, path, cookie, body).await;
@@ -16,7 +14,6 @@ impl TestServer {
         self.statistics.statements() - before
     }
 
-    /// An internal user who may edit contacts, logged in.
     async fn internal_user(&self, admin: &str) -> String {
         let internal_user = self.reference("base.group_user").await;
         let partner_manager = self.reference("base.group_partner_manager").await;
@@ -33,7 +30,6 @@ impl TestServer {
         self.login("ana", "ana-password").await
     }
 
-    /// `RECORDS` contacts; answers their ids.
     async fn contacts(&self, cookie: &str) -> Vec<i64> {
         let mut ids = Vec::with_capacity(RECORDS);
         for index in 0..RECORDS {

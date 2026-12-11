@@ -2,11 +2,6 @@ use axum::Router;
 use axum::http::{HeaderName, HeaderValue, header};
 use tower_http::set_header::SetResponseHeaderLayer;
 
-/// The headers every answer carries unless it sets its own (files keep
-/// their sandbox policy): a Content-Security-Policy fit for the web client
-/// (its own scripts only, inline styles, images from data and blob URLs,
-/// never framed), no MIME sniffing, the referrer kept to this origin, no
-/// powerful browser features, and HSTS behind HTTPS.
 pub(crate) struct SecurityHeaders;
 
 impl SecurityHeaders {
@@ -22,7 +17,6 @@ impl SecurityHeaders {
     pub(crate) const STRICT_TRANSPORT_SECURITY: &'static str =
         "max-age=31536000; includeSubDomains";
 
-    /// `secure`: the server is reached over HTTPS (`Secure` cookies).
     pub(crate) fn apply(router: Router, secure: bool) -> Router {
         let mut router = router
             .layer(Self::header(

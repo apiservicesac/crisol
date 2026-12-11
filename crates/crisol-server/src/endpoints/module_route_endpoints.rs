@@ -16,11 +16,6 @@ use crate::http::{RequestClient, RequestCookies, ResponseCookie, SessionCookie};
 use crate::second_factor::SecondFactor;
 use crate::{ApiError, ServerState};
 
-/// The routes modules add under `/api/v1` (`ModuleRoute`), reached through
-/// the API's fallback so a module installed while the server runs answers
-/// at once. The server keeps what every route shares: the attempt limits,
-/// the pending session of the second factor, one transaction as the
-/// superuser, and the sessions and cookies a route asks for.
 pub(crate) struct ModuleRouteEndpoints;
 
 impl ModuleRouteEndpoints {
@@ -116,8 +111,6 @@ impl ModuleRouteEndpoints {
         }
     }
 
-    /// A route answered before it runs: in its own transaction, committed
-    /// unless it fails.
     async fn run_after_answer(
         state: &ServerState,
         route: &dyn ModuleRoute,
@@ -131,7 +124,6 @@ impl ModuleRouteEndpoints {
         Ok(())
     }
 
-    /// Counts one attempt against each of the route's limits, failing past one.
     fn count_attempts(
         state: &ServerState,
         route: &dyn ModuleRoute,

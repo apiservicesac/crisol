@@ -2,8 +2,6 @@ use serde::Deserialize;
 
 use crate::ApiError;
 
-/// Query string of the report endpoints: the model whose reports to list,
-/// the records (`ids=1,2`) and whether to save the file instead of showing it.
 #[derive(Debug, Default, Deserialize)]
 pub(crate) struct ReportQuery {
     pub model: Option<String>,

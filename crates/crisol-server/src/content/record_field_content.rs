@@ -4,16 +4,12 @@ use crisol_orm::ModelSchema;
 use crate::ApiError;
 use crate::request_scope::RequestScope;
 
-/// The content reference of a binary or image field of one record, read
-/// with the user's permissions (enforced by the ORM), plus a few other
-/// fields of the record.
 pub(crate) struct RecordFieldContent {
     pub reference: Option<String>,
     pub values: FieldValues,
 }
 
 impl RecordFieldContent {
-    /// The binary field `field_name` of the model, unless it is sensitive.
     pub(crate) fn field<'a>(
         schema: &'a ModelSchema,
         field_name: &str,

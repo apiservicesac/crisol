@@ -1,5 +1,4 @@
-/// The `Content-Disposition` header of a served file (RFC 6266): an ASCII
-/// `filename` every browser reads and the exact UTF-8 name in `filename*`.
+// RFC 6266, with an RFC 5987 `filename*` for names beyond ASCII.
 pub(crate) struct ContentDisposition;
 
 impl ContentDisposition {
@@ -25,7 +24,6 @@ impl ContentDisposition {
         )
     }
 
-    /// RFC 5987 `attr-char`s stay, every other byte becomes `%XX`.
     fn percent_encode(text: &str) -> String {
         text.bytes()
             .map(|byte| {

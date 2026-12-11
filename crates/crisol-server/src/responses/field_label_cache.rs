@@ -7,23 +7,13 @@ use crisol_orm::{Environment, ModelSchema, Registry};
 use super::FieldLabels;
 use crate::ApiError;
 
-/// The field labels of each model and language, read once per registry:
-/// they only change when modules are installed (a new registry), when a
-/// language's terms are loaded or when the reflected fields are edited
-/// (both clear it). Labels are read as the superuser: they are the
-/// interface's text, not data.
 #[derive(Debug, Default)]
 pub struct FieldLabelCache {
-    /// The registry the labels belong to; locked first, with `labels`.
     registry: Mutex<Weak<Registry>>,
-    /// Labels by `model|language`.
     labels: Mutex<HashMap<String, Arc<FieldLabels>>>,
 }
 
 impl FieldLabelCache {
-    /// Models whose changes alter labels.
-    /// Labels come from fields and selections, translated in the active
-    /// languages: a write on any of them clears the cache.
     pub(crate) const SOURCE_MODELS: [&'static str; 3] = [
         ModelReflector::FIELD_MODEL,
         ModelReflector::SELECTION_MODEL,
@@ -47,7 +37,6 @@ impl FieldLabelCache {
         Ok(labels)
     }
 
-    /// Forgets every label, after terms were loaded or fields edited.
     pub fn clear(&self) {
         if let Ok(mut labels) = self.labels.lock() {
             labels.clear();

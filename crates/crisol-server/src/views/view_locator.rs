@@ -6,16 +6,12 @@ use serde_json::json;
 
 use crate::ApiError;
 
-/// Finds the primary view of a type for a model: no `inherit_id`, the
-/// lowest priority, root element matching the type.
 pub(crate) struct ViewLocator;
 
 impl ViewLocator {
     pub(crate) const VIEW_MODEL: &'static str = "ir.ui.view";
     pub(crate) const VIEW_TYPES: [&'static str; 4] = ["list", "form", "kanban", "search"];
 
-    /// The view named by its external identifier when it is a primary view
-    /// of that model and type, as an action's `views` names it.
     pub(crate) async fn named(
         environment: &mut Environment,
         model: &str,

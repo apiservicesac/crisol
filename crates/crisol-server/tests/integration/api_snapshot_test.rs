@@ -1,7 +1,3 @@
-//! The JSON the web client reads, frozen per endpoint (`snapshots/`): the
-//! refactor of the core must not change it unless it means to, and then
-//! `make snapshots` rewrites the files of that endpoint only.
-
 use chrono::Utc;
 use crisol_core::FieldValues;
 use crisol_module_auth_totp::services::{Base32, Totp};
@@ -9,7 +5,6 @@ use serde_json::{Value, json};
 
 use crate::support::{ApiAnswer, JsonSnapshot, SnapshotServer};
 
-/// A session of `login`, and the server it lives on.
 struct SnapshotSession {
     server: SnapshotServer,
     cookie: String,
@@ -37,7 +32,6 @@ impl SnapshotSession {
             .await
     }
 
-    /// Calls the API and compares the answer with its snapshot.
     async fn snapshot(&self, endpoint: &str, case: &str, method: &str, path: &str, body: Value) {
         let answer = self.exchange(method, path, body.clone()).await;
         JsonSnapshot::assert(
@@ -48,7 +42,6 @@ impl SnapshotSession {
         );
     }
 
-    /// As `snapshot`, in developer mode (`X-Crisol-Debug: 1`).
     async fn snapshot_in_developer_mode(&self, endpoint: &str, case: &str, path: &str) {
         let answer = self
             .server
@@ -377,8 +370,6 @@ async fn permission_snapshots() {
         .await;
 }
 
-/// Two reports of contacts, as a module declares them: a card for any
-/// contact and one for companies only.
 const CONTACT_REPORTS: &str = r#"<crisol>
     <template id="snapshot_contact_card_template"><t t-foreach="docs" t-as="doc"><h1 t-field="doc.name"/></t></template>
     <record id="snapshot_contact_card" model="ir.actions.report">

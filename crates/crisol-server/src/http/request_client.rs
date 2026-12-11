@@ -3,9 +3,6 @@ use crisol_security::ClientDescription;
 
 use crate::ForwardedHeaders;
 
-/// The device behind a request, from its headers: its address (which
-/// `ForwardedHeaders` left in `X-Forwarded-For` or `X-Real-IP`) and the
-/// `User-Agent`.
 pub(crate) struct RequestClient;
 
 impl RequestClient {

@@ -5,21 +5,12 @@ use axum::response::{IntoResponse, Response};
 
 use crate::{ApiError, ForwardedHeaders};
 
-/// Defense against cross-site request forgery beyond `SameSite=Lax`
-/// cookies: requests that change something (any method but GET, HEAD and
-/// OPTIONS, and the GETs that print reports) must come from the web
-/// client's own origin. Browsers say where a request comes from with
-/// `Sec-Fetch-Site`; a `cross-site` or `same-site` one (a sibling
-/// subdomain) is refused. Older browsers send `Origin` instead, which
-/// must name the host the request was sent to. Programs, which send
-/// neither, are not browsers and carry no ambient cookie.
+// CSRF defence beyond SameSite=Lax; requests with neither Sec-Fetch-Site nor Origin are not browsers.
 pub(crate) struct CrossSiteGuard;
 
 impl CrossSiteGuard {
     pub(crate) const FETCH_SITE: &'static str = "sec-fetch-site";
     pub(crate) const ALLOWED_SITES: [&'static str; 2] = ["same-origin", "none"];
-    /// GET endpoints (under `/api/v1`) that create something: print jobs
-    /// and report attachments.
     pub(crate) const GUARDED_GET_PREFIX: &'static str = "/report/";
 
     pub(crate) async fn check(request: Request, next: Next) -> Response {

@@ -6,16 +6,6 @@ use serde_json::{Value as Json, json};
 use crate::ApiError;
 use crate::http::{RequestClient, RequestCookies};
 
-/// Whether a login needs a second step (Odoo's `_mfa_type`): the server
-/// only calls the private methods modules declare on `res.users`, so it
-/// works without them. The second step itself is a route of the module
-/// (`auth_totp`'s `POST /session/mfa`).
-///
-/// | Method | Arguments | Answer |
-/// |---|---|---|
-/// | `mfa_type` | `{}` | the kind of second factor (`totp`, `totp_mail`) or `false` |
-/// | `mfa_trusted_device` | `{"cookies"}` | whether the browser's cookies hold a trusted device |
-/// | `mfa_prepare` | `{"ip", "device", "browser"}` | sends what the user needs (the code by email), `{"error"}` when it cannot |
 pub(crate) struct SecondFactor;
 
 impl SecondFactor {
@@ -24,8 +14,6 @@ impl SecondFactor {
     pub(crate) const TRUSTED_DEVICE_METHOD: &'static str = "mfa_trusted_device";
     pub(crate) const PREPARE_METHOD: &'static str = "mfa_prepare";
 
-    /// Speaks the user's language from now on: the messages of the second
-    /// step (a wrong code, an email that could not be sent) are theirs.
     pub(crate) async fn speak_language_of(
         environment: &mut Environment,
         user_id: i64,
@@ -35,8 +23,6 @@ impl SecondFactor {
         Ok(())
     }
 
-    /// The second factor the user still has to give, `None` when there is
-    /// none or this browser is trusted.
     pub(crate) async fn required(
         environment: &mut Environment,
         user_id: i64,
@@ -59,8 +45,6 @@ impl SecondFactor {
         Ok(Some(kind))
     }
 
-    /// Lets the module send what the user needs to answer (an email code);
-    /// answers why it could not, if it could not.
     pub(crate) async fn prepare(
         environment: &mut Environment,
         user_id: i64,
@@ -85,8 +69,6 @@ impl SecondFactor {
             .map(str::to_owned))
     }
 
-    /// A private method of `res.users` on the user, as the superuser;
-    /// `None` when no installed module declares it.
     async fn call(
         environment: &mut Environment,
         user_id: i64,

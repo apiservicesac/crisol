@@ -14,8 +14,6 @@ use crate::requests::{
 use crate::responses::RecordSerializer;
 use crate::{ApiError, ApiResult, FieldLabelCache, ModuleOperations, ServerState};
 
-/// CRUD, name search and method calls on any model. The ORM enforces the
-/// user's permissions.
 pub(crate) struct RecordEndpoints;
 
 impl RecordEndpoints {
@@ -121,8 +119,6 @@ impl RecordEndpoints {
         Ok(Json(json!({ "ok": true })))
     }
 
-    /// The values computed fields take when a field of a form changes,
-    /// without writing (Odoo's `onchange`).
     pub(crate) async fn onchange(
         State(state): State<ServerState>,
         mut scope: RequestScope,
@@ -155,8 +151,6 @@ impl RecordEndpoints {
         Ok(Json(json!({ "ok": true })))
     }
 
-    /// Reads records to export: the user needs `export` on every record
-    /// besides `read`; hidden fields are left out.
     pub(crate) async fn export(
         State(state): State<ServerState>,
         mut scope: RequestScope,
@@ -176,7 +170,6 @@ impl RecordEndpoints {
         Ok(Json(json!({ "records": records })))
     }
 
-    /// Creates records from imported rows: the user needs `import` and `create`.
     pub(crate) async fn import(
         State(state): State<ServerState>,
         mut scope: RequestScope,

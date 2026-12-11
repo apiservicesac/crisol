@@ -321,7 +321,6 @@ async fn settings_menus_of_technical_features_need_developer_mode() {
 async fn address_fields_follow_the_format_of_the_company_country() {
     let server = TestServer::start("api_address_format").await;
     let cookie = server.login("admin", "admin-password").await;
-    // The contact's own address block, the first of the form (its lines' form has another).
     let address_fields = |arch: &Value| -> Vec<String> {
         fn find(node: &Value, found: &mut Vec<String>) {
             if !found.is_empty() {

@@ -14,11 +14,9 @@ use crate::endpoints::{
 };
 use crate::{CrossSiteGuard, ForwardedHeaders, SecurityHeaders, ServerState, WebClient};
 
-/// Builds the router and serves it.
 pub struct CrisolServer;
 
 impl CrisolServer {
-    /// Room for the multipart framing around the largest accepted file.
     pub(crate) const MULTIPART_OVERHEAD: usize = 64 * 1024;
 
     pub fn router(state: ServerState, web_directory: Option<&Path>) -> Router {
@@ -112,8 +110,6 @@ impl CrisolServer {
         SecurityHeaders::apply(router.layer(CompressionLayer::new()), secure)
     }
 
-    /// Serves until `shutdown` completes, then finishes the requests in
-    /// flight.
     pub async fn serve<Shutdown>(
         router: Router,
         address: SocketAddr,

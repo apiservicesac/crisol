@@ -2,8 +2,6 @@ use crisol_core::CodeTerm;
 
 use crate::responses::ValueLabeler;
 
-/// The server messages that are not data, exported as `code:` entries of
-/// the `base` translations.
 pub struct ServerMessages;
 
 impl ServerMessages {

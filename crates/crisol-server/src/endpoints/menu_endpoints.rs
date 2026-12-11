@@ -10,11 +10,6 @@ use crate::interface_groups::InterfaceGroups;
 use crate::request_scope::RequestScope;
 use crate::views::WindowActionReader;
 
-/// `GET /menus`: the menu tree the user may see, with the actions it opens;
-/// names are translatable fields read in the user's language. A menu shows
-/// when it has no groups or the user has one of them (`InterfaceGroups`:
-/// Technical Features only in developer mode), and, without an action, when
-/// one of its children shows.
 pub(crate) struct MenuEndpoints;
 
 impl MenuEndpoints {
@@ -109,7 +104,6 @@ impl MenuEndpoints {
         children.into_iter().map(|(_, menu)| menu).collect()
     }
 
-    /// App icon and color only make sense on root menus (the home screen apps).
     fn root_only(parent: Option<i64>, value: Option<&Value>) -> JsonValue {
         match (parent, value.and_then(Value::as_text)) {
             (None, Some(text)) => JsonValue::String(text.to_owned()),

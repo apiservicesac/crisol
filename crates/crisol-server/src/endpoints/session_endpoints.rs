@@ -15,16 +15,12 @@ use crate::responses::DisplayNames;
 use crate::second_factor::SecondFactor;
 use crate::{ApiError, ApiResult, ServerState};
 
-/// Login, logout and the current session.
 pub(crate) struct SessionEndpoints;
 
 impl SessionEndpoints {
     pub(crate) const COMPANY_MODEL: &'static str = "res.company";
     pub(crate) const LANGUAGE_MODEL: &'static str = "res.lang";
 
-    /// Checks the password; a user with a second factor (and no trusted
-    /// browser) gets a pending session and `{"mfa": "<kind>"}` (with
-    /// `error` when the code could not be sent), the others their session.
     pub(crate) async fn login(
         State(state): State<ServerState>,
         headers: HeaderMap,
@@ -42,9 +38,6 @@ impl SessionEndpoints {
         Self::authenticated(state, environment, headers, user_id).await
     }
 
-    /// Checks the password unless the login or the address had too many
-    /// wrong ones lately (`AttemptLimiter`); a wrong one counts for both,
-    /// the right one forgets the login's.
     async fn verify_limited(
         state: &ServerState,
         environment: &mut Environment,
@@ -84,8 +77,6 @@ impl SessionEndpoints {
         }
     }
 
-    /// The user proved their password (login, signup link): the second
-    /// factor still due, with a pending session, or their session.
     pub(crate) async fn authenticated(
         state: ServerState,
         mut environment: Environment,
@@ -112,9 +103,6 @@ impl SessionEndpoints {
         Self::opened(state, environment, headers, token, user, Vec::new()).await
     }
 
-    /// A session just opened: its device, the base URL an administrator
-    /// reached, the session cookie and the cookies a module route adds
-    /// (a trusted browser's).
     pub(crate) async fn opened(
         state: ServerState,
         mut environment: Environment,
@@ -192,7 +180,6 @@ impl SessionEndpoints {
         }))
     }
 
-    /// The date and time formats of the user's language (Odoo's `lang_parameters`), strftime patterns.
     async fn language_formats(
         environment: &mut Environment,
         lang: &str,

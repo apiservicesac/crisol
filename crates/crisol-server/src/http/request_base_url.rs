@@ -2,8 +2,6 @@ use axum::http::HeaderMap;
 
 use super::ForwardedHeaders;
 
-/// The address a request reached the server at, `scheme://host`, through
-/// a trusted reverse proxy's headers.
 pub(crate) struct RequestBaseUrl;
 
 impl RequestBaseUrl {

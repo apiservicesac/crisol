@@ -4,8 +4,6 @@ use axum::http::{HeaderMap, header};
 
 use super::SessionCookie;
 
-/// The cookies of a request but the session's, by name: what modules may
-/// read (a trusted browser's `td_id`).
 pub(crate) struct RequestCookies;
 
 impl RequestCookies {

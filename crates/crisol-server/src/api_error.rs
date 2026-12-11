@@ -7,7 +7,6 @@ use crisol_orm::OrmError;
 use crisol_security::SecurityError;
 use serde_json::json;
 
-/// An API failure, rendered as `{ "error": { "code", "message" } }`.
 #[derive(Debug)]
 pub struct ApiError {
     pub status: StatusCode,
@@ -55,8 +54,6 @@ impl ApiError {
         Self::new(StatusCode::INTERNAL_SERVER_ERROR, "internal", message)
     }
 
-    /// A failure whose details (addresses, paths, definitions) stay in the
-    /// server log: the client only learns that something went wrong.
     pub(crate) fn concealed(error: &dyn std::fmt::Display) -> Self {
         tracing::error!(%error, "request failed");
         Self::internal(Self::CONCEALED_MESSAGE)

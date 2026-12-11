@@ -11,9 +11,6 @@ use crate::request_scope::RequestScope;
 use crate::requests::ContentQuery;
 use crate::{ApiError, ApiResult, ServerState};
 
-/// `POST /api/v1/content` stores a file for a binary or image field and
-/// answers its reference, which a create or write then sets on the field;
-/// `GET /api/v1/content/{model}/{id}/{field}` serves the content of a field.
 pub(crate) struct ContentEndpoints;
 
 impl ContentEndpoints {

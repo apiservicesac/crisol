@@ -16,7 +16,6 @@ use crate::views::{
 };
 use crate::{ApiError, ApiResult, ServerState};
 
-/// Field descriptions and resolved views of a model.
 pub(crate) struct MetadataEndpoints;
 
 impl MetadataEndpoints {
@@ -44,8 +43,6 @@ impl MetadataEndpoints {
         Ok(Json(body))
     }
 
-    /// The options of the selections a method answers, by field name, in
-    /// the language the method answers them.
     async fn dynamic_selections(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -99,9 +96,6 @@ impl MetadataEndpoints {
         Ok(Json(body))
     }
 
-    /// The named view or the primary view of a type, with its extensions,
-    /// read as the superuser. A name that is not a primary view of the
-    /// model and type is not found.
     async fn locate(
         environment: &mut Environment,
         model: &str,

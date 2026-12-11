@@ -7,13 +7,6 @@ use serde_json::json;
 
 use crate::{ApiError, ServerState};
 
-/// Installs, upgrades and uninstalls the modules a request marked (`to
-/// install`, `to upgrade`, `to remove` in `ir.module.module`, as settings
-/// and Odoo's buttons do),
-/// once that request committed: the data of removed modules is deleted,
-/// then a registry with the new set of modules installs and updates them
-/// all in one transaction and replaces the server's registry. Tables and
-/// columns of removed modules stay, as Crisol never drops them.
 pub(crate) struct ModuleOperations;
 
 impl ModuleOperations {

@@ -9,8 +9,6 @@ use http_body_util::BodyExt;
 use tower::ServiceExt;
 use tower_http::compression::CompressionLayer;
 
-/// A built web client in its own folder: the page, a script named after its
-/// content, and a font under `media/`.
 struct BuiltClient {
     directory: PathBuf,
 }

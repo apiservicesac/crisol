@@ -6,19 +6,9 @@ use serde_json::{Map, Value as Json, json};
 
 use super::FieldLabels;
 
-/// `GET /fields`: what the client needs to render and validate each field,
-/// with labels in the user's language; computed fields list what they
-/// depend on (`depends`), for the form's onchange, and whether they are stored; one2many fields name the many2one
-/// pointing back (`relation_field`), which new lines get; fields an onchange method watches carry `onchange`;
-/// float and monetary fields with digits carry them resolved (`digits: [16, 2]`) and monetary fields their
-/// `currency_field`, as Odoo's `fields_get`, so the client needs no view options for them.
-/// Fields hidden to the user are left out and read-only ones (computed fields without an inverse among them) are
-/// marked so.
 pub(crate) struct FieldMetadata;
 
 impl FieldMetadata {
-    /// `dynamic`: the options of the selections a method answers, which
-    /// carry their own labels.
     pub(crate) fn describe(
         schema: &ModelSchema,
         labels: &FieldLabels,

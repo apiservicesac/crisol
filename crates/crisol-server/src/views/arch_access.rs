@@ -4,7 +4,6 @@ use crisol_orm::{FieldAccess, FieldAccessLevel};
 use crisol_views::{XmlElement, XmlNode};
 use std::collections::BTreeSet;
 
-/// What one user may see of a view.
 pub(crate) struct ArchAccess<'a> {
     pub(crate) field_access: Option<&'a FieldAccess>,
     pub(crate) denied_methods: &'a BTreeSet<String>,
@@ -53,8 +52,6 @@ impl ArchAccess<'_> {
         }
     }
 
-    /// The sub-views of a relational field (its `<list>`, `<kanban>` or
-    /// `<form>`) show records of another model: only their `groups` apply.
     pub(crate) fn sub_views(&self) -> ArchAccess<'_> {
         ArchAccess {
             field_access: None,
@@ -63,7 +60,6 @@ impl ArchAccess<'_> {
         }
     }
 
-    /// Whether the request's interface groups pass `groups="a,b,!c"`.
     pub(crate) fn has_groups(&self, groups: &str) -> bool {
         GroupExpression::parse(groups).matches(|group| self.group_xml_ids.contains(&group))
     }

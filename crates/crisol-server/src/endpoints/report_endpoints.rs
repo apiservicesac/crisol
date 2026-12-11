@@ -15,13 +15,6 @@ use crate::request_scope::RequestScope;
 use crate::requests::ReportQuery;
 use crate::{ApiError, ApiResult, ServerState};
 
-/// The Print menu and its files (Odoo's `/report/<converter>/<name>`):
-/// `GET /api/v1/reports?model=&ids=` lists the reports bound to a model that
-/// the user may print, `GET /api/v1/report/{pdf|html}/{report}?ids=` prints
-/// records with one, found by external identifier or `report_name`. Many
-/// records print in a job: the answer is then `202 {"job_id"}`, and
-/// `GET /api/v1/report/jobs/{id}` tells when the file of
-/// `GET /api/v1/report/jobs/{id}/content` is ready, to the user who asked.
 pub(crate) struct ReportEndpoints;
 
 impl ReportEndpoints {
@@ -127,7 +120,6 @@ impl ReportEndpoints {
         Ok(Self::file(content, mimetype, filename, query.download))
     }
 
-    /// The state of a print job: `{"state", "error", "ready"}`.
     pub(crate) async fn job(mut scope: RequestScope, Path(job_id): Path<i64>) -> ApiResult {
         let (job, file) = Self::job_file(&mut scope, job_id).await?;
         scope.commit().await?;
@@ -138,7 +130,6 @@ impl ReportEndpoints {
         })))
     }
 
-    /// The file a print job made.
     pub(crate) async fn job_content(
         State(state): State<ServerState>,
         mut scope: RequestScope,
@@ -158,7 +149,6 @@ impl ReportEndpoints {
         Ok(Self::file(content, &text("mimetype"), &text("name"), true))
     }
 
-    /// The job (only to the user it prints for) and its file once it is there.
     async fn job_file(
         scope: &mut RequestScope,
         job_id: i64,
@@ -263,7 +253,6 @@ impl ReportEndpoints {
             .await?)
     }
 
-    /// Whether every record matches a report's JSON domain.
     async fn all_match(
         scope: &mut RequestScope,
         model: &str,

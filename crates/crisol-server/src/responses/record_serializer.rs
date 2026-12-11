@@ -7,8 +7,6 @@ use serde_json::{Map, Value as Json};
 use super::DisplayNames;
 use crate::ApiError;
 
-/// Turns records into API JSON: many2one as `[id, "name"]`, empty values as
-/// `false`, sensitive fields dropped.
 pub(crate) struct RecordSerializer;
 
 impl RecordSerializer {

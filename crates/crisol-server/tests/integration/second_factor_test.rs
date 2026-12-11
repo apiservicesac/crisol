@@ -20,9 +20,6 @@ use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-/// The login hooks of a second factor, as `auth_totp` declares them: a
-/// `totp` second factor whose code cannot be sent, the browser holding
-/// `td_id=trusted-key` being trusted.
 struct FakeSecondFactor {
     answer: fn(&Value) -> Value,
 }
@@ -40,21 +37,14 @@ impl MethodHandler for FakeSecondFactor {
     }
 }
 
-/// What a route of the fake module answers.
 #[derive(Clone, Copy)]
 enum FakeAnswer {
-    /// The code 123456 completes the session (trusting the browser when
-    /// asked), any other is refused in the user's language.
     Code,
-    /// The code cannot be sent again.
     Resend,
-    /// Every signup link opens the administrator's account.
     Signup,
-    /// Answers nothing, after the server answered.
     Limited,
 }
 
-/// A route of the fake module, as `auth_totp` and `auth_signup` add theirs.
 struct FakeRoute {
     method: RouteMethod,
     path: &'static str,
@@ -271,7 +261,6 @@ async fn router(name: &str) -> (Router, TestDatabase) {
     (CrisolServer::router(state, None), database)
 }
 
-/// Status, body and the cookies set, `name=value` each.
 async fn post(
     router: &Router,
     path: &str,

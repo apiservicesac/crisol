@@ -14,13 +14,10 @@ use crate::requests::ContentQuery;
 use crate::responses::RecordSerializer;
 use crate::{ApiError, ApiResult, ServerState};
 
-/// `POST /api/v1/attachments` (multipart upload) and
-/// `GET /api/v1/attachments/{id}/content` (download).
 pub(crate) struct AttachmentEndpoints;
 
 impl AttachmentEndpoints {
     pub(crate) const MODEL: &'static str = FieldAttachments::MODEL;
-    /// What an upload answers about each attachment it created.
     pub(crate) const UPLOAD_FIELDS: [&'static str; 7] = [
         "name",
         "mimetype",
@@ -30,13 +27,10 @@ impl AttachmentEndpoints {
         "res_id",
         "type",
     ];
-    /// Read to serve an attachment; `access_token` never leaves the server.
     const CONTENT_FIELDS: [&'static str; 6] =
         ["name", "type", "url", "checksum", "public", "access_token"];
     const SAFE_TEXT: &'static str = MimeSniffer::PLAIN_TEXT;
 
-    /// Creates one attachment per `file` part, attached to `res_model` and
-    /// `res_id` when given (the user must be able to write that record).
     pub(crate) async fn upload(
         State(state): State<ServerState>,
         mut scope: RequestScope,
@@ -87,10 +81,9 @@ impl AttachmentEndpoints {
             }
             rows.push(row);
         }
-        // The content fields are read-only for users: the server sets them,
-        // after checking above that the user may attach to the record.
         let created = scope
             .environment
+            // Users cannot write the content fields; access to the record was checked above.
             .as_superuser(async |environment| environment.create(Self::MODEL, rows).await)
             .await;
         let created = created?;
@@ -105,10 +98,7 @@ impl AttachmentEndpoints {
         Ok(Json(json!({ "attachments": attachments })))
     }
 
-    /// Serves the content of an attachment the user may read, or of a public
-    /// one or one whose `access_token` is given, even without a session. A
-    /// link attachment redirects to its URL, only within a session: this
-    /// server never sends a stranger to another site.
+    // Links redirect only within a session, so the server never sends a stranger elsewhere.
     pub(crate) async fn content(
         State(state): State<ServerState>,
         Path(id): Path<i64>,
@@ -174,7 +164,6 @@ impl AttachmentEndpoints {
         .respond(&headers))
     }
 
-    /// `res_model` and `res_id` of the form, both or none.
     fn target(form: &UploadForm) -> Result<Option<(String, i64)>, ApiError> {
         match (form.field("res_model"), form.field("res_id")) {
             (None, None) => Ok(None),
@@ -190,7 +179,6 @@ impl AttachmentEndpoints {
         }
     }
 
-    /// The company of the record, so the company rule applies to its attachments.
     async fn record_company(
         environment: &mut Environment,
         model: &str,
@@ -223,8 +211,6 @@ impl AttachmentEndpoints {
         rows.pop().ok_or_else(Self::unavailable)
     }
 
-    /// The same answer whether the attachment does not exist or the user
-    /// may not read it, so ids tell nothing.
     fn unavailable() -> ApiError {
         ApiError::not_found("The attachment does not exist or you cannot read it")
     }

@@ -1,8 +1,6 @@
 use axum::http::HeaderValue;
 use crisol_orm::RouteCookie;
 
-/// The `Set-Cookie` of a cookie a module route asks for, with the same
-/// attributes as the session cookie.
 pub(crate) struct ResponseCookie;
 
 impl ResponseCookie {

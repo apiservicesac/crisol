@@ -5,8 +5,6 @@ use axum::extract::Multipart;
 use super::UploadedFile;
 use crate::ApiError;
 
-/// A multipart form: its text fields and its files (parts named `file`),
-/// each file at most `max_bytes`.
 pub(crate) struct UploadForm {
     pub fields: HashMap<String, String>,
     pub files: Vec<UploadedFile>,
@@ -14,7 +12,6 @@ pub(crate) struct UploadForm {
 
 impl UploadForm {
     pub(crate) const FILE_PART: &'static str = "file";
-    /// Text fields are small: anything longer is refused.
     pub(crate) const MAX_FIELD_BYTES: usize = 4096;
 
     pub(crate) async fn read(mut multipart: Multipart, max_bytes: usize) -> Result<Self, ApiError> {
@@ -66,7 +63,6 @@ impl UploadForm {
             .filter(|value| !value.is_empty())
     }
 
-    /// `C:\fakepath\report.pdf` → `report.pdf`; an empty name becomes `file`.
     fn base_name(name: &str) -> String {
         let base = name.rsplit(['/', '\\']).next().unwrap_or_default().trim();
         if base.is_empty() {

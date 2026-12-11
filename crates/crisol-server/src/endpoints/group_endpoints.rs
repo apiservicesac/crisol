@@ -11,8 +11,6 @@ use crate::requests::ReadGroupRequest;
 use crate::responses::{DisplayNames, ValueLabeler};
 use crate::{ApiResult, ServerState};
 
-/// `read_group`: one group per value of a field, with counts, sums and the
-/// domain that opens each group's records.
 pub(crate) struct GroupEndpoints;
 
 impl GroupEndpoints {
@@ -123,7 +121,6 @@ impl GroupEndpoints {
         }
     }
 
-    /// `2026-12` (month) becomes `["2026-12-01", "2027-01-01"]`.
     fn bucket_range(bucket: &str, granularity: &str) -> Option<(String, String)> {
         let (start, months) = match granularity {
             "year" => (

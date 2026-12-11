@@ -4,13 +4,9 @@ use serde_json::{Map, Value as Json, json};
 use super::{OpenApiOperation, OpenApiSchemas};
 use crate::endpoints::ImageEndpoints;
 
-/// `GET /api/openapi.json`: every endpoint of the API (`docs/03-api.md`)
-/// and the routes of the installed modules, with their request and answer
-/// schemas, the installed models listed where a path names one.
 pub struct OpenApiDocument;
 
 impl OpenApiDocument {
-    /// The document for the modules of `registry`.
     pub fn of(registry: &Registry) -> Json {
         let mut paths = Map::new();
         Self::session_paths(&mut paths);
@@ -452,8 +448,6 @@ impl OpenApiDocument {
         );
     }
 
-    /// A module's route from its contract: the body or query it reads, what
-    /// it answers, and the refusals of the route and of the server.
     fn route_operation(route: &dyn ModuleRoute) -> OpenApiOperation {
         let contract = route.contract();
         let mut operation = OpenApiOperation::new(route.summary());
@@ -489,7 +483,6 @@ impl OpenApiDocument {
         operation.refusing(&contract.refusals)
     }
 
-    /// The properties of a `GET` route's request schema, as query parameters.
     fn query_parameters(mut operation: OpenApiOperation, request: &Json) -> OpenApiOperation {
         let required: Vec<&str> = request["required"]
             .as_array()

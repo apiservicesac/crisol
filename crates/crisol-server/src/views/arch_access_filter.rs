@@ -7,13 +7,6 @@ use crate::ApiError;
 use crate::interface_groups::InterfaceGroups;
 use crate::request_scope::RequestScope;
 
-/// Adapts a view to the user before it is sent: hidden fields and their
-/// labels disappear,
-/// read-only fields become read-only, buttons whose method the user may not
-/// run disappear, and so do elements reserved to groups they lack
-/// (`groups="base.group_system"`, or those reserved to users without a
-/// group, `groups="!base.group_no_one"`; `InterfaceGroups`: Technical Features only
-/// in developer mode).
 pub(crate) struct ArchAccessFilter;
 
 impl ArchAccessFilter {

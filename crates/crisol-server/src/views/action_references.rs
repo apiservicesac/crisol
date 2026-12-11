@@ -5,9 +5,6 @@ use crisol_views::{XmlElement, XmlNode};
 use crate::ApiError;
 use crate::request_scope::RequestScope;
 
-/// Resolves Odoo's `%(module.xml_id)d` in `<button type="action" name="..">`
-/// to the id of the window action, which the web client opens. A button
-/// naming an action that does not exist is removed.
 pub(crate) struct ActionReferences;
 
 impl ActionReferences {
@@ -47,7 +44,6 @@ impl ActionReferences {
         Ok(resolved)
     }
 
-    /// The `module.xml_id` inside `%(module.xml_id)d`.
     fn reference(name: &str) -> Option<&str> {
         name.strip_prefix(Self::PREFIX)?.strip_suffix(Self::SUFFIX)
     }

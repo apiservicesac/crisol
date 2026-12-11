@@ -24,10 +24,7 @@ pub(crate) struct TestServer {
 }
 
 impl TestServer {
-    /// `base` installed, Spanish (Peru) active and the administrator's
-    /// password set, in Spanish.
     const TEMPLATE: &'static str = "server_api";
-    /// The reverse proxy the server believes.
     const PROXY: &'static str = "127.0.0.1/32";
 
     pub(crate) async fn start(name: &str) -> Self {
@@ -92,7 +89,6 @@ impl TestServer {
         }
     }
 
-    /// Sets a user's password directly in the database.
     pub(crate) async fn set_password(&self, login: &str, password: &str) {
         let mut environment = self.database.environment().await;
         Authenticator::set_password(&mut environment, login, password)
@@ -101,14 +97,11 @@ impl TestServer {
         environment.commit().await.unwrap();
     }
 
-    /// The id of a record by external identifier (`base.group_user`).
     pub(crate) async fn reference(&self, xml_id: &str) -> i64 {
         let mut environment = self.database.environment().await;
         environment.reference(xml_id).await.unwrap()
     }
 
-    /// The menu names of a user, as the web client gets them in developer
-    /// mode (`X-Crisol-Debug: 1`) or not.
     pub(crate) async fn menu_names(&self, cookie: &str, developer_mode: bool) -> Vec<String> {
         let mut request = Request::builder()
             .method("GET")
@@ -131,7 +124,6 @@ impl TestServer {
         names
     }
 
-    /// The names of the fields a view shows a user, in developer mode or not.
     pub(crate) async fn view_field_names(
         &self,
         cookie: &str,

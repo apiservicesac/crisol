@@ -8,14 +8,6 @@ use ipnet::IpNet;
 
 use crate::ServerState;
 
-/// The client address and host behind reverse proxies, trusted only from
-/// the proxies the server was told about (`--trusted-proxies`): from any
-/// other peer the `X-Forwarded-*` and `X-Real-IP` headers a client sent
-/// are dropped and `X-Real-IP` becomes the peer's address. From a trusted
-/// proxy, `X-Forwarded-For` becomes the rightmost address that is not a
-/// trusted proxy itself, so a client cannot choose it by prepending one.
-/// Everything reading the client (`RequestClient`, `RequestBaseUrl`)
-/// then reads headers it can believe.
 pub(crate) struct ForwardedHeaders;
 
 impl ForwardedHeaders {
@@ -61,7 +53,7 @@ impl ForwardedHeaders {
         trusted.iter().any(|network| network.contains(&address))
     }
 
-    /// The rightmost forwarded address that is not a trusted proxy.
+    // The rightmost untrusted address: a client cannot choose it by prepending one.
     fn forwarded_client(headers: &HeaderMap, trusted: &[IpNet]) -> Option<IpAddr> {
         let forwarded: Vec<IpAddr> = headers
             .get_all(Self::FORWARDED_FOR)
