@@ -22,7 +22,9 @@ impl ViewArchService {
             .browse(Self::VIEW_MODEL, vec![view_id])
             .read(environment, &["model"])
             .await?;
-        let model = view[0]
+        let model = view
+            .first()
+            .ok_or_else(|| LoaderError::UnknownExternalIdentifier(xml_id.to_owned()))?
             .get("model")
             .and_then(Value::as_text)
             .unwrap_or_default()
