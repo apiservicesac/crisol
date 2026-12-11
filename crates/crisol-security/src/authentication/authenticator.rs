@@ -5,8 +5,7 @@ use crisol_orm::{Environment, ModelSchema, SearchOptions};
 use serde_json::json;
 
 use crate::{
-    PasswordDigest, SecurityError, SecuritySchema, SessionLoader, SessionToken, UserContext,
-    UserContextLoader,
+    PasswordDigest, SecurityError, SecuritySchema, SessionToken, UserContext, UserContextLoader,
 };
 
 /// Logs users in and out and resolves session tokens.
@@ -17,15 +16,7 @@ impl Authenticator {
     pub const SESSION_DAYS: i64 = 14;
     /// How long a session waits for its second factor.
     pub const PENDING_MINUTES: i64 = 15;
-
-    pub async fn login(
-        environment: &mut Environment,
-        login: &str,
-        password: &str,
-    ) -> Result<(SessionToken, UserContext), SecurityError> {
-        let user_id = Self::verify_credentials(environment, login, password).await?;
-        Self::open_session(environment, user_id).await
-    }
+    const PASSWORD_HASH: &'static str = "password_hash";
 
     /// The active user whose login and password these are. An unknown
     /// login or a user without password costs one hash as well, so the
@@ -41,15 +32,12 @@ impl Authenticator {
             .search_read(
                 UserContextLoader::USER_MODEL,
                 &domain,
-                &["password_hash"],
+                &[Self::PASSWORD_HASH],
                 &SearchOptions::new().limit(1),
             )
             .await?;
-        let stored_hash = users
-            .first()
-            .and_then(|user| user.get("password_hash"))
-            .and_then(Value::as_text)
-            .unwrap_or_default();
+        let user = users.first();
+        let stored_hash = user.map(Self::stored_hash).unwrap_or_default();
         if stored_hash.is_empty() {
             PasswordDigest::verify_decoy(password).await;
             return Err(SecurityError::InvalidCredentials);
@@ -57,8 +45,7 @@ impl Authenticator {
         if !PasswordDigest::verify(password, stored_hash).await {
             return Err(SecurityError::InvalidCredentials);
         }
-        let user = users.first().ok_or(SecurityError::InvalidCredentials)?;
-        user.get("id")
+        user.and_then(|user| user.get(ModelSchema::ID))
             .and_then(Value::as_integer)
             .ok_or(SecurityError::InvalidCredentials)
     }
@@ -184,14 +171,6 @@ impl Authenticator {
         Ok(())
     }
 
-    /// The user of a live session (`SessionLoader`, one statement).
-    pub async fn resolve(
-        environment: &mut Environment,
-        token: &SessionToken,
-    ) -> Result<UserContext, SecurityError> {
-        Ok(SessionLoader::load(environment, token).await?.user)
-    }
-
     /// Fails unless `password` is the password of the user, for actions that
     /// ask for it again (Odoo's identity check).
     pub async fn verify_password(
@@ -203,20 +182,23 @@ impl Authenticator {
             .as_superuser(async |environment| {
                 environment
                     .browse(UserContextLoader::USER_MODEL, vec![user_id])
-                    .read(environment, &["password_hash"])
+                    .read(environment, &[Self::PASSWORD_HASH])
                     .await
             })
             .await;
         let users = users?;
-        let stored_hash = users
-            .first()
-            .and_then(|user| user.get("password_hash"))
-            .and_then(Value::as_text)
-            .unwrap_or_default();
+        let stored_hash = users.first().map(Self::stored_hash).unwrap_or_default();
         if stored_hash.is_empty() || !PasswordDigest::verify(password, stored_hash).await {
             return Err(SecurityError::InvalidCredentials);
         }
         Ok(())
+    }
+
+    /// The password hash read from a user, empty when the user has none.
+    fn stored_hash(user: &FieldValues) -> &str {
+        user.get(Self::PASSWORD_HASH)
+            .and_then(Value::as_text)
+            .unwrap_or_default()
     }
 
     pub async fn logout(
@@ -251,7 +233,7 @@ impl Authenticator {
         users
             .write(
                 environment,
-                FieldValues::new().with("password_hash", PasswordDigest::hash(password).await?),
+                FieldValues::new().with(Self::PASSWORD_HASH, PasswordDigest::hash(password).await?),
             )
             .await?;
         Self::close_other_sessions(environment, users.ids()).await

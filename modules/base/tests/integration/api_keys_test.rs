@@ -88,10 +88,16 @@ async fn new_api_keys_ask_for_the_password_then_show_the_key_once() {
     crisol_security::Authenticator::set_password(&mut environment, "admin", "secret-password")
         .await
         .unwrap();
-    let (_, context) =
-        crisol_security::Authenticator::login(&mut environment, "admin", "secret-password")
-            .await
-            .unwrap();
+    let signed_in = crisol_security::Authenticator::verify_credentials(
+        &mut environment,
+        "admin",
+        "secret-password",
+    )
+    .await
+    .unwrap();
+    let (_, context) = crisol_security::Authenticator::open_session(&mut environment, signed_in)
+        .await
+        .unwrap();
     let mut without_session = database
         .environment()
         .await

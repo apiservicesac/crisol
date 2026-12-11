@@ -32,7 +32,10 @@ async fn database(label: &str) -> (TestDatabase, i64, i64) {
     Authenticator::set_password(&mut environment, "ann", "ann-password")
         .await
         .unwrap();
-    let (_, context) = Authenticator::login(&mut environment, "ann", "ann-password")
+    let signed_in = Authenticator::verify_credentials(&mut environment, "ann", "ann-password")
+        .await
+        .unwrap();
+    let (_, context) = Authenticator::open_session(&mut environment, signed_in)
         .await
         .unwrap();
     let session = context.session_id.unwrap();
@@ -294,7 +297,10 @@ async fn only_the_user_or_an_administrator_disables_it() {
     Authenticator::set_password(&mut setup, "bob", "bob-password")
         .await
         .unwrap();
-    let (_, bob_context) = Authenticator::login(&mut setup, "bob", "bob-password")
+    let bob_signed_in = Authenticator::verify_credentials(&mut setup, "bob", "bob-password")
+        .await
+        .unwrap();
+    let (_, bob_context) = Authenticator::open_session(&mut setup, bob_signed_in)
         .await
         .unwrap();
     let bob_session = bob_context.session_id.unwrap();

@@ -5,7 +5,8 @@ use crisol_core::FieldValues;
 use crisol_orm::Environment;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_security::{
-    ApiKeyAuthenticator, AttemptKind, AttemptLimiter, Authenticator, SecurityError, SessionToken,
+    ApiKeyAuthenticator, AttemptKind, AttemptLimiter, Authenticator, SecurityError, SessionLoader,
+    SessionToken,
 };
 
 /// An internal user whose password is `<login>-password`.
@@ -22,7 +23,10 @@ async fn internal_user(fixture: &PermissionFixture, login: &str) -> i64 {
 
 async fn log_in(fixture: &PermissionFixture, login: &str, password: &str) -> SessionToken {
     let mut environment = fixture.superuser().await;
-    let (token, _) = Authenticator::login(&mut environment, login, password)
+    let user_id = Authenticator::verify_credentials(&mut environment, login, password)
+        .await
+        .unwrap();
+    let (token, _) = Authenticator::open_session(&mut environment, user_id)
         .await
         .unwrap();
     environment.commit().await.unwrap();
@@ -31,7 +35,7 @@ async fn log_in(fixture: &PermissionFixture, login: &str, password: &str) -> Ses
 
 async fn is_open(fixture: &PermissionFixture, token: &SessionToken) -> bool {
     let mut environment = fixture.superuser().await;
-    match Authenticator::resolve(&mut environment, token).await {
+    match SessionLoader::load(&mut environment, token).await {
         Ok(_) => true,
         Err(SecurityError::NotAuthenticated) => false,
         Err(other) => panic!("unexpected error {other}"),
@@ -39,9 +43,10 @@ async fn is_open(fixture: &PermissionFixture, token: &SessionToken) -> bool {
 }
 
 async fn session_id(environment: &mut Environment, token: &SessionToken) -> i64 {
-    Authenticator::resolve(environment, token)
+    SessionLoader::load(environment, token)
         .await
         .unwrap()
+        .user
         .session_id
         .unwrap()
 }

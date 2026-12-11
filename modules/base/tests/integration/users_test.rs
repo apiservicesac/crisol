@@ -1,7 +1,7 @@
 use crisol_core::{Domain, FieldValues, Value};
 use crisol_module_base::BaseModule;
 use crisol_orm::SearchOptions;
-use crisol_security::{Authenticator, ClientDescription, DeviceTracker};
+use crisol_security::{Authenticator, ClientDescription, DeviceTracker, SessionLoader};
 use crisol_testkit::TestDatabase;
 use serde_json::json;
 
@@ -85,7 +85,10 @@ async fn users_are_contacts_and_their_logins_are_logged() {
     Authenticator::set_password(&mut environment, "ana", "secret-password")
         .await
         .unwrap();
-    Authenticator::login(&mut environment, "ana", "secret-password")
+    let ana = Authenticator::verify_credentials(&mut environment, "ana", "secret-password")
+        .await
+        .unwrap();
+    Authenticator::open_session(&mut environment, ana)
         .await
         .unwrap();
     let logs = environment
@@ -109,7 +112,10 @@ async fn devices_follow_sessions_and_revoking_logs_them_out() {
     Authenticator::set_password(&mut environment, "admin", "admin-password")
         .await
         .unwrap();
-    let (token, user) = Authenticator::login(&mut environment, "admin", "admin-password")
+    let admin = Authenticator::verify_credentials(&mut environment, "admin", "admin-password")
+        .await
+        .unwrap();
+    let (token, user) = Authenticator::open_session(&mut environment, admin)
         .await
         .unwrap();
     let browser = ClientDescription::new(
@@ -175,9 +181,7 @@ async fn devices_follow_sessions_and_revoking_logs_them_out() {
         .await
         .unwrap();
     assert!(
-        Authenticator::resolve(&mut environment, &token)
-            .await
-            .is_err(),
+        SessionLoader::load(&mut environment, &token).await.is_err(),
         "the revoked session is logged out"
     );
     let revoked = environment
