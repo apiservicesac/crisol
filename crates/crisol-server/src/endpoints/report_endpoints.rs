@@ -117,7 +117,7 @@ impl ReportEndpoints {
             .map_err(|error| ApiError::internal(error.to_string()))?;
         let mimetype = printed["mimetype"].as_str().unwrap_or("application/pdf");
         let filename = printed["filename"].as_str().unwrap_or("report");
-        Ok(Self::file(content, mimetype, filename, query.download))
+        Self::file(content, mimetype, filename, query.download)
     }
 
     pub(crate) async fn job(mut scope: RequestScope, Path(job_id): Path<i64>) -> ApiResult {
@@ -146,7 +146,7 @@ impl ReportEndpoints {
                 .to_owned()
         };
         let content = state.attachment_store.load(&text("checksum")).await?;
-        Ok(Self::file(content, &text("mimetype"), &text("name"), true))
+        Self::file(content, &text("mimetype"), &text("name"), true)
     }
 
     async fn job_file(
@@ -192,7 +192,12 @@ impl ReportEndpoints {
         Ok((job, file))
     }
 
-    fn file(content: Vec<u8>, mimetype: &str, filename: &str, download: bool) -> Response {
+    fn file(
+        content: Vec<u8>,
+        mimetype: &str,
+        filename: &str,
+        download: bool,
+    ) -> Result<Response, ApiError> {
         let disposition = if download {
             ContentDisposition::ATTACHMENT
         } else {
@@ -213,11 +218,12 @@ impl ReportEndpoints {
                 ContentResponse::SANDBOX_POLICY.to_owned(),
             ),
         ] {
-            if let Ok(value) = HeaderValue::from_str(&value) {
-                response_headers.insert(name, value);
-            }
+            let value = HeaderValue::from_str(&value).map_err(|_| {
+                ApiError::internal(format!("the {name} header of `{filename}` is invalid"))
+            })?;
+            response_headers.insert(name, value);
         }
-        response
+        Ok(response)
     }
 
     async fn bound_reports(
