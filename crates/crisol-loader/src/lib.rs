@@ -19,11 +19,14 @@ pub use identifiers::LoadedIdentifiers;
 pub(crate) use install::MigrationRunner;
 pub(crate) use install::ModuleRecorder;
 pub use install::{
-    AddonsDirectory, DeclarativeModule, InstallReport, ModelReflector, ModuleInstaller,
-    OrphanCleaner,
+    AddonsDirectory, AppliedModules, DeclarativeModule, InstallReport, ModelReflector,
+    ModuleChanges, ModuleInstaller, OrphanCleaner, PendingModules,
 };
 pub use loader_error::LoaderError;
-pub use models::{ReflectedField, ReflectedModel, ReflectedSelection};
+pub use models::{
+    InstalledModule, ModuleCategory, ModuleDependency, ReflectedField, ReflectedModel,
+    ReflectedSelection,
+};
 pub use permission_import::{
     AccessFileImporter, AccessFileKind, AccessFileReader, ImportedDomain, ImportedDomainTranslator,
     ImportedPermission, PermissionImportReport,

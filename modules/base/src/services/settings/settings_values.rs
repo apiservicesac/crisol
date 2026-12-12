@@ -1,8 +1,9 @@
 use crisol_core::{Domain, ExternalIdentifier, FieldKind, FieldValues, Value};
+use crisol_loader::InstalledModule;
 use crisol_orm::{Environment, ModuleState, OrmError, SearchOptions};
 use serde_json::{Map, Value as Json, json};
 
-use crate::models::{ConfigSettings, InstalledModule};
+use crate::models::ConfigSettings;
 use crate::services::{
     ConfigParameters, DefaultValues, GroupImplication, SettingKind, SettingsField,
 };

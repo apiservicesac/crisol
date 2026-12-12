@@ -1,7 +1,7 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
 
-use crate::models::InstalledModule;
+use crate::InstalledModule;
 
 #[model(
     name = "ir.module.module.dependency",

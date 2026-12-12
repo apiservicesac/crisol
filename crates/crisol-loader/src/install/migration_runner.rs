@@ -6,7 +6,7 @@ use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, Module, ModuleMigration, ModuleState};
 use sqlx::Row;
 
-use crate::{LoaderError, ModuleRecorder};
+use crate::{InstalledModule, LoaderError};
 
 pub(crate) struct MigrationRunner {
     installed: HashMap<String, ModuleVersion>,
@@ -21,7 +21,7 @@ impl MigrationRunner {
 
     pub(crate) async fn read(environment: &mut Environment) -> Result<Self, LoaderError> {
         let registry = environment.registry().clone();
-        let Ok(schema) = registry.model(ModuleRecorder::MODULE_MODEL) else {
+        let Ok(schema) = registry.model(InstalledModule::NAME) else {
             return Ok(Self {
                 installed: HashMap::new(),
             });

@@ -1,4 +1,7 @@
-use crisol_loader::{ReflectedField, ReflectedModel, ReflectedSelection};
+use crisol_loader::{
+    InstalledModule, ModuleCategory, ModuleDependency, ReflectedField, ReflectedModel,
+    ReflectedSelection,
+};
 use std::sync::Arc;
 
 use crisol_core::CodeTerm;
@@ -19,10 +22,10 @@ use crate::models::{
     ApiKeyDescription, ApiKeyShow, Attachment, Bank, Company, ConfigParameter, ConfigSettings,
     Country, CountryGroup, CountryState, CronUser, Currency, CurrencyRate, DecimalPrecision,
     DefaultValue, Device, DeviceLog, FieldPermission, Filter, Grant, Group, GroupPrivilege,
-    IdentityCheckWizard, InstalledModule, JobUser, Language, MailServer, Menu, ModuleCategory,
-    ModuleDependency, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner, PartnerBank,
-    PartnerCategory, PartnerIndustry, PermissionState, ReflectedFieldAccess, ReportAction,
-    Sequence, SequenceDateRange, Session, User, UserLog, UserSettings, View, WindowAction,
+    IdentityCheckWizard, JobUser, Language, MailServer, Menu, ModuleButtons, ModuleUninstall,
+    OwnPasswordChange, PaperFormat, Partner, PartnerBank, PartnerCategory, PartnerIndustry,
+    PermissionState, ReflectedFieldAccess, ReportAction, Sequence, SequenceDateRange, Session,
+    User, UserLog, UserSettings, View, WindowAction,
 };
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, BaseUrlRecorder, DecimalPrecisions, DefaultValues,
@@ -36,6 +39,7 @@ pub struct BaseModule;
 impl Module for BaseModule {
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(InstalledModule::definition());
+        registry.extend(ModuleButtons::extension());
         registry.model(ExternalIdentifierRecord::definition());
         registry.model(ReflectedModel::definition());
         registry.model(ReflectedField::definition());
@@ -103,7 +107,7 @@ impl Module for BaseModule {
         Sequence::register_methods(registry);
         Device::register_methods(registry);
         ApiKey::register_methods(registry);
-        InstalledModule::register_methods(registry);
+        ModuleButtons::register_methods(registry);
         ModuleUninstall::register_methods(registry);
         User::register_methods(registry);
         IdentityCheckWizard::register_methods(registry);
@@ -144,7 +148,7 @@ impl Module for BaseModule {
         let mut terms = WindowAction::MESSAGES.to_vec();
         terms.extend(ImageProcessor::MESSAGES);
         terms.extend(Sequence::MESSAGES);
-        terms.extend(InstalledModule::MESSAGES);
+        terms.extend(ModuleButtons::MESSAGES);
         terms.extend(IdentityCheck::MESSAGES);
         terms.extend(ApiKeyDuration::MESSAGES);
         terms.extend(ApiKeyDescription::MESSAGES);

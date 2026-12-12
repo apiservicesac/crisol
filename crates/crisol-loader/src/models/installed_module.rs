@@ -1,11 +1,9 @@
+use crisol_core::Value;
 use crisol_core::typed::{Many2one, One2many};
-use crisol_core::{CodeTerm, Domain, FieldValues, Value};
-use crisol_macros::{methods, model};
-use crisol_orm::{Environment, ModuleState, OrmError, RecordSet, SearchOptions};
-use serde_json::{Value as Json, json};
+use crisol_macros::model;
+use crisol_orm::{Environment, ModuleState, OrmError};
 
-use crate::models::{ModuleCategory, ModuleDependency, ModuleUninstall};
-use crate::services::ModuleChanges;
+use crate::{ModuleCategory, ModuleDependency};
 
 #[model(
     name = "ir.module.module",
@@ -99,57 +97,6 @@ pub struct InstalledModule {
     pub sequence: i64,
 }
 
-#[methods]
-impl InstalledModule {
-    pub const RELOAD: &'static str = "reload";
-    pub const BASE: &'static str = "base";
-    pub const BASE_UNINSTALL: CodeTerm =
-        CodeTerm::new("base", "The `base` module cannot be uninstalled", file!());
-    pub const MESSAGES: [CodeTerm; 1] = [Self::BASE_UNINSTALL];
-
-    #[api(write)]
-    async fn button_immediate_install(
-        environment: &mut Environment,
-        records: RecordSet,
-        arguments: Json,
-    ) -> Result<Json, OrmError> {
-        let _ = arguments;
-        let names = Self::names(environment, records.ids()).await?;
-        ModuleChanges::mark(environment, &names, &[]).await?;
-        Ok(Self::reload())
-    }
-
-    #[api(write)]
-    async fn button_immediate_upgrade(
-        environment: &mut Environment,
-        records: RecordSet,
-        arguments: Json,
-    ) -> Result<Json, OrmError> {
-        let _ = arguments;
-        let installed = Domain::is_in("id", json!(records.ids()))
-            .and(Domain::equal("state", json!(ModuleState::Installed)));
-        let marked = environment
-            .as_superuser(async |environment| Self::mark_upgrade(environment, &installed).await)
-            .await;
-        marked?;
-        Ok(Self::reload())
-    }
-
-    #[api(write)]
-    async fn button_uninstall_wizard(
-        environment: &mut Environment,
-        records: RecordSet,
-        arguments: Json,
-    ) -> Result<Json, OrmError> {
-        let _ = arguments;
-        let names = Self::names(environment, records.ids()).await?;
-        if names.iter().any(|name| name == Self::BASE) {
-            return Err(environment.user_error(Self::BASE_UNINSTALL));
-        }
-        ModuleUninstall::open(environment, records.ids()).await
-    }
-}
-
 impl InstalledModule {
     pub async fn names(
         environment: &mut Environment,
@@ -162,23 +109,5 @@ impl InstalledModule {
             .iter()
             .filter_map(|row| row.get("name").and_then(Value::as_text).map(str::to_owned))
             .collect())
-    }
-
-    async fn mark_upgrade(
-        environment: &mut Environment,
-        installed: &Domain,
-    ) -> Result<(), OrmError> {
-        environment
-            .search(Self::NAME, installed, &SearchOptions::new())
-            .await?
-            .write(
-                environment,
-                FieldValues::new().with("state", ModuleState::ToUpgrade),
-            )
-            .await
-    }
-
-    fn reload() -> Json {
-        json!({ "type": "ir.actions.client", "tag": Self::RELOAD })
     }
 }

@@ -1,7 +1,6 @@
 mod currencies;
 mod languages;
 mod mail_servers;
-mod modules;
 mod partners;
 mod permissions;
 mod precisions;
@@ -15,7 +14,6 @@ mod views;
 pub use currencies::{CompanyRates, CurrencyFormat};
 pub use languages::{LanguageActivation, LanguageFormats, TimezoneOffset, Timezones};
 pub use mail_servers::MailServerSettings;
-pub use modules::ModuleChanges;
 pub use partners::{AddressLayout, PartnerAddress, PartnerDuplicates};
 pub use permissions::{FieldAccessLink, PermissionGeneration};
 pub use precisions::DecimalPrecisions;

@@ -1,7 +1,8 @@
 use crisol_core::typed::{Many2one, One2many};
+use crisol_loader::ModuleCategory;
 use crisol_macros::model;
 
-use crate::models::{Group, ModuleCategory};
+use crate::models::Group;
 
 #[model(
     name = "res.groups.privilege",

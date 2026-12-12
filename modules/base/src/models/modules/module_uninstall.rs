@@ -1,11 +1,11 @@
 use crisol_core::typed::Many2many;
 use crisol_core::{Domain, FieldValues, Order, Value};
+use crisol_loader::{InstalledModule, ModuleChanges};
 use crisol_macros::{methods, model};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
 
-use crate::models::{InstalledModule, WindowAction};
-use crate::services::ModuleChanges;
+use crate::models::{ModuleButtons, WindowAction};
 
 #[model(
     name = "base.module.uninstall",
@@ -57,7 +57,7 @@ impl ModuleUninstall {
             names.extend(InstalledModule::names(environment, ids).await?);
         }
         ModuleChanges::mark(environment, &[], &names).await?;
-        Ok(json!({ "type": "ir.actions.client", "tag": InstalledModule::RELOAD }))
+        Ok(json!({ "type": "ir.actions.client", "tag": ModuleButtons::RELOAD }))
     }
 
     #[api(private)]

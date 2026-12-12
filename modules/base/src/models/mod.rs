@@ -23,7 +23,7 @@ pub use currencies::{Currency, CurrencyInverseRate, CurrencyRate, InverseRate};
 pub use ir_ui::{Filter, Menu, View, ViewMode, ViewModeComputer, ViewTypeComputer, WindowAction};
 pub use languages::Language;
 pub use mail_servers::MailServer;
-pub use modules::{InstalledModule, ModuleCategory, ModuleDependency, ModuleUninstall};
+pub use modules::{ModuleButtons, ModuleUninstall};
 pub use partners::{
     Bank, CommercialCompanyName, CommercialPartner, CompanyType, Partner, PartnerBank,
     PartnerCategory, PartnerCompleteName, PartnerIndustry, PartnerLanguage, SanitizedAccountNumber,

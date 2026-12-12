@@ -17965,7 +17965,7 @@ msgstr ""
 
 #. module: base
 #. odoo-python
-#: code:modules/base/src/models/modules/installed_module.rs:0
+#: code:modules/base/src/models/modules/module_buttons.rs:0
 msgid "The `base` module cannot be uninstalled"
 msgstr "El módulo `base` no puede ser desinstalado"
 

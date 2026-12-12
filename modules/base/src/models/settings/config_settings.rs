@@ -1,10 +1,12 @@
+use crisol_core::ModuleManifest;
 use crisol_core::typed::Many2one;
+use crisol_loader::ModuleChanges;
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
 use crate::models::{Company, Group, WindowAction};
-use crate::services::{GeneralSettings, ModuleChanges, NewUserGroups, SettingsValues};
+use crate::services::{GeneralSettings, NewUserGroups, SettingsValues};
 
 #[model(
     name = "res.config.settings",
@@ -151,10 +153,14 @@ impl ConfigSettings {
                 })
                 .unwrap_or_default()
         };
-        Ok(ModuleChanges::plan_json(
-            environment,
-            &names("install"),
-            &names("uninstall"),
-        )?)
+        let (to_install, to_uninstall) =
+            ModuleChanges::plan(environment, &names("install"), &names("uninstall"))?;
+        let describe = |manifests: Vec<ModuleManifest>| -> Json {
+            manifests
+                .into_iter()
+                .map(|manifest| json!({ "name": manifest.name, "summary": manifest.summary }))
+                .collect()
+        };
+        Ok(json!({ "install": describe(to_install), "uninstall": describe(to_uninstall) }))
     }
 }

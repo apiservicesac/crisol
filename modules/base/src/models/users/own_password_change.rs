@@ -4,7 +4,7 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::Authenticator;
 use serde_json::{Value as Json, json};
 
-use crate::models::{FormOnlyValue, InstalledModule, User};
+use crate::models::{FormOnlyValue, ModuleButtons, User};
 use crate::services::IdentityCheck;
 
 #[model(
@@ -78,7 +78,7 @@ impl OwnPasswordChange {
             .await;
         changed?;
         records.unlink(environment).await?;
-        Ok(json!({ "type": "ir.actions.client", "tag": InstalledModule::RELOAD }))
+        Ok(json!({ "type": "ir.actions.client", "tag": ModuleButtons::RELOAD }))
     }
 }
 

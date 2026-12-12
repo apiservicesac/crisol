@@ -2,14 +2,11 @@ use crisol_core::{Domain, ExternalIdentifier, FieldValues, ModuleManifest, Value
 use crisol_orm::{Environment, ExternalIdentifierStore, ModuleState, SearchOptions};
 use serde_json::json;
 
-use crate::{LoadedIdentifiers, LoaderError};
+use crate::{InstalledModule, LoadedIdentifiers, LoaderError, ModuleCategory, ModuleDependency};
 
 pub(crate) struct ModuleRecorder;
 
 impl ModuleRecorder {
-    pub(crate) const MODULE_MODEL: &'static str = "ir.module.module";
-    pub(crate) const DEPENDENCY_MODEL: &'static str = "ir.module.module.dependency";
-    pub(crate) const CATEGORY_MODEL: &'static str = "ir.module.category";
     pub(crate) const CATEGORY_MODULE: &'static str = "base";
     pub(crate) const CATEGORY_PREFIX: &'static str = "module_category_";
     pub(crate) const HIDDEN_CATEGORY: &'static str = "Hidden";
@@ -67,7 +64,7 @@ impl ModuleRecorder {
     ) -> Result<i64, LoaderError> {
         let domain = Domain::equal("name", json!(name));
         let existing = environment
-            .search(Self::MODULE_MODEL, &domain, &SearchOptions::new())
+            .search(InstalledModule::NAME, &domain, &SearchOptions::new())
             .await?;
         if let Some(id) = existing.ids().first().copied() {
             let current = existing.read(environment, &["state"]).await?;
@@ -86,7 +83,9 @@ impl ModuleRecorder {
             existing.write(environment, values).await?;
             return Ok(id);
         }
-        let created = environment.create(Self::MODULE_MODEL, vec![values]).await?;
+        let created = environment
+            .create(InstalledModule::NAME, vec![values])
+            .await?;
         Ok(created.ids()[0])
     }
 
@@ -97,7 +96,7 @@ impl ModuleRecorder {
     ) -> Result<(), LoaderError> {
         let domain = Domain::equal("module_id", json!(module_id));
         environment
-            .search(Self::DEPENDENCY_MODEL, &domain, &SearchOptions::new())
+            .search(ModuleDependency::NAME, &domain, &SearchOptions::new())
             .await?
             .unlink(environment)
             .await?;
@@ -106,7 +105,7 @@ impl ModuleRecorder {
         }
         let known = environment
             .search_read(
-                Self::MODULE_MODEL,
+                InstalledModule::NAME,
                 &Domain::is_in("name", json!(depends)),
                 &["name"],
                 &SearchOptions::new(),
@@ -126,7 +125,7 @@ impl ModuleRecorder {
                     .with("depend_id", depend_id)
             })
             .collect();
-        environment.create(Self::DEPENDENCY_MODEL, rows).await?;
+        environment.create(ModuleDependency::NAME, rows).await?;
         Ok(())
     }
 
@@ -159,13 +158,13 @@ impl ModuleRecorder {
                         .with("parent_id", parent.map_or(Value::Null, Value::Integer))
                         .with("visible", !(depth == 0 && name == Self::HIDDEN_CATEGORY));
                     let created = environment
-                        .create(Self::CATEGORY_MODEL, vec![values])
+                        .create(ModuleCategory::NAME, vec![values])
                         .await?;
                     let id = created.ids()[0];
                     ExternalIdentifierStore::register(
                         environment,
                         &identifier,
-                        Self::CATEGORY_MODEL,
+                        ModuleCategory::NAME,
                         id,
                         false,
                     )

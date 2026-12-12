@@ -2,9 +2,9 @@ use std::collections::BTreeSet;
 
 use crisol_core::{CrisolError, Domain, FieldValues, ModuleGraph, ModuleManifest};
 use crisol_orm::{Environment, ModuleState, OrmError, SearchOptions};
-use serde_json::{Value as Json, json};
+use serde_json::json;
 
-use crate::models::InstalledModule;
+use crate::InstalledModule;
 
 pub struct ModuleChanges;
 
@@ -55,21 +55,6 @@ impl ModuleChanges {
         Ok((to_install, to_uninstall))
     }
 
-    pub fn plan_json(
-        environment: &Environment,
-        install: &[String],
-        uninstall: &[String],
-    ) -> Result<Json, CrisolError> {
-        let (to_install, to_uninstall) = Self::plan(environment, install, uninstall)?;
-        let describe = |manifests: Vec<ModuleManifest>| -> Json {
-            manifests
-                .into_iter()
-                .map(|manifest| json!({ "name": manifest.name, "summary": manifest.summary }))
-                .collect()
-        };
-        Ok(json!({ "install": describe(to_install), "uninstall": describe(to_uninstall) }))
-    }
-
     pub async fn mark(
         environment: &mut Environment,
         install: &[String],
@@ -80,6 +65,23 @@ impl ModuleChanges {
         environment
             .as_superuser(async |environment| {
                 Self::mark_all(environment, &to_install, &to_uninstall).await
+            })
+            .await
+    }
+
+    pub async fn mark_upgrade(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
+        let installed = Domain::is_in("id", json!(ids))
+            .and(Domain::equal("state", json!(ModuleState::Installed)));
+        environment
+            .as_superuser(async |environment| {
+                environment
+                    .search(InstalledModule::NAME, &installed, &SearchOptions::new())
+                    .await?
+                    .write(
+                        environment,
+                        FieldValues::new().with("state", ModuleState::ToUpgrade),
+                    )
+                    .await
             })
             .await
     }
