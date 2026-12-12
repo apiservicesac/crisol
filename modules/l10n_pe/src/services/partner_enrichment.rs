@@ -1,4 +1,4 @@
-use crisol_core::Domain;
+use crisol_core::{Domain, ExternalIdentifier};
 use crisol_module_base::models::{Country, CountryState};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Map, Value as Json, json};
@@ -8,7 +8,7 @@ use super::{TaxpayerLookup, TaxpayerRecord};
 pub struct PartnerEnrichment;
 
 impl PartnerEnrichment {
-    pub const PERU: &'static str = "base.pe";
+    pub const PERU: ExternalIdentifier = ExternalIdentifier::from_static("base.pe");
 
     pub async fn values(environment: &mut Environment, text: &str) -> Result<Json, OrmError> {
         let record = TaxpayerLookup::find(environment, text).await?;
@@ -39,7 +39,7 @@ impl PartnerEnrichment {
                 Self::optional(&record.condition),
             );
         }
-        let peru = environment.reference(Self::PERU).await?;
+        let peru = environment.reference(&Self::PERU).await?;
         values.insert(
             "country_id".to_owned(),
             Self::link(environment, Country::NAME, peru).await?,

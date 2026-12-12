@@ -23,7 +23,7 @@ impl ThreadObserver {
 
     async fn ready(environment: &mut Environment) -> bool {
         environment
-            .reference(PostedMessage::NOTE_SUBTYPE)
+            .reference(&PostedMessage::NOTE_SUBTYPE)
             .await
             .is_ok()
     }

@@ -1,4 +1,4 @@
-use crisol_core::{CodeTerm, Value};
+use crisol_core::{CodeTerm, ExternalIdentifier, Value};
 use crisol_module_base::models::User;
 use crisol_module_base::services::ConfigParameters;
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
@@ -8,7 +8,8 @@ use serde_json::{Value as Json, json};
 pub struct TotpInvitations;
 
 impl TotpInvitations {
-    pub const TEMPLATE: &'static str = "auth_totp_mail.mail_template_totp_invite";
+    pub const TEMPLATE: ExternalIdentifier =
+        ExternalIdentifier::from_static("auth_totp_mail.mail_template_totp_invite");
     pub const PAGE: &'static str = "/crisol";
     pub const SENT: CodeTerm = CodeTerm::new(
         "auth_totp_mail",
@@ -30,7 +31,7 @@ impl TotpInvitations {
             "invite_url": format!("{base}{}", Self::PAGE),
             "inviter": inviter,
         });
-        let template_id = environment.reference(Self::TEMPLATE).await?;
+        let template_id = environment.reference(&Self::TEMPLATE).await?;
         let invited = environment
             .as_superuser(async |environment| {
                 let users = environment

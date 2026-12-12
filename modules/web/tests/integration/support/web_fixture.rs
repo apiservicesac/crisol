@@ -1,3 +1,4 @@
+use crisol_core::ExternalIdentifier;
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
 use crisol_module_base::BaseModule;
 use crisol_module_base::services::QwebRendering;
@@ -90,7 +91,10 @@ impl WebFixture {
     }
 
     pub(crate) async fn reference(environment: &mut Environment, xml_id: &str) -> i64 {
-        environment.reference(xml_id).await.unwrap()
+        environment
+            .reference(&ExternalIdentifier::parse(xml_id).unwrap())
+            .await
+            .unwrap()
     }
 
     pub(crate) async fn print(environment: &mut Environment, partner_id: i64) -> String {

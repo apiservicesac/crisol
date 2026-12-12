@@ -1,4 +1,4 @@
-use crisol_core::{Domain, FieldKind, FieldValues, Value};
+use crisol_core::{Domain, ExternalIdentifier, FieldKind, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Map, Value as Json, json};
 
@@ -138,8 +138,8 @@ impl SettingsValues {
 
     async fn implies(
         environment: &mut Environment,
-        groups: &[String],
-        implied_group: &str,
+        groups: &[ExternalIdentifier],
+        implied_group: &ExternalIdentifier,
     ) -> Result<bool, OrmError> {
         let implied_id = environment.reference(implied_group).await?;
         for group_id in Self::resolve(environment, groups).await? {
@@ -155,11 +155,11 @@ impl SettingsValues {
 
     async fn resolve(
         environment: &mut Environment,
-        xml_ids: &[String],
+        groups: &[ExternalIdentifier],
     ) -> Result<Vec<i64>, OrmError> {
-        let mut ids = Vec::with_capacity(xml_ids.len());
-        for xml_id in xml_ids {
-            ids.push(environment.reference(xml_id).await?);
+        let mut ids = Vec::with_capacity(groups.len());
+        for group in groups {
+            ids.push(environment.reference(group).await?);
         }
         Ok(ids)
     }

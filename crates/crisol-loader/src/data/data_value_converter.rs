@@ -54,7 +54,7 @@ impl DataValueConverter {
         identifier: &ExternalIdentifier,
     ) -> Result<i64, LoaderError> {
         environment
-            .reference_optional(&identifier.to_string())
+            .reference_optional(identifier)
             .await?
             .ok_or_else(|| LoaderError::UnknownExternalIdentifier(identifier.to_string()))
     }

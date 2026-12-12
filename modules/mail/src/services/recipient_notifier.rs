@@ -188,7 +188,7 @@ impl RecipientNotifier {
         if rows.is_empty() {
             return Ok(BTreeMap::new());
         }
-        let internal = environment.reference(BaseGroups::INTERNAL_USER).await?;
+        let internal = environment.reference(&BaseGroups::INTERNAL_USER).await?;
         let internal_groups = GroupImplication::implying(environment, internal).await?;
         let mut preferences = BTreeMap::new();
         for row in rows {

@@ -1,5 +1,5 @@
 use chrono::Utc;
-use crisol_core::{FieldValues, Value};
+use crisol_core::{ExternalIdentifier, FieldValues, Value};
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp::routes::SecondFactorRoute;
 use crisol_module_auth_totp::services::{Base32, Totp, TrustedDevices};
@@ -13,7 +13,10 @@ use serde_json::{Value as Json, json};
 async fn database(label: &str) -> (TestDatabase, i64, i64) {
     let database = TestDatabase::with_modules(label, &[&BaseModule, &AuthTotpModule]).await;
     let mut environment = database.company_environment().await;
-    let internal = environment.reference("base.group_user").await.unwrap();
+    let internal = environment
+        .reference(&ExternalIdentifier::from_static("base.group_user"))
+        .await
+        .unwrap();
     let ann = environment
         .create(
             "res.users",
@@ -277,7 +280,10 @@ async fn only_the_user_or_an_administrator_disables_it() {
     environment.commit().await.unwrap();
 
     let mut setup = database.company_environment().await;
-    let internal = setup.reference("base.group_user").await.unwrap();
+    let internal = setup
+        .reference(&ExternalIdentifier::from_static("base.group_user"))
+        .await
+        .unwrap();
     let bob = setup
         .create(
             "res.users",

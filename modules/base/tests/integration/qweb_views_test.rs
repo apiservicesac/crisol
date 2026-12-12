@@ -1,4 +1,4 @@
-use crisol_core::Value;
+use crisol_core::{ExternalIdentifier, Value};
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
 use crisol_module_base::BaseModule;
 use crisol_orm::ModuleDataFile;
@@ -27,9 +27,14 @@ async fn templates_are_qweb_views_without_model() {
     )
     .await
     .unwrap();
-    let template = environment.reference("base.report_greeting").await.unwrap();
+    let template = environment
+        .reference(&ExternalIdentifier::from_static("base.report_greeting"))
+        .await
+        .unwrap();
     let extension = environment
-        .reference("base.report_greeting_extra")
+        .reference(&ExternalIdentifier::from_static(
+            "base.report_greeting_extra",
+        ))
         .await
         .unwrap();
     let views = environment

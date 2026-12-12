@@ -1,4 +1,4 @@
-use crisol_core::{FieldValues, Value};
+use crisol_core::{ExternalIdentifier, FieldValues, Value};
 use crisol_module_base::services::ConfigParameters;
 use crisol_module_sms::services::{SmsQueue, SmsSendingLimit};
 use crisol_orm::OrmError;
@@ -12,7 +12,7 @@ async fn the_composer_fills_the_number_and_renders_the_template_for_the_record()
     let (_fixture, mut environment) = SmsFixture::create("sms_composer").await;
     let partner_id = SmsFixture::contact(&mut environment, "Ana", Some("987654321")).await;
     let model_id = environment
-        .reference("base.model_res_partner")
+        .reference(&ExternalIdentifier::from_static("base.model_res_partner"))
         .await
         .unwrap();
     let template_id = environment
@@ -212,9 +212,14 @@ async fn the_gateway_key_is_written_but_never_read_back() {
 #[tokio::test]
 async fn users_send_a_limited_number_of_sms_and_only_to_their_records() {
     let (fixture, mut environment) = SmsFixture::create("sms_sending_limit").await;
-    let internal = environment.reference("base.group_user").await.unwrap();
+    let internal = environment
+        .reference(&ExternalIdentifier::from_static("base.group_user"))
+        .await
+        .unwrap();
     let contacts = environment
-        .reference("base.group_partner_manager")
+        .reference(&ExternalIdentifier::from_static(
+            "base.group_partner_manager",
+        ))
         .await
         .unwrap();
     let ana = environment

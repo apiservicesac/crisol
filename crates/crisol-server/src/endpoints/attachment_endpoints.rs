@@ -53,7 +53,7 @@ impl AttachmentEndpoints {
             }
             None => None,
         };
-        let may_serve_active = scope.user.has_group(BaseGroups::SYSTEM);
+        let may_serve_active = scope.user.has_group(&BaseGroups::SYSTEM);
         let mut rows = Vec::with_capacity(form.files.len());
         for file in &form.files {
             let checksum = state.attachment_store.store(&file.content).await?;

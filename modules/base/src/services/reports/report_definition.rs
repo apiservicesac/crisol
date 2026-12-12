@@ -1,4 +1,4 @@
-use crisol_core::{CrisolError, Domain, FieldValues, Value};
+use crisol_core::{CrisolError, Domain, ExternalIdentifier, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
@@ -74,9 +74,9 @@ impl ReportDefinition {
         environment: &mut Environment,
         reference: &str,
     ) -> Result<Vec<FieldValues>, OrmError> {
-        if reference.contains('.')
+        if let Ok(identifier) = ExternalIdentifier::parse(reference)
             && let Some(id) = environment
-                .reference_in(ReportAction::NAME, reference)
+                .reference_in(ReportAction::NAME, &identifier)
                 .await?
         {
             return environment

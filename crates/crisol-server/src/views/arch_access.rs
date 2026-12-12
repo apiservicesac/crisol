@@ -1,5 +1,5 @@
 use super::ArchAccessFilter;
-use crisol_core::GroupExpression;
+use crisol_core::{ExternalIdentifier, GroupExpression};
 use crisol_orm::{FieldAccess, FieldAccessLevel};
 use crisol_views::{XmlElement, XmlNode};
 use std::collections::BTreeSet;
@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 pub(crate) struct ArchAccess<'a> {
     pub(crate) field_access: Option<&'a FieldAccess>,
     pub(crate) denied_methods: &'a BTreeSet<String>,
-    pub(crate) group_xml_ids: &'a [&'a str],
+    pub(crate) group_xml_ids: &'a [&'a ExternalIdentifier],
 }
 
 impl ArchAccess<'_> {
@@ -61,7 +61,8 @@ impl ArchAccess<'_> {
     }
 
     pub(crate) fn has_groups(&self, groups: &str) -> bool {
-        GroupExpression::parse(groups).matches(|group| self.group_xml_ids.contains(&group))
+        GroupExpression::parse(groups)
+            .matches(|group| self.group_xml_ids.iter().any(|known| **known == *group))
     }
 
     pub(crate) fn hides(&self, field_name: &str) -> bool {

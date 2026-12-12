@@ -1,4 +1,4 @@
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{Domain, ExternalIdentifier, FieldValues, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_base::migrations::CreateUserSettings;
 use crisol_orm::{Environment, ModuleMigration, SearchOptions};
@@ -36,7 +36,10 @@ async fn settings_of(environment: &mut Environment, user_id: i64) -> Option<i64>
 async fn every_user_gets_their_settings() {
     let database = TestDatabase::with_modules("base_user_settings", &[&BaseModule]).await;
     let mut environment = database.environment().await;
-    let admin = environment.reference("base.user_admin").await.unwrap();
+    let admin = environment
+        .reference(&ExternalIdentifier::from_static("base.user_admin"))
+        .await
+        .unwrap();
     assert!(settings_of(&mut environment, admin).await.is_some());
 
     let user_id = create_user(&mut environment, "ana").await;

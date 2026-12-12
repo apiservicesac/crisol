@@ -871,7 +871,7 @@ pub mod book_test;
 
 ```rust
 use chrono::{Days, Utc};
-use crisol_core::{FieldValues, Value};
+use crisol_core::{ExternalIdentifier, FieldValues, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_library::LibraryModule;
 use crisol_module_library::jobs::FlagOverdueBooks;
@@ -887,7 +887,10 @@ async fn library(label: &str) -> (TestDatabase, Environment) {
     let database =
         TestDatabase::with_modules(label, &[&BaseModule, &MailModule, &LibraryModule]).await;
     let mut environment = database.company_environment().await;
-    let admin = environment.reference("base.user_admin").await.unwrap();
+    let admin = environment
+        .reference(&ExternalIdentifier::from_static("base.user_admin"))
+        .await
+        .unwrap();
     let environment = environment.with_context(|context| context.with_user(admin));
     (database, environment)
 }

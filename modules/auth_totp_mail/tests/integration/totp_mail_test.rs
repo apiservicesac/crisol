@@ -1,4 +1,4 @@
-use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_core::{DomainParser, ExternalIdentifier, FieldValues, Value};
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
 use crisol_module_auth_totp_mail::services::TotpMailLogin;
@@ -42,7 +42,10 @@ async fn database(label: &str, catcher: &SmtpCatcher) -> (TestDatabase, Environm
     )
     .await
     .unwrap();
-    let internal = environment.reference("base.group_user").await.unwrap();
+    let internal = environment
+        .reference(&ExternalIdentifier::from_static("base.group_user"))
+        .await
+        .unwrap();
     let ann = environment
         .create(
             "res.users",

@@ -1,5 +1,5 @@
 use chrono::Utc;
-use crisol_core::CodeTerm;
+use crisol_core::{CodeTerm, ExternalIdentifier};
 use crisol_module_auth_totp::services::{Totp, TotpLogin, TotpRateLimit};
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
@@ -10,7 +10,8 @@ use super::MailCodeKey;
 pub struct TotpMailLogin;
 
 impl TotpMailLogin {
-    pub const TEMPLATE: &'static str = "auth_totp_mail.mail_template_totp_mail_code";
+    pub const TEMPLATE: ExternalIdentifier =
+        ExternalIdentifier::from_static("auth_totp_mail.mail_template_totp_mail_code");
     pub const TIMESTEP: i64 = 3600;
     pub const NOT_AVAILABLE: &'static str = "N/A";
     pub const EXPIRATION: CodeTerm = CodeTerm::new("auth_totp_mail", "1 hour", file!());
@@ -55,7 +56,7 @@ impl TotpMailLogin {
             "browser": detail("browser"),
             "ip": detail("ip"),
         });
-        let template_id = environment.reference(Self::TEMPLATE).await?;
+        let template_id = environment.reference(&Self::TEMPLATE).await?;
         let sent = environment
             .as_superuser(async |environment| {
                 let mail_id =

@@ -1,6 +1,6 @@
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use crisol_core::BoxFuture;
+use crisol_core::{BoxFuture, ExternalIdentifier};
 use crisol_module_base::models::Company;
 use crisol_orm::{
     Environment, ModuleRoute, OrmError, RouteAnswer, RouteContract, RouteMethod, RouteRequest,
@@ -13,7 +13,7 @@ pub struct CompanyBrandRoute;
 
 impl CompanyBrandRoute {
     pub const PATH: &'static str = "/web/company_brand";
-    const MAIN_COMPANY: &'static str = "base.main_company";
+    const MAIN_COMPANY: ExternalIdentifier = ExternalIdentifier::from_static("base.main_company");
     const LOGO_FIELD: &'static str = "logo_web";
     const NAME_FIELD: &'static str = "name";
 
@@ -64,7 +64,7 @@ impl ModuleRoute for CompanyBrandRoute {
     ) -> BoxFuture<'a, Result<RouteResponse, OrmError>> {
         let _ = request;
         Box::pin(async move {
-            let company_id = environment.reference(Self::MAIN_COMPANY).await?;
+            let company_id = environment.reference(&Self::MAIN_COMPANY).await?;
             let records = environment
                 .browse(Company::NAME, vec![company_id])
                 .read(environment, &[Self::NAME_FIELD, Self::LOGO_FIELD])

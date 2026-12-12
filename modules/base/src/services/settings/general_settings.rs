@@ -44,7 +44,7 @@ impl GeneralSettings {
     }
 
     async fn internal_users(environment: &mut Environment) -> Result<i64, OrmError> {
-        let internal = environment.reference(BaseGroups::INTERNAL_USER).await?;
+        let internal = environment.reference(&BaseGroups::INTERNAL_USER).await?;
         let groups = environment
             .search(Group::NAME, &Domain::all(), &SearchOptions::new())
             .await?;

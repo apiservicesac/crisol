@@ -1,4 +1,4 @@
-use crisol_core::{FieldKind, Value};
+use crisol_core::{ExternalIdentifier, FieldKind, Value};
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, ExternalIdentifierRecord, ModelSchema, OrmError};
 use sqlx::Row;
@@ -9,6 +9,7 @@ pub struct UserContextLoader;
 
 impl UserContextLoader {
     pub const USER_MODEL: &'static str = "res.users";
+    pub const GROUP_MODEL: &'static str = "res.groups";
     pub(crate) const DEFAULT_LANGUAGE: &'static str = "en_US";
 
     pub async fn load(
@@ -67,15 +68,16 @@ impl UserContextLoader {
     async fn groups(
         environment: &mut Environment,
         user_id: i64,
-    ) -> Result<(Vec<i64>, Vec<String>), OrmError> {
+    ) -> Result<(Vec<i64>, Vec<ExternalIdentifier>), OrmError> {
         let mut parameters = SqlParameters::new();
         let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(user_id))?;
+        let group_model = parameters.push_text(Self::GROUP_MODEL);
         let granted = GroupClosure::granted_to(&user)?;
         let external_identifiers = SqlIdentifier::quote(ExternalIdentifierRecord::TABLE)?;
         let sql = format!(
             "WITH RECURSIVE {granted} \
-             SELECT granted.id, data.module || '.' || data.name FROM granted \
-             LEFT JOIN {external_identifiers} data ON data.model = 'res.groups' AND data.res_id = granted.id \
+             SELECT granted.id, data.module, data.name FROM granted \
+             LEFT JOIN {external_identifiers} data ON data.model = {group_model} AND data.res_id = granted.id \
              ORDER BY granted.id"
         );
         let rows = environment
@@ -85,8 +87,11 @@ impl UserContextLoader {
         let mut xml_ids = Vec::new();
         for row in &rows {
             ids.push(row.try_get::<i64, _>(0)?);
-            if let Some(xml_id) = row.try_get::<Option<String>, _>(1)? {
-                xml_ids.push(xml_id);
+            if let Some(module) = row.try_get::<Option<String>, _>(1)? {
+                xml_ids.push(ExternalIdentifier::new(
+                    module,
+                    row.try_get::<String, _>(2)?,
+                ));
             }
         }
         Ok((ids, xml_ids))

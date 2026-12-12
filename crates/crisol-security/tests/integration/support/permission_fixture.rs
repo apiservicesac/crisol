@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, DomainOperator, ExternalIdentifier, FieldValues, Value};
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, SearchOptions};
 use crisol_security::{PermissionEngine, PermissionPolicy, UserContextLoader};
@@ -50,7 +50,10 @@ impl PermissionFixture {
     }
 
     pub(crate) async fn reference(&self, environment: &mut Environment, xml_id: &str) -> i64 {
-        environment.reference(xml_id).await.unwrap()
+        environment
+            .reference(&ExternalIdentifier::parse(xml_id).unwrap())
+            .await
+            .unwrap()
     }
 
     pub(crate) async fn user(

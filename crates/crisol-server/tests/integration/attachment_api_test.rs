@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
-use crisol_core::{Domain, FieldValues};
+use crisol_core::{Domain, ExternalIdentifier, FieldValues};
 use crisol_loader::{ModuleInstaller, TranslationCatalog};
 use crisol_module_base::BaseModule;
 use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryHandle, SearchOptions};
@@ -34,7 +34,12 @@ impl AttachmentTestServer {
                 .unwrap();
             let mut groups = Vec::new();
             for group in ["base.group_user", "base.group_partner_manager"] {
-                groups.push(environment.reference(group).await.unwrap());
+                groups.push(
+                    environment
+                        .reference(&ExternalIdentifier::parse(group).unwrap())
+                        .await
+                        .unwrap(),
+                );
             }
             let company = environment
                 .search("res.company", &Domain::all(), &SearchOptions::new())

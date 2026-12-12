@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use chrono::Utc;
+use crisol_core::ExternalIdentifier;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, ExternalIdentifierRecord};
 use sqlx::Row;
@@ -19,6 +20,7 @@ impl SessionLoader {
     ) -> Result<PermissionSubject, SecurityError> {
         let mut parameters = SqlParameters::new();
         let digest = parameters.push_text(&token.digest());
+        let group_model = parameters.push_text(UserContextLoader::GROUP_MODEL);
         let granted = GroupClosure::granted_to("SELECT \"user_id\" FROM session")?;
         let user_companies = SqlIdentifier::quote(SecuritySchema::USER_COMPANIES)?;
         let users = SqlIdentifier::quote(SecuritySchema::USERS)?;
@@ -32,15 +34,18 @@ impl SessionLoader {
                  WHERE s.\"token_hash\" = {digest} AND s.\"expires_at\" > now() \
                    AND s.\"second_factor_pending\" IS NOT TRUE \
                  LIMIT 1), \
-             {granted} \
+             {granted}, \
+             identified AS ( \
+                 SELECT d.\"id\", d.\"res_id\" AS \"group_id\", d.\"module\", d.\"name\" \
+                 FROM {external_identifiers} d JOIN granted ON d.\"res_id\" = granted.\"id\" \
+                 WHERE d.\"model\" = {group_model}) \
              SELECT session.\"id\", u.\"id\", u.\"login\", p.\"name\", p.\"lang\", p.\"tz\", \
                     u.\"company_id\", u.\"partner_id\", \
                     ARRAY(SELECT c.\"company_id\" FROM {user_companies} c \
                           WHERE c.\"user_id\" = u.\"id\" ORDER BY c.\"company_id\"), \
                     ARRAY(SELECT id FROM granted ORDER BY id), \
-                    ARRAY(SELECT d.\"module\" || '.' || d.\"name\" FROM granted \
-                          JOIN {external_identifiers} d ON d.\"model\" = 'res.groups' AND d.\"res_id\" = granted.id \
-                          ORDER BY granted.id), \
+                    ARRAY(SELECT \"module\" FROM identified ORDER BY \"group_id\", \"id\"), \
+                    ARRAY(SELECT \"name\" FROM identified ORDER BY \"group_id\", \"id\"), \
                     COALESCE((SELECT max(\"generation\") FROM {permission_state}), 0) \
              FROM session JOIN {users} u ON u.\"id\" = session.\"user_id\" AND u.\"active\" \
              JOIN {partners} p ON p.\"id\" = u.\"partner_id\""
@@ -66,13 +71,18 @@ impl SessionLoader {
             company_id,
             company_ids,
             group_ids: row.try_get(9)?,
-            group_xml_ids: row.try_get(10)?,
+            group_xml_ids: row
+                .try_get::<Vec<String>, _>(10)?
+                .into_iter()
+                .zip(row.try_get::<Vec<String>, _>(11)?)
+                .map(|(module, name)| ExternalIdentifier::new(module, name))
+                .collect(),
         };
         Ok(PermissionSubject {
             user: Arc::new(user),
             partner_id: row.try_get(7)?,
             today: Utc::now().date_naive(),
-            generation: row.try_get(11)?,
+            generation: row.try_get(12)?,
         })
     }
 }

@@ -84,7 +84,7 @@ impl AttachmentRule {
         environment: &mut Environment,
         subject: &PermissionSubject,
     ) -> Result<bool, SecurityError> {
-        let system = environment.reference_optional(BaseGroups::SYSTEM).await?;
+        let system = environment.reference_optional(&BaseGroups::SYSTEM).await?;
         Ok(system.is_some_and(|group_id| subject.user.group_ids.contains(&group_id)))
     }
 }

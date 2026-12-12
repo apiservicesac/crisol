@@ -58,10 +58,7 @@ async fn data_files_load_translations_of_record_values() {
 
     let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
     let identifier = ExternalIdentifier::from_static("country_data.pe");
-    let id = environment
-        .reference(&identifier.to_string())
-        .await
-        .unwrap();
+    let id = environment.reference(&identifier).await.unwrap();
     for (language, expected) in [
         ("en_US", "Peru"),
         ("es_PE", "Perú"),

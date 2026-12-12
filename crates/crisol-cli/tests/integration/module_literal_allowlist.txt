@@ -22,7 +22,6 @@
 1 crates/crisol-security/src/authentication/device_tracker.rs res.device.log
 1 crates/crisol-security/src/authentication/device_tracker.rs res_device
 1 crates/crisol-security/src/authentication/device_tracker.rs res_device_log
-1 crates/crisol-security/src/authentication/session_loader.rs res.groups
 1 crates/crisol-security/src/permissions/permission_policy.rs res.groups
 1 crates/crisol-security/src/permissions/permission_policy.rs res.users
 1 crates/crisol-security/src/security_schema.rs res_company_users_rel
@@ -38,7 +37,6 @@
 1 crates/crisol-server/src/endpoints/permission_endpoints.rs res.groups.privilege
 1 crates/crisol-server/src/endpoints/report_endpoints.rs ir.actions.report
 1 crates/crisol-server/src/endpoints/session_endpoints.rs res.company
-1 crates/crisol-server/src/interface_groups.rs res.groups
 1 crates/crisol-server/src/openapi/openapi_document.rs base.group_no_one
 1 crates/crisol-server/src/second_factor.rs res.users
 1 crates/crisol-server/src/views/window_action_reader.rs ir.actions.act_window

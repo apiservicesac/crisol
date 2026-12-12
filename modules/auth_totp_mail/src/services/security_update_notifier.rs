@@ -1,5 +1,5 @@
 use chrono::Utc;
-use crisol_core::{BoxFuture, CodeTerm, FieldValues, ServerDateFormat, Value};
+use crisol_core::{BoxFuture, CodeTerm, ExternalIdentifier, FieldValues, ServerDateFormat, Value};
 use crisol_module_base::models::User;
 use crisol_module_mail::services::TemplateMailer;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
@@ -9,7 +9,8 @@ pub struct SecurityUpdateNotifier;
 
 impl SecurityUpdateNotifier {
     pub const SECRET_FIELD: &'static str = "totp_secret";
-    pub const TEMPLATE: &'static str = "auth_totp_mail.account_security_alert";
+    pub const TEMPLATE: ExternalIdentifier =
+        ExternalIdentifier::from_static("auth_totp_mail.account_security_alert");
     pub const ACTIVATED_SUBJECT: CodeTerm =
         CodeTerm::new("auth_totp_mail", "Security Update: 2FA Activated", file!());
     pub const ACTIVATED: CodeTerm = CodeTerm::new(
@@ -39,7 +40,7 @@ impl SecurityUpdateNotifier {
         user_ids: &[i64],
         activated: bool,
     ) -> Result<(), OrmError> {
-        let Ok(template_id) = environment.reference(Self::TEMPLATE).await else {
+        let Ok(template_id) = environment.reference(&Self::TEMPLATE).await else {
             return Ok(());
         };
         let (subject, content) = if activated {

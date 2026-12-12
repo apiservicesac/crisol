@@ -244,7 +244,7 @@ impl TotpActivation {
         let context = environment
             .as_superuser(async |environment| UserContextLoader::load(environment, user_id).await)
             .await;
-        Ok(context.is_ok_and(|context| context.has_group(BaseGroups::ACCESS_RIGHTS)))
+        Ok(context.is_ok_and(|context| context.has_group(&BaseGroups::ACCESS_RIGHTS)))
     }
 
     fn host(base_url: &str) -> String {

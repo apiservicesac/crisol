@@ -21,7 +21,7 @@ impl TotpMailPolicy {
                         UserContextLoader::load(environment, user_id).await
                     })
                     .await;
-                Ok(context.is_ok_and(|context| context.has_group(BaseGroups::INTERNAL_USER)))
+                Ok(context.is_ok_and(|context| context.has_group(&BaseGroups::INTERNAL_USER)))
             }
             _ => Ok(false),
         }

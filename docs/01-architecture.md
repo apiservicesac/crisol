@@ -144,8 +144,8 @@ crisol/
 ├── Makefile                      # toolchain in Docker
 ├── crates/
 │   ├── crisol-core/              # metadata, no database: values (Value::from_json), fields, models,
-│   │                             # domains, ModuleManifest (manifest.toml), BoxFuture, LanguageChain,
-│   │                             # GroupExpression, BaseGroups, ServerDateFormat
+│   │                             # domains, ModuleManifest (manifest.toml), ExternalIdentifier, BoxFuture,
+│   │                             # LanguageChain, GroupExpression, BaseGroups, ServerDateFormat
 │   ├── crisol-transport/         # the outside world, no database: HttpClient and its egress policy,
 │   │                             # SmtpDelivery, PdfMerger, ImageProcessor, MimeSniffer, DeliveryFailure
 │   ├── crisol-expression/        # the Python subset of views, QWeb and Odoo domains: lexer, parser,
@@ -154,7 +154,8 @@ crisol/
 │   ├── crisol-qweb/              # QWeb engine: expressions/, templates/, rendering/, values/
 │   ├── crisol-orm/               # registry and its extension points (observers, view processors,
 │   │                             # routes, precision provider), Environment (as_superuser, reference,
-│   │                             # EnvironmentContext, EnvironmentServices), set-based SQL, schema sync;
+│   │                             # EnvironmentContext, EnvironmentServices), set-based SQL, schema sync,
+│   │                             # ir.model.data (ExternalIdentifierRecord, ExternalIdentifierStore);
 │   │                             # `sql` is its only public module (raw SQL for the kernel)
 │   ├── crisol-macros/            # #[model], #[extend], #[methods], #[module(manifest = "manifest.toml")]
 │   ├── crisol-security/          # authentication/, permissions/, grants/, users/; SecuritySchema
@@ -205,7 +206,7 @@ flowchart BT
     views --> expression
     qweb --> core & expression & views
     macros --> core
-    orm --> core & transport & views
+    orm --> core & transport & views & macros
     security --> orm
     jobs --> orm & security & macros
     loader --> orm & views & expression
@@ -216,7 +217,7 @@ flowchart BT
 ```
 
 
-- **The kernel does not know `base`.** No crate under `crates/` depends on a module (`crisol-testkit` included); tests that need `base` list it as their own dev-dependency. Where kernel SQL must touch a table `base` declares, the crate owns the model (`crisol-jobs` declares `crisol.job` and `ir.cron`; base registers them and adds its relations with `#[extend]`) or names the table through a checked contract (`SecuritySchema`, tested against base's registry).
+- **The kernel does not know `base`.** No crate under `crates/` depends on a module (`crisol-testkit` included); tests that need `base` list it as their own dev-dependency. Where kernel SQL must touch a table `base` declares, the crate owns the model (`crisol-orm` declares `ir.model.data`, `crisol-jobs` declares `crisol.job` and `ir.cron`; base registers them and adds its relations with `#[extend]`) or names the table through a checked contract (`SecuritySchema`, tested against base's registry).
 - **A guard keeps module names out of the kernel.** `crates/crisol-cli/tests/integration/module_literal_guard_test.rs` reads every string literal of `crates/*/src` and fails on a word that belongs to a module: a model a module declares (`res.partner`), its table (`res_partner`, `res_groups_users_rel`) or anything under a module's namespace (`base.group_user`, `web.base.url`). The models the kernel crates own are exempt (`ModuleVocabulary::KERNEL_OWNED_MODELS`: `ir.model*`, `ir.module.*`, `ir.ui.view`, `ir.attachment`, `res.lang`, `auth.session`, `crisol.grant`, `crisol.field.access`, `crisol.permission.state`, `crisol.job`, `ir.cron`, `ir.cron.trigger`). The words the kernel still spells are listed in `module_literal_allowlist.txt` next to the test; the list only shrinks, and an entry the code no longer needs fails until it is removed (`make snapshots` lowers it).
 - **`base` holds no infrastructure.** HTTP, SMTP, PDF merging, images and MIME live in `crisol-transport`; `base` reads its settings (`MailServerSettings`) and calls it.
 - **The server only transports.** Business rules of modules reach requests through registry extension points: record observers (language activation, the chatter), view processors (tax ID label, address format), sign-in observers (`web.base.url`) and module routes (`ModuleRoute`: signup links, the second factor; `docs/03-api.md`). The server keeps authentication, sessions and cookies, attempt limits, (de)serialization and the generic endpoints.

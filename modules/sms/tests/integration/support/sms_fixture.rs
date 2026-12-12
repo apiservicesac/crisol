@@ -1,4 +1,4 @@
-use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_core::{DomainParser, ExternalIdentifier, FieldValues, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_base::services::ConfigParameters;
 use crisol_module_mail::MailModule;
@@ -23,7 +23,10 @@ impl SmsFixture {
         )
         .await;
         let mut environment = database.company_environment().await;
-        let admin = environment.reference("base.user_admin").await.unwrap();
+        let admin = environment
+            .reference(&ExternalIdentifier::from_static("base.user_admin"))
+            .await
+            .unwrap();
         let mut environment = environment.with_context(|context| context.with_user(admin));
         let peru = Self::peru(&mut environment).await;
         let company_partner = environment
@@ -46,7 +49,10 @@ impl SmsFixture {
     }
 
     pub async fn peru(environment: &mut Environment) -> i64 {
-        environment.reference("base.pe").await.unwrap()
+        environment
+            .reference(&ExternalIdentifier::from_static("base.pe"))
+            .await
+            .unwrap()
     }
 
     pub async fn use_http_gateway(environment: &mut Environment, url: &str) {

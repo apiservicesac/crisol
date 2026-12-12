@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{CrisolError, Domain, FieldValues, Value};
+use crisol_core::{CrisolError, Domain, ExternalIdentifier, FieldValues, Value};
 use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_qweb::{CompiledTemplate, TemplateCompiler};
@@ -19,11 +19,16 @@ impl QwebTemplateStore {
         name: &str,
         language: &str,
     ) -> Result<Arc<CompiledTemplate>, OrmError> {
+        let unknown = || CrisolError::Missing(format!("The template {name} does not exist."));
         let view_id = match name.parse::<i64>() {
             Ok(view_id) => view_id,
-            Err(_) => environment.reference(name).await.map_err(|_| {
-                CrisolError::Missing(format!("The template {name} does not exist."))
-            })?,
+            Err(_) => {
+                let template = ExternalIdentifier::parse(name).map_err(|_| unknown())?;
+                environment
+                    .reference(&template)
+                    .await
+                    .map_err(|_| unknown())?
+            }
         };
         let (database, stamp) = Self::stamp(environment).await?;
         let key = (database, view_id, language.to_owned());

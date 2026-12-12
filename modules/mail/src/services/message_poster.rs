@@ -39,9 +39,9 @@ impl MessagePoster {
         };
         let mut subtypes = BTreeMap::new();
         for (_, posted) in messages {
-            if !subtypes.contains_key(&posted.subtype_xmlid) {
-                let subtype_id = environment.reference(&posted.subtype_xmlid).await?;
-                subtypes.insert(posted.subtype_xmlid.clone(), subtype_id);
+            if !subtypes.contains_key(&posted.subtype) {
+                let subtype_id = environment.reference(&posted.subtype).await?;
+                subtypes.insert(posted.subtype.clone(), subtype_id);
             }
         }
         let res_ids: Vec<i64> = messages
@@ -60,7 +60,7 @@ impl MessagePoster {
                 .with("res_id", *res_id)
                 .with("body", posted.body.as_str())
                 .with("message_type", posted.message_type.as_str())
-                .with("subtype_id", subtypes[&posted.subtype_xmlid])
+                .with("subtype_id", subtypes[&posted.subtype])
                 .with("is_internal", posted.is_note())
                 .with("date", Value::DateTime(Utc::now()))
                 .with(
@@ -118,12 +118,7 @@ impl MessagePoster {
             .iter()
             .zip(messages)
             .map(|(message_id, (res_id, posted))| {
-                (
-                    *message_id,
-                    *res_id,
-                    subtypes[&posted.subtype_xmlid],
-                    posted,
-                )
+                (*message_id, *res_id, subtypes[&posted.subtype], posted)
             })
             .collect();
         RecipientNotifier::notify_many(environment, model, &notified, author_id).await?;

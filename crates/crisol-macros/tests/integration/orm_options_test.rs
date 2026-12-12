@@ -4,8 +4,8 @@ use crate::support::TestDatabase;
 use chrono::{DateTime, NaiveDate, Utc};
 use crisol_core::typed::{Binary, Html, Image, Many2one, Properties};
 use crisol_core::{
-    CodeTerm, CrisolError, DynamicDefault, FieldDefault, FieldDefinition, FieldKind, FieldValues,
-    ModelDefinition, ModuleManifest, OnDelete, UserMessage, Value,
+    CodeTerm, CrisolError, DynamicDefault, ExternalIdentifier, FieldDefault, FieldDefinition,
+    FieldKind, FieldValues, ModelDefinition, ModuleManifest, OnDelete, UserMessage, Value,
 };
 use crisol_macros::{extend, methods, model};
 use crisol_orm::{DiskAttachmentStore, Module, OrmError, RegistryBuilder};
@@ -277,12 +277,21 @@ fn field_options_become_definition_calls() {
         discount.implied_group.as_deref(),
         Some("sale.group_discount")
     );
-    assert_eq!(discount.groups(), ["base.group_user", "base.group_portal"]);
+    assert_eq!(
+        discount.groups().unwrap(),
+        [
+            ExternalIdentifier::from_static("base.group_user"),
+            ExternalIdentifier::from_static("base.group_portal")
+        ]
+    );
     assert_eq!(
         parameters("default_note").default_model.as_deref(),
         Some("sale.order")
     );
-    assert_eq!(parameters("default_note").groups(), ["base.group_user"]);
+    assert_eq!(
+        parameters("default_note").groups().unwrap(),
+        [ExternalIdentifier::from_static("base.group_user")]
+    );
     let thumbnail = field("avatar_128");
     assert_eq!(thumbnail.resized_from.as_deref(), Some("avatar"));
     assert!(thumbnail.related.is_none() && thumbnail.readonly);

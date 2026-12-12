@@ -1,4 +1,4 @@
-use crate::BaseGroups;
+use crate::{BaseGroups, CrisolError, ExternalIdentifier};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SettingsParameters {
@@ -9,13 +9,15 @@ pub struct SettingsParameters {
 }
 
 impl SettingsParameters {
-    pub fn groups(&self) -> Vec<&str> {
-        self.group
-            .as_deref()
-            .unwrap_or(BaseGroups::INTERNAL_USER)
+    pub fn groups(&self) -> Result<Vec<ExternalIdentifier>, CrisolError> {
+        let Some(groups) = &self.group else {
+            return Ok(vec![BaseGroups::INTERNAL_USER]);
+        };
+        groups
             .split(',')
             .map(str::trim)
             .filter(|group| !group.is_empty())
+            .map(ExternalIdentifier::parse)
             .collect()
     }
 }

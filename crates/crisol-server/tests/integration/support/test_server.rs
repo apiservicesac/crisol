@@ -3,7 +3,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
-use crisol_core::{Domain, FieldValues};
+use crisol_core::{Domain, ExternalIdentifier, FieldValues};
 use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
 use crisol_module_base::BaseModule;
 use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryHandle, SearchOptions};
@@ -99,7 +99,10 @@ impl TestServer {
 
     pub(crate) async fn reference(&self, xml_id: &str) -> i64 {
         let mut environment = self.database.environment().await;
-        environment.reference(xml_id).await.unwrap()
+        environment
+            .reference(&ExternalIdentifier::parse(xml_id).unwrap())
+            .await
+            .unwrap()
     }
 
     pub(crate) async fn menu_names(&self, cookie: &str, developer_mode: bool) -> Vec<String> {

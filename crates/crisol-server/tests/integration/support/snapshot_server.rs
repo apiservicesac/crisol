@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{Domain, FieldValues, Value as FieldValue};
+use crisol_core::{Domain, ExternalIdentifier, FieldValues, Value as FieldValue};
 use crisol_loader::{
     DataFileLoader, LanguageInstaller, LoadedIdentifiers, ModuleInstaller, TranslationCatalog,
     TranslationOverwrite,
@@ -102,9 +102,17 @@ impl SnapshotServer {
     async fn create_demo(environment: &mut Environment) {
         let mut groups = Vec::new();
         for group in ["base.group_user", "base.group_partner_manager"] {
-            groups.push(environment.reference(group).await.unwrap());
+            groups.push(
+                environment
+                    .reference(&ExternalIdentifier::parse(group).unwrap())
+                    .await
+                    .unwrap(),
+            );
         }
-        let company = environment.reference("base.main_company").await.unwrap();
+        let company = environment
+            .reference(&ExternalIdentifier::from_static("base.main_company"))
+            .await
+            .unwrap();
         environment
             .create(
                 "res.users",
@@ -146,6 +154,9 @@ impl SnapshotServer {
 
     pub(crate) async fn reference(&self, xml_id: &str) -> i64 {
         let mut environment = self.database.environment().await;
-        environment.reference(xml_id).await.unwrap()
+        environment
+            .reference(&ExternalIdentifier::parse(xml_id).unwrap())
+            .await
+            .unwrap()
     }
 }

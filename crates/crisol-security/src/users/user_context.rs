@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::GroupExpression;
+use crisol_core::{ExternalIdentifier, GroupExpression};
 use crisol_orm::Environment;
 use serde::Serialize;
 
@@ -19,7 +19,7 @@ pub struct UserContext {
     pub company_id: i64,
     pub company_ids: Vec<i64>,
     pub group_ids: Vec<i64>,
-    pub group_xml_ids: Vec<String>,
+    pub group_xml_ids: Vec<ExternalIdentifier>,
 }
 
 impl UserContext {
@@ -54,11 +54,12 @@ impl UserContext {
             .with_access_policy(policy)
     }
 
-    pub fn has_group(&self, xml_id: &str) -> bool {
-        self.group_xml_ids.iter().any(|group| group == xml_id)
+    pub fn has_group(&self, group: &ExternalIdentifier) -> bool {
+        self.group_xml_ids.contains(group)
     }
 
     pub fn matches_groups(&self, expression: &str) -> bool {
-        GroupExpression::parse(expression).matches(|group| self.has_group(group))
+        GroupExpression::parse(expression)
+            .matches(|group| self.group_xml_ids.iter().any(|known| *known == *group))
     }
 }

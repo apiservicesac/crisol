@@ -1,4 +1,4 @@
-use crisol_core::{CrisolError, FieldDefinition, FieldKind, Value};
+use crisol_core::{CrisolError, ExternalIdentifier, FieldDefinition, FieldKind, Value};
 use crisol_orm::ModelSchema;
 
 use crate::services::SettingKind;
@@ -64,10 +64,9 @@ impl SettingsField {
             if !switch {
                 return Err(invalid("a group_ field must be a boolean or a selection"));
             }
-            let groups = settings.groups().into_iter().map(str::to_owned).collect();
             SettingKind::Group {
-                groups,
-                implied_group,
+                groups: settings.groups()?,
+                implied_group: ExternalIdentifier::parse(&implied_group)?,
             }
         } else if let Some(module) = name.strip_prefix(Self::MODULE_PREFIX) {
             if !switch {

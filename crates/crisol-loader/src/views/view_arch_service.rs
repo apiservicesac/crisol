@@ -19,7 +19,7 @@ impl ViewArchService {
         let identifier = ExternalIdentifier::parse(xml_id)?;
         let unknown = || LoaderError::UnknownExternalIdentifier(identifier.to_string());
         let view_id = environment
-            .reference_optional(&identifier.to_string())
+            .reference_optional(&identifier)
             .await?
             .ok_or_else(unknown)?;
         let view = environment

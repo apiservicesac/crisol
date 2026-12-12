@@ -98,7 +98,7 @@ impl ApiKeyDescription {
         let context = environment
             .as_superuser(async |environment| UserContextLoader::load(environment, user_id).await)
             .await;
-        let internal = context.is_ok_and(|context| context.has_group(BaseGroups::INTERNAL_USER));
+        let internal = context.is_ok_and(|context| context.has_group(&BaseGroups::INTERNAL_USER));
         if internal {
             Ok(())
         } else {

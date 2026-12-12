@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_core::{DomainParser, ExternalIdentifier, FieldValues, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_mail::MailModule;
 use crisol_orm::{Environment, SearchOptions};
@@ -41,9 +41,14 @@ impl MailFixture {
         login: &str,
         notification_type: &str,
     ) -> (i64, i64) {
-        let internal = environment.reference("base.group_user").await.unwrap();
+        let internal = environment
+            .reference(&ExternalIdentifier::from_static("base.group_user"))
+            .await
+            .unwrap();
         let contact_creation = environment
-            .reference("base.group_partner_manager")
+            .reference(&ExternalIdentifier::from_static(
+                "base.group_partner_manager",
+            ))
             .await
             .unwrap();
         let user_id = environment
@@ -191,6 +196,9 @@ impl MailFixture {
     }
 
     pub(crate) async fn reference(&self, environment: &mut Environment, xml_id: &str) -> i64 {
-        environment.reference(xml_id).await.unwrap()
+        environment
+            .reference(&ExternalIdentifier::parse(xml_id).unwrap())
+            .await
+            .unwrap()
     }
 }

@@ -1,4 +1,4 @@
-use crisol_core::{CodeTerm, UserMessage, Value};
+use crisol_core::{CodeTerm, ExternalIdentifier, UserMessage, Value};
 use crisol_module_base::models::User;
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
@@ -9,8 +9,10 @@ use super::{SignupTokens, SignupUrl};
 pub struct SignupInvitations;
 
 impl SignupInvitations {
-    pub const INVITATION_TEMPLATE: &'static str = "auth_signup.set_password_email";
-    pub const RESET_TEMPLATE: &'static str = "auth_signup.reset_password_email";
+    pub const INVITATION_TEMPLATE: ExternalIdentifier =
+        ExternalIdentifier::from_static("auth_signup.set_password_email");
+    pub const RESET_TEMPLATE: ExternalIdentifier =
+        ExternalIdentifier::from_static("auth_signup.reset_password_email");
     pub const RESET_SENT: CodeTerm = CodeTerm::new(
         "auth_signup",
         "A reset password link was sent by email",
@@ -87,7 +89,7 @@ impl SignupInvitations {
             };
             let token = SignupTokens::prepare(environment, partner_id, signup_type).await?;
             let url = SignupUrl::of(environment, &token).await?;
-            let template_id = environment.reference(template).await?;
+            let template_id = environment.reference(&template).await?;
             let mail_id = TemplateMailer::send_mail(
                 environment,
                 template_id,

@@ -1,4 +1,4 @@
-use crisol_core::FieldValues;
+use crisol_core::{ExternalIdentifier, FieldValues};
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
 use crisol_module_base::BaseModule;
 use crisol_module_base::services::QwebRendering;
@@ -67,7 +67,7 @@ async fn templates_render_records_with_their_formats_and_extensions() {
         .unwrap();
     let doc = QwebRecords::new("res.partner", vec![parent]);
     let name_template = environment
-        .reference("base.test_partner_name")
+        .reference(&ExternalIdentifier::from_static("base.test_partner_name"))
         .await
         .unwrap();
     let html = QwebRendering::render(

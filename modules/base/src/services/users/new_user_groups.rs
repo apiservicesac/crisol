@@ -1,4 +1,4 @@
-use crisol_core::{BaseGroups, BoxFuture, FieldValues, Value};
+use crisol_core::{BaseGroups, BoxFuture, ExternalIdentifier, FieldValues, Value};
 use crisol_orm::{DefaultsProvider, Environment, OrmError};
 
 use crate::models::User;
@@ -7,14 +7,15 @@ use crate::services::GroupImplication;
 pub struct NewUserGroups;
 
 impl NewUserGroups {
-    pub const DEFAULT_GROUP: &'static str = "base.default_user_group";
+    pub const DEFAULT_GROUP: ExternalIdentifier =
+        ExternalIdentifier::from_static("base.default_user_group");
 
     async fn groups(environment: &mut Environment) -> Result<FieldValues, OrmError> {
         let mut group_ids = Vec::new();
-        if let Ok(internal) = environment.reference(BaseGroups::INTERNAL_USER).await {
+        if let Ok(internal) = environment.reference(&BaseGroups::INTERNAL_USER).await {
             group_ids.push(internal);
         }
-        if let Ok(default_group) = environment.reference(Self::DEFAULT_GROUP).await {
+        if let Ok(default_group) = environment.reference(&Self::DEFAULT_GROUP).await {
             let implied = GroupImplication::all_implied(environment, &[default_group]).await?;
             group_ids.extend(implied.into_iter().filter(|id| *id != default_group));
         }

@@ -201,30 +201,26 @@ impl Environment {
         Ok(self.transaction.rollback().await?)
     }
 
-    pub async fn reference(&mut self, xml_id: &str) -> Result<i64, OrmError> {
-        self.reference_optional(xml_id)
-            .await?
-            .ok_or_else(|| Self::unknown_reference(xml_id))
+    pub async fn reference(&mut self, identifier: &ExternalIdentifier) -> Result<i64, OrmError> {
+        self.reference_optional(identifier).await?.ok_or_else(|| {
+            CrisolError::Missing(format!("External ID not found in the system: {identifier}"))
+                .into()
+        })
     }
 
-    pub async fn reference_optional(&mut self, xml_id: &str) -> Result<Option<i64>, OrmError> {
-        let identifier =
-            ExternalIdentifier::parse(xml_id).map_err(|_| Self::unknown_reference(xml_id))?;
-        ExternalIdentifierStore::resolve(self, &identifier, None).await
+    pub async fn reference_optional(
+        &mut self,
+        identifier: &ExternalIdentifier,
+    ) -> Result<Option<i64>, OrmError> {
+        ExternalIdentifierStore::resolve(self, identifier, None).await
     }
 
     pub async fn reference_in(
         &mut self,
         model: &str,
-        xml_id: &str,
+        identifier: &ExternalIdentifier,
     ) -> Result<Option<i64>, OrmError> {
-        let identifier =
-            ExternalIdentifier::parse(xml_id).map_err(|_| Self::unknown_reference(xml_id))?;
-        ExternalIdentifierStore::resolve(self, &identifier, Some(model)).await
-    }
-
-    fn unknown_reference(xml_id: &str) -> OrmError {
-        CrisolError::Missing(format!("External ID not found in the system: {xml_id}")).into()
+        ExternalIdentifierStore::resolve(self, identifier, Some(model)).await
     }
 
     pub async fn field_digits(

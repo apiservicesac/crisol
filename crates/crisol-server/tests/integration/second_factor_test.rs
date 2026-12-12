@@ -4,7 +4,7 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use crisol_core::ModuleManifest;
-use crisol_core::{BoxFuture, Domain, FieldValues};
+use crisol_core::{BoxFuture, Domain, ExternalIdentifier, FieldValues};
 use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
 use crisol_module_base::BaseModule;
 use crisol_orm::{
@@ -121,7 +121,9 @@ impl ModuleRoute for FakeRoute {
                     RouteResponse::Refused("No outgoing mail server is configured.".to_owned())
                 }
                 FakeAnswer::Signup => RouteResponse::SignIn {
-                    user_id: environment.reference("base.user_admin").await?,
+                    user_id: environment
+                        .reference(&ExternalIdentifier::from_static("base.user_admin"))
+                        .await?,
                 },
                 FakeAnswer::Limited => RouteResponse::NoContent,
             })

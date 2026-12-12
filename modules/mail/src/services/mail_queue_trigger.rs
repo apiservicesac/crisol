@@ -1,5 +1,5 @@
 use chrono::Utc;
-use crisol_core::{BoxFuture, FieldValues, Value};
+use crisol_core::{BoxFuture, ExternalIdentifier, FieldValues, Value};
 use crisol_jobs::CronTrigger;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
@@ -8,7 +8,8 @@ use crate::models::Mail;
 pub struct MailQueueTrigger;
 
 impl MailQueueTrigger {
-    pub const CRON: &'static str = "mail.ir_cron_mail_scheduler_action";
+    pub const CRON: ExternalIdentifier =
+        ExternalIdentifier::from_static("mail.ir_cron_mail_scheduler_action");
 }
 
 impl RecordObserver for MailQueueTrigger {
@@ -30,7 +31,7 @@ impl RecordObserver for MailQueueTrigger {
     ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (model, ids);
         Box::pin(async move {
-            let Ok(cron_id) = environment.reference(Self::CRON).await else {
+            let Ok(cron_id) = environment.reference(&Self::CRON).await else {
                 return Ok(());
             };
             let created = environment

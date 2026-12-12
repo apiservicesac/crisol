@@ -1,4 +1,4 @@
-use crisol_core::{FieldValues, Value};
+use crisol_core::{ExternalIdentifier, FieldValues, Value};
 use crisol_module_base::BaseModule;
 use crisol_testkit::TestDatabase;
 
@@ -7,7 +7,7 @@ async fn paper_formats_give_their_printed_page_and_refuse_two_sizes() {
     let database = TestDatabase::with_modules("base_paper_format", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let euro = environment
-        .reference("base.paperformat_euro")
+        .reference(&ExternalIdentifier::from_static("base.paperformat_euro"))
         .await
         .unwrap();
     let company = environment
@@ -67,11 +67,11 @@ async fn reports_bind_to_models_and_list_under_their_paper_format() {
     let database = TestDatabase::with_modules("base_report_actions", &[&BaseModule]).await;
     let mut environment = database.environment().await;
     let euro = environment
-        .reference("base.paperformat_euro")
+        .reference(&ExternalIdentifier::from_static("base.paperformat_euro"))
         .await
         .unwrap();
     let partner_model = environment
-        .reference("base.model_res_partner")
+        .reference(&ExternalIdentifier::from_static("base.model_res_partner"))
         .await
         .unwrap();
     let report = environment

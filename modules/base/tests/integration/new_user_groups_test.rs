@@ -1,4 +1,4 @@
-use crisol_core::{FieldValues, Value};
+use crisol_core::{ExternalIdentifier, FieldValues, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_base::services::GroupImplication;
 use crisol_testkit::TestDatabase;
@@ -32,13 +32,16 @@ async fn new_user_groups(environment: &mut crisol_orm::Environment, login: &str)
 async fn new_users_get_internal_user_and_the_default_access_rights() {
     let database = TestDatabase::with_modules("base_new_user_groups", &[&BaseModule]).await;
     let mut environment = database.environment().await;
-    let internal = environment.reference("base.group_user").await.unwrap();
+    let internal = environment
+        .reference(&ExternalIdentifier::from_static("base.group_user"))
+        .await
+        .unwrap();
     let default_group = environment
-        .reference("base.default_user_group")
+        .reference(&ExternalIdentifier::from_static("base.default_user_group"))
         .await
         .unwrap();
     let export = environment
-        .reference("base.group_allow_export")
+        .reference(&ExternalIdentifier::from_static("base.group_allow_export"))
         .await
         .unwrap();
     assert_eq!(new_user_groups(&mut environment, "ana").await, [internal]);

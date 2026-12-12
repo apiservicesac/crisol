@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, DomainOperator, ExternalIdentifier, FieldValues, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
@@ -15,7 +15,10 @@ async fn database(label: &str) -> (TestDatabase, Environment) {
 }
 
 async fn country(environment: &mut Environment, xml_id: &str) -> i64 {
-    environment.reference(xml_id).await.unwrap()
+    environment
+        .reference(&ExternalIdentifier::parse(xml_id).unwrap())
+        .await
+        .unwrap()
 }
 
 async fn sanitized(environment: &mut Environment, partner_id: i64) -> Value {

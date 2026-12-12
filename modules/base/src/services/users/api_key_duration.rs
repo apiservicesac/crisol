@@ -91,7 +91,7 @@ impl ApiKeyDuration {
         user_id: i64,
     ) -> Result<Option<f64>, OrmError> {
         let context = UserContextLoader::load(environment, user_id).await?;
-        if context.has_group(BaseGroups::SYSTEM) {
+        if context.has_group(&BaseGroups::SYSTEM) {
             return Ok(None);
         }
         let groups = environment

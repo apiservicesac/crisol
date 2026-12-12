@@ -1,4 +1,4 @@
-use crisol_core::{CrisolError, FieldValues};
+use crisol_core::{CrisolError, ExternalIdentifier, FieldValues};
 use crisol_orm::OrmError;
 use serde_json::Value as Json;
 
@@ -7,7 +7,7 @@ pub struct PostedMessage {
     pub body: String,
     pub subject: Option<String>,
     pub message_type: String,
-    pub subtype_xmlid: String,
+    pub subtype: ExternalIdentifier,
     pub partner_ids: Vec<i64>,
     pub attachment_ids: Vec<i64>,
     pub mail_activity_type_id: Option<i64>,
@@ -19,18 +19,20 @@ impl PostedMessage {
     pub const COMMENT: &'static str = "comment";
     pub const NOTIFICATION: &'static str = "notification";
     pub const USER_NOTIFICATION: &'static str = "user_notification";
-    pub const DISCUSSION_SUBTYPE: &'static str = "mail.mt_comment";
-    pub const NOTE_SUBTYPE: &'static str = "mail.mt_note";
-    pub const ACTIVITIES_SUBTYPE: &'static str = "mail.mt_activities";
+    pub const DISCUSSION_SUBTYPE: ExternalIdentifier =
+        ExternalIdentifier::from_static("mail.mt_comment");
+    pub const NOTE_SUBTYPE: ExternalIdentifier = ExternalIdentifier::from_static("mail.mt_note");
+    pub const ACTIVITIES_SUBTYPE: ExternalIdentifier =
+        ExternalIdentifier::from_static("mail.mt_activities");
     pub const MESSAGE_TYPES: [&'static str; 3] =
         [Self::COMMENT, Self::NOTIFICATION, "auto_comment"];
 
-    pub fn new(body: &str, subtype_xmlid: &str) -> Self {
+    pub fn new(body: &str, subtype: ExternalIdentifier) -> Self {
         Self {
             body: body.to_owned(),
             subject: None,
             message_type: Self::COMMENT.to_owned(),
-            subtype_xmlid: subtype_xmlid.to_owned(),
+            subtype,
             partner_ids: Vec::new(),
             attachment_ids: Vec::new(),
             mail_activity_type_id: None,
@@ -78,15 +80,20 @@ impl PostedMessage {
                 .map(|values| values.iter().filter_map(Json::as_i64).collect())
                 .unwrap_or_default()
         };
-        let subtype_xmlid = text("subtype_xmlid").unwrap_or_else(|| Self::NOTE_SUBTYPE.to_owned());
-        if subtype_xmlid != Self::DISCUSSION_SUBTYPE && subtype_xmlid != Self::NOTE_SUBTYPE {
-            return Err(CrisolError::Validation(format!(
-                "Messages are posted with `{}` or `{}`, not `{subtype_xmlid}`.",
-                Self::DISCUSSION_SUBTYPE,
-                Self::NOTE_SUBTYPE
-            ))
-            .into());
-        }
+        let requested = text("subtype_xmlid");
+        let subtype = match &requested {
+            None => Self::NOTE_SUBTYPE,
+            Some(requested) => [Self::DISCUSSION_SUBTYPE, Self::NOTE_SUBTYPE]
+                .into_iter()
+                .find(|subtype| *subtype == **requested)
+                .ok_or_else(|| {
+                    CrisolError::Validation(format!(
+                        "Messages are posted with `{}` or `{}`, not `{requested}`.",
+                        Self::DISCUSSION_SUBTYPE,
+                        Self::NOTE_SUBTYPE
+                    ))
+                })?,
+        };
         let message_type = text("message_type").unwrap_or_else(|| Self::COMMENT.to_owned());
         if !Self::MESSAGE_TYPES.contains(&message_type.as_str()) {
             return Err(CrisolError::Validation(format!(
@@ -103,7 +110,7 @@ impl PostedMessage {
             body,
             subject: text("subject"),
             message_type,
-            subtype_xmlid,
+            subtype,
             partner_ids: ids("partner_ids"),
             attachment_ids,
             mail_activity_type_id: None,
@@ -113,6 +120,6 @@ impl PostedMessage {
     }
 
     pub fn is_note(&self) -> bool {
-        self.subtype_xmlid == Self::NOTE_SUBTYPE
+        self.subtype == Self::NOTE_SUBTYPE
     }
 }

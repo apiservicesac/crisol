@@ -33,7 +33,7 @@ impl BaseUrlRecorder {
         user_id: i64,
     ) -> Result<bool, OrmError> {
         let user = UserContextLoader::load(environment, user_id).await?;
-        Ok(user.has_group(BaseGroups::SYSTEM))
+        Ok(user.has_group(&BaseGroups::SYSTEM))
     }
 }
 

@@ -1,4 +1,4 @@
-use crisol_core::{FieldValues, Value};
+use crisol_core::{ExternalIdentifier, FieldValues, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_web::WebModule;
 use crisol_orm::Environment;
@@ -78,7 +78,7 @@ async fn administrators_set_the_theme_of_other_users() {
     let admin = database
         .environment()
         .await
-        .reference("base.user_admin")
+        .reference(&ExternalIdentifier::from_static("base.user_admin"))
         .await
         .unwrap();
 

@@ -81,7 +81,7 @@ impl ConfigSettings {
         arguments: Json,
     ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
-        let group_id = environment.reference(NewUserGroups::DEFAULT_GROUP).await?;
+        let group_id = environment.reference(&NewUserGroups::DEFAULT_GROUP).await?;
         Ok(json!({
             "type": WindowAction::NAME,
             "name": "Edit new user default group",

@@ -1,3 +1,5 @@
+use crisol_core::ExternalIdentifier;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SettingKind {
     Default {
@@ -5,8 +7,8 @@ pub enum SettingKind {
         field: String,
     },
     Group {
-        groups: Vec<String>,
-        implied_group: String,
+        groups: Vec<ExternalIdentifier>,
+        implied_group: ExternalIdentifier,
     },
     Module {
         module: String,
