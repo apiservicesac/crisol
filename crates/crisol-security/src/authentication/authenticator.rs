@@ -5,13 +5,13 @@ use crisol_orm::{Environment, ModelSchema, SearchOptions};
 use serde_json::json;
 
 use crate::{
-    PasswordDigest, SecurityError, SecuritySchema, SessionToken, UserContext, UserContextLoader,
+    PasswordDigest, SecurityError, SecuritySchema, Session, SessionToken, UserContext,
+    UserContextLoader,
 };
 
 pub struct Authenticator;
 
 impl Authenticator {
-    pub(crate) const SESSION_MODEL: &'static str = "auth.session";
     pub const SESSION_DAYS: i64 = 14;
     pub(crate) const PENDING_MINUTES: i64 = 15;
     const PASSWORD_HASH: &'static str = "password_hash";
@@ -58,9 +58,7 @@ impl Authenticator {
                 "expires_at",
                 Value::DateTime(Utc::now() + Duration::days(Self::SESSION_DAYS)),
             );
-        let session = environment
-            .create(Self::SESSION_MODEL, vec![session])
-            .await?;
+        let session = environment.create(Session::NAME, vec![session]).await?;
         Self::record_login(environment, user_id).await?;
         let mut context = UserContextLoader::load(environment, user_id).await?;
         context.session_id = session.ids().first().copied();
@@ -80,9 +78,7 @@ impl Authenticator {
                 "expires_at",
                 Value::DateTime(Utc::now() + Duration::minutes(Self::PENDING_MINUTES)),
             );
-        environment
-            .create(Self::SESSION_MODEL, vec![session])
-            .await?;
+        environment.create(Session::NAME, vec![session]).await?;
         Ok(token)
     }
 
@@ -95,7 +91,7 @@ impl Authenticator {
             .and(Domain::later_than("expires_at", Utc::now()));
         let sessions = environment
             .search_read(
-                Self::SESSION_MODEL,
+                Session::NAME,
                 &domain,
                 &["user_id"],
                 &SearchOptions::new().limit(1),
@@ -119,7 +115,7 @@ impl Authenticator {
         user_id: i64,
     ) -> Result<UserContext, SecurityError> {
         environment
-            .browse(Self::SESSION_MODEL, vec![session_id])
+            .browse(Session::NAME, vec![session_id])
             .write(
                 environment,
                 FieldValues::new()
@@ -188,7 +184,7 @@ impl Authenticator {
     ) -> Result<(), SecurityError> {
         let domain = Domain::equal("token_hash", json!(token.digest()));
         let sessions = environment
-            .search(Self::SESSION_MODEL, &domain, &SearchOptions::new())
+            .search(Session::NAME, &domain, &SearchOptions::new())
             .await?;
         sessions.unlink(environment).await?;
         Ok(())
@@ -234,7 +230,7 @@ impl Authenticator {
         environment
             .as_superuser(async |environment| {
                 environment
-                    .search(Self::SESSION_MODEL, &domain, &SearchOptions::new())
+                    .search(Session::NAME, &domain, &SearchOptions::new())
                     .await?
                     .unlink(environment)
                     .await

@@ -1,8 +1,9 @@
 use crisol_core::{BoxFuture, FieldKind, Value};
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
+use crisol_security::Session;
 
-use crate::models::{Device, DeviceLog, Session};
+use crate::models::{Device, DeviceLog};
 use crate::services::DeviceRevocation;
 
 pub struct ExpiredSessionsCleanup;

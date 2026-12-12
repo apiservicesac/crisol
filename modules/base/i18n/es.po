@@ -18154,11 +18154,11 @@ msgstr "La contraseña con la que el usuario inicia sesión desde ahora"
 #. module: base
 #: model:ir.model.fields,help:base.field_auth_session__second_factor_pending
 msgid ""
-"The password was checked and the session waits for the second factor (Odoo's"
-" pre-authenticated session); it opens nothing until then"
+"The password was checked and the session waits for the second factor; it "
+"opens nothing until then"
 msgstr ""
-"La contraseña se comprobó y la sesión espera el segundo factor (la sesión "
-"preautenticada de Odoo); no abre nada hasta entonces"
+"La contraseña se comprobó y la sesión espera el segundo factor; no abre nada"
+" hasta entonces"
 
 #. module: base
 #. odoo-python

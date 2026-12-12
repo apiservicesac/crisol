@@ -1,7 +1,8 @@
 use crisol_core::typed::{Many2many, Many2one, One2many};
 use crisol_macros::model;
+use crisol_security::{FieldPermission, Grant};
 
-use crate::models::{FieldPermission, Grant, GroupPrivilege, User};
+use crate::models::{GroupPrivilege, User};
 
 #[model(
     name = "res.groups",

@@ -8,11 +8,11 @@ use crisol_orm::{
     Environment, FieldAccessLevel, NamedPermission, Operation, OrmError, RecordSet, SearchOptions,
 };
 use crisol_security::{
-    AccessDecision, AccessExplanation, AccessReason, PermissionEngine, PermissionExplainer,
+    AccessDecision, AccessExplanation, AccessReason, Grant, PermissionEngine, PermissionExplainer,
 };
 use serde_json::{Value as Json, json};
 
-use crate::models::{AccessExplanationField, AccessExplanationLine, Grant, User, WindowAction};
+use crate::models::{AccessExplanationField, AccessExplanationLine, User, WindowAction};
 
 #[model(
     name = "crisol.access.explain",

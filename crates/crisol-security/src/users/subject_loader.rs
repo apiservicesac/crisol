@@ -6,7 +6,9 @@ use crisol_orm::Environment;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use sqlx::Row;
 
-use crate::{GroupClosure, PermissionSubject, SecurityError, SecuritySchema, UserContext};
+use crate::{
+    GroupClosure, PermissionState, PermissionSubject, SecurityError, SecuritySchema, UserContext,
+};
 
 pub(crate) struct SubjectLoader;
 
@@ -20,7 +22,7 @@ impl SubjectLoader {
         let user_id = parameters.push_value(&FieldKind::Integer, &Value::Integer(user.user_id))?;
         let granted = GroupClosure::granted_to(&user_id)?;
         let users = SqlIdentifier::quote(SecuritySchema::USERS)?;
-        let permission_state = SqlIdentifier::quote(SecuritySchema::PERMISSION_STATE)?;
+        let permission_state = SqlIdentifier::quote(PermissionState::TABLE)?;
         // Groups and generation come from one statement: the cache would keep older groups under a newer generation.
         let sql = format!(
             "WITH RECURSIVE {granted} \

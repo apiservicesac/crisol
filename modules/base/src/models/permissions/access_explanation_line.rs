@@ -1,8 +1,8 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
-use crisol_security::GrantEffect;
+use crisol_security::{Grant, GrantEffect};
 
-use crate::models::{AccessExplanationWizard, Grant};
+use crate::models::AccessExplanationWizard;
 
 #[model(
     name = "crisol.access.explain.line",

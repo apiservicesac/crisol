@@ -5,7 +5,7 @@ use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, FieldAccess, FieldAccessLevel};
 use sqlx::Row;
 
-use crate::{PermissionSubject, SecurityError, SecuritySchema};
+use crate::{FieldPermission, PermissionSubject, SecurityError};
 
 pub(crate) struct FieldAccessLoader;
 
@@ -20,7 +20,7 @@ impl FieldAccessLoader {
         let groups = parameters.push_ids(&subject.user.group_ids);
         let user =
             parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user.user_id))?;
-        let field_access = SqlIdentifier::quote(SecuritySchema::FIELD_ACCESS)?;
+        let field_access = SqlIdentifier::quote(FieldPermission::TABLE)?;
         let sql = format!(
             "SELECT f.\"field\", f.\"level\", \
                     CASE WHEN f.\"user_id\" IS NOT NULL THEN 2 WHEN f.\"group_id\" IS NOT NULL THEN 1 ELSE 0 END \

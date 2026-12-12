@@ -1,8 +1,9 @@
 use crisol_core::BoxFuture;
 use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{ChangeObserver, Environment, OrmError};
+use crisol_security::{FieldPermission, Grant, PermissionState};
 
-use crate::models::{FieldPermission, Grant, Group, PermissionState, User};
+use crate::models::{Group, User};
 
 pub struct PermissionGeneration;
 

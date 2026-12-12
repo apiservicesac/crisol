@@ -1,8 +1,5 @@
 use chrono::{DateTime, Utc};
-use crisol_core::typed::Many2one;
 use crisol_macros::model;
-
-use crate::models::User;
 
 #[model(
     name = "auth.session",
@@ -20,13 +17,6 @@ pub struct Session {
     )]
     pub token_hash: String,
     #[field(
-        string = "User",
-        help = "Owner of the session",
-        required,
-        on_delete = "cascade"
-    )]
-    pub user_id: Many2one<User>,
-    #[field(
         string = "Expires",
         help = "The session stops working after this moment",
         required
@@ -39,7 +29,7 @@ pub struct Session {
     pub identity_checked_at: Option<DateTime<Utc>>,
     #[field(
         string = "Second factor pending",
-        help = "The password was checked and the session waits for the second factor (Odoo's pre-authenticated session); it opens nothing until then"
+        help = "The password was checked and the session waits for the second factor; it opens nothing until then"
     )]
     pub second_factor_pending: bool,
 }

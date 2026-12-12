@@ -7,8 +7,8 @@ use crisol_orm::{Environment, ExternalIdentifierRecord};
 use sqlx::Row;
 
 use crate::{
-    GroupClosure, PermissionSubject, SecurityError, SecuritySchema, SessionToken, UserContext,
-    UserContextLoader,
+    GroupClosure, PermissionState, PermissionSubject, SecurityError, SecuritySchema, Session,
+    SessionToken, UserContext, UserContextLoader,
 };
 
 pub struct SessionLoader;
@@ -25,8 +25,8 @@ impl SessionLoader {
         let user_companies = SqlIdentifier::quote(SecuritySchema::USER_COMPANIES)?;
         let users = SqlIdentifier::quote(SecuritySchema::USERS)?;
         let partners = SqlIdentifier::quote(SecuritySchema::PARTNERS)?;
-        let sessions = SqlIdentifier::quote(SecuritySchema::SESSIONS)?;
-        let permission_state = SqlIdentifier::quote(SecuritySchema::PERMISSION_STATE)?;
+        let sessions = SqlIdentifier::quote(Session::TABLE)?;
+        let permission_state = SqlIdentifier::quote(PermissionState::TABLE)?;
         let external_identifiers = SqlIdentifier::quote(ExternalIdentifierRecord::TABLE)?;
         let sql = format!(
             "WITH RECURSIVE session AS ( \

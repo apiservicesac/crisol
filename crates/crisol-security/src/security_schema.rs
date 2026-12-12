@@ -1,4 +1,4 @@
-use crisol_orm::ExternalIdentifierRecord;
+use crate::{FieldPermission, Grant, Session};
 
 pub struct SecuritySchema;
 
@@ -9,12 +9,8 @@ impl SecuritySchema {
     pub(crate) const USER_GROUPS: &'static str = "res_groups_users_rel";
     pub(crate) const IMPLIED_GROUPS: &'static str = "res_groups_implied_rel";
     pub(crate) const USER_COMPANIES: &'static str = "res_company_users_rel";
-    pub(crate) const SESSIONS: &'static str = "auth_session";
-    pub(crate) const GRANTS: &'static str = "crisol_grant";
-    pub(crate) const FIELD_ACCESS: &'static str = "crisol_field_access";
-    pub(crate) const PERMISSION_STATE: &'static str = "crisol_permission_state";
 
-    pub const CONTRACT: [(&'static str, &'static [&'static str]); 11] = [
+    pub const CONTRACT: [(&'static str, &'static [&'static str]); 9] = [
         (
             Self::USERS,
             &[
@@ -34,41 +30,8 @@ impl SecuritySchema {
         (Self::USER_GROUPS, &["uid", "gid"]),
         (Self::IMPLIED_GROUPS, &["gid", "hid"]),
         (Self::USER_COMPANIES, &["user_id", "company_id"]),
-        (
-            Self::SESSIONS,
-            &[
-                "id",
-                "user_id",
-                "token_hash",
-                "expires_at",
-                "second_factor_pending",
-            ],
-        ),
-        (
-            Self::GRANTS,
-            &[
-                "id",
-                "name",
-                "model",
-                "effect",
-                "group_id",
-                "user_id",
-                "operations",
-                "scope",
-                "related_field",
-                "domain",
-                "active",
-                "write_date",
-            ],
-        ),
-        (
-            Self::FIELD_ACCESS,
-            &["field", "level", "user_id", "group_id", "active", "model"],
-        ),
-        (Self::PERMISSION_STATE, &["generation"]),
-        (
-            ExternalIdentifierRecord::TABLE,
-            &["module", "name", "model", "res_id"],
-        ),
+        (Session::TABLE, &["user_id"]),
+        (Grant::TABLE, &["group_id", "user_id"]),
+        (FieldPermission::TABLE, &["group_id", "user_id"]),
     ];
 }

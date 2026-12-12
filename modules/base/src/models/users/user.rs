@@ -3,11 +3,12 @@ use crisol_core::typed::{Html, Many2many, Many2one, One2many};
 use crisol_core::{CodeTerm, FieldValues, UserMessage, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, Operation, OrmError, RecordSet};
+use crisol_security::Grant;
 use serde_json::{Value as Json, json};
 
 use crate::models::{
-    ApiKey, ApiKeyDescription, Company, Device, Grant, Group, OwnPasswordChange, Partner,
-    UserSettings, WindowAction,
+    ApiKey, ApiKeyDescription, Company, Device, Group, OwnPasswordChange, Partner, UserSettings,
+    WindowAction,
 };
 use crate::services::{DeviceRevocation, IdentityCheck, UserInvitations};
 

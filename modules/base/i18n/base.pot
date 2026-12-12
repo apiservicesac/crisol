@@ -17556,8 +17556,8 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_auth_session__second_factor_pending
 msgid ""
-"The password was checked and the session waits for the second factor (Odoo's"
-" pre-authenticated session); it opens nothing until then"
+"The password was checked and the session waits for the second factor; it "
+"opens nothing until then"
 msgstr ""
 
 #. module: base

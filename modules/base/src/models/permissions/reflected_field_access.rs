@@ -1,7 +1,6 @@
 use crisol_core::typed::One2many;
 use crisol_macros::extend;
-
-use crate::models::FieldPermission;
+use crisol_security::FieldPermission;
 
 #[extend(model = "ir.model.fields")]
 pub struct ReflectedFieldAccess {

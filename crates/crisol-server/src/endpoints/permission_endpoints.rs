@@ -1,9 +1,10 @@
 use axum::Json;
 use axum::extract::{Path, State};
 use crisol_core::{Domain, FieldValues, Order, Value};
+use crisol_loader::ModuleCategory;
 use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Operation, SearchOptions};
-use crisol_security::{GrantLoader, PermissionExplainer, UserContextLoader};
+use crisol_security::{Grant, GrantLoader, PermissionExplainer, UserContextLoader};
 use serde_json::{Value as JsonValue, json};
 use sqlx::Row;
 
@@ -14,8 +15,6 @@ use crate::{ApiError, ApiResult, ServerState};
 pub(crate) struct PermissionEndpoints;
 
 impl PermissionEndpoints {
-    pub(crate) const GRANT_MODEL: &'static str = "crisol.grant";
-
     pub(crate) async fn operations(
         State(state): State<ServerState>,
         scope: RequestScope,
@@ -45,7 +44,7 @@ impl PermissionEndpoints {
         mut scope: RequestScope,
         Json(request): Json<ExplainRequest>,
     ) -> ApiResult {
-        scope.ensure(Self::GRANT_MODEL, &Operation::Read).await?;
+        scope.ensure(Grant::NAME, &Operation::Read).await?;
         state.registry.current().model(&request.model)?;
         let operation = Operation::parse(&request.operation).ok_or_else(|| {
             ApiError::bad_request(format!("invalid operation `{}`", request.operation))
@@ -71,7 +70,7 @@ impl PermissionEndpoints {
         mut scope: RequestScope,
         Json(request): Json<SimulateRequest>,
     ) -> ApiResult {
-        scope.ensure(Self::GRANT_MODEL, &Operation::Read).await?;
+        scope.ensure(Grant::NAME, &Operation::Read).await?;
         let environment = &mut scope.environment;
         let user = environment
             .as_superuser(async |environment| {
@@ -126,7 +125,7 @@ impl PermissionEndpoints {
         mut scope: RequestScope,
         Path(grant_id): Path<i64>,
     ) -> ApiResult {
-        scope.ensure(Self::GRANT_MODEL, &Operation::Read).await?;
+        scope.ensure(Grant::NAME, &Operation::Read).await?;
         let environment = &mut scope.environment;
         let grant = environment
             .as_superuser(async |environment| {
@@ -210,7 +209,7 @@ impl PermissionEndpoints {
         let options = SearchOptions::new();
         let categories = environment
             .search_read(
-                "ir.module.category",
+                ModuleCategory::NAME,
                 &Domain::all(),
                 &["name", "sequence"],
                 &options,

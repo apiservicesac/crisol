@@ -1,8 +1,7 @@
 use crisol_core::BoxFuture;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, ModuleMigration, OrmError};
-
-use crate::models::Grant;
+use crisol_security::Grant;
 
 pub struct MarkImportedGrants;
 

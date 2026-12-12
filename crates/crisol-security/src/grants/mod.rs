@@ -1,6 +1,7 @@
 mod grant_compiler;
 mod grant_effect;
 mod grant_loader;
+mod grant_operation_flag;
 mod grant_origin;
 mod grant_row;
 mod grant_scope;
@@ -12,6 +13,7 @@ mod granted_operations;
 pub(crate) use grant_compiler::GrantCompiler;
 pub use grant_effect::GrantEffect;
 pub use grant_loader::GrantLoader;
+pub(crate) use grant_operation_flag::GrantOperationFlag;
 pub use grant_origin::GrantOrigin;
 pub use grant_row::GrantRow;
 pub use grant_scope::GrantScope;

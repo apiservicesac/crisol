@@ -1,6 +1,6 @@
 use crisol_core::{Domain, ExternalIdentifier, FieldValues, Value};
 use crisol_orm::{Environment, ExternalIdentifierStore, ModelSchema, Operation, SearchOptions};
-use crisol_security::GrantEffect;
+use crisol_security::{Grant, GrantEffect};
 use serde_json::json;
 
 use crate::{
@@ -11,7 +11,6 @@ use crate::{
 pub struct AccessFileImporter;
 
 impl AccessFileImporter {
-    pub const GRANT_MODEL: &'static str = "crisol.grant";
     pub const IMPORTED_FROM: &'static str = "imported_from";
     const MODEL_PREFIX: &'static str = "model_";
 
@@ -144,7 +143,7 @@ impl AccessFileImporter {
             ));
         let grants = environment
             .search_read(
-                Self::GRANT_MODEL,
+                Grant::NAME,
                 &domain,
                 &["operations"],
                 &SearchOptions::new().include_archived(),
@@ -176,7 +175,7 @@ impl AccessFileImporter {
                 FieldValues::new().with("operations", Self::operations_text(&remaining))
             };
             environment
-                .browse(Self::GRANT_MODEL, vec![id])
+                .browse(Grant::NAME, vec![id])
                 .write(environment, values)
                 .await?;
         }
@@ -200,17 +199,17 @@ impl AccessFileImporter {
         match ExternalIdentifierStore::lookup(environment, identifier).await? {
             Some(grant) => {
                 environment
-                    .browse(Self::GRANT_MODEL, vec![grant.res_id])
+                    .browse(Grant::NAME, vec![grant.res_id])
                     .write(environment, values)
                     .await?;
                 report.updated += 1;
             }
             None => {
-                let created = environment.create(Self::GRANT_MODEL, vec![values]).await?;
+                let created = environment.create(Grant::NAME, vec![values]).await?;
                 ExternalIdentifierStore::register(
                     environment,
                     identifier,
-                    Self::GRANT_MODEL,
+                    Grant::NAME,
                     created.ids()[0],
                     false,
                 )

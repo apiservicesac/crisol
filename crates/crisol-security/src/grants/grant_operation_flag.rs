@@ -1,22 +1,23 @@
 use crisol_core::{CrisolError, FieldComputer, FieldInverse, FieldValues, Value};
 use crisol_orm::Operation;
-use crisol_security::GrantedOperations;
 
-pub struct GrantOperationFlag {
-    pub field: &'static str,
-    pub operation: Operation,
+use crate::GrantedOperations;
+
+pub(crate) struct GrantOperationFlag {
+    field: &'static str,
+    operation: Operation,
 }
 
 impl GrantOperationFlag {
-    pub const OPERATIONS_FIELD: &'static str = "operations";
-    pub const READ: Self = Self::new("perm_read", Operation::Read);
-    pub const CREATE: Self = Self::new("perm_create", Operation::Create);
-    pub const WRITE: Self = Self::new("perm_write", Operation::Write);
-    pub const UNLINK: Self = Self::new("perm_unlink", Operation::Unlink);
-    pub const ARCHIVE: Self = Self::new("perm_archive", Operation::Archive);
-    pub const EXPORT: Self = Self::new("perm_export", Operation::Export);
-    pub const IMPORT: Self = Self::new("perm_import", Operation::Import);
-    pub const PRINT: Self = Self::new("perm_print", Operation::Print);
+    pub(crate) const OPERATIONS_FIELD: &'static str = "operations";
+    pub(crate) const READ: Self = Self::new("perm_read", Operation::Read);
+    pub(crate) const CREATE: Self = Self::new("perm_create", Operation::Create);
+    pub(crate) const WRITE: Self = Self::new("perm_write", Operation::Write);
+    pub(crate) const UNLINK: Self = Self::new("perm_unlink", Operation::Unlink);
+    pub(crate) const ARCHIVE: Self = Self::new("perm_archive", Operation::Archive);
+    pub(crate) const EXPORT: Self = Self::new("perm_export", Operation::Export);
+    pub(crate) const IMPORT: Self = Self::new("perm_import", Operation::Import);
+    pub(crate) const PRINT: Self = Self::new("perm_print", Operation::Print);
 
     const fn new(field: &'static str, operation: Operation) -> Self {
         Self { field, operation }

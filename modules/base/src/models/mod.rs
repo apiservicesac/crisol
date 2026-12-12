@@ -29,8 +29,8 @@ pub use partners::{
     PartnerCategory, PartnerCompleteName, PartnerIndustry, PartnerLanguage, SanitizedAccountNumber,
 };
 pub use permissions::{
-    AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, FieldPermission, Grant,
-    GrantOperationFlag, PermissionState, ReflectedFieldAccess,
+    AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, FieldPermissionHolder,
+    GrantHolder, ReflectedFieldAccess,
 };
 pub use precisions::DecimalPrecision;
 pub use reports::{
@@ -40,6 +40,6 @@ pub use sequences::{Sequence, SequenceDateRange};
 pub use settings::{ConfigParameter, ConfigSettings, DefaultValue};
 pub use users::{
     ApiKey, ApiKeyDescription, ApiKeyExpiration, ApiKeyShow, Device, DeviceLog, FormOnlyValue,
-    Group, GroupPrivilege, IdentityCheckWizard, OwnPasswordChange, Session, User, UserLog,
+    Group, GroupPrivilege, IdentityCheckWizard, OwnPasswordChange, SessionUser, User, UserLog,
     UserSettings,
 };

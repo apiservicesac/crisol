@@ -1,8 +1,6 @@
-use crisol_core::typed::Many2one;
 use crisol_macros::model;
-use crisol_security::{GrantEffect, GrantOrigin, GrantScopeKind};
 
-use crate::models::{GrantOperationFlag, Group, User};
+use crate::{GrantEffect, GrantOperationFlag, GrantOrigin, GrantScopeKind};
 
 #[model(
     name = "crisol.grant",
@@ -39,20 +37,6 @@ pub struct Grant {
         default = GrantEffect::Allow
     )]
     pub effect: GrantEffect,
-    #[field(
-        string = "Group",
-        help = "Group the permission applies to",
-        index,
-        on_delete = "cascade"
-    )]
-    pub group_id: Many2one<Group>,
-    #[field(
-        string = "User",
-        help = "User the permission applies to; without group nor user it applies to everyone",
-        index,
-        on_delete = "cascade"
-    )]
-    pub user_id: Many2one<User>,
     #[field(
         string = "Operations",
         help = "Comma separated: read, create, write, unlink, archive, export, import, print, a named operation, or * for all",

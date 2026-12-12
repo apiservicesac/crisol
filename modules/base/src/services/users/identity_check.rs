@@ -1,10 +1,10 @@
 use chrono::{Duration, Utc};
 use crisol_core::{CodeTerm, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, RecordSet};
-use crisol_security::Authenticator;
+use crisol_security::{Authenticator, Session};
 use serde_json::{Value as Json, json};
 
-use crate::models::{IdentityCheckWizard, Session, WindowAction};
+use crate::models::{IdentityCheckWizard, WindowAction};
 
 // Interactive sessions only: never with an API key.
 pub struct IdentityCheck;

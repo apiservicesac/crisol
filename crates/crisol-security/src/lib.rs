@@ -2,6 +2,7 @@
 
 mod authentication;
 mod grants;
+mod models;
 mod permissions;
 mod security_error;
 mod security_schema;
@@ -13,11 +14,13 @@ pub use authentication::{
     DeviceTracker, DeviceType, SessionLoader, SessionToken,
 };
 pub(crate) use grants::GrantCompiler;
+pub(crate) use grants::GrantOperationFlag;
 pub(crate) use grants::GrantValidator;
 pub use grants::{
     GrantEffect, GrantLoader, GrantOrigin, GrantRow, GrantScope, GrantScopeKind, GrantVerdict,
     GrantedOperations,
 };
+pub use models::{FieldPermission, Grant, PermissionState, Session};
 pub(crate) use permissions::AttachmentRule;
 pub(crate) use permissions::DocumentRule;
 pub(crate) use permissions::FieldAccessLoader;

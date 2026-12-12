@@ -4,8 +4,7 @@ use crisol_orm::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, 
 use sqlx::Row;
 
 use crate::{
-    GrantEffect, GrantRow, GrantScope, GrantedOperations, PermissionSubject, SecurityError,
-    SecuritySchema,
+    Grant, GrantEffect, GrantRow, GrantScope, GrantedOperations, PermissionSubject, SecurityError,
 };
 
 pub struct GrantLoader;
@@ -72,7 +71,7 @@ impl GrantLoader {
         language: &str,
     ) -> Result<Vec<GrantRow>, SecurityError> {
         let name = TranslatedText::expression("g.\"name\"", language, &mut parameters);
-        let grants = SqlIdentifier::quote(SecuritySchema::GRANTS)?;
+        let grants = SqlIdentifier::quote(Grant::TABLE)?;
         let sql = format!(
             "SELECT g.\"id\", {name}, g.\"model\", g.\"effect\", g.\"group_id\", g.\"user_id\", \
                     g.\"operations\", g.\"scope\", g.\"related_field\", g.\"domain\" \

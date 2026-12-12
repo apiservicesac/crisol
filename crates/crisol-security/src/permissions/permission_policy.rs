@@ -8,9 +8,10 @@ use crisol_orm::{
 };
 
 use crate::{
-    AttachmentRule, DocumentRule, FieldAccessLoader, GrantCompiler, GrantEffect, GrantLoader,
-    GrantRow, GrantScope, GrantValidator, ModelPermissions, PermissionCacheKey, PermissionEngine,
-    PermissionSubject, PredicateAlgebra, RelatedTarget, SecurityError,
+    AttachmentRule, DocumentRule, FieldAccessLoader, FieldPermission, Grant, GrantCompiler,
+    GrantEffect, GrantLoader, GrantRow, GrantScope, GrantValidator, ModelPermissions,
+    PermissionCacheKey, PermissionEngine, PermissionSubject, PredicateAlgebra, RelatedTarget,
+    SecurityError,
 };
 
 pub struct PermissionPolicy {
@@ -23,10 +24,10 @@ impl PermissionPolicy {
     pub const WATCHED_MODELS: [&'static str; 4] = [
         "res.groups",
         "res.users",
-        "crisol.grant",
-        "crisol.field.access",
+        Grant::NAME,
+        FieldPermission::NAME,
     ];
-    pub(crate) const VALIDATED_MODELS: [&'static str; 2] = ["crisol.grant", "crisol.field.access"];
+    pub(crate) const VALIDATED_MODELS: [&'static str; 2] = [Grant::NAME, FieldPermission::NAME];
     pub const MAX_DEPTH: usize = 4;
 
     pub fn new(engine: Arc<PermissionEngine>, subject: PermissionSubject) -> Self {

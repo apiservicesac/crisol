@@ -5,7 +5,7 @@ use axum::http::request::Parts;
 use axum::http::{HeaderMap, StatusCode, header};
 use crisol_orm::{Environment, Operation, OrmError};
 use crisol_security::{
-    ApiKeyAuthenticator, DeviceTracker, PermissionPolicy, SessionLoader, UserContext,
+    ApiKeyAuthenticator, DeviceTracker, Grant, PermissionPolicy, SessionLoader, UserContext,
     UserContextLoader,
 };
 
@@ -25,7 +25,6 @@ pub(crate) struct RequestScope {
 
 impl RequestScope {
     pub(crate) const SIMULATE_HEADER: &'static str = "x-crisol-simulate-user";
-    pub(crate) const SIMULATION_MODEL: &'static str = "crisol.grant";
     pub(crate) const DEVELOPER_MODE_HEADER: &'static str = "x-crisol-debug";
     pub(crate) const DEVELOPER_MODE_ON: &'static str = "1";
     pub(crate) const BEARER_PREFIX: &'static str = "Bearer ";
@@ -52,12 +51,12 @@ impl RequestScope {
         if let Some(simulated) = simulated {
             let mut checker = environment.with_access_policy(policy.clone());
             let allowed = checker
-                .access_rule(Self::SIMULATION_MODEL, &Operation::Read)
+                .access_rule(Grant::NAME, &Operation::Read)
                 .await?
                 .is_some_and(|rule| rule.allowed);
             if !allowed {
                 return Err(ApiError::from(OrmError::OperationDenied {
-                    model: Self::SIMULATION_MODEL.to_owned(),
+                    model: Grant::NAME.to_owned(),
                     operation: Operation::Read,
                 }));
             }

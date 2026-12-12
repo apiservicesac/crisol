@@ -1,8 +1,11 @@
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, FieldAccessLevel};
 use sqlx::Row;
 
-use crate::{GrantCompiler, GrantLoader, GrantRow, GrantScope, PermissionSubject, SecurityError};
+use crate::{
+    FieldPermission, GrantCompiler, GrantLoader, GrantRow, GrantScope, PermissionSubject,
+    SecurityError,
+};
 
 pub(crate) struct GrantValidator;
 
@@ -52,7 +55,10 @@ impl GrantValidator {
     async fn validate_field_access(environment: &mut Environment) -> Result<(), SecurityError> {
         let rows = environment
             .fetch_all(SqlStatement::new(
-                "SELECT \"model\", \"field\", \"level\" FROM \"crisol_field_access\" WHERE \"active\" AND \"write_date\" = now()".to_owned(),
+                format!(
+                    "SELECT \"model\", \"field\", \"level\" FROM {} WHERE \"active\" AND \"write_date\" = now()",
+                    SqlIdentifier::quote(FieldPermission::TABLE)?
+                ),
                 SqlParameters::new(),
             ))
             .await?;

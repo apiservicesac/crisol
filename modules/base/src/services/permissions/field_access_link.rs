@@ -2,13 +2,12 @@ use crisol_core::BoxFuture;
 use crisol_loader::ReflectedField;
 use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{ChangeObserver, Environment, OrmError};
-
-use crate::models::FieldPermission;
+use crisol_security::FieldPermission;
 
 pub struct FieldAccessLink;
 
 impl FieldAccessLink {
-    pub const WATCHED_MODELS: [&'static str; 1] = ["crisol.field.access"];
+    pub const WATCHED_MODELS: [&'static str; 1] = [FieldPermission::NAME];
 }
 
 impl ChangeObserver for FieldAccessLink {
