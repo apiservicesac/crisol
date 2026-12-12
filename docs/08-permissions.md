@@ -48,7 +48,7 @@ Every internal user may write their own `res.users` record (preferences); `group
 | `own` | the owner field is the user: `#[model(owner = "..")]`, else `user_id` (to `res.users`), else `create_uid`; `res.users` uses `id` |
 | `related` | the record of the many2one `related_field` passes the same user's rule (read for `read`/`export`/`print`, write otherwise), like Odoo 20's `access` domain operator; up to four levels. When `related_field` is a record reference (an integer with a `model_field`, Odoo's `Many2oneReference`, such as `res_id` beside `res_model`), the record it names passes the user's rule of its model (`DocumentRule`): Odoo's rule that reading a document lets one read its messages, followers and activities |
 
-`domain` limits any scope further. It is a JSON domain where `${user_id}`, `${partner_id}`, `${company_id}`, `${company_ids}`, `${group_ids}` and `${today}` are replaced. Domains are validated when they are written (model, fields, operators, operations), and `GET /api/v1/permissions/grants/{id}/review` shows the compiled SQL and whether PostgreSQL's plan reads the whole table.
+`domain` limits any scope further. It is a JSON domain where `${user_id}`, `${partner_id}`, `${company_id}`, `${company_ids}`, `${group_ids}` and `${today}` are replaced. Domains are validated when they are written (model, fields, operators, operations), and `GET /api/v1/permissions/grants/{id}/review` shows the compiled SQL and whether PostgreSQL's plan reads the whole table. A stored permission that cannot be read (an unknown operation, effect or scope, or a domain that is not JSON) refuses every operation of its model with an error naming it; it is never skipped.
 
 ## Enforcement
 

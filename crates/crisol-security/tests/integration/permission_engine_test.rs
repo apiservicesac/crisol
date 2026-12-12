@@ -1,6 +1,7 @@
 use crate::support::{PartnerReview, PermissionFixture};
 use crisol_core::{Domain, FieldValues};
-use crisol_orm::{OrmError, SearchOptions};
+use crisol_orm::{Operation, OrmError, SearchOptions};
+use crisol_security::UserContextLoader;
 
 #[tokio::test]
 async fn grants_are_ored_restrictions_and_prohibitions_always_win() {
@@ -469,4 +470,43 @@ async fn permission_changes_invalidate_the_cache_and_checks_keep_their_budget() 
         vec![partners[1]],
         "the change is seen at once"
     );
+}
+
+#[tokio::test]
+async fn a_permission_that_cannot_be_read_refuses_instead_of_being_skipped() {
+    let fixture = PermissionFixture::create("sec_unreadable").await;
+    let mut admin = fixture.superuser().await;
+    let group = fixture.group(&mut admin, "Seller").await;
+    let ana = fixture.user(&mut admin, "ana", vec![group]).await;
+    let readable = FieldValues::new()
+        .with("model", "res.partner")
+        .with("group_id", group)
+        .with("operations", "read");
+    fixture.grant(&mut admin, readable.clone()).await;
+    for broken in [
+        readable.clone().with("operations", "Read"),
+        readable.clone().with("domain", "[["),
+        readable.clone().with("scope", "related"),
+    ] {
+        let broken = fixture
+            .grant(&mut admin, broken.with("effect", "deny"))
+            .await;
+        let user = UserContextLoader::load(&mut admin, ana).await.unwrap();
+        let policy = fixture.engine.policy(&mut admin, &user).await.unwrap();
+        admin.set_access_policy(Some(policy));
+        let error = admin
+            .check_operation("res.partner", &Operation::Read)
+            .await
+            .unwrap_err();
+        assert!(
+            error.to_string().contains("permission `test permission`"),
+            "{error}"
+        );
+        admin.set_access_policy(None);
+        admin
+            .browse("crisol.grant", vec![broken])
+            .unlink(&mut admin)
+            .await
+            .unwrap();
+    }
 }

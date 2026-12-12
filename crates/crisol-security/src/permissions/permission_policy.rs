@@ -124,39 +124,23 @@ impl PermissionPolicy {
             .iter()
             .filter(|grant| grant.covers(operation))
             .collect();
-        let allows: Vec<&GrantRow> = relevant
+        let given = relevant
             .iter()
-            .copied()
-            .filter(|grant| grant.effect == GrantEffect::Allow)
-            .collect();
-        if allows.is_empty() || relevant.iter().any(|grant| grant.denies_everything()) {
+            .any(|grant| grant.effect == GrantEffect::Allow);
+        if !given || relevant.iter().any(|grant| grant.denies_everything()) {
             return Ok(AccessRule::denied(model, operation));
         }
         let mut granted = Vec::new();
-        for grant in &allows {
-            if let Some(predicate) = self
-                .grant_predicate(environment, model, operation, grant, depth)
-                .await?
-            {
-                granted.push(predicate);
-            }
-        }
         let mut restrictions = Vec::new();
         let mut prohibitions = Vec::new();
-        for grant in relevant
-            .iter()
-            .filter(|grant| grant.effect != GrantEffect::Allow)
-        {
-            let Some(predicate) = self
-                .grant_predicate(environment, model, operation, grant, depth)
-                .await?
-            else {
-                continue;
-            };
-            if grant.effect == GrantEffect::Deny {
-                prohibitions.push(predicate);
-            } else {
-                restrictions.push(predicate);
+        for grant in relevant {
+            let predicate = self
+                .compile_grant(environment, model, operation, grant, depth)
+                .await?;
+            match grant.effect {
+                GrantEffect::Allow => granted.push(predicate),
+                GrantEffect::Restrict => restrictions.push(predicate),
+                GrantEffect::Deny => prohibitions.push(predicate),
             }
         }
         let predicate = PredicateAlgebra::all(&[
@@ -170,23 +154,6 @@ impl PermissionPolicy {
             allowed: !predicate.is_false(),
             predicate: Some(predicate),
         })
-    }
-
-    async fn grant_predicate(
-        &self,
-        environment: &mut Environment,
-        model: &str,
-        operation: &Operation,
-        grant: &GrantRow,
-        depth: usize,
-    ) -> Result<Option<SqlFragment>, SecurityError> {
-        let compiled = self
-            .compile_grant(environment, model, operation, grant, depth)
-            .await;
-        match compiled {
-            Err(_) if grant.model != model => Ok(None),
-            other => other.map(Some),
-        }
     }
 
     async fn compile_grant(

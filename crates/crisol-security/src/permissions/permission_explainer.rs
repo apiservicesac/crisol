@@ -152,10 +152,7 @@ impl PermissionExplainer {
             }
             let fragment = policy
                 .grant_records(environment, model, operation, grant)
-                .await;
-            let Ok(fragment) = fragment else {
-                continue;
-            };
+                .await?;
             columns.push(Self::column(&fragment, &mut parameters));
             slots.push(position);
         }
