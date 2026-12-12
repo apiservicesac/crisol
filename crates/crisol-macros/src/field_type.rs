@@ -13,6 +13,7 @@ pub(crate) enum FieldType {
     Binary,
     Image,
     Properties,
+    Selection(Type),
     Many2one(Type),
     One2many(Type),
     Many2many(Type),
@@ -21,7 +22,7 @@ pub(crate) enum FieldType {
 impl FieldType {
     const SUPPORTED: &'static str = "String, bool, i64, f64, Decimal, NaiveDate, DateTime<Utc>, \
         serde_json::Value, Html, Binary, Image, Properties, Many2one<T>, One2many<T>, \
-        Many2many<T>, or an Option of one of them";
+        Many2many<T>, an enum deriving Selection marked with `#[field(selection)]`, or an Option of one of them";
 
     pub(crate) fn from_type(field_type: &Type) -> syn::Result<Self> {
         let unknown = || {
@@ -60,6 +61,19 @@ impl FieldType {
         }
     }
 
+    pub(crate) fn selection(field_type: &Type) -> Self {
+        let optional = match field_type {
+            Type::Path(path) => path
+                .path
+                .segments
+                .last()
+                .filter(|segment| segment.ident == "Option")
+                .and_then(|segment| Self::single_generic(&segment.arguments)),
+            _ => None,
+        };
+        Self::Selection(optional.unwrap_or(field_type).clone())
+    }
+
     pub(crate) fn type_name(&self) -> &'static str {
         match self {
             Self::Char => "char",
@@ -74,6 +88,7 @@ impl FieldType {
             Self::Binary => "binary",
             Self::Image => "image",
             Self::Properties => "properties",
+            Self::Selection(_) => "selection",
             Self::Many2one(_) => "many2one",
             Self::One2many(_) => "one2many",
             Self::Many2many(_) => "many2many",

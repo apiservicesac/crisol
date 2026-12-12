@@ -34,14 +34,15 @@ impl FieldDefault {
                 }) => Self::literal(literal, "-")?,
                 _ => None,
             },
+            Expr::Path(path) => Some(DefaultKind::Option(path.clone())),
             _ => None,
         };
         match kind {
             Some(kind) => Ok(Self { expression, kind }),
             None => Err(syn::Error::new_spanned(
                 expression,
-                "`default` must be a string, integer, float or boolean literal, or \
-                 one of `user()`, `company()`, `today()`, `now()`, `lang()`, `tz()`",
+                "`default` must be a string, integer, float or boolean literal, an option of a \
+                 selection, or one of `user()`, `company()`, `today()`, `now()`, `lang()`, `tz()`",
             )),
         }
     }
@@ -74,6 +75,7 @@ impl FieldDefault {
                 FieldType::Integer | FieldType::Float | FieldType::Monetary
             ),
             DefaultKind::Float(_) => matches!(field_type, FieldType::Float | FieldType::Monetary),
+            DefaultKind::Option(_) => matches!(field_type, FieldType::Selection(_)),
             DefaultKind::Dynamic(dynamic) => dynamic.suits(field_type),
         }
     }
@@ -102,6 +104,10 @@ impl FieldDefault {
                 let number = Literal::f64_suffixed(*number);
                 quote!(::crisol_core::Value::Float(#number))
             }
+            (DefaultKind::Option(option), FieldType::Selection(selection)) => {
+                quote!(<#selection as ::core::convert::Into<::crisol_core::Value>>::into(#option))
+            }
+            (DefaultKind::Option(option), _) => quote!(#option),
         };
         Ok(quote!(.default(#value)))
     }

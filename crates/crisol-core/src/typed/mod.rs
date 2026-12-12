@@ -9,6 +9,7 @@ mod many2one;
 mod model_name;
 mod one2many;
 mod properties;
+mod selection;
 mod typed_model;
 mod value_mismatch;
 
@@ -23,5 +24,8 @@ pub use many2one::Many2one;
 pub use model_name::ModelName;
 pub use one2many::One2many;
 pub use properties::Properties;
+pub use selection::Selection;
+#[doc(hidden)]
+pub use serde;
 pub use typed_model::TypedModel;
 pub(crate) use value_mismatch::ValueMismatch;

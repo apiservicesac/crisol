@@ -1,4 +1,4 @@
-use syn::{LitBool, LitStr};
+use syn::{ExprPath, LitBool, LitStr};
 
 use crate::dynamic_default::DynamicDefault;
 
@@ -7,5 +7,6 @@ pub(crate) enum DefaultKind {
     Boolean(LitBool),
     Integer(i64),
     Float(f64),
+    Option(ExprPath),
     Dynamic(DynamicDefault),
 }

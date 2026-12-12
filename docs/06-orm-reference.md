@@ -16,6 +16,7 @@ Every field kind and model option of the Crisol ORM, with the builder API (`cris
 | date | `FieldDefinition::date("date_order")` | `NaiveDate` | `date` | comparisons, `in` |
 | datetime | `FieldDefinition::datetime("checked_at")` | `DateTime<Utc>` | `timestamp with time zone` | comparisons, `in` |
 | selection | `FieldDefinition::selection("state", &[("draft", "Draft")])` | `String` + `#[field(selection = [..])]` | `character varying` | as char |
+| selection from an enum | `FieldDefinition::selection("state", TicketState::OPTIONS)` | the enum + `#[field(selection)]` | `character varying` | as char |
 | selection from a method | `FieldDefinition::selection_from("lang", "lang_get")` | `String` + `#[field(selection = "lang_get")]` | `character varying` | as char |
 | json | `FieldDefinition::json("data")` | `serde_json::Value` | `jsonb` | `=`, `!=` |
 | properties | `FieldDefinition::properties("lead_properties")` | `Properties` | `jsonb` (object) | `= false`, `!= false` |
@@ -204,6 +205,23 @@ async fn compute_active_lang_count(environment: &mut Environment, records: Recor
 - Both run in the caller's environment (user, company, language, transaction), so they read and search other records with the user's rights, or call `as_superuser` for what the user may not see, as Odoo's `sudo()`. They are ordinary methods: another module can override them (`#[override_of]`), and the registry refuses a field naming a method its model lacks.
 - Dependencies keep their meaning: `depends` gives the values the method receives, which changes recompute a stored field, and which changes of a form ask the onchange again. Records found through the environment are not dependencies: a field **without store** is computed at each read and always sees them as they are (what Odoo's `depends_context` and cache invalidation achieve); a **stored** field is only recomputed when its declared dependencies change, as in Odoo. Use stored method computes for values that only need to be right when the record changes.
 - A non-stored computed many2one has no column and no foreign key; it is read as the id the method answers.
+
+### Selections from an enum
+
+```rust
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Selection)]
+pub enum TicketState {
+    Draft,                                                    // "draft", "Draft"
+    InProgress,                                               // "in_progress", "In Progress"
+    #[selection(code = "to close", label = "To be closed")]
+    ToClose,
+}
+
+#[field(selection, default = TicketState::Draft, required)]
+pub state: TicketState,
+```
+
+`#[derive(Selection)]` (`crisol_macros`) writes the options once, for the field and for the code that compares them: `code()`, `parse(..)`, the conversion to and from `Value`, and JSON. Use it when the code of the module names the options. A selection that other modules extend with options of their own stays a `String` with `selection = [..]`, since the enum could not read theirs.
 
 ### Selections from a method
 

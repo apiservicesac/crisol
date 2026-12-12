@@ -23,7 +23,10 @@ impl ModelField {
             .clone()
             .ok_or_else(|| syn::Error::new_spanned(field, "model fields must be named"))?;
         let options = FieldOptions::parse(&field.attrs)?;
-        let field_type = FieldType::from_type(&field.ty)?;
+        let field_type = match &options.selection {
+            Some((_, SelectionSource::FieldType)) => FieldType::selection(&field.ty),
+            _ => FieldType::from_type(&field.ty)?,
+        };
         let model_field = Self {
             ident,
             field_type,
@@ -173,6 +176,12 @@ impl ModelField {
                 }
                 _ => quote!(#definition::char(#name)),
             },
+            FieldType::Selection(selection) => quote! {
+                #definition::selection(
+                    #name,
+                    <#selection as ::crisol_core::typed::Selection>::OPTIONS,
+                )
+            },
             FieldType::Boolean => quote!(#definition::boolean(#name)),
             FieldType::Integer => quote!(#definition::integer(#name)),
             FieldType::Float => quote!(#definition::float(#name)),
@@ -257,7 +266,9 @@ impl ModelField {
                 format!("`currency_field` needs a Decimal field, not {kind}"),
             );
         }
-        if let Some((span, source)) = &options.selection {
+        if let Some((span, source)) = &options.selection
+            && !matches!(source, SelectionSource::FieldType)
+        {
             if !self.is_textual() {
                 return error(
                     *span,

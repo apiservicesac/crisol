@@ -28,7 +28,9 @@ mod module_expansion;
 mod module_files;
 mod override_arguments;
 mod override_method;
+mod selection_expansion;
 mod selection_source;
+mod selection_variant;
 mod string_list;
 
 use proc_macro::TokenStream;
@@ -37,6 +39,7 @@ use extend_expansion::ExtendExpansion;
 use methods_expansion::MethodsExpansion;
 use model_expansion::ModelExpansion;
 use module_expansion::ModuleExpansion;
+use selection_expansion::SelectionExpansion;
 
 #[proc_macro_attribute]
 pub fn model(arguments: TokenStream, item: TokenStream) -> TokenStream {
@@ -56,4 +59,9 @@ pub fn methods(arguments: TokenStream, item: TokenStream) -> TokenStream {
 #[proc_macro_attribute]
 pub fn module(arguments: TokenStream, item: TokenStream) -> TokenStream {
     ModuleExpansion::expand(arguments.into(), item.into()).into()
+}
+
+#[proc_macro_derive(Selection, attributes(selection))]
+pub fn selection(item: TokenStream) -> TokenStream {
+    SelectionExpansion::expand(item.into()).into()
 }
