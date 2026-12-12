@@ -4,6 +4,8 @@ use syn::{Attribute, Expr, LitInt, LitStr, Path};
 
 use crate::aggregate_expression::AggregateExpression;
 use crate::field_default::FieldDefault;
+use crate::field_option::FieldOption;
+use crate::selection_source::SelectionSource;
 use crate::string_list::StringList;
 
 #[derive(Default)]
@@ -20,8 +22,7 @@ pub(crate) struct FieldOptions {
     pub model_field: Option<LitStr>,
     pub index: Option<TokenStream>,
     pub text: Option<Span>,
-    pub selection: Option<(Span, Vec<(LitStr, LitStr)>)>,
-    pub selection_method: Option<LitStr>,
+    pub selection: Option<(Span, SelectionSource)>,
     pub default: Option<FieldDefault>,
     pub on_delete: Option<(Span, TokenStream)>,
     pub inverse: Option<LitStr>,
@@ -54,11 +55,6 @@ impl FieldOptions {
     pub(crate) const TERMS_TRANSLATION: &'static str = "terms";
     pub(crate) const DEFAULT_TRACKING: &'static str = "100";
 
-    const KNOWN_OPTIONS: &'static str = "string, help, required, readonly, index, sensitive, secret, tracking, model_field, \
-        text, selection, default, on_delete, inverse, search, relation, column, comodel_column, \
-        compute, depends, aggregate, related, store, translate, max_bytes, max_width, max_height, \
-        config_parameter, implied_group, group, default_model, digits, currency_field";
-
     pub(crate) fn is_computed(&self) -> bool {
         self.compute.is_some() || self.compute_method.is_some()
     }
@@ -81,13 +77,18 @@ impl FieldOptions {
                 let option = meta
                     .path
                     .get_ident()
-                    .map(ToString::to_string)
-                    .unwrap_or_default();
-                match option.as_str() {
-                    "string" => options.string = Some(meta.value()?.parse()?),
-                    "help" => options.help = Some(meta.value()?.parse()?),
-                    "required" => options.required = true,
-                    "readonly" => {
+                    .and_then(|name| FieldOption::parse(&name.to_string()))
+                    .ok_or_else(|| {
+                        meta.error(format!(
+                            "unknown field option; expected one of: {}",
+                            FieldOption::names()
+                        ))
+                    })?;
+                match option {
+                    FieldOption::String => options.string = Some(meta.value()?.parse()?),
+                    FieldOption::Help => options.help = Some(meta.value()?.parse()?),
+                    FieldOption::Required => options.required = true,
+                    FieldOption::Readonly => {
                         if meta.input.peek(syn::Token![=]) {
                             let flag: syn::LitBool = meta.value()?.parse()?;
                             options.readonly = flag.value;
@@ -98,35 +99,30 @@ impl FieldOptions {
                             options.readonly = true;
                         }
                     }
-                    "sensitive" => options.sensitive = true,
-                    "secret" => options.secret = true,
-                    "model_field" => options.model_field = Some(meta.value()?.parse()?),
-                    "tracking" => {
+                    FieldOption::Sensitive => options.sensitive = true,
+                    FieldOption::Secret => options.secret = true,
+                    FieldOption::ModelField => options.model_field = Some(meta.value()?.parse()?),
+                    FieldOption::Tracking => {
                         options.tracking = Some(if meta.input.peek(syn::Token![=]) {
                             meta.value()?.parse()?
                         } else {
                             LitInt::new(Self::DEFAULT_TRACKING, span)
                         });
                     }
-                    "text" => options.text = Some(span),
-                    "index" => options.index = Some(Self::parse_index(&meta)?),
-                    "selection" => {
-                        let value = meta.value()?;
-                        if value.peek(LitStr) {
-                            options.selection_method = Some(value.parse()?);
-                        } else {
-                            options.selection = Some((span, StringList::parse_pairs(value)?));
-                        }
+                    FieldOption::Text => options.text = Some(span),
+                    FieldOption::Index => options.index = Some(Self::parse_index(&meta)?),
+                    FieldOption::Selection => {
+                        options.selection = Some((span, SelectionSource::parse(&meta)?));
                     }
-                    "default" => {
+                    FieldOption::Default => {
                         options.default =
                             Some(FieldDefault::parse(meta.value()?.parse::<Expr>()?)?);
                     }
-                    "on_delete" => {
+                    FieldOption::OnDelete => {
                         let policy: LitStr = meta.value()?.parse()?;
                         options.on_delete = Some((span, Self::on_delete_tokens(&policy)?));
                     }
-                    "inverse" => {
+                    FieldOption::Inverse => {
                         let value = meta.value()?;
                         if value.peek(LitStr) {
                             options.inverse = Some(value.parse()?);
@@ -134,11 +130,13 @@ impl FieldOptions {
                             options.inverter = Some(value.parse()?);
                         }
                     }
-                    "search" => options.searcher = Some(meta.value()?.parse()?),
-                    "relation" => options.relation = Some(meta.value()?.parse()?),
-                    "column" => options.column = Some(meta.value()?.parse()?),
-                    "comodel_column" => options.comodel_column = Some(meta.value()?.parse()?),
-                    "compute" => {
+                    FieldOption::Search => options.searcher = Some(meta.value()?.parse()?),
+                    FieldOption::Relation => options.relation = Some(meta.value()?.parse()?),
+                    FieldOption::Column => options.column = Some(meta.value()?.parse()?),
+                    FieldOption::ComodelColumn => {
+                        options.comodel_column = Some(meta.value()?.parse()?)
+                    }
+                    FieldOption::Compute => {
                         let value = meta.value()?;
                         if value.peek(LitStr) {
                             options.compute_method = Some(value.parse()?);
@@ -146,16 +144,16 @@ impl FieldOptions {
                             options.compute = Some(value.parse()?);
                         }
                     }
-                    "depends" => {
+                    FieldOption::Depends => {
                         options.depends = Some((span, StringList::parse_strings(meta.value()?)?));
                     }
-                    "aggregate" => {
+                    FieldOption::Aggregate => {
                         let expression: LitStr = meta.value()?.parse()?;
                         options.aggregate = Some((span, AggregateExpression::parse(&expression)?));
                     }
-                    "related" => options.related = Some(meta.value()?.parse()?),
-                    "store" => options.store = Some(span),
-                    "translate" => {
+                    FieldOption::Related => options.related = Some(meta.value()?.parse()?),
+                    FieldOption::Store => options.store = Some(span),
+                    FieldOption::Translate => {
                         options.translate = Some(span);
                         if meta.input.peek(syn::Token![=]) {
                             let mode: LitStr = meta.value()?.parse()?;
@@ -168,22 +166,24 @@ impl FieldOptions {
                             options.translate_terms = true;
                         }
                     }
-                    "max_bytes" => options.max_bytes = Some(meta.value()?.parse()?),
-                    "max_width" => options.max_width = Some(meta.value()?.parse()?),
-                    "max_height" => options.max_height = Some(meta.value()?.parse()?),
-                    "config_parameter" => {
+                    FieldOption::MaxBytes => options.max_bytes = Some(meta.value()?.parse()?),
+                    FieldOption::MaxWidth => options.max_width = Some(meta.value()?.parse()?),
+                    FieldOption::MaxHeight => options.max_height = Some(meta.value()?.parse()?),
+                    FieldOption::ConfigParameter => {
                         options.config_parameter = Some(meta.value()?.parse()?);
                     }
-                    "implied_group" => options.implied_group = Some(meta.value()?.parse()?),
-                    "group" => options.group = Some(meta.value()?.parse()?),
-                    "default_model" => options.default_model = Some(meta.value()?.parse()?),
-                    "digits" => options.digits = Some((span, Self::parse_digits(&meta)?)),
-                    "currency_field" => options.currency_field = Some(meta.value()?.parse()?),
-                    _ => {
-                        return Err(meta.error(format!(
-                            "unknown field option; expected one of: {}",
-                            Self::KNOWN_OPTIONS
-                        )));
+                    FieldOption::ImpliedGroup => {
+                        options.implied_group = Some(meta.value()?.parse()?)
+                    }
+                    FieldOption::Group => options.group = Some(meta.value()?.parse()?),
+                    FieldOption::DefaultModel => {
+                        options.default_model = Some(meta.value()?.parse()?)
+                    }
+                    FieldOption::Digits => {
+                        options.digits = Some((span, Self::parse_digits(&meta)?))
+                    }
+                    FieldOption::CurrencyField => {
+                        options.currency_field = Some(meta.value()?.parse()?)
                     }
                 }
                 Ok(())

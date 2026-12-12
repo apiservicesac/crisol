@@ -6,6 +6,7 @@ use syn::{Field, Ident, LitInt, LitStr};
 use crate::field_label::FieldLabel;
 use crate::field_options::FieldOptions;
 use crate::field_type::FieldType;
+use crate::selection_source::SelectionSource;
 
 pub(crate) struct ModelField {
     pub ident: Ident,
@@ -21,8 +22,8 @@ impl ModelField {
             .ident
             .clone()
             .ok_or_else(|| syn::Error::new_spanned(field, "model fields must be named"))?;
-        let field_type = FieldType::from_type(&field.ty)?;
         let options = FieldOptions::parse(&field.attrs)?;
+        let field_type = FieldType::from_type(&field.ty)?;
         let model_field = Self {
             ident,
             field_type,
@@ -76,8 +77,7 @@ impl ModelField {
             calls.push(quote!(.tracking(#sequence)));
         }
         if let Some(default) = &options.default {
-            let takes_text = matches!(self.field_type, FieldType::Char | FieldType::Html);
-            calls.push(default.builder_tokens(&self.field_type, takes_text)?);
+            calls.push(default.builder_tokens(&self.field_type)?);
         }
         if options.translate_terms {
             calls.push(quote!(.translate_terms()));
@@ -162,15 +162,16 @@ impl ModelField {
         let definition = quote!(::crisol_core::FieldDefinition);
         let comodel = |model: &syn::Type| quote!(<#model as ::crisol_core::typed::ModelName>::NAME);
         match &self.field_type {
-            FieldType::Char => match (&options.text, &options.selection, &options.selection_method)
-            {
-                (Some(_), _, _) => quote!(#definition::text(#name)),
-                (None, Some((_, pairs)), _) => {
+            FieldType::Char => match &options.selection {
+                _ if options.text.is_some() => quote!(#definition::text(#name)),
+                Some((_, SelectionSource::Options(pairs))) => {
                     let pairs = pairs.iter().map(|(value, label)| quote!((#value, #label)));
                     quote!(#definition::selection(#name, &[#(#pairs),*]))
                 }
-                (None, None, Some(method)) => quote!(#definition::selection_from(#name, #method)),
-                (None, None, None) => quote!(#definition::char(#name)),
+                Some((_, SelectionSource::Method(method))) => {
+                    quote!(#definition::selection_from(#name, #method))
+                }
+                _ => quote!(#definition::char(#name)),
             },
             FieldType::Boolean => quote!(#definition::boolean(#name)),
             FieldType::Integer => quote!(#definition::integer(#name)),
@@ -233,7 +234,7 @@ impl ModelField {
             if !self.is_textual() {
                 return error(span, format!("`text` needs a String field, not {kind}"));
             }
-            if options.selection.is_some() || options.selection_method.is_some() {
+            if options.selection.is_some() {
                 return error(
                     span,
                     "a field cannot be both `text` and `selection`".to_owned(),
@@ -256,22 +257,14 @@ impl ModelField {
                 format!("`currency_field` needs a Decimal field, not {kind}"),
             );
         }
-        if let Some(method) = &options.selection_method
-            && !self.is_textual()
-        {
-            return error(
-                method.span(),
-                format!("`selection` needs a String field, not {kind}"),
-            );
-        }
-        if let Some((span, pairs)) = &options.selection {
+        if let Some((span, source)) = &options.selection {
             if !self.is_textual() {
                 return error(
                     *span,
-                    format!("`selection` needs a String field, not {kind}"),
+                    format!("`selection = ..` needs a String field, not {kind}"),
                 );
             }
-            if pairs.is_empty() {
+            if matches!(source, SelectionSource::Options(pairs) if pairs.is_empty()) {
                 return error(*span, "`selection` needs at least one option".to_owned());
             }
         }
@@ -286,7 +279,6 @@ impl ModelField {
         if let Some(group) = options.implied_group.as_ref().or(options.group.as_ref())
             && !matches!(self.field_type, FieldType::Boolean)
             && options.selection.is_none()
-            && options.selection_method.is_none()
         {
             return error(
                 group.span(),
@@ -366,10 +358,7 @@ impl ModelField {
                     format!("`translate` needs a String or Html field, not {kind}"),
                 );
             }
-            if options.selection.is_some()
-                || options.selection_method.is_some()
-                || options.is_computed()
-            {
+            if options.selection.is_some() || options.is_computed() {
                 return error(
                     span,
                     "selection and computed fields cannot be translated".to_owned(),

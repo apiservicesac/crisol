@@ -1,155 +1,108 @@
 use proc_macro2::{Literal, TokenStream};
 use quote::quote;
-use syn::{Expr, Lit, UnOp};
+use syn::{Expr, ExprLit, ExprUnary, Lit, UnOp};
 
+use crate::default_kind::DefaultKind;
+use crate::dynamic_default::DynamicDefault;
 use crate::field_type::FieldType;
 
 pub(crate) struct FieldDefault {
     expression: Expr,
-    literal: Option<Lit>,
-    dynamic: Option<String>,
-    negative: bool,
+    kind: DefaultKind,
 }
 
 impl FieldDefault {
-    const DYNAMIC_DEFAULTS: [&'static str; 6] = ["user", "company", "today", "now", "lang", "tz"];
-
     pub(crate) fn parse(expression: Expr) -> syn::Result<Self> {
-        if let Expr::Call(call) = &expression {
-            let name = match &*call.func {
-                Expr::Path(path) => path.path.get_ident().map(ToString::to_string),
+        let kind = match &expression {
+            Expr::Call(call) if call.args.is_empty() => match &*call.func {
+                Expr::Path(path) => path
+                    .path
+                    .get_ident()
+                    .and_then(|name| DynamicDefault::parse(&name.to_string()))
+                    .map(DefaultKind::Dynamic),
                 _ => None,
-            };
-            return match name {
-                Some(name)
-                    if call.args.is_empty() && Self::DYNAMIC_DEFAULTS.contains(&name.as_str()) =>
-                {
-                    Ok(Self {
-                        literal: None,
-                        dynamic: Some(name),
-                        negative: false,
-                        expression,
-                    })
-                }
-                _ => Err(Self::not_a_default(&expression)),
-            };
-        }
-        let (literal, negative) = match &expression {
-            Expr::Lit(literal) => (literal.lit.clone(), false),
-            Expr::Unary(unary) if matches!(unary.op, UnOp::Neg(_)) => match &*unary.expr {
-                Expr::Lit(literal) if matches!(literal.lit, Lit::Int(_) | Lit::Float(_)) => {
-                    (literal.lit.clone(), true)
-                }
-                _ => return Err(Self::not_a_default(&expression)),
             },
-            _ => return Err(Self::not_a_default(&expression)),
+            Expr::Lit(literal) => Self::literal(&literal.lit, "")?,
+            Expr::Unary(ExprUnary {
+                op: UnOp::Neg(_),
+                expr,
+                ..
+            }) => match &**expr {
+                Expr::Lit(ExprLit {
+                    lit: literal @ (Lit::Int(_) | Lit::Float(_)),
+                    ..
+                }) => Self::literal(literal, "-")?,
+                _ => None,
+            },
+            _ => None,
         };
-        if !matches!(
-            literal,
-            Lit::Str(_) | Lit::Int(_) | Lit::Float(_) | Lit::Bool(_)
-        ) {
-            return Err(Self::not_a_default(&expression));
+        match kind {
+            Some(kind) => Ok(Self { expression, kind }),
+            None => Err(syn::Error::new_spanned(
+                expression,
+                "`default` must be a string, integer, float or boolean literal, or \
+                 one of `user()`, `company()`, `today()`, `now()`, `lang()`, `tz()`",
+            )),
         }
-        Ok(Self {
-            expression,
-            literal: Some(literal),
-            dynamic: None,
-            negative,
+    }
+
+    fn literal(literal: &Lit, sign: &str) -> syn::Result<Option<DefaultKind>> {
+        let out_of_range = || syn::Error::new_spanned(literal, "this number is out of range");
+        Ok(match literal {
+            Lit::Str(text) => Some(DefaultKind::Text(text.clone())),
+            Lit::Bool(flag) => Some(DefaultKind::Boolean(flag.clone())),
+            Lit::Int(number) => Some(DefaultKind::Integer(
+                format!("{sign}{}", number.base10_digits())
+                    .parse()
+                    .map_err(|_| out_of_range())?,
+            )),
+            Lit::Float(number) => Some(DefaultKind::Float(
+                format!("{sign}{}", number.base10_digits())
+                    .parse()
+                    .map_err(|_| out_of_range())?,
+            )),
+            _ => None,
         })
     }
 
-    pub(crate) fn builder_tokens(
-        &self,
-        field_type: &FieldType,
-        is_textual: bool,
-    ) -> syn::Result<TokenStream> {
-        if let Some(dynamic) = &self.dynamic {
-            return self.dynamic_tokens(dynamic, field_type);
-        }
-        let Some(literal) = &self.literal else {
-            return Err(Self::not_a_default(&self.expression));
-        };
-        let accepted = match literal {
-            Lit::Str(_) => is_textual,
-            Lit::Bool(_) => matches!(field_type, FieldType::Boolean),
-            Lit::Int(_) => matches!(
+    fn suits(&self, field_type: &FieldType) -> bool {
+        match &self.kind {
+            DefaultKind::Text(_) => matches!(field_type, FieldType::Char | FieldType::Html),
+            DefaultKind::Boolean(_) => matches!(field_type, FieldType::Boolean),
+            DefaultKind::Integer(_) => matches!(
                 field_type,
                 FieldType::Integer | FieldType::Float | FieldType::Monetary
             ),
-            Lit::Float(_) => matches!(field_type, FieldType::Float | FieldType::Monetary),
-            _ => false,
-        };
-        if !accepted {
-            return Err(self.unsuitable(field_type));
+            DefaultKind::Float(_) => matches!(field_type, FieldType::Float | FieldType::Monetary),
+            DefaultKind::Dynamic(dynamic) => dynamic.suits(field_type),
         }
-        let value = match literal {
-            Lit::Int(number) => {
-                let number = number.base10_parse::<i64>()?;
-                let number = Literal::i64_suffixed(if self.negative { -number } else { number });
-                quote!(::crisol_core::Value::Integer(#number))
-            }
-            Lit::Float(number) => {
-                let number = number.base10_parse::<f64>()?;
-                let number = Literal::f64_suffixed(if self.negative { -number } else { number });
-                quote!(::crisol_core::Value::Float(#number))
-            }
-            Lit::Str(text) => {
+    }
+
+    pub(crate) fn builder_tokens(&self, field_type: &FieldType) -> syn::Result<TokenStream> {
+        if !self.suits(field_type) {
+            return Err(syn::Error::new_spanned(
+                &self.expression,
+                format!(
+                    "this default does not suit a {} field",
+                    field_type.type_name()
+                ),
+            ));
+        }
+        let value = match (&self.kind, field_type) {
+            (DefaultKind::Dynamic(dynamic), _) => return Ok(dynamic.builder_tokens()),
+            (DefaultKind::Text(text), _) => {
                 quote!(::crisol_core::Value::Text(::std::string::String::from(#text)))
             }
-            other => quote!(::crisol_core::Value::Boolean(#other)),
+            (DefaultKind::Boolean(flag), _) => quote!(::crisol_core::Value::Boolean(#flag)),
+            (DefaultKind::Integer(number), _) => {
+                let number = Literal::i64_suffixed(*number);
+                quote!(::crisol_core::Value::Integer(#number))
+            }
+            (DefaultKind::Float(number), _) => {
+                let number = Literal::f64_suffixed(*number);
+                quote!(::crisol_core::Value::Float(#number))
+            }
         };
         Ok(quote!(.default(#value)))
-    }
-
-    fn dynamic_tokens(&self, dynamic: &str, field_type: &FieldType) -> syn::Result<TokenStream> {
-        let (accepted, call) = match dynamic {
-            "user" => (
-                matches!(field_type, FieldType::Many2one(_)),
-                quote!(.default_user()),
-            ),
-            "company" => (
-                matches!(field_type, FieldType::Many2one(_)),
-                quote!(.default_company()),
-            ),
-            "today" => (
-                matches!(field_type, FieldType::Date),
-                quote!(.default_today()),
-            ),
-            "lang" => (
-                matches!(field_type, FieldType::Char),
-                quote!(.default_language()),
-            ),
-            "tz" => (
-                matches!(field_type, FieldType::Char),
-                quote!(.default_timezone()),
-            ),
-            _ => (
-                matches!(field_type, FieldType::DateTime),
-                quote!(.default_now()),
-            ),
-        };
-        if accepted {
-            Ok(call)
-        } else {
-            Err(self.unsuitable(field_type))
-        }
-    }
-
-    fn unsuitable(&self, field_type: &FieldType) -> syn::Error {
-        syn::Error::new_spanned(
-            &self.expression,
-            format!(
-                "this default does not suit a {} field",
-                field_type.type_name()
-            ),
-        )
-    }
-
-    fn not_a_default(expression: &Expr) -> syn::Error {
-        syn::Error::new_spanned(
-            expression,
-            "`default` must be a string, integer, float or boolean literal, \
-             or one of `user()`, `company()`, `today()`, `now()`, `lang()`, `tz()`",
-        )
     }
 }
