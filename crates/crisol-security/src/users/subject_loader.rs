@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use chrono::Utc;
 use crisol_core::{FieldKind, Value};
 use crisol_orm::Environment;
@@ -19,6 +21,7 @@ impl SubjectLoader {
         let granted = GroupClosure::granted_to(&user_id)?;
         let users = SqlIdentifier::quote(SecuritySchema::USERS)?;
         let permission_state = SqlIdentifier::quote(SecuritySchema::PERMISSION_STATE)?;
+        // Groups and generation come from one statement: the cache would keep older groups under a newer generation.
         let sql = format!(
             "WITH RECURSIVE {granted} \
              SELECT ARRAY(SELECT \"id\" FROM granted ORDER BY \"id\"), \
@@ -30,12 +33,11 @@ impl SubjectLoader {
             .await?;
         let row = rows.first().ok_or(SecurityError::NotAuthenticated)?;
         Ok(PermissionSubject {
-            user_id: user.user_id,
+            user: Arc::new(UserContext {
+                group_ids: row.try_get(0)?,
+                ..user.clone()
+            }),
             partner_id: row.try_get(2)?,
-            company_id: user.company_id,
-            company_ids: user.company_ids.clone(),
-            group_ids: row.try_get(0)?,
-            language: user.language.clone(),
             today,
             generation: row.try_get(1)?,
         })

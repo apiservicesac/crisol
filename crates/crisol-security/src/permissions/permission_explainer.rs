@@ -105,8 +105,8 @@ impl PermissionExplainer {
         let applies = match (grant.group_id, grant.user_id) {
             (None, None) => true,
             (group, user) => {
-                group.is_some_and(|group| subject.group_ids.contains(&group))
-                    || user == Some(subject.user_id)
+                group.is_some_and(|group| subject.user.group_ids.contains(&group))
+                    || user == Some(subject.user.user_id)
             }
         };
         GrantVerdict {
@@ -194,7 +194,7 @@ impl PermissionExplainer {
             return Ok("TRUE".to_owned());
         }
         let column = SqlIdentifier::qualified(SqlFragment::ALIAS, ModelSchema::COMPANY_ID)?;
-        let companies = parameters.push_ids(&subject.company_ids);
+        let companies = parameters.push_ids(&subject.user.company_ids);
         Ok(format!("({column} IS NULL OR {column} = ANY({companies}))"))
     }
 

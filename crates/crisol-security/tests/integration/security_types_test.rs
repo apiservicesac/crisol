@@ -1,6 +1,10 @@
+use std::sync::Arc;
+
 use chrono::NaiveDate;
 use crisol_orm::sql::{SqlFragment, SqlParameters};
-use crisol_security::{DomainPlaceholders, PermissionSubject, PredicateAlgebra, SecurityError};
+use crisol_security::{
+    DomainPlaceholders, PermissionSubject, PredicateAlgebra, SecurityError, UserContext,
+};
 use serde_json::json;
 
 fn predicate(sql: &str) -> SqlFragment {
@@ -35,12 +39,19 @@ fn predicates_fold_constants_and_treat_unknown_as_false() {
 #[test]
 fn placeholders_take_the_subject_s_values_and_refuse_unknown_ones() {
     let subject = PermissionSubject {
-        user_id: 7,
+        user: Arc::new(UserContext {
+            user_id: 7,
+            name: "Ana".to_owned(),
+            login: "ana".to_owned(),
+            language: "es_PE".to_owned(),
+            timezone: None,
+            session_id: None,
+            company_id: 1,
+            company_ids: vec![1, 3],
+            group_ids: vec![2],
+            group_xml_ids: Vec::new(),
+        }),
         partner_id: None,
-        company_id: 1,
-        company_ids: vec![1, 3],
-        group_ids: vec![2],
-        language: "es_PE".to_owned(),
         today: NaiveDate::from_ymd_opt(2026, 12, 7).unwrap(),
         generation: 0,
     };

@@ -25,14 +25,16 @@ impl GrantCompiler {
                     return Ok(SqlFragment::constant(true));
                 }
                 let column = SqlIdentifier::qualified(alias, ModelSchema::COMPANY_ID)?;
-                let company = parameters
-                    .push_value(&FieldKind::Integer, &Value::Integer(subject.company_id))?;
+                let company = parameters.push_value(
+                    &FieldKind::Integer,
+                    &Value::Integer(subject.user.company_id),
+                )?;
                 format!("({column} IS NULL OR {column} = {company})")
             }
             Self::OWN_SCOPE => {
                 let column = SqlIdentifier::qualified(alias, schema.owner_field())?;
-                let user =
-                    parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user_id))?;
+                let user = parameters
+                    .push_value(&FieldKind::Integer, &Value::Integer(subject.user.user_id))?;
                 format!("{column} = {user}")
             }
             GrantRow::ALL_SCOPE => return Ok(SqlFragment::constant(true)),
@@ -85,7 +87,7 @@ impl GrantCompiler {
         let domain = environment.resolve_hierarchy(&schema.name, &domain).await?;
         let registry = environment.registry().clone();
         let mut parameters = SqlParameters::new();
-        let sql = DomainCompiler::new(&registry, &mut parameters, &subject.language).compile(
+        let sql = DomainCompiler::new(&registry, &mut parameters, &subject.user.language).compile(
             schema,
             SqlFragment::ALIAS,
             &domain,

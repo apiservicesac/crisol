@@ -1,11 +1,13 @@
+use std::sync::Arc;
+
 use chrono::Utc;
 use crisol_orm::Environment;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use sqlx::Row;
 
 use crate::{
-    GroupClosure, PermissionSubject, ResolvedSession, SecurityError, SecuritySchema, SessionToken,
-    UserContext, UserContextLoader,
+    GroupClosure, PermissionSubject, SecurityError, SecuritySchema, SessionToken, UserContext,
+    UserContextLoader,
 };
 
 pub struct SessionLoader;
@@ -14,7 +16,7 @@ impl SessionLoader {
     pub async fn load(
         environment: &mut Environment,
         token: &SessionToken,
-    ) -> Result<ResolvedSession, SecurityError> {
+    ) -> Result<PermissionSubject, SecurityError> {
         let mut parameters = SqlParameters::new();
         let digest = parameters.push_text(&token.digest());
         let granted = GroupClosure::granted_to("SELECT \"user_id\" FROM session")?;
@@ -49,35 +51,28 @@ impl SessionLoader {
         let row = rows.first().ok_or(SecurityError::NotAuthenticated)?;
         let (company_id, company_ids) =
             UserContext::settled_companies(row.try_get(6)?, row.try_get(8)?);
-        let lang = row
-            .try_get::<Option<String>, _>(4)?
-            .filter(|language| !language.is_empty())
-            .unwrap_or_else(|| UserContextLoader::DEFAULT_LANGUAGE.to_owned());
-        let group_ids: Vec<i64> = row.try_get(9)?;
         let user = UserContext {
             user_id: row.try_get(1)?,
             name: row.try_get::<Option<String>, _>(3)?.unwrap_or_default(),
             login: row.try_get(2)?,
-            language: lang.clone(),
+            language: row
+                .try_get::<Option<String>, _>(4)?
+                .filter(|language| !language.is_empty())
+                .unwrap_or_else(|| UserContextLoader::DEFAULT_LANGUAGE.to_owned()),
             timezone: row
                 .try_get::<Option<String>, _>(5)?
                 .filter(|timezone| !timezone.is_empty()),
             session_id: Some(row.try_get(0)?),
             company_id,
-            company_ids: company_ids.clone(),
-            group_ids: group_ids.clone(),
+            company_ids,
+            group_ids: row.try_get(9)?,
             group_xml_ids: row.try_get(10)?,
         };
-        let subject = PermissionSubject {
-            user_id: user.user_id,
+        Ok(PermissionSubject {
+            user: Arc::new(user),
             partner_id: row.try_get(7)?,
-            company_id,
-            company_ids,
-            group_ids,
-            language: lang,
             today: Utc::now().date_naive(),
             generation: row.try_get(11)?,
-        };
-        Ok(ResolvedSession { user, subject })
+        })
     }
 }

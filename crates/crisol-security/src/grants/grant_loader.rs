@@ -18,14 +18,15 @@ impl GrantLoader {
             Some(model.to_owned()),
             Some(Operation::ALL.to_owned()),
         ]));
-        let groups = parameters.push_ids(&subject.group_ids);
-        let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user_id))?;
+        let groups = parameters.push_ids(&subject.user.group_ids);
+        let user =
+            parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user.user_id))?;
         let filter = format!(
             "g.\"active\" AND g.\"model\" = ANY({models}) \
              AND ((g.\"group_id\" IS NULL AND g.\"user_id\" IS NULL) \
                   OR g.\"group_id\" = ANY({groups}) OR g.\"user_id\" = {user})"
         );
-        Self::load(environment, &filter, parameters, &subject.language).await
+        Self::load(environment, &filter, parameters, &subject.user.language).await
     }
 
     pub(crate) async fn for_model(

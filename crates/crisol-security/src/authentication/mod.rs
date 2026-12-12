@@ -5,7 +5,6 @@ mod authenticator;
 mod client_description;
 mod device_tracker;
 mod password_digest;
-mod resolved_session;
 mod session_loader;
 mod session_token;
 
@@ -16,6 +15,5 @@ pub use authenticator::Authenticator;
 pub use client_description::ClientDescription;
 pub use device_tracker::DeviceTracker;
 pub(crate) use password_digest::PasswordDigest;
-pub use resolved_session::ResolvedSession;
 pub use session_loader::SessionLoader;
 pub use session_token::SessionToken;

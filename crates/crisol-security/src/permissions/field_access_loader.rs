@@ -17,8 +17,9 @@ impl FieldAccessLoader {
     ) -> Result<FieldAccess, SecurityError> {
         let mut parameters = SqlParameters::new();
         let model_parameter = parameters.push_text(model);
-        let groups = parameters.push_ids(&subject.group_ids);
-        let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user_id))?;
+        let groups = parameters.push_ids(&subject.user.group_ids);
+        let user =
+            parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user.user_id))?;
         let field_access = SqlIdentifier::quote(SecuritySchema::FIELD_ACCESS)?;
         let sql = format!(
             "SELECT f.\"field\", f.\"level\", \

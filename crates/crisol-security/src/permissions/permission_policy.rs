@@ -263,7 +263,7 @@ impl PermissionPolicy {
 
 impl AccessPolicy for PermissionPolicy {
     fn user_id(&self) -> i64 {
-        self.subject.user_id
+        self.subject.user.user_id
     }
 
     fn rule<'a>(

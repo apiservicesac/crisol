@@ -59,7 +59,7 @@ impl AttachmentRule {
         let creator = Self::column_is(
             ModelSchema::CREATE_UID,
             &FieldKind::Integer,
-            &Value::Integer(subject.user_id),
+            &Value::Integer(subject.user.user_id),
         )?;
         Ok(PredicateAlgebra::all(&[unattached, creator]))
     }
@@ -85,6 +85,6 @@ impl AttachmentRule {
         subject: &PermissionSubject,
     ) -> Result<bool, SecurityError> {
         let system = environment.reference_optional(BaseGroups::SYSTEM).await?;
-        Ok(system.is_some_and(|group_id| subject.group_ids.contains(&group_id)))
+        Ok(system.is_some_and(|group_id| subject.user.group_ids.contains(&group_id)))
     }
 }

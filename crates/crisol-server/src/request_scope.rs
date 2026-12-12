@@ -16,7 +16,7 @@ use crate::{ApiError, RequestStatistics, ServerState};
 
 pub(crate) struct RequestScope {
     pub environment: Environment,
-    pub user: UserContext,
+    pub user: Arc<UserContext>,
     pub policy: Arc<PermissionPolicy>,
     pub simulating: bool,
     pub developer_mode: bool,
@@ -32,20 +32,20 @@ impl RequestScope {
 
     pub(crate) async fn open(state: &ServerState, headers: &HeaderMap) -> Result<Self, ApiError> {
         let mut environment = state.begin_environment().await?;
-        let (mut user, mut policy) = match Self::bearer_key(headers) {
+        let mut policy = match Self::bearer_key(headers) {
             Some(key) => {
                 let user = ApiKeyAuthenticator::resolve(&mut environment, key).await?;
-                let policy = state.permissions.policy(&mut environment, &user).await?;
-                (user, policy)
+                state.permissions.policy(&mut environment, &user).await?
             }
             None => {
                 let token = SessionCookie::read(headers).ok_or_else(ApiError::not_authenticated)?;
-                let session = SessionLoader::load(&mut environment, &token).await?;
+                let subject = SessionLoader::load(&mut environment, &token).await?;
                 DeviceTracker::touch(&mut environment, &token, &RequestClient::describe(headers))
                     .await?;
-                (session.user, state.permissions.policy_of(session.subject))
+                state.permissions.policy_of(subject)
             }
         };
+        let mut user = policy.subject().user.clone();
         let simulated = RequestHeaders::text(headers, Self::SIMULATE_HEADER)
             .and_then(|value| value.trim().parse::<i64>().ok())
             .filter(|simulated| *simulated != user.user_id);
@@ -74,8 +74,8 @@ impl RequestScope {
                     "You cannot see the application as a user with groups you do not have",
                 ));
             }
-            user = seen;
-            policy = state.permissions.policy(&mut checker, &user).await?;
+            policy = state.permissions.policy(&mut checker, &seen).await?;
+            user = policy.subject().user.clone();
             environment = checker;
         }
         if let Some(timezone) = &user.timezone {
