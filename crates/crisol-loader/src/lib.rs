@@ -25,8 +25,9 @@ pub use install::{
 pub use loader_error::LoaderError;
 pub use models::{
     InstalledModule, ModuleCategory, ModuleDependency, ReflectedField, ReflectedModel,
-    ReflectedSelection,
+    ReflectedSelection, View, ViewMode,
 };
+pub(crate) use models::{ViewModeComputer, ViewTypeComputer};
 pub use permission_import::{
     AccessFileImporter, AccessFileKind, AccessFileReader, ImportedDomain, ImportedDomainTranslator,
     ImportedPermission, PermissionImportReport,

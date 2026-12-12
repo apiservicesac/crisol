@@ -1,3 +1,4 @@
+use crisol_loader::View;
 use std::sync::Arc;
 
 use crisol_core::{CrisolError, Domain, ExternalIdentifier, FieldValues, Order, Value};
@@ -8,7 +9,6 @@ use crisol_views::{ViewDefinition, ViewResolver, XmlDocumentParser};
 use serde_json::json;
 use sqlx::Row;
 
-use crate::models::View;
 use crate::services::QwebTemplateCache;
 
 pub struct QwebTemplateStore;

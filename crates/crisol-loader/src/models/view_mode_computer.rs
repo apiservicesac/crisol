@@ -2,7 +2,7 @@ use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 
 use super::ViewMode;
 
-pub struct ViewModeComputer;
+pub(crate) struct ViewModeComputer;
 
 impl FieldComputer for ViewModeComputer {
     fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {

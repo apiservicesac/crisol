@@ -1,12 +1,12 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
 use crisol_orm::ViewType;
 
-pub struct ViewTypeComputer;
+pub(crate) struct ViewTypeComputer;
 
 impl ViewTypeComputer {
-    pub const QWEB_ROOT: &'static str = "t";
+    const QWEB_ROOT: &'static str = "t";
 
-    pub fn root_name(arch: &str) -> Option<&str> {
+    fn root_name(arch: &str) -> Option<&str> {
         let mut rest = arch;
         loop {
             let start = rest.find('<')?;

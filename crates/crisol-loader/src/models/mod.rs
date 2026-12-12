@@ -4,6 +4,10 @@ mod module_dependency;
 mod reflected_field;
 mod reflected_model;
 mod reflected_selection;
+mod view;
+mod view_mode;
+mod view_mode_computer;
+mod view_type_computer;
 
 pub use installed_module::InstalledModule;
 pub use module_category::ModuleCategory;
@@ -11,3 +15,7 @@ pub use module_dependency::ModuleDependency;
 pub use reflected_field::ReflectedField;
 pub use reflected_model::ReflectedModel;
 pub use reflected_selection::ReflectedSelection;
+pub use view::View;
+pub use view_mode::ViewMode;
+pub(crate) use view_mode_computer::ViewModeComputer;
+pub(crate) use view_type_computer::ViewTypeComputer;

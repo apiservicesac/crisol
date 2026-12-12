@@ -2,7 +2,7 @@ use crisol_core::typed::{Many2one, One2many};
 use crisol_macros::model;
 use crisol_orm::ViewType;
 
-use crate::models::{ViewMode, ViewModeComputer, ViewTypeComputer};
+use crate::{ViewMode, ViewModeComputer, ViewTypeComputer};
 
 #[model(name = "ir.ui.view", description = "View", order = "priority, id")]
 pub struct View {

@@ -1,7 +1,8 @@
 use crisol_core::typed::{Binary, Html, Image, Many2one};
 use crisol_core::{Domain, FieldValues, Order, Value};
+use crisol_loader::View;
 use crisol_macros::{methods, model};
-use crisol_module_base::models::{Company, DocumentBackground, DocumentFont, PaperFormat, View};
+use crisol_module_base::models::{Company, DocumentBackground, DocumentFont, PaperFormat};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
 

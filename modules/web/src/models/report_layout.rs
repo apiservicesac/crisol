@@ -1,6 +1,6 @@
 use crisol_core::typed::Many2one;
+use crisol_loader::View;
 use crisol_macros::model;
-use crisol_module_base::models::View;
 
 #[model(
     name = "report.layout",

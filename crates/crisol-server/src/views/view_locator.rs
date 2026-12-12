@@ -1,6 +1,6 @@
 use crisol_core::{Domain, ExternalIdentifier, Order, Value};
+use crisol_loader::View;
 use crisol_orm::{Environment, ExternalIdentifierStore, SearchOptions, ViewType};
-use crisol_views::XmlDocumentParser;
 use serde_json::json;
 
 use crate::ApiError;
@@ -8,8 +8,6 @@ use crate::ApiError;
 pub(crate) struct ViewLocator;
 
 impl ViewLocator {
-    pub(crate) const VIEW_MODEL: &'static str = "ir.ui.view";
-
     pub(crate) async fn named(
         environment: &mut Environment,
         model: &str,
@@ -21,21 +19,17 @@ impl ViewLocator {
         let Some(found) = ExternalIdentifierStore::lookup(environment, &identifier).await? else {
             return Ok(None);
         };
-        if found.model != Self::VIEW_MODEL {
+        if found.model != View::NAME {
             return Ok(None);
         }
         let views = environment
-            .browse(Self::VIEW_MODEL, vec![found.res_id])
-            .read(environment, &["model", "inherit_id", "arch_db"])
+            .browse(View::NAME, vec![found.res_id])
+            .read(environment, &["model", "inherit_id", "type"])
             .await?;
         let matches = views.first().is_some_and(|view| {
-            let root = view
-                .get("arch_db")
-                .and_then(Value::as_text)
-                .and_then(|arch| XmlDocumentParser::parse(arch).ok());
             view.get("model").and_then(Value::as_text) == Some(model)
                 && view.get("inherit_id").is_none_or(Value::is_null)
-                && root.is_some_and(|root| root.name == view_type.code())
+                && view.get("type").and_then(Value::as_text) == Some(view_type.code())
         });
         Ok(matches.then_some(identifier))
     }
@@ -45,29 +39,18 @@ impl ViewLocator {
         model: &str,
         view_type: ViewType,
     ) -> Result<Option<ExternalIdentifier>, ApiError> {
-        let domain =
-            Domain::equal("model", json!(model)).and(Domain::equal("inherit_id", json!(false)));
-        let views = environment
-            .search_read(
-                Self::VIEW_MODEL,
-                &domain,
-                &["arch_db"],
-                &SearchOptions::new().order(Order::by("priority").then_by("id")),
-            )
-            .await?;
-        let matching = views.iter().find_map(|view| {
-            let arch = view.get("arch_db").and_then(Value::as_text)?;
-            let root = XmlDocumentParser::parse(arch).ok()?;
-            (root.name == view_type.code())
-                .then(|| view.get("id").and_then(Value::as_integer))
-                .flatten()
-        });
-        let Some(view_id) = matching else {
+        let domain = Domain::equal("model", json!(model))
+            .and(Domain::equal("inherit_id", json!(false)))
+            .and(Domain::equal("type", json!(view_type)));
+        let options = SearchOptions::new()
+            .order(Order::by("priority").then_by("id"))
+            .limit(1);
+        let views = environment.search(View::NAME, &domain, &options).await?;
+        let Some(view_id) = views.ids().first().copied() else {
             return Ok(None);
         };
         let mut identifiers =
-            ExternalIdentifierStore::identifiers_of(environment, Self::VIEW_MODEL, &[view_id])
-                .await?;
+            ExternalIdentifierStore::identifiers_of(environment, View::NAME, &[view_id]).await?;
         Ok(identifiers.remove(&view_id))
     }
 }

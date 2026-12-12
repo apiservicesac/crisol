@@ -5,13 +5,11 @@ use crisol_views::{
 };
 use serde_json::json;
 
-use crate::LoaderError;
+use crate::{LoaderError, View};
 
 pub struct ViewArchService;
 
 impl ViewArchService {
-    pub const VIEW_MODEL: &'static str = "ir.ui.view";
-
     pub async fn resolve(
         environment: &mut Environment,
         identifier: &ExternalIdentifier,
@@ -22,7 +20,7 @@ impl ViewArchService {
             .await?
             .ok_or_else(unknown)?;
         let view = environment
-            .browse(Self::VIEW_MODEL, vec![view_id])
+            .browse(View::NAME, vec![view_id])
             .read(environment, &["model"])
             .await?;
         let model = view
@@ -35,7 +33,7 @@ impl ViewArchService {
         let domain = Domain::equal("model", json!(model));
         let views = environment
             .search_read(
-                Self::VIEW_MODEL,
+                View::NAME,
                 &domain,
                 &["inherit_id", "priority", "arch_db"],
                 &SearchOptions::new().order(Order::by("id")),
@@ -45,8 +43,7 @@ impl ViewArchService {
             .iter()
             .filter_map(|row| row.get("id").and_then(Value::as_integer))
             .collect();
-        let names =
-            ExternalIdentifierStore::identifiers_of(environment, Self::VIEW_MODEL, &ids).await?;
+        let names = ExternalIdentifierStore::identifiers_of(environment, View::NAME, &ids).await?;
         let name_of = |id: i64| {
             names
                 .get(&id)

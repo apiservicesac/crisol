@@ -1,7 +1,8 @@
 use crisol_core::typed::{Binary, Html, Image, Many2many, Many2one, One2many};
+use crisol_loader::View;
 use crisol_macros::model;
 
-use crate::models::{Currency, DocumentBackground, DocumentFont, PaperFormat, Partner, User, View};
+use crate::models::{Currency, DocumentBackground, DocumentFont, PaperFormat, Partner, User};
 
 #[model(
     name = "res.company",

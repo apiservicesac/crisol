@@ -6,14 +6,14 @@ use crisol_views::{DataFileParser, DataRecord, XmlDocumentWriter};
 
 use crate::{
     AccessFileImporter, AccessFileReader, CsvDataReader, DataValueConverter, LoadedIdentifiers,
-    LoaderError, PermissionImportReport, RecordOutcome,
+    LoaderError, PermissionImportReport, RecordOutcome, View,
 };
 
 pub struct DataFileLoader;
 
 impl DataFileLoader {
     pub(crate) const FIELD_ALIASES: [(&'static str, &'static str, &'static str); 1] =
-        [("ir.ui.view", "arch", "arch_db")];
+        [(View::NAME, "arch", "arch_db")];
 
     pub async fn load(
         environment: &mut Environment,

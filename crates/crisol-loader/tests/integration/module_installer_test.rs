@@ -206,3 +206,11 @@ async fn base_alone_has_no_note() {
         assert!(registry.model(model).is_ok(), "{model}");
     }
 }
+
+#[test]
+fn templates_of_data_files_are_records_of_the_view_model() {
+    assert_eq!(
+        crisol_views::DataRecord::VIEW_MODEL,
+        crisol_loader::View::NAME
+    );
+}

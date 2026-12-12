@@ -9,7 +9,6 @@ impl DataFileParser {
     const NOUPDATE_ATTRIBUTE: &'static str = "noupdate";
     const TRUE_VALUES: [&'static str; 3] = ["1", "True", "true"];
 
-    const VIEW_MODEL: &'static str = "ir.ui.view";
     const ARCH_FIELD: &'static str = "arch";
     const QWEB_ROOT: &'static str = "t";
 
@@ -66,7 +65,7 @@ impl DataFileParser {
             };
             match child.name.as_str() {
                 "template" => {}
-                "record" if child.attribute("model") == Some(Self::VIEW_MODEL) => {
+                "record" if child.attribute("model") == Some(DataRecord::VIEW_MODEL) => {
                     child.children.retain(|node| !node.is_blank_text());
                     for field in child
                         .children
