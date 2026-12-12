@@ -1,7 +1,9 @@
 use std::sync::Arc;
 
-use crisol_core::{FieldDefinition, ModelDefinition, ModuleManifest, OnDelete, Value};
-use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore, InstallReport, ModuleInstaller};
+use crisol_core::{
+    ExternalIdentifier, FieldDefinition, ModelDefinition, ModuleManifest, OnDelete, Value,
+};
+use crisol_loader::{ExternalIdentifierStore, InstallReport, ModuleInstaller};
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
 use crisol_testkit::DisposableDatabase;
@@ -55,7 +57,7 @@ async fn install(pool: &PgPool, module: &RenamingModule) -> InstallReport {
 }
 
 async fn record_of(environment: &mut Environment, xml_id: &str) -> Option<i64> {
-    let identifier = ExternalIdentifier::parse(xml_id, "atlas").unwrap();
+    let identifier = ExternalIdentifier::parse_in(xml_id, "atlas").unwrap();
     ExternalIdentifierStore::lookup(environment, &identifier)
         .await
         .unwrap()

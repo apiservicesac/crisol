@@ -1,10 +1,10 @@
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{Domain, ExternalIdentifier, FieldValues, Value};
 use crisol_orm::{Environment, ModelSchema, SearchOptions};
 use serde_json::json;
 
 use crate::{
-    AccessFileKind, ExternalIdentifier, ExternalIdentifierStore, ImportedDomain,
-    ImportedDomainTranslator, ImportedPermission, LoaderError, PermissionImportReport,
+    AccessFileKind, ExternalIdentifierStore, ImportedDomain, ImportedDomainTranslator,
+    ImportedPermission, LoaderError, PermissionImportReport,
 };
 
 pub struct AccessFileImporter;
@@ -48,7 +48,7 @@ impl AccessFileImporter {
         }
         let mut groups = Vec::new();
         for reference in &permission.group_references {
-            let identifier = ExternalIdentifier::parse(reference, module)?;
+            let identifier = ExternalIdentifier::parse_in(reference, module)?;
             match ExternalIdentifierStore::lookup(environment, &identifier).await? {
                 Some((_, group_id, _)) => groups.push((reference.replace('.', "_"), group_id)),
                 None => report
@@ -94,7 +94,7 @@ impl AccessFileImporter {
         );
         if groups.is_empty() {
             values.insert("operations", Value::Text(permission.operations.join(",")));
-            let identifier = ExternalIdentifier::parse(&permission.xml_id, module)?;
+            let identifier = ExternalIdentifier::parse_in(&permission.xml_id, module)?;
             return Self::save(environment, &identifier, values, report).await;
         }
         for (position, (group_name, group_id)) in groups.iter().enumerate() {
@@ -115,7 +115,7 @@ impl AccessFileImporter {
             } else {
                 format!("{}_{group_name}", permission.xml_id)
             };
-            let identifier = ExternalIdentifier::parse(&name, module)?;
+            let identifier = ExternalIdentifier::parse_in(&name, module)?;
             let values = values
                 .clone()
                 .with("group_id", *group_id)

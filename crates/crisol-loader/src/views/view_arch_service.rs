@@ -1,11 +1,11 @@
-use crisol_core::{Domain, Value};
+use crisol_core::{Domain, ExternalIdentifier, Value};
 use crisol_orm::{Environment, SearchOptions};
 use crisol_views::{
     ViewDefinition, ViewExpressionCompiler, ViewResolver, XmlDocumentParser, XmlElement,
 };
 use serde_json::json;
 
-use crate::{ExternalIdentifier, ExternalIdentifierStore, LoaderError};
+use crate::{ExternalIdentifierStore, LoaderError};
 
 pub struct ViewArchService;
 
@@ -16,7 +16,7 @@ impl ViewArchService {
         environment: &mut Environment,
         xml_id: &str,
     ) -> Result<XmlElement, LoaderError> {
-        let identifier = ExternalIdentifier::parse(xml_id, "")?;
+        let identifier = ExternalIdentifier::parse(xml_id)?;
         let view_id = ExternalIdentifierStore::record_id(environment, &identifier).await?;
         let view = environment
             .browse(Self::VIEW_MODEL, vec![view_id])

@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use crisol_core::{FieldDefinition, ModelDefinition, ModuleManifest, Value};
-use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore, ModuleInstaller};
+use crisol_core::{ExternalIdentifier, FieldDefinition, ModelDefinition, ModuleManifest, Value};
+use crisol_loader::{ExternalIdentifierStore, ModuleInstaller};
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
 use crisol_testkit::DisposableDatabase;
@@ -57,7 +57,7 @@ async fn data_files_load_translations_of_record_values() {
     }
 
     let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
-    let identifier = ExternalIdentifier::parse("country_data.pe", "country_data").unwrap();
+    let identifier = ExternalIdentifier::from_static("country_data.pe");
     let id = ExternalIdentifierStore::record_id(&mut environment, &identifier)
         .await
         .unwrap();
@@ -118,7 +118,7 @@ async fn noupdate_records_are_created_once_and_kept() {
     ModuleInstaller::install(&mut environment, &modules)
         .await
         .unwrap();
-    let identifier = ExternalIdentifier::parse("noupdate_data.customer", "").unwrap();
+    let identifier = ExternalIdentifier::from_static("noupdate_data.customer");
     let (_, id, noupdate) = ExternalIdentifierStore::lookup(&mut environment, &identifier)
         .await
         .unwrap()

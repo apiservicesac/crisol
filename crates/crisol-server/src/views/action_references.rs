@@ -1,4 +1,5 @@
-use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore, LoaderError};
+use crisol_core::ExternalIdentifier;
+use crisol_loader::{ExternalIdentifierStore, LoaderError};
 use crisol_orm::Environment;
 use crisol_views::{XmlElement, XmlNode};
 
@@ -33,7 +34,7 @@ impl ActionReferences {
     ) -> Result<Vec<(String, Option<i64>)>, LoaderError> {
         let mut resolved = Vec::with_capacity(references.len());
         for reference in references {
-            let found = match ExternalIdentifier::parse(&reference, "") {
+            let found = match ExternalIdentifier::parse(&reference) {
                 Ok(identifier) => ExternalIdentifierStore::lookup(environment, &identifier)
                     .await?
                     .map(|(_, record_id, _)| record_id),

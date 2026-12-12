@@ -14,7 +14,7 @@ pub(crate) use data::DataValueConverter;
 pub(crate) use data::DeclaredModelConverter;
 pub(crate) use data::RecordOutcome;
 pub(crate) use identifiers::ExternalIdentifierRenamer;
-pub use identifiers::{ExternalIdentifier, ExternalIdentifierStore, LoadedIdentifiers};
+pub use identifiers::{ExternalIdentifierStore, LoadedIdentifiers};
 pub(crate) use install::MigrationRunner;
 pub(crate) use install::ModuleRecorder;
 pub use install::{

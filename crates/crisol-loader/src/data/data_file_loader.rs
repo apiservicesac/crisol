@@ -1,11 +1,11 @@
 use std::collections::BTreeMap;
 
-use crisol_core::{CrisolError, FieldValues};
+use crisol_core::{CrisolError, ExternalIdentifier, FieldValues};
 use crisol_orm::{Environment, ModuleDataFile};
 use crisol_views::{DataFileParser, DataRecord, XmlDocumentWriter};
 
 use crate::{
-    AccessFileImporter, AccessFileReader, CsvDataReader, DataValueConverter, ExternalIdentifier,
+    AccessFileImporter, AccessFileReader, CsvDataReader, DataValueConverter,
     ExternalIdentifierStore, LoadedIdentifiers, LoaderError, PermissionImportReport, RecordOutcome,
 };
 
@@ -69,7 +69,7 @@ impl DataFileLoader {
         record: &DataRecord,
         loaded: &mut LoadedIdentifiers,
     ) -> Result<RecordOutcome, LoaderError> {
-        let identifier = ExternalIdentifier::parse(&record.xml_id, module)?;
+        let identifier = ExternalIdentifier::parse_in(&record.xml_id, module)?;
         loaded.insert(identifier.clone());
         let existing = ExternalIdentifierStore::lookup(environment, &identifier).await?;
         if let Some((_, _, true)) = existing {

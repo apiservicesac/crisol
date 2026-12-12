@@ -1,4 +1,4 @@
-use crate::ExternalIdentifier;
+use crisol_core::ExternalIdentifier;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PermissionImportReport {

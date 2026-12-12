@@ -1,5 +1,5 @@
-use crisol_core::{Domain, FieldValues, Value};
-use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore, ViewArchService};
+use crisol_core::{Domain, ExternalIdentifier, FieldValues, Value};
+use crisol_loader::{ExternalIdentifierStore, ViewArchService};
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, SearchOptions};
 use crisol_testkit::TestDatabase;
@@ -77,7 +77,7 @@ async fn reflection_describes_storage_relations_and_views() {
 
     let form = ExternalIdentifierStore::record_id(
         &mut environment,
-        &ExternalIdentifier::parse("base.view_partner_form", "").unwrap(),
+        &ExternalIdentifier::from_static("base.view_partner_form"),
     )
     .await
     .unwrap();
@@ -157,7 +157,7 @@ async fn installed_modules_carry_their_manifest() {
     let category = base.get("category_id").and_then(Value::as_integer).unwrap();
     let core = ExternalIdentifierStore::record_id(
         &mut environment,
-        &ExternalIdentifier::parse("base.module_category_hidden_core", "").unwrap(),
+        &ExternalIdentifier::from_static("base.module_category_hidden_core"),
     )
     .await
     .unwrap();

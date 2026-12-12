@@ -1,3 +1,4 @@
 pub mod domain_parser_property_test;
 pub mod domain_parser_test;
+pub mod external_identifier_test;
 pub mod module_graph_test;

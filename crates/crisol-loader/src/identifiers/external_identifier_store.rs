@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{Domain, ExternalIdentifier, FieldValues, Value};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
-use crate::{ExternalIdentifier, LoaderError};
+use crate::LoaderError;
 
 pub struct ExternalIdentifierStore;
 
@@ -15,8 +15,8 @@ impl ExternalIdentifierStore {
         environment: &mut Environment,
         identifier: &ExternalIdentifier,
     ) -> Result<Option<(String, i64, bool)>, LoaderError> {
-        let domain = Domain::equal("module", json!(identifier.module))
-            .and(Domain::equal("name", json!(identifier.name)));
+        let domain = Domain::equal("module", json!(identifier.module()))
+            .and(Domain::equal("name", json!(identifier.name())));
         let rows = environment
             .search_read(
                 Self::MODEL,
@@ -51,8 +51,8 @@ impl ExternalIdentifierStore {
         noupdate: bool,
     ) -> Result<(), LoaderError> {
         let values = FieldValues::new()
-            .with("module", identifier.module.as_str())
-            .with("name", identifier.name.as_str())
+            .with("module", identifier.module())
+            .with("name", identifier.name())
             .with("model", model)
             .with("res_id", record_id)
             .with("noupdate", noupdate);
@@ -102,20 +102,19 @@ impl ExternalIdentifierStore {
                 &SearchOptions::new(),
             )
             .await?;
-        let existing: HashMap<(String, String), (i64, i64)> = rows
+        let existing: HashMap<ExternalIdentifier, (i64, i64)> = rows
             .iter()
             .filter_map(|row| {
                 let module = row.get("module").and_then(Value::as_text)?.to_owned();
                 let name = row.get("name").and_then(Value::as_text)?.to_owned();
                 let id = row.get("id").and_then(Value::as_integer)?;
                 let record_id = row.get("res_id").and_then(Value::as_integer)?;
-                Some(((module, name), (id, record_id)))
+                Some((ExternalIdentifier::new(module, name), (id, record_id)))
             })
             .collect();
         let mut missing = Vec::new();
         for (identifier, model, record_id) in identifiers {
-            let key = (identifier.module.clone(), identifier.name.clone());
-            match existing.get(&key) {
+            match existing.get(identifier) {
                 Some((_, known)) if known == record_id => {}
                 Some((id, _)) => {
                     environment
@@ -125,8 +124,8 @@ impl ExternalIdentifierStore {
                 }
                 None => missing.push(
                     FieldValues::new()
-                        .with("module", identifier.module.as_str())
-                        .with("name", identifier.name.as_str())
+                        .with("module", identifier.module())
+                        .with("name", identifier.name())
                         .with("model", *model)
                         .with("res_id", *record_id),
                 ),

@@ -1,13 +1,11 @@
 use std::collections::BTreeSet;
 
-use crisol_core::{Domain, DomainOperator, Value};
+use crisol_core::{Domain, DomainOperator, ExternalIdentifier, Value};
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
-use crate::{
-    ExternalIdentifier, ExternalIdentifierStore, InstallReport, LoadedIdentifiers, LoaderError,
-};
+use crate::{ExternalIdentifierStore, InstallReport, LoadedIdentifiers, LoaderError};
 
 pub struct OrphanCleaner;
 
@@ -64,10 +62,7 @@ impl OrphanCleaner {
             ) else {
                 continue;
             };
-            let identifier = ExternalIdentifier {
-                module: module.to_owned(),
-                name: name.to_owned(),
-            };
+            let identifier = ExternalIdentifier::new(module.to_owned(), name.to_owned());
             if loaded.contains(&identifier)
                 || Self::REFLECTION_MODELS.contains(&model)
                 || environment.registry().model(model).is_err()

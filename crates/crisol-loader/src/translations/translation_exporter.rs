@@ -1,12 +1,12 @@
 use std::collections::BTreeMap;
 
-use crisol_core::{CodeTerm, FieldKind};
+use crisol_core::{CodeTerm, ExternalIdentifier, FieldKind};
 use crisol_orm::{Module, Registry};
 use crisol_views::{ArchTerms, DataFileParser, DataValue};
 
 use crate::{
-    CsvDataReader, DataFileLoader, ExportedRecord, ExternalIdentifier, LoaderError, ModelReflector,
-    PoEntry, PoFile, PoReader, PoReference, TranslationFileChain, TranslationLookup,
+    CsvDataReader, DataFileLoader, ExportedRecord, LoaderError, ModelReflector, PoEntry, PoFile,
+    PoReader, PoReference, TranslationFileChain, TranslationLookup,
 };
 
 pub struct TranslationExporter;
@@ -269,7 +269,8 @@ impl TranslationExporter {
                     let Ok(schema) = registry.model(&data_record.model) else {
                         continue;
                     };
-                    let xml_id = ExternalIdentifier::parse(&data_record.xml_id, name)?.to_string();
+                    let xml_id =
+                        ExternalIdentifier::parse_in(&data_record.xml_id, name)?.to_string();
                     let record = records.entry(xml_id).or_default();
                     record.model = data_record.model.clone();
                     record.modules.insert(name.clone());

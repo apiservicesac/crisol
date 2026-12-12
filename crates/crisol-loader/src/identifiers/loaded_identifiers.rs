@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use crate::ExternalIdentifier;
+use crisol_core::ExternalIdentifier;
 
 #[derive(Debug, Default)]
 pub struct LoadedIdentifiers {

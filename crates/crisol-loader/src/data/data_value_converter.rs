@@ -1,8 +1,8 @@
-use crisol_core::{CrisolError, FieldDefinition, FieldKind, Value};
+use crisol_core::{CrisolError, ExternalIdentifier, FieldDefinition, FieldKind, Value};
 use crisol_orm::Environment;
 use crisol_views::{DataValue, XmlDocumentWriter};
 
-use crate::{ExternalIdentifier, ExternalIdentifierStore, LoaderError};
+use crate::{ExternalIdentifierStore, LoaderError};
 
 pub(crate) struct DataValueConverter;
 
@@ -17,7 +17,7 @@ impl DataValueConverter {
             |reason: &str| CrisolError::Validation(format!("field `{}`: {reason}", field.name));
         Ok(match (value, &field.kind) {
             (DataValue::Reference(reference), FieldKind::Many2one { .. }) => {
-                let identifier = ExternalIdentifier::parse(reference, current_module)?;
+                let identifier = ExternalIdentifier::parse_in(reference, current_module)?;
                 Value::Integer(ExternalIdentifierStore::record_id(environment, &identifier).await?)
             }
             (DataValue::Reference(_), _) => {
@@ -26,7 +26,7 @@ impl DataValueConverter {
             (DataValue::References(references), FieldKind::Many2many { .. }) => {
                 let mut ids = Vec::with_capacity(references.len());
                 for reference in references {
-                    let identifier = ExternalIdentifier::parse(reference, current_module)?;
+                    let identifier = ExternalIdentifier::parse_in(reference, current_module)?;
                     ids.push(ExternalIdentifierStore::record_id(environment, &identifier).await?);
                 }
                 Value::Ids(ids)

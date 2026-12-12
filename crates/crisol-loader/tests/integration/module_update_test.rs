@@ -1,8 +1,10 @@
 use crisol_orm::SearchOptions;
 use std::sync::Arc;
 
-use crisol_core::{Domain, FieldDefinition, ModelDefinition, ModuleManifest, OnDelete, Value};
-use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore, ModuleInstaller};
+use crisol_core::{
+    Domain, ExternalIdentifier, FieldDefinition, ModelDefinition, ModuleManifest, OnDelete, Value,
+};
+use crisol_loader::{ExternalIdentifierStore, ModuleInstaller};
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
 use crisol_testkit::DisposableDatabase;
@@ -53,7 +55,7 @@ async fn open_environment(pool: &PgPool, module: &CatalogModule) -> Environment 
 }
 
 async fn record_of(environment: &mut Environment, xml_id: &str) -> Option<i64> {
-    let identifier = ExternalIdentifier::parse(xml_id, "catalog").unwrap();
+    let identifier = ExternalIdentifier::parse_in(xml_id, "catalog").unwrap();
     ExternalIdentifierStore::lookup(environment, &identifier)
         .await
         .unwrap()
@@ -188,7 +190,7 @@ async fn a_record_another_module_also_names_survives_when_one_drops_it() {
     install(&pool, &first).await;
     let mut environment = open_environment(&pool, &first).await;
     let shared = record_of(&mut environment, "menu_shared").await.unwrap();
-    let other = ExternalIdentifier::parse("studio.menu_shared_too", "studio").unwrap();
+    let other = ExternalIdentifier::from_static("studio.menu_shared_too");
     ExternalIdentifierStore::register(&mut environment, &other, "ir.ui.menu", shared, false)
         .await
         .unwrap();

@@ -1,7 +1,8 @@
+use crisol_core::ExternalIdentifier;
 use crisol_orm::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, ModuleDataFile};
 
-use crate::{ExternalIdentifier, LoaderError};
+use crate::LoaderError;
 
 pub(crate) struct ExternalIdentifierRenamer;
 
@@ -37,7 +38,7 @@ impl ExternalIdentifierRenamer {
         for row in reader.records() {
             let row = row.map_err(|error| invalid(error.to_string()))?;
             let identifier = |position: usize| {
-                ExternalIdentifier::parse(row.get(position).unwrap_or_default(), module)
+                ExternalIdentifier::parse_in(row.get(position).unwrap_or_default(), module)
                     .map_err(|error| invalid(error.to_string()))
             };
             renames.push((identifier(old_position)?, identifier(new_position)?));
@@ -52,23 +53,25 @@ impl ExternalIdentifierRenamer {
         if renames.is_empty() {
             return Ok(0);
         }
-        let column = |values: Vec<&String>| {
+        let column = |values: Vec<&str>| {
             ColumnValues::Text(
                 values
                     .into_iter()
-                    .map(|value| Some(value.clone()))
+                    .map(|value| Some(value.to_owned()))
                     .collect(),
             )
         };
         let mut parameters = SqlParameters::new();
-        let old_modules =
-            parameters.push_array(column(renames.iter().map(|(old, _)| &old.module).collect()));
+        let old_modules = parameters.push_array(column(
+            renames.iter().map(|(old, _)| old.module()).collect(),
+        ));
         let old_names =
-            parameters.push_array(column(renames.iter().map(|(old, _)| &old.name).collect()));
-        let new_modules =
-            parameters.push_array(column(renames.iter().map(|(_, new)| &new.module).collect()));
+            parameters.push_array(column(renames.iter().map(|(old, _)| old.name()).collect()));
+        let new_modules = parameters.push_array(column(
+            renames.iter().map(|(_, new)| new.module()).collect(),
+        ));
         let new_names =
-            parameters.push_array(column(renames.iter().map(|(_, new)| &new.name).collect()));
+            parameters.push_array(column(renames.iter().map(|(_, new)| new.name()).collect()));
         let table = SqlIdentifier::quote(Self::TABLE)?;
         let sql = format!(
             "UPDATE {table} AS identifier \

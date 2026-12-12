@@ -2,10 +2,8 @@ use crisol_orm::SearchOptions;
 use std::path::Path;
 use std::sync::Arc;
 
-use crisol_core::{Domain, FieldKind};
-use crisol_loader::{
-    AddonsDirectory, ExternalIdentifier, ExternalIdentifierStore, ModuleInstaller, ViewArchService,
-};
+use crisol_core::{Domain, ExternalIdentifier, FieldKind};
+use crisol_loader::{AddonsDirectory, ExternalIdentifierStore, ModuleInstaller, ViewArchService};
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, RegistryBuilder};
 use crisol_testkit::DisposableDatabase;
@@ -93,7 +91,7 @@ async fn reflected_field(environment: &mut Environment, id: i64) -> crisol_core:
 async fn identifiers(environment: &mut Environment, names: &[&str]) -> Vec<(String, i64)> {
     let mut found = Vec::new();
     for name in names {
-        let identifier = ExternalIdentifier::parse(name, "").unwrap();
+        let identifier = ExternalIdentifier::parse(name).unwrap();
         if let Some((model, id, _)) = ExternalIdentifierStore::lookup(environment, &identifier)
             .await
             .unwrap()

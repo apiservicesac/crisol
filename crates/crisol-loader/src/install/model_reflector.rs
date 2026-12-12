@@ -2,13 +2,14 @@ use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
 
 use crisol_core::{
-    Domain, FieldComputation, FieldDefinition, FieldIndex, FieldKind, FieldValues, OnDelete, Value,
+    Domain, ExternalIdentifier, FieldComputation, FieldDefinition, FieldIndex, FieldKind,
+    FieldValues, OnDelete, Value,
 };
 use crisol_orm::sql::TranslatedText;
 use crisol_orm::{Environment, ModelSchema, SearchOptions};
 
 use super::ReflectionCleaner;
-use crate::{ExternalIdentifier, ExternalIdentifierStore, InstallReport, LoaderError};
+use crate::{ExternalIdentifierStore, InstallReport, LoaderError};
 
 pub struct ModelReflector;
 
@@ -118,10 +119,7 @@ impl ModelReflector {
         for schema in schemas {
             for module in &schema.modules {
                 identifiers.push((
-                    ExternalIdentifier {
-                        module: module.clone(),
-                        name: Self::model_xml_name(&schema.name),
-                    },
+                    ExternalIdentifier::new(module.clone(), Self::model_xml_name(&schema.name)),
                     Self::MODEL_MODEL,
                     model_ids[&schema.name],
                 ));
@@ -210,10 +208,10 @@ impl ModelReflector {
                 let field_key = (schema.name.clone(), field.name.clone());
                 for module in schema.field_modules(&field.name) {
                     identifiers.push((
-                        ExternalIdentifier {
-                            module: module.clone(),
-                            name: Self::field_xml_name(&schema.name, &field.name),
-                        },
+                        ExternalIdentifier::new(
+                            module.clone(),
+                            Self::field_xml_name(&schema.name, &field.name),
+                        ),
                         Self::FIELD_MODEL,
                         field_ids[&field_key],
                     ));
@@ -274,10 +272,10 @@ impl ModelReflector {
             };
             for module in schema.field_modules(field_name) {
                 identifiers.push((
-                    ExternalIdentifier {
-                        module: module.clone(),
-                        name: Self::selection_xml_name(model, field_name, value),
-                    },
+                    ExternalIdentifier::new(
+                        module.clone(),
+                        Self::selection_xml_name(model, field_name, value),
+                    ),
                     Self::SELECTION_MODEL,
                     option_ids[&(*field_id, value.clone())],
                 ));
