@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+use crisol_core::ExternalIdentifier;
 use crisol_orm::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crisol_orm::{Environment, ExternalIdentifierRecord, ModelSchema};
 use crisol_views::{ArchTerms, XmlDocumentParser, XmlDocumentWriter, XmlElement};
@@ -13,7 +14,7 @@ pub(crate) struct TermTranslationWriter;
 impl TermTranslationWriter {
     pub(crate) async fn write(
         environment: &mut Environment,
-        translations: BTreeMap<(String, String), BTreeMap<String, TermDictionary>>,
+        translations: BTreeMap<(String, String), BTreeMap<ExternalIdentifier, TermDictionary>>,
         overwrite: TranslationOverwrite,
     ) -> Result<(), LoaderError> {
         let registry = environment.registry().clone();
@@ -30,8 +31,8 @@ impl TermTranslationWriter {
             let stored = Self::stored(environment, schema, &field_name, &records).await?;
             let mut ids = Vec::new();
             let mut values = Vec::new();
-            for (record_id, xml_id, value, noupdate) in stored {
-                let Some(record_terms) = records.get(&xml_id) else {
+            for (record_id, identifier, value, noupdate) in stored {
+                let Some(record_terms) = records.get(&identifier) else {
                     continue;
                 };
                 let keep_existing = noupdate && overwrite == TranslationOverwrite::UpdatableRecords;
@@ -64,20 +65,20 @@ impl TermTranslationWriter {
         environment: &mut Environment,
         schema: &ModelSchema,
         field_name: &str,
-        records: &BTreeMap<String, TermDictionary>,
-    ) -> Result<Vec<(i64, String, Json, bool)>, LoaderError> {
+        records: &BTreeMap<ExternalIdentifier, TermDictionary>,
+    ) -> Result<Vec<(i64, ExternalIdentifier, Json, bool)>, LoaderError> {
         let mut modules = Vec::with_capacity(records.len());
         let mut names = Vec::with_capacity(records.len());
-        for (module, name) in records.keys().filter_map(|xml_id| xml_id.split_once('.')) {
-            modules.push(Some(module.to_owned()));
-            names.push(Some(name.to_owned()));
+        for identifier in records.keys() {
+            modules.push(Some(identifier.module().to_owned()));
+            names.push(Some(identifier.name().to_owned()));
         }
         let mut parameters = SqlParameters::new();
         let model = parameters.push_text(&schema.name);
         let modules = parameters.push_array(ColumnValues::Text(modules));
         let names = parameters.push_array(ColumnValues::Text(names));
         let sql = format!(
-            "SELECT m.id, imd.module || '.' || imd.name, m.{column}, imd.noupdate \
+            "SELECT m.id, imd.module, imd.name, m.{column}, imd.noupdate \
              FROM {table} AS m \
              JOIN {data} AS imd ON imd.res_id = m.id AND imd.model = {model} \
              JOIN unnest({modules}::text[], {names}::text[]) AS input(module, name) \
@@ -94,9 +95,9 @@ impl TermTranslationWriter {
         for row in rows {
             stored.push((
                 row.try_get::<i64, _>(0)?,
-                row.try_get::<String, _>(1)?,
-                row.try_get::<Json, _>(2)?,
-                row.try_get::<Option<bool>, _>(3)?.unwrap_or(false),
+                ExternalIdentifier::new(row.try_get::<String, _>(1)?, row.try_get::<String, _>(2)?),
+                row.try_get::<Json, _>(3)?,
+                row.try_get::<Option<bool>, _>(4)?.unwrap_or(false),
             ));
         }
         Ok(stored)

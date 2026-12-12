@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use crisol_core::ExternalIdentifier;
 use crisol_orm::Environment;
 
 use crate::{
@@ -9,8 +10,9 @@ use crate::{
 
 #[derive(Debug, Default)]
 pub(crate) struct TranslationImporter {
-    model_translations: BTreeMap<(String, String), BTreeMap<String, BTreeMap<String, String>>>,
-    term_translations: BTreeMap<(String, String), BTreeMap<String, TermDictionary>>,
+    model_translations:
+        BTreeMap<(String, String), BTreeMap<ExternalIdentifier, BTreeMap<String, String>>>,
+    term_translations: BTreeMap<(String, String), BTreeMap<ExternalIdentifier, TermDictionary>>,
 }
 
 impl TranslationImporter {
@@ -25,24 +27,24 @@ impl TranslationImporter {
                     PoReference::Model {
                         model,
                         field,
-                        xml_id,
+                        identifier,
                     } => {
                         self.model_translations
                             .entry((model.clone(), field.clone()))
                             .or_default()
-                            .entry(xml_id.clone())
+                            .entry(identifier.clone())
                             .or_default()
                             .insert(language.to_owned(), entry.translation.clone());
                     }
                     PoReference::ModelTerms {
                         model,
                         field,
-                        xml_id,
+                        identifier,
                     } => {
                         self.term_translations
                             .entry((model.clone(), field.clone()))
                             .or_default()
-                            .entry(xml_id.clone())
+                            .entry(identifier.clone())
                             .or_default()
                             .insert(&entry.source, language, &entry.translation);
                     }

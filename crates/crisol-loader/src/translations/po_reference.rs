@@ -1,5 +1,7 @@
 use std::fmt;
 
+use crisol_core::ExternalIdentifier;
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum PoReference {
     Code {
@@ -8,12 +10,12 @@ pub enum PoReference {
     Model {
         model: String,
         field: String,
-        xml_id: String,
+        identifier: ExternalIdentifier,
     },
     ModelTerms {
         model: String,
         field: String,
-        xml_id: String,
+        identifier: ExternalIdentifier,
     },
 }
 
@@ -25,19 +27,19 @@ impl PoReference {
 
     pub fn parse(occurrence: &str) -> Option<Self> {
         if let Some(rest) = occurrence.strip_prefix(Self::MODEL_TERMS_PREFIX) {
-            let (model, field, xml_id) = Self::record_parts(rest)?;
+            let (model, field, identifier) = Self::record_parts(rest)?;
             return Some(Self::ModelTerms {
                 model,
                 field,
-                xml_id,
+                identifier,
             });
         }
         if let Some(rest) = occurrence.strip_prefix(Self::MODEL_PREFIX) {
-            let (model, field, xml_id) = Self::record_parts(rest)?;
+            let (model, field, identifier) = Self::record_parts(rest)?;
             return Some(Self::Model {
                 model,
                 field,
-                xml_id,
+                identifier,
             });
         }
         let rest = occurrence.strip_prefix(Self::CODE_PREFIX)?;
@@ -50,19 +52,19 @@ impl PoReference {
         })
     }
 
-    pub fn model(model: &str, field: &str, xml_id: &str) -> Self {
+    pub fn model(model: &str, field: &str, identifier: ExternalIdentifier) -> Self {
         Self::Model {
             model: model.to_owned(),
             field: field.to_owned(),
-            xml_id: xml_id.to_owned(),
+            identifier,
         }
     }
 
-    pub fn model_terms(model: &str, field: &str, xml_id: &str) -> Self {
+    pub fn model_terms(model: &str, field: &str, identifier: ExternalIdentifier) -> Self {
         Self::ModelTerms {
             model: model.to_owned(),
             field: field.to_owned(),
-            xml_id: xml_id.to_owned(),
+            identifier,
         }
     }
 
@@ -72,7 +74,7 @@ impl PoReference {
         }
     }
 
-    fn record_parts(text: &str) -> Option<(String, String, String)> {
+    fn record_parts(text: &str) -> Option<(String, String, ExternalIdentifier)> {
         let (model, rest) = text.split_once(',')?;
         let (field, xml_id) = rest.split_once(':')?;
         let (module, name) = xml_id.split_once('.')?;
@@ -86,8 +88,13 @@ impl PoReference {
             && model
                 .chars()
                 .all(|character| character.is_alphanumeric() || matches!(character, '_' | '.'));
-        (valid_model && valid(field) && valid(module) && !name.is_empty())
-            .then(|| (model.to_owned(), field.to_owned(), xml_id.to_owned()))
+        (valid_model && valid(field) && valid(module) && !name.is_empty()).then(|| {
+            (
+                model.to_owned(),
+                field.to_owned(),
+                ExternalIdentifier::new(module.to_owned(), name.to_owned()),
+            )
+        })
     }
 }
 
@@ -97,15 +104,19 @@ impl fmt::Display for PoReference {
             Self::Model {
                 model,
                 field,
-                xml_id,
-            } => write!(formatter, "{}{model},{field}:{xml_id}", Self::MODEL_PREFIX),
+                identifier,
+            } => write!(
+                formatter,
+                "{}{model},{field}:{identifier}",
+                Self::MODEL_PREFIX
+            ),
             Self::ModelTerms {
                 model,
                 field,
-                xml_id,
+                identifier,
             } => write!(
                 formatter,
-                "{}{model},{field}:{xml_id}",
+                "{}{model},{field}:{identifier}",
                 Self::MODEL_TERMS_PREFIX
             ),
             Self::Code { path } => {

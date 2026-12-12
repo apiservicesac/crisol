@@ -23,9 +23,9 @@ impl TranslationExporter {
     ) -> Result<String, LoaderError> {
         let mut entries: BTreeMap<String, PoEntry> = BTreeMap::new();
         Self::reflection_entries(registry, module_name, &mut entries);
-        for (xml_id, record) in Self::records(registry, modules)? {
+        for (identifier, record) in Self::records(registry, modules)? {
             if record.modules.contains(module_name) {
-                Self::record_entries(registry, &xml_id, &record, &mut entries);
+                Self::record_entries(registry, &identifier, &record, &mut entries);
             }
         }
         for term in code_terms.iter().filter(|term| term.module == module_name) {
@@ -102,9 +102,8 @@ impl TranslationExporter {
         for (translation, references) in groups {
             let context = match &references[0] {
                 PoReference::Code { path } => path.clone(),
-                PoReference::Model { xml_id, .. } | PoReference::ModelTerms { xml_id, .. } => {
-                    xml_id.clone()
-                }
+                PoReference::Model { identifier, .. }
+                | PoReference::ModelTerms { identifier, .. } => identifier.to_string(),
             };
             split.push(PoEntry {
                 context: Some(context),
@@ -151,16 +150,16 @@ impl TranslationExporter {
     ) {
         for schema in registry.models() {
             if schema.modules.iter().any(|module| module == module_name) {
-                let xml_id = format!(
-                    "{module_name}.{}",
-                    ModelReflector::model_xml_name(&schema.name)
+                let identifier = ExternalIdentifier::new(
+                    module_name.to_owned(),
+                    ModelReflector::model_xml_name(&schema.name),
                 );
                 Self::entry(entries, &schema.description)
                     .references
                     .push(PoReference::model(
                         ModelReflector::MODEL_MODEL,
                         "name",
-                        &xml_id,
+                        identifier,
                     ));
             }
             for field in schema.fields() {
@@ -171,16 +170,16 @@ impl TranslationExporter {
                 {
                     continue;
                 }
-                let xml_id = format!(
-                    "{module_name}.{}",
-                    ModelReflector::field_xml_name(&schema.name, &field.name)
+                let identifier = ExternalIdentifier::new(
+                    module_name.to_owned(),
+                    ModelReflector::field_xml_name(&schema.name, &field.name),
                 );
                 Self::entry(entries, &field.string)
                     .references
                     .push(PoReference::model(
                         ModelReflector::FIELD_MODEL,
                         "field_description",
-                        &xml_id,
+                        identifier.clone(),
                     ));
                 if !field.help.is_empty() {
                     Self::entry(entries, &field.help)
@@ -188,25 +187,25 @@ impl TranslationExporter {
                         .push(PoReference::model(
                             ModelReflector::FIELD_MODEL,
                             "help",
-                            &xml_id,
+                            identifier,
                         ));
                 }
                 if let FieldKind::Selection(options) = &field.kind {
                     for option in options {
-                        let xml_id = format!(
-                            "{module_name}.{}",
+                        let identifier = ExternalIdentifier::new(
+                            module_name.to_owned(),
                             ModelReflector::selection_xml_name(
                                 &schema.name,
                                 &field.name,
-                                &option.value
-                            )
+                                &option.value,
+                            ),
                         );
                         Self::entry(entries, &option.label)
                             .references
                             .push(PoReference::model(
                                 ModelReflector::SELECTION_MODEL,
                                 "name",
-                                &xml_id,
+                                identifier,
                             ));
                     }
                 }
@@ -216,7 +215,7 @@ impl TranslationExporter {
 
     fn record_entries(
         registry: &Registry,
-        xml_id: &str,
+        identifier: &ExternalIdentifier,
         record: &ExportedRecord,
         entries: &mut BTreeMap<String, PoEntry>,
     ) {
@@ -232,7 +231,11 @@ impl TranslationExporter {
                     for term in ArchTerms::extract(arch) {
                         Self::entry(entries, &term)
                             .references
-                            .push(PoReference::model_terms(&record.model, field_name, xml_id));
+                            .push(PoReference::model_terms(
+                                &record.model,
+                                field_name,
+                                identifier.clone(),
+                            ));
                     }
                 }
                 DataValue::Text(text)
@@ -240,7 +243,11 @@ impl TranslationExporter {
                 {
                     Self::entry(entries, text)
                         .references
-                        .push(PoReference::model(&record.model, field_name, xml_id));
+                        .push(PoReference::model(
+                            &record.model,
+                            field_name,
+                            identifier.clone(),
+                        ));
                 }
                 _ => {}
             }
@@ -250,8 +257,8 @@ impl TranslationExporter {
     fn records(
         registry: &Registry,
         modules: &[&dyn Module],
-    ) -> Result<BTreeMap<String, ExportedRecord>, LoaderError> {
-        let mut records: BTreeMap<String, ExportedRecord> = BTreeMap::new();
+    ) -> Result<BTreeMap<ExternalIdentifier, ExportedRecord>, LoaderError> {
+        let mut records: BTreeMap<ExternalIdentifier, ExportedRecord> = BTreeMap::new();
         for name in registry.module_order() {
             let Some(module) = modules
                 .iter()
@@ -269,9 +276,8 @@ impl TranslationExporter {
                     let Ok(schema) = registry.model(&data_record.model) else {
                         continue;
                     };
-                    let xml_id =
-                        ExternalIdentifier::parse_in(&data_record.xml_id, name)?.to_string();
-                    let record = records.entry(xml_id).or_default();
+                    let identifier = ExternalIdentifier::parse_in(&data_record.xml_id, name)?;
+                    let record = records.entry(identifier).or_default();
                     record.model = data_record.model.clone();
                     record.modules.insert(name.clone());
                     for data_field in data_record

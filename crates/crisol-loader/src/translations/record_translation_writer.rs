@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use crisol_core::ExternalIdentifier;
 use crisol_orm::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, ExternalIdentifierRecord};
 use serde_json::{Map, Value as Json};
@@ -11,7 +12,10 @@ pub(crate) struct RecordTranslationWriter;
 impl RecordTranslationWriter {
     pub(crate) async fn write(
         environment: &mut Environment,
-        translations: BTreeMap<(String, String), BTreeMap<String, BTreeMap<String, String>>>,
+        translations: BTreeMap<
+            (String, String),
+            BTreeMap<ExternalIdentifier, BTreeMap<String, String>>,
+        >,
         overwrite: TranslationOverwrite,
     ) -> Result<(), LoaderError> {
         let registry = environment.registry().clone();
@@ -29,12 +33,9 @@ impl RecordTranslationWriter {
             let mut modules = Vec::with_capacity(records.len());
             let mut names = Vec::with_capacity(records.len());
             let mut values = Vec::with_capacity(records.len());
-            for (xml_id, translations) in records {
-                let Some((module, name)) = xml_id.split_once('.') else {
-                    continue;
-                };
-                modules.push(Some(module.to_owned()));
-                names.push(Some(name.to_owned()));
+            for (identifier, translations) in records {
+                modules.push(Some(identifier.module().to_owned()));
+                names.push(Some(identifier.name().to_owned()));
                 let translations: Map<String, Json> = translations
                     .into_iter()
                     .map(|(language, text)| (language, Json::String(text)))

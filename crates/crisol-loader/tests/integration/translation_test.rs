@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use crisol_core::CodeTerm;
+use crisol_core::{CodeTerm, ExternalIdentifier};
 use crisol_loader::{
     AddonsDirectory, DeclarativeModule, PoEntry, PoFile, PoReader, PoReference, PoWriter,
     TranslationExporter, TranslationFileChain,
@@ -73,14 +73,18 @@ fn reads_odoo_entries_with_comments_references_and_escapes() {
             PoReference::model(
                 "ir.model.fields",
                 "field_description",
-                "base.field_res_partner__city"
+                ExternalIdentifier::from_static("base.field_res_partner__city")
             ),
             PoReference::model(
                 "ir.model.fields",
                 "field_description",
-                "base.field_res_users__city"
+                ExternalIdentifier::from_static("base.field_res_users__city")
             ),
-            PoReference::model_terms("ir.ui.view", "arch_db", "base.view_partner_form"),
+            PoReference::model_terms(
+                "ir.ui.view",
+                "arch_db",
+                ExternalIdentifier::from_static("base.view_partner_form")
+            ),
         ]
     );
 
@@ -103,7 +107,11 @@ fn reads_odoo_entries_with_comments_references_and_escapes() {
     assert_eq!(greeting.flags, ["python-format"]);
     assert_eq!(
         greeting.references,
-        [PoReference::model("res.country", "name", "base.pe")],
+        [PoReference::model(
+            "res.country",
+            "name",
+            ExternalIdentifier::from_static("base.pe")
+        )],
         "deprecated `selection:` references are ignored"
     );
     assert!(!file.entries[3].is_translated());
@@ -174,19 +182,31 @@ fn template_merge_takes_references_and_drops_obsolete_entries() {
     .unwrap();
     translations.entries.push(PoEntry {
         context: Some("base.pe_other".to_owned()),
-        references: vec![PoReference::model("res.country", "name", "base.pe_other")],
+        references: vec![PoReference::model(
+            "res.country",
+            "name",
+            ExternalIdentifier::from_static("base.pe_other"),
+        )],
         ..PoEntry::new("Peru", "Perú (otro)")
     });
     translations.merge_template(&template);
     assert_eq!(translations.entries.len(), 2, "the context entry stays");
     assert_eq!(
         translations.entries[1].references,
-        [PoReference::model("res.country", "name", "base.pe_other")]
+        [PoReference::model(
+            "res.country",
+            "name",
+            ExternalIdentifier::from_static("base.pe_other")
+        )]
     );
     assert_eq!(translations.entries[0].modules, ["base"]);
     assert_eq!(
         translations.entries[0].references,
-        [PoReference::model("res.country", "name", "base.pe")]
+        [PoReference::model(
+            "res.country",
+            "name",
+            ExternalIdentifier::from_static("base.pe")
+        )]
     );
     assert_eq!(translations.entries[0].translation, "Perú");
 }
@@ -285,7 +305,7 @@ fn export_lists_labels_records_view_terms_and_code_messages() {
         [PoReference::model(
             "ir.model",
             "name",
-            "partner_note.model_res_partner"
+            ExternalIdentifier::from_static("partner_note.model_res_partner")
         )]
     );
     assert_eq!(
@@ -294,17 +314,17 @@ fn export_lists_labels_records_view_terms_and_code_messages() {
             PoReference::model(
                 "ir.model.fields",
                 "field_description",
-                "partner_note.field_res_company__x_note"
+                ExternalIdentifier::from_static("partner_note.field_res_company__x_note")
             ),
             PoReference::model(
                 "ir.model.fields",
                 "field_description",
-                "partner_note.field_res_partner__x_note"
+                ExternalIdentifier::from_static("partner_note.field_res_partner__x_note")
             ),
             PoReference::model(
                 "ir.model.fields",
                 "field_description",
-                "partner_note.field_res_users__x_note"
+                ExternalIdentifier::from_static("partner_note.field_res_users__x_note")
             )
         ],
         "users and companies show the fields added to contacts"
@@ -314,7 +334,7 @@ fn export_lists_labels_records_view_terms_and_code_messages() {
         [PoReference::model_terms(
             "ir.ui.view",
             "arch_db",
-            "partner_note.view_partner_form_note"
+            ExternalIdentifier::from_static("partner_note.view_partner_form_note")
         )]
     );
     let code = entry("Note saved");
@@ -371,9 +391,9 @@ fn export_lists_labels_records_view_terms_and_code_messages() {
     assert!(city.references.contains(&PoReference::model(
         "ir.model.fields",
         "field_description",
-        "base.field_res_partner__city"
+        ExternalIdentifier::from_static("base.field_res_partner__city")
     )));
-    assert!(city.references.iter().any(|reference| matches!(reference, PoReference::ModelTerms { xml_id, .. } if xml_id == "base.view_partner_form")), "{:?}", city.references);
+    assert!(city.references.iter().any(|reference| matches!(reference, PoReference::ModelTerms { identifier, .. } if *identifier == *"base.view_partner_form")), "{:?}", city.references);
     let contacts = base
         .entries
         .iter()
@@ -382,12 +402,12 @@ fn export_lists_labels_records_view_terms_and_code_messages() {
     assert!(contacts.references.contains(&PoReference::model(
         "ir.ui.menu",
         "name",
-        "base.menu_contacts"
+        ExternalIdentifier::from_static("base.menu_contacts")
     )));
     assert!(contacts.references.contains(&PoReference::model(
         "ir.actions.act_window",
         "name",
-        "base.action_partners"
+        ExternalIdentifier::from_static("base.action_partners")
     )));
 }
 
