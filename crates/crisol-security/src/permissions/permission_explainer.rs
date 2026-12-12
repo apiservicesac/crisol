@@ -6,8 +6,8 @@ use crisol_orm::{Environment, ModelSchema, Operation};
 use sqlx::Row;
 
 use crate::{
-    AccessExplanation, GrantLoader, GrantRow, GrantVerdict, PermissionEngine, PermissionPolicy,
-    PermissionSubject, SecurityError, UserContextLoader,
+    AccessExplanation, GrantEffect, GrantLoader, GrantRow, GrantVerdict, PermissionEngine,
+    PermissionPolicy, PermissionSubject, SecurityError, UserContextLoader,
 };
 
 pub struct PermissionExplainer;
@@ -67,7 +67,7 @@ impl PermissionExplainer {
             let prohibitions: Vec<i64> = grants
                 .iter()
                 .filter(applicable)
-                .filter(|verdict| verdict.effect == GrantRow::DENY)
+                .filter(|verdict| verdict.effect == GrantEffect::Deny)
                 .map(|verdict| verdict.id)
                 .collect();
             let reason = if prohibitions.is_empty() {
@@ -116,7 +116,7 @@ impl PermissionExplainer {
         GrantVerdict {
             id: grant.id,
             name: grant.name.clone(),
-            effect: grant.effect.clone(),
+            effect: grant.effect,
             group_id: grant.group_id,
             user_id: grant.user_id,
             operations: grant.operations.clone(),
@@ -206,7 +206,7 @@ impl PermissionExplainer {
         grants
             .iter()
             .filter(|verdict| {
-                verdict.applies && verdict.covers && verdict.effect == GrantRow::ALLOW
+                verdict.applies && verdict.covers && verdict.effect == GrantEffect::Allow
             })
             .map(|verdict| verdict.id)
             .collect()
@@ -220,8 +220,8 @@ impl PermissionExplainer {
         let refusing: Vec<i64> = active
             .iter()
             .filter(|verdict| {
-                (verdict.effect == GrantRow::DENY && verdict.matches == Some(true))
-                    || (verdict.effect == GrantRow::RESTRICT && verdict.matches == Some(false))
+                (verdict.effect == GrantEffect::Deny && verdict.matches == Some(true))
+                    || (verdict.effect == GrantEffect::Restrict && verdict.matches == Some(false))
             })
             .map(|verdict| verdict.id)
             .collect();
@@ -230,7 +230,7 @@ impl PermissionExplainer {
         }
         let in_scope: Vec<i64> = active
             .iter()
-            .filter(|verdict| verdict.effect == GrantRow::ALLOW && verdict.matches == Some(true))
+            .filter(|verdict| verdict.effect == GrantEffect::Allow && verdict.matches == Some(true))
             .map(|verdict| verdict.id)
             .collect();
         if in_scope.is_empty() {

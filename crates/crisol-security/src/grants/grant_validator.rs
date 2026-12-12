@@ -2,7 +2,7 @@ use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, FieldAccessLevel};
 use sqlx::Row;
 
-use crate::{GrantCompiler, GrantLoader, GrantRow, PermissionSubject, SecurityError};
+use crate::{GrantCompiler, GrantLoader, GrantRow, GrantScope, PermissionSubject, SecurityError};
 
 pub(crate) struct GrantValidator;
 
@@ -23,17 +23,13 @@ impl GrantValidator {
         subject: &PermissionSubject,
     ) -> Result<(), SecurityError> {
         let invalid = |reason: String| GrantRow::invalid(&grant.name, reason);
-        if !GrantRow::EFFECTS.contains(&grant.effect.as_str()) {
-            return Err(invalid(format!("unknown effect `{}`", grant.effect)));
-        }
-        if !GrantRow::SCOPES.contains(&grant.scope.as_str()) {
-            return Err(invalid(format!("unknown scope `{}`", grant.scope)));
-        }
         if grant.operations.is_empty() {
             return Err(invalid("no operation".to_owned()));
         }
         if grant.is_on_every_model() {
-            if grant.scope == GrantCompiler::RELATED_SCOPE || grant.restricting_domain().is_some() {
+            if matches!(grant.scope, GrantScope::Related { .. })
+                || grant.restricting_domain().is_some()
+            {
                 return Err(invalid(
                     "a permission on every model takes no domain nor related scope".to_owned(),
                 ));
@@ -44,8 +40,8 @@ impl GrantValidator {
         let schema = registry
             .model(&grant.model)
             .map_err(|_| invalid(format!("unknown model `{}`", grant.model)))?;
-        if grant.scope == GrantCompiler::RELATED_SCOPE {
-            GrantCompiler::related_target(schema, grant)?;
+        if let GrantScope::Related { field } = &grant.scope {
+            GrantCompiler::related_target(schema, grant, field)?;
         }
         GrantCompiler::domain(environment, schema, grant, subject)
             .await

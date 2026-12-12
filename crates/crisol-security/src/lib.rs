@@ -14,7 +14,7 @@ pub use authentication::{
 };
 pub(crate) use grants::GrantCompiler;
 pub(crate) use grants::GrantValidator;
-pub use grants::{GrantLoader, GrantRow, GrantVerdict, GrantedOperations};
+pub use grants::{GrantEffect, GrantLoader, GrantRow, GrantScope, GrantVerdict, GrantedOperations};
 pub(crate) use permissions::AttachmentRule;
 pub(crate) use permissions::DocumentRule;
 pub(crate) use permissions::FieldAccessLoader;

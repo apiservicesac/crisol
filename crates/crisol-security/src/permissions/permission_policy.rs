@@ -8,9 +8,9 @@ use crisol_orm::{
 };
 
 use crate::{
-    AttachmentRule, DocumentRule, FieldAccessLoader, GrantCompiler, GrantLoader, GrantRow,
-    GrantValidator, ModelPermissions, PermissionEngine, PermissionSubject, PredicateAlgebra,
-    RelatedTarget, SecurityError,
+    AttachmentRule, DocumentRule, FieldAccessLoader, GrantCompiler, GrantEffect, GrantLoader,
+    GrantRow, GrantScope, GrantValidator, ModelPermissions, PermissionEngine, PermissionSubject,
+    PredicateAlgebra, RelatedTarget, SecurityError,
 };
 
 pub struct PermissionPolicy {
@@ -127,7 +127,7 @@ impl PermissionPolicy {
         let allows: Vec<&GrantRow> = relevant
             .iter()
             .copied()
-            .filter(|grant| grant.effect == GrantRow::ALLOW)
+            .filter(|grant| grant.effect == GrantEffect::Allow)
             .collect();
         if allows.is_empty() || relevant.iter().any(|grant| grant.denies_everything()) {
             return Ok(AccessRule::denied(model, operation));
@@ -145,7 +145,7 @@ impl PermissionPolicy {
         let mut prohibitions = Vec::new();
         for grant in relevant
             .iter()
-            .filter(|grant| grant.effect != GrantRow::ALLOW)
+            .filter(|grant| grant.effect != GrantEffect::Allow)
         {
             let Some(predicate) = self
                 .grant_predicate(environment, model, operation, grant, depth)
@@ -153,7 +153,7 @@ impl PermissionPolicy {
             else {
                 continue;
             };
-            if grant.effect == GrantRow::DENY {
+            if grant.effect == GrantEffect::Deny {
                 prohibitions.push(predicate);
             } else {
                 restrictions.push(predicate);
@@ -199,34 +199,36 @@ impl PermissionPolicy {
     ) -> Result<SqlFragment, SecurityError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
-        let scope = if grant.scope != GrantCompiler::RELATED_SCOPE {
-            GrantCompiler::scope(schema, grant, &self.subject)?
-        } else if depth >= Self::MAX_DEPTH {
-            SqlFragment::constant(false)
-        } else {
-            match GrantCompiler::related_target(schema, grant)? {
-                RelatedTarget::Record { comodel, field } => {
-                    let parent = self
-                        .rule_at(
+        let scope = match &grant.scope {
+            GrantScope::All => SqlFragment::constant(true),
+            GrantScope::Company => GrantCompiler::company(schema, &self.subject)?,
+            GrantScope::Own => GrantCompiler::own(schema, &self.subject)?,
+            GrantScope::Related { .. } if depth >= Self::MAX_DEPTH => SqlFragment::constant(false),
+            GrantScope::Related { field } => {
+                match GrantCompiler::related_target(schema, grant, field)? {
+                    RelatedTarget::Record { comodel, field } => {
+                        let parent = self
+                            .rule_at(
+                                environment,
+                                &comodel,
+                                &GrantCompiler::parent_operation(operation),
+                                depth + 1,
+                            )
+                            .await?;
+                        GrantCompiler::related(schema, registry.model(&comodel)?, &field, &parent)?
+                    }
+                    RelatedTarget::Document { field, model_field } => {
+                        DocumentRule::predicate(
+                            self,
                             environment,
-                            &comodel,
-                            &GrantCompiler::parent_operation(operation),
-                            depth + 1,
+                            model,
+                            &field,
+                            &model_field,
+                            operation,
+                            depth,
                         )
-                        .await?;
-                    GrantCompiler::related(schema, registry.model(&comodel)?, &field, &parent)?
-                }
-                RelatedTarget::Document { field, model_field } => {
-                    DocumentRule::predicate(
-                        self,
-                        environment,
-                        model,
-                        &field,
-                        &model_field,
-                        operation,
-                        depth,
-                    )
-                    .await?
+                        .await?
+                    }
                 }
             }
         };

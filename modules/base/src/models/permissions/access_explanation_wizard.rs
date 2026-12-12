@@ -209,7 +209,7 @@ impl AccessExplanationWizard {
                         explanation.deciding_grant_ids.contains(&grant.id),
                     )
                     .with("grant_id", grant.id)
-                    .with("effect", grant.effect.as_str())
+                    .with("effect", grant.effect.code())
                     .with("applies", grant.applies)
                     .with("covers", grant.covers)
                     .with("matches", matches)

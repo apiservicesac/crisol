@@ -7,40 +7,36 @@ use crate::{DomainPlaceholders, GrantRow, PermissionSubject, RelatedTarget, Secu
 pub(crate) struct GrantCompiler;
 
 impl GrantCompiler {
-    pub(crate) const COMPANY_SCOPE: &'static str = "company";
-    pub(crate) const OWN_SCOPE: &'static str = "own";
-    pub(crate) const RELATED_SCOPE: &'static str = "related";
     pub(crate) const RELATED_ALIAS: &'static str = "related_record";
 
-    pub(crate) fn scope(
+    pub(crate) fn company(
         schema: &ModelSchema,
-        grant: &GrantRow,
         subject: &PermissionSubject,
     ) -> Result<SqlFragment, SecurityError> {
-        let alias = SqlFragment::ALIAS;
+        if !schema.has_field(ModelSchema::COMPANY_ID) {
+            return Ok(SqlFragment::constant(true));
+        }
         let mut parameters = SqlParameters::new();
-        let sql = match grant.scope.as_str() {
-            Self::COMPANY_SCOPE => {
-                if !schema.has_field(ModelSchema::COMPANY_ID) {
-                    return Ok(SqlFragment::constant(true));
-                }
-                let column = SqlIdentifier::qualified(alias, ModelSchema::COMPANY_ID)?;
-                let company = parameters.push_value(
-                    &FieldKind::Integer,
-                    &Value::Integer(subject.user.company_id),
-                )?;
-                format!("({column} IS NULL OR {column} = {company})")
-            }
-            Self::OWN_SCOPE => {
-                let column = SqlIdentifier::qualified(alias, schema.owner_field())?;
-                let user = parameters
-                    .push_value(&FieldKind::Integer, &Value::Integer(subject.user.user_id))?;
-                format!("{column} = {user}")
-            }
-            GrantRow::ALL_SCOPE => return Ok(SqlFragment::constant(true)),
-            _ => return Ok(SqlFragment::constant(false)),
-        };
-        Ok(SqlFragment::new(sql, parameters))
+        let column = SqlIdentifier::qualified(SqlFragment::ALIAS, ModelSchema::COMPANY_ID)?;
+        let company = parameters.push_value(
+            &FieldKind::Integer,
+            &Value::Integer(subject.user.company_id),
+        )?;
+        Ok(SqlFragment::new(
+            format!("({column} IS NULL OR {column} = {company})"),
+            parameters,
+        ))
+    }
+
+    pub(crate) fn own(
+        schema: &ModelSchema,
+        subject: &PermissionSubject,
+    ) -> Result<SqlFragment, SecurityError> {
+        let mut parameters = SqlParameters::new();
+        let column = SqlIdentifier::qualified(SqlFragment::ALIAS, schema.owner_field())?;
+        let user =
+            parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user.user_id))?;
+        Ok(SqlFragment::new(format!("{column} = {user}"), parameters))
     }
 
     pub(crate) fn related(
@@ -94,8 +90,8 @@ impl GrantCompiler {
     pub(crate) fn related_target(
         schema: &ModelSchema,
         grant: &GrantRow,
+        field_name: &str,
     ) -> Result<RelatedTarget, SecurityError> {
-        let field_name = grant.related_field.as_deref().unwrap_or_default();
         let field = schema.field(field_name)?;
         match (&field.kind, &field.model_field) {
             (FieldKind::Many2one { comodel, .. }, _) if field.has_column() => {

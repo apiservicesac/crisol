@@ -3,30 +3,23 @@ use std::fmt;
 use crisol_core::StoredDomain;
 use crisol_orm::Operation;
 
-use crate::{GrantedOperations, SecurityError};
+use crate::{GrantEffect, GrantScope, GrantedOperations, SecurityError};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GrantRow {
     pub id: i64,
     pub name: String,
     pub model: String,
-    pub effect: String,
+    pub effect: GrantEffect,
     pub group_id: Option<i64>,
     pub user_id: Option<i64>,
     pub operations: GrantedOperations,
-    pub scope: String,
-    pub related_field: Option<String>,
+    pub scope: GrantScope,
     pub domain: Option<StoredDomain>,
 }
 
 impl GrantRow {
     pub(crate) const EVERY_MODEL: &'static str = "*";
-    pub(crate) const ALLOW: &'static str = "allow";
-    pub const RESTRICT: &'static str = "restrict";
-    pub const DENY: &'static str = "deny";
-    pub(crate) const EFFECTS: [&'static str; 3] = [Self::ALLOW, Self::RESTRICT, Self::DENY];
-    pub(crate) const SCOPES: [&'static str; 4] = ["all", "company", "own", "related"];
-    pub(crate) const ALL_SCOPE: &'static str = "all";
 
     pub(crate) fn invalid(name: &str, reason: impl fmt::Display) -> SecurityError {
         SecurityError::InvalidPermission(format!("permission `{name}`: {reason}"))
@@ -47,8 +40,8 @@ impl GrantRow {
     }
 
     pub(crate) fn denies_everything(&self) -> bool {
-        self.effect == Self::DENY
-            && self.scope == Self::ALL_SCOPE
+        self.effect == GrantEffect::Deny
+            && self.scope == GrantScope::All
             && self.restricting_domain().is_none()
     }
 }
