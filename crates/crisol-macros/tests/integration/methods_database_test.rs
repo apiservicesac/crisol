@@ -4,7 +4,7 @@ use crate::support::{
 };
 use crisol_core::typed::TypedModel;
 use crisol_core::{FieldValues, Value};
-use crisol_orm::{Operation, OrmError};
+use crisol_orm::{NamedPermission, Operation, OrmError};
 use rust_decimal::Decimal;
 
 fn line(name: &str, quantity: i64, price: i64) -> FieldValues {
@@ -28,7 +28,10 @@ async fn macro_declared_modules_compute_override_and_read_typed_records() {
         .unwrap();
     assert_eq!(chain.call_order(), ["sales_stock", "sales"]);
     assert_eq!(chain.description, "Confirm the quotation");
-    assert_eq!(chain.permission.as_deref(), Some("sale.order.confirm"));
+    assert_eq!(
+        chain.permission,
+        NamedPermission::parse("sale.order.confirm")
+    );
     assert_eq!(chain.operation(), Operation::parse("confirm"));
     let count_chain = database
         .registry

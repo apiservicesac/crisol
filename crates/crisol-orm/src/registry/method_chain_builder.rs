@@ -4,7 +4,6 @@ use std::sync::Arc;
 use crisol_core::CrisolError;
 
 use super::{MethodOverride, MethodRegistration, ModelSchema};
-use crate::access::Operation;
 use crate::{MethodChain, MethodDefinition, MethodLink};
 
 pub(crate) struct MethodChainBuilder<'registry> {
@@ -44,7 +43,7 @@ impl<'registry> MethodChainBuilder<'registry> {
                 return Err(CrisolError::UnknownModel(model));
             }
             if let Some(permission) = &definition.permission
-                && Operation::from_permission(&model, permission).is_none()
+                && permission.model() != model
             {
                 return Err(CrisolError::InvalidDefinition(format!(
                     "method `{model}.{method}`: the permission `{permission}` must be `{model}.<operation>`"
@@ -85,7 +84,11 @@ impl<'registry> MethodChainBuilder<'registry> {
                 &definition.description,
                 links,
             )
-            .with_permission(Self::own_permission(&model, definition.permission));
+            .with_permission(
+                definition
+                    .permission
+                    .map(|permission| permission.for_model(&model)),
+            );
             by_model
                 .entry(model)
                 .or_default()
@@ -127,11 +130,5 @@ impl<'registry> MethodChainBuilder<'registry> {
             .ok_or(CrisolError::UnknownMethod { model, method })?;
         links.push(MethodLink { module, handler });
         Ok(())
-    }
-
-    fn own_permission(model: &str, permission: Option<String>) -> Option<String> {
-        let permission = permission?;
-        let operation = permission.rsplit('.').next().unwrap_or_default();
-        Some(format!("{model}.{operation}"))
     }
 }

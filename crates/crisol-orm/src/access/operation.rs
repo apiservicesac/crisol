@@ -1,4 +1,3 @@
-use std::borrow::Cow;
 use std::fmt;
 
 use serde::{Serialize, Serializer};
@@ -31,22 +30,7 @@ impl Operation {
     ];
 
     pub fn parse(code: &str) -> Option<Self> {
-        Self::standard(code)
-            .or_else(|| OperationName::new(Cow::Owned(code.to_owned())).map(Self::Named))
-    }
-
-    const fn standard(code: &str) -> Option<Self> {
-        Some(match code.as_bytes() {
-            b"read" => Self::Read,
-            b"create" => Self::Create,
-            b"write" => Self::Write,
-            b"unlink" => Self::Unlink,
-            b"archive" => Self::Archive,
-            b"export" => Self::Export,
-            b"import" => Self::Import,
-            b"print" => Self::Print,
-            _ => return None,
-        })
+        OperationName::new(code).map(Self::from)
     }
 
     pub fn code(&self) -> &str {
@@ -67,19 +51,21 @@ impl Operation {
         !matches!(self, Self::Named(_))
     }
 
-    pub fn from_permission(model: &str, permission: &str) -> Option<Self> {
-        permission
-            .strip_prefix(model)
-            .and_then(|rest| rest.strip_prefix('.'))
-            .and_then(Self::parse)
-    }
-
     pub(crate) fn list(operations: &[Self]) -> String {
         operations
             .iter()
             .map(Self::code)
             .collect::<Vec<_>>()
             .join(", ")
+    }
+}
+
+impl From<OperationName> for Operation {
+    fn from(name: OperationName) -> Self {
+        Self::STANDARD
+            .into_iter()
+            .find(|standard| standard.code() == name.as_str())
+            .unwrap_or(Self::Named(name))
     }
 }
 

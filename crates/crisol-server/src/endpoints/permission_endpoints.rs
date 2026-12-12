@@ -30,8 +30,7 @@ impl PermissionEndpoints {
         let mut named: Vec<JsonValue> = registry
             .methods_of(&model)
             .filter_map(|chain| {
-                let permission = chain.permission.as_deref()?;
-                let operation = Operation::from_permission(&model, permission)?;
+                let operation = chain.permission.as_ref()?.operation();
                 Some(json!({ "name": operation, "method": chain.method, "description": chain.description }))
             })
             .collect();
@@ -95,11 +94,7 @@ impl PermissionEndpoints {
             registry.model(&model)?;
             let mut allowed = Vec::new();
             let mut limited = Vec::new();
-            let mut operations = Operation::STANDARD.to_vec();
-            operations.extend(registry.methods_of(&model).filter_map(|chain| {
-                Operation::from_permission(&model, chain.permission.as_deref()?)
-            }));
-            for operation in operations {
+            for operation in registry.operations_of(&model) {
                 let rule = policy.rule_at(environment, &model, &operation, 0).await?;
                 if rule.allowed {
                     if rule.record_predicate().is_some() {

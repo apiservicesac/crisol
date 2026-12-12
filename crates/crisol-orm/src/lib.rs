@@ -18,7 +18,8 @@ mod schema;
 pub mod sql;
 
 pub use access::{
-    AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, Operation, OperationName,
+    AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, NamedPermission, Operation,
+    OperationName,
 };
 pub use attachment::{
     AttachmentGarbageCollector, AttachmentStore, DiskAttachmentStore, FieldAttachments,

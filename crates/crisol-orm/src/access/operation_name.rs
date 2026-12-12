@@ -4,8 +4,16 @@ use std::borrow::Cow;
 pub struct OperationName(Cow<'static, str>);
 
 impl OperationName {
-    pub(crate) fn new(name: Cow<'static, str>) -> Option<Self> {
-        Self::is_valid(&name).then_some(Self(name))
+    pub(crate) fn new(name: &str) -> Option<Self> {
+        Self::is_valid(name).then(|| Self(Cow::Owned(name.to_owned())))
+    }
+
+    pub(crate) const fn from_static(name: &'static str) -> Self {
+        assert!(
+            Self::is_valid(name),
+            "an operation is named with lowercase letters, digits and underscores"
+        );
+        Self(Cow::Borrowed(name))
     }
 
     const fn is_valid(name: &str) -> bool {
@@ -24,7 +32,7 @@ impl OperationName {
         true
     }
 
-    pub fn as_str(&self) -> &str {
+    pub(crate) fn as_str(&self) -> &str {
         &self.0
     }
 }

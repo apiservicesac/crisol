@@ -17,6 +17,7 @@ pub mod job_handler_test;
 pub mod method_computation_test;
 pub mod mixin_test;
 pub mod numeric_attributes_test;
+pub mod operation_test;
 pub mod properties_field_test;
 pub mod record_name_test;
 pub mod record_observer_test;

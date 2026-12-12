@@ -1,13 +1,14 @@
 use std::sync::Arc;
 
 use super::{MethodExposure, MethodHandler};
+use crate::access::NamedPermission;
 
 #[derive(Clone)]
 pub struct MethodDefinition {
     pub handler: Arc<dyn MethodHandler>,
     pub exposure: MethodExposure,
     pub description: String,
-    pub permission: Option<String>,
+    pub permission: Option<NamedPermission>,
 }
 
 impl MethodDefinition {
@@ -24,8 +25,8 @@ impl MethodDefinition {
         }
     }
 
-    pub fn permission(mut self, permission: &str) -> Self {
-        self.permission = Some(permission.to_owned());
+    pub fn permission(mut self, permission: NamedPermission) -> Self {
+        self.permission = Some(permission);
         self
     }
 }

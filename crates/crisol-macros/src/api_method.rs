@@ -95,11 +95,11 @@ impl ApiMethod {
         let method = self.function.sig.ident.to_string();
         let exposure = &self.arguments.exposure;
         let description = self.description();
-        let permission = self
-            .arguments
-            .permission
-            .as_ref()
-            .map(|permission| quote! { .permission(#permission) });
+        let permission = self.arguments.permission.as_ref().map(|permission| {
+            quote! {
+                .permission(const { ::crisol_orm::NamedPermission::from_static(#permission) })
+            }
+        });
         quote! {
             registry.method(
                 Self::NAME,

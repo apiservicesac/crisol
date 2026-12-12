@@ -1,11 +1,12 @@
 use crisol_core::BoxFuture;
-use crisol_orm::{Environment, MethodHandler, NextMethod, OrmError, RecordSet};
+use crisol_orm::{Environment, MethodHandler, NamedPermission, NextMethod, OrmError, RecordSet};
 
 pub(crate) struct PartnerReview;
 
 impl PartnerReview {
     pub(crate) const METHOD: &'static str = "action_review";
-    pub(crate) const PERMISSION: &'static str = "res.partner.review";
+    pub(crate) const PERMISSION: NamedPermission =
+        NamedPermission::from_static("res.partner.review");
 }
 
 impl MethodHandler for PartnerReview {

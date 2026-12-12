@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
 use crisol_core::{CrisolError, ModuleManifest};
@@ -7,6 +7,7 @@ use super::{
     AggregateTrigger, ChangeObserver, DefaultsProvider, JobHandler, ModelSchema, PrecisionProvider,
     RecordObserver, RelatedTrigger, SignInObserver, ViewProcessor,
 };
+use crate::access::Operation;
 use crate::{MethodChain, ModuleRoute, RouteMethod};
 
 pub struct Registry {
@@ -54,6 +55,16 @@ impl Registry {
             .into_iter()
             .flat_map(HashMap::values)
             .map(Arc::as_ref)
+    }
+
+    pub fn operations_of(&self, model: &str) -> Vec<Operation> {
+        let named: BTreeSet<Operation> = self
+            .methods_of(model)
+            .filter_map(|chain| chain.permission.as_ref())
+            .map(|permission| permission.operation())
+            .filter(|operation| !operation.is_standard())
+            .collect();
+        Operation::STANDARD.into_iter().chain(named).collect()
     }
 
     pub(crate) fn aggregate_triggers(&self, child_model: &str) -> &[AggregateTrigger] {

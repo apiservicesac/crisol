@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use super::{MethodExposure, MethodLink};
-use crate::access::Operation;
+use crate::access::{NamedPermission, Operation};
 
 #[derive(Clone)]
 pub struct MethodChain {
@@ -9,7 +9,7 @@ pub struct MethodChain {
     pub method: String,
     pub exposure: MethodExposure,
     pub description: String,
-    pub permission: Option<String>,
+    pub permission: Option<NamedPermission>,
     links: Arc<[MethodLink]>,
 }
 
@@ -31,14 +31,14 @@ impl MethodChain {
         }
     }
 
-    pub(crate) fn with_permission(mut self, permission: Option<String>) -> Self {
+    pub(crate) fn with_permission(mut self, permission: Option<NamedPermission>) -> Self {
         self.permission = permission;
         self
     }
 
     pub fn operation(&self) -> Option<Operation> {
         match (&self.permission, self.exposure) {
-            (Some(permission), _) => Operation::from_permission(&self.model, permission),
+            (Some(permission), _) => Some(permission.operation()),
             (None, MethodExposure::Read) => Some(Operation::Read),
             (None, MethodExposure::Write) => Some(Operation::Write),
             (None, MethodExposure::Private) => None,

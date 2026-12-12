@@ -1,7 +1,9 @@
+use std::collections::BTreeSet;
+
 use crisol_core::typed::{Many2one, One2many};
 use crisol_core::{CrisolError, Domain, FieldValues, Value};
 use crisol_macros::{methods, model};
-use crisol_orm::{Environment, Operation, OrmError, RecordSet, SearchOptions};
+use crisol_orm::{Environment, NamedPermission, Operation, OrmError, RecordSet, SearchOptions};
 use crisol_security::{AccessExplanation, PermissionEngine, PermissionExplainer};
 use serde_json::{Value as Json, json};
 
@@ -128,13 +130,14 @@ impl AccessExplanationWizard {
         let user_id = Self::integer(&wizard, "user_id");
         let model = Self::model_name(environment, Self::integer(&wizard, "model_id")).await?;
         let operation = match wizard.get("permission").and_then(Value::as_text) {
-            Some(permission) => {
-                Operation::from_permission(&model, permission).ok_or_else(|| {
+            Some(permission) => NamedPermission::parse(permission)
+                .filter(|permission| permission.model() == model)
+                .map(|permission| permission.operation())
+                .ok_or_else(|| {
                     OrmError::Core(CrisolError::Validation(format!(
                         "`{permission}` is not an operation of {model}"
                     )))
-                })?
-            }
+                })?,
             None => wizard
                 .get("operation")
                 .and_then(Value::as_text)
@@ -163,16 +166,14 @@ impl AccessExplanationWizard {
 }
 
 impl AccessExplanationWizard {
-    fn named_permissions(environment: &Environment) -> Vec<String> {
+    fn named_permissions(environment: &Environment) -> BTreeSet<String> {
         let registry = environment.registry();
-        let mut names: Vec<String> = registry
+        registry
             .models()
             .flat_map(|schema| registry.methods_of(&schema.name))
-            .filter_map(|chain| chain.permission.clone())
-            .collect();
-        names.sort();
-        names.dedup();
-        names
+            .filter_map(|chain| chain.permission.as_ref())
+            .map(NamedPermission::to_string)
+            .collect()
     }
 
     async fn store(
