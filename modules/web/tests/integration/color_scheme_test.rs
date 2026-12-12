@@ -30,14 +30,7 @@ async fn as_user(database: &TestDatabase, user_id: i64) -> Environment {
         .policy(&mut environment, &user)
         .await
         .unwrap();
-    environment
-        .with_context(|context| {
-            context
-                .with_user(user_id)
-                .with_companies(user.company_ids.clone())
-                .with_company(user.company_id)
-        })
-        .with_access_policy(policy)
+    user.enter(environment, policy)
 }
 
 async fn color_scheme(environment: &mut Environment, user_id: i64) -> Option<String> {

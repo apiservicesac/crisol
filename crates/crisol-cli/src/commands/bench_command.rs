@@ -50,21 +50,12 @@ impl BenchCommand {
         let mut steps = Vec::new();
         let begin =
             async |user: &Option<UserContext>| -> Result<Environment, Box<dyn std::error::Error>> {
-                let environment = Environment::begin(registry.clone(), &pool).await?;
+                let mut environment = Environment::begin(registry.clone(), &pool).await?;
                 let Some(user) = user else {
                     return Ok(environment);
                 };
-                let mut environment = environment;
                 let policy = engine.policy(&mut environment, user).await?;
-                Ok(environment
-                    .with_context(|context| {
-                        context
-                            .with_user(user.user_id)
-                            .with_companies(user.company_ids.clone())
-                            .with_company(user.company_id)
-                            .with_language(&user.language)
-                    })
-                    .with_access_policy(policy))
+                Ok(user.enter(environment, policy))
             };
 
         let mut environment = begin(&user).await?;

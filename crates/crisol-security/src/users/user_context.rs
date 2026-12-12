@@ -1,5 +1,10 @@
+use std::sync::Arc;
+
 use crisol_core::GroupExpression;
+use crisol_orm::Environment;
 use serde::Serialize;
+
+use crate::PermissionPolicy;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct UserContext {
@@ -27,6 +32,26 @@ impl UserContext {
             Some(first) if !company_ids.contains(&company_id) => (*first, company_ids),
             Some(_) => (company_id, company_ids),
         }
+    }
+
+    pub fn enter(&self, environment: Environment, policy: Arc<PermissionPolicy>) -> Environment {
+        environment
+            .with_context(|context| {
+                let context = context
+                    .with_user(self.user_id)
+                    .with_companies(self.company_ids.clone())
+                    .with_company(self.company_id)
+                    .with_language(&self.language);
+                let context = match &self.timezone {
+                    Some(timezone) => context.with_timezone(timezone),
+                    None => context,
+                };
+                match self.session_id {
+                    Some(session_id) => context.with_session(session_id),
+                    None => context,
+                }
+            })
+            .with_access_policy(policy)
     }
 
     pub fn has_group(&self, xml_id: &str) -> bool {

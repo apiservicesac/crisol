@@ -78,21 +78,7 @@ impl RequestScope {
             user = policy.subject().user.clone();
             environment = checker;
         }
-        if let Some(timezone) = &user.timezone {
-            environment = environment.with_context(|context| context.with_timezone(timezone));
-        }
-        if let Some(session_id) = user.session_id {
-            environment = environment.with_context(|context| context.with_session(session_id));
-        }
-        let environment = environment
-            .with_context(|context| {
-                context
-                    .with_user(user.user_id)
-                    .with_companies(user.company_ids.clone())
-                    .with_company(user.company_id)
-                    .with_language(&user.language)
-            })
-            .with_access_policy(policy.clone());
+        let environment = user.enter(environment, policy.clone());
         Ok(Self {
             environment,
             user,

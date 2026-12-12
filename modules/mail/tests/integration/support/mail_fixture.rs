@@ -32,14 +32,7 @@ impl MailFixture {
             .await
             .unwrap();
         let policy = self.engine.policy(&mut environment, &user).await.unwrap();
-        environment
-            .with_context(|context| {
-                context
-                    .with_user(user_id)
-                    .with_companies(user.company_ids.clone())
-                    .with_company(user.company_id)
-            })
-            .with_access_policy(policy)
+        user.enter(environment, policy)
     }
 
     pub(crate) async fn user(
