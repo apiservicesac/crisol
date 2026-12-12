@@ -3,7 +3,7 @@ use axum::extract::{Path, Query, State};
 use crisol_loader::ViewArchService;
 use std::collections::HashMap;
 
-use crisol_core::SelectionOption;
+use crisol_core::{ExternalIdentifier, SelectionOption};
 use crisol_orm::{Environment, ModelSchema, Operation, SelectionResolver};
 use crisol_views::XmlElement;
 use serde_json::{Value as JsonValue, json};
@@ -78,7 +78,7 @@ impl MetadataEndpoints {
             })
             .await;
         let (xml_id, mut arch) = match located? {
-            Some((xml_id, arch)) => (JsonValue::String(xml_id), arch),
+            Some((xml_id, arch)) => (json!(xml_id), arch),
             None => (
                 JsonValue::Null,
                 DefaultViewBuilder::build(schema, &view_type),
@@ -101,7 +101,7 @@ impl MetadataEndpoints {
         model: &str,
         view_type: &str,
         named: Option<&str>,
-    ) -> Result<Option<(String, XmlElement)>, ApiError> {
+    ) -> Result<Option<(ExternalIdentifier, XmlElement)>, ApiError> {
         let xml_id = match named {
             Some(xml_id) => Some(
                 ViewLocator::named(environment, model, view_type, xml_id)

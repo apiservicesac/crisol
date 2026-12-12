@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crisol_core::ExternalIdentifier;
 use crisol_loader::ViewArchService;
 use crisol_orm::{Environment, RegistryBuilder};
 use crisol_views::XmlDocumentWriter;
@@ -22,7 +23,8 @@ impl ViewCommand {
             .connect(database_url)
             .await?;
         let mut environment = Environment::begin(registry, &pool).await?;
-        let arch = ViewArchService::resolve(&mut environment, xml_id).await?;
+        let arch =
+            ViewArchService::resolve(&mut environment, &ExternalIdentifier::parse(xml_id)?).await?;
         println!("{}", XmlDocumentWriter::write(&arch));
         Ok(())
     }

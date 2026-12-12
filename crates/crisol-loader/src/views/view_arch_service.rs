@@ -14,12 +14,11 @@ impl ViewArchService {
 
     pub async fn resolve(
         environment: &mut Environment,
-        xml_id: &str,
+        identifier: &ExternalIdentifier,
     ) -> Result<XmlElement, LoaderError> {
-        let identifier = ExternalIdentifier::parse(xml_id)?;
         let unknown = || LoaderError::UnknownExternalIdentifier(identifier.to_string());
         let view_id = environment
-            .reference_optional(&identifier)
+            .reference_optional(identifier)
             .await?
             .ok_or_else(unknown)?;
         let view = environment

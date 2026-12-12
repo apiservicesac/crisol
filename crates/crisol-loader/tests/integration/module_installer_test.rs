@@ -62,9 +62,12 @@ async fn xml_module_extends_model_and_view_and_reinstall_updates() {
     assert!(again.schema.is_unchanged());
 
     let arch = XmlDocumentWriter::write(
-        &ViewArchService::resolve(&mut environment, "base.view_partner_form")
-            .await
-            .unwrap(),
+        &ViewArchService::resolve(
+            &mut environment,
+            &ExternalIdentifier::from_static("base.view_partner_form"),
+        )
+        .await
+        .unwrap(),
     );
     let vat = arch.find("name=\"vat\"").unwrap();
     let note = arch.find("name=\"x_note\"").unwrap();

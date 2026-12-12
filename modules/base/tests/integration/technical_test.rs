@@ -33,9 +33,12 @@ async fn field(environment: &mut Environment, model: &str, name: &str) -> FieldV
 
 async fn resolved_form(environment: &mut Environment) -> String {
     XmlDocumentWriter::write(
-        &ViewArchService::resolve(environment, "base.view_partner_form")
-            .await
-            .unwrap(),
+        &ViewArchService::resolve(
+            environment,
+            &ExternalIdentifier::from_static("base.view_partner_form"),
+        )
+        .await
+        .unwrap(),
     )
 }
 

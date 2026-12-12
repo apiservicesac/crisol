@@ -16,7 +16,7 @@ impl ViewLocator {
         model: &str,
         view_type: &str,
         xml_id: &str,
-    ) -> Result<Option<String>, ApiError> {
+    ) -> Result<Option<ExternalIdentifier>, ApiError> {
         let identifier = ExternalIdentifier::parse_in(xml_id, "base")
             .map_err(|_| ApiError::not_found(format!("unknown view `{xml_id}`")))?;
         let Some(found) = ExternalIdentifierStore::lookup(environment, &identifier).await? else {
@@ -38,14 +38,14 @@ impl ViewLocator {
                 && view.get("inherit_id").is_none_or(Value::is_null)
                 && root.is_some_and(|root| root.name == view_type)
         });
-        Ok(matches.then(|| identifier.to_string()))
+        Ok(matches.then_some(identifier))
     }
 
     pub(crate) async fn primary(
         environment: &mut Environment,
         model: &str,
         view_type: &str,
-    ) -> Result<Option<String>, ApiError> {
+    ) -> Result<Option<ExternalIdentifier>, ApiError> {
         if !Self::VIEW_TYPES.contains(&view_type) {
             return Err(ApiError::not_found(format!(
                 "unknown view type `{view_type}`"
@@ -71,9 +71,9 @@ impl ViewLocator {
         let Some(view_id) = matching else {
             return Ok(None);
         };
-        let names =
+        let mut identifiers =
             ExternalIdentifierStore::identifiers_of(environment, Self::VIEW_MODEL, &[view_id])
                 .await?;
-        Ok(names.get(&view_id).map(ToString::to_string))
+        Ok(identifiers.remove(&view_id))
     }
 }

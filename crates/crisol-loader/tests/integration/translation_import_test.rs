@@ -211,9 +211,12 @@ async fn module_terms_follow_the_chain_noupdate_and_language_activation() {
     );
     environment.context_mut().set_language("es_PE");
     let form = XmlDocumentWriter::write(
-        &ViewArchService::resolve(&mut environment, "country_po.view_country_form")
-            .await
-            .unwrap(),
+        &ViewArchService::resolve(
+            &mut environment,
+            &ExternalIdentifier::from_static("country_po.view_country_form"),
+        )
+        .await
+        .unwrap(),
     );
     assert_eq!(
         form,
@@ -221,9 +224,12 @@ async fn module_terms_follow_the_chain_noupdate_and_language_activation() {
     );
     environment.context_mut().set_language("en_US");
     let form = XmlDocumentWriter::write(
-        &ViewArchService::resolve(&mut environment, "country_po.view_country_form")
-            .await
-            .unwrap(),
+        &ViewArchService::resolve(
+            &mut environment,
+            &ExternalIdentifier::from_static("country_po.view_country_form"),
+        )
+        .await
+        .unwrap(),
     );
     assert!(form.starts_with(r#"<form string="Country">"#), "{form}");
 
