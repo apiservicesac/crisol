@@ -13,6 +13,7 @@ chrono.workspace = true
 crisol-core.workspace = true
 crisol-expression.workspace = true
 crisol-jobs.workspace = true
+crisol-loader.workspace = true
 crisol-macros.workspace = true
 crisol-orm.workspace = true
 crisol-transport.workspace = true
@@ -29,6 +30,5 @@ url.workspace = true
 [dev-dependencies]
 lopdf.workspace = true
 crisol-testkit.workspace = true
-crisol-loader.workspace = true
 crisol-qweb.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

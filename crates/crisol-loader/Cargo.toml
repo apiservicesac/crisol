@@ -11,6 +11,7 @@ workspace = true
 csv.workspace = true
 crisol-core.workspace = true
 crisol-expression.workspace = true
+crisol-macros.workspace = true
 crisol-orm.workspace = true
 crisol-security.workspace = true
 crisol-views.workspace = true

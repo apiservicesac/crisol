@@ -1,7 +1,8 @@
 use crisol_core::typed::Many2one;
+use crisol_loader::ReflectedField;
 use crisol_macros::model;
 
-use crate::models::{Company, ReflectedField, User};
+use crate::models::{Company, User};
 
 #[model(
     name = "ir.default",

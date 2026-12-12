@@ -5,13 +5,19 @@ use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, ExternalIdentifierRecord, ExternalIdentifierStore, SearchOptions};
 use serde_json::json;
 
-use crate::{InstallReport, LoadedIdentifiers, LoaderError};
+use crate::{
+    InstallReport, LoadedIdentifiers, LoaderError, ReflectedField, ReflectedModel,
+    ReflectedSelection,
+};
 
 pub struct OrphanCleaner;
 
 impl OrphanCleaner {
-    pub(crate) const REFLECTION_MODELS: [&'static str; 3] =
-        ["ir.model", "ir.model.fields", "ir.model.fields.selection"];
+    pub(crate) const REFLECTION_MODELS: [&'static str; 3] = [
+        ReflectedModel::NAME,
+        ReflectedField::NAME,
+        ReflectedSelection::NAME,
+    ];
     const SAVEPOINT: &'static str = "crisol_orphan_cleanup";
 
     pub async fn clean(

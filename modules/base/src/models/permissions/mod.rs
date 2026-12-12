@@ -13,3 +13,5 @@ pub use field_permission::FieldPermission;
 pub use grant::Grant;
 pub use grant_operation_flag::GrantOperationFlag;
 pub use permission_state::PermissionState;
+mod reflected_field_access;
+pub use reflected_field_access::ReflectedFieldAccess;

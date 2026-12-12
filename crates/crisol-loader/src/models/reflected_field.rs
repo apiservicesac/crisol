@@ -1,7 +1,7 @@
 use crisol_core::typed::{Many2one, One2many};
 use crisol_macros::model;
 
-use crate::models::{FieldPermission, ReflectedModel, ReflectedSelection};
+use crate::{ReflectedModel, ReflectedSelection};
 
 #[model(
     name = "ir.model.fields",
@@ -120,10 +120,4 @@ pub struct ReflectedField {
         inverse = "field_id"
     )]
     pub selection_ids: One2many<ReflectedSelection>,
-    #[field(
-        string = "Access",
-        help = "Who the field is hidden from or read-only for",
-        inverse = "field_id"
-    )]
-    pub access_ids: One2many<FieldPermission>,
 }

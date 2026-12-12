@@ -1,6 +1,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use crisol_core::{Domain, ExternalIdentifier, FieldValues, StoredDomain, Value};
+use crisol_loader::ReflectedModel;
 use crisol_orm::{Environment, ExternalIdentifierStore, Operation, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -11,7 +12,6 @@ pub(crate) struct WindowActionReader;
 
 impl WindowActionReader {
     pub(crate) const ACTION_MODEL: &'static str = "ir.actions.act_window";
-    pub(crate) const MODEL_MODEL: &'static str = "ir.model";
     pub(crate) const CURRENT_TARGET: &'static str = "current";
 
     pub(crate) async fn readable(
@@ -113,7 +113,7 @@ impl WindowActionReader {
         }
         let models = environment
             .search_read(
-                Self::MODEL_MODEL,
+                ReflectedModel::NAME,
                 &Domain::is_in("id", json!(model_ids)),
                 &["model"],
                 &SearchOptions::new(),

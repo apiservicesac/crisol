@@ -1,7 +1,8 @@
 use crisol_core::typed::Many2one;
+use crisol_loader::ReflectedModel;
 use crisol_macros::extend;
 
-use crate::models::{ReflectedModel, User};
+use crate::models::User;
 
 #[extend(model = "ir.cron")]
 pub struct CronUser {

@@ -1,7 +1,8 @@
 use chrono::NaiveDate;
 use crisol_core::typed::{Html, Many2one};
+use crisol_loader::ReflectedModel;
 use crisol_macros::{methods, model};
-use crisol_module_base::models::{ReflectedModel, User};
+use crisol_module_base::models::User;
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
 

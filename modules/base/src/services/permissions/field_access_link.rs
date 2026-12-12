@@ -1,8 +1,9 @@
 use crisol_core::BoxFuture;
+use crisol_loader::ReflectedField;
 use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{ChangeObserver, Environment, OrmError};
 
-use crate::models::{FieldPermission, ReflectedField};
+use crate::models::FieldPermission;
 
 pub struct FieldAccessLink;
 

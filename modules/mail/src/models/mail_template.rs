@@ -1,6 +1,7 @@
 use crisol_core::typed::Many2one;
+use crisol_loader::ReflectedModel;
 use crisol_macros::{methods, model};
-use crisol_module_base::models::{MailServer, ReflectedModel};
+use crisol_module_base::models::MailServer;
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
 

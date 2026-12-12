@@ -1,3 +1,4 @@
+use crisol_loader::ReflectedField;
 use std::collections::HashSet;
 
 use crisol_core::{BoxFuture, CrisolError, Domain, FieldKind, FieldValues, Value};
@@ -6,7 +7,7 @@ use crisol_orm::{DefaultsProvider, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 use sqlx::Row;
 
-use crate::models::{DefaultValue, ReflectedField};
+use crate::models::DefaultValue;
 
 pub struct DefaultValues;
 

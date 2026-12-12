@@ -666,6 +666,7 @@ version = "0.1.0"
 dependencies = [
  "crisol-core",
  "crisol-expression",
+ "crisol-macros",
  "crisol-module-base",
  "crisol-module-l10n-pe",
  "crisol-orm",
@@ -804,6 +805,7 @@ dependencies = [
  "chrono",
  "crisol-core",
  "crisol-jobs",
+ "crisol-loader",
  "crisol-macros",
  "crisol-module-base",
  "crisol-orm",
@@ -838,6 +840,7 @@ dependencies = [
  "chrono",
  "crisol-core",
  "crisol-jobs",
+ "crisol-loader",
  "crisol-macros",
  "crisol-module-base",
  "crisol-module-mail",

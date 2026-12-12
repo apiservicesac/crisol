@@ -1,3 +1,4 @@
+use crisol_loader::{ReflectedField, ReflectedModel};
 use std::collections::BTreeSet;
 
 use crisol_core::typed::{Many2one, One2many};
@@ -11,10 +12,7 @@ use crisol_security::{
 };
 use serde_json::{Value as Json, json};
 
-use crate::models::{
-    AccessExplanationField, AccessExplanationLine, Grant, ReflectedField, ReflectedModel, User,
-    WindowAction,
-};
+use crate::models::{AccessExplanationField, AccessExplanationLine, Grant, User, WindowAction};
 
 #[model(
     name = "crisol.access.explain",

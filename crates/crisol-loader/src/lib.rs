@@ -4,6 +4,7 @@ mod data;
 mod identifiers;
 mod install;
 mod loader_error;
+mod models;
 mod permission_import;
 mod translations;
 mod views;
@@ -22,6 +23,7 @@ pub use install::{
     OrphanCleaner,
 };
 pub use loader_error::LoaderError;
+pub use models::{ReflectedField, ReflectedModel, ReflectedSelection};
 pub use permission_import::{
     AccessFileImporter, AccessFileKind, AccessFileReader, ImportedDomain, ImportedDomainTranslator,
     ImportedPermission, PermissionImportReport,

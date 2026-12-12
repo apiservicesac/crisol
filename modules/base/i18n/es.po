@@ -17816,6 +17816,7 @@ msgstr "Nombre técnico del campo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_field_access__model
+#: model:ir.model.fields,help:base.field_ir_model__model
 #: model:ir.model.fields,help:base.field_ir_model_fields__model
 msgid "Technical name of the model"
 msgstr "Nombre técnico del modelo"
@@ -17839,11 +17840,6 @@ msgstr "Nombre técnico del módulo del que se depende"
 #: model:ir.model.fields,help:base.field_ir_model_fields__name
 msgid "Technical name, e.g. city"
 msgstr "Nombre técnico, por ejemplo city"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_ir_model__model
-msgid "Technical name, e.g. res.partner"
-msgstr "Nombre técnico, por ejemplo res.partner"
 
 #. module: base
 #: model:res.country.state,name:base.state_tr_59

@@ -1,8 +1,9 @@
 use crisol_core::typed::Many2one;
+use crisol_loader::ReflectedField;
 use crisol_macros::model;
 use crisol_orm::FieldAccessLevel;
 
-use crate::models::{AccessExplanationWizard, ReflectedField};
+use crate::models::AccessExplanationWizard;
 
 #[model(
     name = "crisol.access.explain.field",

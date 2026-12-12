@@ -1,7 +1,7 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
 
-use crate::models::ReflectedField;
+use crate::ReflectedField;
 
 #[model(
     name = "ir.model.fields.selection",

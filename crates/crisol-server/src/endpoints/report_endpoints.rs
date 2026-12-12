@@ -6,6 +6,7 @@ use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use crisol_core::{Domain, FieldValues, Order, StoredDomain, Value};
+use crisol_loader::ReflectedModel;
 use crisol_orm::{Environment, ExternalIdentifierStore, Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
 
@@ -18,7 +19,6 @@ pub(crate) struct ReportEndpoints;
 
 impl ReportEndpoints {
     pub(crate) const REPORT_MODEL: &'static str = "ir.actions.report";
-    pub(crate) const MODEL_MODEL: &'static str = "ir.model";
     pub(crate) const RENDER_METHOD: &'static str = "render_report";
     pub(crate) const JOB_MODEL: &'static str = "crisol.job";
     pub(crate) const ATTACHMENT_MODEL: &'static str = "ir.attachment";
@@ -234,7 +234,7 @@ impl ReportEndpoints {
     ) -> Result<Vec<FieldValues>, ApiError> {
         let models = environment
             .search(
-                Self::MODEL_MODEL,
+                ReflectedModel::NAME,
                 &Domain::equal("model", json!(model)),
                 &SearchOptions::new().limit(1),
             )

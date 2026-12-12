@@ -1,7 +1,8 @@
 use chrono::{DateTime, Utc};
 use crisol_core::typed::Many2one;
+use crisol_loader::ReflectedField;
 use crisol_macros::model;
-use crisol_module_base::models::{Currency, ReflectedField};
+use crisol_module_base::models::Currency;
 
 use super::Message;
 

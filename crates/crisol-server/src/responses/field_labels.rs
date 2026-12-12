@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crisol_core::{Domain, FieldDefinition, Value};
-use crisol_loader::ModelReflector;
+use crisol_loader::{ReflectedField, ReflectedSelection};
 use crisol_orm::{Environment, ModelSchema, SearchOptions};
 use serde_json::json;
 
@@ -21,7 +21,7 @@ impl FieldLabels {
         let mut labels = Self::default();
         if environment
             .registry()
-            .model(ModelReflector::SELECTION_MODEL)
+            .model(ReflectedSelection::NAME)
             .is_err()
         {
             return Ok(labels);
@@ -29,7 +29,7 @@ impl FieldLabels {
         let domain = Domain::equal("model", json!(schema.name));
         let rows = environment
             .search_read(
-                ModelReflector::FIELD_MODEL,
+                ReflectedField::NAME,
                 &domain,
                 &["name", "field_description", "help"],
                 &SearchOptions::new(),
@@ -54,7 +54,7 @@ impl FieldLabels {
         let domain = Domain::is_in("field_id", json!(field_ids));
         let options = environment
             .search_read(
-                ModelReflector::SELECTION_MODEL,
+                ReflectedSelection::NAME,
                 &domain,
                 &["field_id", "value", "name"],
                 &SearchOptions::new(),

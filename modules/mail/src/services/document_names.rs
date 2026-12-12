@@ -1,7 +1,7 @@
+use crisol_loader::ReflectedModel;
 use std::collections::HashMap;
 
 use crisol_core::{Domain, Value};
-use crisol_module_base::models::ReflectedModel;
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 

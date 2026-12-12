@@ -1,8 +1,9 @@
 use crisol_core::typed::Many2one;
+use crisol_loader::ReflectedField;
 use crisol_macros::model;
 use crisol_orm::FieldAccessLevel;
 
-use crate::models::{Group, ReflectedField, User};
+use crate::models::{Group, User};
 
 #[model(
     name = "crisol.field.access",

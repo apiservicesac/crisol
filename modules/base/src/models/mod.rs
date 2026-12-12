@@ -3,13 +3,13 @@ mod automation;
 mod companies;
 mod countries;
 mod currencies;
-mod ir_model;
 mod ir_ui;
 mod languages;
 mod mail_servers;
 mod modules;
 mod partners;
 mod permissions;
+mod precisions;
 mod reports;
 mod sequences;
 mod settings;
@@ -20,7 +20,6 @@ pub use automation::{CronUser, JobUser};
 pub use companies::{Company, DocumentBackground, DocumentFont};
 pub use countries::{Country, CountryGroup, CountryState};
 pub use currencies::{Currency, CurrencyInverseRate, CurrencyRate, InverseRate};
-pub use ir_model::{DecimalPrecision, ReflectedField, ReflectedModel, ReflectedSelection};
 pub use ir_ui::{Filter, Menu, View, ViewMode, ViewModeComputer, ViewTypeComputer, WindowAction};
 pub use languages::Language;
 pub use mail_servers::MailServer;
@@ -31,8 +30,9 @@ pub use partners::{
 };
 pub use permissions::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, FieldPermission, Grant,
-    GrantOperationFlag, PermissionState,
+    GrantOperationFlag, PermissionState, ReflectedFieldAccess,
 };
+pub use precisions::DecimalPrecision;
 pub use reports::{
     PaperFormat, PaperPageSize, PaperPrintHeight, PaperPrintWidth, PaperSize, ReportAction,
 };

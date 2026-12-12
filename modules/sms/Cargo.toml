@@ -11,6 +11,7 @@ workspace = true
 chrono.workspace = true
 crisol-core.workspace = true
 crisol-jobs.workspace = true
+crisol-loader.workspace = true
 crisol-macros.workspace = true
 crisol-module-base.workspace = true
 crisol-module-mail.workspace = true

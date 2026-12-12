@@ -1,7 +1,7 @@
 use crisol_core::typed::One2many;
 use crisol_macros::model;
 
-use crate::models::ReflectedField;
+use crate::ReflectedField;
 
 #[model(
     name = "ir.model",
@@ -19,7 +19,7 @@ pub struct ReflectedModel {
         translate
     )]
     pub name: String,
-    #[field(string = "Model", help = "Technical name, e.g. res.partner", required)]
+    #[field(string = "Model", help = "Technical name of the model", required)]
     pub model: String,
     #[field(
         string = "Order",

@@ -1,12 +1,13 @@
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use crisol_core::typed::{Many2many, Many2one};
+use crisol_loader::ReflectedModel;
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
 use crate::jobs::ReportBatch;
-use crate::models::{Group, PaperFormat, ReflectedModel};
+use crate::models::{Group, PaperFormat};
 use crate::services::ReportRenderer;
 
 #[model(

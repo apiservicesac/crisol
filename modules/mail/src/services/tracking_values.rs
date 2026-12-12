@@ -1,8 +1,8 @@
+use crisol_loader::ReflectedField;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use chrono::{NaiveTime, TimeZone, Utc};
 use crisol_core::{Domain, FieldDefinition, FieldKind, FieldValues, Value};
-use crisol_module_base::models::ReflectedField;
 use crisol_orm::{Environment, ModelSchema, OrmError, SearchOptions};
 use serde_json::json;
 

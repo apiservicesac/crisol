@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, Weak};
 
-use crisol_loader::{LanguageInstaller, ModelReflector};
+use crisol_loader::{LanguageInstaller, ReflectedField, ReflectedSelection};
 use crisol_orm::{Environment, ModelSchema, Registry};
 
 use super::FieldLabels;
@@ -15,8 +15,8 @@ pub struct FieldLabelCache {
 
 impl FieldLabelCache {
     pub(crate) const SOURCE_MODELS: [&'static str; 3] = [
-        ModelReflector::FIELD_MODEL,
-        ModelReflector::SELECTION_MODEL,
+        ReflectedField::NAME,
+        ReflectedSelection::NAME,
         LanguageInstaller::LANGUAGE_MODEL,
     ];
 

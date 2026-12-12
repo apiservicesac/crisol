@@ -6,7 +6,8 @@ use crisol_views::{ArchTerms, DataFileParser, DataValue};
 
 use crate::{
     CsvDataReader, DataFileLoader, ExportedRecord, LoaderError, ModelReflector, PoEntry, PoFile,
-    PoReader, PoReference, TranslationFileChain, TranslationLookup,
+    PoReader, PoReference, ReflectedField, ReflectedModel, ReflectedSelection,
+    TranslationFileChain, TranslationLookup,
 };
 
 pub struct TranslationExporter;
@@ -156,11 +157,7 @@ impl TranslationExporter {
                 );
                 Self::entry(entries, &schema.description)
                     .references
-                    .push(PoReference::model(
-                        ModelReflector::MODEL_MODEL,
-                        "name",
-                        identifier,
-                    ));
+                    .push(PoReference::model(ReflectedModel::NAME, "name", identifier));
             }
             for field in schema.fields() {
                 if !schema
@@ -177,18 +174,14 @@ impl TranslationExporter {
                 Self::entry(entries, &field.string)
                     .references
                     .push(PoReference::model(
-                        ModelReflector::FIELD_MODEL,
+                        ReflectedField::NAME,
                         "field_description",
                         identifier.clone(),
                     ));
                 if !field.help.is_empty() {
                     Self::entry(entries, &field.help)
                         .references
-                        .push(PoReference::model(
-                            ModelReflector::FIELD_MODEL,
-                            "help",
-                            identifier,
-                        ));
+                        .push(PoReference::model(ReflectedField::NAME, "help", identifier));
                 }
                 if let FieldKind::Selection(options) = &field.kind {
                     for option in options {
@@ -203,7 +196,7 @@ impl TranslationExporter {
                         Self::entry(entries, &option.label)
                             .references
                             .push(PoReference::model(
-                                ModelReflector::SELECTION_MODEL,
+                                ReflectedSelection::NAME,
                                 "name",
                                 identifier,
                             ));

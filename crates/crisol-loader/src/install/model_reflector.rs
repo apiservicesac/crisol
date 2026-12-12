@@ -9,20 +9,20 @@ use crisol_orm::sql::TranslatedText;
 use crisol_orm::{Environment, ExternalIdentifierStore, ModelSchema, SearchOptions};
 
 use super::ReflectionCleaner;
-use crate::{InstallReport, LoaderError};
+use crate::{InstallReport, LoaderError, ReflectedField, ReflectedModel, ReflectedSelection};
 
 pub struct ModelReflector;
 
 impl ModelReflector {
-    pub const MODEL_MODEL: &'static str = "ir.model";
-    pub const FIELD_MODEL: &'static str = "ir.model.fields";
-    pub const SELECTION_MODEL: &'static str = "ir.model.fields.selection";
-
     pub(crate) async fn reflect(
         environment: &mut Environment,
         report: &mut InstallReport,
     ) -> Result<(), LoaderError> {
-        if environment.registry().model(Self::SELECTION_MODEL).is_err() {
+        if environment
+            .registry()
+            .model(ReflectedSelection::NAME)
+            .is_err()
+        {
             return Ok(());
         }
         environment
@@ -78,9 +78,9 @@ impl ModelReflector {
         .await?;
         ExternalIdentifierStore::register_all(environment, &identifiers).await?;
         for (model, stale) in [
-            (Self::SELECTION_MODEL, stale_options),
-            (Self::FIELD_MODEL, stale_fields),
-            (Self::MODEL_MODEL, stale_models),
+            (ReflectedSelection::NAME, stale_options),
+            (ReflectedField::NAME, stale_fields),
+            (ReflectedModel::NAME, stale_models),
         ] {
             report.reflection_removed += stale.len();
             for (id, reason) in ReflectionCleaner::remove(environment, model, &stale).await? {
@@ -99,7 +99,7 @@ impl ModelReflector {
     ) -> Result<HashMap<String, i64>, LoaderError> {
         let model_ids = Self::synchronize(
             environment,
-            Self::MODEL_MODEL,
+            ReflectedModel::NAME,
             &["model", "name", "order", "modules"],
             |row| row.get("model").and_then(Value::as_text).map(str::to_owned),
             schemas
@@ -120,7 +120,7 @@ impl ModelReflector {
             for module in &schema.modules {
                 identifiers.push((
                     ExternalIdentifier::new(module.clone(), Self::model_xml_name(&schema.name)),
-                    Self::MODEL_MODEL,
+                    ReflectedModel::NAME,
                     model_ids[&schema.name],
                 ));
             }
@@ -170,7 +170,7 @@ impl ModelReflector {
         }
         let field_ids = Self::synchronize(
             environment,
-            Self::FIELD_MODEL,
+            ReflectedField::NAME,
             &[
                 "name",
                 "model",
@@ -212,7 +212,7 @@ impl ModelReflector {
                             module.clone(),
                             Self::field_xml_name(&schema.name, &field.name),
                         ),
-                        Self::FIELD_MODEL,
+                        ReflectedField::NAME,
                         field_ids[&field_key],
                     ));
                 }
@@ -252,7 +252,7 @@ impl ModelReflector {
         }
         let option_ids = Self::synchronize(
             environment,
-            Self::SELECTION_MODEL,
+            ReflectedSelection::NAME,
             &["field_id", "value", "name", "sequence"],
             |row| {
                 let field_id = row.get("field_id").and_then(Value::as_integer)?;
@@ -276,7 +276,7 @@ impl ModelReflector {
                         module.clone(),
                         Self::selection_xml_name(model, field_name, value),
                     ),
-                    Self::SELECTION_MODEL,
+                    ReflectedSelection::NAME,
                     option_ids[&(*field_id, value.clone())],
                 ));
             }

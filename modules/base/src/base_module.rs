@@ -1,3 +1,4 @@
+use crisol_loader::{ReflectedField, ReflectedModel, ReflectedSelection};
 use std::sync::Arc;
 
 use crisol_core::CodeTerm;
@@ -20,9 +21,8 @@ use crate::models::{
     DefaultValue, Device, DeviceLog, FieldPermission, Filter, Grant, Group, GroupPrivilege,
     IdentityCheckWizard, InstalledModule, JobUser, Language, MailServer, Menu, ModuleCategory,
     ModuleDependency, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner, PartnerBank,
-    PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
-    ReflectedSelection, ReportAction, Sequence, SequenceDateRange, Session, User, UserLog,
-    UserSettings, View, WindowAction,
+    PartnerCategory, PartnerIndustry, PermissionState, ReflectedFieldAccess, ReportAction,
+    Sequence, SequenceDateRange, Session, User, UserLog, UserSettings, View, WindowAction,
 };
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, BaseUrlRecorder, DecimalPrecisions, DefaultValues,
@@ -40,6 +40,7 @@ impl Module for BaseModule {
         registry.model(ReflectedModel::definition());
         registry.model(ReflectedField::definition());
         registry.model(ReflectedSelection::definition());
+        registry.extend(ReflectedFieldAccess::extension());
         registry.model(DecimalPrecision::definition());
         registry.precision_provider(Arc::new(DecimalPrecisions));
         registry.model(View::definition());

@@ -1,6 +1,6 @@
 use crisol_core::typed::Many2one;
+use crisol_loader::ReflectedModel;
 use crisol_macros::model;
-use crisol_module_base::models::ReflectedModel;
 
 #[model(name = "sms.template", description = "SMS Templates", order = "name")]
 pub struct SmsTemplate {
