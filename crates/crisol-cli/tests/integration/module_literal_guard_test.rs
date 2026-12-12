@@ -51,6 +51,34 @@ fn kernel_crates_name_no_module_beyond_the_allowlist() {
 }
 
 #[test]
+fn the_kernel_declares_these_models_and_no_other() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    assert_eq!(
+        ModuleVocabulary::of_workspace(&root).kernel_models(),
+        [
+            "auth.session",
+            "crisol.field.access",
+            "crisol.grant",
+            "crisol.job",
+            "crisol.permission.state",
+            "ir.attachment",
+            "ir.cron",
+            "ir.cron.trigger",
+            "ir.model",
+            "ir.model.data",
+            "ir.model.fields",
+            "ir.model.fields.selection",
+            "ir.module.category",
+            "ir.module.module",
+            "ir.module.module.dependency",
+            "ir.ui.view",
+            "res.lang",
+        ],
+        "a model of the kernel is one its crates cannot work without (docs/01-architecture.md)"
+    );
+}
+
+#[test]
 fn literals_are_read_without_comments_or_escapes() {
     let source = r##"
         // "res.partner" in a comment

@@ -4,65 +4,58 @@ use std::path::{Path, PathBuf};
 pub(crate) struct ModuleVocabulary {
     namespaces: BTreeSet<String>,
     tables: BTreeSet<String>,
+    kernel_models: BTreeSet<String>,
 }
 
 impl ModuleVocabulary {
-    pub(crate) const KERNEL_OWNED_MODELS: [&'static str; 17] = [
-        "auth.session",
-        "crisol.field.access",
-        "crisol.grant",
-        "crisol.job",
-        "crisol.permission.state",
-        "ir.attachment",
-        "ir.cron",
-        "ir.cron.trigger",
-        "ir.model",
-        "ir.model.data",
-        "ir.model.fields",
-        "ir.model.fields.selection",
-        "ir.module.category",
-        "ir.module.module",
-        "ir.module.module.dependency",
-        "ir.ui.view",
-        "res.lang",
-    ];
+    const FIXTURES_CRATE: &'static str = "crisol-test-fixtures";
     const MODEL_ATTRIBUTE: &'static str = "#[model(";
     const NAME_ARGUMENT: &'static str = "name = \"";
     const RELATION_TABLE_SUFFIX: &'static str = "_rel";
 
     pub(crate) fn of_workspace(root: &Path) -> Self {
-        let modules = root.join("modules");
+        let mut module_models = BTreeSet::new();
         let mut namespaces = BTreeSet::new();
-        let mut models = BTreeSet::new();
-        for entry in std::fs::read_dir(&modules).unwrap() {
-            let module = entry.unwrap().path();
-            if !module.is_dir() {
-                continue;
-            }
+        for module in Self::crates_in(&root.join("modules")) {
             namespaces.insert(module.file_name().unwrap().to_string_lossy().into_owned());
-            let mut files = Vec::new();
-            Self::collect_sources(&module.join("src"), &mut files);
-            for file in files {
-                models.extend(Self::declared_models(
-                    &std::fs::read_to_string(file).unwrap(),
-                ));
-            }
+            module_models.extend(Self::models_of(&module));
         }
-        let module_models: Vec<&String> = models
+        let kernel_models: BTreeSet<String> = Self::crates_in(&root.join("crates"))
             .iter()
-            .filter(|model| !Self::KERNEL_OWNED_MODELS.contains(&model.as_str()))
+            .filter(|kernel_crate| !kernel_crate.ends_with(Self::FIXTURES_CRATE))
+            .flat_map(|kernel_crate| Self::models_of(kernel_crate))
             .collect();
         namespaces.extend(
-            models
-                .iter()
+            module_models
+                .union(&kernel_models)
                 .filter_map(|model| model.split('.').next())
                 .map(str::to_owned),
         );
-        let tables = module_models
+        Self {
+            namespaces,
+            tables: module_models
+                .iter()
+                .map(|model| model.replace('.', "_"))
+                .collect(),
+            kernel_models,
+        }
+    }
+
+    fn crates_in(folder: &Path) -> Vec<PathBuf> {
+        std::fs::read_dir(folder)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.is_dir())
+            .collect()
+    }
+
+    fn models_of(crate_folder: &Path) -> Vec<String> {
+        let mut files = Vec::new();
+        Self::collect_sources(&crate_folder.join("src"), &mut files);
+        files
             .iter()
-            .map(|model| model.replace('.', "_"))
-            .collect();
-        Self { namespaces, tables }
+            .flat_map(|file| Self::declared_models(&std::fs::read_to_string(file).unwrap()))
+            .collect()
     }
 
     pub(crate) fn collect_sources(folder: &Path, files: &mut Vec<PathBuf>) {
@@ -77,6 +70,10 @@ impl ModuleVocabulary {
                 files.push(path);
             }
         }
+    }
+
+    pub(crate) fn kernel_models(&self) -> Vec<&str> {
+        self.kernel_models.iter().map(String::as_str).collect()
     }
 
     fn declared_models(source: &str) -> Vec<String> {
@@ -112,7 +109,7 @@ impl ModuleVocabulary {
                     && !rest.is_empty()
                     && rest.split('.').all(|segment| !segment.is_empty())
                     && self.namespaces.contains(namespace)
-                    && !Self::KERNEL_OWNED_MODELS.contains(&word)
+                    && !self.kernel_models.contains(word)
             }
             None => {
                 self.tables.contains(word)

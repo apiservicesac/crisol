@@ -155,13 +155,16 @@ crisol/
 │   ├── crisol-orm/               # registry and its extension points (observers, view processors,
 │   │                             # routes, precision provider), Environment (as_superuser, reference,
 │   │                             # EnvironmentContext, EnvironmentServices), set-based SQL, schema sync,
-│   │                             # ir.model.data (ExternalIdentifierRecord, ExternalIdentifierStore);
+│   │                             # ir.model.data (external_identifiers/), ir.attachment (attachments/);
 │   │                             # `sql` is its only public module (raw SQL for the kernel)
 │   ├── crisol-macros/            # #[model], #[extend], #[methods], #[module(manifest = "manifest.toml")]
-│   ├── crisol-security/          # authentication/, permissions/, grants/, users/; SecuritySchema
+│   ├── crisol-security/          # models/ (auth.session, crisol.grant, crisol.field.access,
+│   │                             # crisol.permission.state), authentication/, permissions/, grants/,
+│   │                             # users/; SecuritySchema
 │   ├── crisol-jobs/              # models/ (crisol.job, ir.cron, ir.cron.trigger), queue/, cron/, workers/
-│   ├── crisol-loader/            # install/ (migrations, reflection), data/, identifiers/, translations/,
-│   │                             # views/, permission_import/
+│   ├── crisol-loader/            # models/ (ir.model*, ir.module.*, ir.ui.view, res.lang), install/
+│   │                             # (migrations, reflection, pending modules), data/, identifiers/,
+│   │                             # translations/, views/, permission_import/
 │   ├── crisol-pdf/               # Paper Muncher PDF engine (a sandboxed process)
 │   ├── crisol-server/            # HTTP only: endpoints/, requests/, responses/, views/, content/, http/,
 │   │                             # openapi/ (OpenApiDocument)
@@ -171,7 +174,7 @@ crisol/
 │   └── crisol-test-fixtures/     # tests only: the «sales» example module the ORM and macro tests share
 ├── modules/
 │   ├── base/                     # models/ and services/ by domain (partners, companies, currencies,
-│   │                             # countries, languages, users, permissions, ir_model, ir_ui, automation,
+│   │                             # countries, languages, users, permissions, precisions, ir_ui, automation,
 │   │                             # attachments, settings, mail_servers, reports, sequences, modules,
 │   │                             # qweb, views), jobs/
 │   ├── web/  mail/  auth_signup/  phone_validation/  sms/  auth_totp/  auth_totp_mail/  l10n_pe/
@@ -207,18 +210,27 @@ flowchart BT
     qweb --> core & expression & views
     macros --> core
     orm --> core & transport & views & macros
-    security --> orm
+    security --> orm & macros
     jobs --> orm & security & macros
-    loader --> orm & views & expression
+    loader --> orm & views & expression & security & macros
     pdf --> orm
     server --> security & loader & orm & transport
-    modules --> orm & macros & security & jobs & qweb & transport
+    modules --> orm & macros & security & jobs & loader & qweb & transport
     cli --> server & loader & jobs & pdf & modules
 ```
 
 
-- **The kernel does not know `base`.** No crate under `crates/` depends on a module (`crisol-testkit` included); tests that need `base` list it as their own dev-dependency. Where kernel SQL must touch a table `base` declares, the crate owns the model (`crisol-orm` declares `ir.model.data`, `crisol-jobs` declares `crisol.job` and `ir.cron`; base registers them and adds its relations with `#[extend]`) or names the table through a checked contract (`SecuritySchema`, tested against base's registry).
-- **A guard keeps module names out of the kernel.** `crates/crisol-cli/tests/integration/module_literal_guard_test.rs` reads every string literal of `crates/*/src` and fails on a word that belongs to a module: a model a module declares (`res.partner`), its table (`res_partner`, `res_groups_users_rel`) or anything under a module's namespace (`base.group_user`, `web.base.url`). The models the kernel crates own are exempt (`ModuleVocabulary::KERNEL_OWNED_MODELS`: `ir.model*`, `ir.module.*`, `ir.ui.view`, `ir.attachment`, `res.lang`, `auth.session`, `crisol.grant`, `crisol.field.access`, `crisol.permission.state`, `crisol.job`, `ir.cron`, `ir.cron.trigger`). The words the kernel still spells are listed in `module_literal_allowlist.txt` next to the test; the list only shrinks, and an entry the code no longer needs fails until it is removed (`make snapshots` lowers it).
+- **The kernel does not know `base`.** No crate under `crates/` depends on a module (`crisol-testkit` included); tests that need `base` list it as their own dev-dependency. Where kernel SQL must touch a table `base` declares, the crate owns the model (the table below) or names the table through a checked contract (`SecuritySchema`, tested against base's registry).
+- **The kernel declares the models it cannot work without**, each in the crate that reads and writes it. `base` registers them, so their records and translations belong to `base`, and adds with `#[extend]` the fields that point at its own models or that the kernel never reads.
+
+  | Crate | Models | What `base` adds |
+  |---|---|---|
+  | `crisol-orm` | `ir.model.data` (`ExternalIdentifierRecord`), `ir.attachment` (`Attachment`) | company, description and access token of an attachment |
+  | `crisol-loader` | `ir.model`, `ir.model.fields`, `ir.model.fields.selection` (`ReflectedModel`, `ReflectedField`, `ReflectedSelection`), `ir.module.module`, its dependencies and categories (`InstalledModule`, `ModuleDependency`, `ModuleCategory`), `ir.ui.view` (`View`), `res.lang` (`Language`) | the field access entries of a field, the buttons of a module, the date, time and number formats of a language |
+  | `crisol-security` | `auth.session` (`Session`), `crisol.grant` (`Grant`), `crisol.field.access` (`FieldPermission`), `crisol.permission.state` (`PermissionState`) | the user of a session; the group and the user of a permission |
+  | `crisol-jobs` | `crisol.job`, `ir.cron`, `ir.cron.trigger` (`Job`, `Cron`, `CronTrigger`) | the user they run as, the model of a scheduled action |
+
+- **A guard keeps module names out of the kernel.** `crates/crisol-cli/tests/integration/module_literal_guard_test.rs` reads every string literal of `crates/*/src` and fails on a word that belongs to a module: a model a module declares (`res.partner`), its table (`res_partner`, `res_groups_users_rel`) or anything under a module's namespace (`base.group_user`, `web.base.url`). The models the kernel crates declare are exempt; the same test lists them, so a new one is a decision. The words the kernel still spells are listed in `module_literal_allowlist.txt` next to the test; the list only shrinks, and an entry the code no longer needs fails until it is removed (`make snapshots` lowers it).
 - **`base` holds no infrastructure.** HTTP, SMTP, PDF merging, images and MIME live in `crisol-transport`; `base` reads its settings (`MailServerSettings`) and calls it.
 - **The server only transports.** Business rules of modules reach requests through registry extension points: record observers (language activation, the chatter), view processors (tax ID label, address format), sign-in observers (`web.base.url`) and module routes (`ModuleRoute`: signup links, the second factor; `docs/03-api.md`). The server keeps authentication, sessions and cookies, attempt limits, (de)serialization and the generic endpoints.
 - **Modules depend on modules through their crates** (`crisol-module-mail` depends on `crisol-module-base`) and name each other's models with `Model::NAME`.
