@@ -40,6 +40,7 @@ pub use records::{GroupRow, HtmlSanitizer, RecordSet, SelectionResolver, Transie
 pub use registry::{
     ChangeObserver, DefaultsProvider, JobHandler, JobRun, ModelSchema, PrecisionProvider,
     RecordObserver, Registry, RegistryBuilder, RegistryHandle, SignInObserver, ViewProcessor,
+    ViewType,
 };
 pub use route::{
     ModuleRoute, RouteAccess, RouteAnswer, RouteAttemptKey, RouteAttemptLimit, RouteContract,

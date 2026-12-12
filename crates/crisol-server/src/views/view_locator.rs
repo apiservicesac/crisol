@@ -1,5 +1,5 @@
 use crisol_core::{Domain, ExternalIdentifier, Value};
-use crisol_orm::{Environment, ExternalIdentifierStore, SearchOptions};
+use crisol_orm::{Environment, ExternalIdentifierStore, SearchOptions, ViewType};
 use crisol_views::XmlDocumentParser;
 use serde_json::json;
 
@@ -9,12 +9,11 @@ pub(crate) struct ViewLocator;
 
 impl ViewLocator {
     pub(crate) const VIEW_MODEL: &'static str = "ir.ui.view";
-    pub(crate) const VIEW_TYPES: [&'static str; 4] = ["list", "form", "kanban", "search"];
 
     pub(crate) async fn named(
         environment: &mut Environment,
         model: &str,
-        view_type: &str,
+        view_type: ViewType,
         xml_id: &str,
     ) -> Result<Option<ExternalIdentifier>, ApiError> {
         let identifier = ExternalIdentifier::parse_in(xml_id, "base")
@@ -36,7 +35,7 @@ impl ViewLocator {
                 .and_then(|arch| XmlDocumentParser::parse(arch).ok());
             view.get("model").and_then(Value::as_text) == Some(model)
                 && view.get("inherit_id").is_none_or(Value::is_null)
-                && root.is_some_and(|root| root.name == view_type)
+                && root.is_some_and(|root| root.name == view_type.code())
         });
         Ok(matches.then_some(identifier))
     }
@@ -44,13 +43,8 @@ impl ViewLocator {
     pub(crate) async fn primary(
         environment: &mut Environment,
         model: &str,
-        view_type: &str,
+        view_type: ViewType,
     ) -> Result<Option<ExternalIdentifier>, ApiError> {
-        if !Self::VIEW_TYPES.contains(&view_type) {
-            return Err(ApiError::not_found(format!(
-                "unknown view type `{view_type}`"
-            )));
-        }
         let domain =
             Domain::equal("model", json!(model)).and(Domain::equal("inherit_id", json!(false)));
         let views = environment
@@ -64,7 +58,7 @@ impl ViewLocator {
         let matching = views.iter().find_map(|view| {
             let arch = view.get("arch_db").and_then(Value::as_text)?;
             let root = XmlDocumentParser::parse(arch).ok()?;
-            (root.name == view_type)
+            (root.name == view_type.code())
                 .then(|| view.get("id").and_then(Value::as_integer))
                 .flatten()
         });

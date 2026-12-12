@@ -1,5 +1,5 @@
 use crisol_core::BoxFuture;
-use crisol_orm::{Environment, OrmError, ViewProcessor};
+use crisol_orm::{Environment, OrmError, ViewProcessor, ViewType};
 use crisol_views::{XmlElement, XmlNode};
 
 use super::CompanyCountry;
@@ -11,15 +11,13 @@ impl VatLabelProcessor {
     pub const VAT_FIELD: &'static str = "vat";
     pub const LABEL_FIELD: &'static str = "vat_label";
 
-    pub const FORM: &'static str = "form";
-
     async fn apply(
         environment: &mut Environment,
         model: &str,
-        view_type: &str,
+        view_type: ViewType,
         arch: &mut XmlElement,
     ) -> Result<(), OrmError> {
-        if view_type != Self::FORM || !Self::MODELS.contains(&model) {
+        if view_type != ViewType::Form || !Self::MODELS.contains(&model) {
             return Ok(());
         }
         let label = CompanyCountry::read(environment, Self::LABEL_FIELD)
@@ -54,7 +52,7 @@ impl ViewProcessor for VatLabelProcessor {
         &'a self,
         environment: &'a mut Environment,
         model: &'a str,
-        view_type: &'a str,
+        view_type: ViewType,
         arch: &'a mut XmlElement,
     ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(Self::apply(environment, model, view_type, arch))

@@ -1,5 +1,5 @@
 use crisol_core::BoxFuture;
-use crisol_orm::{Environment, OrmError, ViewProcessor};
+use crisol_orm::{Environment, OrmError, ViewProcessor, ViewType};
 use crisol_views::{XmlElement, XmlNode};
 
 use super::CompanyCountry;
@@ -12,14 +12,12 @@ impl AddressFormatProcessor {
     pub const CITY_PLACEHOLDER: &'static str = "%(city)s";
     pub const FORMAT_FIELD: &'static str = "address_format";
 
-    pub const FORM: &'static str = "form";
-
     async fn apply(
         environment: &mut Environment,
-        view_type: &str,
+        view_type: ViewType,
         arch: &mut XmlElement,
     ) -> Result<(), OrmError> {
-        if view_type != Self::FORM || !Self::has_address(arch) {
+        if view_type != ViewType::Form || !Self::has_address(arch) {
             return Ok(());
         }
         let Some(format) = Self::company_format(environment).await? else {
@@ -128,7 +126,7 @@ impl ViewProcessor for AddressFormatProcessor {
         &'a self,
         environment: &'a mut Environment,
         model: &'a str,
-        view_type: &'a str,
+        view_type: ViewType,
         arch: &'a mut XmlElement,
     ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = model;

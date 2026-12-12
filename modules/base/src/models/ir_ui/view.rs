@@ -1,7 +1,8 @@
 use crisol_core::typed::{Many2one, One2many};
 use crisol_macros::model;
+use crisol_orm::ViewType;
 
-use crate::models::{ViewMode, ViewType};
+use crate::models::{ViewMode, ViewModeComputer, ViewTypeComputer};
 
 #[model(name = "ir.ui.view", description = "View", order = "priority, id")]
 pub struct View {
@@ -21,18 +22,12 @@ pub struct View {
     #[field(
         string = "View Type",
         help = "Kind of view, taken from the root element of its architecture",
-        selection = [
-            ("list", "List"),
-            ("form", "Form"),
-            ("kanban", "Kanban"),
-            ("search", "Search"),
-            ("qweb", "QWeb")
-        ],
-        compute = ViewType,
+        selection,
+        compute = ViewTypeComputer,
         store,
         depends = ["arch_db"]
     )]
-    pub r#type: Option<String>,
+    pub r#type: Option<ViewType>,
     #[field(
         string = "View inheritance mode",
         help = "Only applies if this view inherits from an other one (inherit_id is not False/Null). \
@@ -43,12 +38,12 @@ pub struct View {
                 different model than this one), then this view's inheritance specs \
                 (<xpath/>) are applied, and the result is used as if it were this view's actual \
                 arch.",
-        selection = [("primary", "Base view"), ("extension", "Extension View")],
-        compute = ViewMode,
+        selection,
+        compute = ViewModeComputer,
         store,
         depends = ["inherit_id"]
     )]
-    pub mode: Option<String>,
+    pub mode: Option<ViewMode>,
     #[field(
         string = "Active",
         help = "If this view is inherited, \

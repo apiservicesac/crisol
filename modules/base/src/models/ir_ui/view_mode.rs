@@ -1,13 +1,9 @@
-use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
+use crisol_macros::Selection;
 
-pub struct ViewMode;
-
-impl FieldComputer for ViewMode {
-    fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {
-        let inherits = record
-            .get("inherit_id")
-            .and_then(Value::as_integer)
-            .is_some();
-        Ok(Value::from(if inherits { "extension" } else { "primary" }))
-    }
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Selection)]
+pub enum ViewMode {
+    #[selection(label = "Base view")]
+    Primary,
+    #[selection(label = "Extension View")]
+    Extension,
 }

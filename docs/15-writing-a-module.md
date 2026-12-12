@@ -636,7 +636,7 @@ A `ViewProcessor` changes the arch before the client gets it, for the request's 
 ```rust
 use crisol_core::BoxFuture;
 use crisol_module_base::models::{Company, Currency};
-use crisol_orm::{Environment, OrmError, ViewProcessor};
+use crisol_orm::{Environment, OrmError, ViewProcessor, ViewType};
 use crisol_views::{XmlElement, XmlNode};
 
 use crate::models::Book;
@@ -653,10 +653,10 @@ impl CostLabelProcessor {
     async fn apply(
         environment: &mut Environment,
         model: &str,
-        view_type: &str,
+        view_type: ViewType,
         arch: &mut XmlElement,
     ) -> Result<(), OrmError> {
-        if model != Book::NAME || view_type != "form" {
+        if model != Book::NAME || view_type != ViewType::Form {
             return Ok(());
         }
         let Some(company_id) = environment.context().company_id() else {
@@ -716,7 +716,7 @@ impl ViewProcessor for CostLabelProcessor {
         &'a self,
         environment: &'a mut Environment,
         model: &'a str,
-        view_type: &'a str,
+        view_type: ViewType,
         arch: &'a mut XmlElement,
     ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(Self::apply(environment, model, view_type, arch))

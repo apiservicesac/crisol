@@ -4,7 +4,7 @@ use crisol_loader::ViewArchService;
 use std::collections::HashMap;
 
 use crisol_core::{ExternalIdentifier, SelectionOption};
-use crisol_orm::{Environment, ModelSchema, Operation, SelectionResolver};
+use crisol_orm::{Environment, ModelSchema, Operation, SelectionResolver, ViewType};
 use crisol_views::XmlElement;
 use serde_json::{Value as JsonValue, json};
 
@@ -69,25 +69,28 @@ impl MetadataEndpoints {
         Query(query): Query<ViewQuery>,
     ) -> ApiResult {
         scope.ensure(&model, &Operation::Read).await?;
+        let view_type = ViewType::parse(&view_type)
+            .filter(|view_type| *view_type != ViewType::Qweb)
+            .ok_or_else(|| ApiError::not_found(format!("unknown view type `{view_type}`")))?;
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         let located = scope
             .environment
             .as_superuser(async |environment| {
-                Self::locate(environment, &model, &view_type, query.view.as_deref()).await
+                Self::locate(environment, &model, view_type, query.view.as_deref()).await
             })
             .await;
         let (xml_id, mut arch) = match located? {
             Some((xml_id, arch)) => (json!(xml_id), arch),
             None => (
                 JsonValue::Null,
-                DefaultViewBuilder::build(schema, &view_type),
+                DefaultViewBuilder::build(schema, view_type),
             ),
         };
         ArchAccessFilter::apply(&mut scope, &model, &mut arch).await?;
         for processor in registry.view_processors() {
             processor
-                .process(&mut scope.environment, &model, &view_type, &mut arch)
+                .process(&mut scope.environment, &model, view_type, &mut arch)
                 .await?;
         }
         ActionReferences::resolve(&mut scope, &mut arch).await?;
@@ -99,7 +102,7 @@ impl MetadataEndpoints {
     async fn locate(
         environment: &mut Environment,
         model: &str,
-        view_type: &str,
+        view_type: ViewType,
         named: Option<&str>,
     ) -> Result<Option<(ExternalIdentifier, XmlElement)>, ApiError> {
         let xml_id = match named {

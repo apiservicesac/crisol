@@ -1,5 +1,5 @@
 use crisol_core::{FieldDefinition, FieldKind};
-use crisol_orm::ModelSchema;
+use crisol_orm::{ModelSchema, ViewType};
 use crisol_views::{XmlAttribute, XmlElement, XmlNode};
 
 pub(crate) struct DefaultViewBuilder;
@@ -7,10 +7,10 @@ pub(crate) struct DefaultViewBuilder;
 impl DefaultViewBuilder {
     pub(crate) const LIST_COLUMNS: usize = 6;
 
-    pub(crate) fn build(schema: &ModelSchema, view_type: &str) -> XmlElement {
+    pub(crate) fn build(schema: &ModelSchema, view_type: ViewType) -> XmlElement {
         let fields = Self::visible_fields(schema);
         match view_type {
-            "form" => {
+            ViewType::Form => {
                 let group = Self::element(
                     "group",
                     fields
@@ -20,9 +20,13 @@ impl DefaultViewBuilder {
                 );
                 Self::element("form", vec![Self::element("sheet", vec![group])])
             }
-            "kanban" => Self::element("kanban", Self::simple_fields(&fields).take(3).collect()),
-            "search" => Self::element("search", Self::simple_fields(&fields).take(1).collect()),
-            _ => Self::element(
+            ViewType::Kanban => {
+                Self::element("kanban", Self::simple_fields(&fields).take(3).collect())
+            }
+            ViewType::Search => {
+                Self::element("search", Self::simple_fields(&fields).take(1).collect())
+            }
+            ViewType::List | ViewType::Qweb => Self::element(
                 "list",
                 Self::simple_fields(&fields)
                     .take(Self::LIST_COLUMNS)

@@ -1,10 +1,9 @@
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};
+use crisol_orm::ViewType;
 
-pub struct ViewType;
+pub struct ViewTypeComputer;
 
-impl ViewType {
-    pub const TYPES: [&'static str; 4] = ["list", "form", "kanban", "search"];
-    pub const QWEB: &'static str = "qweb";
+impl ViewTypeComputer {
     pub const QWEB_ROOT: &'static str = "t";
 
     pub fn root_name(arch: &str) -> Option<&str> {
@@ -25,16 +24,15 @@ impl ViewType {
     }
 }
 
-impl FieldComputer for ViewType {
+impl FieldComputer for ViewTypeComputer {
     fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {
         Ok(record
             .get("arch_db")
             .and_then(Value::as_text)
             .and_then(Self::root_name)
             .and_then(|root| match root {
-                Self::QWEB_ROOT => Some(Self::QWEB),
-                root if Self::TYPES.contains(&root) => Some(root),
-                _ => None,
+                Self::QWEB_ROOT => Some(ViewType::Qweb),
+                root => ViewType::parse(root).filter(|view_type| *view_type != ViewType::Qweb),
             })
             .map_or(Value::Null, Value::from))
     }

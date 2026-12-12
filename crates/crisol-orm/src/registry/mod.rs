@@ -25,6 +25,7 @@ mod related_trigger;
 mod sign_in_observer;
 mod trigger_index;
 mod view_processor;
+mod view_type;
 
 pub(crate) use aggregate_trigger::AggregateTrigger;
 pub use change_observer::ChangeObserver;
@@ -52,3 +53,4 @@ pub(crate) use related_trigger::RelatedTrigger;
 pub use sign_in_observer::SignInObserver;
 pub(crate) use trigger_index::TriggerIndex;
 pub use view_processor::ViewProcessor;
+pub use view_type::ViewType;
