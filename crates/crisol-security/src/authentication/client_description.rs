@@ -1,3 +1,5 @@
+use crate::DeviceType;
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ClientDescription {
     pub ip_address: Option<String>,
@@ -46,10 +48,10 @@ impl ClientDescription {
             .map(|(_, browser)| *browser)
     }
 
-    pub fn device_type(&self) -> &'static str {
+    pub fn device_type(&self) -> DeviceType {
         match self.platform() {
-            Some(platform) if Self::MOBILE_PLATFORMS.contains(&platform) => "mobile",
-            _ => "computer",
+            Some(platform) if Self::MOBILE_PLATFORMS.contains(&platform) => DeviceType::Mobile,
+            _ => DeviceType::Computer,
         }
     }
 }

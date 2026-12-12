@@ -1,11 +1,13 @@
 use crisol_macros::extend;
 
+use super::ColorScheme;
+
 #[extend(model = "res.users")]
 pub struct UserColorScheme {
     #[field(
         string = "Color Scheme",
-        selection = [("system", "System"), ("light", "Light"), ("dark", "Dark")],
+        selection,
         related = "res_users_settings_id.color_scheme"
     )]
-    pub color_scheme: Option<String>,
+    pub color_scheme: Option<ColorScheme>,
 }

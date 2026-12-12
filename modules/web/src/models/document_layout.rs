@@ -1,7 +1,7 @@
 use crisol_core::typed::{Binary, Html, Image, Many2one};
 use crisol_core::{Domain, FieldValues, Value};
 use crisol_macros::{methods, model};
-use crisol_module_base::models::{Company, PaperFormat, View};
+use crisol_module_base::models::{Company, DocumentBackground, DocumentFont, PaperFormat, View};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -32,21 +32,8 @@ pub struct DocumentLayout {
         related = "company_id.external_report_layout_id"
     )]
     pub external_report_layout_id: Many2one<View>,
-    #[field(
-        string = "Text",
-        related = "company_id.font",
-        selection = [
-            ("Lato", "Lato"),
-            ("Roboto", "Roboto"),
-            ("Open_Sans", "Open Sans"),
-            ("Montserrat", "Montserrat"),
-            ("Oswald", "Oswald"),
-            ("Raleway", "Raleway"),
-            ("Tajawal", "Tajawal"),
-            ("Fira_Mono", "Fira Mono")
-        ]
-    )]
-    pub font: Option<String>,
+    #[field(string = "Text", related = "company_id.font", selection)]
+    pub font: Option<DocumentFont>,
     #[field(string = "Primary Color", related = "company_id.primary_color")]
     pub primary_color: Option<String>,
     #[field(string = "Secondary Color", related = "company_id.secondary_color")]
@@ -54,9 +41,9 @@ pub struct DocumentLayout {
     #[field(
         string = "Background",
         related = "company_id.layout_background",
-        selection = [("Blank", "Blank"), ("Demo logo", "Demo logo"), ("Custom", "Custom")]
+        selection
     )]
-    pub layout_background: Option<String>,
+    pub layout_background: Option<DocumentBackground>,
     #[field(
         string = "Background Image",
         related = "company_id.layout_background_image"

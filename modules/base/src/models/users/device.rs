@@ -2,6 +2,7 @@ use chrono::{DateTime, Utc};
 use crisol_core::typed::Many2one;
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
+use crisol_security::DeviceType;
 
 use crate::models::User;
 use crate::services::DeviceRevocation;
@@ -31,12 +32,8 @@ pub struct Device {
     pub country: Option<String>,
     #[field(string = "City", help = "City of the address")]
     pub city: Option<String>,
-    #[field(
-        string = "Device Type",
-        help = "Computer or mobile device",
-        selection = [("computer", "Computer"), ("mobile", "Mobile")]
-    )]
-    pub device_type: Option<String>,
+    #[field(string = "Device Type", help = "Computer or mobile device", selection)]
+    pub device_type: Option<DeviceType>,
     #[field(
         string = "User",
         help = "User of the session",

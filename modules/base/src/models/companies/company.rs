@@ -1,7 +1,7 @@
 use crisol_core::typed::{Binary, Html, Image, Many2many, Many2one, One2many};
 use crisol_macros::model;
 
-use crate::models::{Currency, PaperFormat, Partner, User, View};
+use crate::models::{Currency, DocumentBackground, DocumentFont, PaperFormat, Partner, User, View};
 
 #[model(
     name = "res.company",
@@ -88,19 +88,10 @@ pub struct Company {
     #[field(
         string = "Font",
         help = "Font of the printed documents",
-        selection = [
-            ("Lato", "Lato"),
-            ("Roboto", "Roboto"),
-            ("Open_Sans", "Open Sans"),
-            ("Montserrat", "Montserrat"),
-            ("Oswald", "Oswald"),
-            ("Raleway", "Raleway"),
-            ("Tajawal", "Tajawal"),
-            ("Fira_Mono", "Fira Mono")
-        ],
-        default = "Lato"
+        selection,
+        default = DocumentFont::Lato
     )]
-    pub font: Option<String>,
+    pub font: Option<DocumentFont>,
     #[field(string = "Primary Color", help = "Main color of the printed documents")]
     pub primary_color: Option<String>,
     #[field(
@@ -111,11 +102,11 @@ pub struct Company {
     #[field(
         string = "Layout Background",
         help = "Background of the printed documents",
-        selection = [("Blank", "Blank"), ("Demo logo", "Demo logo"), ("Custom", "Custom")],
-        default = "Blank",
+        selection,
+        default = DocumentBackground::Blank,
         required
     )]
-    pub layout_background: String,
+    pub layout_background: DocumentBackground,
     #[field(
         string = "Background Image",
         help = "Custom background of the printed documents"
