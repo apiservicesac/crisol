@@ -1,5 +1,5 @@
 use crisol_core::{Domain, ExternalIdentifier, FieldValues, ModuleManifest, Value};
-use crisol_orm::{Environment, ExternalIdentifierStore, SearchOptions};
+use crisol_orm::{Environment, ExternalIdentifierStore, ModuleState, SearchOptions};
 use serde_json::json;
 
 use crate::{LoadedIdentifiers, LoaderError};
@@ -14,16 +14,12 @@ impl ModuleRecorder {
     pub(crate) const CATEGORY_PREFIX: &'static str = "module_category_";
     pub(crate) const HIDDEN_CATEGORY: &'static str = "Hidden";
 
-    pub(crate) const INSTALLED: &'static str = "installed";
-    pub(crate) const UNINSTALLED: &'static str = "uninstalled";
-    pub(crate) const TO_INSTALL: &'static str = "to install";
-
     pub(crate) async fn record(
         environment: &mut Environment,
         manifest: &ModuleManifest,
         loaded: &mut LoadedIdentifiers,
     ) -> Result<(), LoaderError> {
-        Self::write(environment, manifest, Self::INSTALLED, loaded).await
+        Self::write(environment, manifest, ModuleState::Installed, loaded).await
     }
 
     pub(crate) async fn record_available(
@@ -31,13 +27,13 @@ impl ModuleRecorder {
         manifest: &ModuleManifest,
         loaded: &mut LoadedIdentifiers,
     ) -> Result<(), LoaderError> {
-        Self::write(environment, manifest, Self::UNINSTALLED, loaded).await
+        Self::write(environment, manifest, ModuleState::Uninstalled, loaded).await
     }
 
     async fn write(
         environment: &mut Environment,
         manifest: &ModuleManifest,
-        state: &str,
+        state: ModuleState,
         loaded: &mut LoadedIdentifiers,
     ) -> Result<(), LoaderError> {
         let category = Self::category(environment, &manifest.category, loaded).await?;
@@ -79,9 +75,12 @@ impl ModuleRecorder {
                 .first()
                 .and_then(|row| row.get("state"))
                 .and_then(Value::as_text)
-                == Some(Self::TO_INSTALL);
+                == Some(ModuleState::ToInstall.code());
             let mut values = values;
-            if marked && values.get("state").and_then(Value::as_text) == Some(Self::UNINSTALLED) {
+            if marked
+                && values.get("state").and_then(Value::as_text)
+                    == Some(ModuleState::Uninstalled.code())
+            {
                 values.remove("state");
             }
             existing.write(environment, values).await?;

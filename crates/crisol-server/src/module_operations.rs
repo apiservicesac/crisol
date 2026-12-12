@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crisol_core::{Domain, FieldValues, Value};
 use crisol_loader::{InstallReport, ModuleInstaller, OrphanCleaner};
-use crisol_orm::{Module, RegistryBuilder, SearchOptions};
+use crisol_orm::{Module, ModuleState, RegistryBuilder, SearchOptions};
 use serde_json::json;
 
 use crate::{ApiError, ServerState};
@@ -11,10 +11,6 @@ pub(crate) struct ModuleOperations;
 
 impl ModuleOperations {
     pub(crate) const MODULE_MODEL: &'static str = "ir.module.module";
-    pub(crate) const TO_INSTALL: &'static str = "to install";
-    pub(crate) const TO_REMOVE: &'static str = "to remove";
-    pub(crate) const TO_UPGRADE: &'static str = "to upgrade";
-    pub(crate) const UNINSTALLED: &'static str = "uninstalled";
 
     pub(crate) async fn apply_pending(state: &ServerState) -> Result<(), ApiError> {
         let mut environment = state.begin_environment().await?;
@@ -24,7 +20,11 @@ impl ModuleOperations {
                 Self::MODULE_MODEL,
                 &Domain::is_in(
                     "state",
-                    json!([Self::TO_INSTALL, Self::TO_REMOVE, Self::TO_UPGRADE]),
+                    json!([
+                        ModuleState::ToInstall,
+                        ModuleState::ToRemove,
+                        ModuleState::ToUpgrade
+                    ]),
                 ),
                 &["name", "state"],
                 &SearchOptions::new(),
@@ -34,14 +34,17 @@ impl ModuleOperations {
             environment.rollback().await?;
             return Ok(());
         }
-        let names_in = |wanted: &str| -> Vec<String> {
+        let names_in = |wanted: ModuleState| -> Vec<String> {
             pending
                 .iter()
-                .filter(|row| row.get("state").and_then(Value::as_text) == Some(wanted))
+                .filter(|row| row.get("state").and_then(Value::as_text) == Some(wanted.code()))
                 .filter_map(|row| row.get("name").and_then(Value::as_text).map(str::to_owned))
                 .collect()
         };
-        let (to_install, to_remove) = (names_in(Self::TO_INSTALL), names_in(Self::TO_REMOVE));
+        let (to_install, to_remove) = (
+            names_in(ModuleState::ToInstall),
+            names_in(ModuleState::ToRemove),
+        );
         let mut report = InstallReport::default();
         OrphanCleaner::remove_module_data(&mut environment, &to_remove, &mut report).await?;
         let removed = Domain::is_in("name", json!(to_remove));
@@ -50,7 +53,7 @@ impl ModuleOperations {
             .await?
             .write(
                 &mut environment,
-                FieldValues::new().with("state", Self::UNINSTALLED),
+                FieldValues::new().with("state", ModuleState::Uninstalled),
             )
             .await?;
         let mut requested: Vec<String> = current

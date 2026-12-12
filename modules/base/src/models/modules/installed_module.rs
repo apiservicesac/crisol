@@ -1,7 +1,7 @@
 use crisol_core::typed::{Many2one, One2many};
 use crisol_core::{CodeTerm, Domain, FieldValues, Value};
 use crisol_macros::{methods, model};
-use crisol_orm::{Environment, OrmError, RecordSet, SearchOptions};
+use crisol_orm::{Environment, ModuleState, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
 
 use crate::models::{ModuleCategory, ModuleDependency, ModuleUninstall};
@@ -48,18 +48,11 @@ pub struct InstalledModule {
     #[field(
         string = "Status",
         help = "Installation status",
-        selection = [
-            ("uninstallable", "Uninstallable"),
-            ("uninstalled", "Not Installed"),
-            ("installed", "Installed"),
-            ("to upgrade", "To be upgraded"),
-            ("to remove", "To be removed"),
-            ("to install", "To be installed")
-        ],
-        default = "uninstalled",
+        selection,
+        default = ModuleState::Uninstalled,
         index
     )]
-    pub state: String,
+    pub state: ModuleState,
     #[field(
         string = "Dependencies",
         help = "Modules this one needs",
@@ -110,8 +103,6 @@ pub struct InstalledModule {
 impl InstalledModule {
     pub const RELOAD: &'static str = "reload";
     pub const BASE: &'static str = "base";
-    pub const INSTALLED: &'static str = "installed";
-    pub const TO_UPGRADE: &'static str = "to upgrade";
     pub const BASE_UNINSTALL: CodeTerm =
         CodeTerm::new("base", "The `base` module cannot be uninstalled", file!());
     pub const MESSAGES: [CodeTerm; 1] = [Self::BASE_UNINSTALL];
@@ -136,7 +127,7 @@ impl InstalledModule {
     ) -> Result<Json, OrmError> {
         let _ = arguments;
         let installed = Domain::is_in("id", json!(records.ids()))
-            .and(Domain::equal("state", json!(Self::INSTALLED)));
+            .and(Domain::equal("state", json!(ModuleState::Installed)));
         let marked = environment
             .as_superuser(async |environment| Self::mark_upgrade(environment, &installed).await)
             .await;
@@ -182,7 +173,7 @@ impl InstalledModule {
             .await?
             .write(
                 environment,
-                FieldValues::new().with("state", Self::TO_UPGRADE),
+                FieldValues::new().with("state", ModuleState::ToUpgrade),
             )
             .await
     }

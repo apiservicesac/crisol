@@ -34,7 +34,7 @@ pub use external_identifiers::{ExternalIdentifierRecord, ExternalIdentifierStore
 pub use method::{
     ComputeArguments, MethodChain, MethodDefinition, MethodExposure, MethodHandler, NextMethod,
 };
-pub use module::{Module, ModuleDataFile, ModuleMigration, ModuleTranslationFile};
+pub use module::{Module, ModuleDataFile, ModuleMigration, ModuleState, ModuleTranslationFile};
 pub use pdf::{PdfDocument, PdfEngine, PdfPaper};
 pub use records::{GroupRow, HtmlSanitizer, RecordSet, SelectionResolver, TransientVacuum};
 pub use registry::{

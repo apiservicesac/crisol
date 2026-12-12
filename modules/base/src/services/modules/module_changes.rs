@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
-use crisol_core::{CrisolError, Domain, FieldValues, ModuleGraph, ModuleManifest, Value};
-use crisol_orm::{Environment, OrmError, SearchOptions};
+use crisol_core::{CrisolError, Domain, FieldValues, ModuleGraph, ModuleManifest};
+use crisol_orm::{Environment, ModuleState, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
 use crate::models::InstalledModule;
@@ -9,10 +9,6 @@ use crate::models::InstalledModule;
 pub struct ModuleChanges;
 
 impl ModuleChanges {
-    pub const TO_INSTALL: &'static str = "to install";
-    pub const TO_REMOVE: &'static str = "to remove";
-    pub const UNINSTALLED: &'static str = "uninstalled";
-
     pub fn plan(
         environment: &Environment,
         install: &[String],
@@ -94,10 +90,10 @@ impl ModuleChanges {
         to_uninstall: &[ModuleManifest],
     ) -> Result<(), OrmError> {
         for manifest in to_install {
-            Self::set_state(environment, manifest, Self::TO_INSTALL).await?;
+            Self::set_state(environment, manifest, ModuleState::ToInstall).await?;
         }
         for manifest in to_uninstall {
-            Self::set_state(environment, manifest, Self::TO_REMOVE).await?;
+            Self::set_state(environment, manifest, ModuleState::ToRemove).await?;
         }
         Ok(())
     }
@@ -105,7 +101,7 @@ impl ModuleChanges {
     async fn set_state(
         environment: &mut Environment,
         manifest: &ModuleManifest,
-        state: &str,
+        state: ModuleState,
     ) -> Result<(), OrmError> {
         let domain = Domain::equal("name", json!(manifest.name));
         let existing = environment
@@ -122,10 +118,7 @@ impl ModuleChanges {
             return Ok(());
         }
         existing
-            .write(
-                environment,
-                FieldValues::new().with("state", Value::from(state)),
-            )
+            .write(environment, FieldValues::new().with("state", state))
             .await
     }
 }

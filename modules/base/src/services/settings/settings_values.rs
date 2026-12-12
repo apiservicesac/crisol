@@ -1,5 +1,5 @@
 use crisol_core::{Domain, ExternalIdentifier, FieldKind, FieldValues, Value};
-use crisol_orm::{Environment, OrmError, SearchOptions};
+use crisol_orm::{Environment, ModuleState, OrmError, SearchOptions};
 use serde_json::{Map, Value as Json, json};
 
 use crate::models::{ConfigSettings, InstalledModule};
@@ -10,7 +10,11 @@ use crate::services::{
 pub struct SettingsValues;
 
 impl SettingsValues {
-    pub const INSTALLED_STATES: [&'static str; 3] = ["installed", "to install", "to upgrade"];
+    pub const INSTALLED_STATES: [ModuleState; 3] = [
+        ModuleState::Installed,
+        ModuleState::ToInstall,
+        ModuleState::ToUpgrade,
+    ];
 
     pub fn fields(environment: &Environment) -> Result<Vec<SettingsField>, OrmError> {
         let registry = environment.registry().clone();

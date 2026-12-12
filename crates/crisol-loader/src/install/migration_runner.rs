@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use crisol_core::ModuleVersion;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{Environment, Module, ModuleMigration};
+use crisol_orm::{Environment, Module, ModuleMigration, ModuleState};
 use sqlx::Row;
 
 use crate::{LoaderError, ModuleRecorder};
@@ -13,7 +13,11 @@ pub(crate) struct MigrationRunner {
 }
 
 impl MigrationRunner {
-    pub(crate) const INSTALLED_STATES: [&'static str; 3] = ["installed", "to upgrade", "to remove"];
+    pub(crate) const INSTALLED_STATES: [ModuleState; 3] = [
+        ModuleState::Installed,
+        ModuleState::ToUpgrade,
+        ModuleState::ToRemove,
+    ];
 
     pub(crate) async fn read(environment: &mut Environment) -> Result<Self, LoaderError> {
         let registry = environment.registry().clone();
@@ -38,7 +42,7 @@ impl MigrationRunner {
         let mut parameters = SqlParameters::new();
         let states: Vec<String> = Self::INSTALLED_STATES
             .iter()
-            .map(|state| parameters.push_text(state))
+            .map(|state| parameters.push_text(state.code()))
             .collect();
         let sql = format!(
             "SELECT {}, {} FROM {} WHERE {} IN ({})",
