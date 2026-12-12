@@ -1,4 +1,8 @@
+use std::fmt;
+
 use crisol_orm::Operation;
+
+use crate::{GrantedOperations, SecurityError};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GrantRow {
@@ -8,13 +12,14 @@ pub struct GrantRow {
     pub effect: String,
     pub group_id: Option<i64>,
     pub user_id: Option<i64>,
-    pub operations: Vec<String>,
+    pub operations: GrantedOperations,
     pub scope: String,
     pub related_field: Option<String>,
     pub domain: Option<String>,
 }
 
 impl GrantRow {
+    pub(crate) const EVERY_MODEL: &'static str = "*";
     pub(crate) const ALLOW: &'static str = "allow";
     pub const RESTRICT: &'static str = "restrict";
     pub const DENY: &'static str = "deny";
@@ -22,19 +27,16 @@ impl GrantRow {
     pub(crate) const SCOPES: [&'static str; 4] = ["all", "company", "own", "related"];
     pub(crate) const ALL_SCOPE: &'static str = "all";
 
-    pub(crate) fn split_operations(operations: &str) -> Vec<String> {
-        operations
-            .split(',')
-            .map(str::trim)
-            .filter(|operation| !operation.is_empty())
-            .map(str::to_owned)
-            .collect()
+    pub(crate) fn invalid(name: &str, reason: impl fmt::Display) -> SecurityError {
+        SecurityError::InvalidPermission(format!("permission `{name}`: {reason}"))
     }
 
-    pub fn covers(&self, operation: &str) -> bool {
-        self.operations
-            .iter()
-            .any(|granted| granted == operation || granted == Operation::ALL)
+    pub fn covers(&self, operation: &Operation) -> bool {
+        self.operations.covers(operation)
+    }
+
+    pub(crate) fn is_on_every_model(&self) -> bool {
+        self.model == Self::EVERY_MODEL
     }
 
     pub(crate) fn denies_everything(&self) -> bool {

@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crisol_core::{FieldKind, Value};
 use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{Environment, ModelSchema};
+use crisol_orm::{Environment, ModelSchema, Operation};
 use sqlx::Row;
 
 use crate::{
@@ -21,7 +21,7 @@ impl PermissionExplainer {
         engine: &Arc<PermissionEngine>,
         user_id: i64,
         model: &str,
-        operation: &str,
+        operation: &Operation,
         record_id: Option<i64>,
     ) -> Result<AccessExplanation, SecurityError> {
         environment
@@ -37,7 +37,7 @@ impl PermissionExplainer {
         engine: &Arc<PermissionEngine>,
         user_id: i64,
         model: &str,
-        operation: &str,
+        operation: &Operation,
         record_id: Option<i64>,
     ) -> Result<AccessExplanation, SecurityError> {
         let user = UserContextLoader::load(environment, user_id).await?;
@@ -86,7 +86,7 @@ impl PermissionExplainer {
         Ok(AccessExplanation {
             user_id,
             model: model.to_owned(),
-            operation: operation.to_owned(),
+            operation: operation.clone(),
             record_id,
             decision: decision.to_owned(),
             reason: reason.to_owned(),
@@ -101,7 +101,11 @@ impl PermissionExplainer {
         })
     }
 
-    fn verdict(grant: &GrantRow, subject: &PermissionSubject, operation: &str) -> GrantVerdict {
+    fn verdict(
+        grant: &GrantRow,
+        subject: &PermissionSubject,
+        operation: &Operation,
+    ) -> GrantVerdict {
         let applies = match (grant.group_id, grant.user_id) {
             (None, None) => true,
             (group, user) => {
@@ -128,7 +132,7 @@ impl PermissionExplainer {
         environment: &mut Environment,
         policy: &PermissionPolicy,
         model: &str,
-        operation: &str,
+        operation: &Operation,
         record_id: i64,
         verdicts: &mut [GrantVerdict],
     ) -> Result<bool, SecurityError> {

@@ -1,5 +1,7 @@
 use serde::Serialize;
 
+use crate::GrantedOperations;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct GrantVerdict {
     pub id: i64,
@@ -7,7 +9,7 @@ pub struct GrantVerdict {
     pub effect: String,
     pub group_id: Option<i64>,
     pub user_id: Option<i64>,
-    pub operations: Vec<String>,
+    pub operations: GrantedOperations,
     pub scope: String,
     pub domain: Option<String>,
     pub applies: bool,

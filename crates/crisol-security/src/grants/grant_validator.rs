@@ -1,5 +1,5 @@
 use crisol_orm::sql::{SqlParameters, SqlStatement};
-use crisol_orm::{Environment, FieldAccessLevel, Operation};
+use crisol_orm::{Environment, FieldAccessLevel};
 use sqlx::Row;
 
 use crate::{GrantCompiler, GrantLoader, GrantRow, PermissionSubject, SecurityError};
@@ -22,9 +22,7 @@ impl GrantValidator {
         grant: &GrantRow,
         subject: &PermissionSubject,
     ) -> Result<(), SecurityError> {
-        let invalid = |reason: String| {
-            SecurityError::InvalidPermission(format!("permission `{}`: {reason}", grant.name))
-        };
+        let invalid = |reason: String| GrantRow::invalid(&grant.name, reason);
         if !GrantRow::EFFECTS.contains(&grant.effect.as_str()) {
             return Err(invalid(format!("unknown effect `{}`", grant.effect)));
         }
@@ -34,14 +32,7 @@ impl GrantValidator {
         if grant.operations.is_empty() {
             return Err(invalid("no operation".to_owned()));
         }
-        if let Some(operation) = grant
-            .operations
-            .iter()
-            .find(|operation| !Operation::is_valid_name(operation))
-        {
-            return Err(invalid(format!("invalid operation `{operation}`")));
-        }
-        if grant.model == Operation::ALL {
+        if grant.is_on_every_model() {
             if grant.scope == GrantCompiler::RELATED_SCOPE
                 || grant
                     .domain

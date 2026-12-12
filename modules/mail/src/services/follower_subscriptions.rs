@@ -192,7 +192,7 @@ impl FollowerSubscriptions {
             .any(|partner_id| Some(*partner_id) != own)
         {
             environment
-                .ensure_operation(records.model(), Operation::WRITE, records.ids())
+                .ensure_operation(records.model(), &Operation::Write, records.ids())
                 .await?;
         }
         Ok(partner_ids)

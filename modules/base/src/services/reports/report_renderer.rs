@@ -1,5 +1,5 @@
 use crisol_core::{CodeTerm, CrisolError, UserMessage};
-use crisol_orm::{Environment, OrmError, PdfDocument};
+use crisol_orm::{Environment, Operation, OrmError, PdfDocument};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue, ValueDisplay};
 use crisol_security::UserContextLoader;
 use crisol_transport::PdfMerger;
@@ -16,7 +16,6 @@ impl ReportRenderer {
     pub const PDF: &'static str = "pdf";
     pub const HTML_MIMETYPE: &'static str = "text/html";
     pub const PDF_MIMETYPE: &'static str = "application/pdf";
-    pub const PRINT: &'static str = "print";
     pub const DOCTYPE: &'static str = "<!DOCTYPE html>";
     pub const NO_ENGINE: CodeTerm = CodeTerm::new(
         "base",
@@ -178,12 +177,12 @@ impl ReportRenderer {
             {
                 return Err(OrmError::OperationDenied {
                     model: ReportAction::NAME.to_owned(),
-                    operation: Self::PRINT.to_owned(),
+                    operation: Operation::Print,
                 });
             }
         }
         environment
-            .ensure_operation(&report.model, Self::PRINT, ids)
+            .ensure_operation(&report.model, &Operation::Print, ids)
             .await
     }
 }

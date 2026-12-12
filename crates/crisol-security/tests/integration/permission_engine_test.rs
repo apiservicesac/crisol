@@ -344,7 +344,7 @@ async fn named_actions_need_their_own_operation() {
             records
                 .call(&mut environment, PartnerReview::METHOD, serde_json::Value::Null)
                 .await,
-            Err(OrmError::OperationDenied { ref operation, .. }) if operation == "review"
+            Err(OrmError::OperationDenied { ref operation, .. }) if operation.code() == "review"
         ),
         "a named action needs its own operation, not write"
     );

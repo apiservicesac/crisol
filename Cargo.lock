@@ -885,6 +885,7 @@ dependencies = [
  "crisol-views",
  "image",
  "rust_decimal",
+ "serde",
  "serde_json",
  "sqlx",
  "thiserror",

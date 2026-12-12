@@ -23,7 +23,7 @@ impl ChatterData {
             return Ok(Json::Null);
         };
         let can_write = environment
-            .ensure_operation(&model, Operation::WRITE, &[res_id])
+            .ensure_operation(&model, &Operation::Write, &[res_id])
             .await
             .is_ok();
         let limit = arguments

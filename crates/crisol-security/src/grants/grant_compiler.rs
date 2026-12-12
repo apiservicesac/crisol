@@ -1,6 +1,6 @@
 use crisol_core::{DomainParser, FieldKind, Value};
 use crisol_orm::sql::{DomainCompiler, SqlFragment, SqlIdentifier, SqlParameters};
-use crisol_orm::{AccessRule, Environment, ModelSchema};
+use crisol_orm::{AccessRule, Environment, ModelSchema, Operation};
 
 use crate::{DomainPlaceholders, GrantRow, PermissionSubject, RelatedTarget, SecurityError};
 
@@ -119,10 +119,10 @@ impl GrantCompiler {
         }
     }
 
-    pub(crate) fn parent_operation(operation: &str) -> &'static str {
+    pub(crate) fn parent_operation(operation: &Operation) -> Operation {
         match operation {
-            "read" | "export" | "print" => "read",
-            _ => "write",
+            Operation::Read | Operation::Export | Operation::Print => Operation::Read,
+            _ => Operation::Write,
         }
     }
 }

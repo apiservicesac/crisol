@@ -1,5 +1,5 @@
 use crisol_core::{Domain, ExternalIdentifier, FieldValues, Value};
-use crisol_orm::{Environment, ExternalIdentifierStore, ModelSchema, SearchOptions};
+use crisol_orm::{Environment, ExternalIdentifierStore, ModelSchema, Operation, SearchOptions};
 use serde_json::json;
 
 use crate::{
@@ -93,7 +93,7 @@ impl AccessFileImporter {
             Value::from(if restriction { "restrict" } else { "allow" }),
         );
         if groups.is_empty() {
-            values.insert("operations", Value::Text(permission.operations.join(",")));
+            values.insert("operations", Self::operations_text(&permission.operations));
             let identifier = ExternalIdentifier::parse_in(&permission.xml_id, module)?;
             return Self::save(environment, &identifier, values, report).await;
         }
@@ -119,7 +119,7 @@ impl AccessFileImporter {
             let values = values
                 .clone()
                 .with("group_id", *group_id)
-                .with("operations", operations.join(","));
+                .with("operations", Self::operations_text(&operations));
             Self::save(environment, &identifier, values, report).await?;
         }
         Ok(())
@@ -129,10 +129,10 @@ impl AccessFileImporter {
         environment: &mut Environment,
         model: &str,
         group_id: i64,
-        rule_operations: &[String],
+        rule_operations: &[Operation],
         label: &str,
         report: &mut PermissionImportReport,
-    ) -> Result<Vec<String>, LoaderError> {
+    ) -> Result<Vec<Operation>, LoaderError> {
         let domain = Domain::equal("model", json!(model))
             .and(Domain::equal("group_id", json!(group_id)))
             .and(Domain::equal(
@@ -155,23 +155,14 @@ impl AccessFileImporter {
         }
         let mut given = Vec::new();
         for grant in &grants {
-            let operations: Vec<String> = grant
+            let (taken, remaining): (Vec<Operation>, Vec<Operation>) = grant
                 .get("operations")
                 .and_then(Value::as_text)
                 .unwrap_or_default()
                 .split(',')
-                .map(str::to_owned)
-                .collect();
-            given.extend(
-                operations
-                    .iter()
-                    .filter(|operation| rule_operations.contains(operation))
-                    .cloned(),
-            );
-            let remaining: Vec<String> = operations
-                .into_iter()
-                .filter(|operation| !rule_operations.contains(operation))
-                .collect();
+                .filter_map(Operation::parse)
+                .partition(|operation| rule_operations.contains(operation));
+            given.extend(taken);
             let id = grant
                 .get("id")
                 .and_then(Value::as_integer)
@@ -179,16 +170,21 @@ impl AccessFileImporter {
             let values = if remaining.is_empty() {
                 FieldValues::new().with(ModelSchema::ACTIVE, false)
             } else {
-                FieldValues::new().with("operations", remaining.join(","))
+                FieldValues::new().with("operations", Self::operations_text(&remaining))
             };
             environment
                 .browse(Self::GRANT_MODEL, vec![id])
                 .write(environment, values)
                 .await?;
         }
-        given.sort();
+        given.sort_by(|left, right| left.code().cmp(right.code()));
         given.dedup();
         Ok(given)
+    }
+
+    fn operations_text(operations: &[Operation]) -> Value {
+        let codes: Vec<&str> = operations.iter().map(Operation::code).collect();
+        Value::Text(codes.join(","))
     }
 
     async fn save(

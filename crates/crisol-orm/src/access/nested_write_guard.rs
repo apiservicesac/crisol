@@ -26,7 +26,7 @@ impl NestedWriteGuard {
                 else {
                     continue;
                 };
-                RecordGuard::rules(environment, comodel, &[Operation::CREATE]).await?;
+                RecordGuard::rules(environment, comodel, &[Operation::Create]).await?;
                 let field_access = environment.field_access(comodel).await?;
                 for child in children {
                     if let Some(field_access) = &field_access {

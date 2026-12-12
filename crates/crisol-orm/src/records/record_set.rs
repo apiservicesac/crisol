@@ -81,7 +81,7 @@ impl RecordSet {
         let chain = environment.registry().method(&self.model, method)?.clone();
         if let Some(operation) = chain.operation() {
             environment
-                .ensure_operation(&self.model, operation, &self.ids)
+                .ensure_operation(&self.model, &operation, &self.ids)
                 .await?;
         }
         NextMethod::entry(chain)
@@ -95,7 +95,7 @@ impl RecordSet {
         fields: &[&str],
     ) -> Result<Vec<FieldValues>, OrmError> {
         environment
-            .ensure_operation(&self.model, Operation::EXPORT, &self.ids)
+            .ensure_operation(&self.model, &Operation::Export, &self.ids)
             .await?;
         self.read(environment, fields).await
     }

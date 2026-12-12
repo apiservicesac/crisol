@@ -181,7 +181,7 @@ impl RecordEndpoints {
     ) -> ApiResult {
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
-        scope.ensure(&model, Operation::IMPORT).await?;
+        scope.ensure(&model, &Operation::Import).await?;
         let rows = request
             .rows
             .iter()

@@ -32,7 +32,7 @@ impl ReportEndpoints {
             .clone()
             .ok_or_else(|| ApiError::bad_request("`model` is missing"))?;
         let ids = query.ids()?;
-        if !scope.may(&model, Operation::PRINT).await? {
+        if !scope.may(&model, &Operation::Print).await? {
             scope.commit().await?;
             return Ok(Json(json!([])));
         }

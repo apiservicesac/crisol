@@ -141,7 +141,7 @@ impl User {
     ) -> Result<Json, OrmError> {
         let _ = arguments;
         environment
-            .ensure_operation(Grant::NAME, Operation::READ, &[])
+            .ensure_operation(Grant::NAME, &Operation::Read, &[])
             .await?;
         tracing::info!(
             user_id = environment.context().user_id(),

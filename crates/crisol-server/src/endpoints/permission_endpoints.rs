@@ -46,14 +46,17 @@ impl PermissionEndpoints {
         mut scope: RequestScope,
         Json(request): Json<ExplainRequest>,
     ) -> ApiResult {
-        scope.ensure(Self::GRANT_MODEL, Operation::READ).await?;
+        scope.ensure(Self::GRANT_MODEL, &Operation::Read).await?;
         state.registry.current().model(&request.model)?;
+        let operation = Operation::parse(&request.operation).ok_or_else(|| {
+            ApiError::bad_request(format!("invalid operation `{}`", request.operation))
+        })?;
         let explanation = PermissionExplainer::explain(
             &mut scope.environment,
             &state.permissions,
             request.user_id,
             &request.model,
-            &request.operation,
+            &operation,
             request.record_id,
         )
         .await?;
@@ -69,7 +72,7 @@ impl PermissionEndpoints {
         mut scope: RequestScope,
         Json(request): Json<SimulateRequest>,
     ) -> ApiResult {
-        scope.ensure(Self::GRANT_MODEL, Operation::READ).await?;
+        scope.ensure(Self::GRANT_MODEL, &Operation::Read).await?;
         let environment = &mut scope.environment;
         let user = environment
             .as_superuser(async |environment| {
@@ -92,12 +95,9 @@ impl PermissionEndpoints {
             registry.model(&model)?;
             let mut allowed = Vec::new();
             let mut limited = Vec::new();
-            let mut operations: Vec<String> = Operation::STANDARD
-                .iter()
-                .map(|operation| (*operation).to_owned())
-                .collect();
+            let mut operations = Operation::STANDARD.to_vec();
             operations.extend(registry.methods_of(&model).filter_map(|chain| {
-                Operation::from_permission(&model, chain.permission.as_deref()?).map(str::to_owned)
+                Operation::from_permission(&model, chain.permission.as_deref()?)
             }));
             for operation in operations {
                 let rule = policy.rule_at(environment, &model, &operation, 0).await?;
@@ -131,7 +131,7 @@ impl PermissionEndpoints {
         mut scope: RequestScope,
         Path(grant_id): Path<i64>,
     ) -> ApiResult {
-        scope.ensure(Self::GRANT_MODEL, Operation::READ).await?;
+        scope.ensure(Self::GRANT_MODEL, &Operation::Read).await?;
         let environment = &mut scope.environment;
         let grant = environment
             .as_superuser(async |environment| {
@@ -144,9 +144,10 @@ impl PermissionEndpoints {
         let schema = registry.model(&grant.model)?;
         let operation = grant
             .operations
+            .listed()
             .first()
             .cloned()
-            .unwrap_or_else(|| Operation::READ.to_owned());
+            .unwrap_or(Operation::Read);
         let fragment = scope
             .policy
             .grant_records(&mut scope.environment, &grant.model, &operation, &grant)

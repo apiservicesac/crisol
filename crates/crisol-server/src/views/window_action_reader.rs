@@ -25,7 +25,7 @@ impl WindowActionReader {
         let mut actions = BTreeMap::new();
         for row in rows {
             let model = Self::text(&row, "res_model", "");
-            if !scope.may(&model, Operation::READ).await? {
+            if !scope.may(&model, &Operation::Read).await? {
                 continue;
             }
             let id = row

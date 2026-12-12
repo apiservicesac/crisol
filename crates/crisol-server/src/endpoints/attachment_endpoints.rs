@@ -36,7 +36,7 @@ impl AttachmentEndpoints {
         mut scope: RequestScope,
         multipart: Multipart,
     ) -> ApiResult {
-        scope.ensure(Self::MODEL, Operation::CREATE).await?;
+        scope.ensure(Self::MODEL, &Operation::Create).await?;
         let form = UploadForm::read(multipart, state.max_upload_bytes).await?;
         if form.files.is_empty() {
             return Err(ApiError::bad_request("send at least one `file` part"));
@@ -44,10 +44,10 @@ impl AttachmentEndpoints {
         let target = Self::target(&form)?;
         let company_id = match &target {
             Some((model, id)) => {
-                scope.ensure(model, Operation::WRITE).await?;
+                scope.ensure(model, &Operation::Write).await?;
                 scope
                     .environment
-                    .ensure_operation(model, Operation::WRITE, &[*id])
+                    .ensure_operation(model, &Operation::Write, &[*id])
                     .await?;
                 Self::record_company(&mut scope.environment, model, *id).await?
             }

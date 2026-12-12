@@ -24,7 +24,7 @@ impl MetadataEndpoints {
         mut scope: RequestScope,
         Path(model): Path<String>,
     ) -> ApiResult {
-        scope.ensure(&model, Operation::READ).await?;
+        scope.ensure(&model, &Operation::Read).await?;
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         let field_access = scope.environment.field_access(&model).await?;
@@ -68,7 +68,7 @@ impl MetadataEndpoints {
         Path((model, view_type)): Path<(String, String)>,
         Query(query): Query<ViewQuery>,
     ) -> ApiResult {
-        scope.ensure(&model, Operation::READ).await?;
+        scope.ensure(&model, &Operation::Read).await?;
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         let located = scope

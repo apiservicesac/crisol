@@ -16,7 +16,7 @@ impl UnlinkExecutor {
         if ids.is_empty() {
             return Ok(());
         }
-        let rules = RecordGuard::rules(environment, model, &[Operation::UNLINK]).await?;
+        let rules = RecordGuard::rules(environment, model, &[Operation::Unlink]).await?;
         RecordGuard::ensure(environment, model, ids, &rules).await?;
         let registry = environment.registry().clone();
         for observer in registry.record_observers(model)? {

@@ -128,7 +128,7 @@ impl SearchExecutor {
         domain: &Domain,
         order: Option<&str>,
     ) -> Result<ReadAccess, OrmError> {
-        let rules = RecordGuard::rules(environment, model, &[Operation::READ]).await?;
+        let rules = RecordGuard::rules(environment, model, &[Operation::Read]).await?;
         let mut access = ReadAccess::new(
             rules
                 .first()
@@ -148,7 +148,7 @@ impl SearchExecutor {
             }
         }
         for comodel in paths.comodels() {
-            let predicate = match environment.access_rule(comodel, Operation::READ).await? {
+            let predicate = match environment.access_rule(comodel, &Operation::Read).await? {
                 Some(rule) if !rule.allowed => Some(SqlFragment::constant(false)),
                 Some(rule) => rule.record_predicate().cloned(),
                 None => None,

@@ -100,7 +100,7 @@ impl SmsComposition {
         text: &str,
     ) -> Result<(), OrmError> {
         environment
-            .ensure_operation(model, Operation::WRITE, &[res_id])
+            .ensure_operation(model, &Operation::Write, &[res_id])
             .await?;
         let number = composer
             .get("recipient_single_number_itf")

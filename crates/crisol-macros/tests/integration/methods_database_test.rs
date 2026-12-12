@@ -4,7 +4,7 @@ use crate::support::{
 };
 use crisol_core::typed::TypedModel;
 use crisol_core::{FieldValues, Value};
-use crisol_orm::OrmError;
+use crisol_orm::{Operation, OrmError};
 use rust_decimal::Decimal;
 
 fn line(name: &str, quantity: i64, price: i64) -> FieldValues {
@@ -29,13 +29,13 @@ async fn macro_declared_modules_compute_override_and_read_typed_records() {
     assert_eq!(chain.call_order(), ["sales_stock", "sales"]);
     assert_eq!(chain.description, "Confirm the quotation");
     assert_eq!(chain.permission.as_deref(), Some("sale.order.confirm"));
-    assert_eq!(chain.operation(), Some("confirm"));
+    assert_eq!(chain.operation(), Operation::parse("confirm"));
     let count_chain = database
         .registry
         .method(SaleOrder::NAME, "order_count")
         .unwrap();
     assert_eq!(count_chain.description, "Count the orders");
-    assert_eq!(count_chain.operation(), Some("read"));
+    assert_eq!(count_chain.operation(), Some(Operation::Read));
 
     let mut environment = database.environment().await;
     let partner = environment

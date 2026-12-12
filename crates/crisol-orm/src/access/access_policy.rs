@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crisol_core::BoxFuture;
 
-use super::{AccessRule, FieldAccess};
+use super::{AccessRule, FieldAccess, Operation};
 use crate::{Environment, OrmError};
 
 pub trait AccessPolicy: Send + Sync {
@@ -12,7 +12,7 @@ pub trait AccessPolicy: Send + Sync {
         &'a self,
         environment: &'a mut Environment,
         model: &'a str,
-        operation: &'a str,
+        operation: &'a Operation,
     ) -> BoxFuture<'a, Result<Arc<AccessRule>, OrmError>>;
 
     fn field_access<'a>(

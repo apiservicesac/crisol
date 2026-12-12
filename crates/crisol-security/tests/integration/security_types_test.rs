@@ -1,14 +1,35 @@
 use std::sync::Arc;
 
 use chrono::NaiveDate;
+use crisol_orm::Operation;
 use crisol_orm::sql::{SqlFragment, SqlParameters};
 use crisol_security::{
-    DomainPlaceholders, PermissionSubject, PredicateAlgebra, SecurityError, UserContext,
+    DomainPlaceholders, GrantedOperations, PermissionSubject, PredicateAlgebra, SecurityError,
+    UserContext,
 };
 use serde_json::json;
 
 fn predicate(sql: &str) -> SqlFragment {
     SqlFragment::new(sql.to_owned(), SqlParameters::new())
+}
+
+#[test]
+fn granted_operations_keep_the_named_ones_and_expand_every() {
+    let granted = GrantedOperations::parse(" read, confirm ,").unwrap();
+    assert!(granted.covers(&Operation::Read) && !granted.covers(&Operation::Write));
+    assert_eq!(granted.to_string(), "read,confirm");
+    assert_eq!(
+        granted.with(&Operation::Write, true).to_string(),
+        "read,write,confirm"
+    );
+    let every = GrantedOperations::parse("*").unwrap();
+    assert!(every.covers(&Operation::parse("confirm").unwrap()));
+    assert_eq!(
+        every.with(&Operation::Read, false).to_string(),
+        "create,write,unlink,archive,export,import,print"
+    );
+    assert!(GrantedOperations::parse("").unwrap().is_empty());
+    assert!(GrantedOperations::parse("read,Confirm").is_err());
 }
 
 #[test]

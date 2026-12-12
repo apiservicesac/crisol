@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use sqlx::Row;
 
-use super::AccessRule;
+use super::{AccessRule, Operation};
 use crate::records::CompanyRule;
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
@@ -15,7 +15,7 @@ impl RecordGuard {
     pub(crate) async fn rules(
         environment: &mut Environment,
         model: &str,
-        operations: &[&str],
+        operations: &[Operation],
     ) -> Result<Vec<Arc<AccessRule>>, OrmError> {
         let mut rules = Vec::with_capacity(operations.len());
         for operation in operations {
@@ -23,7 +23,7 @@ impl RecordGuard {
                 if !rule.allowed {
                     return Err(OrmError::OperationDenied {
                         model: model.to_owned(),
-                        operation: (*operation).to_owned(),
+                        operation: operation.clone(),
                     });
                 }
                 rules.push(rule);
@@ -115,11 +115,7 @@ impl RecordGuard {
     pub(crate) fn refuse(model: &str, rules: &[Arc<AccessRule>], ids: Vec<i64>) -> OrmError {
         OrmError::AccessDenied {
             model: model.to_owned(),
-            operation: rules
-                .iter()
-                .map(|rule| rule.operation.as_str())
-                .collect::<Vec<_>>()
-                .join(", "),
+            operations: rules.iter().map(|rule| rule.operation.clone()).collect(),
             ids,
         }
     }

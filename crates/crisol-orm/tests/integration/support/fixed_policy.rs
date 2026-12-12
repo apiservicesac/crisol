@@ -3,7 +3,9 @@ use std::sync::Arc;
 
 use crisol_core::BoxFuture;
 use crisol_orm::sql::{SqlFragment, SqlParameters};
-use crisol_orm::{AccessPolicy, AccessRule, Environment, FieldAccess, FieldAccessLevel, OrmError};
+use crisol_orm::{
+    AccessPolicy, AccessRule, Environment, FieldAccess, FieldAccessLevel, Operation, OrmError,
+};
 
 pub(crate) struct FixedPolicy {
     pub city: String,
@@ -29,11 +31,11 @@ impl AccessPolicy for FixedPolicy {
         &'a self,
         _environment: &'a mut Environment,
         model: &'a str,
-        operation: &'a str,
+        operation: &'a Operation,
     ) -> BoxFuture<'a, Result<Arc<AccessRule>, OrmError>> {
         Box::pin(async move {
             let rule = match (model, operation) {
-                (_, "create") => AccessRule::denied(model, operation),
+                (_, Operation::Create) => AccessRule::denied(model, operation),
                 ("res.partner", _) => AccessRule {
                     predicate: Some(self.city_predicate()),
                     ..AccessRule::unrestricted(model, operation)

@@ -1,24 +1,25 @@
+use super::Operation;
 use crate::sql::SqlFragment;
 
 #[derive(Debug, Clone)]
 pub struct AccessRule {
     pub model: String,
-    pub operation: String,
+    pub operation: Operation,
     pub allowed: bool,
     pub predicate: Option<SqlFragment>,
 }
 
 impl AccessRule {
-    pub fn unrestricted(model: &str, operation: &str) -> Self {
+    pub fn unrestricted(model: &str, operation: &Operation) -> Self {
         Self {
             model: model.to_owned(),
-            operation: operation.to_owned(),
+            operation: operation.clone(),
             allowed: true,
             predicate: None,
         }
     }
 
-    pub fn denied(model: &str, operation: &str) -> Self {
+    pub fn denied(model: &str, operation: &Operation) -> Self {
         Self {
             allowed: false,
             predicate: Some(SqlFragment::constant(false)),

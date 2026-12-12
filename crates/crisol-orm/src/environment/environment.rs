@@ -133,7 +133,7 @@ impl Environment {
     pub async fn access_rule(
         &mut self,
         model: &str,
-        operation: &str,
+        operation: &Operation,
     ) -> Result<Option<Arc<AccessRule>>, OrmError> {
         let Some(policy) = self.access_policy.clone().filter(|_| self.sudo_depth == 0) else {
             return Ok(None);
@@ -147,18 +147,22 @@ impl Environment {
         FieldAccessResolver::resolve(self, model).await
     }
 
-    pub async fn check_operation(&mut self, model: &str, operation: &str) -> Result<(), OrmError> {
-        RecordGuard::rules(self, model, &[operation]).await?;
+    pub async fn check_operation(
+        &mut self,
+        model: &str,
+        operation: &Operation,
+    ) -> Result<(), OrmError> {
+        RecordGuard::rules(self, model, std::slice::from_ref(operation)).await?;
         Ok(())
     }
 
     pub async fn ensure_operation(
         &mut self,
         model: &str,
-        operation: &str,
+        operation: &Operation,
         ids: &[i64],
     ) -> Result<(), OrmError> {
-        let rules = RecordGuard::rules(self, model, &[operation]).await?;
+        let rules = RecordGuard::rules(self, model, std::slice::from_ref(operation)).await?;
         RecordGuard::ensure(self, model, ids, &rules).await
     }
 
@@ -310,7 +314,7 @@ impl Environment {
         values: FieldValues,
         changed_field: Option<&str>,
     ) -> Result<FieldValues, OrmError> {
-        self.check_operation(model, Operation::READ).await?;
+        self.check_operation(model, &Operation::Read).await?;
         OnchangeExecutor::onchange(self, model, values, changed_field).await
     }
 

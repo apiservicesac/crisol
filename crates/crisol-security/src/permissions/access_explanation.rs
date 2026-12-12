@@ -1,3 +1,4 @@
+use crisol_orm::Operation;
 use serde::Serialize;
 
 use crate::GrantVerdict;
@@ -6,7 +7,7 @@ use crate::GrantVerdict;
 pub struct AccessExplanation {
     pub user_id: i64,
     pub model: String,
-    pub operation: String,
+    pub operation: Operation,
     pub record_id: Option<i64>,
     pub decision: String,
     pub reason: String,

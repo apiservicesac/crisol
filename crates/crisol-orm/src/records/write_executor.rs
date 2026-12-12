@@ -96,16 +96,16 @@ impl WriteExecutor {
         ReadExecutor::read(environment, model, ids, &names).await
     }
 
-    fn operations(values: &FieldValues) -> Vec<&'static str> {
+    fn operations(values: &FieldValues) -> Vec<Operation> {
         let mut operations = Vec::with_capacity(2);
         if values
             .field_names()
             .any(|field_name| field_name != ModelSchema::ACTIVE)
         {
-            operations.push(Operation::WRITE);
+            operations.push(Operation::Write);
         }
         if values.contains(ModelSchema::ACTIVE) {
-            operations.push(Operation::ARCHIVE);
+            operations.push(Operation::Archive);
         }
         operations
     }

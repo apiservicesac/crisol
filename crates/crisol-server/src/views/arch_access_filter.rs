@@ -29,7 +29,7 @@ impl ArchAccessFilter {
                 .registry()
                 .method(model, &method)
                 .ok()
-                .and_then(|chain| chain.operation().map(str::to_owned));
+                .and_then(|chain| chain.operation());
             if let Some(operation) = operation
                 && !scope.may(model, &operation).await?
             {

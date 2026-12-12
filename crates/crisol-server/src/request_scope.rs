@@ -52,13 +52,13 @@ impl RequestScope {
         if let Some(simulated) = simulated {
             let mut checker = environment.with_access_policy(policy.clone());
             let allowed = checker
-                .access_rule(Self::SIMULATION_MODEL, Operation::READ)
+                .access_rule(Self::SIMULATION_MODEL, &Operation::Read)
                 .await?
                 .is_some_and(|rule| rule.allowed);
             if !allowed {
                 return Err(ApiError::from(OrmError::OperationDenied {
                     model: Self::SIMULATION_MODEL.to_owned(),
-                    operation: Operation::READ.to_owned(),
+                    operation: Operation::Read,
                 }));
             }
             checker.set_access_policy(None);
@@ -97,7 +97,11 @@ impl RequestScope {
             .filter(|key| !key.is_empty())
     }
 
-    pub(crate) async fn may(&mut self, model: &str, operation: &str) -> Result<bool, ApiError> {
+    pub(crate) async fn may(
+        &mut self,
+        model: &str,
+        operation: &Operation,
+    ) -> Result<bool, ApiError> {
         if self.environment.registry().model(model).is_err() {
             return Ok(false);
         }
@@ -108,7 +112,11 @@ impl RequestScope {
             .is_none_or(|rule| rule.allowed))
     }
 
-    pub(crate) async fn ensure(&mut self, model: &str, operation: &str) -> Result<(), ApiError> {
+    pub(crate) async fn ensure(
+        &mut self,
+        model: &str,
+        operation: &Operation,
+    ) -> Result<(), ApiError> {
         self.environment.registry().model(model)?;
         self.environment.check_operation(model, operation).await?;
         Ok(())

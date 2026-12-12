@@ -36,11 +36,11 @@ impl MethodChain {
         self
     }
 
-    pub fn operation(&self) -> Option<&str> {
+    pub fn operation(&self) -> Option<Operation> {
         match (&self.permission, self.exposure) {
             (Some(permission), _) => Operation::from_permission(&self.model, permission),
-            (None, MethodExposure::Read) => Some(Operation::READ),
-            (None, MethodExposure::Write) => Some(Operation::WRITE),
+            (None, MethodExposure::Read) => Some(Operation::Read),
+            (None, MethodExposure::Write) => Some(Operation::Write),
             (None, MethodExposure::Private) => None,
         }
     }

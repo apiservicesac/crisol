@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crate::support::{FixedPolicy, SalesModule, TestDatabase};
 use crisol_core::{Domain, FieldValues, Value};
-use crisol_orm::{OrmError, SearchOptions};
+use crisol_orm::{Operation, OrmError, SearchOptions};
 use serde_json::json;
 
 #[tokio::test]
@@ -88,7 +88,7 @@ async fn an_access_policy_filters_searches_and_guards_every_operation() {
         scoped
             .create("res.partner", vec![FieldValues::new().with("name", "New")])
             .await,
-        Err(OrmError::OperationDenied { ref operation, .. }) if operation == "create"
+        Err(OrmError::OperationDenied { ref operation, .. }) if operation == &Operation::Create
     ));
     assert!(matches!(
         scoped

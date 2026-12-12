@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use crisol_orm::{AccessRule, FieldAccess};
+use crisol_orm::{AccessRule, FieldAccess, Operation};
 
 use crate::GrantRow;
 
@@ -9,7 +9,7 @@ use crate::GrantRow;
 pub struct ModelPermissions {
     pub grants: Vec<GrantRow>,
     pub field_access: Arc<FieldAccess>,
-    rules: Mutex<HashMap<String, Arc<AccessRule>>>,
+    rules: Mutex<HashMap<Operation, Arc<AccessRule>>>,
 }
 
 impl ModelPermissions {
@@ -21,16 +21,16 @@ impl ModelPermissions {
         }
     }
 
-    pub fn rule(&self, operation: &str) -> Option<Arc<AccessRule>> {
+    pub fn rule(&self, operation: &Operation) -> Option<Arc<AccessRule>> {
         self.rules
             .lock()
             .ok()
             .and_then(|rules| rules.get(operation).cloned())
     }
 
-    pub(crate) fn store_rule(&self, operation: &str, rule: Arc<AccessRule>) {
+    pub(crate) fn store_rule(&self, operation: &Operation, rule: Arc<AccessRule>) {
         if let Ok(mut rules) = self.rules.lock() {
-            rules.insert(operation.to_owned(), rule);
+            rules.insert(operation.clone(), rule);
         }
     }
 }

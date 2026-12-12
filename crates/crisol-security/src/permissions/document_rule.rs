@@ -1,5 +1,5 @@
-use crisol_orm::Environment;
 use crisol_orm::sql::{ColumnValues, SqlFragment, SqlIdentifier, SqlParameters};
+use crisol_orm::{Environment, Operation};
 
 use crate::{GrantCompiler, PermissionPolicy, PredicateAlgebra, SecurityError};
 
@@ -12,7 +12,7 @@ impl DocumentRule {
         own_model: &str,
         id_field: &str,
         model_field: &str,
-        operation: &str,
+        operation: &Operation,
         depth: usize,
     ) -> Result<SqlFragment, SecurityError> {
         let registry = environment.registry().clone();
@@ -30,7 +30,7 @@ impl DocumentRule {
                 continue;
             }
             let rule = policy
-                .rule_at(environment, &schema.name, record_operation, depth + 1)
+                .rule_at(environment, &schema.name, &record_operation, depth + 1)
                 .await?;
             if !rule.allowed {
                 continue;

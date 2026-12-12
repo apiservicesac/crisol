@@ -107,7 +107,7 @@ impl AccessExplanationWizard {
     ) -> Result<Json, OrmError> {
         let _ = arguments;
         environment
-            .ensure_operation(Grant::NAME, Operation::READ, &[])
+            .ensure_operation(Grant::NAME, &Operation::Read, &[])
             .await?;
         let wizard = records
             .read(
@@ -128,18 +128,18 @@ impl AccessExplanationWizard {
         let user_id = Self::integer(&wizard, "user_id");
         let model = Self::model_name(environment, Self::integer(&wizard, "model_id")).await?;
         let operation = match wizard.get("permission").and_then(Value::as_text) {
-            Some(permission) => Operation::from_permission(&model, permission)
-                .ok_or_else(|| {
+            Some(permission) => {
+                Operation::from_permission(&model, permission).ok_or_else(|| {
                     OrmError::Core(CrisolError::Validation(format!(
                         "`{permission}` is not an operation of {model}"
                     )))
                 })?
-                .to_owned(),
+            }
             None => wizard
                 .get("operation")
                 .and_then(Value::as_text)
-                .unwrap_or(Operation::READ)
-                .to_owned(),
+                .and_then(Operation::parse)
+                .unwrap_or(Operation::Read),
         };
         let record_id = Some(Self::integer(&wizard, "record_id")).filter(|id| *id > 0);
         let explanation = PermissionExplainer::explain(

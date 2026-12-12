@@ -1,3 +1,5 @@
+use crisol_orm::Operation;
+
 use crate::AccessFileKind;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -7,7 +9,7 @@ pub struct ImportedPermission {
     pub name: String,
     pub model_reference: String,
     pub group_references: Vec<String>,
-    pub operations: Vec<String>,
+    pub operations: Vec<Operation>,
     pub domain: Option<String>,
     pub active: bool,
 }
@@ -18,24 +20,24 @@ impl ImportedPermission {
         write: bool,
         create: bool,
         unlink: bool,
-    ) -> Vec<String> {
+    ) -> Vec<Operation> {
         let mut operations = Vec::new();
         if read {
-            operations.push("read");
+            operations.push(Operation::Read);
         }
         if write {
-            operations.extend(["write", "archive"]);
+            operations.extend([Operation::Write, Operation::Archive]);
         }
         if create {
-            operations.extend(["create", "import"]);
+            operations.extend([Operation::Create, Operation::Import]);
         }
         if unlink {
-            operations.push("unlink");
+            operations.push(Operation::Unlink);
         }
-        operations.into_iter().map(str::to_owned).collect()
+        operations
     }
 
-    pub(crate) fn operations_of_letters(letters: &str) -> Vec<String> {
+    pub(crate) fn operations_of_letters(letters: &str) -> Vec<Operation> {
         Self::operations_of(
             letters.contains('r'),
             letters.contains('u'),

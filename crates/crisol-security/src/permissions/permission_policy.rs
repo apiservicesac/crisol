@@ -3,7 +3,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use crisol_core::BoxFuture;
 use crisol_orm::sql::SqlFragment;
-use crisol_orm::{AccessPolicy, AccessRule, Environment, FieldAccess, FieldAttachments, OrmError};
+use crisol_orm::{
+    AccessPolicy, AccessRule, Environment, FieldAccess, FieldAttachments, Operation, OrmError,
+};
 
 use crate::{
     AttachmentRule, DocumentRule, FieldAccessLoader, GrantCompiler, GrantLoader, GrantRow,
@@ -85,7 +87,7 @@ impl PermissionPolicy {
         &'a self,
         environment: &'a mut Environment,
         model: &'a str,
-        operation: &'a str,
+        operation: &'a Operation,
         depth: usize,
     ) -> BoxFuture<'a, Result<Arc<AccessRule>, SecurityError>> {
         Box::pin(async move {
@@ -114,7 +116,7 @@ impl PermissionPolicy {
         &self,
         environment: &mut Environment,
         model: &str,
-        operation: &str,
+        operation: &Operation,
         grants: &[GrantRow],
         depth: usize,
     ) -> Result<AccessRule, SecurityError> {
@@ -164,7 +166,7 @@ impl PermissionPolicy {
         ]);
         Ok(AccessRule {
             model: model.to_owned(),
-            operation: operation.to_owned(),
+            operation: operation.clone(),
             allowed: !predicate.is_false(),
             predicate: Some(predicate),
         })
@@ -174,7 +176,7 @@ impl PermissionPolicy {
         &self,
         environment: &mut Environment,
         model: &str,
-        operation: &str,
+        operation: &Operation,
         grant: &GrantRow,
         depth: usize,
     ) -> Result<Option<SqlFragment>, SecurityError> {
@@ -191,7 +193,7 @@ impl PermissionPolicy {
         &self,
         environment: &mut Environment,
         model: &str,
-        operation: &str,
+        operation: &Operation,
         grant: &GrantRow,
         depth: usize,
     ) -> Result<SqlFragment, SecurityError> {
@@ -208,7 +210,7 @@ impl PermissionPolicy {
                         .rule_at(
                             environment,
                             &comodel,
-                            GrantCompiler::parent_operation(operation),
+                            &GrantCompiler::parent_operation(operation),
                             depth + 1,
                         )
                         .await?;
@@ -238,7 +240,7 @@ impl PermissionPolicy {
         &self,
         environment: &mut Environment,
         model: &str,
-        operation: &str,
+        operation: &Operation,
         grant: &GrantRow,
     ) -> Result<SqlFragment, SecurityError> {
         self.compile_grant(environment, model, operation, grant, 0)
@@ -270,7 +272,7 @@ impl AccessPolicy for PermissionPolicy {
         &'a self,
         environment: &'a mut Environment,
         model: &'a str,
-        operation: &'a str,
+        operation: &'a Operation,
     ) -> BoxFuture<'a, Result<Arc<AccessRule>, OrmError>> {
         Box::pin(async move {
             self.rule_at(environment, model, operation, 0)

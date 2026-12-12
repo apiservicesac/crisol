@@ -29,7 +29,7 @@ impl CreateExecutor {
             if rows.is_empty() {
                 return Ok(Vec::new());
             }
-            let rules = RecordGuard::rules(environment, model, &[Operation::CREATE]).await?;
+            let rules = RecordGuard::rules(environment, model, &[Operation::Create]).await?;
             if let Some(field_access) = environment.field_access(model).await? {
                 for row in &rows {
                     field_access.ensure_writable(row)?;

@@ -1,6 +1,6 @@
 use crisol_core::{BaseGroups, FieldKind, Value};
 use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters};
-use crisol_orm::{Environment, FieldAttachments, ModelSchema};
+use crisol_orm::{Environment, FieldAttachments, ModelSchema, Operation};
 
 use crate::{
     DocumentRule, GrantCompiler, PermissionPolicy, PermissionSubject, PredicateAlgebra,
@@ -16,11 +16,11 @@ impl AttachmentRule {
     pub(crate) async fn predicate(
         policy: &PermissionPolicy,
         environment: &mut Environment,
-        operation: &str,
+        operation: &Operation,
         depth: usize,
     ) -> Result<SqlFragment, SecurityError> {
         let mut parts = vec![Self::own(environment, policy.subject()).await?];
-        if GrantCompiler::parent_operation(operation) == "read" {
+        if GrantCompiler::parent_operation(operation) == Operation::Read {
             parts.push(Self::column_is(
                 "public",
                 &FieldKind::Boolean,

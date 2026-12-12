@@ -1,9 +1,9 @@
 use crisol_core::{FieldKind, Value};
+use crisol_orm::Environment;
 use crisol_orm::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
-use crisol_orm::{Environment, Operation};
 use sqlx::Row;
 
-use crate::{GrantRow, PermissionSubject, SecurityError, SecuritySchema};
+use crate::{GrantRow, GrantedOperations, PermissionSubject, SecurityError, SecuritySchema};
 
 pub struct GrantLoader;
 
@@ -16,7 +16,7 @@ impl GrantLoader {
         let mut parameters = SqlParameters::new();
         let models = parameters.push_array(ColumnValues::Text(vec![
             Some(model.to_owned()),
-            Some(Operation::ALL.to_owned()),
+            Some(GrantRow::EVERY_MODEL.to_owned()),
         ]));
         let groups = parameters.push_ids(&subject.user.group_ids);
         let user =
@@ -36,7 +36,7 @@ impl GrantLoader {
         let mut parameters = SqlParameters::new();
         let models = parameters.push_array(ColumnValues::Text(vec![
             Some(model.to_owned()),
-            Some(Operation::ALL.to_owned()),
+            Some(GrantRow::EVERY_MODEL.to_owned()),
         ]));
         let filter = format!("g.\"active\" AND g.\"model\" = ANY({models})");
         let language = environment.context().language().to_owned();
@@ -81,14 +81,17 @@ impl GrantLoader {
         let mut grants = Vec::with_capacity(rows.len());
         for row in &rows {
             let operations: String = row.try_get(6)?;
+            let name: String = row.try_get(1)?;
+            let operations = GrantedOperations::parse(&operations)
+                .map_err(|error| GrantRow::invalid(&name, error))?;
             grants.push(GrantRow {
                 id: row.try_get(0)?,
-                name: row.try_get(1)?,
+                name,
                 model: row.try_get(2)?,
                 effect: row.try_get(3)?,
                 group_id: row.try_get(4)?,
                 user_id: row.try_get(5)?,
-                operations: GrantRow::split_operations(&operations),
+                operations,
                 scope: row.try_get(7)?,
                 related_field: row.try_get(8)?,
                 domain: row.try_get(9)?,

@@ -2,6 +2,8 @@ use crisol_core::{CrisolError, Value};
 use crisol_transport::TransportError;
 use thiserror::Error;
 
+use crate::access::Operation;
+
 #[derive(Debug, Error)]
 pub enum OrmError {
     #[error(transparent)]
@@ -13,11 +15,14 @@ pub enum OrmError {
     #[error("records not found in `{model}`: {ids:?}")]
     MissingRecords { model: String, ids: Vec<i64> },
     #[error("you may not {operation} `{model}` records")]
-    OperationDenied { model: String, operation: String },
-    #[error("access denied ({operation}) to `{model}` records {ids:?}")]
+    OperationDenied { model: String, operation: Operation },
+    #[error(
+        "access denied ({}) to `{model}` records {ids:?}",
+        Operation::list(operations)
+    )]
     AccessDenied {
         model: String,
-        operation: String,
+        operations: Vec<Operation>,
         ids: Vec<i64>,
     },
     #[error("you may not access the field `{field}` of `{model}`")]

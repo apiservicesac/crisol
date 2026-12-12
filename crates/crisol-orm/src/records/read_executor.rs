@@ -19,7 +19,7 @@ impl ReadExecutor {
         ids: &[i64],
         field_names: &[&str],
     ) -> Result<Vec<FieldValues>, OrmError> {
-        let rules = RecordGuard::rules(environment, model, &[Operation::READ]).await?;
+        let rules = RecordGuard::rules(environment, model, &[Operation::Read]).await?;
         let field_access = environment.field_access(model).await?;
         match field_access.filter(|access| !access.is_unrestricted()) {
             Some(access) => {

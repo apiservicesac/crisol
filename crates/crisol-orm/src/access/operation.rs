@@ -1,47 +1,96 @@
-pub struct Operation;
+use std::borrow::Cow;
+use std::fmt;
+
+use serde::{Serialize, Serializer};
+
+use super::OperationName;
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Operation {
+    Read,
+    Create,
+    Write,
+    Unlink,
+    Archive,
+    Export,
+    Import,
+    Print,
+    Named(OperationName),
+}
 
 impl Operation {
-    pub const READ: &'static str = "read";
-    pub const CREATE: &'static str = "create";
-    pub const WRITE: &'static str = "write";
-    pub const UNLINK: &'static str = "unlink";
-    pub const ARCHIVE: &'static str = "archive";
-    pub const EXPORT: &'static str = "export";
-    pub const IMPORT: &'static str = "import";
-    pub const PRINT: &'static str = "print";
-    pub const ALL: &'static str = "*";
-
-    pub const STANDARD: [&'static str; 8] = [
-        Self::READ,
-        Self::CREATE,
-        Self::WRITE,
-        Self::UNLINK,
-        Self::ARCHIVE,
-        Self::EXPORT,
-        Self::IMPORT,
-        Self::PRINT,
+    pub const STANDARD: [Self; 8] = [
+        Self::Read,
+        Self::Create,
+        Self::Write,
+        Self::Unlink,
+        Self::Archive,
+        Self::Export,
+        Self::Import,
+        Self::Print,
     ];
 
-    pub fn is_standard(operation: &str) -> bool {
-        Self::STANDARD.contains(&operation)
+    pub fn parse(code: &str) -> Option<Self> {
+        Self::standard(code)
+            .or_else(|| OperationName::new(Cow::Owned(code.to_owned())).map(Self::Named))
     }
 
-    pub fn is_valid_name(operation: &str) -> bool {
-        operation == Self::ALL
-            || (!operation.is_empty()
-                && operation
-                    .chars()
-                    .next()
-                    .is_some_and(|first| first.is_ascii_lowercase())
-                && operation.chars().all(|character| {
-                    character.is_ascii_lowercase() || character.is_ascii_digit() || character == '_'
-                }))
+    const fn standard(code: &str) -> Option<Self> {
+        Some(match code.as_bytes() {
+            b"read" => Self::Read,
+            b"create" => Self::Create,
+            b"write" => Self::Write,
+            b"unlink" => Self::Unlink,
+            b"archive" => Self::Archive,
+            b"export" => Self::Export,
+            b"import" => Self::Import,
+            b"print" => Self::Print,
+            _ => return None,
+        })
     }
 
-    pub fn from_permission<'a>(model: &str, permission: &'a str) -> Option<&'a str> {
+    pub fn code(&self) -> &str {
+        match self {
+            Self::Read => "read",
+            Self::Create => "create",
+            Self::Write => "write",
+            Self::Unlink => "unlink",
+            Self::Archive => "archive",
+            Self::Export => "export",
+            Self::Import => "import",
+            Self::Print => "print",
+            Self::Named(name) => name.as_str(),
+        }
+    }
+
+    pub fn is_standard(&self) -> bool {
+        !matches!(self, Self::Named(_))
+    }
+
+    pub fn from_permission(model: &str, permission: &str) -> Option<Self> {
         permission
             .strip_prefix(model)
             .and_then(|rest| rest.strip_prefix('.'))
-            .filter(|operation| Self::is_valid_name(operation) && *operation != Self::ALL)
+            .and_then(Self::parse)
+    }
+
+    pub(crate) fn list(operations: &[Self]) -> String {
+        operations
+            .iter()
+            .map(Self::code)
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+}
+
+impl fmt::Display for Operation {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.code())
+    }
+}
+
+impl Serialize for Operation {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.code())
     }
 }
