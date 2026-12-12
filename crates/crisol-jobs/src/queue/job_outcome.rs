@@ -25,7 +25,7 @@ impl JobOutcome {
         job: &ClaimedJob,
     ) -> Result<(), JobsError> {
         let mut parameters = SqlParameters::new();
-        let done = parameters.push_text(JobState::Done.as_str());
+        let done = parameters.push_text(JobState::Done.code());
         let fence = Self::fence(&mut parameters, job)?;
         let job_table = SqlIdentifier::quote(Job::TABLE)?;
         let sql = format!(
@@ -48,8 +48,8 @@ impl JobOutcome {
         failure: &JobFailure,
     ) -> Result<JobState, JobsError> {
         let mut parameters = SqlParameters::new();
-        let pending = parameters.push_text(JobState::Pending.as_str());
-        let failed = parameters.push_text(JobState::Failed.as_str());
+        let pending = parameters.push_text(JobState::Pending.code());
+        let failed = parameters.push_text(JobState::Failed.code());
         let error = parameters.push_text(&failure.to_string());
         let delay = parameters.push_value(
             &FieldKind::Float,
@@ -73,7 +73,7 @@ impl JobOutcome {
         let Some(row) = rows.first() else {
             return Ok(JobState::Running);
         };
-        let state = if row.try_get::<String, _>(0)? == JobState::Failed.as_str() {
+        let state = if row.try_get::<String, _>(0)? == JobState::Failed.code() {
             JobState::Failed
         } else {
             JobState::Pending
@@ -88,7 +88,7 @@ impl JobOutcome {
 
     fn fence(parameters: &mut SqlParameters, job: &ClaimedJob) -> Result<String, JobsError> {
         let id = parameters.push_value(&FieldKind::Integer, &Value::Integer(job.id))?;
-        let running = parameters.push_text(JobState::Running.as_str());
+        let running = parameters.push_text(JobState::Running.code());
         let attempt = parameters.push_value(&FieldKind::Integer, &Value::Integer(job.attempt))?;
         Ok(format!(
             "\"id\" = {id} AND \"state\" = {running} AND \"attempts\" = {attempt}"

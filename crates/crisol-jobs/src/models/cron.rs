@@ -3,7 +3,7 @@ use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
-use crate::CronScheduler;
+use crate::{CronScheduler, IntervalUnit};
 
 #[model(
     name = "ir.cron",
@@ -39,17 +39,11 @@ pub struct Cron {
     pub interval_number: i64,
     #[field(
         string = "Interval Unit",
-        selection = [
-            ("minutes", "Minutes"),
-            ("hours", "Hours"),
-            ("days", "Days"),
-            ("weeks", "Weeks"),
-            ("months", "Months")
-        ],
-        default = "months",
+        selection,
+        default = IntervalUnit::Months,
         required
     )]
-    pub interval_type: String,
+    pub interval_type: IntervalUnit,
     #[field(
         string = "Next Execution Date",
         help = "Next planned execution date for this job.",

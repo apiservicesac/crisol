@@ -11,9 +11,9 @@ impl JobRecovery {
 
     pub async fn recover(environment: &mut Environment) -> Result<Vec<i64>, JobsError> {
         let mut parameters = SqlParameters::new();
-        let running = parameters.push_text(JobState::Running.as_str());
-        let pending = parameters.push_text(JobState::Pending.as_str());
-        let failed = parameters.push_text(JobState::Failed.as_str());
+        let running = parameters.push_text(JobState::Running.code());
+        let pending = parameters.push_text(JobState::Pending.code());
+        let failed = parameters.push_text(JobState::Failed.code());
         let message = parameters.push_text(Self::MESSAGE);
         let job_table = SqlIdentifier::quote(Job::TABLE)?;
         let sql = format!(
@@ -35,7 +35,7 @@ impl JobRecovery {
             let id: i64 = row.try_get(0)?;
             let state: String = row.try_get(1)?;
             let cron_id: Option<i64> = row.try_get(2)?;
-            if state == JobState::Failed.as_str()
+            if state == JobState::Failed.code()
                 && let Some(cron_id) = cron_id
             {
                 CronOutcome::failed(environment, cron_id).await?;

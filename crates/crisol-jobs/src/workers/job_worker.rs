@@ -60,7 +60,7 @@ impl JobWorker {
             }
         };
         match result {
-            Ok(state) => tracing::debug!(job_id = job.id, state = state.as_str(), "job ran"),
+            Ok(state) => tracing::debug!(job_id = job.id, state = state.code(), "job ran"),
             Err(error) => tracing::warn!(job_id = job.id, %error, "running a job failed"),
         }
     }

@@ -11,8 +11,6 @@ pub enum JobsError {
     Security(#[from] SecurityError),
     #[error("no job handler is named `{0}`")]
     UnknownHandler(String),
-    #[error("unknown interval unit `{0}`")]
-    UnknownIntervalUnit(String),
     #[error("{0}")]
     Internal(String),
 }

@@ -16,8 +16,8 @@ impl JobClaimer {
         lease: Duration,
     ) -> Result<Option<ClaimedJob>, JobsError> {
         let mut parameters = SqlParameters::new();
-        let pending = parameters.push_text(JobState::Pending.as_str());
-        let running = parameters.push_text(JobState::Running.as_str());
+        let pending = parameters.push_text(JobState::Pending.code());
+        let running = parameters.push_text(JobState::Running.code());
         let worker = parameters.push_text(worker);
         let lease = parameters.push_value(&FieldKind::Float, &Value::Float(lease.as_secs_f64()))?;
         let job_table = SqlIdentifier::quote(Job::TABLE)?;

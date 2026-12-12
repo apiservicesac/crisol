@@ -1,4 +1,5 @@
 use chrono::{DateTime, Utc};
+use crisol_core::typed::FieldReader;
 use crisol_core::{CodeTerm, FieldKind, FieldValues, Value};
 use crisol_orm::Environment;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
@@ -34,8 +35,8 @@ impl CronScheduler {
             ))
             .await?;
         let mut parameters = SqlParameters::new();
-        let pending = parameters.push_text(JobState::Pending.as_str());
-        let running = parameters.push_text(JobState::Running.as_str());
+        let pending = parameters.push_text(JobState::Pending.code());
+        let running = parameters.push_text(JobState::Running.code());
         let trigger_table = SqlIdentifier::quote(CronTrigger::TABLE)?;
         let job_table = SqlIdentifier::quote(Job::TABLE)?;
         let cron_table = SqlIdentifier::quote(Cron::TABLE)?;
@@ -69,8 +70,8 @@ impl CronScheduler {
     ) -> Result<i64, JobsError> {
         let mut parameters = SqlParameters::new();
         let cron = parameters.push_value(&FieldKind::Integer, &Value::Integer(cron_id))?;
-        let pending = parameters.push_text(JobState::Pending.as_str());
-        let running = parameters.push_text(JobState::Running.as_str());
+        let pending = parameters.push_text(JobState::Pending.code());
+        let running = parameters.push_text(JobState::Running.code());
         let job_table = SqlIdentifier::quote(Job::TABLE)?;
         let cron_table = SqlIdentifier::quote(Cron::TABLE)?;
         let sql = format!(
@@ -129,11 +130,7 @@ impl CronScheduler {
             cron.get("interval_number")
                 .and_then(Value::as_integer)
                 .unwrap_or(1),
-            IntervalUnit::from_name(
-                cron.get("interval_type")
-                    .and_then(Value::as_text)
-                    .unwrap_or_default(),
-            )?,
+            FieldReader::read::<IntervalUnit>(cron, Cron::NAME, "interval_type")?,
         );
         if let Some(Value::DateTime(nextcall)) = cron.get("nextcall")
             && *nextcall <= now

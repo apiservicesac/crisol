@@ -28,8 +28,8 @@ impl JobQueue {
 
     pub async fn cancel(environment: &mut Environment, ids: &[i64]) -> Result<u64, JobsError> {
         let mut parameters = SqlParameters::new();
-        let cancelled = parameters.push_text(JobState::Cancelled.as_str());
-        let pending = parameters.push_text(JobState::Pending.as_str());
+        let cancelled = parameters.push_text(JobState::Cancelled.code());
+        let pending = parameters.push_text(JobState::Pending.code());
         let ids = parameters.push_ids(ids);
         let job_table = SqlIdentifier::quote(Job::TABLE)?;
         let sql = format!(
@@ -44,9 +44,9 @@ impl JobQueue {
 
     pub async fn requeue(environment: &mut Environment, ids: &[i64]) -> Result<u64, JobsError> {
         let mut parameters = SqlParameters::new();
-        let pending = parameters.push_text(JobState::Pending.as_str());
-        let failed = parameters.push_text(JobState::Failed.as_str());
-        let cancelled = parameters.push_text(JobState::Cancelled.as_str());
+        let pending = parameters.push_text(JobState::Pending.code());
+        let failed = parameters.push_text(JobState::Failed.code());
+        let cancelled = parameters.push_text(JobState::Cancelled.code());
         let ids = parameters.push_ids(ids);
         let job_table = SqlIdentifier::quote(Job::TABLE)?;
         let sql = format!(

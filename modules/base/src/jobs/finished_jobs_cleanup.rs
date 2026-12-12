@@ -11,8 +11,8 @@ impl FinishedJobsCleanup {
 
     async fn clean(environment: &mut Environment) -> Result<(), OrmError> {
         let mut parameters = SqlParameters::new();
-        let done = parameters.push_text(JobState::Done.as_str());
-        let cancelled = parameters.push_text(JobState::Cancelled.as_str());
+        let done = parameters.push_text(JobState::Done.code());
+        let cancelled = parameters.push_text(JobState::Cancelled.code());
         let days =
             parameters.push_value(&FieldKind::Integer, &Value::Integer(Self::RETENTION_DAYS))?;
         let job_table = SqlIdentifier::quote(Job::TABLE)?;

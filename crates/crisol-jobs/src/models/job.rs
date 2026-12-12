@@ -4,7 +4,7 @@ use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 
 use super::Cron;
-use crate::JobQueue;
+use crate::{JobQueue, JobState};
 
 #[model(name = "crisol.job", description = "Job", order = "id desc")]
 pub struct Job {
@@ -22,18 +22,12 @@ pub struct Job {
     pub arguments: Option<serde_json::Value>,
     #[field(
         string = "Status",
-        selection = [
-            ("pending", "Pending"),
-            ("running", "Running"),
-            ("done", "Done"),
-            ("failed", "Failed"),
-            ("cancelled", "Cancelled")
-        ],
-        default = "pending",
+        selection,
+        default = JobState::Pending,
         required,
         index
     )]
-    pub state: String,
+    pub state: JobState,
     #[field(
         string = "Priority",
         help = "The priority of the job, as an integer: 0 means higher priority, 10 means lower priority.",

@@ -39,7 +39,7 @@ fn next_calls_skip_missed_ones_and_keep_the_rhythm() {
         future,
         "a call still to come stays"
     );
-    assert!(IntervalUnit::from_name("fortnights").is_err());
+    assert!(IntervalUnit::parse("fortnights").is_none());
 }
 
 async fn create_cron(fixture: &JobsFixture, values: FieldValues) -> i64 {
@@ -263,7 +263,7 @@ async fn run_manually_queues_a_job_once_even_for_an_inactive_cron() {
         "the cron's job is still pending"
     );
     clicking_again.rollback().await.unwrap();
-    assert_eq!(fixture.job_state(job).await, JobState::Pending.as_str());
+    assert_eq!(fixture.job_state(job).await, JobState::Pending.code());
     let kept = nextcall(&fixture, cron).await;
     assert!(
         (kept - later).num_seconds().abs() < 1,
