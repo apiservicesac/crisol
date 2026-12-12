@@ -20,8 +20,8 @@ pub(crate) use permissions::DocumentRule;
 pub(crate) use permissions::FieldAccessLoader;
 pub(crate) use permissions::RelatedTarget;
 pub use permissions::{
-    AccessExplanation, DomainPlaceholders, ModelPermissions, PermissionCache, PermissionEngine,
-    PermissionExplainer, PermissionPolicy, PredicateAlgebra,
+    AccessExplanation, DomainPlaceholders, ModelPermissions, PermissionCache, PermissionCacheKey,
+    PermissionEngine, PermissionExplainer, PermissionPolicy, PredicateAlgebra,
 };
 pub use security_error::SecurityError;
 pub use security_schema::SecuritySchema;

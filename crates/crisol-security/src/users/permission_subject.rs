@@ -3,7 +3,7 @@ use std::sync::Arc;
 use chrono::NaiveDate;
 use serde_json::{Value as Json, json};
 
-use crate::UserContext;
+use crate::{PermissionCacheKey, UserContext};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PermissionSubject {
@@ -26,15 +26,14 @@ impl PermissionSubject {
         })
     }
 
-    pub(crate) fn cache_key(&self, model: &str) -> String {
-        format!(
-            "{}|{}|{}|{:?}|{}|{}|{model}",
-            self.generation,
-            self.user.user_id,
-            self.user.company_id,
-            self.user.company_ids,
-            self.today,
-            self.user.language
-        )
+    pub(crate) fn cache_key(&self, model: &str) -> PermissionCacheKey {
+        PermissionCacheKey {
+            user_id: self.user.user_id,
+            company_id: self.user.company_id,
+            company_ids: self.user.company_ids.clone(),
+            today: self.today,
+            language: self.user.language.clone(),
+            model: model.to_owned(),
+        }
     }
 }

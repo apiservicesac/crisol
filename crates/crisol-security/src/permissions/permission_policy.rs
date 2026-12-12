@@ -9,14 +9,14 @@ use crisol_orm::{
 
 use crate::{
     AttachmentRule, DocumentRule, FieldAccessLoader, GrantCompiler, GrantEffect, GrantLoader,
-    GrantRow, GrantScope, GrantValidator, ModelPermissions, PermissionEngine, PermissionSubject,
-    PredicateAlgebra, RelatedTarget, SecurityError,
+    GrantRow, GrantScope, GrantValidator, ModelPermissions, PermissionCacheKey, PermissionEngine,
+    PermissionSubject, PredicateAlgebra, RelatedTarget, SecurityError,
 };
 
 pub struct PermissionPolicy {
     engine: Arc<PermissionEngine>,
     subject: PermissionSubject,
-    changed: Mutex<Option<HashMap<String, Arc<ModelPermissions>>>>,
+    changed: Mutex<Option<HashMap<PermissionCacheKey, Arc<ModelPermissions>>>>,
 }
 
 impl PermissionPolicy {
@@ -58,7 +58,7 @@ impl PermissionPolicy {
         Ok(permissions)
     }
 
-    fn cached(&self, key: &str) -> Option<Arc<ModelPermissions>> {
+    fn cached(&self, key: &PermissionCacheKey) -> Option<Arc<ModelPermissions>> {
         match self
             .changed
             .lock()
@@ -70,7 +70,7 @@ impl PermissionPolicy {
         }
     }
 
-    fn store(&self, key: String, permissions: Arc<ModelPermissions>) {
+    fn store(&self, key: PermissionCacheKey, permissions: Arc<ModelPermissions>) {
         let mut changed = self.changed.lock().unwrap_or_else(PoisonError::into_inner);
         match changed.as_mut() {
             Some(private) => {
