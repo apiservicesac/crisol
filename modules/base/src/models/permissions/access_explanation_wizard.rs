@@ -3,8 +3,12 @@ use std::collections::BTreeSet;
 use crisol_core::typed::{Many2one, One2many};
 use crisol_core::{CrisolError, Domain, FieldValues, Value};
 use crisol_macros::{methods, model};
-use crisol_orm::{Environment, NamedPermission, Operation, OrmError, RecordSet, SearchOptions};
-use crisol_security::{AccessExplanation, PermissionEngine, PermissionExplainer};
+use crisol_orm::{
+    Environment, FieldAccessLevel, NamedPermission, Operation, OrmError, RecordSet, SearchOptions,
+};
+use crisol_security::{
+    AccessDecision, AccessExplanation, AccessReason, PermissionEngine, PermissionExplainer,
+};
 use serde_json::{Value as Json, json};
 
 use crate::models::{
@@ -52,24 +56,14 @@ pub struct AccessExplanationWizard {
         help = "A record of the model; empty explains the operation on the model"
     )]
     pub record_id: Option<i64>,
-    #[field(
-        string = "Decision",
-        help = "Whether the user may do it",
-        selection = [("allowed", "Allowed"), ("denied", "Denied")]
-    )]
-    pub decision: Option<String>,
+    #[field(string = "Decision", help = "Whether the user may do it", selection)]
+    pub decision: Option<AccessDecision>,
     #[field(
         string = "Reason",
         help = "Why the user may or may not do it",
-        selection = [
-            ("granted", "A permission of the user gives the operation"),
-            ("no_grant", "No permission of the user gives the operation"),
-            ("prohibited", "A prohibition refuses the operation"),
-            ("outside_scope", "The record is outside the records the permissions cover"),
-            ("company", "The record belongs to a company of which the user is not a member")
-        ]
+        selection
     )]
-    pub reason: Option<String>,
+    pub reason: Option<AccessReason>,
     #[field(
         string = "Permissions",
         help = "The permissions of the model, the deciding ones first",
@@ -209,7 +203,7 @@ impl AccessExplanationWizard {
                         explanation.deciding_grant_ids.contains(&grant.id),
                     )
                     .with("grant_id", grant.id)
-                    .with("effect", grant.effect.code())
+                    .with("effect", grant.effect)
                     .with("applies", grant.applies)
                     .with("covers", grant.covers)
                     .with("matches", matches)
@@ -231,8 +225,8 @@ impl AccessExplanationWizard {
             .write(
                 environment,
                 FieldValues::new()
-                    .with("decision", explanation.decision.as_str())
-                    .with("reason", explanation.reason.as_str()),
+                    .with("decision", explanation.decision)
+                    .with("reason", explanation.reason),
             )
             .await
     }
@@ -241,7 +235,7 @@ impl AccessExplanationWizard {
         environment: &mut Environment,
         wizard_id: i64,
         model: &str,
-        restricted: &[(String, String)],
+        restricted: &[(String, FieldAccessLevel)],
     ) -> Result<Vec<FieldValues>, OrmError> {
         if restricted.is_empty() {
             return Ok(Vec::new());
@@ -266,7 +260,7 @@ impl AccessExplanationWizard {
                     FieldValues::new()
                         .with("explain_id", wizard_id)
                         .with("field_id", field_id)
-                        .with("level", level.as_str()),
+                        .with("level", *level),
                 )
             })
             .collect())

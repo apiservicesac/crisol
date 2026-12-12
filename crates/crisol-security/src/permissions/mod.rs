@@ -1,4 +1,6 @@
+mod access_decision;
 mod access_explanation;
+mod access_reason;
 mod attachment_rule;
 mod document_rule;
 mod domain_placeholders;
@@ -12,7 +14,9 @@ mod permission_policy;
 mod predicate_algebra;
 mod related_target;
 
+pub use access_decision::AccessDecision;
 pub use access_explanation::AccessExplanation;
+pub use access_reason::AccessReason;
 pub(crate) use attachment_rule::AttachmentRule;
 pub(crate) use document_rule::DocumentRule;
 pub use domain_placeholders::DomainPlaceholders;

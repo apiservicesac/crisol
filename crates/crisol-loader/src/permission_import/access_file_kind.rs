@@ -1,3 +1,5 @@
+use crisol_security::GrantOrigin;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AccessFileKind {
     ModelAccess,
@@ -14,11 +16,11 @@ impl AccessFileKind {
         }
     }
 
-    pub fn imported_from(self) -> &'static str {
+    pub fn imported_from(self) -> GrantOrigin {
         match self {
-            Self::ModelAccess => "model_access",
-            Self::RecordRule => "record_rule",
-            Self::Access => "access",
+            Self::ModelAccess => GrantOrigin::ModelAccess,
+            Self::RecordRule => GrantOrigin::RecordRule,
+            Self::Access => GrantOrigin::Access,
         }
     }
 

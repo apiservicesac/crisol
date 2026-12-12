@@ -1,7 +1,7 @@
-use crisol_orm::Operation;
+use crisol_orm::{FieldAccessLevel, Operation};
 use serde::Serialize;
 
-use crate::GrantVerdict;
+use crate::{AccessDecision, AccessReason, GrantVerdict};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct AccessExplanation {
@@ -9,9 +9,9 @@ pub struct AccessExplanation {
     pub model: String,
     pub operation: Operation,
     pub record_id: Option<i64>,
-    pub decision: String,
-    pub reason: String,
+    pub decision: AccessDecision,
+    pub reason: AccessReason,
     pub deciding_grant_ids: Vec<i64>,
     pub grants: Vec<GrantVerdict>,
-    pub fields: Vec<(String, String)>,
+    pub fields: Vec<(String, FieldAccessLevel)>,
 }

@@ -1,5 +1,6 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
+use crisol_security::{GrantEffect, GrantOrigin, GrantScopeKind};
 
 use crate::models::{GrantOperationFlag, Group, User};
 
@@ -33,11 +34,11 @@ pub struct Grant {
     #[field(
         string = "Effect",
         help = "Allow grants access; Restrict keeps only the records in scope; Deny forbids the records in scope",
-        selection = [("allow", "Allow"), ("restrict", "Restrict"), ("deny", "Deny")],
+        selection,
         required,
-        default = "allow"
+        default = GrantEffect::Allow
     )]
-    pub effect: String,
+    pub effect: GrantEffect,
     #[field(
         string = "Group",
         help = "Group the permission applies to",
@@ -125,16 +126,11 @@ pub struct Grant {
     #[field(
         string = "Scope",
         help = "Records the permission covers",
-        selection = [
-            ("all", "All records"),
-            ("company", "Current company"),
-            ("own", "Own records"),
-            ("related", "Following a related document")
-        ],
+        selection,
         required,
-        default = "all"
+        default = GrantScopeKind::All
     )]
-    pub scope: String,
+    pub scope: GrantScopeKind,
     #[field(
         string = "Related field",
         help = "Many2one whose record decides, for the related scope"
@@ -151,12 +147,8 @@ pub struct Grant {
     #[field(
         string = "Imported From",
         help = "The kind of access file row the permission was imported from",
-        selection = [
-            ("model_access", "Model access row"),
-            ("record_rule", "Record rule"),
-            ("access", "Access row")
-        ],
+        selection,
         readonly
     )]
-    pub imported_from: Option<String>,
+    pub imported_from: Option<GrantOrigin>,
 }

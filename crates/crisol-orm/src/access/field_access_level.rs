@@ -1,25 +1,9 @@
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+use crisol_macros::Selection;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Selection)]
 pub enum FieldAccessLevel {
     Hidden,
+    #[selection(code = "readonly", label = "Read-only")]
     ReadOnly,
     Editable,
-}
-
-impl FieldAccessLevel {
-    pub fn code(self) -> &'static str {
-        match self {
-            Self::Hidden => "hidden",
-            Self::ReadOnly => "readonly",
-            Self::Editable => "editable",
-        }
-    }
-
-    pub fn parse(code: &str) -> Option<Self> {
-        match code {
-            "hidden" => Some(Self::Hidden),
-            "readonly" => Some(Self::ReadOnly),
-            "editable" => Some(Self::Editable),
-            _ => None,
-        }
-    }
 }

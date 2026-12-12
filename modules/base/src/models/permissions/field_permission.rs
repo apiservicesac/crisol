@@ -1,5 +1,6 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
+use crisol_orm::FieldAccessLevel;
 
 use crate::models::{Group, ReflectedField, User};
 
@@ -45,9 +46,9 @@ pub struct FieldPermission {
     #[field(
         string = "Access",
         help = "Hidden fields are left out of reads, views and exports; read-only fields refuse writes",
-        selection = [("hidden", "Hidden"), ("readonly", "Read-only"), ("editable", "Editable")],
+        selection,
         required,
-        default = "hidden"
+        default = FieldAccessLevel::Hidden
     )]
-    pub level: String,
+    pub level: FieldAccessLevel,
 }

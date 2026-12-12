@@ -12,6 +12,7 @@ csv.workspace = true
 crisol-core.workspace = true
 crisol-expression.workspace = true
 crisol-orm.workspace = true
+crisol-security.workspace = true
 crisol-views.workspace = true
 serde_json.workspace = true
 sqlx = { workspace = true, features = ["postgres", "runtime-tokio"] }

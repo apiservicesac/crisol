@@ -1,5 +1,6 @@
 use crisol_core::{Domain, ExternalIdentifier, FieldValues, Value};
 use crisol_orm::{Environment, ExternalIdentifierStore, ModelSchema, Operation, SearchOptions};
+use crisol_security::GrantEffect;
 use serde_json::json;
 
 use crate::{
@@ -88,10 +89,12 @@ impl AccessFileImporter {
             }
         }
         let restriction = groups.is_empty() && permission.source != AccessFileKind::ModelAccess;
-        values.insert(
-            "effect",
-            Value::from(if restriction { "restrict" } else { "allow" }),
-        );
+        let effect = if restriction {
+            GrantEffect::Restrict
+        } else {
+            GrantEffect::Allow
+        };
+        values.insert("effect", effect.into());
         if groups.is_empty() {
             values.insert("operations", Self::operations_text(&permission.operations));
             let identifier = ExternalIdentifier::parse_in(&permission.xml_id, module)?;

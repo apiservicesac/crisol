@@ -6,16 +6,14 @@ use crisol_orm::{Environment, ModelSchema, Operation};
 use sqlx::Row;
 
 use crate::{
-    AccessExplanation, GrantEffect, GrantLoader, GrantRow, GrantVerdict, PermissionEngine,
-    PermissionPolicy, PermissionSubject, SecurityError, UserContextLoader,
+    AccessDecision, AccessExplanation, AccessReason, GrantEffect, GrantLoader, GrantRow,
+    GrantVerdict, PermissionEngine, PermissionPolicy, PermissionSubject, SecurityError,
+    UserContextLoader,
 };
 
 pub struct PermissionExplainer;
 
 impl PermissionExplainer {
-    pub(crate) const ALLOWED: &'static str = "allowed";
-    pub(crate) const DENIED: &'static str = "denied";
-
     pub async fn explain(
         environment: &mut Environment,
         engine: &Arc<PermissionEngine>,
@@ -71,15 +69,19 @@ impl PermissionExplainer {
                 .map(|verdict| verdict.id)
                 .collect();
             let reason = if prohibitions.is_empty() {
-                "no_grant"
+                AccessReason::NoGrant
             } else {
-                "prohibited"
+                AccessReason::Prohibited
             };
-            (Self::DENIED, reason, prohibitions)
+            (AccessDecision::Denied, reason, prohibitions)
         } else if record_id.is_none() {
-            (Self::ALLOWED, "granted", Self::allowing(&grants))
+            (
+                AccessDecision::Allowed,
+                AccessReason::Granted,
+                Self::allowing(&grants),
+            )
         } else if !in_company {
-            (Self::DENIED, "company", Vec::new())
+            (AccessDecision::Denied, AccessReason::Company, Vec::new())
         } else {
             Self::record_decision(&grants)
         };
@@ -88,15 +90,15 @@ impl PermissionExplainer {
             model: model.to_owned(),
             operation: operation.clone(),
             record_id,
-            decision: decision.to_owned(),
-            reason: reason.to_owned(),
+            decision,
+            reason,
             deciding_grant_ids: deciding,
             grants,
             fields: permissions
                 .field_access
                 .restricted()
                 .into_iter()
-                .map(|(field, level)| (field.to_owned(), level.code().to_owned()))
+                .map(|(field, level)| (field.to_owned(), level))
                 .collect(),
         })
     }
@@ -120,7 +122,7 @@ impl PermissionExplainer {
             group_id: grant.group_id,
             user_id: grant.user_id,
             operations: grant.operations.clone(),
-            scope: grant.scope.clone(),
+            scope: grant.scope.kind(),
             domain: grant.domain.as_ref().map(|domain| domain.text().to_owned()),
             applies,
             covers: grant.covers(operation),
@@ -209,7 +211,7 @@ impl PermissionExplainer {
             .collect()
     }
 
-    fn record_decision(grants: &[GrantVerdict]) -> (&'static str, &'static str, Vec<i64>) {
+    fn record_decision(grants: &[GrantVerdict]) -> (AccessDecision, AccessReason, Vec<i64>) {
         let active: Vec<&GrantVerdict> = grants
             .iter()
             .filter(|verdict| verdict.applies && verdict.covers)
@@ -223,7 +225,7 @@ impl PermissionExplainer {
             .map(|verdict| verdict.id)
             .collect();
         if !refusing.is_empty() {
-            return (Self::DENIED, "prohibited", refusing);
+            return (AccessDecision::Denied, AccessReason::Prohibited, refusing);
         }
         let in_scope: Vec<i64> = active
             .iter()
@@ -231,9 +233,13 @@ impl PermissionExplainer {
             .map(|verdict| verdict.id)
             .collect();
         if in_scope.is_empty() {
-            (Self::DENIED, "outside_scope", Vec::new())
+            (
+                AccessDecision::Denied,
+                AccessReason::OutsideScope,
+                Vec::new(),
+            )
         } else {
-            (Self::ALLOWED, "granted", in_scope)
+            (AccessDecision::Allowed, AccessReason::Granted, in_scope)
         }
     }
 }

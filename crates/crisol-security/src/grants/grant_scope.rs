@@ -1,6 +1,4 @@
-use serde::{Serialize, Serializer};
-
-use crate::SecurityError;
+use crate::{GrantScopeKind, SecurityError};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GrantScope {
@@ -11,32 +9,28 @@ pub enum GrantScope {
 }
 
 impl GrantScope {
-    pub fn code(&self) -> &'static str {
-        match self {
-            Self::All => "all",
-            Self::Company => "company",
-            Self::Own => "own",
-            Self::Related { .. } => "related",
-        }
-    }
-
     pub fn parse(code: &str, related_field: Option<String>) -> Result<Self, SecurityError> {
-        let invalid = |reason: String| Err(SecurityError::InvalidPermission(reason));
-        match code {
-            "all" => Ok(Self::All),
-            "company" => Ok(Self::Company),
-            "own" => Ok(Self::Own),
-            "related" => match related_field.filter(|field| !field.is_empty()) {
-                Some(field) => Ok(Self::Related { field }),
-                None => invalid("the related scope needs a related field".to_owned()),
+        let invalid = |reason: String| SecurityError::InvalidPermission(reason);
+        let kind = GrantScopeKind::parse(code)
+            .ok_or_else(|| invalid(format!("unknown scope `{code}`")))?;
+        Ok(match kind {
+            GrantScopeKind::All => Self::All,
+            GrantScopeKind::Company => Self::Company,
+            GrantScopeKind::Own => Self::Own,
+            GrantScopeKind::Related => Self::Related {
+                field: related_field
+                    .filter(|field| !field.is_empty())
+                    .ok_or_else(|| invalid("the related scope needs a related field".to_owned()))?,
             },
-            _ => invalid(format!("unknown scope `{code}`")),
-        }
+        })
     }
-}
 
-impl Serialize for GrantScope {
-    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(self.code())
+    pub fn kind(&self) -> GrantScopeKind {
+        match self {
+            Self::All => GrantScopeKind::All,
+            Self::Company => GrantScopeKind::Company,
+            Self::Own => GrantScopeKind::Own,
+            Self::Related { .. } => GrantScopeKind::Related,
+        }
     }
 }

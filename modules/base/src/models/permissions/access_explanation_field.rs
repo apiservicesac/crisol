@@ -1,5 +1,6 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
+use crisol_orm::FieldAccessLevel;
 
 use crate::models::{AccessExplanationWizard, ReflectedField};
 
@@ -24,7 +25,7 @@ pub struct AccessExplanationField {
     #[field(
         string = "Access",
         help = "Hidden fields are left out of reads, views and exports; read-only fields refuse writes",
-        selection = [("hidden", "Hidden"), ("readonly", "Read-only"), ("editable", "Editable")]
+        selection
     )]
-    pub level: Option<String>,
+    pub level: Option<FieldAccessLevel>,
 }

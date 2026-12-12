@@ -14,14 +14,18 @@ pub use authentication::{
 };
 pub(crate) use grants::GrantCompiler;
 pub(crate) use grants::GrantValidator;
-pub use grants::{GrantEffect, GrantLoader, GrantRow, GrantScope, GrantVerdict, GrantedOperations};
+pub use grants::{
+    GrantEffect, GrantLoader, GrantOrigin, GrantRow, GrantScope, GrantScopeKind, GrantVerdict,
+    GrantedOperations,
+};
 pub(crate) use permissions::AttachmentRule;
 pub(crate) use permissions::DocumentRule;
 pub(crate) use permissions::FieldAccessLoader;
 pub(crate) use permissions::RelatedTarget;
 pub use permissions::{
-    AccessExplanation, DomainPlaceholders, ModelPermissions, PermissionCache, PermissionCacheKey,
-    PermissionEngine, PermissionExplainer, PermissionPolicy, PredicateAlgebra,
+    AccessDecision, AccessExplanation, AccessReason, DomainPlaceholders, ModelPermissions,
+    PermissionCache, PermissionCacheKey, PermissionEngine, PermissionExplainer, PermissionPolicy,
+    PredicateAlgebra,
 };
 pub use security_error::SecurityError;
 pub use security_schema::SecuritySchema;

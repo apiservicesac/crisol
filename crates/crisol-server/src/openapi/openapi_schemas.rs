@@ -1,3 +1,5 @@
+use crisol_core::typed::Selection;
+use crisol_security::{AccessDecision, AccessReason};
 use serde_json::{Map, Value as Json, json};
 
 pub(crate) struct OpenApiSchemas;
@@ -345,8 +347,8 @@ impl OpenApiSchemas {
                     "model": { "type": "string" },
                     "operation": { "type": "string" },
                     "record_id": { "type": ["integer", "null"] },
-                    "decision": { "type": "string", "enum": ["allowed", "denied"] },
-                    "reason": { "type": "string", "enum": ["granted", "no_grant", "prohibited", "outside_scope", "company"] },
+                    "decision": { "type": "string", "enum": AccessDecision::VARIANTS },
+                    "reason": { "type": "string", "enum": AccessReason::VARIANTS },
                     "deciding_grant_ids": ids,
                     "grants": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
                     "fields": Self::reference("FieldLevels")

@@ -1,5 +1,6 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
+use crisol_security::GrantEffect;
 
 use crate::models::{AccessExplanationWizard, Grant};
 
@@ -32,9 +33,9 @@ pub struct AccessExplanationLine {
     #[field(
         string = "Effect",
         help = "Allow grants access; Restrict keeps only the records in scope; Deny forbids the records in scope",
-        selection = [("allow", "Allow"), ("restrict", "Restrict"), ("deny", "Deny")]
+        selection
     )]
-    pub effect: Option<String>,
+    pub effect: Option<GrantEffect>,
     #[field(
         string = "Applies to the User",
         help = "The permission is the user's, one of their groups' or everyone's",
