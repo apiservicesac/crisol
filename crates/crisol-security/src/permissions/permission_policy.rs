@@ -230,9 +230,7 @@ impl PermissionPolicy {
                 }
             }
         };
-        let domain =
-            GrantCompiler::domain(environment, schema, grant.domain.as_deref(), &self.subject)
-                .await?;
+        let domain = GrantCompiler::domain(environment, schema, grant, &self.subject).await?;
         Ok(PredicateAlgebra::all(&[scope, domain]))
     }
 

@@ -1,4 +1,4 @@
-use crisol_core::{FieldKind, Value};
+use crisol_core::{FieldKind, StoredDomain, Value};
 use crisol_orm::Environment;
 use crisol_orm::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use sqlx::Row;
@@ -82,6 +82,11 @@ impl GrantLoader {
         for row in &rows {
             let operations: String = row.try_get(6)?;
             let name: String = row.try_get(1)?;
+            let domain = row
+                .try_get::<Option<String>, _>(9)?
+                .map(|domain| StoredDomain::parse(&domain))
+                .transpose()
+                .map_err(|error| GrantRow::invalid(&name, error))?;
             let operations = GrantedOperations::parse(&operations)
                 .map_err(|error| GrantRow::invalid(&name, error))?;
             grants.push(GrantRow {
@@ -94,7 +99,7 @@ impl GrantLoader {
                 operations,
                 scope: row.try_get(7)?,
                 related_field: row.try_get(8)?,
-                domain: row.try_get(9)?,
+                domain,
             });
         }
         Ok(grants)

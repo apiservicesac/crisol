@@ -1,5 +1,6 @@
 use std::fmt;
 
+use crisol_core::StoredDomain;
 use crisol_orm::Operation;
 
 use crate::{GrantedOperations, SecurityError};
@@ -15,7 +16,7 @@ pub struct GrantRow {
     pub operations: GrantedOperations,
     pub scope: String,
     pub related_field: Option<String>,
-    pub domain: Option<String>,
+    pub domain: Option<StoredDomain>,
 }
 
 impl GrantRow {
@@ -39,12 +40,15 @@ impl GrantRow {
         self.model == Self::EVERY_MODEL
     }
 
+    pub(crate) fn restricting_domain(&self) -> Option<&StoredDomain> {
+        self.domain
+            .as_ref()
+            .filter(|domain| !domain.is_everything())
+    }
+
     pub(crate) fn denies_everything(&self) -> bool {
         self.effect == Self::DENY
             && self.scope == Self::ALL_SCOPE
-            && self
-                .domain
-                .as_deref()
-                .is_none_or(|domain| domain.trim().is_empty() || domain.trim() == "[]")
+            && self.restricting_domain().is_none()
     }
 }

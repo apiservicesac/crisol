@@ -13,7 +13,7 @@ pub mod typed;
 pub mod value;
 
 pub use access::{BaseGroups, GroupExpression};
-pub use domain::{Domain, DomainCondition, DomainOperator, DomainParser};
+pub use domain::{Domain, DomainCondition, DomainOperator, DomainParser, StoredDomain};
 pub use error::{CrisolError, UserMessage};
 pub use field::{
     AggregateDefinition, AggregateFunction, ComputeSource, DynamicDefault, FieldComputation,

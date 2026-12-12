@@ -33,12 +33,7 @@ impl GrantValidator {
             return Err(invalid("no operation".to_owned()));
         }
         if grant.is_on_every_model() {
-            if grant.scope == GrantCompiler::RELATED_SCOPE
-                || grant
-                    .domain
-                    .as_deref()
-                    .is_some_and(|domain| !matches!(domain.trim(), "" | "[]"))
-            {
+            if grant.scope == GrantCompiler::RELATED_SCOPE || grant.restricting_domain().is_some() {
                 return Err(invalid(
                     "a permission on every model takes no domain nor related scope".to_owned(),
                 ));
@@ -52,7 +47,7 @@ impl GrantValidator {
         if grant.scope == GrantCompiler::RELATED_SCOPE {
             GrantCompiler::related_target(schema, grant)?;
         }
-        GrantCompiler::domain(environment, schema, grant.domain.as_deref(), subject)
+        GrantCompiler::domain(environment, schema, grant, subject)
             .await
             .map_err(|error| invalid(error.to_string()))?;
         Ok(())

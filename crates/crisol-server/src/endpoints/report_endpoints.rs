@@ -5,7 +5,7 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use crisol_core::{Domain, DomainParser, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, StoredDomain, Value};
 use crisol_orm::{Environment, ExternalIdentifierStore, Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
 
@@ -68,10 +68,12 @@ impl ReportEndpoints {
             let domain = report
                 .get("domain")
                 .and_then(Value::as_text)
-                .filter(|domain| !domain.trim().is_empty() && domain.trim() != "[]");
+                .map(StoredDomain::parse)
+                .transpose()?
+                .filter(|domain| !domain.is_everything());
             if let Some(domain) = domain
                 && !ids.is_empty()
-                && !Self::all_match(&mut scope, &model, domain, &ids).await?
+                && !Self::all_match(&mut scope, &model, &domain, &ids).await?
             {
                 continue;
             }
@@ -262,12 +264,10 @@ impl ReportEndpoints {
     async fn all_match(
         scope: &mut RequestScope,
         model: &str,
-        domain: &str,
+        domain: &StoredDomain,
         ids: &[i64],
     ) -> Result<bool, ApiError> {
-        let parsed: JsonValue = serde_json::from_str(domain)
-            .map_err(|error| ApiError::bad_request(format!("invalid report domain: {error}")))?;
-        let domain = DomainParser::parse(&parsed)?.and(Domain::is_in("id", json!(ids)));
+        let domain = domain.domain()?.and(Domain::is_in("id", json!(ids)));
         let count = scope
             .environment
             .search_count(model, &domain, &SearchOptions::new())

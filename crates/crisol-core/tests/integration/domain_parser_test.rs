@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainOperator, DomainParser};
+use crisol_core::{Domain, DomainOperator, DomainParser, StoredDomain};
 use serde_json::json;
 
 #[test]
@@ -52,4 +52,21 @@ fn constant_leaves() {
         DomainParser::parse(&json!([[0, "=", 1]])).unwrap(),
         Domain::False
     );
+}
+
+#[test]
+fn stored_domains_are_parsed_once_and_know_when_they_keep_everything() {
+    for everything in ["", "  ", "[]", " [ ] "] {
+        let stored = StoredDomain::parse(everything).unwrap();
+        assert!(stored.is_everything(), "{everything:?}");
+        assert_eq!(stored.text(), everything);
+        assert_eq!(stored.domain().unwrap(), Domain::True);
+    }
+    let stored = StoredDomain::parse(r#"[["city", "=", "Lima"]]"#).unwrap();
+    assert!(!stored.is_everything());
+    assert_eq!(
+        stored.domain().unwrap(),
+        Domain::equal("city", json!("Lima"))
+    );
+    assert!(StoredDomain::parse("[[").is_err());
 }

@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashMap};
 
-use crisol_core::{Domain, ExternalIdentifier, FieldValues, Value};
+use crisol_core::{Domain, ExternalIdentifier, FieldValues, StoredDomain, Value};
 use crisol_orm::{Environment, ExternalIdentifierStore, Operation, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -45,7 +45,7 @@ impl WindowActionReader {
                     "name": Self::text(&row, "name", ""),
                     "model": model,
                     "view_modes": view_modes,
-                    "domain": serde_json::from_str::<Json>(&Self::text(&row, "domain", "[]")).unwrap_or(json!([])),
+                    "domain": StoredDomain::parse(&Self::text(&row, "domain", "")).map_or_else(|_| json!([]), |domain| domain.json().clone()),
                     "context": serde_json::from_str::<Json>(&Self::text(&row, "context", "{}")).unwrap_or(json!({})),
                     "target": Self::text(&row, "target", Self::CURRENT_TARGET),
                     "help": row.get("help").and_then(Value::as_text).map_or(Json::Bool(false), |help| Json::String(help.to_owned())),

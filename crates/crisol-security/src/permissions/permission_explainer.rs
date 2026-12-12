@@ -121,7 +121,7 @@ impl PermissionExplainer {
             user_id: grant.user_id,
             operations: grant.operations.clone(),
             scope: grant.scope.clone(),
-            domain: grant.domain.clone(),
+            domain: grant.domain.as_ref().map(|domain| domain.text().to_owned()),
             applies,
             covers: grant.covers(operation),
             matches: None,

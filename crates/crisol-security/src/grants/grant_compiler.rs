@@ -72,17 +72,13 @@ impl GrantCompiler {
     pub(crate) async fn domain(
         environment: &mut Environment,
         schema: &ModelSchema,
-        text: Option<&str>,
+        grant: &GrantRow,
         subject: &PermissionSubject,
     ) -> Result<SqlFragment, SecurityError> {
-        let text = text.map(str::trim).unwrap_or_default();
-        if text.is_empty() || text == "[]" {
+        let Some(stored) = grant.restricting_domain() else {
             return Ok(SqlFragment::constant(true));
-        }
-        let json: serde_json::Value = serde_json::from_str(text).map_err(|error| {
-            SecurityError::InvalidPermission(format!("invalid domain `{text}`: {error}"))
-        })?;
-        let json = DomainPlaceholders::substitute(&json, subject)?;
+        };
+        let json = DomainPlaceholders::substitute(stored.json(), subject)?;
         let domain = DomainParser::parse(&json)?;
         let domain = environment.resolve_hierarchy(&schema.name, &domain).await?;
         let registry = environment.registry().clone();
