@@ -25,5 +25,5 @@ pub use permissions::{
 };
 pub use security_error::SecurityError;
 pub use security_schema::SecuritySchema;
-pub(crate) use users::SubjectLoader;
+pub(crate) use users::{GroupClosure, SubjectLoader};
 pub use users::{PermissionSubject, UserContext, UserContextLoader};

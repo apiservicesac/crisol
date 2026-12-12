@@ -4,8 +4,8 @@ use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use sqlx::Row;
 
 use crate::{
-    PermissionSubject, ResolvedSession, SecurityError, SecuritySchema, SessionToken, UserContext,
-    UserContextLoader,
+    GroupClosure, PermissionSubject, ResolvedSession, SecurityError, SecuritySchema, SessionToken,
+    UserContext, UserContextLoader,
 };
 
 pub struct SessionLoader;
@@ -17,8 +17,7 @@ impl SessionLoader {
     ) -> Result<ResolvedSession, SecurityError> {
         let mut parameters = SqlParameters::new();
         let digest = parameters.push_text(&token.digest());
-        let user_groups = SqlIdentifier::quote(SecuritySchema::USER_GROUPS)?;
-        let implied_groups = SqlIdentifier::quote(SecuritySchema::IMPLIED_GROUPS)?;
+        let granted = GroupClosure::granted_to("SELECT \"user_id\" FROM session")?;
         let user_companies = SqlIdentifier::quote(SecuritySchema::USER_COMPANIES)?;
         let users = SqlIdentifier::quote(SecuritySchema::USERS)?;
         let partners = SqlIdentifier::quote(SecuritySchema::PARTNERS)?;
@@ -31,9 +30,7 @@ impl SessionLoader {
                  WHERE s.\"token_hash\" = {digest} AND s.\"expires_at\" > now() \
                    AND s.\"second_factor_pending\" IS NOT TRUE \
                  LIMIT 1), \
-             granted(id) AS ( \
-                 SELECT r.\"gid\" FROM {user_groups} r JOIN session ON r.\"uid\" = session.\"user_id\" \
-                 UNION SELECT i.\"hid\" FROM {implied_groups} i JOIN granted g ON i.\"gid\" = g.id) \
+             {granted} \
              SELECT session.\"id\", u.\"id\", u.\"login\", p.\"name\", p.\"lang\", p.\"tz\", \
                     u.\"company_id\", u.\"partner_id\", \
                     ARRAY(SELECT c.\"company_id\" FROM {user_companies} c \

@@ -3,7 +3,7 @@ use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, ModelSchema, OrmError};
 use sqlx::Row;
 
-use crate::{SecurityError, SecuritySchema, UserContext};
+use crate::{GroupClosure, SecurityError, SecuritySchema, UserContext};
 
 pub struct UserContextLoader;
 
@@ -70,13 +70,10 @@ impl UserContextLoader {
     ) -> Result<(Vec<i64>, Vec<String>), OrmError> {
         let mut parameters = SqlParameters::new();
         let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(user_id))?;
-        let user_groups = SqlIdentifier::quote(SecuritySchema::USER_GROUPS)?;
-        let implied_groups = SqlIdentifier::quote(SecuritySchema::IMPLIED_GROUPS)?;
+        let granted = GroupClosure::granted_to(&user)?;
         let external_identifiers = SqlIdentifier::quote(SecuritySchema::EXTERNAL_IDENTIFIERS)?;
         let sql = format!(
-            "WITH RECURSIVE granted(id) AS ( \
-                 SELECT gid FROM {user_groups} WHERE uid = {user} \
-                 UNION SELECT implied.hid FROM {implied_groups} implied JOIN granted ON implied.gid = granted.id) \
+            "WITH RECURSIVE {granted} \
              SELECT granted.id, data.module || '.' || data.name FROM granted \
              LEFT JOIN {external_identifiers} data ON data.model = 'res.groups' AND data.res_id = granted.id \
              ORDER BY granted.id"
