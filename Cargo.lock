@@ -878,6 +878,7 @@ dependencies = [
  "ammonia",
  "chrono",
  "crisol-core",
+ "crisol-macros",
  "crisol-test-fixtures",
  "crisol-testkit",
  "crisol-transport",

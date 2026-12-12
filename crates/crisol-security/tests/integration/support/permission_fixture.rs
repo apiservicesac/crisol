@@ -50,13 +50,7 @@ impl PermissionFixture {
     }
 
     pub(crate) async fn reference(&self, environment: &mut Environment, xml_id: &str) -> i64 {
-        let (module, name) = xml_id.split_once('.').unwrap();
-        let domain = Domain::equal("module", json!(module)).and(Domain::equal("name", json!(name)));
-        let rows = environment
-            .search_read("ir.model.data", &domain, &["res_id"], &SearchOptions::new())
-            .await
-            .unwrap();
-        rows[0].get("res_id").and_then(Value::as_integer).unwrap()
+        environment.reference(xml_id).await.unwrap()
     }
 
     pub(crate) async fn user(

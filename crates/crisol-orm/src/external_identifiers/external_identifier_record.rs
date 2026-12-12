@@ -1,3 +1,4 @@
+use crisol_core::ExternalIdentifier;
 use crisol_macros::model;
 
 #[model(
@@ -6,7 +7,7 @@ use crisol_macros::model;
     order = "module, name",
     unique = "module, name"
 )]
-pub struct ExternalIdentifier {
+pub struct ExternalIdentifierRecord {
     pub id: i64,
     #[field(help = "Module that owns the identifier", required)]
     pub module: String,
@@ -22,4 +23,10 @@ pub struct ExternalIdentifier {
         default = false
     )]
     pub noupdate: bool,
+}
+
+impl ExternalIdentifierRecord {
+    pub fn identifier(&self) -> ExternalIdentifier {
+        ExternalIdentifier::new(self.module.clone(), self.name.clone())
+    }
 }

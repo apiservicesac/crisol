@@ -1,11 +1,11 @@
 use crisol_core::{Domain, ExternalIdentifier, Value};
-use crisol_orm::{Environment, SearchOptions};
+use crisol_orm::{Environment, ExternalIdentifierStore, SearchOptions};
 use crisol_views::{
     ViewDefinition, ViewExpressionCompiler, ViewResolver, XmlDocumentParser, XmlElement,
 };
 use serde_json::json;
 
-use crate::{ExternalIdentifierStore, LoaderError};
+use crate::LoaderError;
 
 pub struct ViewArchService;
 
@@ -17,14 +17,18 @@ impl ViewArchService {
         xml_id: &str,
     ) -> Result<XmlElement, LoaderError> {
         let identifier = ExternalIdentifier::parse(xml_id)?;
-        let view_id = ExternalIdentifierStore::record_id(environment, &identifier).await?;
+        let unknown = || LoaderError::UnknownExternalIdentifier(identifier.to_string());
+        let view_id = environment
+            .reference_optional(&identifier.to_string())
+            .await?
+            .ok_or_else(unknown)?;
         let view = environment
             .browse(Self::VIEW_MODEL, vec![view_id])
             .read(environment, &["model"])
             .await?;
         let model = view
             .first()
-            .ok_or_else(|| LoaderError::UnknownExternalIdentifier(xml_id.to_owned()))?
+            .ok_or_else(unknown)?
             .get("model")
             .and_then(Value::as_text)
             .unwrap_or_default()
@@ -42,12 +46,12 @@ impl ViewArchService {
             .iter()
             .filter_map(|row| row.get("id").and_then(Value::as_integer))
             .collect();
-        let names = ExternalIdentifierStore::names_of(environment, Self::VIEW_MODEL, &ids).await?;
+        let names =
+            ExternalIdentifierStore::identifiers_of(environment, Self::VIEW_MODEL, &ids).await?;
         let name_of = |id: i64| {
             names
                 .get(&id)
-                .cloned()
-                .unwrap_or_else(|| format!("__view_{id}"))
+                .map_or_else(|| format!("__view_{id}"), ToString::to_string)
         };
         let mut definitions = Vec::with_capacity(views.len());
         for (load_order, row) in views.iter().enumerate() {

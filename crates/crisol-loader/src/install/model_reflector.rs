@@ -6,10 +6,10 @@ use crisol_core::{
     FieldValues, OnDelete, Value,
 };
 use crisol_orm::sql::TranslatedText;
-use crisol_orm::{Environment, ModelSchema, SearchOptions};
+use crisol_orm::{Environment, ExternalIdentifierStore, ModelSchema, SearchOptions};
 
 use super::ReflectionCleaner;
-use crate::{ExternalIdentifierStore, InstallReport, LoaderError};
+use crate::{InstallReport, LoaderError};
 
 pub struct ModelReflector;
 

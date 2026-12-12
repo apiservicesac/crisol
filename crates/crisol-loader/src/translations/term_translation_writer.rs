@@ -1,12 +1,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crisol_orm::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
-use crisol_orm::{Environment, ModelSchema};
+use crisol_orm::{Environment, ExternalIdentifierRecord, ModelSchema};
 use crisol_views::{ArchTerms, XmlDocumentParser, XmlDocumentWriter, XmlElement};
 use serde_json::{Map, Value as Json};
 use sqlx::Row;
 
-use crate::{ExternalIdentifierStore, LoaderError, TermDictionary, TranslationOverwrite};
+use crate::{LoaderError, TermDictionary, TranslationOverwrite};
 
 pub(crate) struct TermTranslationWriter;
 
@@ -17,10 +17,6 @@ impl TermTranslationWriter {
         overwrite: TranslationOverwrite,
     ) -> Result<(), LoaderError> {
         let registry = environment.registry().clone();
-        let data_table = registry
-            .model(ExternalIdentifierStore::MODEL)?
-            .table
-            .clone();
         for ((model, field_name), records) in translations {
             let Ok(schema) = registry.model(&model) else {
                 continue;
@@ -31,8 +27,7 @@ impl TermTranslationWriter {
             {
                 continue;
             }
-            let stored =
-                Self::stored(environment, schema, &field_name, &data_table, &records).await?;
+            let stored = Self::stored(environment, schema, &field_name, &records).await?;
             let mut ids = Vec::new();
             let mut values = Vec::new();
             for (record_id, xml_id, value, noupdate) in stored {
@@ -69,7 +64,6 @@ impl TermTranslationWriter {
         environment: &mut Environment,
         schema: &ModelSchema,
         field_name: &str,
-        data_table: &str,
         records: &BTreeMap<String, TermDictionary>,
     ) -> Result<Vec<(i64, String, Json, bool)>, LoaderError> {
         let mut modules = Vec::with_capacity(records.len());
@@ -91,7 +85,7 @@ impl TermTranslationWriter {
              WHERE m.{column} IS NOT NULL",
             column = SqlIdentifier::quote(field_name)?,
             table = SqlIdentifier::quote(&schema.table)?,
-            data = SqlIdentifier::quote(data_table)?,
+            data = SqlIdentifier::quote(ExternalIdentifierRecord::TABLE)?,
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))

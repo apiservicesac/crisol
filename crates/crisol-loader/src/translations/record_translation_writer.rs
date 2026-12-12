@@ -1,10 +1,10 @@
 use std::collections::BTreeMap;
 
-use crisol_orm::Environment;
 use crisol_orm::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
+use crisol_orm::{Environment, ExternalIdentifierRecord};
 use serde_json::{Map, Value as Json};
 
-use crate::{ExternalIdentifierStore, LoaderError, TranslationOverwrite};
+use crate::{LoaderError, TranslationOverwrite};
 
 pub(crate) struct RecordTranslationWriter;
 
@@ -70,8 +70,7 @@ impl RecordTranslationWriter {
                          COALESCE(jsonb_object_agg(key, value ORDER BY position) FILTER (WHERE NOT noupdate), '{{}}'::jsonb) AS update_value \
                      FROM entries GROUP BY res_id) \
                  UPDATE {table} AS m SET {column} = {merged} FROM merged WHERE m.id = merged.res_id",
-                data =
-                    SqlIdentifier::quote(&registry.model(ExternalIdentifierStore::MODEL)?.table)?,
+                data = SqlIdentifier::quote(ExternalIdentifierRecord::TABLE)?,
                 table = SqlIdentifier::quote(&schema.table)?,
             );
             environment

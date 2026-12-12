@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashMap};
 
-use crisol_core::{Domain, FieldValues, Value};
-use crisol_orm::{Environment, Operation, SearchOptions};
+use crisol_core::{Domain, ExternalIdentifier, FieldValues, Value};
+use crisol_orm::{Environment, ExternalIdentifierStore, Operation, SearchOptions};
 use serde_json::{Value as Json, json};
 
 use crate::ApiError;
@@ -11,7 +11,6 @@ pub(crate) struct WindowActionReader;
 
 impl WindowActionReader {
     pub(crate) const ACTION_MODEL: &'static str = "ir.actions.act_window";
-    pub(crate) const IDENTIFIER_MODEL: &'static str = "ir.model.data";
     pub(crate) const MODEL_MODEL: &'static str = "ir.model";
     pub(crate) const CURRENT_TARGET: &'static str = "current";
 
@@ -41,7 +40,7 @@ impl WindowActionReader {
                 id,
                 json!({
                     "id": id,
-                    "xml_id": xml_ids.get(&id).cloned().map_or(Json::Bool(false), Json::String),
+                    "xml_id": xml_ids.get(&id).map_or(Json::Bool(false), |xml_id| json!(xml_id)),
                     "path": Self::text(&row, "path", ""),
                     "name": Self::text(&row, "name", ""),
                     "model": model,
@@ -64,7 +63,14 @@ impl WindowActionReader {
     #[allow(clippy::type_complexity)]
     async fn load(
         environment: &mut Environment,
-    ) -> Result<(Vec<FieldValues>, HashMap<i64, String>, HashMap<i64, String>), ApiError> {
+    ) -> Result<
+        (
+            Vec<FieldValues>,
+            HashMap<i64, ExternalIdentifier>,
+            HashMap<i64, String>,
+        ),
+        ApiError,
+    > {
         let rows = environment
             .search_read(
                 Self::ACTION_MODEL,
@@ -83,7 +89,13 @@ impl WindowActionReader {
                 &SearchOptions::new(),
             )
             .await?;
-        let xml_ids = Self::xml_ids(environment).await?;
+        let action_ids: Vec<i64> = rows
+            .iter()
+            .filter_map(|row| row.get("id").and_then(Value::as_integer))
+            .collect();
+        let xml_ids =
+            ExternalIdentifierStore::identifiers_of(environment, Self::ACTION_MODEL, &action_ids)
+                .await?;
         let binding_models = Self::binding_models(environment, &rows).await?;
         Ok((rows, xml_ids, binding_models))
     }
@@ -113,27 +125,6 @@ impl WindowActionReader {
                 let id = row.get("id").and_then(Value::as_integer)?;
                 let model = row.get("model").and_then(Value::as_text)?;
                 Some((id, model.to_owned()))
-            })
-            .collect())
-    }
-
-    async fn xml_ids(environment: &mut Environment) -> Result<HashMap<i64, String>, ApiError> {
-        let domain = Domain::equal("model", json!(Self::ACTION_MODEL));
-        let rows = environment
-            .search_read(
-                Self::IDENTIFIER_MODEL,
-                &domain,
-                &["module", "name", "res_id"],
-                &SearchOptions::new(),
-            )
-            .await?;
-        Ok(rows
-            .iter()
-            .filter_map(|row| {
-                let action_id = row.get("res_id").and_then(Value::as_integer)?;
-                let module = row.get("module").and_then(Value::as_text)?;
-                let name = row.get("name").and_then(Value::as_text)?;
-                Some((action_id, format!("{module}.{name}")))
             })
             .collect())
     }

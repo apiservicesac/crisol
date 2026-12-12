@@ -3,9 +3,9 @@ use std::sync::Arc;
 use crisol_core::{
     ExternalIdentifier, FieldDefinition, ModelDefinition, ModuleManifest, OnDelete, Value,
 };
-use crisol_loader::{ExternalIdentifierStore, InstallReport, ModuleInstaller};
+use crisol_loader::{InstallReport, ModuleInstaller};
 use crisol_module_base::BaseModule;
-use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
+use crisol_orm::{Environment, ExternalIdentifierStore, Module, ModuleDataFile, RegistryBuilder};
 use crisol_testkit::DisposableDatabase;
 use sqlx::PgPool;
 
@@ -61,7 +61,7 @@ async fn record_of(environment: &mut Environment, xml_id: &str) -> Option<i64> {
     ExternalIdentifierStore::lookup(environment, &identifier)
         .await
         .unwrap()
-        .map(|(_, record_id, _)| record_id)
+        .map(|record| record.res_id)
 }
 
 #[tokio::test]

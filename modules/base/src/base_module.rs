@@ -4,7 +4,7 @@ use crisol_core::CodeTerm;
 use crisol_jobs::CronScheduler;
 use crisol_jobs::{Cron, CronTrigger, Job};
 use crisol_macros::module;
-use crisol_orm::{Module, ModuleMigration, RegistryBuilder};
+use crisol_orm::{ExternalIdentifierRecord, Module, ModuleMigration, RegistryBuilder};
 use crisol_transport::ImageProcessor;
 
 use crate::jobs::{
@@ -17,10 +17,10 @@ use crate::models::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
     ApiKeyDescription, ApiKeyShow, Attachment, Bank, Company, ConfigParameter, ConfigSettings,
     Country, CountryGroup, CountryState, CronUser, Currency, CurrencyRate, DecimalPrecision,
-    DefaultValue, Device, DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group,
-    GroupPrivilege, IdentityCheckWizard, InstalledModule, JobUser, Language, MailServer, Menu,
-    ModuleCategory, ModuleDependency, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner,
-    PartnerBank, PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
+    DefaultValue, Device, DeviceLog, FieldPermission, Filter, Grant, Group, GroupPrivilege,
+    IdentityCheckWizard, InstalledModule, JobUser, Language, MailServer, Menu, ModuleCategory,
+    ModuleDependency, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner, PartnerBank,
+    PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
     ReflectedSelection, ReportAction, Sequence, SequenceDateRange, Session, User, UserLog,
     UserSettings, View, WindowAction,
 };
@@ -36,7 +36,7 @@ pub struct BaseModule;
 impl Module for BaseModule {
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(InstalledModule::definition());
-        registry.model(ExternalIdentifier::definition());
+        registry.model(ExternalIdentifierRecord::definition());
         registry.model(ReflectedModel::definition());
         registry.model(ReflectedField::definition());
         registry.model(ReflectedSelection::definition());

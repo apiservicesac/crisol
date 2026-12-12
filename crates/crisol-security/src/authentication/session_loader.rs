@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use chrono::Utc;
-use crisol_orm::Environment;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
+use crisol_orm::{Environment, ExternalIdentifierRecord};
 use sqlx::Row;
 
 use crate::{
@@ -25,7 +25,7 @@ impl SessionLoader {
         let partners = SqlIdentifier::quote(SecuritySchema::PARTNERS)?;
         let sessions = SqlIdentifier::quote(SecuritySchema::SESSIONS)?;
         let permission_state = SqlIdentifier::quote(SecuritySchema::PERMISSION_STATE)?;
-        let external_identifiers = SqlIdentifier::quote(SecuritySchema::EXTERNAL_IDENTIFIERS)?;
+        let external_identifiers = SqlIdentifier::quote(ExternalIdentifierRecord::TABLE)?;
         let sql = format!(
             "WITH RECURSIVE session AS ( \
                  SELECT s.\"id\", s.\"user_id\" FROM {sessions} s \

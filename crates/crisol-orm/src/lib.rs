@@ -1,9 +1,13 @@
 //! Crisol ORM: registry, inheritance chains and set-based SQL execution.
 
+// The model macro names this crate by its public path.
+extern crate self as crisol_orm;
+
 mod access;
 mod attachment;
 mod environment;
 mod error;
+mod external_identifiers;
 mod method;
 mod module;
 mod pdf;
@@ -23,6 +27,7 @@ pub use environment::{
     SearchOptions,
 };
 pub use error::OrmError;
+pub use external_identifiers::{ExternalIdentifierRecord, ExternalIdentifierStore};
 pub use method::{
     ComputeArguments, MethodChain, MethodDefinition, MethodExposure, MethodHandler, NextMethod,
 };

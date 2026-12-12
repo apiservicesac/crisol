@@ -1,6 +1,5 @@
 use crisol_core::{Domain, ExternalIdentifier, Value};
-use crisol_loader::ExternalIdentifierStore;
-use crisol_orm::{Environment, SearchOptions};
+use crisol_orm::{Environment, ExternalIdentifierStore, SearchOptions};
 use crisol_views::XmlDocumentParser;
 use serde_json::json;
 
@@ -20,16 +19,14 @@ impl ViewLocator {
     ) -> Result<Option<String>, ApiError> {
         let identifier = ExternalIdentifier::parse_in(xml_id, "base")
             .map_err(|_| ApiError::not_found(format!("unknown view `{xml_id}`")))?;
-        let Some((record_model, view_id, _)) =
-            ExternalIdentifierStore::lookup(environment, &identifier).await?
-        else {
+        let Some(found) = ExternalIdentifierStore::lookup(environment, &identifier).await? else {
             return Ok(None);
         };
-        if record_model != Self::VIEW_MODEL {
+        if found.model != Self::VIEW_MODEL {
             return Ok(None);
         }
         let views = environment
-            .browse(Self::VIEW_MODEL, vec![view_id])
+            .browse(Self::VIEW_MODEL, vec![found.res_id])
             .read(environment, &["model", "inherit_id", "arch_db"])
             .await?;
         let matches = views.first().is_some_and(|view| {
@@ -75,7 +72,8 @@ impl ViewLocator {
             return Ok(None);
         };
         let names =
-            ExternalIdentifierStore::names_of(environment, Self::VIEW_MODEL, &[view_id]).await?;
-        Ok(names.get(&view_id).cloned())
+            ExternalIdentifierStore::identifiers_of(environment, Self::VIEW_MODEL, &[view_id])
+                .await?;
+        Ok(names.get(&view_id).map(ToString::to_string))
     }
 }

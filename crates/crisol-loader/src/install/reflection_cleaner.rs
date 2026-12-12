@@ -1,8 +1,8 @@
 use crisol_core::Domain;
-use crisol_orm::Environment;
+use crisol_orm::{Environment, ExternalIdentifierRecord};
 use serde_json::json;
 
-use crate::{ExternalIdentifierStore, LoaderError, OrphanCleaner};
+use crate::{LoaderError, OrphanCleaner};
 
 pub(crate) struct ReflectionCleaner;
 
@@ -27,7 +27,7 @@ impl ReflectionCleaner {
                 .as_superuser(async |environment| {
                     let rows = environment
                         .search(
-                            ExternalIdentifierStore::MODEL,
+                            ExternalIdentifierRecord::NAME,
                             &identifiers,
                             &Default::default(),
                         )

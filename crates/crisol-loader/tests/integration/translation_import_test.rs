@@ -1,12 +1,9 @@
 use std::fmt::Write;
 use std::sync::Arc;
 
-use crisol_core::{
-    ExternalIdentifier, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value,
-};
+use crisol_core::{FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value};
 use crisol_loader::{
-    ExternalIdentifierStore, LanguageInstaller, ModuleInstaller, TranslationCatalog,
-    TranslationOverwrite, ViewArchService,
+    LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite, ViewArchService,
 };
 use crisol_module_base::BaseModule;
 use crisol_module_l10n_pe::L10nPeModule;
@@ -137,10 +134,7 @@ impl Module for CountryPoModule {
 }
 
 async fn record_id(environment: &mut Environment, xml_id: &str) -> i64 {
-    let identifier = ExternalIdentifier::parse(xml_id).unwrap();
-    ExternalIdentifierStore::record_id(environment, &identifier)
-        .await
-        .unwrap()
+    environment.reference(xml_id).await.unwrap()
 }
 
 async fn name(environment: &mut Environment, id: i64, language: &str) -> Value {

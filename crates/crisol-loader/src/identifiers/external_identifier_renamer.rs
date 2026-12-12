@@ -1,13 +1,12 @@
 use crisol_core::ExternalIdentifier;
 use crisol_orm::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{Environment, ModuleDataFile};
+use crisol_orm::{Environment, ExternalIdentifierRecord, ModuleDataFile};
 
 use crate::LoaderError;
 
 pub(crate) struct ExternalIdentifierRenamer;
 
 impl ExternalIdentifierRenamer {
-    pub(crate) const TABLE: &'static str = "ir_model_data";
     pub(crate) const OLD_COLUMN: &'static str = "old_id";
     pub(crate) const NEW_COLUMN: &'static str = "new_id";
 
@@ -72,7 +71,7 @@ impl ExternalIdentifierRenamer {
         ));
         let new_names =
             parameters.push_array(column(renames.iter().map(|(_, new)| new.name()).collect()));
-        let table = SqlIdentifier::quote(Self::TABLE)?;
+        let table = SqlIdentifier::quote(ExternalIdentifierRecord::TABLE)?;
         let sql = format!(
             "UPDATE {table} AS identifier \
              SET \"module\" = renamed.new_module, \"name\" = renamed.new_name \

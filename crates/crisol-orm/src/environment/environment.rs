@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crisol_core::{CodeTerm, CrisolError, Domain, FieldValues, UserMessage};
+use crisol_core::{CodeTerm, CrisolError, Domain, ExternalIdentifier, FieldValues, UserMessage};
 use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
-use super::{EnvironmentContext, EnvironmentServices, ExternalReference, SearchOptions};
+use super::{EnvironmentContext, EnvironmentServices, SearchOptions};
 use crate::access::{
     AccessPolicy, AccessRule, FieldAccess, FieldAccessResolver, Operation, RecordGuard,
 };
@@ -14,7 +14,7 @@ use crate::records::{
     OnchangeExecutor, SearchExecutor,
 };
 use crate::sql::SqlStatement;
-use crate::{GroupRow, OrmError, RecordSet, Registry};
+use crate::{ExternalIdentifierStore, GroupRow, OrmError, RecordSet, Registry};
 
 pub struct Environment {
     registry: Arc<Registry>,
@@ -202,13 +202,15 @@ impl Environment {
     }
 
     pub async fn reference(&mut self, xml_id: &str) -> Result<i64, OrmError> {
-        ExternalReference::resolve(self, xml_id, None)
+        self.reference_optional(xml_id)
             .await?
-            .ok_or_else(|| ExternalReference::unknown(xml_id).into())
+            .ok_or_else(|| Self::unknown_reference(xml_id))
     }
 
     pub async fn reference_optional(&mut self, xml_id: &str) -> Result<Option<i64>, OrmError> {
-        ExternalReference::resolve(self, xml_id, None).await
+        let identifier =
+            ExternalIdentifier::parse(xml_id).map_err(|_| Self::unknown_reference(xml_id))?;
+        ExternalIdentifierStore::resolve(self, &identifier, None).await
     }
 
     pub async fn reference_in(
@@ -216,7 +218,13 @@ impl Environment {
         model: &str,
         xml_id: &str,
     ) -> Result<Option<i64>, OrmError> {
-        ExternalReference::resolve(self, xml_id, Some(model)).await
+        let identifier =
+            ExternalIdentifier::parse(xml_id).map_err(|_| Self::unknown_reference(xml_id))?;
+        ExternalIdentifierStore::resolve(self, &identifier, Some(model)).await
+    }
+
+    fn unknown_reference(xml_id: &str) -> OrmError {
+        CrisolError::Missing(format!("External ID not found in the system: {xml_id}")).into()
     }
 
     pub async fn field_digits(

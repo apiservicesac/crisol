@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
-use crisol_core::{Domain, DomainParser, FieldValues};
+use crisol_core::{Domain, FieldValues};
 use crisol_loader::{ModuleInstaller, TranslationCatalog};
 use crisol_module_base::BaseModule;
 use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryHandle, SearchOptions};
@@ -32,23 +32,10 @@ impl AttachmentTestServer {
             ModuleInstaller::install(&mut environment, &modules)
                 .await
                 .unwrap();
-            let group_domain = DomainParser::parse(&json!([
-                ["module", "=", "base"],
-                ["name", "in", ["group_user", "group_partner_manager"]]
-            ]))
-            .unwrap();
-            let groups: Vec<i64> = environment
-                .search_read(
-                    "ir.model.data",
-                    &group_domain,
-                    &["res_id"],
-                    &SearchOptions::new(),
-                )
-                .await
-                .unwrap()
-                .iter()
-                .filter_map(|row| row.get("res_id").and_then(crisol_core::Value::as_integer))
-                .collect();
+            let mut groups = Vec::new();
+            for group in ["base.group_user", "base.group_partner_manager"] {
+                groups.push(environment.reference(group).await.unwrap());
+            }
             let company = environment
                 .search("res.company", &Domain::all(), &SearchOptions::new())
                 .await

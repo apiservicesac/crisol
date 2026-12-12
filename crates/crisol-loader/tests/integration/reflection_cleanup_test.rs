@@ -2,10 +2,10 @@ use crisol_orm::SearchOptions;
 use std::sync::Arc;
 
 use crisol_core::{Domain, FieldDefinition, ModelDefinition, ModuleManifest};
-use crisol_loader::{ExternalIdentifierStore, InstallReport, ModuleInstaller};
+use crisol_loader::{InstallReport, ModuleInstaller};
 use crisol_module_base::BaseModule;
 use crisol_orm::sql::SqlStatement;
-use crisol_orm::{Environment, Module, RegistryBuilder};
+use crisol_orm::{Environment, ExternalIdentifierRecord, Module, RegistryBuilder};
 use crisol_testkit::DisposableDatabase;
 use serde_json::json;
 use sqlx::{PgPool, Row};
@@ -129,7 +129,7 @@ async fn models_fields_and_options_that_left_the_code_leave_the_reflection() {
     assert_eq!(
         environment
             .search_count(
-                ExternalIdentifierStore::MODEL,
+                ExternalIdentifierRecord::NAME,
                 &Domain::equal("name", json!("model_shop_log")),
                 &SearchOptions::new(),
             )

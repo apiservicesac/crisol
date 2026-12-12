@@ -1,6 +1,6 @@
 use crisol_core::ExternalIdentifier;
-use crisol_loader::{ExternalIdentifierStore, LoaderError};
-use crisol_orm::Environment;
+use crisol_loader::LoaderError;
+use crisol_orm::{Environment, ExternalIdentifierStore};
 use crisol_views::{XmlElement, XmlNode};
 
 use crate::ApiError;
@@ -37,7 +37,7 @@ impl ActionReferences {
             let found = match ExternalIdentifier::parse(&reference) {
                 Ok(identifier) => ExternalIdentifierStore::lookup(environment, &identifier)
                     .await?
-                    .map(|(_, record_id, _)| record_id),
+                    .map(|record| record.res_id),
                 Err(_) => None,
             };
             resolved.push((reference, found));

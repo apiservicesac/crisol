@@ -2,7 +2,7 @@ use crisol_core::{CrisolError, ExternalIdentifier, FieldDefinition, FieldKind, V
 use crisol_orm::Environment;
 use crisol_views::{DataValue, XmlDocumentWriter};
 
-use crate::{ExternalIdentifierStore, LoaderError};
+use crate::LoaderError;
 
 pub(crate) struct DataValueConverter;
 
@@ -18,7 +18,7 @@ impl DataValueConverter {
         Ok(match (value, &field.kind) {
             (DataValue::Reference(reference), FieldKind::Many2one { .. }) => {
                 let identifier = ExternalIdentifier::parse_in(reference, current_module)?;
-                Value::Integer(ExternalIdentifierStore::record_id(environment, &identifier).await?)
+                Value::Integer(Self::record_id(environment, &identifier).await?)
             }
             (DataValue::Reference(_), _) => {
                 return Err(invalid("`ref` is only valid on many2one fields").into());
@@ -27,7 +27,7 @@ impl DataValueConverter {
                 let mut ids = Vec::with_capacity(references.len());
                 for reference in references {
                     let identifier = ExternalIdentifier::parse_in(reference, current_module)?;
-                    ids.push(ExternalIdentifierStore::record_id(environment, &identifier).await?);
+                    ids.push(Self::record_id(environment, &identifier).await?);
                 }
                 Value::Ids(ids)
             }
@@ -47,6 +47,16 @@ impl DataValueConverter {
             (DataValue::Text(text), kind) => Self::text(text, kind)
                 .ok_or_else(|| invalid(&format!("`{text}` is not a valid {}", kind.type_name())))?,
         })
+    }
+
+    async fn record_id(
+        environment: &mut Environment,
+        identifier: &ExternalIdentifier,
+    ) -> Result<i64, LoaderError> {
+        environment
+            .reference_optional(&identifier.to_string())
+            .await?
+            .ok_or_else(|| LoaderError::UnknownExternalIdentifier(identifier.to_string()))
     }
 
     fn text(text: &str, kind: &FieldKind) -> Option<Value> {

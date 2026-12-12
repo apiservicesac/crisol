@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
 use crisol_core::{ExternalIdentifier, FieldDefinition, ModelDefinition, ModuleManifest, Value};
-use crisol_loader::{ExternalIdentifierStore, ModuleInstaller};
+use crisol_loader::ModuleInstaller;
 use crisol_module_base::BaseModule;
-use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
+use crisol_orm::{Environment, ExternalIdentifierStore, Module, ModuleDataFile, RegistryBuilder};
 use crisol_testkit::DisposableDatabase;
 
 struct CountryDataModule;
@@ -58,7 +58,8 @@ async fn data_files_load_translations_of_record_values() {
 
     let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
     let identifier = ExternalIdentifier::from_static("country_data.pe");
-    let id = ExternalIdentifierStore::record_id(&mut environment, &identifier)
+    let id = environment
+        .reference(&identifier.to_string())
         .await
         .unwrap();
     for (language, expected) in [
@@ -119,13 +120,13 @@ async fn noupdate_records_are_created_once_and_kept() {
         .await
         .unwrap();
     let identifier = ExternalIdentifier::from_static("noupdate_data.customer");
-    let (_, id, noupdate) = ExternalIdentifierStore::lookup(&mut environment, &identifier)
+    let customer = ExternalIdentifierStore::lookup(&mut environment, &identifier)
         .await
         .unwrap()
         .unwrap();
-    assert!(noupdate);
+    assert!(customer.noupdate);
     environment
-        .browse("res.partner", vec![id])
+        .browse("res.partner", vec![customer.res_id])
         .write(
             &mut environment,
             crisol_core::FieldValues::new().with("name", "Renamed by the user"),
@@ -136,7 +137,7 @@ async fn noupdate_records_are_created_once_and_kept() {
         .await
         .unwrap();
     let row = &environment
-        .browse("res.partner", vec![id])
+        .browse("res.partner", vec![customer.res_id])
         .read(&mut environment, &["name"])
         .await
         .unwrap()[0];

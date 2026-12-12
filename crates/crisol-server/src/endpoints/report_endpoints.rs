@@ -6,8 +6,7 @@ use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use crisol_core::{Domain, DomainParser, FieldValues, Value};
-use crisol_loader::ExternalIdentifierStore;
-use crisol_orm::{Environment, Operation, SearchOptions};
+use crisol_orm::{Environment, ExternalIdentifierStore, Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
 
 use crate::content::{ContentDisposition, ContentResponse};
@@ -47,7 +46,8 @@ impl ReportEndpoints {
             .filter_map(|report| report.get("id").and_then(Value::as_integer))
             .collect();
         let xml_ids =
-            ExternalIdentifierStore::names_of(environment, Self::REPORT_MODEL, &report_ids).await?;
+            ExternalIdentifierStore::identifiers_of(environment, Self::REPORT_MODEL, &report_ids)
+                .await?;
         let mut listed = Vec::with_capacity(reports.len());
         for report in reports {
             let id = report
@@ -77,7 +77,7 @@ impl ReportEndpoints {
             }
             listed.push(json!({
                 "id": id,
-                "xml_id": xml_ids.get(&id).cloned().map_or(JsonValue::Bool(false), JsonValue::from),
+                "xml_id": xml_ids.get(&id).map_or(JsonValue::Bool(false), |xml_id| json!(xml_id)),
                 "name": report.get("name").map(Value::to_json),
                 "report_name": report.get("report_name").map(Value::to_json),
                 "report_type": report.get("report_type").map(Value::to_json),

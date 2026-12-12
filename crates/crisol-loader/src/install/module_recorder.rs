@@ -1,8 +1,8 @@
 use crisol_core::{Domain, ExternalIdentifier, FieldValues, ModuleManifest, Value};
-use crisol_orm::{Environment, SearchOptions};
+use crisol_orm::{Environment, ExternalIdentifierStore, SearchOptions};
 use serde_json::json;
 
-use crate::{ExternalIdentifierStore, LoadedIdentifiers, LoaderError};
+use crate::{LoadedIdentifiers, LoaderError};
 
 pub(crate) struct ModuleRecorder;
 
@@ -153,7 +153,7 @@ impl ModuleRecorder {
                 format!("{}{slug}", Self::CATEGORY_PREFIX),
             );
             let id = match ExternalIdentifierStore::lookup(environment, &identifier).await? {
-                Some((_, id, _)) => id,
+                Some(category) => category.res_id,
                 None => {
                     let values = FieldValues::new()
                         .with("name", name)

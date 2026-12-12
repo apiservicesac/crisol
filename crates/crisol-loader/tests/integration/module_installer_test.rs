@@ -3,9 +3,9 @@ use std::path::Path;
 use std::sync::Arc;
 
 use crisol_core::{Domain, ExternalIdentifier, FieldKind};
-use crisol_loader::{AddonsDirectory, ExternalIdentifierStore, ModuleInstaller, ViewArchService};
+use crisol_loader::{AddonsDirectory, ModuleInstaller, ViewArchService};
 use crisol_module_base::BaseModule;
-use crisol_orm::{Environment, Module, RegistryBuilder};
+use crisol_orm::{Environment, ExternalIdentifierStore, Module, RegistryBuilder};
 use crisol_testkit::DisposableDatabase;
 use crisol_views::XmlDocumentWriter;
 use serde_json::json;
@@ -92,11 +92,11 @@ async fn identifiers(environment: &mut Environment, names: &[&str]) -> Vec<(Stri
     let mut found = Vec::new();
     for name in names {
         let identifier = ExternalIdentifier::parse(name).unwrap();
-        if let Some((model, id, _)) = ExternalIdentifierStore::lookup(environment, &identifier)
+        if let Some(record) = ExternalIdentifierStore::lookup(environment, &identifier)
             .await
             .unwrap()
         {
-            found.push((model, id));
+            found.push((record.model, record.res_id));
         }
     }
     found

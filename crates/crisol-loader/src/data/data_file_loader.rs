@@ -1,12 +1,12 @@
 use std::collections::BTreeMap;
 
 use crisol_core::{CrisolError, ExternalIdentifier, FieldValues};
-use crisol_orm::{Environment, ModuleDataFile};
+use crisol_orm::{Environment, ExternalIdentifierRecord, ExternalIdentifierStore, ModuleDataFile};
 use crisol_views::{DataFileParser, DataRecord, XmlDocumentWriter};
 
 use crate::{
-    AccessFileImporter, AccessFileReader, CsvDataReader, DataValueConverter,
-    ExternalIdentifierStore, LoadedIdentifiers, LoaderError, PermissionImportReport, RecordOutcome,
+    AccessFileImporter, AccessFileReader, CsvDataReader, DataValueConverter, LoadedIdentifiers,
+    LoaderError, PermissionImportReport, RecordOutcome,
 };
 
 pub struct DataFileLoader;
@@ -72,7 +72,7 @@ impl DataFileLoader {
         let identifier = ExternalIdentifier::parse_in(&record.xml_id, module)?;
         loaded.insert(identifier.clone());
         let existing = ExternalIdentifierStore::lookup(environment, &identifier).await?;
-        if let Some((_, _, true)) = existing {
+        if existing.as_ref().is_some_and(|record| record.noupdate) {
             return Ok(RecordOutcome::Kept);
         }
         let registry = environment.registry().clone();
@@ -99,7 +99,9 @@ impl DataFileLoader {
             }
         }
         let (record_id, outcome) = match existing {
-            Some((_, record_id, _)) => {
+            Some(ExternalIdentifierRecord {
+                res_id: record_id, ..
+            }) => {
                 environment
                     .browse(&record.model, vec![record_id])
                     .write(environment, values)

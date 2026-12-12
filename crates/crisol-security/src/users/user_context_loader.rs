@@ -1,9 +1,9 @@
 use crisol_core::{FieldKind, Value};
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{Environment, ModelSchema, OrmError};
+use crisol_orm::{Environment, ExternalIdentifierRecord, ModelSchema, OrmError};
 use sqlx::Row;
 
-use crate::{GroupClosure, SecurityError, SecuritySchema, UserContext};
+use crate::{GroupClosure, SecurityError, UserContext};
 
 pub struct UserContextLoader;
 
@@ -71,7 +71,7 @@ impl UserContextLoader {
         let mut parameters = SqlParameters::new();
         let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(user_id))?;
         let granted = GroupClosure::granted_to(&user)?;
-        let external_identifiers = SqlIdentifier::quote(SecuritySchema::EXTERNAL_IDENTIFIERS)?;
+        let external_identifiers = SqlIdentifier::quote(ExternalIdentifierRecord::TABLE)?;
         let sql = format!(
             "WITH RECURSIVE {granted} \
              SELECT granted.id, data.module || '.' || data.name FROM granted \

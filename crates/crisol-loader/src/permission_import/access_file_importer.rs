@@ -1,10 +1,10 @@
 use crisol_core::{Domain, ExternalIdentifier, FieldValues, Value};
-use crisol_orm::{Environment, ModelSchema, SearchOptions};
+use crisol_orm::{Environment, ExternalIdentifierStore, ModelSchema, SearchOptions};
 use serde_json::json;
 
 use crate::{
-    AccessFileKind, ExternalIdentifierStore, ImportedDomain, ImportedDomainTranslator,
-    ImportedPermission, LoaderError, PermissionImportReport,
+    AccessFileKind, ImportedDomain, ImportedDomainTranslator, ImportedPermission, LoaderError,
+    PermissionImportReport,
 };
 
 pub struct AccessFileImporter;
@@ -50,7 +50,7 @@ impl AccessFileImporter {
         for reference in &permission.group_references {
             let identifier = ExternalIdentifier::parse_in(reference, module)?;
             match ExternalIdentifierStore::lookup(environment, &identifier).await? {
-                Some((_, group_id, _)) => groups.push((reference.replace('.', "_"), group_id)),
+                Some(group) => groups.push((reference.replace('.', "_"), group.res_id)),
                 None => report
                     .warnings
                     .push(format!("{label}: unknown group `{reference}`")),
@@ -199,9 +199,9 @@ impl AccessFileImporter {
     ) -> Result<(), LoaderError> {
         report.identifiers.push(identifier.clone());
         match ExternalIdentifierStore::lookup(environment, identifier).await? {
-            Some((_, record_id, _)) => {
+            Some(grant) => {
                 environment
-                    .browse(Self::GRANT_MODEL, vec![record_id])
+                    .browse(Self::GRANT_MODEL, vec![grant.res_id])
                     .write(environment, values)
                     .await?;
                 report.updated += 1;

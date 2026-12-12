@@ -1,11 +1,11 @@
 use std::collections::BTreeSet;
 
-use crisol_core::{Domain, DomainOperator, ExternalIdentifier, Value};
+use crisol_core::{Domain, DomainOperator};
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{Environment, SearchOptions};
+use crisol_orm::{Environment, ExternalIdentifierRecord, ExternalIdentifierStore, SearchOptions};
 use serde_json::json;
 
-use crate::{ExternalIdentifierStore, InstallReport, LoadedIdentifiers, LoaderError};
+use crate::{InstallReport, LoadedIdentifiers, LoaderError};
 
 pub struct OrphanCleaner;
 
@@ -43,26 +43,12 @@ impl OrphanCleaner {
         loaded: &LoadedIdentifiers,
         report: &mut InstallReport,
     ) -> Result<(), LoaderError> {
-        let rows = environment
-            .search_read(
-                ExternalIdentifierStore::MODEL,
-                domain,
-                &["module", "name", "model", "res_id"],
-                &SearchOptions::new().order("id desc"),
-            )
-            .await?;
+        let options = SearchOptions::new().order("id desc");
+        let records = ExternalIdentifierStore::search(environment, domain, &options).await?;
         let mut dropped = BTreeSet::new();
-        for row in rows {
-            let (Some(id), Some(module), Some(name), Some(model), Some(record_id)) = (
-                row.get("id").and_then(Value::as_integer),
-                row.get("module").and_then(Value::as_text),
-                row.get("name").and_then(Value::as_text),
-                row.get("model").and_then(Value::as_text),
-                row.get("res_id").and_then(Value::as_integer),
-            ) else {
-                continue;
-            };
-            let identifier = ExternalIdentifier::new(module.to_owned(), name.to_owned());
+        for record in records {
+            let identifier = record.identifier();
+            let (id, model, record_id) = (record.id, record.model.as_str(), record.res_id);
             if loaded.contains(&identifier)
                 || Self::REFLECTION_MODELS.contains(&model)
                 || environment.registry().model(model).is_err()
@@ -86,7 +72,7 @@ impl OrphanCleaner {
         if !dropped.is_empty() {
             environment
                 .browse(
-                    ExternalIdentifierStore::MODEL,
+                    ExternalIdentifierRecord::NAME,
                     dropped.into_iter().collect(),
                 )
                 .unlink(environment)
@@ -112,7 +98,7 @@ impl OrphanCleaner {
             ));
         Ok(environment
             .search_count(
-                ExternalIdentifierStore::MODEL,
+                ExternalIdentifierRecord::NAME,
                 &domain,
                 &SearchOptions::new(),
             )

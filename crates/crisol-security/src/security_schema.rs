@@ -1,3 +1,5 @@
+use crisol_orm::ExternalIdentifierRecord;
+
 pub struct SecuritySchema;
 
 impl SecuritySchema {
@@ -11,7 +13,6 @@ impl SecuritySchema {
     pub(crate) const GRANTS: &'static str = "crisol_grant";
     pub(crate) const FIELD_ACCESS: &'static str = "crisol_field_access";
     pub(crate) const PERMISSION_STATE: &'static str = "crisol_permission_state";
-    pub(crate) const EXTERNAL_IDENTIFIERS: &'static str = "ir_model_data";
 
     pub const CONTRACT: [(&'static str, &'static [&'static str]); 11] = [
         (
@@ -66,7 +67,7 @@ impl SecuritySchema {
         ),
         (Self::PERMISSION_STATE, &["generation"]),
         (
-            Self::EXTERNAL_IDENTIFIERS,
+            ExternalIdentifierRecord::TABLE,
             &["module", "name", "model", "res_id"],
         ),
     ];
