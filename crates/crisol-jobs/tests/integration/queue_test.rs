@@ -3,7 +3,8 @@ use std::time::Duration;
 
 use crisol_core::Value;
 use crisol_jobs::{
-    ClaimedJob, Job, JobClaimer, JobOutcome, JobQueue, JobRecovery, JobState, NewJob, RetryBackoff,
+    ClaimedJob, Job, JobClaimer, JobFailure, JobOutcome, JobQueue, JobRecovery, JobState, NewJob,
+    RetryBackoff,
 };
 use crisol_orm::Environment;
 
@@ -129,9 +130,13 @@ async fn failed_runs_are_retried_later_until_the_last_attempt() {
         assert_eq!((claimed.id, claimed.attempt), (job, attempt));
         last_claim = Some(claimed.clone());
         let mut environment = fixture.environment().await;
-        let state = JobOutcome::fail(&mut environment, &claimed, FailingJob::MESSAGE)
-            .await
-            .unwrap();
+        let state = JobOutcome::fail(
+            &mut environment,
+            &claimed,
+            &JobFailure::Handler(FailingJob::error()),
+        )
+        .await
+        .unwrap();
         environment.commit().await.unwrap();
         if attempt < 3 {
             assert_eq!(state, JobState::Pending);
@@ -167,7 +172,7 @@ async fn failed_runs_are_retried_later_until_the_last_attempt() {
     assert_eq!(record.get("attempts"), Some(&Value::Integer(3)));
     assert_eq!(
         record.get("error").and_then(Value::as_text),
-        Some(FailingJob::MESSAGE)
+        Some(FailingJob::error().to_string().as_str())
     );
     assert!(matches!(record.get("date_done"), Some(Value::DateTime(_))));
 
@@ -177,9 +182,13 @@ async fn failed_runs_are_retried_later_until_the_last_attempt() {
     };
     let mut late = fixture.environment().await;
     assert_eq!(
-        JobOutcome::fail(&mut late, &outdated, "late")
-            .await
-            .unwrap(),
+        JobOutcome::fail(
+            &mut late,
+            &outdated,
+            &JobFailure::Handler(FailingJob::error())
+        )
+        .await
+        .unwrap(),
         JobState::Running,
         "an outdated claim changes nothing"
     );

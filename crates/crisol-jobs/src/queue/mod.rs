@@ -1,6 +1,7 @@
 mod claimed_job;
 mod job_claimer;
 mod job_executor;
+mod job_failure;
 mod job_outcome;
 mod job_queue;
 mod job_recovery;
@@ -11,6 +12,7 @@ mod retry_backoff;
 pub use claimed_job::ClaimedJob;
 pub use job_claimer::JobClaimer;
 pub use job_executor::JobExecutor;
+pub use job_failure::JobFailure;
 pub use job_outcome::JobOutcome;
 pub use job_queue::JobQueue;
 pub use job_recovery::JobRecovery;

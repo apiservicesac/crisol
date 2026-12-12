@@ -1,6 +1,9 @@
 use crisol_orm::Environment;
 
-use crate::{ClaimedJob, JobClaimer, JobExecutor, JobRuntime, JobsError, Shutdown, WorkerSettings};
+use crate::{
+    ClaimedJob, JobClaimer, JobExecutor, JobFailure, JobRuntime, JobsError, Shutdown,
+    WorkerSettings,
+};
 
 pub(crate) struct JobWorker {
     runtime: JobRuntime,
@@ -52,7 +55,7 @@ impl JobWorker {
             Ok(result) => result,
             Err(error) => {
                 executor
-                    .record_failure(&job, &format!("The job handler stopped: {error}"))
+                    .record_failure(&job, &JobFailure::Stopped(error))
                     .await
             }
         };

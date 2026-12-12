@@ -3,7 +3,7 @@ use crisol_orm::Environment;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use sqlx::Row;
 
-use crate::{ClaimedJob, CronOutcome, Job, JobState, JobsError, RetryBackoff};
+use crate::{ClaimedJob, CronOutcome, Job, JobFailure, JobState, JobsError, RetryBackoff};
 
 pub struct JobOutcome;
 
@@ -45,12 +45,12 @@ impl JobOutcome {
     pub async fn fail(
         environment: &mut Environment,
         job: &ClaimedJob,
-        error: &str,
+        failure: &JobFailure,
     ) -> Result<JobState, JobsError> {
         let mut parameters = SqlParameters::new();
         let pending = parameters.push_text(JobState::Pending.as_str());
         let failed = parameters.push_text(JobState::Failed.as_str());
-        let error = parameters.push_text(error);
+        let error = parameters.push_text(&failure.to_string());
         let delay = parameters.push_value(
             &FieldKind::Float,
             &Value::Float(RetryBackoff::delay(job.attempt).as_secs_f64()),

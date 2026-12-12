@@ -8,6 +8,10 @@ pub(crate) struct FailingJob;
 
 impl FailingJob {
     pub(crate) const MESSAGE: &'static str = "the job failed on purpose";
+
+    pub(crate) fn error() -> OrmError {
+        OrmError::Core(CrisolError::Validation(Self::MESSAGE.to_owned()))
+    }
 }
 
 impl JobHandler for FailingJob {
@@ -22,9 +26,7 @@ impl JobHandler for FailingJob {
     ) -> BoxFuture<'a, Result<(), OrmError>> {
         Box::pin(async move {
             RecordingJob::record(environment, job).await?;
-            Err(OrmError::Core(CrisolError::Validation(
-                Self::MESSAGE.to_owned(),
-            )))
+            Err(Self::error())
         })
     }
 }

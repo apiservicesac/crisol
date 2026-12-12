@@ -4,7 +4,7 @@ use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, JobHandler};
 use crisol_security::UserContextLoader;
 
-use crate::{ClaimedJob, JobOutcome, JobRuntime, JobState, JobsError};
+use crate::{ClaimedJob, JobFailure, JobOutcome, JobRuntime, JobState, JobsError};
 
 #[derive(Clone)]
 pub struct JobExecutor {
@@ -21,7 +21,9 @@ impl JobExecutor {
         let registry = self.runtime.registry.current();
         let Some(handler) = registry.job_handler(&job.handler).cloned() else {
             let error = JobsError::UnknownHandler(job.handler.clone());
-            return self.record_failure(job, &error.to_string()).await;
+            return self
+                .record_failure(job, &JobFailure::Preparation(error))
+                .await;
         };
         let mut environment =
             Environment::begin_with(registry, &self.runtime.pool, &self.runtime.services).await?;
@@ -31,28 +33,32 @@ impl JobExecutor {
         }
         let environment = match self.prepare(environment, job).await {
             Ok(environment) => environment,
-            Err(error) => return self.record_failure(job, &error.to_string()).await,
+            Err(error) => {
+                return self
+                    .record_failure(job, &JobFailure::Preparation(error))
+                    .await;
+            }
         };
-        let error = match self.run(environment, handler.as_ref(), job).await {
+        let failure = match self.run(environment, handler.as_ref(), job).await {
             Ok(()) => return Ok(JobState::Done),
-            Err(error) => error,
+            Err(failure) => failure,
         };
-        self.record_failure(job, &error).await
+        self.record_failure(job, &failure).await
     }
 
     pub(crate) async fn record_failure(
         &self,
         job: &ClaimedJob,
-        error: &str,
+        failure: &JobFailure,
     ) -> Result<JobState, JobsError> {
-        tracing::warn!(job_id = job.id, handler = %job.handler, attempt = job.attempt, %error, "job failed");
+        tracing::warn!(job_id = job.id, handler = %job.handler, attempt = job.attempt, error = %failure, "job failed");
         let mut environment = Environment::begin_with(
             self.runtime.registry.current(),
             &self.runtime.pool,
             &self.runtime.services,
         )
         .await?;
-        let state = JobOutcome::fail(&mut environment, job, error).await?;
+        let state = JobOutcome::fail(&mut environment, job, failure).await?;
         environment.commit().await?;
         Ok(state)
     }
@@ -62,28 +68,25 @@ impl JobExecutor {
         mut environment: Environment,
         handler: &dyn JobHandler,
         job: &ClaimedJob,
-    ) -> Result<(), String> {
+    ) -> Result<(), JobFailure> {
         let run = job.run();
         match tokio::time::timeout(self.timeout, handler.run(&mut environment, &run)).await {
             Ok(Ok(())) => {}
             Ok(Err(error)) => {
                 let _ = environment.rollback().await;
-                return Err(error.to_string());
+                return Err(JobFailure::Handler(error));
             }
             Err(_) => {
-                return Err(format!(
-                    "The job ran longer than {} seconds.",
-                    self.timeout.as_secs()
-                ));
+                return Err(JobFailure::Timeout(self.timeout));
             }
         }
         JobOutcome::succeed(&mut environment, job)
             .await
-            .map_err(|error| error.to_string())?;
+            .map_err(JobFailure::Commit)?;
         environment
             .commit()
             .await
-            .map_err(|error| error.to_string())
+            .map_err(|error| JobFailure::Commit(error.into()))
     }
 
     async fn prepare(
