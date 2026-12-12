@@ -3,6 +3,7 @@ use axum::extract::State;
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use crisol_core::{Domain, ServerDateFormat, Value};
+use crisol_loader::Language;
 use crisol_orm::{Environment, SearchOptions};
 use crisol_security::{AttemptKind, Authenticator, DeviceTracker, SecurityError, UserContext};
 use serde_json::{Value as JsonValue, json};
@@ -19,7 +20,6 @@ pub(crate) struct SessionEndpoints;
 
 impl SessionEndpoints {
     pub(crate) const COMPANY_MODEL: &'static str = "res.company";
-    pub(crate) const LANGUAGE_MODEL: &'static str = "res.lang";
 
     pub(crate) async fn login(
         State(state): State<ServerState>,
@@ -188,7 +188,7 @@ impl SessionEndpoints {
             .as_superuser(async |environment| {
                 environment
                     .search_read(
-                        Self::LANGUAGE_MODEL,
+                        Language::NAME,
                         &Domain::equal("code", json!(lang)),
                         &["date_format", "time_format"],
                         &SearchOptions::new().limit(1),

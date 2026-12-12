@@ -2,17 +2,15 @@ use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_orm::{Environment, ModelSchema, SearchOptions};
 use serde_json::json;
 
-use crate::{LoaderError, TranslationCatalog, TranslationImporter, TranslationOverwrite};
+use crate::{Language, LoaderError, TranslationCatalog, TranslationImporter, TranslationOverwrite};
 
 pub struct LanguageInstaller;
 
 impl LanguageInstaller {
-    pub const LANGUAGE_MODEL: &'static str = "res.lang";
-
     pub async fn active_codes(environment: &mut Environment) -> Result<Vec<String>, LoaderError> {
         let rows = environment
             .search_read(
-                Self::LANGUAGE_MODEL,
+                Language::NAME,
                 &Domain::all(),
                 &["code"],
                 &SearchOptions::new().order(Order::by("id")),
@@ -34,7 +32,7 @@ impl LanguageInstaller {
         let domain = Domain::is_in("code", json!(codes));
         let found = environment
             .search_read(
-                Self::LANGUAGE_MODEL,
+                Language::NAME,
                 &domain,
                 &["code"],
                 &SearchOptions::new().include_archived(),
@@ -57,7 +55,7 @@ impl LanguageInstaller {
             .filter_map(|row| row.get("id").and_then(Value::as_integer))
             .collect();
         environment
-            .browse(Self::LANGUAGE_MODEL, ids)
+            .browse(Language::NAME, ids)
             .write(
                 environment,
                 FieldValues::new().with(ModelSchema::ACTIVE, true),

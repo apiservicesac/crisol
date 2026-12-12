@@ -24,7 +24,7 @@ pub use install::{
 };
 pub use loader_error::LoaderError;
 pub use models::{
-    InstalledModule, ModuleCategory, ModuleDependency, ReflectedField, ReflectedModel,
+    InstalledModule, Language, ModuleCategory, ModuleDependency, ReflectedField, ReflectedModel,
     ReflectedSelection, View, ViewMode,
 };
 pub(crate) use models::{ViewModeComputer, ViewTypeComputer};

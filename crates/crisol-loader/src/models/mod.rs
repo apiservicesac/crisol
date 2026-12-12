@@ -1,4 +1,5 @@
 mod installed_module;
+mod language;
 mod module_category;
 mod module_dependency;
 mod reflected_field;
@@ -10,6 +11,7 @@ mod view_mode_computer;
 mod view_type_computer;
 
 pub use installed_module::InstalledModule;
+pub use language::Language;
 pub use module_category::ModuleCategory;
 pub use module_dependency::ModuleDependency;
 pub use reflected_field::ReflectedField;

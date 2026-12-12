@@ -1,5 +1,5 @@
 use crisol_loader::{
-    InstalledModule, ModuleCategory, ModuleDependency, ReflectedField, ReflectedModel,
+    InstalledModule, Language, ModuleCategory, ModuleDependency, ReflectedField, ReflectedModel,
     ReflectedSelection, View,
 };
 use std::sync::Arc;
@@ -22,10 +22,10 @@ use crate::models::{
     ApiKeyDescription, ApiKeyShow, Attachment, Bank, Company, ConfigParameter, ConfigSettings,
     Country, CountryGroup, CountryState, CronUser, Currency, CurrencyRate, DecimalPrecision,
     DefaultValue, Device, DeviceLog, FieldPermission, Filter, Grant, Group, GroupPrivilege,
-    IdentityCheckWizard, JobUser, Language, MailServer, Menu, ModuleButtons, ModuleUninstall,
-    OwnPasswordChange, PaperFormat, Partner, PartnerBank, PartnerCategory, PartnerIndustry,
-    PermissionState, ReflectedFieldAccess, ReportAction, Sequence, SequenceDateRange, Session,
-    User, UserLog, UserSettings, WindowAction,
+    IdentityCheckWizard, JobUser, LanguageFormatFields, MailServer, Menu, ModuleButtons,
+    ModuleUninstall, OwnPasswordChange, PaperFormat, Partner, PartnerBank, PartnerCategory,
+    PartnerIndustry, PermissionState, ReflectedFieldAccess, ReportAction, Sequence,
+    SequenceDateRange, Session, User, UserLog, UserSettings, WindowAction,
 };
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, BaseUrlRecorder, DecimalPrecisions, DefaultValues,
@@ -56,6 +56,7 @@ impl Module for BaseModule {
         registry.model(CountryState::definition());
         registry.model(CountryGroup::definition());
         registry.model(Language::definition());
+        registry.extend(LanguageFormatFields::extension());
         registry.model(Company::definition());
         registry.model(Attachment::definition());
         registry.model(Partner::definition());

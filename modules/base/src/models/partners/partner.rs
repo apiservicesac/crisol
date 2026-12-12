@@ -1,12 +1,12 @@
 use crisol_core::typed::{Html, Image, Many2many, Many2one, One2many};
 use crisol_core::{Domain, FieldValues, Order, Value};
+use crisol_loader::Language;
 use crisol_macros::{methods, model};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 
 use crate::models::{
     CommercialCompanyName, CommercialPartner, Company, CompanyType, Country, CountryState,
-    Language, PartnerBank, PartnerCategory, PartnerCompleteName, PartnerIndustry, PartnerLanguage,
-    User,
+    PartnerBank, PartnerCategory, PartnerCompleteName, PartnerIndustry, PartnerLanguage, User,
 };
 use crate::services::{PartnerAddress, PartnerDuplicates, TimezoneOffset, Timezones};
 

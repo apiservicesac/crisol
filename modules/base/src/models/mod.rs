@@ -21,7 +21,7 @@ pub use companies::{Company, DocumentBackground, DocumentFont};
 pub use countries::{Country, CountryGroup, CountryState};
 pub use currencies::{Currency, CurrencyInverseRate, CurrencyRate, InverseRate};
 pub use ir_ui::{Filter, Menu, WindowAction};
-pub use languages::Language;
+pub use languages::LanguageFormatFields;
 pub use mail_servers::MailServer;
 pub use modules::{ModuleButtons, ModuleUninstall};
 pub use partners::{

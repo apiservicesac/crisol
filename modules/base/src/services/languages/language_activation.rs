@@ -1,7 +1,6 @@
 use crisol_core::{BoxFuture, FieldValues, Value};
+use crisol_loader::Language;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
-
-use crate::models::Language;
 
 pub struct LanguageActivation;
 

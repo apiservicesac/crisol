@@ -1,10 +1,9 @@
 use chrono::{NaiveDate, NaiveDateTime};
 use crisol_core::{Domain, ServerDateFormat, Value};
+use crisol_loader::Language;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use rust_decimal::Decimal;
 use serde_json::json;
-
-use crate::models::Language;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LanguageFormats {
