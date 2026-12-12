@@ -2,8 +2,8 @@ use crisol_loader::ReflectedField;
 use std::collections::HashMap;
 
 use crisol_core::{Domain, DomainOperator, FieldValues, Order, Value};
-use crisol_module_base::models::{Attachment, Partner, User};
-use crisol_orm::{Environment, Operation, OrmError, RecordSet, SearchOptions};
+use crisol_module_base::models::{Partner, User};
+use crisol_orm::{Attachment, Environment, Operation, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
 
 use super::CurrentPartner;

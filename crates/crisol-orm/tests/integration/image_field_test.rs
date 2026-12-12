@@ -6,7 +6,8 @@ use crisol_core::{
     CrisolError, Domain, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value,
 };
 use crisol_orm::{
-    AttachmentStore, DiskAttachmentStore, Module, OrmError, RegistryBuilder, SearchOptions,
+    Attachment, AttachmentStore, DiskAttachmentStore, Module, OrmError, RegistryBuilder,
+    SearchOptions,
 };
 use crisol_transport::ImageProcessor;
 use image::{DynamicImage, ImageFormat, RgbImage};
@@ -19,17 +20,7 @@ impl Module for GalleryModule {
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
-        registry.model(
-            ModelDefinition::new("ir.attachment", "Attachment")
-                .field(FieldDefinition::char("name"))
-                .field(FieldDefinition::char("res_model"))
-                .field(FieldDefinition::char("res_field"))
-                .field(FieldDefinition::integer("res_id"))
-                .field(FieldDefinition::char("type"))
-                .field(FieldDefinition::char("checksum"))
-                .field(FieldDefinition::integer("file_size"))
-                .field(FieldDefinition::char("mimetype")),
-        );
+        registry.model(Attachment::definition());
         registry.model(
             ModelDefinition::new("gallery.item", "Item")
                 .field(FieldDefinition::char("name"))

@@ -1,11 +1,10 @@
 use std::sync::Arc;
 
 use crisol_core::{CrisolError, Domain, FieldValues, Value};
-use crisol_orm::{AttachmentStore, Environment, OrmError, SearchOptions};
+use crisol_orm::{Attachment, AttachmentStore, Environment, OrmError, SearchOptions};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue, ValueDisplay};
 use serde_json::json;
 
-use crate::models::Attachment;
 use crate::services::{QwebRendering, ReportDefinition};
 
 pub struct ReportAttachments;

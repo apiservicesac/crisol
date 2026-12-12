@@ -4,8 +4,8 @@ use std::hash::{BuildHasher, Hasher};
 
 use chrono::Utc;
 use crisol_core::{FieldValues, Value};
-use crisol_module_base::models::{Attachment, Partner};
-use crisol_orm::{Environment, OrmError};
+use crisol_module_base::models::Partner;
+use crisol_orm::{Attachment, Environment, OrmError};
 use serde_json::json;
 
 use super::{CurrentPartner, FollowerSubscriptions, PostedMessage, RecipientNotifier};

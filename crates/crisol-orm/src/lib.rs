@@ -4,7 +4,7 @@
 extern crate self as crisol_orm;
 
 mod access;
-mod attachment;
+mod attachments;
 mod environment;
 mod error;
 mod external_identifiers;
@@ -21,8 +21,9 @@ pub use access::{
     AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, NamedPermission, Operation,
     OperationName,
 };
-pub use attachment::{
-    AttachmentGarbageCollector, AttachmentStore, DiskAttachmentStore, FieldAttachments,
+pub(crate) use attachments::FieldAttachments;
+pub use attachments::{
+    Attachment, AttachmentGarbageCollector, AttachmentKind, AttachmentStore, DiskAttachmentStore,
     StoredContent,
 };
 pub use environment::{

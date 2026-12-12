@@ -7,7 +7,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use crisol_core::{Domain, FieldValues, Order, StoredDomain, Value};
 use crisol_loader::ReflectedModel;
-use crisol_orm::{Environment, ExternalIdentifierStore, Operation, SearchOptions};
+use crisol_orm::{Attachment, Environment, ExternalIdentifierStore, Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
 
 use crate::content::{ContentDisposition, ContentResponse};
@@ -21,7 +21,6 @@ impl ReportEndpoints {
     pub(crate) const REPORT_MODEL: &'static str = "ir.actions.report";
     pub(crate) const RENDER_METHOD: &'static str = "render_report";
     pub(crate) const JOB_MODEL: &'static str = "crisol.job";
-    pub(crate) const ATTACHMENT_MODEL: &'static str = "ir.attachment";
 
     pub(crate) async fn list(
         mut scope: RequestScope,
@@ -183,7 +182,7 @@ impl ReportEndpoints {
             .and(Domain::equal("res_id", json!(job_id)));
         let file = environment
             .search_read(
-                Self::ATTACHMENT_MODEL,
+                Attachment::NAME,
                 &domain,
                 &["name", "mimetype", "checksum"],
                 &SearchOptions::new().limit(1),

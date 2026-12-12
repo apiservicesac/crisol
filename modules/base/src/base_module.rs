@@ -8,7 +8,7 @@ use crisol_core::CodeTerm;
 use crisol_jobs::CronScheduler;
 use crisol_jobs::{Cron, CronTrigger, Job};
 use crisol_macros::module;
-use crisol_orm::{ExternalIdentifierRecord, Module, ModuleMigration, RegistryBuilder};
+use crisol_orm::{Attachment, ExternalIdentifierRecord, Module, ModuleMigration, RegistryBuilder};
 use crisol_transport::ImageProcessor;
 
 use crate::jobs::{
@@ -19,13 +19,13 @@ use crate::jobs::{
 use crate::migrations::{CreateUserSettings, MarkImportedGrants};
 use crate::models::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
-    ApiKeyDescription, ApiKeyShow, Attachment, Bank, Company, ConfigParameter, ConfigSettings,
-    Country, CountryGroup, CountryState, CronUser, Currency, CurrencyRate, DecimalPrecision,
-    DefaultValue, Device, DeviceLog, FieldPermission, Filter, Grant, Group, GroupPrivilege,
-    IdentityCheckWizard, JobUser, LanguageFormatFields, MailServer, Menu, ModuleButtons,
-    ModuleUninstall, OwnPasswordChange, PaperFormat, Partner, PartnerBank, PartnerCategory,
-    PartnerIndustry, PermissionState, ReflectedFieldAccess, ReportAction, Sequence,
-    SequenceDateRange, Session, User, UserLog, UserSettings, WindowAction,
+    ApiKeyDescription, ApiKeyShow, AttachmentDetails, Bank, Company, ConfigParameter,
+    ConfigSettings, Country, CountryGroup, CountryState, CronUser, Currency, CurrencyRate,
+    DecimalPrecision, DefaultValue, Device, DeviceLog, FieldPermission, Filter, Grant, Group,
+    GroupPrivilege, IdentityCheckWizard, JobUser, LanguageFormatFields, MailServer, Menu,
+    ModuleButtons, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner, PartnerBank,
+    PartnerCategory, PartnerIndustry, PermissionState, ReflectedFieldAccess, ReportAction,
+    Sequence, SequenceDateRange, Session, User, UserLog, UserSettings, WindowAction,
 };
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, BaseUrlRecorder, DecimalPrecisions, DefaultValues,
@@ -59,6 +59,7 @@ impl Module for BaseModule {
         registry.extend(LanguageFormatFields::extension());
         registry.model(Company::definition());
         registry.model(Attachment::definition());
+        registry.extend(AttachmentDetails::extension());
         registry.model(Partner::definition());
         registry.model(PartnerCategory::definition());
         registry.model(PartnerIndustry::definition());

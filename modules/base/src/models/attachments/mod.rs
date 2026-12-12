@@ -1,3 +1,3 @@
-mod attachment;
+mod attachment_details;
 
-pub use attachment::Attachment;
+pub use attachment_details::AttachmentDetails;

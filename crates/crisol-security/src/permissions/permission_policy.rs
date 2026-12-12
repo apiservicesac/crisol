@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use crisol_core::BoxFuture;
 use crisol_orm::sql::SqlFragment;
 use crisol_orm::{
-    AccessPolicy, AccessRule, Environment, FieldAccess, FieldAttachments, Operation, OrmError,
+    AccessPolicy, AccessRule, Attachment, Environment, FieldAccess, Operation, OrmError,
 };
 
 use crate::{
@@ -98,7 +98,7 @@ impl PermissionPolicy {
             let mut rule = self
                 .compile(environment, model, operation, &permissions.grants, depth)
                 .await?;
-            if model == FieldAttachments::MODEL && rule.allowed {
+            if model == Attachment::NAME && rule.allowed {
                 let attachments =
                     AttachmentRule::predicate(self, environment, operation, depth).await?;
                 rule.predicate = Some(match rule.predicate.take() {

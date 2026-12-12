@@ -3,28 +3,14 @@ use std::collections::{BTreeMap, HashMap};
 use crisol_core::{CrisolError, FieldDefinition, FieldKind};
 use sqlx::Row;
 
-use super::StoredContent;
+use super::{Attachment, AttachmentKind, StoredContent};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError, Registry};
 
-pub struct FieldAttachments;
+pub(crate) struct FieldAttachments;
 
 impl FieldAttachments {
-    pub const MODEL: &'static str = "ir.attachment";
-    pub const TABLE: &'static str = "ir_attachment";
-    pub(crate) const REQUIRED_FIELDS: [&'static str; 8] = [
-        "name",
-        "res_model",
-        "res_field",
-        "res_id",
-        "type",
-        "checksum",
-        "file_size",
-        "mimetype",
-    ];
-    pub const BINARY_TYPE: &'static str = "binary";
-
-    pub fn validate(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
+    pub(crate) fn validate(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
         let owner = models.values().find_map(|schema| {
             schema
                 .fields()
@@ -35,22 +21,13 @@ impl FieldAttachments {
         let Some(owner) = owner else {
             return Ok(());
         };
-        let Some(attachment) = models.get(Self::MODEL) else {
-            return Err(CrisolError::InvalidDefinition(format!(
-                "`{owner}` keeps its content in `{}`, which no module declares (install base)",
-                Self::MODEL
-            )));
-        };
-        match Self::REQUIRED_FIELDS
-            .iter()
-            .find(|name| !attachment.field(name).is_ok_and(|field| field.has_column()))
-        {
-            Some(missing) => Err(CrisolError::InvalidDefinition(format!(
-                "`{}` needs a stored `{missing}` field to keep binary fields",
-                Self::MODEL
-            ))),
-            None => Ok(()),
+        if models.contains_key(Attachment::NAME) {
+            return Ok(());
         }
+        Err(CrisolError::InvalidDefinition(format!(
+            "`{owner}` keeps its content in `{}`, which no module declares (install base)",
+            Attachment::NAME
+        )))
     }
 
     pub(crate) async fn read(
@@ -81,7 +58,7 @@ impl FieldAttachments {
         Ok(references)
     }
 
-    pub async fn replace(
+    pub(crate) async fn replace(
         environment: &mut Environment,
         model: &str,
         field_name: &str,
@@ -126,7 +103,7 @@ impl FieldAttachments {
         let mut parameters = SqlParameters::new();
         let model_parameter = parameters.push_text(model);
         let field_parameter = parameters.push_text(field_name);
-        let type_parameter = parameters.push_text(Self::BINARY_TYPE);
+        let type_parameter = parameters.push_text(AttachmentKind::Binary.code());
         let user_parameter = parameters.push_value(&FieldKind::Integer, &user)?;
         let ids = parameters.push_ids(&filled.iter().map(|(id, _)| *id).collect::<Vec<_>>());
         let checksums = parameters.push_array(ColumnValues::Text(
@@ -168,7 +145,7 @@ impl FieldAttachments {
         model: &str,
         ids: &[i64],
     ) -> Result<(), OrmError> {
-        if model == Self::MODEL || !Self::is_installed(environment.registry()) {
+        if model == Attachment::NAME || !Self::is_installed(environment.registry()) {
             return Ok(());
         }
         let mut parameters = SqlParameters::new();
@@ -203,10 +180,10 @@ impl FieldAttachments {
     }
 
     pub(crate) fn is_installed(registry: &Registry) -> bool {
-        registry.model(Self::MODEL).is_ok()
+        registry.model(Attachment::NAME).is_ok()
     }
 
     fn table() -> Result<String, OrmError> {
-        Ok(SqlIdentifier::quote(Self::TABLE)?)
+        Ok(SqlIdentifier::quote(Attachment::TABLE)?)
     }
 }

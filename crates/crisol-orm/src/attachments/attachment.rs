@@ -1,15 +1,12 @@
-use crisol_core::typed::Many2one;
 use crisol_macros::model;
 
-use crate::models::Company;
+use super::AttachmentKind;
 
 #[model(name = "ir.attachment", description = "Attachment", order = "id desc")]
 pub struct Attachment {
     pub id: i64,
     #[field(help = "File name of the attachment", required, index = "trigram")]
     pub name: String,
-    #[field(text)]
-    pub description: Option<String>,
     #[field(
         string = "Resource Model",
         help = "The database object this attachment will be attached to.",
@@ -30,15 +27,13 @@ pub struct Attachment {
         model_field = "res_model"
     )]
     pub res_id: Option<i64>,
-    #[field(string = "Company")]
-    pub company_id: Many2one<Company>,
     #[field(
-        selection = [("url", "URL"), ("binary", "File")],
-        default = "binary",
+        selection,
+        default = AttachmentKind::Binary,
         required,
         help = "You can either upload a file from your computer or copy/paste an internet link to your file."
     )]
-    pub r#type: String,
+    pub r#type: AttachmentKind,
     #[field(string = "Url", index)]
     pub url: Option<String>,
     #[field(
@@ -47,13 +42,6 @@ pub struct Attachment {
         default = false
     )]
     pub public: bool,
-    #[field(
-        string = "Access Token",
-        help = "Token giving read access to this attachment through its link",
-        sensitive,
-        readonly
-    )]
-    pub access_token: Option<String>,
     #[field(
         string = "Checksum/SHA256",
         help = "SHA-256 of the content: its address in the attachment store",

@@ -7,7 +7,7 @@ use crisol_core::{
     ModuleManifest, Order, Value,
 };
 use crisol_orm::{
-    AttachmentGarbageCollector, AttachmentStore, DiskAttachmentStore, Module, OrmError,
+    Attachment, AttachmentGarbageCollector, AttachmentStore, DiskAttachmentStore, Module, OrmError,
     RegistryBuilder, SearchOptions,
 };
 use serde_json::json;
@@ -22,7 +22,7 @@ impl Module for DocumentModule {
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
-        registry.model(attachment_model());
+        registry.model(Attachment::definition());
         registry.model(
             ModelDefinition::new("document.file", "Document")
                 .field(FieldDefinition::char("name"))
@@ -30,18 +30,6 @@ impl Module for DocumentModule {
                 .field(FieldDefinition::image("logo").max_bytes(100)),
         );
     }
-}
-
-fn attachment_model() -> ModelDefinition {
-    ModelDefinition::new("ir.attachment", "Attachment")
-        .field(FieldDefinition::char("name"))
-        .field(FieldDefinition::char("res_model"))
-        .field(FieldDefinition::char("res_field"))
-        .field(FieldDefinition::integer("res_id"))
-        .field(FieldDefinition::char("type"))
-        .field(FieldDefinition::char("checksum"))
-        .field(FieldDefinition::integer("file_size"))
-        .field(FieldDefinition::char("mimetype"))
 }
 
 struct LooseModule;

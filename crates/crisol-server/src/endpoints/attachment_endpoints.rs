@@ -3,7 +3,7 @@ use axum::extract::{Multipart, Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Redirect, Response};
 use crisol_core::{BaseGroups, FieldValues, Value};
-use crisol_orm::{Environment, FieldAttachments, ModelSchema, Operation};
+use crisol_orm::{Attachment, AttachmentKind, Environment, ModelSchema, Operation};
 use crisol_transport::MimeSniffer;
 use serde_json::json;
 use subtle::ConstantTimeEq;
@@ -17,7 +17,6 @@ use crate::{ApiError, ApiResult, ServerState};
 pub(crate) struct AttachmentEndpoints;
 
 impl AttachmentEndpoints {
-    pub(crate) const MODEL: &'static str = FieldAttachments::MODEL;
     pub(crate) const UPLOAD_FIELDS: [&'static str; 7] = [
         "name",
         "mimetype",
@@ -36,7 +35,7 @@ impl AttachmentEndpoints {
         mut scope: RequestScope,
         multipart: Multipart,
     ) -> ApiResult {
-        scope.ensure(Self::MODEL, &Operation::Create).await?;
+        scope.ensure(Attachment::NAME, &Operation::Create).await?;
         let form = UploadForm::read(multipart, state.max_upload_bytes).await?;
         if form.files.is_empty() {
             return Err(ApiError::bad_request("send at least one `file` part"));
@@ -63,7 +62,7 @@ impl AttachmentEndpoints {
             }
             let mut row = FieldValues::new()
                 .with("name", file.name.as_str())
-                .with("type", FieldAttachments::BINARY_TYPE)
+                .with("type", AttachmentKind::Binary)
                 .with("checksum", checksum)
                 .with(
                     "file_size",
@@ -84,14 +83,14 @@ impl AttachmentEndpoints {
         let created = scope
             .environment
             // Users cannot write the content fields; access to the record was checked above.
-            .as_superuser(async |environment| environment.create(Self::MODEL, rows).await)
+            .as_superuser(async |environment| environment.create(Attachment::NAME, rows).await)
             .await;
         let created = created?;
         let records = created
             .read(&mut scope.environment, &Self::UPLOAD_FIELDS)
             .await?;
         let registry = state.registry.current();
-        let schema = registry.model(Self::MODEL)?;
+        let schema = registry.model(Attachment::NAME)?;
         let attachments =
             RecordSerializer::serialize(&mut scope.environment, schema, &records).await?;
         scope.commit().await?;
@@ -116,7 +115,7 @@ impl AttachmentEndpoints {
                 if !Self::token_matches(&attachment, &query) {
                     scope
                         .environment
-                        .browse(Self::MODEL, vec![id])
+                        .browse(Attachment::NAME, vec![id])
                         .read(&mut scope.environment, &[ModelSchema::ID])
                         .await
                         .map_err(|_| Self::unavailable())?;
@@ -138,7 +137,7 @@ impl AttachmentEndpoints {
         };
         environment.rollback().await?;
         let text = |field: &str| attachment.get(field).and_then(Value::as_text);
-        if text("type") == Some("url") {
+        if text("type") == Some(AttachmentKind::Url.code()) {
             return match text("url") {
                 _ if !logged_in => Err(ApiError::not_authenticated()),
                 Some(url) if url.starts_with("https://") || url.starts_with("http://") => {
@@ -205,7 +204,7 @@ impl AttachmentEndpoints {
 
     async fn attachment(environment: &mut Environment, id: i64) -> Result<FieldValues, ApiError> {
         let mut rows = environment
-            .browse(Self::MODEL, vec![id])
+            .browse(Attachment::NAME, vec![id])
             .read(environment, &Self::CONTENT_FIELDS)
             .await?;
         rows.pop().ok_or_else(Self::unavailable)

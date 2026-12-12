@@ -3,7 +3,7 @@ use std::time::{Duration, SystemTime};
 
 use sqlx::Row;
 
-use super::{AttachmentStore, FieldAttachments};
+use super::{Attachment, AttachmentStore};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, OrmError};
 
@@ -34,7 +34,7 @@ impl AttachmentGarbageCollector {
     async fn referenced(environment: &mut Environment) -> Result<HashSet<String>, OrmError> {
         let sql = format!(
             "SELECT DISTINCT \"checksum\" FROM {} WHERE \"checksum\" IS NOT NULL",
-            SqlIdentifier::quote(FieldAttachments::TABLE)?
+            SqlIdentifier::quote(Attachment::TABLE)?
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, SqlParameters::new()))

@@ -1,8 +1,8 @@
 use chrono::{Duration, Utc};
 use crisol_core::{Domain, FieldValues, Order, Value};
-use crisol_module_base::models::{Attachment, MailServer};
+use crisol_module_base::models::MailServer;
 use crisol_module_base::services::{ConfigParameters, MailServerSettings};
-use crisol_orm::{Environment, OrmError, SearchOptions};
+use crisol_orm::{Attachment, Environment, OrmError, SearchOptions};
 use crisol_transport::{
     DeliveryFailure, OutgoingAttachment, OutgoingEmail, SmtpDelivery, SmtpSettings,
 };

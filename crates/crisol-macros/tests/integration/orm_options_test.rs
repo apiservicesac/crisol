@@ -4,11 +4,11 @@ use crate::support::TestDatabase;
 use chrono::{DateTime, NaiveDate, Utc};
 use crisol_core::typed::{Binary, Html, Image, Many2one, Properties};
 use crisol_core::{
-    CodeTerm, CrisolError, DynamicDefault, ExternalIdentifier, FieldDefault, FieldDefinition,
-    FieldKind, FieldValues, ModelDefinition, ModuleManifest, OnDelete, UserMessage, Value,
+    CodeTerm, CrisolError, DynamicDefault, ExternalIdentifier, FieldDefault, FieldKind,
+    FieldValues, ModuleManifest, OnDelete, UserMessage, Value,
 };
 use crisol_macros::{extend, methods, model};
-use crisol_orm::{DiskAttachmentStore, Module, OrmError, RegistryBuilder};
+use crisol_orm::{Attachment, DiskAttachmentStore, Module, OrmError, RegistryBuilder};
 
 const PIXEL_PNG: &[u8] = b"\x89\x50\x4e\x47\x0d\x0a\x1a\x0a\x00\x00\x00\x0d\x49\x48\x44\x52\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\x0d\x49\x44\x41\x54\x78\xda\x63\xfc\xcf\xc0\x50\x0f\x00\x04\x85\x01\x80\x84\xa9\x8c\x21\x00\x00\x00\x00\x49\x45\x4e\x44\xae\x42\x60\x82";
 
@@ -164,17 +164,7 @@ impl Module for OptionsModule {
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
-        registry.model(
-            ModelDefinition::new("ir.attachment", "Attachment")
-                .field(FieldDefinition::char("name"))
-                .field(FieldDefinition::char("res_model"))
-                .field(FieldDefinition::char("res_field"))
-                .field(FieldDefinition::integer("res_id"))
-                .field(FieldDefinition::char("type"))
-                .field(FieldDefinition::char("checksum"))
-                .field(FieldDefinition::integer("file_size"))
-                .field(FieldDefinition::char("mimetype")),
-        );
+        registry.model(Attachment::definition());
         registry.model(Country::definition());
         registry.model(Partner::definition());
         registry.model(User::definition());

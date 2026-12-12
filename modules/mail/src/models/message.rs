@@ -1,7 +1,8 @@
 use chrono::{DateTime, Utc};
 use crisol_core::typed::{Html, Many2many, Many2one, One2many};
 use crisol_macros::model;
-use crisol_module_base::models::{Attachment, MailServer, Partner};
+use crisol_module_base::models::{MailServer, Partner};
+use crisol_orm::Attachment;
 
 use super::{ActivityType, MessagePreview, MessageSubtype, Notification, TrackingValue};
 

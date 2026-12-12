@@ -1,8 +1,7 @@
 use std::collections::HashMap;
 
 use crisol_core::{Domain, Value};
-use crisol_module_base::models::Attachment;
-use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
+use crisol_orm::{Attachment, ComputeArguments, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
 use super::{CurrentPartner, FollowerSubscriptions};

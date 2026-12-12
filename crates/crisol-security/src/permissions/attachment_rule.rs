@@ -1,6 +1,6 @@
 use crisol_core::{BaseGroups, FieldKind, Value};
 use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters};
-use crisol_orm::{Environment, FieldAttachments, ModelSchema, Operation};
+use crisol_orm::{Attachment, Environment, ModelSchema, Operation};
 
 use crate::{
     DocumentRule, GrantCompiler, PermissionPolicy, PermissionSubject, PredicateAlgebra,
@@ -32,7 +32,7 @@ impl AttachmentRule {
                 DocumentRule::predicate(
                     policy,
                     environment,
-                    FieldAttachments::MODEL,
+                    Attachment::NAME,
                     Self::RES_ID,
                     Self::RES_MODEL,
                     operation,

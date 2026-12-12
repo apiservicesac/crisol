@@ -1,9 +1,8 @@
 use crisol_core::{BoxFuture, CrisolError, FieldValues};
 use crisol_jobs::{Job, JobQueue, NewJob};
-use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
+use crisol_orm::{Attachment, Environment, JobHandler, JobRun, OrmError};
 use serde_json::json;
 
-use crate::models::Attachment;
 use crate::services::ReportRenderer;
 
 pub struct ReportBatch;

@@ -15,7 +15,7 @@ mod sequences;
 mod settings;
 mod users;
 
-pub use attachments::Attachment;
+pub use attachments::AttachmentDetails;
 pub use automation::{CronUser, JobUser};
 pub use companies::{Company, DocumentBackground, DocumentFont};
 pub use countries::{Country, CountryGroup, CountryState};
