@@ -1,4 +1,7 @@
+use chrono::{DateTime, Utc};
+
 use super::DomainCondition;
+use crate::Value;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Domain {
@@ -29,6 +32,22 @@ impl Domain {
 
     pub fn is_in(path: &str, values: serde_json::Value) -> Self {
         Self::condition(path, super::DomainOperator::In, values)
+    }
+
+    pub fn later_than(path: &str, moment: DateTime<Utc>) -> Self {
+        Self::moment(path, super::DomainOperator::Greater, moment)
+    }
+
+    pub fn since(path: &str, moment: DateTime<Utc>) -> Self {
+        Self::moment(path, super::DomainOperator::GreaterOrEqual, moment)
+    }
+
+    pub fn until(path: &str, moment: DateTime<Utc>) -> Self {
+        Self::moment(path, super::DomainOperator::LessOrEqual, moment)
+    }
+
+    fn moment(path: &str, operator: super::DomainOperator, moment: DateTime<Utc>) -> Self {
+        Self::condition(path, operator, Value::DateTime(moment).to_json())
     }
 
     pub fn or(self, other: Self) -> Self {

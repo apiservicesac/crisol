@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{Domain, DomainOperator, FieldValues, Order, Value};
+use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_module_base::models::{Attachment, MailServer};
 use crisol_module_base::services::{ConfigParameters, MailServerSettings};
 use crisol_orm::{Environment, OrmError, SearchOptions};
@@ -25,11 +25,8 @@ impl MailQueue {
 
     pub async fn process(environment: &mut Environment) -> Result<usize, OrmError> {
         let domain = Domain::equal("state", json!(Self::OUTGOING)).and(
-            Domain::equal("scheduled_date", json!(false)).or(Domain::condition(
-                "scheduled_date",
-                DomainOperator::LessOrEqual,
-                json!(Utc::now().to_rfc3339()),
-            )),
+            Domain::equal("scheduled_date", json!(false))
+                .or(Domain::until("scheduled_date", Utc::now())),
         );
         let due = environment
             .as_superuser(async |environment| {

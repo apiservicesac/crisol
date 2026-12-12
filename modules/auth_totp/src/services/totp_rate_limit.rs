@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{CodeTerm, Domain, DomainOperator, FieldKind, FieldValues, Value};
+use crisol_core::{CodeTerm, Domain, FieldKind, FieldValues, Value};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
@@ -33,11 +33,7 @@ impl TotpRateLimit {
         let since = Utc::now() - Duration::seconds(Self::INTERVAL_SECONDS);
         let domain = Domain::equal("user_id", json!(user_id))
             .and(Domain::equal("limit_type", json!(limit_type)))
-            .and(Domain::condition(
-                "create_date",
-                DomainOperator::GreaterOrEqual,
-                json!(since.to_rfc3339()),
-            ));
+            .and(Domain::since("create_date", since));
         Self::serialize(environment, user_id, limit_type).await?;
 
         environment

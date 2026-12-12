@@ -92,11 +92,7 @@ impl Authenticator {
     ) -> Result<(i64, i64), SecurityError> {
         let domain = Domain::equal("token_hash", json!(token.digest()))
             .and(Domain::equal("second_factor_pending", json!(true)))
-            .and(Domain::condition(
-                "expires_at",
-                DomainOperator::Greater,
-                json!(Utc::now().to_rfc3339()),
-            ));
+            .and(Domain::later_than("expires_at", Utc::now()));
         let sessions = environment
             .search_read(
                 Self::SESSION_MODEL,

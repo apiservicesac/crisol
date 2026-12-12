@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_security::SessionToken;
@@ -63,11 +63,8 @@ impl TrustedDevices {
                 json!(SessionToken::from_value(key.trim()).digest()),
             ))
             .and(
-                Domain::equal("expiration_date", json!(false)).or(Domain::condition(
-                    "expiration_date",
-                    DomainOperator::Greater,
-                    json!(Utc::now().to_rfc3339()),
-                )),
+                Domain::equal("expiration_date", json!(false))
+                    .or(Domain::later_than("expiration_date", Utc::now())),
             );
         let count = environment
             .as_superuser(async |environment| {

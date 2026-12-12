@@ -1,3 +1,4 @@
+use chrono::DateTime;
 use crisol_core::{Domain, DomainOperator, DomainParser, StoredDomain};
 use serde_json::json;
 
@@ -69,4 +70,17 @@ fn stored_domains_are_parsed_once_and_know_when_they_keep_everything() {
         Domain::equal("city", json!("Lima"))
     );
     assert!(StoredDomain::parse("[[").is_err());
+}
+
+#[test]
+fn moments_are_compared_without_spelling_their_text() {
+    let moment = DateTime::from_timestamp(1_000_000_000, 0).unwrap();
+    let text = json!("2001-09-09T01:46:40+00:00");
+    for (domain, symbol) in [
+        (Domain::later_than("expires_at", moment), ">"),
+        (Domain::since("expires_at", moment), ">="),
+        (Domain::until("expires_at", moment), "<="),
+    ] {
+        assert_eq!(domain.to_json(), json!([["expires_at", symbol, text]]));
+    }
 }

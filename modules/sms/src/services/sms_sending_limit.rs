@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{CodeTerm, Domain, DomainOperator, FieldKind, Value};
+use crisol_core::{CodeTerm, Domain, FieldKind, Value};
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::SearchOptions;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
@@ -35,11 +35,8 @@ impl SmsSendingLimit {
         }
         Self::serialize(environment, user_id).await?;
         let since = Utc::now() - Duration::hours(1);
-        let domain = Domain::equal("create_uid", json!(user_id)).and(Domain::condition(
-            "create_date",
-            DomainOperator::GreaterOrEqual,
-            json!(since.to_rfc3339()),
-        ));
+        let domain =
+            Domain::equal("create_uid", json!(user_id)).and(Domain::since("create_date", since));
         let sent = environment
             .as_superuser(async |environment| {
                 environment
