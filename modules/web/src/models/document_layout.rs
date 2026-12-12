@@ -1,5 +1,5 @@
 use crisol_core::typed::{Binary, Html, Image, Many2one};
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_macros::{methods, model};
 use crisol_module_base::models::{Company, DocumentBackground, DocumentFont, PaperFormat, View};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
@@ -115,7 +115,7 @@ impl DocumentLayout {
                         ReportLayout::NAME,
                         &Domain::all(),
                         &["view_id"],
-                        &SearchOptions::new().order("sequence, id"),
+                        &SearchOptions::new().order(Order::by("sequence").then_by("id")),
                     )
                     .await
             })

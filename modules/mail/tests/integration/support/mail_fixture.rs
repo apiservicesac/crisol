@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{DomainParser, ExternalIdentifier, FieldValues, Value};
+use crisol_core::{DomainParser, ExternalIdentifier, FieldValues, Order, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_mail::MailModule;
 use crisol_orm::{Environment, SearchOptions};
@@ -108,7 +108,7 @@ impl MailFixture {
                         model,
                         &DomainParser::parse(&domain).unwrap(),
                         fields,
-                        &SearchOptions::new().order("id"),
+                        &SearchOptions::new().order(Order::by("id")),
                     )
                     .await
                     .unwrap()

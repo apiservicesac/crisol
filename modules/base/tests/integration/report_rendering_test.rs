@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
 use crisol_module_base::BaseModule;
 use crisol_module_base::jobs::ReportBatch;
@@ -130,7 +130,7 @@ async fn reports_print_html_and_pdf_with_attachments() {
             "ir.attachment",
             &Domain::equal("res_model", json!("res.partner")),
             &["name", "res_id", "mimetype"],
-            &SearchOptions::new().order("id"),
+            &SearchOptions::new().order(Order::by("id")),
         )
         .await
         .unwrap();

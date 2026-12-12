@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, DomainOperator, FieldValues, Order, Value};
 use crisol_module_mail::models::Notification;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
@@ -34,7 +34,9 @@ impl SmsQueue {
                     .search(
                         Sms::NAME,
                         &domain,
-                        &SearchOptions::new().order("id").limit(Self::BATCH_SIZE),
+                        &SearchOptions::new()
+                            .order(Order::by("id"))
+                            .limit(Self::BATCH_SIZE),
                     )
                     .await
             })

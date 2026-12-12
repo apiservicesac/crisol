@@ -1,4 +1,4 @@
-use crisol_core::{FieldValues, Value};
+use crisol_core::{FieldValues, Order, Value};
 use crisol_module_base::services::ReportHtmlParts;
 
 use crate::support::WebFixture;
@@ -70,7 +70,7 @@ async fn documents_print_in_the_company_layout() {
             "report.layout",
             &crisol_core::Domain::all(),
             &["name"],
-            &crisol_orm::SearchOptions::new().order("sequence"),
+            &crisol_orm::SearchOptions::new().order(Order::by("sequence")),
         )
         .await
         .unwrap();

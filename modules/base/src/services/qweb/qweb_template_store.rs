@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crisol_core::{CrisolError, Domain, ExternalIdentifier, FieldValues, Value};
+use crisol_core::{CrisolError, Domain, ExternalIdentifier, FieldValues, Order, Value};
 use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_qweb::{CompiledTemplate, TemplateCompiler};
@@ -83,7 +83,7 @@ impl QwebTemplateStore {
                     View::NAME,
                     &domain,
                     &["inherit_id", "priority", "arch_db"],
-                    &SearchOptions::new().order("id"),
+                    &SearchOptions::new().order(Order::by("id")),
                 )
                 .await?;
             parents = children

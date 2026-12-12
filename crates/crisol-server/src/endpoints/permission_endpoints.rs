@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, State};
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Operation, SearchOptions};
 use crisol_security::{GrantLoader, PermissionExplainer, UserContextLoader};
@@ -242,7 +242,7 @@ impl PermissionEndpoints {
                     "implied_ids",
                     "share",
                 ],
-                &SearchOptions::new().order("sequence, id"),
+                &SearchOptions::new().order(Order::by("sequence").then_by("id")),
             )
             .await?;
         let id = |record: &FieldValues, field: &str| record.get(field).and_then(Value::as_integer);

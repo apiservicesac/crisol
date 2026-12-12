@@ -5,7 +5,7 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use crisol_core::{Domain, FieldValues, StoredDomain, Value};
+use crisol_core::{Domain, FieldValues, Order, StoredDomain, Value};
 use crisol_orm::{Environment, ExternalIdentifierStore, Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
 
@@ -256,7 +256,7 @@ impl ReportEndpoints {
                     "group_ids",
                     "domain",
                 ],
-                &SearchOptions::new().order("name, id"),
+                &SearchOptions::new().order(Order::by("name").then_by("id")),
             )
             .await?)
     }

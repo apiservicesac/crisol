@@ -2,14 +2,14 @@ use std::sync::Arc;
 
 use crate::{
     CheckConstraint, ConstraintDefinition, Delegation, FieldDefinition, ModelConstraint,
-    OnchangeMethod,
+    OnchangeMethod, Order,
 };
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ModelDefinition {
     pub name: String,
     pub description: String,
-    pub order: String,
+    pub order: Order,
     pub fields: Vec<FieldDefinition>,
     pub unique_constraints: Vec<Vec<String>>,
     pub inherits: Vec<Delegation>,
@@ -33,7 +33,7 @@ impl ModelDefinition {
         Self {
             name: name.to_owned(),
             description: description.to_owned(),
-            order: Self::DEFAULT_ORDER.to_owned(),
+            order: Order::by(Self::DEFAULT_ORDER),
             fields: Vec::new(),
             unique_constraints: Vec::new(),
             inherits: Vec::new(),
@@ -70,8 +70,8 @@ impl ModelDefinition {
         self
     }
 
-    pub fn order(mut self, order: &str) -> Self {
-        self.order = order.to_owned();
+    pub fn order(mut self, order: Order) -> Self {
+        self.order = order;
         self
     }
 

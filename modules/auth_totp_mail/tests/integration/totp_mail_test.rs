@@ -1,4 +1,4 @@
-use crisol_core::{DomainParser, ExternalIdentifier, FieldValues, Value};
+use crisol_core::{DomainParser, ExternalIdentifier, FieldValues, Order, Value};
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
 use crisol_module_auth_totp_mail::services::TotpMailLogin;
@@ -176,7 +176,7 @@ async fn enabling_or_disabling_the_second_factor_tells_the_user() {
             "mail.mail",
             &DomainParser::parse(&json!([])).unwrap(),
             &["subject"],
-            &SearchOptions::new().order("id"),
+            &SearchOptions::new().order(Order::by("id")),
         )
         .await
         .unwrap()

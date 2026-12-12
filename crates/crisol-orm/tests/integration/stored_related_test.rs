@@ -3,7 +3,7 @@ use std::sync::Arc;
 use crate::support::TestDatabase;
 use crisol_core::{
     CrisolError, DomainParser, FieldComputer, FieldDefinition, FieldValues, ModelDefinition,
-    ModuleManifest, Value,
+    ModuleManifest, Order, Value,
 };
 use crisol_orm::{Environment, Module, RegistryBuilder, SearchOptions};
 use serde_json::json;
@@ -207,7 +207,9 @@ async fn stored_related_fields_follow_their_sources() {
         .search(
             "sale.order",
             &domain,
-            &SearchOptions::new().order("partner_lang, id").limit(1),
+            &SearchOptions::new()
+                .order(Order::by("partner_lang").then_by("id"))
+                .limit(1),
         )
         .await
         .unwrap();

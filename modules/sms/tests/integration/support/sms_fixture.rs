@@ -1,4 +1,4 @@
-use crisol_core::{DomainParser, ExternalIdentifier, FieldValues, Value};
+use crisol_core::{DomainParser, ExternalIdentifier, FieldValues, Order, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_base::services::ConfigParameters;
 use crisol_module_mail::MailModule;
@@ -138,7 +138,7 @@ impl SmsFixture {
                     "to_delete",
                     "mail_message_id",
                 ],
-                &SearchOptions::new().order("id"),
+                &SearchOptions::new().order(Order::by("id")),
             )
             .await
             .unwrap()
@@ -156,7 +156,7 @@ impl SmsFixture {
                     "failure_type",
                     "sms_id_int",
                 ],
-                &SearchOptions::new().order("id"),
+                &SearchOptions::new().order(Order::by("id")),
             )
             .await
             .unwrap()

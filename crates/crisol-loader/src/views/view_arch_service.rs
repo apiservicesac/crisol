@@ -1,4 +1,4 @@
-use crisol_core::{Domain, ExternalIdentifier, Value};
+use crisol_core::{Domain, ExternalIdentifier, Order, Value};
 use crisol_orm::{Environment, ExternalIdentifierStore, SearchOptions};
 use crisol_views::{
     ViewDefinition, ViewExpressionCompiler, ViewResolver, XmlDocumentParser, XmlElement,
@@ -38,7 +38,7 @@ impl ViewArchService {
                 Self::VIEW_MODEL,
                 &domain,
                 &["inherit_id", "priority", "arch_db"],
-                &SearchOptions::new().order("id"),
+                &SearchOptions::new().order(Order::by("id")),
             )
             .await?;
         let ids: Vec<i64> = views

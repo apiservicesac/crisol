@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use crisol_core::{
     CheckConstraint, ConstraintDefinition, CrisolError, Delegation, FieldComputation,
-    FieldDefinition, FieldIndex, FieldKind, ModelDefinition, OnDelete, OnchangeMethod,
+    FieldDefinition, FieldIndex, FieldKind, ModelDefinition, OnDelete, OnchangeMethod, Order,
 };
 
 #[derive(Debug, Clone)]
@@ -10,7 +10,7 @@ pub struct ModelSchema {
     pub name: String,
     pub description: String,
     pub table: String,
-    pub order: String,
+    pub order: Order,
     pub modules: Vec<String>,
     pub unique_constraints: Vec<Vec<String>>,
     pub parent_store: Option<String>,

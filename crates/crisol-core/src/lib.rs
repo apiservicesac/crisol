@@ -9,6 +9,7 @@ pub mod future;
 pub mod i18n;
 pub mod model;
 pub mod module;
+pub mod query;
 pub mod typed;
 pub mod value;
 
@@ -29,6 +30,7 @@ pub use model::{
     ModelExtension, OnchangeMethod,
 };
 pub use module::{CodeTerm, ExternalIdentifier, ModuleGraph, ModuleManifest, ModuleVersion};
+pub use query::{NullsPosition, Order, OrderDirection, OrderTerm};
 pub use typed::{
     Binary, ContentHash, FromFieldValue, Html, Image, Many2many, Many2one, ModelName, One2many,
     TypedModel,

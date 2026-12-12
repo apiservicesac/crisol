@@ -1,5 +1,6 @@
 use crisol_core::{
-    Domain, ExternalIdentifier, FieldDefinition, FieldValues, ModelExtension, ModuleManifest, Value,
+    Domain, ExternalIdentifier, FieldDefinition, FieldValues, ModelExtension, ModuleManifest,
+    Order, Value,
 };
 use crisol_module_base::BaseModule;
 use crisol_module_base::services::{ConfigParameters, DefaultValues, GroupImplication};
@@ -179,7 +180,7 @@ async fn execute_saves_each_kind_of_setting_where_odoo_does() {
             "ir.module.module",
             &Domain::is_in("name", json!(["sales_margin", "sales_reports"])),
             &["name", "state"],
-            &SearchOptions::new().order("name"),
+            &SearchOptions::new().order(Order::by("name")),
         )
         .await
         .unwrap();

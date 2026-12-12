@@ -1,5 +1,5 @@
 use chrono::{Duration, Utc};
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, DomainOperator, FieldValues, Order, Value};
 use crisol_module_base::models::{Attachment, MailServer};
 use crisol_module_base::services::{ConfigParameters, MailServerSettings};
 use crisol_orm::{Environment, OrmError, SearchOptions};
@@ -37,7 +37,9 @@ impl MailQueue {
                     .search(
                         Mail::NAME,
                         &domain,
-                        &SearchOptions::new().order("id").limit(Self::BATCH_SIZE),
+                        &SearchOptions::new()
+                            .order(Order::by("id"))
+                            .limit(Self::BATCH_SIZE),
                     )
                     .await
             })
@@ -155,7 +157,9 @@ impl MailQueue {
                 .search(
                     MailServer::NAME,
                     &crisol_core::Domain::all(),
-                    &SearchOptions::new().order("sequence, id").limit(1),
+                    &SearchOptions::new()
+                        .order(Order::by("sequence").then_by("id"))
+                        .limit(1),
                 )
                 .await?
                 .ids()

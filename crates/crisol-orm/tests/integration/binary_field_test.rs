@@ -4,7 +4,7 @@ use std::time::Duration;
 use crate::support::TestDatabase;
 use crisol_core::{
     ContentHash, CrisolError, Domain, DomainParser, FieldDefinition, FieldValues, ModelDefinition,
-    ModuleManifest, Value,
+    ModuleManifest, Order, Value,
 };
 use crisol_orm::{
     AttachmentGarbageCollector, AttachmentStore, DiskAttachmentStore, Module, OrmError,
@@ -179,7 +179,7 @@ async fn binary_fields_live_in_attachments_linked_by_res_field() {
                 "file_size",
                 "mimetype",
             ],
-            &SearchOptions::new().order("res_id"),
+            &SearchOptions::new().order(Order::by("res_id")),
         )
         .await
         .unwrap();

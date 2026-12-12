@@ -108,7 +108,7 @@ impl ModelReflector {
                     let values = FieldValues::new()
                         .with("model", schema.name.as_str())
                         .with("name", schema.description.as_str())
-                        .with("order", schema.order.as_str())
+                        .with("order", schema.order.to_string())
                         .with("modules", schema.modules.join(", "));
                     (schema.name.clone(), values)
                 })

@@ -1,5 +1,5 @@
 use crisol_core::typed::{Html, Image, Many2many, Many2one, One2many};
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 
@@ -318,7 +318,7 @@ impl Partner {
                 Language::NAME,
                 &domain,
                 &["code", "name"],
-                &SearchOptions::new().order("name"),
+                &SearchOptions::new().order(Order::by("name")),
             )
             .await?;
         Ok(serde_json::Value::Array(

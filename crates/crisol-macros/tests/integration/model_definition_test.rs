@@ -3,7 +3,7 @@ use crisol_core::typed::{Many2many, Many2one, ModelName, One2many, TypedModel};
 use crisol_core::{
     AggregateDefinition, AggregateFunction, ComputeSource, CrisolError, FieldComputation,
     FieldComputer, FieldDefault, FieldDefinition, FieldIndex, FieldInverse, FieldKind, FieldPath,
-    FieldValues, InverseSource, ModelDefinition, OnDelete, SelectionOption, Value,
+    FieldValues, InverseSource, ModelDefinition, OnDelete, Order, SelectionOption, Value,
 };
 use crisol_macros::model;
 use rust_decimal::Decimal;
@@ -117,10 +117,13 @@ fn model_names_and_header_come_from_the_attribute() {
     assert_eq!(<CatalogItem as ModelName>::NAME, "catalog.item");
     assert_eq!(definition.name, "catalog.item");
     assert_eq!(definition.description, "Catalog item");
-    assert_eq!(definition.order, "sequence, id desc");
+    assert_eq!(
+        definition.order,
+        Order::by("sequence").then_by_descending("id")
+    );
     let tag = ProductTag::definition();
     assert_eq!(tag.description, "product.tag");
-    assert_eq!(tag.order, ModelDefinition::DEFAULT_ORDER);
+    assert_eq!(tag.order, Order::by(ModelDefinition::DEFAULT_ORDER));
 }
 
 #[test]

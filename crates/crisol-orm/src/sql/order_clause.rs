@@ -1,4 +1,4 @@
-use crisol_core::{CrisolError, FieldDefinition, FieldPath};
+use crisol_core::{CrisolError, FieldDefinition, FieldPath, NullsPosition, Order, OrderDirection};
 
 use super::{SqlIdentifier, SqlParameters, TranslatedText};
 use crate::{ModelSchema, Registry};
@@ -32,33 +32,23 @@ impl<'a> OrderClause<'a> {
         &mut self,
         schema: &ModelSchema,
         alias: &str,
-        order: &str,
+        order: &Order,
     ) -> Result<String, CrisolError> {
         let mut terms = Vec::new();
-        let mut has_id = false;
-        for term in order
-            .split(',')
-            .map(str::trim)
-            .filter(|term| !term.is_empty())
-        {
-            let mut words = term.split_whitespace();
-            let field_name = words.next().unwrap_or_default();
-            let field = schema.field(field_name)?;
-            let direction = match words.next().map(str::to_ascii_lowercase).as_deref() {
-                None | Some("asc") => "ASC",
-                Some("desc") => "DESC",
-                Some(other) => {
-                    return Err(CrisolError::InvalidDomain(format!(
-                        "invalid order direction `{other}`"
-                    )));
-                }
+        for term in order.terms() {
+            let column = self.column(schema, alias, schema.field(&term.field_name)?)?;
+            let direction = match term.direction {
+                OrderDirection::Ascending => "ASC",
+                OrderDirection::Descending => "DESC",
             };
-            let nulls = Self::nulls(words.next(), words.next(), term)?;
-            has_id |= field_name == ModelSchema::ID;
-            let column = self.column(schema, alias, field)?;
+            let nulls = match term.nulls {
+                None => "",
+                Some(NullsPosition::First) => " NULLS FIRST",
+                Some(NullsPosition::Last) => " NULLS LAST",
+            };
             terms.push(format!("{column} {direction}{nulls}"));
         }
-        if !has_id {
+        if !order.sorts_by(ModelSchema::ID) {
             terms.push(format!(
                 "{} ASC",
                 SqlIdentifier::qualified(alias, ModelSchema::ID)?
@@ -86,7 +76,7 @@ impl<'a> OrderClause<'a> {
             return self.column(target_schema, &target_alias, target);
         }
         if !field.has_column() {
-            return Err(CrisolError::InvalidDomain(format!(
+            return Err(CrisolError::InvalidOrder(format!(
                 "cannot order by `{}`",
                 field.name
             )));
@@ -111,7 +101,7 @@ impl<'a> OrderClause<'a> {
         for link in path.links() {
             let hop = current.field(link)?;
             let comodel = hop.kind.comodel().ok_or_else(|| {
-                CrisolError::InvalidDomain(format!("`{}` is not a many2one", hop.name))
+                CrisolError::InvalidOrder(format!("`{}` is not a many2one", hop.name))
             })?;
             let target = self.registry.model(comodel)?;
             let prefix = walked.map_or_else(|| FieldPath::new(link), |walked| walked.then(link));
@@ -137,27 +127,5 @@ impl<'a> OrderClause<'a> {
             walked = Some(prefix);
         }
         Ok((current, current_alias))
-    }
-
-    fn nulls(
-        keyword: Option<&str>,
-        position: Option<&str>,
-        term: &str,
-    ) -> Result<&'static str, CrisolError> {
-        match (keyword, position) {
-            (None, _) => Ok(""),
-            (Some(keyword), Some(position)) if keyword.eq_ignore_ascii_case("nulls") => {
-                match position.to_ascii_lowercase().as_str() {
-                    "first" => Ok(" NULLS FIRST"),
-                    "last" => Ok(" NULLS LAST"),
-                    other => Err(CrisolError::InvalidDomain(format!(
-                        "invalid nulls position `{other}`"
-                    ))),
-                }
-            }
-            _ => Err(CrisolError::InvalidDomain(format!(
-                "invalid order term `{term}`"
-            ))),
-        }
     }
 }

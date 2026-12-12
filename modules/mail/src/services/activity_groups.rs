@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use crisol_core::{Domain, Value};
+use crisol_core::{Domain, Order, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -31,7 +31,7 @@ impl ActivityGroups {
                             "icon",
                             "date_deadline",
                         ],
-                        &SearchOptions::new().order("date_deadline, id"),
+                        &SearchOptions::new().order(Order::by("date_deadline").then_by("id")),
                     )
                     .await
             })

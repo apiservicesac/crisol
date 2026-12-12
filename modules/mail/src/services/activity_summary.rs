@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use chrono::NaiveDate;
-use crisol_core::{Domain, ServerDateFormat, Value};
+use crisol_core::{Domain, Order, ServerDateFormat, Value};
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -40,7 +40,7 @@ impl ActivitySummary {
                             "activity_type_id",
                             "summary",
                         ],
-                        &SearchOptions::new().order("date_deadline, id"),
+                        &SearchOptions::new().order(Order::by("date_deadline").then_by("id")),
                     )
                     .await
             })

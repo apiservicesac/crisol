@@ -4,11 +4,12 @@ use syn::parse::Parser;
 
 use crate::model_check::ModelCheck;
 use crate::model_delegation::ModelDelegation;
+use crate::model_order::ModelOrder;
 
 pub(crate) struct ModelArguments {
     pub name: LitStr,
     pub description: LitStr,
-    pub order: Option<LitStr>,
+    pub order: Option<ModelOrder>,
     pub unique: Vec<LitStr>,
     pub inherits: Vec<ModelDelegation>,
     pub parent_store: Option<Span>,
@@ -29,7 +30,7 @@ impl ModelArguments {
     pub(crate) fn parse(arguments: TokenStream) -> syn::Result<Self> {
         let mut name: Option<LitStr> = None;
         let mut description: Option<LitStr> = None;
-        let mut order: Option<LitStr> = None;
+        let mut order: Option<ModelOrder> = None;
         let mut unique: Vec<LitStr> = Vec::new();
         let mut inherits: Vec<ModelDelegation> = Vec::new();
         let mut parent_store: Option<Span> = None;

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use chrono::NaiveDate;
 use crisol_core::typed::One2many;
-use crisol_core::{Domain, Value};
+use crisol_core::{Domain, Order, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 use rust_decimal::Decimal;
@@ -119,7 +119,7 @@ impl Currency {
                 CurrencyRate::NAME,
                 &Domain::is_in("currency_id", currencies.into()),
                 &["currency_id", "name"],
-                &SearchOptions::new().order("name desc, id desc"),
+                &SearchOptions::new().order(Order::by_descending("name").then_by_descending("id")),
             )
             .await?;
         let mut latest: HashMap<i64, serde_json::Value> = HashMap::new();

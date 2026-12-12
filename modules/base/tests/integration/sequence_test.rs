@@ -1,5 +1,5 @@
 use chrono::{Datelike, NaiveDate, Utc};
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_base::services::{SequenceAffix, SequenceNumber};
 use crisol_orm::SearchOptions;
@@ -96,7 +96,7 @@ async fn numbers_follow_the_step_padding_and_date_ranges() {
             "ir.sequence.date_range",
             &Domain::equal("sequence_id", json!(invoices)),
             &["date_from", "date_to", "number_next"],
-            &SearchOptions::new().order("date_from"),
+            &SearchOptions::new().order(Order::by("date_from")),
         )
         .await
         .unwrap();

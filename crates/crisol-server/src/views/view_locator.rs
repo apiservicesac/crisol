@@ -1,4 +1,4 @@
-use crisol_core::{Domain, ExternalIdentifier, Value};
+use crisol_core::{Domain, ExternalIdentifier, Order, Value};
 use crisol_orm::{Environment, ExternalIdentifierStore, SearchOptions, ViewType};
 use crisol_views::XmlDocumentParser;
 use serde_json::json;
@@ -52,7 +52,7 @@ impl ViewLocator {
                 Self::VIEW_MODEL,
                 &domain,
                 &["arch_db"],
-                &SearchOptions::new().order("priority, id"),
+                &SearchOptions::new().order(Order::by("priority").then_by("id")),
             )
             .await?;
         let matching = views.iter().find_map(|view| {

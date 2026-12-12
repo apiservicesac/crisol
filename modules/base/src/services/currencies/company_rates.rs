@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use chrono::{NaiveDate, Utc};
-use crisol_core::{Domain, DomainOperator, Value};
+use crisol_core::{Domain, DomainOperator, Order, Value};
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
 use rust_decimal::Decimal;
 use serde_json::Value as Json;
@@ -182,7 +182,8 @@ impl CompanyRates {
                         CurrencyRate::NAME,
                         &domain,
                         &["currency_id", "rate"],
-                        &SearchOptions::new().order("name desc, id desc"),
+                        &SearchOptions::new()
+                            .order(Order::by_descending("name").then_by_descending("id")),
                     )
                     .await
             })

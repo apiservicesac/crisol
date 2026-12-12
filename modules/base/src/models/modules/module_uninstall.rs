@@ -1,5 +1,5 @@
 use crisol_core::typed::Many2many;
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
@@ -128,7 +128,11 @@ impl ModuleUninstall {
             .search(
                 InstalledModule::NAME,
                 &domain,
-                &SearchOptions::new().order("application desc, sequence, id"),
+                &SearchOptions::new().order(
+                    Order::by_descending("application")
+                        .then_by("sequence")
+                        .then_by("id"),
+                ),
             )
             .await?
             .ids()

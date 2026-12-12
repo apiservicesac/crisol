@@ -3,7 +3,7 @@ use std::sync::Arc;
 use crate::support::TestDatabase;
 use crisol_core::{
     CrisolError, Domain, DomainOperator, FieldComputer, FieldDefinition, FieldInverse, FieldSearch,
-    FieldValues, ModelDefinition, ModuleManifest, Value,
+    FieldValues, ModelDefinition, ModuleManifest, Order, Value,
 };
 use crisol_orm::{Module, RegistryBuilder, SearchOptions};
 
@@ -295,10 +295,7 @@ async fn computed_fields_without_store_refuse_writes_searches_and_ordering() {
             .await
             .is_err()
     );
-    let ordered = SearchOptions {
-        order: Some("label".to_owned()),
-        ..SearchOptions::default()
-    };
+    let ordered = SearchOptions::new().order(Order::by("label"));
     assert!(
         environment
             .search("x.contact", &Domain::all(), &ordered)

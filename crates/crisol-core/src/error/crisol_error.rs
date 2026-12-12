@@ -10,6 +10,8 @@ pub enum CrisolError {
     UnknownMethod { model: String, method: String },
     #[error("invalid domain: {0}")]
     InvalidDomain(String),
+    #[error("invalid order: {0}")]
+    InvalidOrder(String),
     #[error("invalid model definition: {0}")]
     InvalidDefinition(String),
     #[error("validation failed: {0}")]

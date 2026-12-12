@@ -1,5 +1,5 @@
 use crate::support::{SalesModule, TestDatabase};
-use crisol_core::{DomainParser, FieldValues};
+use crisol_core::{DomainParser, FieldValues, Order};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
@@ -14,7 +14,7 @@ async fn names(
             model,
             &domain,
             &["name"],
-            &SearchOptions::new().order("name"),
+            &SearchOptions::new().order(Order::by("name")),
         )
         .await
         .unwrap();

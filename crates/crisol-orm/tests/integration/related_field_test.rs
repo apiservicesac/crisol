@@ -1,6 +1,7 @@
 use crate::support::TestDatabase;
 use crisol_core::{
-    DomainParser, FieldDefinition, FieldKind, FieldValues, ModelDefinition, ModuleManifest, Value,
+    DomainParser, FieldDefinition, FieldKind, FieldValues, ModelDefinition, ModuleManifest, Order,
+    Value,
 };
 use crisol_orm::{Environment, Module, RegistryBuilder, SearchOptions};
 use serde_json::json;
@@ -157,7 +158,7 @@ async fn order_names(
             "sale.order",
             &domain,
             &["name"],
-            &SearchOptions::new().order(order),
+            &SearchOptions::new().order(Order::parse(order).unwrap()),
         )
         .await
         .unwrap()

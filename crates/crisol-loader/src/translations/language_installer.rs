@@ -1,4 +1,4 @@
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_orm::{Environment, ModelSchema, SearchOptions};
 use serde_json::json;
 
@@ -15,7 +15,7 @@ impl LanguageInstaller {
                 Self::LANGUAGE_MODEL,
                 &Domain::all(),
                 &["code"],
-                &SearchOptions::new().order("id"),
+                &SearchOptions::new().order(Order::by("id")),
             )
             .await?;
         Ok(rows

@@ -346,8 +346,8 @@ impl SchemaSynchronizer {
     }
 
     fn unindexed_order(schema: &ModelSchema) -> Option<&str> {
-        let first = schema.order.split(',').next()?.split_whitespace().next()?;
-        let field = schema.field(first).ok()?;
+        let first = schema.order.terms().first()?;
+        let field = schema.field(&first.field_name).ok()?;
         let unique = schema
             .unique_constraints
             .iter()

@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crate::support::TestDatabase;
 use crisol_core::{
-    BoxFuture, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value,
+    BoxFuture, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Order, Value,
 };
 use crisol_orm::{
     Environment, MethodDefinition, MethodExposure, MethodHandler, Module, NextMethod, OrmError,
@@ -25,7 +25,7 @@ impl MethodHandler for LanguageOptions {
                     "x.language",
                     &crisol_core::Domain::all(),
                     &["code", "name"],
-                    &crisol_orm::SearchOptions::new().order("name"),
+                    &crisol_orm::SearchOptions::new().order(Order::by("name")),
                 )
                 .await?;
             Ok(serde_json::Value::Array(

@@ -67,7 +67,9 @@ impl ApiError {
             CrisolError::UnknownModel(_) | CrisolError::UnknownMethod { .. } => {
                 Self::not_found(error.to_string())
             }
-            CrisolError::InvalidDomain(_) => Self::bad_request(error.to_string()),
+            CrisolError::InvalidDomain(_) | CrisolError::InvalidOrder(_) => {
+                Self::bad_request(error.to_string())
+            }
             CrisolError::UnknownField { .. } => Self::validation(error.to_string()),
             CrisolError::Validation(message) | CrisolError::UserError(message) => {
                 Self::validation(message.clone())

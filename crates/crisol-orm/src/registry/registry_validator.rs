@@ -12,6 +12,7 @@ impl RegistryValidator {
     pub(crate) fn validate_models(
         models: &BTreeMap<String, ModelSchema>,
     ) -> Result<(), CrisolError> {
+        Self::validate_orders(models)?;
         Self::validate_constraints(models)?;
         Self::validate_hierarchies(models)?;
         Self::validate_model_references(models)?;
@@ -140,6 +141,23 @@ impl RegistryValidator {
                     return Err(CrisolError::InvalidDefinition(format!(
                         "{}: the onchange method `{}` does not exist",
                         schema.name, onchange.method
+                    )));
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn validate_orders(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            for term in schema.order.terms() {
+                let sortable = schema
+                    .field(&term.field_name)
+                    .is_ok_and(|field| field.has_column() || field.is_related_through_path());
+                if !sortable {
+                    return Err(CrisolError::InvalidDefinition(format!(
+                        "{}: records cannot be ordered by `{}`, which is not a stored field",
+                        schema.name, term.field_name
                     )));
                 }
             }

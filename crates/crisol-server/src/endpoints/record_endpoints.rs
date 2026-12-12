@@ -1,7 +1,7 @@
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use crisol_core::DomainParser;
+use crisol_core::{DomainParser, Order};
 use crisol_orm::{MethodExposure, Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
 
@@ -34,7 +34,7 @@ impl RecordEndpoints {
                 .min(SearchReadRequest::MAX_LIMIT),
         );
         if let Some(order) = &request.order {
-            options = options.order(order);
+            options = options.order(Order::parse(order)?);
         }
         if let Some(offset) = request.offset {
             options = options.offset(offset);

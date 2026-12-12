@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use crisol_core::{Domain, DomainOperator};
+use crisol_core::{Domain, DomainOperator, Order};
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, ExternalIdentifierRecord, ExternalIdentifierStore, SearchOptions};
 use serde_json::json;
@@ -43,7 +43,7 @@ impl OrphanCleaner {
         loaded: &LoadedIdentifiers,
         report: &mut InstallReport,
     ) -> Result<(), LoaderError> {
-        let options = SearchOptions::new().order("id desc");
+        let options = SearchOptions::new().order(Order::by_descending("id"));
         let records = ExternalIdentifierStore::search(environment, domain, &options).await?;
         let mut dropped = BTreeSet::new();
         for record in records {

@@ -1,6 +1,8 @@
+use crisol_core::Order;
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SearchOptions {
-    pub order: Option<String>,
+    pub order: Option<Order>,
     pub limit: Option<i64>,
     pub offset: Option<i64>,
     pub include_archived: bool,
@@ -12,8 +14,8 @@ impl SearchOptions {
         Self::default()
     }
 
-    pub fn order(mut self, order: &str) -> Self {
-        self.order = Some(order.to_owned());
+    pub fn order(mut self, order: Order) -> Self {
+        self.order = Some(order);
         self
     }
 

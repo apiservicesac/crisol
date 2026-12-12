@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_core::{DomainParser, FieldValues, Order, Value};
 use crisol_module_base::models::Partner;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
@@ -47,7 +47,7 @@ impl InboxFeed {
                     Notification::NAME,
                     &domain,
                     &["id", "is_read", "mail_message_id"],
-                    &SearchOptions::new().order("id desc").limit(limit),
+                    &SearchOptions::new().order(Order::by_descending("id")).limit(limit),
                 )
                 .await?;
             let messages = Self::messages(environment, &notifications).await?;

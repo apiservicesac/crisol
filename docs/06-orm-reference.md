@@ -372,7 +372,9 @@ Odoo's `tracking=`: the field's changes are logged in the chatter of models inhe
 
 ### Other options
 
-`order = "name, id desc"` (default order), `unique = "company_id, code"` (unique index, may repeat), `description = ".."`.
+`order = "name, id desc"` (default order: the fields, each with `desc` and `nulls first` or `nulls last` when needed; a term that cannot be read fails the build, and one that names no stored or related field fails the registry), `unique = "company_id, code"` (unique index, may repeat), `description = ".."`.
+
+Searches take the same order typed: `SearchOptions::new().order(Order::by("name").then_by_descending("id"))`. `Order::parse` is for text that comes from outside, such as a request.
 
 A `#[model]` type also carries `NAME` (the model, `"sale.order"`) and `TABLE` (`"sale_order"`): code names models through `SaleOrder::NAME` instead of spelling them, and the few SQL statements a crate writes on its own tables quote `SaleOrder::TABLE` with `SqlIdentifier`.
 

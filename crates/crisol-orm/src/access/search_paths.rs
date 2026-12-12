@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainCondition, DomainOperator, DomainParser, FieldPath};
+use crisol_core::{Domain, DomainCondition, DomainOperator, DomainParser, FieldPath, Order};
 
 use crate::Registry;
 
@@ -13,14 +13,12 @@ impl SearchPaths {
         registry: &Registry,
         model: &str,
         domain: &Domain,
-        order: Option<&str>,
+        order: Option<&Order>,
     ) -> Self {
         let mut paths = Self::default();
         paths.domain(registry, model, domain);
-        for term in order.unwrap_or_default().split(',') {
-            if let Some(field_name) = term.split_whitespace().next() {
-                paths.path(registry, model, &FieldPath::new(field_name), None);
-            }
+        for term in order.into_iter().flat_map(Order::terms) {
+            paths.path(registry, model, &FieldPath::new(&term.field_name), None);
         }
         paths
     }

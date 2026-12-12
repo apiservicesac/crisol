@@ -22,6 +22,7 @@ mod model_check;
 mod model_delegation;
 mod model_expansion;
 mod model_field;
+mod model_order;
 mod model_struct;
 mod module_arguments;
 mod module_expansion;

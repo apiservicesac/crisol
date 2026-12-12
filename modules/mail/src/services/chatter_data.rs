@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, DomainOperator, FieldValues, Order, Value};
 use crisol_module_base::models::{Attachment, Partner, ReflectedField, User};
 use crisol_orm::{Environment, Operation, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
@@ -83,7 +83,9 @@ impl ChatterData {
                     "is_internal",
                     "mail_activity_type_id",
                 ],
-                &SearchOptions::new().order("id desc").limit(limit),
+                &SearchOptions::new()
+                    .order(Order::by_descending("id"))
+                    .limit(limit),
             )
             .await?;
         let authors = Self::names(environment, Partner::NAME, &rows, "author_id").await?;
@@ -308,7 +310,7 @@ impl ChatterData {
                     "create_uid",
                     "create_date",
                 ],
-                &SearchOptions::new().order("date_deadline, id"),
+                &SearchOptions::new().order(Order::by("date_deadline").then_by("id")),
             )
             .await?;
         let types = Self::names(environment, ActivityType::NAME, &rows, "activity_type_id").await?;

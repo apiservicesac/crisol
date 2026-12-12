@@ -1,7 +1,7 @@
 use crate::support::TestDatabase;
 use crisol_core::{
     DomainParser, FieldDefinition, FieldIndex, FieldKind, FieldValues, ModelDefinition,
-    ModelExtension, ModuleManifest, OnDelete, Value,
+    ModelExtension, ModuleManifest, OnDelete, Order, Value,
 };
 use crisol_orm::{Environment, Module, RegistryBuilder, SearchOptions};
 use serde_json::json;
@@ -33,7 +33,7 @@ impl Module for BaseModule {
         registry.model(
             ModelDefinition::new("res.users", "User")
                 .inherits("res.partner", "partner_id")
-                .order("name")
+                .order(Order::by("name"))
                 .field(FieldDefinition::char("login").required())
                 .field(FieldDefinition::boolean("active").default(true)),
         );

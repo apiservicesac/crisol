@@ -1,5 +1,5 @@
 use crate::support::PermissionFixture;
-use crisol_core::{CrisolError, Domain, DomainParser, FieldValues, Value};
+use crisol_core::{CrisolError, Domain, DomainParser, FieldValues, Order, Value};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_security::{Authenticator, UserContextLoader};
@@ -70,7 +70,7 @@ async fn sensitive_fields_cannot_be_grouped_filtered_or_ordered() {
             .search(
                 "res.users",
                 &Domain::all(),
-                &SearchOptions::new().order("password_hash desc"),
+                &SearchOptions::new().order(Order::by_descending("password_hash")),
             )
             .await,
         "password_hash",
@@ -269,7 +269,7 @@ async fn delegated_fields_follow_the_field_access_of_their_parent() {
             .search(
                 "res.users",
                 &Domain::all(),
-                &SearchOptions::new().order("phone"),
+                &SearchOptions::new().order(Order::by("phone")),
             )
             .await,
         "phone",
@@ -535,7 +535,7 @@ async fn hidden_fields_cannot_be_grouped_ordered_or_summed() {
             .search(
                 "res.partner",
                 &Domain::all(),
-                &SearchOptions::new().order("city desc"),
+                &SearchOptions::new().order(Order::by_descending("city")),
             )
             .await,
         "city",

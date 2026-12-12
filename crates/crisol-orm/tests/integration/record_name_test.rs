@@ -1,5 +1,5 @@
 use crate::support::TestDatabase;
-use crisol_core::{FieldDefinition, FieldValues, ModelDefinition, ModuleManifest};
+use crisol_core::{FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Order};
 use crisol_orm::{Module, RegistryBuilder};
 
 struct CatalogModule;
@@ -15,7 +15,7 @@ impl Module for CatalogModule {
         registry.model(
             ModelDefinition::new("catalog.account", "Account")
                 .rec_name("code")
-                .order("code")
+                .order(Order::by("code"))
                 .field(FieldDefinition::char("name"))
                 .field(FieldDefinition::char("code").required())
                 .field(FieldDefinition::boolean("active").default(true)),

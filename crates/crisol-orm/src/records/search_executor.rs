@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 
-use crisol_core::{CrisolError, Domain, FieldKind};
+use crisol_core::{CrisolError, Domain, FieldKind, Order};
 use sqlx::Row;
 
 use super::{CompanyRule, HierarchyResolver};
@@ -26,7 +26,7 @@ impl SearchExecutor {
             environment,
             model,
             domain,
-            options.order.as_deref(),
+            options.order.as_ref(),
             options.include_archived,
             &mut parameters,
         )
@@ -38,7 +38,7 @@ impl SearchExecutor {
         let order = order_clause.compile(
             schema,
             Self::ALIAS,
-            options.order.as_deref().unwrap_or(&schema.order),
+            options.order.as_ref().unwrap_or(&schema.order),
         )?;
         let joins = order_clause.joins();
         let limit = options.limit.map_or_else(String::new, |limit| {
@@ -106,7 +106,7 @@ impl SearchExecutor {
         environment: &mut Environment,
         model: &str,
         domain: &Domain,
-        order: Option<&str>,
+        order: Option<&Order>,
         include_archived: bool,
         parameters: &mut SqlParameters,
     ) -> Result<String, OrmError> {
@@ -126,7 +126,7 @@ impl SearchExecutor {
         environment: &mut Environment,
         model: &str,
         domain: &Domain,
-        order: Option<&str>,
+        order: Option<&Order>,
     ) -> Result<ReadAccess, OrmError> {
         let rules = RecordGuard::rules(environment, model, &[Operation::Read]).await?;
         let mut access = ReadAccess::new(

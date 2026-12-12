@@ -1,6 +1,6 @@
 use crate::support::TestDatabase;
 use crisol_core::{
-    DomainParser, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value,
+    DomainParser, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Order, Value,
 };
 use crisol_orm::sql::TranslatedText;
 use crisol_orm::{Environment, Module, RegistryBuilder, SearchOptions};
@@ -16,7 +16,7 @@ impl Module for CountryModule {
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(
             ModelDefinition::new("res.country", "Country")
-                .order("name")
+                .order(Order::by("name"))
                 .field(FieldDefinition::char("name").translate().required())
                 .field(FieldDefinition::char("code"))
                 .field(FieldDefinition::html("note").translate()),
