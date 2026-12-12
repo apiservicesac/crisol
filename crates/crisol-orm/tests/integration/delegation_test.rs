@@ -115,8 +115,15 @@ async fn the_registry_exposes_delegated_fields() {
     assert_eq!(users.rec_name.as_deref(), Some("name"));
     let badge = database.registry.model("res.users.badge").unwrap();
     assert_eq!(
-        badge.field("email").unwrap().related.as_ref().unwrap().path,
-        ["user_id", "partner_id", "email"],
+        badge
+            .field("email")
+            .unwrap()
+            .related
+            .as_ref()
+            .unwrap()
+            .path
+            .as_str(),
+        "user_id.partner_id.email",
         "chains are followed"
     );
 }

@@ -1,6 +1,8 @@
+use super::FieldPath;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RelatedField {
-    pub path: Vec<String>,
+    pub path: FieldPath,
     pub stored: bool,
     pub delegated_through: Option<String>,
 }
@@ -8,7 +10,7 @@ pub struct RelatedField {
 impl RelatedField {
     pub fn new(path: &str) -> Self {
         Self {
-            path: path.split('.').map(str::to_owned).collect(),
+            path: FieldPath::new(path),
             stored: false,
             delegated_through: None,
         }
@@ -16,21 +18,23 @@ impl RelatedField {
 
     pub fn delegated(link: &str, field_name: &str) -> Self {
         Self {
-            path: vec![link.to_owned(), field_name.to_owned()],
+            path: FieldPath::new(link).then(field_name),
             stored: false,
             delegated_through: Some(link.to_owned()),
         }
     }
 
     pub fn link(&self) -> &str {
-        self.path.first().map_or("", String::as_str)
+        self.path.first()
     }
 
     pub fn write_target(&self, field_name: &str) -> Option<(&str, String)> {
-        match (&self.delegated_through, self.path.as_slice()) {
-            (Some(link), _) => Some((link, field_name.to_owned())),
-            (None, [link, target]) => Some((link, target.clone())),
-            _ => None,
+        if let Some(link) = &self.delegated_through {
+            return Some((link, field_name.to_owned()));
         }
+        self.path
+            .after_first()
+            .filter(|target| !target.is_nested())
+            .map(|target| (self.link(), target.to_string()))
     }
 }

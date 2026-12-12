@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crisol_core::{
-    BoxFuture, ComputeSource, CrisolError, FieldComputation, FieldDefinition, FieldKind,
+    BoxFuture, ComputeSource, CrisolError, FieldComputation, FieldDefinition, FieldKind, FieldPath,
     FieldValues, Value,
 };
 use sqlx::Row;
@@ -139,21 +139,17 @@ impl CreateExecutor {
         rows: &[FieldValues],
     ) -> Result<Vec<FieldValues>, OrmError> {
         let mut inputs = vec![FieldValues::new(); rows.len()];
-        let mut paths: BTreeSet<&str> = BTreeSet::new();
+        let mut paths: BTreeSet<&FieldPath> = BTreeSet::new();
         for field in schema.same_record_computed_fields() {
             if let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation {
-                paths.extend(
-                    depends
-                        .iter()
-                        .map(String::as_str)
-                        .filter(|depend| depend.contains(DependencyPath::SEPARATOR)),
-                );
+                paths.extend(depends.iter().filter(|depend| depend.is_nested()));
             }
         }
         for path in paths {
-            let link = DependencyPath::first_hop(path);
-            let rest = &path[link.len() + 1..];
-            let Some(comodel) = schema.field(link)?.kind.comodel() else {
+            let link = path.first();
+            let (Some(rest), Some(comodel)) =
+                (path.after_first(), schema.field(link)?.kind.comodel())
+            else {
                 continue;
             };
             let targets: Vec<i64> = rows
@@ -163,12 +159,15 @@ impl CreateExecutor {
                 .into_iter()
                 .collect();
             let linked: HashMap<i64, Value> =
-                ReadExecutor::read_dependencies(environment, comodel, &targets, &[rest])
+                ReadExecutor::read_dependencies(environment, comodel, &targets, [&rest])
                     .await?
                     .into_iter()
                     .filter_map(|record| {
                         let id = record.get(ModelSchema::ID).and_then(Value::as_integer)?;
-                        Some((id, record.get(rest).cloned().unwrap_or(Value::Null)))
+                        Some((
+                            id,
+                            record.get(rest.as_str()).cloned().unwrap_or(Value::Null),
+                        ))
                     })
                     .collect();
             for (row, input) in rows.iter().zip(inputs.iter_mut()) {
@@ -178,7 +177,7 @@ impl CreateExecutor {
                     .and_then(|id| linked.get(&id))
                     .cloned()
                     .unwrap_or(Value::Null);
-                input.insert(path, value);
+                input.insert(path.as_str(), value);
             }
         }
         Ok(inputs)
@@ -201,10 +200,10 @@ impl CreateExecutor {
                 continue;
             };
             let link = schema.field(&trigger.watched_field)?;
-            let Some(comodel) = link.kind.comodel() else {
+            let (Some(rest), Some(comodel)) = (related.path.after_first(), link.kind.comodel())
+            else {
                 continue;
             };
-            let rest = related.path[1..].join(&DependencyPath::SEPARATOR.to_string());
             let target =
                 DependencyPath::definition(&registry.models, registry.model(comodel)?, &rest)?;
             if link.is_computed()
@@ -220,12 +219,15 @@ impl CreateExecutor {
                 .into_iter()
                 .collect();
             let values: HashMap<i64, Value> =
-                ReadExecutor::read_dependencies(environment, comodel, &targets, &[&rest])
+                ReadExecutor::read_dependencies(environment, comodel, &targets, [&rest])
                     .await?
                     .into_iter()
                     .filter_map(|record| {
                         let id = record.get(ModelSchema::ID).and_then(Value::as_integer)?;
-                        Some((id, record.get(&rest).cloned().unwrap_or(Value::Null)))
+                        Some((
+                            id,
+                            record.get(rest.as_str()).cloned().unwrap_or(Value::Null),
+                        ))
                     })
                     .collect();
             for (row, names) in rows.iter_mut().zip(given) {
@@ -255,7 +257,10 @@ impl CreateExecutor {
             .filter_map(|field| match &field.computation {
                 Some(FieldComputation::SameRecord {
                     depends, computer, ..
-                }) if depends.iter().any(|depend| depend == ModelSchema::ID) => {
+                }) if depends
+                    .iter()
+                    .any(|depend| depend.as_str() == ModelSchema::ID) =>
+                {
                     Some(matches!(computer, ComputeSource::Method(_)))
                 }
                 _ => None,

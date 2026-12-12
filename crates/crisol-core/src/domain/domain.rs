@@ -93,7 +93,7 @@ impl Domain {
                 term.push_json(items);
             }
             Self::Condition(condition) => items.push(serde_json::json!([
-                condition.path.join("."),
+                condition.path.as_str(),
                 condition.operator.symbol(),
                 condition.value
             ])),
@@ -107,10 +107,7 @@ impl Domain {
                 terms.iter().any(|term| term.mentions(field_name))
             }
             Self::Not(term) => term.mentions(field_name),
-            Self::Condition(condition) => condition
-                .path
-                .first()
-                .is_some_and(|first| first == field_name),
+            Self::Condition(condition) => condition.path.first() == field_name,
         }
     }
 }

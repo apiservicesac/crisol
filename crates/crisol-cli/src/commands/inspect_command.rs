@@ -1,4 +1,4 @@
-use crisol_core::FieldComputation;
+use crisol_core::{FieldComputation, FieldPath};
 use crisol_orm::{Registry, RegistryBuilder};
 
 use crate::module_catalog::ModuleCatalog;
@@ -40,6 +40,7 @@ impl InspectCommand {
         for field in schema.fields() {
             let computation = match &field.computation {
                 Some(FieldComputation::SameRecord { depends, .. }) => {
+                    let depends: Vec<&str> = depends.iter().map(FieldPath::as_str).collect();
                     format!(" computed from {}", depends.join(", "))
                 }
                 Some(FieldComputation::Aggregate(aggregate)) => format!(

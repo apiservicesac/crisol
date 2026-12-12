@@ -80,18 +80,11 @@ impl SelectionResolver {
             return Ok((&schema.name, field));
         };
         let mut current = schema;
-        let (last, links) = related
-            .path
-            .split_last()
-            .ok_or_else(|| CrisolError::UnknownField {
-                model: schema.name.clone(),
-                field: field_name.to_owned(),
-            })?;
-        for link in links {
+        for link in related.path.links() {
             let comodel = current.field(link)?.kind.comodel().unwrap_or_default();
             current = registry.model(comodel)?;
         }
-        Self::source(current, registry, last)
+        Self::source(current, registry, related.path.last())
     }
 
     fn parse(answer: &serde_json::Value) -> Option<Vec<SelectionOption>> {

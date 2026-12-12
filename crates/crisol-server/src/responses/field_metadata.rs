@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crisol_core::{FieldComputation, FieldDefinition, FieldKind, SelectionOption};
+use crisol_core::{FieldComputation, FieldDefinition, FieldKind, FieldPath, SelectionOption};
 use crisol_orm::{FieldAccess, FieldAccessLevel, ModelSchema};
 use serde_json::{Map, Value as Json, json};
 
@@ -64,6 +64,7 @@ impl FieldMetadata {
         if let (Some(FieldComputation::SameRecord { depends, .. }), Some(object)) =
             (&field.computation, description.as_object_mut())
         {
+            let depends: Vec<&str> = depends.iter().map(FieldPath::as_str).collect();
             object.insert("depends".into(), json!(depends));
             object.insert("store".into(), Json::Bool(field.has_column()));
         }

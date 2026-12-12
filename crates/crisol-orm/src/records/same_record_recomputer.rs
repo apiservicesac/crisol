@@ -1,10 +1,10 @@
 use std::collections::BTreeSet;
 
-use crisol_core::{FieldComputation, FieldDefinition};
+use crisol_core::{FieldComputation, FieldDefinition, FieldPath};
 
 use super::{ComputeRunner, ReadExecutor};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
-use crate::{DependencyPath, Environment, ModelSchema, OrmError};
+use crate::{Environment, ModelSchema, OrmError};
 
 pub(crate) struct SameRecordRecomputer;
 
@@ -21,16 +21,15 @@ impl SameRecordRecomputer {
         if targets.is_empty() || ids.is_empty() {
             return Ok(BTreeSet::new());
         }
-        let mut dependencies: BTreeSet<&str> = BTreeSet::new();
+        let mut dependencies: BTreeSet<&FieldPath> = BTreeSet::new();
         for field in &targets {
             if let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation {
-                dependencies.extend(depends.iter().map(String::as_str));
+                dependencies.extend(depends);
             }
         }
-        dependencies.remove(ModelSchema::ID);
-        let dependencies: Vec<&str> = dependencies.into_iter().collect();
+        dependencies.retain(|dependency| dependency.as_str() != ModelSchema::ID);
         let mut records =
-            ReadExecutor::read_dependencies(environment, model, ids, &dependencies).await?;
+            ReadExecutor::read_dependencies(environment, model, ids, dependencies).await?;
         let record_ids: Vec<i64> = records
             .iter()
             .map(|record| {
@@ -88,11 +87,7 @@ impl SameRecordRecomputer {
                 };
                 let is_selected = selected.iter().any(|chosen| chosen.name == field.name)
                     || changed.contains(&field.name);
-                if !is_selected
-                    && depends
-                        .iter()
-                        .any(|depend| dirty.contains(DependencyPath::first_hop(depend)))
-                {
+                if !is_selected && depends.iter().any(|depend| dirty.contains(depend.first())) {
                     dirty.insert(&field.name);
                     selected.push(field);
                 }

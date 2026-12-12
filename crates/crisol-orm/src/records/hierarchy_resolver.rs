@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use crisol_core::{CrisolError, Domain, DomainCondition, DomainOperator, FieldKind};
+use crisol_core::{CrisolError, Domain, DomainCondition, DomainOperator, FieldKind, FieldPath};
 use serde_json::{Value as Json, json};
 use sqlx::Row;
 
@@ -111,41 +111,43 @@ impl HierarchyResolver {
                 Domain::is_in(ModelSchema::ID, json!(ancestors))
             }
         };
-        Ok(match prefix.is_empty() {
-            true => resolved,
-            false => Domain::condition(&prefix.join("."), DomainOperator::Any, resolved.to_json()),
+        Ok(match prefix {
+            None => resolved,
+            Some(prefix) => {
+                Domain::condition(prefix.as_str(), DomainOperator::Any, resolved.to_json())
+            }
         })
     }
 
     fn hierarchy(
         registry: &crate::Registry,
         model: &str,
-        path: &[String],
-    ) -> Result<(String, Vec<String>), OrmError> {
+        path: &FieldPath,
+    ) -> Result<(String, Option<FieldPath>), OrmError> {
         let mut current = registry.model(model)?;
-        for (position, name) in path.iter().enumerate() {
-            let is_last = position + 1 == path.len();
-            if is_last && name == ModelSchema::ID {
-                return Ok((current.name.clone(), path[..position].to_vec()));
-            }
-            let field = current.field(name)?;
-            let comodel = field.kind.comodel().ok_or_else(|| {
-                CrisolError::InvalidDomain(format!(
-                    "`{name}` is not a relation: hierarchy operators need `id` or a relational field"
-                ))
-            })?;
-            if is_last {
-                if matches!(field.kind, FieldKind::One2many { .. }) {
-                    return Err(CrisolError::InvalidDomain(format!(
-                        "hierarchy operators are not supported on the one2many `{name}`"
-                    ))
-                    .into());
-                }
-                return Ok((comodel.to_owned(), path.to_vec()));
-            }
-            current = registry.model(comodel)?;
+        for link in path.links() {
+            current = registry.model(Self::comodel(current, link)?)?;
         }
-        Err(CrisolError::InvalidDomain("empty hierarchy condition".to_owned()).into())
+        let name = path.last();
+        if name == ModelSchema::ID {
+            return Ok((current.name.clone(), path.before_last()));
+        }
+        let comodel = Self::comodel(current, name)?;
+        if matches!(current.field(name)?.kind, FieldKind::One2many { .. }) {
+            return Err(CrisolError::InvalidDomain(format!(
+                "hierarchy operators are not supported on the one2many `{name}`"
+            ))
+            .into());
+        }
+        Ok((comodel.to_owned(), Some(path.clone())))
+    }
+
+    fn comodel<'a>(schema: &'a ModelSchema, name: &str) -> Result<&'a str, CrisolError> {
+        schema.field(name)?.kind.comodel().ok_or_else(|| {
+            CrisolError::InvalidDomain(format!(
+                "`{name}` is not a relation: hierarchy operators need `id` or a relational field"
+            ))
+        })
     }
 
     fn ids(value: &Json) -> Result<Vec<i64>, CrisolError> {

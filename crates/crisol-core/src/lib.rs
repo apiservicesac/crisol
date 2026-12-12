@@ -18,8 +18,8 @@ pub use error::{CrisolError, UserMessage};
 pub use field::{
     AggregateDefinition, AggregateFunction, ComputeSource, DynamicDefault, FieldComputation,
     FieldComputer, FieldConfidentiality, FieldDefault, FieldDefinition, FieldDigits, FieldIndex,
-    FieldInverse, FieldKind, FieldSearch, FieldTranslation, InverseSource, OnDelete, RelatedField,
-    SelectionOption, SettingsParameters,
+    FieldInverse, FieldKind, FieldPath, FieldSearch, FieldTranslation, InverseSource, OnDelete,
+    RelatedField, SelectionOption, SettingsParameters,
 };
 pub use format::ServerDateFormat;
 pub use future::BoxFuture;

@@ -1,9 +1,11 @@
 use std::collections::BTreeSet;
 
-use crisol_core::{FieldComputation, FieldDefinition, FieldValues, InverseSource, Value};
+use crisol_core::{
+    FieldComputation, FieldDefinition, FieldPath, FieldValues, InverseSource, Value,
+};
 
 use super::{ComputeRunner, DefaultResolver, ReadExecutor};
-use crate::{DependencyPath, Environment, ModelSchema, OrmError};
+use crate::{Environment, ModelSchema, OrmError};
 
 pub(crate) struct OnchangeExecutor;
 
@@ -133,9 +135,7 @@ impl OnchangeExecutor {
             let triggered = match changed_field {
                 Some(changed_field) => {
                     field.name != changed_field
-                        && depends
-                            .iter()
-                            .any(|depend| dirty.contains(DependencyPath::first_hop(depend)))
+                        && depends.iter().any(|depend| dirty.contains(depend.first()))
                 }
                 None => !given.contains(&field.name),
             };
@@ -143,12 +143,9 @@ impl OnchangeExecutor {
                 continue;
             }
             let mut input = record.clone();
-            for depend in depends
-                .iter()
-                .filter(|depend| depend.contains(DependencyPath::SEPARATOR))
-            {
+            for depend in depends.iter().filter(|depend| depend.is_nested()) {
                 let value = Self::through_link(environment, schema, record, depend).await?;
-                input.insert(depend, value);
+                input.insert(depend.as_str(), value);
             }
             let value = ComputeRunner::compute(environment, &schema.name, field, &[input])
                 .await?
@@ -210,10 +207,9 @@ impl OnchangeExecutor {
                         return true;
                     };
                     !depends.iter().any(|depend| {
-                        pending.iter().any(|other| {
-                            other.name == DependencyPath::first_hop(depend)
-                                && other.name != field.name
-                        })
+                        pending
+                            .iter()
+                            .any(|other| other.name == depend.first() && other.name != field.name)
                     })
                 })
                 .unwrap_or(0);
@@ -235,7 +231,7 @@ impl OnchangeExecutor {
             let Some(related) = field
                 .related
                 .as_ref()
-                .filter(|related| related.delegated_through.is_none() && related.path.len() > 1)
+                .filter(|related| related.delegated_through.is_none() && related.path.is_nested())
             else {
                 continue;
             };
@@ -246,8 +242,7 @@ impl OnchangeExecutor {
             if !triggered {
                 continue;
             }
-            let value =
-                Self::through_link(environment, schema, record, &related.path.join(".")).await?;
+            let value = Self::through_link(environment, schema, record, &related.path).await?;
             if record.get(&field.name) != Some(&value) {
                 result.insert(&field.name, value.clone());
                 dirty.insert(field.name.clone());
@@ -261,20 +256,20 @@ impl OnchangeExecutor {
         environment: &mut Environment,
         schema: &ModelSchema,
         record: &FieldValues,
-        dependency: &str,
+        dependency: &FieldPath,
     ) -> Result<Value, OrmError> {
-        let link = DependencyPath::first_hop(dependency);
-        let rest = &dependency[link.len() + 1..];
-        let (Some(comodel), Some(id)) = (
+        let link = dependency.first();
+        let (Some(rest), Some(comodel), Some(id)) = (
+            dependency.after_first(),
             schema.field(link)?.kind.comodel(),
             record.get(link).and_then(Value::as_integer),
         ) else {
             return Ok(Value::Null);
         };
-        let rows = ReadExecutor::read_dependencies(environment, comodel, &[id], &[rest]).await?;
+        let rows = ReadExecutor::read_dependencies(environment, comodel, &[id], [&rest]).await?;
         Ok(rows
             .first()
-            .and_then(|row| row.get(rest))
+            .and_then(|row| row.get(rest.as_str()))
             .cloned()
             .unwrap_or(Value::Null))
     }

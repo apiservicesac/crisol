@@ -2,7 +2,10 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
-use crisol_core::{FieldComputation, FieldDefinition, FieldKind, FieldValues, RelatedField, Value};
+use crisol_core::{
+    CrisolError, FieldComputation, FieldDefinition, FieldKind, FieldPath, FieldValues,
+    RelatedField, Value,
+};
 use sqlx::Row;
 
 use super::ComputeRunner;
@@ -48,11 +51,11 @@ impl ReadExecutor {
         }
     }
 
-    pub(crate) async fn read_dependencies(
+    pub(crate) async fn read_dependencies<'p>(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
-        dependencies: &[&str],
+        dependencies: impl IntoIterator<Item = &'p FieldPath>,
     ) -> Result<Vec<FieldValues>, OrmError> {
         if ids.is_empty() {
             return Ok(Vec::new());
@@ -60,7 +63,7 @@ impl ReadExecutor {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         let fields: Vec<Cow<'_, FieldDefinition>> = dependencies
-            .iter()
+            .into_iter()
             .map(|dependency| {
                 DependencyPath::definition(&registry.models, schema, dependency).map(Cow::Owned)
             })
@@ -159,8 +162,12 @@ impl ReadExecutor {
         Self::read_related(environment, schema, &related, &mut records).await?;
         Self::compute_on_read(environment, model, fields, &mut records).await?;
         for record in records.values_mut() {
-            for link in hidden_links.iter().chain(&dependencies) {
-                record.remove(link);
+            for name in hidden_links
+                .iter()
+                .map(String::as_str)
+                .chain(dependencies.iter().map(FieldPath::as_str))
+            {
+                record.remove(name);
             }
         }
         let missing: Vec<i64> = ids
@@ -181,7 +188,7 @@ impl ReadExecutor {
         registry: &Registry,
         schema: &ModelSchema,
         fields: Vec<Cow<'a, FieldDefinition>>,
-    ) -> Result<(Vec<Cow<'a, FieldDefinition>>, Vec<String>), OrmError> {
+    ) -> Result<(Vec<Cow<'a, FieldDefinition>>, Vec<FieldPath>), OrmError> {
         let mut all = fields;
         let mut added = Vec::new();
         let mut position = 0;
@@ -192,16 +199,20 @@ impl ReadExecutor {
                 ..
             }) = &all[position].computation
             {
-                let unknown: Vec<String> = depends
+                let unknown: Vec<FieldPath> = depends
                     .iter()
                     .filter(|depend| {
                         depend.as_str() != ModelSchema::ID
-                            && !all.iter().any(|definition| &definition.name == *depend)
+                            && !all
+                                .iter()
+                                .any(|definition| definition.name == depend.as_str())
                     })
                     .cloned()
                     .collect();
                 for depend in unknown {
-                    let known = all.iter().any(|definition| definition.name == depend);
+                    let known = all
+                        .iter()
+                        .any(|definition| definition.name == depend.as_str());
                     if !known {
                         all.push(Cow::Owned(DependencyPath::definition(
                             &registry.models,
@@ -249,7 +260,7 @@ impl ReadExecutor {
                     !depends.iter().any(|depend| {
                         pending
                             .iter()
-                            .any(|other| &other.name == depend && other.name != field.name)
+                            .any(|other| other.name == depend.as_str() && other.name != field.name)
                     })
                 })
                 .unwrap_or(0);
@@ -339,17 +350,19 @@ impl ReadExecutor {
         let rest = field
             .related
             .as_ref()
-            .map(|related| related.path[1..].to_vec())
-            .unwrap_or_default();
-        if let [single] = rest.as_slice() {
+            .and_then(|related| related.path.after_first())
+            .ok_or_else(|| {
+                CrisolError::Internal(format!("`{}` follows no related path", field.name))
+            })?;
+        if !rest.is_nested() {
             return Ok(environment
                 .registry()
                 .model(comodel)?
-                .field(single)?
+                .field(rest.as_str())?
                 .clone());
         }
         let mut remainder = field.clone();
-        remainder.name = rest.join(".");
+        remainder.name = rest.to_string();
         remainder.related = Some(RelatedField {
             path: rest,
             stored: false,

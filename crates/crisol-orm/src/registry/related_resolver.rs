@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use crisol_core::{CrisolError, FieldDefinition, FieldKind};
+use crisol_core::{CrisolError, FieldDefinition, FieldKind, FieldPath};
 
 use super::ModelSchema;
 
@@ -42,10 +42,10 @@ impl RelatedResolver {
         let Some(related) = &field.related else {
             return Ok(field.clone());
         };
-        if related.path.len() < 2 {
+        if !related.path.is_nested() {
             return Err(invalid(format!(
                 "related path `{}` needs a many2one and a field",
-                related.path.join(".")
+                related.path
             )));
         }
         let path = Self::expand(models, schema, &related.path).map_err(invalid)?;
@@ -56,7 +56,7 @@ impl RelatedResolver {
             return Err(invalid(format!(
                 "declared as {} but `{}` is {}",
                 field.kind.type_name(),
-                path.join("."),
+                path,
                 target.kind.type_name()
             )));
         }
@@ -64,7 +64,7 @@ impl RelatedResolver {
             return Err(invalid(format!(
                 "a stored related field cannot copy the {} `{}`",
                 target.kind.type_name(),
-                path.join(".")
+                path
             )));
         }
         let mut resolved = field.clone();
@@ -83,44 +83,50 @@ impl RelatedResolver {
     fn expand(
         models: &BTreeMap<String, ModelSchema>,
         schema: &ModelSchema,
-        path: &[String],
-    ) -> Result<Vec<String>, String> {
-        let mut path = path.to_vec();
+        path: &FieldPath,
+    ) -> Result<FieldPath, String> {
+        let mut pending = path.clone();
+        let mut expanded: Option<FieldPath> = None;
         let mut expansions = 0;
         let mut current = schema;
-        let mut position = 0;
-        while position < path.len() {
+        loop {
             let hop = current
-                .field(&path[position])
+                .field(pending.first())
                 .map_err(|error| error.to_string())?;
             if let Some(inner) = hop.related.as_ref().filter(|inner| !inner.stored) {
                 expansions += 1;
                 if expansions > Self::MAX_EXPANSIONS {
-                    return Err(format!("related path `{}` loops", path.join(".")));
+                    return Err(format!("related path `{}` loops", path));
                 }
-                path.splice(position..=position, inner.path.iter().cloned());
+                pending = pending.replacing_first(&inner.path);
                 continue;
             }
-            if position + 1 < path.len() {
-                current = Self::next_model(models, current, hop)?;
-            }
-            position += 1;
+            let walked = expanded.map_or_else(
+                || FieldPath::new(&hop.name),
+                |expanded| expanded.then(&hop.name),
+            );
+            let Some(rest) = pending.after_first() else {
+                return Ok(walked);
+            };
+            current = Self::next_model(models, current, hop)?;
+            pending = rest;
+            expanded = Some(walked);
         }
-        Ok(path)
     }
 
     fn target<'a>(
         models: &'a BTreeMap<String, ModelSchema>,
         schema: &'a ModelSchema,
-        path: &[String],
+        path: &FieldPath,
     ) -> Result<&'a FieldDefinition, String> {
         let mut current = schema;
-        for hop in &path[..path.len() - 1] {
+        for hop in path.links() {
             let field = current.field(hop).map_err(|error| error.to_string())?;
             current = Self::next_model(models, current, field)?;
         }
-        let last = path.last().map_or("", String::as_str);
-        current.field(last).map_err(|error| error.to_string())
+        current
+            .field(path.last())
+            .map_err(|error| error.to_string())
     }
 
     fn next_model<'a>(

@@ -104,8 +104,8 @@ async fn registry_resolves_kinds_and_paths() {
     assert!(!lang.has_column() && !lang.readonly);
     let name = order.field("country_name").unwrap();
     assert_eq!(
-        name.related.as_ref().unwrap().path,
-        ["partner_id", "country_id", "name"],
+        name.related.as_ref().unwrap().path.as_str(),
+        "partner_id.country_id.name",
         "hops through related fields are expanded"
     );
     assert!(name.translation.is_translated() && name.readonly);

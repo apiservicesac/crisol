@@ -1,8 +1,9 @@
 use super::DomainOperator;
+use crate::FieldPath;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DomainCondition {
-    pub path: Vec<String>,
+    pub path: FieldPath,
     pub operator: DomainOperator,
     pub value: serde_json::Value,
 }
@@ -10,7 +11,7 @@ pub struct DomainCondition {
 impl DomainCondition {
     pub fn new(path: &str, operator: DomainOperator, value: serde_json::Value) -> Self {
         Self {
-            path: path.split('.').map(str::to_owned).collect(),
+            path: FieldPath::new(path),
             operator,
             value,
         }

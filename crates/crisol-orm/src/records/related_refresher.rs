@@ -27,7 +27,7 @@ impl RelatedRefresher {
         let mut current = schema;
         let mut current_alias = Self::SOURCE_ALIAS.to_owned();
         let mut filter_alias = current_alias.clone();
-        for (depth, hop) in related.path[..related.path.len() - 1].iter().enumerate() {
+        for (depth, hop) in related.path.links().enumerate() {
             let link = current.field(hop)?;
             let Some(comodel) = link.kind.comodel() else {
                 return Ok(Vec::new());
@@ -45,7 +45,6 @@ impl RelatedRefresher {
             current = target;
             current_alias = alias;
         }
-        let last = related.path.last().map_or("", String::as_str);
         let column = SqlIdentifier::quote(&field.name)?;
         let mut parameters = SqlParameters::new();
         let placeholder = parameters.push_ids(changed_ids);
@@ -55,7 +54,7 @@ impl RelatedRefresher {
              WHERE t.\"id\" = v.\"id\" AND t.{column} IS DISTINCT FROM v.value RETURNING t.\"id\"",
             table = SqlIdentifier::quote(&schema.table)?,
             source = Self::SOURCE_ALIAS,
-            value = SqlIdentifier::qualified(&current_alias, last)?,
+            value = SqlIdentifier::qualified(&current_alias, related.path.last())?,
             joins = joins.join(" "),
             filter = SqlIdentifier::qualified(&filter_alias, "id")?,
         );

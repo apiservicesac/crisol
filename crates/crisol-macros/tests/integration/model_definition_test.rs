@@ -2,8 +2,8 @@ use chrono::{DateTime, NaiveDate, Utc};
 use crisol_core::typed::{Many2many, Many2one, ModelName, One2many, TypedModel};
 use crisol_core::{
     AggregateDefinition, AggregateFunction, ComputeSource, CrisolError, FieldComputation,
-    FieldComputer, FieldDefault, FieldDefinition, FieldIndex, FieldInverse, FieldKind, FieldValues,
-    InverseSource, ModelDefinition, OnDelete, SelectionOption, Value,
+    FieldComputer, FieldDefault, FieldDefinition, FieldIndex, FieldInverse, FieldKind, FieldPath,
+    FieldValues, InverseSource, ModelDefinition, OnDelete, SelectionOption, Value,
 };
 use crisol_macros::model;
 use rust_decimal::Decimal;
@@ -239,7 +239,7 @@ fn computed_and_aggregate_fields_are_readonly() {
     assert!(total.readonly);
     match &total.computation {
         Some(FieldComputation::SameRecord { depends, .. }) => {
-            assert_eq!(depends, &["quantity", "price_unit"]);
+            assert_eq!(depends, &["quantity", "price_unit"].map(FieldPath::new));
         }
         other => panic!("price_total should be computed, got {other:?}"),
     }

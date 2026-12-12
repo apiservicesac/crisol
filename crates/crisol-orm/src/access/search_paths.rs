@@ -1,4 +1,4 @@
-use crisol_core::{Domain, DomainCondition, DomainOperator, DomainParser};
+use crisol_core::{Domain, DomainCondition, DomainOperator, DomainParser, FieldPath};
 
 use crate::Registry;
 
@@ -19,7 +19,7 @@ impl SearchPaths {
         paths.domain(registry, model, domain);
         for term in order.unwrap_or_default().split(',') {
             if let Some(field_name) = term.split_whitespace().next() {
-                paths.path(registry, model, &[field_name.to_owned()], None);
+                paths.path(registry, model, &FieldPath::new(field_name), None);
             }
         }
         paths
@@ -52,12 +52,10 @@ impl SearchPaths {
         &mut self,
         registry: &Registry,
         model: &str,
-        path: &[String],
+        path: &FieldPath,
         condition: Option<&DomainCondition>,
     ) {
-        let Some(field_name) = path.first() else {
-            return;
-        };
+        let field_name = path.first();
         let Ok(field) = registry
             .model(model)
             .and_then(|schema| schema.field(field_name))
@@ -66,17 +64,16 @@ impl SearchPaths {
         };
         self.add_field(model, field_name);
         if let Some(related) = field.related.as_ref().filter(|related| !related.stored) {
-            let mut through = related.path.clone();
-            through.extend(path[1..].iter().cloned());
+            let through = path.replacing_first(&related.path);
             self.path(registry, model, &through, condition);
             return;
         }
         let Some(comodel) = field.kind.comodel() else {
             return;
         };
-        if path.len() > 1 {
+        if let Some(rest) = path.after_first() {
             self.add_comodel(comodel);
-            self.path(registry, comodel, &path[1..], condition);
+            self.path(registry, comodel, &rest, condition);
             return;
         }
         let Some(condition) = condition else {

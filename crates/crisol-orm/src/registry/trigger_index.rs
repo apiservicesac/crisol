@@ -62,13 +62,13 @@ impl TriggerIndex {
                     continue;
                 };
                 let mut current = schema;
-                for (hop, watched_field) in related.path.iter().enumerate() {
+                for (hop, watched_field) in related.path.hops().enumerate() {
                     triggers
                         .entry(current.name.clone())
                         .or_default()
                         .push(RelatedTrigger {
                             watched_model: current.name.clone(),
-                            watched_field: watched_field.clone(),
+                            watched_field: watched_field.to_owned(),
                             model: schema.name.clone(),
                             field: field.name.clone(),
                             hop,

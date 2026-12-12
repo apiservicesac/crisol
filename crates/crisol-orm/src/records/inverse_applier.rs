@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 use crisol_core::{FieldComputation, FieldDefinition, FieldValues, InverseSource};
 
 use super::{ComputeRunner, ValuesValidator};
-use crate::{DependencyPath, Environment, ModelSchema, OrmError};
+use crate::{Environment, ModelSchema, OrmError};
 
 pub(crate) struct InverseApplier;
 
@@ -25,7 +25,7 @@ impl InverseApplier {
                 continue;
             };
             for dependency in depends {
-                let input = DependencyPath::first_hop(dependency);
+                let input = dependency.first();
                 let Ok(definition) = schema.field(input) else {
                     continue;
                 };

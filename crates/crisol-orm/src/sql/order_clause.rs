@@ -1,4 +1,4 @@
-use crisol_core::{CrisolError, FieldDefinition};
+use crisol_core::{CrisolError, FieldDefinition, FieldPath};
 
 use super::{SqlIdentifier, SqlParameters, TranslatedText};
 use crate::{ModelSchema, Registry};
@@ -7,7 +7,7 @@ pub(crate) struct OrderClause<'a> {
     registry: &'a Registry,
     parameters: &'a mut SqlParameters,
     language: &'a str,
-    joins: Vec<(Vec<String>, String)>,
+    joins: Vec<(FieldPath, String)>,
     join_sql: Vec<String>,
 }
 
@@ -82,8 +82,7 @@ impl<'a> OrderClause<'a> {
     ) -> Result<String, CrisolError> {
         if let Some(related) = field.related.as_ref().filter(|related| !related.stored) {
             let (target_schema, target_alias) = self.join_path(schema, alias, &related.path)?;
-            let last = related.path.last().map_or("", String::as_str);
-            let target = target_schema.field(last)?;
+            let target = target_schema.field(related.path.last())?;
             return self.column(target_schema, &target_alias, target);
         }
         if !field.has_column() {
@@ -104,17 +103,18 @@ impl<'a> OrderClause<'a> {
         &mut self,
         schema: &ModelSchema,
         alias: &str,
-        path: &[String],
+        path: &FieldPath,
     ) -> Result<(&'a ModelSchema, String), CrisolError> {
         let mut current = self.registry.model(&schema.name)?;
         let mut current_alias = alias.to_owned();
-        for depth in 0..path.len().saturating_sub(1) {
-            let hop = current.field(&path[depth])?;
+        let mut walked: Option<FieldPath> = None;
+        for link in path.links() {
+            let hop = current.field(link)?;
             let comodel = hop.kind.comodel().ok_or_else(|| {
                 CrisolError::InvalidDomain(format!("`{}` is not a many2one", hop.name))
             })?;
             let target = self.registry.model(comodel)?;
-            let prefix = path[..=depth].to_vec();
+            let prefix = walked.map_or_else(|| FieldPath::new(link), |walked| walked.then(link));
             let known = self
                 .joins
                 .iter()
@@ -129,11 +129,12 @@ impl<'a> OrderClause<'a> {
                         SqlIdentifier::quote(&target.table)?,
                         SqlIdentifier::qualified(&current_alias, &hop.name)?
                     ));
-                    self.joins.push((prefix, join_alias.clone()));
+                    self.joins.push((prefix.clone(), join_alias.clone()));
                     join_alias
                 }
             };
             current = target;
+            walked = Some(prefix);
         }
         Ok((current, current_alias))
     }

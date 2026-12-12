@@ -1,12 +1,12 @@
 use std::fmt;
 use std::sync::Arc;
 
-use super::{AggregateDefinition, ComputeSource, FieldSearch, InverseSource};
+use super::{AggregateDefinition, ComputeSource, FieldPath, FieldSearch, InverseSource};
 
 #[derive(Clone)]
 pub enum FieldComputation {
     SameRecord {
-        depends: Vec<String>,
+        depends: Vec<FieldPath>,
         computer: ComputeSource,
         stored: bool,
         inverse: Option<InverseSource>,

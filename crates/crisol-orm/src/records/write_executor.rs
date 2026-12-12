@@ -1,7 +1,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
-use crisol_core::{BoxFuture, FieldKind, FieldValues, Value};
+use crisol_core::{BoxFuture, FieldKind, FieldPath, FieldValues, Value};
 
 use super::{
     ChangeOrigin, ChangePropagator, ConstraintChecker, CreateExecutor, InverseApplier,
@@ -121,12 +121,12 @@ impl WriteExecutor {
         if inputs.is_empty() {
             return Self::write_unguarded(environment, model, ids, values).await;
         }
-        let names: Vec<&str> = inputs.iter().map(String::as_str).collect();
+        let paths: Vec<FieldPath> = inputs.iter().map(|name| FieldPath::new(name)).collect();
         for id in ids {
             let current =
-                ReadExecutor::read_dependencies(environment, model, &[*id], &names).await?;
+                ReadExecutor::read_dependencies(environment, model, &[*id], &paths).await?;
             let mut record_values = values.clone();
-            for name in &names {
+            for name in &inputs {
                 let value = current
                     .first()
                     .and_then(|row| row.get(name))

@@ -32,7 +32,7 @@ fn dotted_path_is_split() {
     let Domain::Condition(condition) = domain else {
         panic!("expected condition")
     };
-    assert_eq!(condition.path, vec!["partner_id", "name"]);
+    assert_eq!(condition.path.as_str(), "partner_id.name");
     assert_eq!(condition.operator, DomainOperator::Equal);
 }
 

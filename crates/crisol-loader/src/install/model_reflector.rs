@@ -3,7 +3,7 @@ use std::hash::Hash;
 
 use crisol_core::{
     Domain, ExternalIdentifier, FieldComputation, FieldDefinition, FieldIndex, FieldKind,
-    FieldValues, OnDelete, Value,
+    FieldPath, FieldValues, OnDelete, Value,
 };
 use crisol_orm::sql::TranslatedText;
 use crisol_orm::{Environment, ExternalIdentifierStore, ModelSchema, SearchOptions};
@@ -297,7 +297,7 @@ impl ModelReflector {
     fn related_path(field: &FieldDefinition) -> Value {
         match &field.related {
             Some(related) if related.delegated_through.is_none() => {
-                Value::from(related.path.join("."))
+                Value::from(related.path.as_str())
             }
             _ => Value::Null,
         }
@@ -305,7 +305,10 @@ impl ModelReflector {
 
     fn dependencies(field: &FieldDefinition) -> Value {
         match &field.computation {
-            Some(FieldComputation::SameRecord { depends, .. }) => Value::from(depends.join(", ")),
+            Some(FieldComputation::SameRecord { depends, .. }) => {
+                let depends: Vec<&str> = depends.iter().map(FieldPath::as_str).collect();
+                Value::from(depends.join(", "))
+            }
             Some(FieldComputation::Aggregate(aggregate)) => {
                 Value::from(aggregate.relation_field.as_str())
             }

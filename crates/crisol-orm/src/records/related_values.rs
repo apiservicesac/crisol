@@ -22,9 +22,7 @@ impl RelatedValues {
             let (link, target) = related.write_target(&field.name).ok_or_else(|| {
                 CrisolError::Validation(format!(
                     "`{}.{}` is related through `{}` and cannot be written",
-                    schema.name,
-                    field.name,
-                    related.path.join(".")
+                    schema.name, field.name, related.path
                 ))
             })?;
             forwarded

@@ -72,12 +72,10 @@ impl<'a> DomainCompiler<'a> {
         alias: &str,
         condition: &DomainCondition,
     ) -> Result<String, OrmError> {
-        let field = schema.field(&condition.path[0])?;
+        let field = schema.field(condition.path.first())?;
         if let Some(related) = field.related.as_ref().filter(|related| !related.stored) {
-            let mut path = related.path.clone();
-            path.extend(condition.path[1..].iter().cloned());
             let through_path = DomainCondition {
-                path,
+                path: condition.path.replacing_first(&related.path),
                 operator: condition.operator,
                 value: condition.value.clone(),
             };
@@ -88,7 +86,7 @@ impl<'a> DomainCompiler<'a> {
                 Some(FieldComputation::SameRecord {
                     search: Some(searcher),
                     ..
-                }) if condition.path.len() == 1 => {
+                }) if !condition.path.is_nested() => {
                     let domain = searcher.search(condition.operator, &condition.value)?;
                     self.compile(schema, alias, &domain)
                 }
@@ -99,9 +97,9 @@ impl<'a> DomainCompiler<'a> {
                 .into()),
             };
         }
-        if condition.path.len() > 1 {
+        if let Some(path) = condition.path.after_first() {
             let rest = DomainCondition {
-                path: condition.path[1..].to_vec(),
+                path,
                 operator: condition.operator,
                 value: condition.value.clone(),
             };

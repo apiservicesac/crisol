@@ -3,8 +3,8 @@ use std::sync::Arc;
 use super::{
     AggregateDefinition, ComputeSource, DynamicDefault, FieldComputation, FieldComputer,
     FieldConfidentiality, FieldDefault, FieldDigits, FieldIndex, FieldInverse, FieldKind,
-    FieldSearch, FieldTranslation, InverseSource, OnDelete, RelatedField, SelectionOption,
-    SettingsParameters,
+    FieldPath, FieldSearch, FieldTranslation, InverseSource, OnDelete, RelatedField,
+    SelectionOption, SettingsParameters,
 };
 use crate::Value;
 
@@ -366,7 +366,7 @@ impl FieldDefinition {
 
     fn computed_by(mut self, depends: &[&str], computer: ComputeSource) -> Self {
         self.computation = Some(FieldComputation::SameRecord {
-            depends: depends.iter().map(|name| (*name).to_owned()).collect(),
+            depends: depends.iter().copied().map(FieldPath::new).collect(),
             computer,
             stored: false,
             inverse: None,

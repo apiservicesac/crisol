@@ -205,7 +205,7 @@ impl ModelSchema {
                     !depends.iter().any(|depend| {
                         pending
                             .iter()
-                            .any(|other| other.name == *depend && other.name != field.name)
+                            .any(|other| other.name == depend.as_str() && other.name != field.name)
                     })
                 })
                 .unwrap_or(0);

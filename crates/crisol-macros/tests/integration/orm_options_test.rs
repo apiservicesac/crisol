@@ -245,7 +245,7 @@ fn field_options_become_definition_calls() {
             .clone()
     };
     let related = field("country_code").related.unwrap();
-    assert_eq!(related.path, ["partner_id", "country_id", "code"]);
+    assert_eq!(related.path.as_str(), "partner_id.country_id.code");
     assert!(!related.stored);
     assert!(field("stored_email").related.unwrap().stored);
     assert_eq!(
