@@ -118,6 +118,19 @@ impl Value {
         }
     }
 
+    pub fn checked_add(&self, other: &Self) -> Option<Self> {
+        match (self, other) {
+            (Self::Integer(left), Self::Integer(right)) => {
+                left.checked_add(*right).map(Self::Integer)
+            }
+            (Self::Decimal(left), Self::Decimal(right)) => {
+                left.checked_add(*right).map(Self::Decimal)
+            }
+            (Self::Float(left), Self::Float(right)) => Some(Self::Float(left + right)),
+            _ => None,
+        }
+    }
+
     pub fn to_json(&self) -> serde_json::Value {
         match self {
             Self::Null => serde_json::Value::Bool(false),

@@ -9,15 +9,17 @@ export interface ReadGroupRequest {
   context?: SearchContext;
 }
 
+export type AggregateSums = Record<string, number | string | undefined>;
+
 export interface RecordGroup {
   value: FieldValue;
   label: string;
   count: number;
-  aggregates: Record<string, number | undefined>;
+  aggregates: AggregateSums;
   domain: Domain;
 }
 
 export interface ReadGroupResult {
   groups: RecordGroup[];
-  totals: { count: number; aggregates: Record<string, number | undefined> };
+  totals: { count: number; aggregates: AggregateSums };
 }

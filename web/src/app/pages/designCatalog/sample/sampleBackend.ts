@@ -122,7 +122,7 @@ export class SampleBackend {
       group.count += 1;
       for (const name of aggregates) {
         const amount = record[name];
-        group.aggregates[name] = (group.aggregates[name] ?? 0) + (typeof amount === 'number' ? amount : 0);
+        group.aggregates[name] = Number(group.aggregates[name] ?? 0) + (typeof amount === 'number' ? amount : 0);
       }
       groups.set(key, group);
     }

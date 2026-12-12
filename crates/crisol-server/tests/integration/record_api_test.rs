@@ -163,6 +163,49 @@ async fn read_group_counts_labels_and_domains() {
 }
 
 #[tokio::test]
+async fn group_totals_are_exact() {
+    let server = TestServer::start("api_group_totals").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let currency = server.reference("base.PEN").await;
+    let models = "/api/v1/models/res.currency.rate";
+    for (date, rate) in [
+        ("1990-01-10", "0.1"),
+        ("1990-02-10", "0.2"),
+        ("1990-02-11", "0.4"),
+    ] {
+        let (status, created, _) = server
+            .call(
+                "POST",
+                &format!("{models}/create"),
+                Some(&cookie),
+                json!({ "values": { "currency_id": currency, "name": date, "rate": rate } }),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{created}");
+    }
+    let group = async |groupby: &str, before: &str| {
+        server
+            .call(
+                "POST",
+                &format!("{models}/read_group"),
+                Some(&cookie),
+                json!({
+                    "domain": [["currency_id", "=", currency], ["name", "<", before]],
+                    "groupby": groupby,
+                    "aggregates": ["rate"]
+                }),
+            )
+            .await
+    };
+    let (status, by_day, _) = group("name:day", "1990-02-11").await;
+    assert_eq!(status, StatusCode::OK, "{by_day}");
+    assert_eq!(
+        by_day["totals"],
+        json!({ "count": 2, "aggregates": { "rate": "0.3" } })
+    );
+}
+
+#[tokio::test]
 async fn onchange_recomputes_the_computed_fields_of_a_form() {
     let server = TestServer::start("api_onchange").await;
     let cookie = server.login("admin", "admin-password").await;

@@ -8,7 +8,7 @@ use serde_json::{Map, Value as JsonValue, json};
 
 use crate::request_scope::RequestScope;
 use crate::requests::ReadGroupRequest;
-use crate::responses::{DisplayNames, ValueLabeler};
+use crate::responses::{DisplayNames, GroupTotals, ValueLabeler};
 use crate::{ApiResult, ServerState};
 
 pub(crate) struct GroupEndpoints;
@@ -54,24 +54,9 @@ impl GroupEndpoints {
             labels: &labels,
             names: &names,
         };
-        let mut totals = Map::new();
-        let mut total_count = 0;
+        let totals = GroupTotals::of(&groups)?;
         let mut rendered = Vec::with_capacity(groups.len());
         for group in &groups {
-            total_count += group.count;
-            for (name, sum) in &group.sums {
-                let accumulated = totals
-                    .get(name)
-                    .and_then(JsonValue::as_f64)
-                    .unwrap_or_default();
-                let addend = sum
-                    .to_json()
-                    .as_str()
-                    .and_then(|text| text.parse::<f64>().ok())
-                    .or_else(|| sum.to_json().as_f64())
-                    .unwrap_or_default();
-                totals.insert(name.clone(), json!(accumulated + addend));
-            }
             let value = match (&field.kind, &group.value) {
                 (FieldKind::Many2one { .. }, Value::Integer(id)) => {
                     json!([id, labeler.label(field, &group.value)])
@@ -97,7 +82,7 @@ impl GroupEndpoints {
         }
         scope.commit().await?;
         Ok(Json(
-            json!({ "groups": rendered, "totals": { "count": total_count, "aggregates": totals } }),
+            json!({ "groups": rendered, "totals": totals.to_json() }),
         ))
     }
 

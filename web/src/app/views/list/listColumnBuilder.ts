@@ -55,10 +55,11 @@ export class ListColumnBuilder {
     return element.attrs['sum'] !== undefined ? 'sum' : element.attrs['avg'] !== undefined ? 'avg' : null;
   }
 
-  static aggregatedValue(column: ListColumn, sum: number | undefined, count: number): number | undefined {
+  static aggregatedValue(column: ListColumn, sum: number | string | undefined, count: number): number | undefined {
     if (column.aggregate === null || sum === undefined) {
       return undefined;
     }
-    return column.aggregate === 'avg' ? (count > 0 ? sum / count : 0) : sum;
+    const total = Number(sum);
+    return column.aggregate === 'avg' ? (count > 0 ? total / count : 0) : total;
   }
 }

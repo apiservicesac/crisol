@@ -298,13 +298,13 @@ impl OpenApiSchemas {
                             "value": { "description": "The group's value: [id, name] for a many2one, false when empty" },
                             "label": { "type": "string" },
                             "count": { "type": "integer" },
-                            "aggregates": { "type": "object", "additionalProperties": { "type": "number" } },
+                            "aggregates": { "type": "object", "additionalProperties": { "type": ["number", "string"], "description": "A sum; monetary ones are decimal strings" } },
                             "domain": Self::reference("Domain")
                         }
                     } },
                     "totals": {
                         "type": "object", "required": ["count", "aggregates"],
-                        "properties": { "count": { "type": "integer" }, "aggregates": { "type": "object", "additionalProperties": { "type": "number" } } }
+                        "properties": { "count": { "type": "integer" }, "aggregates": { "type": "object", "additionalProperties": { "type": ["number", "string"], "description": "A sum; monetary ones are decimal strings" } } }
                     }
                 }
             }));

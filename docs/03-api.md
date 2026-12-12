@@ -202,15 +202,15 @@ The chatter, the inbox and the activity menu are model methods called through `/
 ```json
 {
   "groups": [
-    { "value": [1, "Peru"], "label": "Peru", "count": 4, "aggregates": { "amount_total": 4250.0 },
+    { "value": [1, "Peru"], "label": "Peru", "count": 4, "aggregates": { "amount_total": "4250" },
       "domain": [["country_id", "=", 1]] },
-    { "value": false, "label": "None", "count": 2, "aggregates": { "amount_total": 0 }, "domain": [["country_id", "=", false]] }
+    { "value": false, "label": "None", "count": 2, "aggregates": { "amount_total": "0" }, "domain": [["country_id", "=", false]] }
   ],
-  "totals": { "count": 6, "aggregates": { "amount_total": 4250.0 } }
+  "totals": { "count": 6, "aggregates": { "amount_total": "4250" } }
 }
 ```
 
-`groupby` accepts char, selection, boolean, many2one (value `[id, "name"]`) and date fields (`"date_order:month"`, value `"2026-12"`). `aggregates` lists integer, float and monetary fields; they are summed. Each group's `domain` lists its records when combined with the request domain. Groups are ordered by label, empty values last.
+`groupby` accepts char, selection, boolean, many2one (value `[id, "name"]`) and date fields (`"date_order:month"`, value `"2026-12"`). `aggregates` lists integer, float and monetary fields; they are summed, and monetary sums and totals are decimal strings, never rounded. Each group's `domain` lists its records when combined with the request domain. Groups are ordered by label, empty values last.
 
 ## Search views
 

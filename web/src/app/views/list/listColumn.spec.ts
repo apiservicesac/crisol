@@ -60,5 +60,10 @@ describe('buildListColumns', () => {
     const columns = ListColumnBuilder.buildListColumns(arch, numericFields, 'res.currency');
     expect(columns.map((column) => column.aggregate)).toEqual([null, 'sum', 'avg']);
     expect(columns.map((column) => ListColumnBuilder.aggregatedValue(column, 12, 4))).toEqual([undefined, 12, 3]);
+    expect(columns.map((column) => ListColumnBuilder.aggregatedValue(column, '12.5', 5))).toEqual([
+      undefined,
+      12.5,
+      2.5,
+    ]);
   });
 });
