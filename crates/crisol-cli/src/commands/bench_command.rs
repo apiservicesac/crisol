@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use crisol_core::{Domain, DomainParser, FieldValues, Value};
+use crisol_core::{Domain, DomainParser, FieldValues, GroupBy, Value};
 use crisol_loader::ModuleInstaller;
 use crisol_module_base::models::{Partner, User};
 use crisol_orm::{Environment, Module, Registry, RegistryBuilder, SearchOptions};
@@ -139,7 +139,7 @@ impl BenchCommand {
 
         let started = Self::mark(&environment);
         let groups = environment
-            .read_group(Partner::NAME, &Domain::all(), "city", &[])
+            .read_group(Partner::NAME, &Domain::all(), &GroupBy::field("city"), &[])
             .await?;
         steps.push(Self::step(
             &environment,

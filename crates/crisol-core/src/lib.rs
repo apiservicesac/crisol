@@ -30,7 +30,7 @@ pub use model::{
     ModelExtension, OnchangeMethod,
 };
 pub use module::{CodeTerm, ExternalIdentifier, ModuleGraph, ModuleManifest, ModuleVersion};
-pub use query::{NullsPosition, Order, OrderDirection, OrderTerm};
+pub use query::{DateGranularity, GroupBy, NullsPosition, Order, OrderDirection, OrderTerm};
 pub use typed::{
     Binary, ContentHash, FromFieldValue, Html, Image, Many2many, Many2one, ModelName, One2many,
     TypedModel,

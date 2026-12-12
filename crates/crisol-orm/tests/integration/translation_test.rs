@@ -1,6 +1,7 @@
 use crate::support::TestDatabase;
 use crisol_core::{
-    DomainParser, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Order, Value,
+    DomainParser, FieldDefinition, FieldValues, GroupBy, ModelDefinition, ModuleManifest, Order,
+    Value,
 };
 use crisol_orm::sql::TranslatedText;
 use crisol_orm::{Environment, Module, RegistryBuilder, SearchOptions};
@@ -158,7 +159,12 @@ async fn translatable_fields_read_write_search_and_order_by_language() {
         0
     );
     let groups = english
-        .read_group("res.country", &crisol_core::Domain::all(), "name", &[])
+        .read_group(
+            "res.country",
+            &crisol_core::Domain::all(),
+            &GroupBy::field("name"),
+            &[],
+        )
         .await
         .unwrap();
     assert_eq!(groups[0].value, Value::from("Germany"));

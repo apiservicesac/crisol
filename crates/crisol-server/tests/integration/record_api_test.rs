@@ -163,7 +163,7 @@ async fn read_group_counts_labels_and_domains() {
 }
 
 #[tokio::test]
-async fn group_totals_are_exact() {
+async fn totals_are_exact_and_dates_group_by_month() {
     let server = TestServer::start("api_group_totals").await;
     let cookie = server.login("admin", "admin-password").await;
     let currency = server.reference("base.PEN").await;
@@ -203,6 +203,45 @@ async fn group_totals_are_exact() {
         by_day["totals"],
         json!({ "count": 2, "aggregates": { "rate": "0.3" } })
     );
+    let (_, by_month, _) = group("name", "1991-01-01").await;
+    let february = &by_month["groups"][1];
+    assert_eq!(february["label"], "1990-02");
+    assert_eq!(february["aggregates"]["rate"], "0.6");
+    assert_eq!(
+        february["domain"],
+        json!([["name", ">=", "1990-02-01"], ["name", "<", "1990-03-01"]])
+    );
+    assert_eq!(by_month["totals"]["aggregates"]["rate"], "0.7");
+}
+
+#[tokio::test]
+async fn malformed_orders_and_groupings_are_bad_requests() {
+    let server = TestServer::start("api_malformed_query").await;
+    let cookie = server.login("admin", "admin-password").await;
+    for (action, body) in [
+        (
+            "search_read",
+            json!({ "domain": [], "order": "name sideways" }),
+        ),
+        (
+            "read_group",
+            json!({ "domain": [], "groupby": "create_date:era" }),
+        ),
+        (
+            "read_group",
+            json!({ "domain": [], "groupby": "city:month" }),
+        ),
+    ] {
+        let (status, answer, _) = server
+            .call(
+                "POST",
+                &format!("/api/v1/models/res.partner/{action}"),
+                Some(&cookie),
+                body,
+            )
+            .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
+    }
 }
 
 #[tokio::test]

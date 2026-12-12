@@ -12,7 +12,7 @@ Any failure answers with a status code and:
 
 | Status | `code` |
 |---|---|
-| 400 | `bad_request` (malformed JSON, invalid domain) |
+| 400 | `bad_request` (malformed JSON, invalid domain, order or grouping) |
 | 401 | `not_authenticated` |
 | 403 | `access_denied`, `cross_site_request` |
 | 404 | `not_found` (unknown model, method, view or record) |
@@ -210,7 +210,7 @@ The chatter, the inbox and the activity menu are model methods called through `/
 }
 ```
 
-`groupby` accepts char, selection, boolean, many2one (value `[id, "name"]`) and date fields (`"date_order:month"`, value `"2026-12"`). `aggregates` lists integer, float and monetary fields; they are summed, and monetary sums and totals are decimal strings, never rounded. Each group's `domain` lists its records when combined with the request domain. Groups are ordered by label, empty values last.
+`groupby` accepts char, selection, boolean, many2one (value `[id, "name"]`) and date fields (`"date_order:month"`, value `"2026-12"`; `day`, `month` or `year`, `month` when none is given). `aggregates` lists integer, float and monetary fields; they are summed, and monetary sums and totals are decimal strings, never rounded. Each group's `domain` lists its records when combined with the request domain. Groups are ordered by label, empty values last.
 
 ## Search views
 

@@ -1,7 +1,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crisol_core::{CodeTerm, CrisolError, Domain, ExternalIdentifier, FieldValues, UserMessage};
+use crisol_core::{
+    CodeTerm, CrisolError, Domain, ExternalIdentifier, FieldValues, GroupBy, UserMessage,
+};
 use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
@@ -273,7 +275,7 @@ impl Environment {
         &mut self,
         model: &str,
         domain: &Domain,
-        group_by: &str,
+        group_by: &GroupBy,
         aggregates: &[&str],
     ) -> Result<Vec<GroupRow>, OrmError> {
         GroupExecutor::read_group(self, model, domain, group_by, aggregates).await

@@ -1,5 +1,5 @@
 use crate::support::{SalesModule, TestDatabase};
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{DateGranularity, Domain, FieldValues, GroupBy, Value};
 use rust_decimal::Decimal;
 
 #[tokio::test]
@@ -62,7 +62,7 @@ async fn groups_with_counts_sums_and_empty_values_last() {
         .unwrap();
 
     let by_city = environment
-        .read_group("res.partner", &Domain::all(), "city", &[])
+        .read_group("res.partner", &Domain::all(), &GroupBy::field("city"), &[])
         .await
         .unwrap();
     let summary: Vec<(Value, i64)> = by_city
@@ -82,7 +82,7 @@ async fn groups_with_counts_sums_and_empty_values_last() {
         .read_group(
             "sale.order",
             &Domain::all(),
-            "partner_id",
+            &GroupBy::field("partner_id"),
             &["amount_untaxed", "line_count"],
         )
         .await
@@ -99,13 +99,23 @@ async fn groups_with_counts_sums_and_empty_values_last() {
     assert_eq!(acme.sums["line_count"], Value::Integer(2));
 
     let by_month = environment
-        .read_group("sale.order", &Domain::all(), "create_date:year", &[])
+        .read_group(
+            "sale.order",
+            &Domain::all(),
+            &GroupBy::period("create_date", DateGranularity::Year),
+            &[],
+        )
         .await
         .unwrap();
     assert_eq!(by_month.len(), 1);
     assert!(
         environment
-            .read_group("res.partner", &Domain::all(), "child_ids", &[])
+            .read_group(
+                "res.partner",
+                &Domain::all(),
+                &GroupBy::field("child_ids"),
+                &[]
+            )
             .await
             .is_err()
     );

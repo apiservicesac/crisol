@@ -2,8 +2,7 @@ use std::collections::HashMap;
 
 use axum::Json;
 use axum::extract::{Path, State};
-use chrono::{Months, NaiveDate};
-use crisol_core::{DomainParser, FieldKind, ServerDateFormat, Value};
+use crisol_core::{DateGranularity, DomainParser, FieldKind, GroupBy, Value};
 use serde_json::{Map, Value as JsonValue, json};
 
 use crate::request_scope::RequestScope;
@@ -22,17 +21,15 @@ impl GroupEndpoints {
     ) -> ApiResult {
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
-        let (field_name, granularity) = request
-            .groupby
-            .split_once(':')
-            .unwrap_or((request.groupby.as_str(), ""));
-        let field = schema.field(field_name)?;
+        let group_by = GroupBy::parse(&request.groupby)?;
+        let field = schema.field(&group_by.field_name)?;
+        let granularity = group_by.granularity_for(&field.kind)?;
         let domain = DomainParser::parse(&request.domain)?;
         request.context.apply(&mut scope.environment);
         let aggregates: Vec<&str> = request.aggregates.iter().map(String::as_str).collect();
         let groups = scope
             .environment
-            .read_group(&model, &domain, &request.groupby, &aggregates)
+            .read_group(&model, &domain, &group_by, &aggregates)
             .await?;
         let names = match &field.kind {
             FieldKind::Many2one { comodel, .. } => {
@@ -63,8 +60,8 @@ impl GroupEndpoints {
                 }
                 (_, other) => other.to_json(),
             };
-            let label = match (&group.value, granularity.is_empty()) {
-                (Value::Text(bucket), false) => bucket.clone(),
+            let label = match (&group.value, granularity) {
+                (Value::Text(bucket), Some(_)) => bucket.clone(),
                 _ => labeler.label(field, &group.value),
             };
             let sums: Map<String, JsonValue> = group
@@ -77,7 +74,7 @@ impl GroupEndpoints {
                 "label": label,
                 "count": group.count,
                 "aggregates": sums,
-                "domain": Self::group_domain(field_name, &field.kind, &group.value, granularity),
+                "domain": Self::group_domain(&field.name, &group.value, granularity),
             }));
         }
         scope.commit().await?;
@@ -88,43 +85,21 @@ impl GroupEndpoints {
 
     fn group_domain(
         field_name: &str,
-        kind: &FieldKind,
         value: &Value,
-        granularity: &str,
+        granularity: Option<DateGranularity>,
     ) -> JsonValue {
-        match (kind, value) {
-            (_, Value::Null) => json!([[field_name, "=", false]]),
-            (FieldKind::Date | FieldKind::DateTime, Value::Text(bucket)) => {
-                match Self::bucket_range(bucket, granularity) {
-                    Some((start, end)) => {
-                        json!([[field_name, ">=", start], [field_name, "<", end]])
-                    }
-                    None => json!([[field_name, "=", bucket]]),
+        match (value, granularity) {
+            (Value::Null, _) => json!([[field_name, "=", false]]),
+            (Value::Text(bucket), Some(granularity)) => match granularity.range(bucket) {
+                Some((start, end)) => {
+                    json!([
+                        [field_name, ">=", start.to_string()],
+                        [field_name, "<", end.to_string()]
+                    ])
                 }
-            }
-            (_, other) => json!([[field_name, "=", other.to_json()]]),
+                None => json!([[field_name, "=", bucket]]),
+            },
+            (other, _) => json!([[field_name, "=", other.to_json()]]),
         }
-    }
-
-    fn bucket_range(bucket: &str, granularity: &str) -> Option<(String, String)> {
-        let (start, months) = match granularity {
-            "year" => (
-                NaiveDate::parse_from_str(&format!("{bucket}-01-01"), ServerDateFormat::DATE)
-                    .ok()?,
-                12,
-            ),
-            "day" => {
-                let day = NaiveDate::parse_from_str(bucket, ServerDateFormat::DATE).ok()?;
-                return Some((day.to_string(), day.succ_opt()?.to_string()));
-            }
-            _ => (
-                NaiveDate::parse_from_str(&format!("{bucket}-01"), ServerDateFormat::DATE).ok()?,
-                1,
-            ),
-        };
-        Some((
-            start.to_string(),
-            start.checked_add_months(Months::new(months))?.to_string(),
-        ))
     }
 }

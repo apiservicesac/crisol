@@ -1,9 +1,11 @@
 use std::collections::BTreeMap;
 
-use crisol_core::{CrisolError, Domain, FieldDefinition, FieldKind, Value};
+use crisol_core::{
+    CrisolError, DateGranularity, Domain, FieldDefinition, FieldKind, GroupBy, Value,
+};
 use sqlx::Row;
 
-use super::{DateGranularity, GroupRow, HierarchyResolver, SearchExecutor};
+use super::{GroupRow, HierarchyResolver, SearchExecutor};
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, OrmError};
 
@@ -14,17 +16,12 @@ impl GroupExecutor {
         environment: &mut Environment,
         model: &str,
         domain: &Domain,
-        group_by: &str,
+        group_by: &GroupBy,
         aggregates: &[&str],
     ) -> Result<Vec<GroupRow>, OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
-        let (field_name, granularity) = match group_by.split_once(':') {
-            Some((field_name, granularity)) => {
-                (field_name, Some(DateGranularity::parse(granularity)?))
-            }
-            None => (group_by, None),
-        };
+        let field_name = group_by.field_name.as_str();
         let mut used_fields = vec![field_name];
         used_fields.extend_from_slice(aggregates);
         let access = SearchExecutor::read_access(environment, model, domain, None).await?;
@@ -33,11 +30,11 @@ impl GroupExecutor {
         }
         let field = schema.field(field_name)?;
         if !field.has_column() {
-            return Err(CrisolError::InvalidDomain(format!(
-                "cannot group by `{field_name}`, it has no column"
-            ))
-            .into());
+            return Err(
+                CrisolError::InvalidGroupBy(format!("`{field_name}` has no column")).into(),
+            );
         }
+        let granularity = group_by.granularity_for(&field.kind)?;
         let mut parameters = SqlParameters::new();
         let mut column = SqlIdentifier::qualified(SearchExecutor::ALIAS, field_name)?;
         if field.translation.is_translated() {
@@ -103,12 +100,13 @@ impl GroupExecutor {
     ) -> Result<String, CrisolError> {
         match (&field.kind, granularity) {
             (FieldKind::Date | FieldKind::DateTime, Some(granularity)) => {
-                Ok(format!("to_char({column}, '{}')", granularity.pattern()))
+                let pattern = match granularity {
+                    DateGranularity::Day => "YYYY-MM-DD",
+                    DateGranularity::Month => "YYYY-MM",
+                    DateGranularity::Year => "YYYY",
+                };
+                Ok(format!("to_char({column}, '{pattern}')"))
             }
-            (FieldKind::Date | FieldKind::DateTime, None) => Ok(format!(
-                "to_char({column}, '{}')",
-                DateGranularity::Month.pattern()
-            )),
             (
                 FieldKind::Char
                 | FieldKind::Text
@@ -118,8 +116,8 @@ impl GroupExecutor {
                 | FieldKind::Many2one { .. },
                 None,
             ) => Ok(column.to_owned()),
-            _ => Err(CrisolError::InvalidDomain(format!(
-                "cannot group by `{}`",
+            _ => Err(CrisolError::InvalidGroupBy(format!(
+                "records cannot be grouped by `{}`",
                 field.name
             ))),
         }
@@ -131,8 +129,8 @@ impl GroupExecutor {
             FieldKind::Integer => Ok(format!("COALESCE(sum({column}), 0)::bigint")),
             FieldKind::Float => Ok(format!("COALESCE(sum({column}), 0)::double precision")),
             FieldKind::Monetary => Ok(format!("COALESCE(sum({column}), 0)::numeric")),
-            _ => Err(CrisolError::InvalidDomain(format!(
-                "cannot sum `{}`",
+            _ => Err(CrisolError::InvalidGroupBy(format!(
+                "`{}` cannot be summed",
                 field.name
             ))),
         }

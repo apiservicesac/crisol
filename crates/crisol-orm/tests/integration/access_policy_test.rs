@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use crate::support::{FixedPolicy, SalesModule, TestDatabase};
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, GroupBy, Value};
 use crisol_orm::{Operation, OrmError, SearchOptions};
 use serde_json::json;
 
@@ -46,7 +46,7 @@ async fn an_access_policy_filters_searches_and_guards_every_operation() {
         2
     );
     let groups = scoped
-        .read_group("res.partner", &Domain::all(), "city", &[])
+        .read_group("res.partner", &Domain::all(), &GroupBy::field("city"), &[])
         .await
         .unwrap();
     assert_eq!(groups.len(), 1);

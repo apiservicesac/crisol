@@ -1,5 +1,5 @@
 use crate::support::PermissionFixture;
-use crisol_core::{CrisolError, Domain, DomainParser, FieldValues, Order, Value};
+use crisol_core::{CrisolError, Domain, DomainParser, FieldValues, GroupBy, Order, Value};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_security::{Authenticator, UserContextLoader};
@@ -44,7 +44,12 @@ async fn sensitive_fields_cannot_be_grouped_filtered_or_ordered() {
 
     assert_field_denied(
         environment
-            .read_group("res.users", &Domain::all(), "password_hash", &[])
+            .read_group(
+                "res.users",
+                &Domain::all(),
+                &GroupBy::field("password_hash"),
+                &[],
+            )
             .await,
         "password_hash",
     );
@@ -462,7 +467,7 @@ async fn records_of_another_company_stay_out_of_every_path() {
             .is_empty()
     );
     let groups = environment
-        .read_group("res.partner", &by_city, "city", &[])
+        .read_group("res.partner", &by_city, &GroupBy::field("city"), &[])
         .await
         .unwrap();
     assert!(groups.is_empty(), "groupings count visible records only");
@@ -526,7 +531,7 @@ async fn hidden_fields_cannot_be_grouped_ordered_or_summed() {
     let mut environment = fixture.as_user(bob).await;
     assert_field_denied(
         environment
-            .read_group("res.partner", &Domain::all(), "city", &[])
+            .read_group("res.partner", &Domain::all(), &GroupBy::field("city"), &[])
             .await,
         "city",
     );
@@ -545,7 +550,7 @@ async fn hidden_fields_cannot_be_grouped_ordered_or_summed() {
             .read_group(
                 "res.partner",
                 &Domain::equal("city", json!("Lima")),
-                "name",
+                &GroupBy::field("name"),
                 &[],
             )
             .await,

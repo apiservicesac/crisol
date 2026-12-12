@@ -12,6 +12,8 @@ pub enum CrisolError {
     InvalidDomain(String),
     #[error("invalid order: {0}")]
     InvalidOrder(String),
+    #[error("invalid grouping: {0}")]
+    InvalidGroupBy(String),
     #[error("invalid model definition: {0}")]
     InvalidDefinition(String),
     #[error("validation failed: {0}")]
