@@ -1,3 +1,4 @@
+use crate::models::{MailState, NotificationStatus};
 use std::time::Duration as StdDuration;
 
 use chrono::Utc;
@@ -17,10 +18,6 @@ use crate::models::{Mail, Notification};
 pub struct MailQueue;
 
 impl MailQueue {
-    pub const OUTGOING: &'static str = "outgoing";
-    pub const SENT: &'static str = "sent";
-    pub const EXCEPTION: &'static str = "exception";
-    pub const CANCEL: &'static str = "cancel";
     pub const BATCH_SIZE: i64 = 1000;
     pub const RETRY: RetryPolicy = RetryPolicy::new(
         3,
@@ -30,7 +27,7 @@ impl MailQueue {
     pub const DEFAULT_FROM_PARAMETER: &'static str = "mail.default.from";
 
     pub async fn process(environment: &mut Environment) -> Result<usize, OrmError> {
-        let domain = Domain::equal("state", json!(Self::OUTGOING)).and(
+        let domain = Domain::equal("state", json!(MailState::Outgoing.code())).and(
             Domain::equal("scheduled_date", json!(false))
                 .or(Domain::until("scheduled_date", Utc::now())),
         );
@@ -56,8 +53,8 @@ impl MailQueue {
         environment: &mut Environment,
         mail_id: i64,
     ) -> Result<Option<String>, OrmError> {
-        let domain =
-            Domain::equal("id", json!(mail_id)).and(Domain::equal("state", json!(Self::EXCEPTION)));
+        let domain = Domain::equal("id", json!(mail_id))
+            .and(Domain::equal("state", json!(MailState::Exception.code())));
         let rows = environment
             .as_superuser(async |environment| {
                 environment
@@ -110,7 +107,7 @@ impl MailQueue {
             )
             .await?;
         for mail in mails {
-            if mail.get("state").and_then(Value::as_text) != Some(Self::OUTGOING) {
+            if mail.get("state").and_then(Value::as_text) != Some(MailState::Outgoing.code()) {
                 continue;
             }
             let outcome = Self::deliver(environment, &mail).await;
@@ -299,11 +296,11 @@ impl MailQueue {
         let (mail_values, notification_values) = match &outcome {
             Ok(()) => (
                 FieldValues::new()
-                    .with("state", Self::SENT)
+                    .with("state", MailState::Sent.code())
                     .with("failure_reason", Value::Null)
                     .with("failure_type", Value::Null),
                 FieldValues::new()
-                    .with("notification_status", Self::SENT)
+                    .with("notification_status", NotificationStatus::Sent.code())
                     .with("failure_type", Value::Null)
                     .with("failure_reason", Value::Null),
             ),
@@ -318,17 +315,18 @@ impl MailQueue {
                         .with("failure_reason", failure.reason.as_str())
                         .with("failure_type", "mail_smtp")
                         .with("scheduled_date", Value::DateTime(Utc::now() + wait)),
-                    FieldValues::new().with("notification_status", "ready"),
+                    FieldValues::new()
+                        .with("notification_status", NotificationStatus::Ready.code()),
                 )
             }
             Err(failure) => (
                 FieldValues::new()
-                    .with("state", Self::EXCEPTION)
+                    .with("state", MailState::Exception.code())
                     .with("retry_count", retries + i64::from(failure.temporary))
                     .with("failure_reason", failure.reason.as_str())
                     .with("failure_type", "mail_smtp"),
                 FieldValues::new()
-                    .with("notification_status", Self::EXCEPTION)
+                    .with("notification_status", NotificationStatus::Exception.code())
                     .with("failure_type", "mail_smtp")
                     .with("failure_reason", failure.reason.as_str()),
             ),
@@ -357,8 +355,8 @@ impl MailQueue {
         Self::move_state(
             environment,
             ids,
-            &[Self::EXCEPTION, Self::CANCEL],
-            Self::OUTGOING,
+            &[MailState::Exception.code(), MailState::Cancel.code()],
+            MailState::Outgoing.code(),
         )
         .await
     }
@@ -367,8 +365,8 @@ impl MailQueue {
         Self::move_state(
             environment,
             ids,
-            &[Self::OUTGOING, Self::EXCEPTION],
-            Self::CANCEL,
+            &[MailState::Outgoing.code(), MailState::Exception.code()],
+            MailState::Cancel.code(),
         )
         .await
     }

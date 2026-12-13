@@ -1,5 +1,6 @@
 use crisol_core::{FieldValues, Value};
 use crisol_module_base::services::ConfigParameters;
+use crisol_module_sms::models::SmsState;
 use crisol_module_sms::services::{SmsFailure, SmsQueue};
 use crisol_orm::SearchOptions;
 use serde_json::json;
@@ -28,7 +29,7 @@ async fn an_sms_to_a_contact_is_logged_queued_and_sent_through_the_gateway() {
     let messages = SmsFixture::messages(&mut environment).await;
     assert_eq!(messages.len(), 1);
     assert_eq!(text(&messages[0], "number"), "+51987654321");
-    assert_eq!(text(&messages[0], "state"), SmsQueue::OUTGOING);
+    assert_eq!(text(&messages[0], "state"), SmsState::Outgoing.code());
     let message_id = messages[0]
         .get("mail_message_id")
         .and_then(Value::as_integer)
@@ -64,7 +65,7 @@ async fn an_sms_to_a_contact_is_logged_queued_and_sent_through_the_gateway() {
     );
     assert!(gateway.requests()[0].contains("Authorization: Bearer test-token\r\n"));
     let messages = SmsFixture::messages(&mut environment).await;
-    assert_eq!(text(&messages[0], "state"), SmsQueue::SENT);
+    assert_eq!(text(&messages[0], "state"), SmsState::Pending.code());
     assert_eq!(messages[0].get("to_delete"), Some(&Value::Boolean(true)));
     let notifications = SmsFixture::notifications(&mut environment).await;
     assert_eq!(text(&notifications[0], "notification_status"), "pending");
@@ -93,7 +94,7 @@ async fn temporary_failures_are_retried_and_refusals_fail_at_once() {
         .unwrap();
     SmsQueue::send(&mut environment, &[sms_id]).await.unwrap();
     let after_first = &SmsFixture::messages(&mut environment).await[0];
-    assert_eq!(text(after_first, "state"), SmsQueue::OUTGOING);
+    assert_eq!(text(after_first, "state"), SmsState::Outgoing.code());
     assert_eq!(after_first.get("retry_count"), Some(&Value::Integer(1)));
     assert!(text(after_first, "failure_reason").contains("503"));
     assert_eq!(
@@ -104,7 +105,7 @@ async fn temporary_failures_are_retried_and_refusals_fail_at_once() {
     SmsQueue::send(&mut environment, &[sms_id]).await.unwrap();
     SmsQueue::send(&mut environment, &[sms_id]).await.unwrap();
     let given_up = &SmsFixture::messages(&mut environment).await[0];
-    assert_eq!(text(given_up, "state"), SmsQueue::ERROR);
+    assert_eq!(text(given_up, "state"), SmsState::Error.code());
     assert_eq!(text(given_up, "failure_type"), SmsFailure::SERVER);
     let notification = &SmsFixture::notifications(&mut environment).await[0];
     assert_eq!(text(notification, "notification_status"), "exception");
@@ -115,7 +116,7 @@ async fn temporary_failures_are_retried_and_refusals_fail_at_once() {
         .await
         .unwrap();
     let requeued = &SmsFixture::messages(&mut environment).await[0];
-    assert_eq!(text(requeued, "state"), SmsQueue::OUTGOING);
+    assert_eq!(text(requeued, "state"), SmsState::Outgoing.code());
     assert_eq!(requeued.get("retry_count"), Some(&Value::Integer(0)));
     environment
         .browse("sms.sms", vec![sms_id])
@@ -124,7 +125,7 @@ async fn temporary_failures_are_retried_and_refusals_fail_at_once() {
         .unwrap();
     assert_eq!(
         text(&SmsFixture::messages(&mut environment).await[0], "state"),
-        SmsQueue::CANCELED
+        SmsState::Canceled.code()
     );
 
     let refusing = GatewayCatcher::start(&[400]).await;
@@ -137,7 +138,7 @@ async fn temporary_failures_are_retried_and_refusals_fail_at_once() {
         .unwrap();
     SmsQueue::process(&mut environment).await.unwrap();
     let refused = &SmsFixture::messages(&mut environment).await[1];
-    assert_eq!(text(refused, "state"), SmsQueue::ERROR);
+    assert_eq!(text(refused, "state"), SmsState::Error.code());
     assert!(text(refused, "failure_reason").contains("400: refused"));
 }
 
@@ -152,7 +153,7 @@ async fn without_a_provider_or_a_number_messages_fail_with_their_reasons() {
         .await
         .unwrap();
     let missing = &SmsFixture::messages(&mut environment).await[0];
-    assert_eq!(text(missing, "state"), SmsQueue::ERROR);
+    assert_eq!(text(missing, "state"), SmsState::Error.code());
     assert_eq!(text(missing, "failure_type"), SmsFailure::NUMBER_MISSING);
     assert_eq!(
         text(
@@ -187,7 +188,7 @@ async fn without_a_provider_or_a_number_messages_fail_with_their_reasons() {
     SmsQueue::process(&mut environment).await.unwrap();
     assert_eq!(
         text(&SmsFixture::messages(&mut environment).await[1], "state"),
-        SmsQueue::SENT,
+        SmsState::Pending.code(),
         "the log only provider takes every message"
     );
 }

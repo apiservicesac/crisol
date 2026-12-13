@@ -5,7 +5,7 @@ use crisol_module_base::models::Partner;
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
 
-use super::{Mail, Message};
+use super::{Mail, Message, NotificationStatus};
 use crate::services::{InboxFeed, InboxNotifications};
 
 #[model(
@@ -41,19 +41,11 @@ pub struct Notification {
     pub notification_type: String,
     #[field(
         string = "Status",
-        selection = [
-            ("ready", "Ready to Send"),
-            ("process", "Processing"),
-            ("pending", "Sent"),
-            ("sent", "Delivered"),
-            ("bounce", "Bounced"),
-            ("exception", "Exception"),
-            ("canceled", "Cancelled")
-        ],
-        default = "ready",
+        selection,
+        default = NotificationStatus::Ready,
         index
     )]
-    pub notification_status: String,
+    pub notification_status: NotificationStatus,
     #[field(string = "Is Read", index)]
     pub is_read: bool,
     #[field(string = "Read Date")]

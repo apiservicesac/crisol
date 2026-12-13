@@ -1,10 +1,12 @@
+use crate::models::SmsState;
 use crisol_core::{FieldValues, Value};
+use crisol_module_mail::models::NotificationStatus;
 use crisol_module_mail::models::{Message, Notification};
 use crisol_module_mail::services::{EmailLayout, MessagePoster, PostedMessage};
 use crisol_module_phone_validation::services::{PhoneCountry, PhoneNumbers};
 use crisol_orm::{Environment, OrmError};
 
-use super::{SmsFailure, SmsQueue, SmsRecipient};
+use super::{SmsFailure, SmsRecipient};
 use crate::models::Sms;
 
 pub struct SmsPoster;
@@ -81,7 +83,8 @@ impl SmsPoster {
                 Some(message_id),
             );
             let number = values.get("number").cloned().unwrap_or(Value::Null);
-            let missing = values.get("state").and_then(Value::as_text) == Some(SmsQueue::ERROR);
+            let missing =
+                values.get("state").and_then(Value::as_text) == Some(SmsState::Error.code());
             let sms_id = environment.create(Sms::NAME, vec![values]).await?.ids()[0];
             let mut notification = FieldValues::new()
                 .with("mail_message_id", message_id)
@@ -91,7 +94,12 @@ impl SmsPoster {
                 .with("is_read", true)
                 .with(
                     "notification_status",
-                    if missing { "exception" } else { "ready" },
+                    if missing {
+                        NotificationStatus::Exception
+                    } else {
+                        NotificationStatus::Ready
+                    }
+                    .code(),
                 );
             if missing {
                 notification.insert("failure_type", Value::from(SmsFailure::NUMBER_MISSING));
@@ -123,10 +131,10 @@ impl SmsPoster {
                 let formatted =
                     PhoneNumbers::sanitize(number, country).unwrap_or_else(|| number.to_owned());
                 values.insert("number", Value::Text(formatted));
-                values.insert("state", Value::from(SmsQueue::OUTGOING));
+                values.insert("state", Value::from(SmsState::Outgoing.code()));
             }
             None => {
-                values.insert("state", Value::from(SmsQueue::ERROR));
+                values.insert("state", Value::from(SmsState::Error.code()));
                 values.insert("failure_type", Value::from(SmsFailure::NUMBER_MISSING));
             }
         }

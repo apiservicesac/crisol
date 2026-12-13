@@ -1,3 +1,5 @@
+use crate::models::SmsState;
+use crisol_module_mail::models::NotificationStatus;
 use std::time::Duration as StdDuration;
 
 use chrono::Utc;
@@ -13,10 +15,6 @@ use crate::models::Sms;
 pub struct SmsQueue;
 
 impl SmsQueue {
-    pub const OUTGOING: &'static str = "outgoing";
-    pub const SENT: &'static str = "pending";
-    pub const ERROR: &'static str = "error";
-    pub const CANCELED: &'static str = "canceled";
     pub const BATCH_SIZE: i64 = 100;
     pub const RETRY: RetryPolicy = RetryPolicy::new(
         3,
@@ -25,7 +23,7 @@ impl SmsQueue {
     );
 
     pub async fn process(environment: &mut Environment) -> Result<usize, OrmError> {
-        let domain = Domain::equal("state", json!(Self::OUTGOING))
+        let domain = Domain::equal("state", json!(SmsState::Outgoing.code()))
             .and(Domain::equal("to_delete", json!(false)))
             .and(
                 Domain::equal("scheduled_date", json!(false))
@@ -66,7 +64,7 @@ impl SmsQueue {
         let queued: Vec<FieldValues> = messages
             .into_iter()
             .filter(|message| {
-                message.get("state").and_then(Value::as_text) == Some(Self::OUTGOING)
+                message.get("state").and_then(Value::as_text) == Some(SmsState::Outgoing.code())
                     && message.get("to_delete") != Some(&Value::Boolean(true))
             })
             .collect();
@@ -115,12 +113,12 @@ impl SmsQueue {
         let (sms_values, notification_values) = match &outcome {
             Ok(()) => (
                 FieldValues::new()
-                    .with("state", Self::SENT)
+                    .with("state", SmsState::Pending.code())
                     .with("failure_type", Value::Null)
                     .with("failure_reason", Value::Null)
                     .with("to_delete", true),
                 FieldValues::new()
-                    .with("notification_status", Self::SENT)
+                    .with("notification_status", NotificationStatus::Pending.code())
                     .with("failure_type", Value::Null)
                     .with("failure_reason", Value::Null),
             ),
@@ -134,12 +132,13 @@ impl SmsQueue {
                         .with("retry_count", retries + 1)
                         .with("failure_reason", failure.delivery.reason.as_str())
                         .with("scheduled_date", Value::DateTime(Utc::now() + wait)),
-                    FieldValues::new().with("notification_status", "ready"),
+                    FieldValues::new()
+                        .with("notification_status", NotificationStatus::Ready.code()),
                 )
             }
             Err(failure) => (
                 FieldValues::new()
-                    .with("state", Self::ERROR)
+                    .with("state", SmsState::Error.code())
                     .with(
                         "retry_count",
                         retries + i64::from(failure.delivery.temporary),
@@ -147,7 +146,7 @@ impl SmsQueue {
                     .with("failure_type", failure.failure_type)
                     .with("failure_reason", failure.delivery.reason.as_str()),
                 FieldValues::new()
-                    .with("notification_status", "exception")
+                    .with("notification_status", NotificationStatus::Exception.code())
                     .with("failure_type", failure.failure_type)
                     .with("failure_reason", failure.delivery.reason.as_str()),
             ),
@@ -176,15 +175,15 @@ impl SmsQueue {
         Self::move_state(
             environment,
             ids,
-            &[Self::ERROR, Self::CANCELED],
+            &[SmsState::Error.code(), SmsState::Canceled.code()],
             FieldValues::new()
-                .with("state", Self::OUTGOING)
+                .with("state", SmsState::Outgoing.code())
                 .with("failure_type", Value::Null)
                 .with("failure_reason", Value::Null)
                 .with("retry_count", 0)
                 .with("scheduled_date", Value::Null),
             FieldValues::new()
-                .with("notification_status", "ready")
+                .with("notification_status", NotificationStatus::Ready.code())
                 .with("failure_type", Value::Null)
                 .with("failure_reason", Value::Null),
         )
@@ -195,9 +194,9 @@ impl SmsQueue {
         Self::move_state(
             environment,
             ids,
-            &[Self::OUTGOING, Self::ERROR],
-            FieldValues::new().with("state", Self::CANCELED),
-            FieldValues::new().with("notification_status", "canceled"),
+            &[SmsState::Outgoing.code(), SmsState::Error.code()],
+            FieldValues::new().with("state", SmsState::Canceled.code()),
+            FieldValues::new().with("notification_status", NotificationStatus::Canceled.code()),
         )
         .await
     }

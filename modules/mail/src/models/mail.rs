@@ -5,7 +5,7 @@ use crisol_module_base::models::Partner;
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
 
-use super::Message;
+use super::{MailState, Message};
 use crate::services::MailQueue;
 
 #[model(
@@ -34,19 +34,13 @@ pub struct Mail {
     pub recipient_ids: Many2many<Partner>,
     #[field(
         string = "Status",
-        selection = [
-            ("outgoing", "Outgoing"),
-            ("sent", "Sent"),
-            ("received", "Received"),
-            ("exception", "Delivery Failed"),
-            ("cancel", "Cancelled")
-        ],
-        default = "outgoing",
+        selection,
+        default = MailState::Outgoing,
         required,
         index,
         readonly
     )]
-    pub state: String,
+    pub state: MailState,
     #[field(
         string = "Failure type",
         selection = [

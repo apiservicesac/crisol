@@ -1,3 +1,4 @@
+use crate::models::SmsState;
 use chrono::Utc;
 use crisol_core::{BoxFuture, ExternalIdentifier, FieldValues, Value};
 use crisol_jobs::CronTrigger;
@@ -63,7 +64,7 @@ impl RecordObserver for SmsQueueTrigger {
     ) -> BoxFuture<'a, Result<(), OrmError>> {
         let _ = (model, previous);
         Box::pin(async move {
-            if values.get("state").and_then(Value::as_text) == Some("outgoing") {
+            if values.get("state").and_then(Value::as_text) == Some(SmsState::Outgoing.code()) {
                 Self::trigger(environment).await?;
             }
             Ok(())

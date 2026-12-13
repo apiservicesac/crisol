@@ -1,3 +1,4 @@
+use super::SmsState;
 use chrono::{DateTime, Utc};
 use crisol_core::typed::Many2one;
 use crisol_macros::{methods, model};
@@ -26,19 +27,12 @@ pub struct Sms {
     pub mail_message_id: Option<Many2one<Message>>,
     #[field(
         string = "SMS Status",
-        selection = [
-            ("outgoing", "In Queue"),
-            ("process", "Processing"),
-            ("pending", "Sent"),
-            ("sent", "Delivered"),
-            ("error", "Error"),
-            ("canceled", "Cancelled")
-        ],
-        default = "outgoing",
+        selection,
+        default = SmsState::Outgoing,
         required,
         readonly
     )]
-    pub state: String,
+    pub state: SmsState,
     #[field(
         string = "Failure Type",
         selection = [

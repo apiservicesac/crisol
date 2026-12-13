@@ -1,6 +1,7 @@
 use crisol_core::{ExternalIdentifier, FieldValues, Value};
 use crisol_module_base::services::ConfigParameters;
-use crisol_module_sms::services::{SmsQueue, SmsSendingLimit};
+use crisol_module_sms::models::SmsState;
+use crisol_module_sms::services::SmsSendingLimit;
 use crisol_orm::OrmError;
 use crisol_security::{PermissionEngine, UserContextLoader};
 use serde_json::json;
@@ -135,9 +136,10 @@ async fn numbers_mode_sends_without_logging_and_needs_a_number() {
             .all(|message| message.get("mail_message_id").is_none_or(Value::is_null))
     );
     assert!(
-        messages.iter().all(
-            |message| message.get("state").and_then(Value::as_text) == Some(SmsQueue::OUTGOING)
-        )
+        messages
+            .iter()
+            .all(|message| message.get("state").and_then(Value::as_text)
+                == Some(SmsState::Outgoing.code()))
     );
 
     let empty = environment

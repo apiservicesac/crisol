@@ -3,6 +3,7 @@ mod notification_sms;
 mod sms;
 mod sms_composer;
 mod sms_settings;
+mod sms_state;
 mod sms_template;
 mod thread_sms;
 
@@ -11,5 +12,6 @@ pub use notification_sms::NotificationSms;
 pub use sms::Sms;
 pub use sms_composer::SmsComposer;
 pub use sms_settings::SmsSettings;
+pub use sms_state::SmsState;
 pub use sms_template::SmsTemplate;
 pub use thread_sms::ThreadSms;
