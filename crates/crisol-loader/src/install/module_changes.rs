@@ -66,7 +66,9 @@ impl ModuleChanges {
             .as_superuser(async |environment| {
                 Self::mark_all(environment, &to_install, &to_uninstall).await
             })
-            .await
+            .await?;
+        environment.mark_modules();
+        Ok(())
     }
 
     pub async fn mark_upgrade(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {
@@ -83,7 +85,9 @@ impl ModuleChanges {
                     )
                     .await
             })
-            .await
+            .await?;
+        environment.mark_modules();
+        Ok(())
     }
 
     async fn mark_all(

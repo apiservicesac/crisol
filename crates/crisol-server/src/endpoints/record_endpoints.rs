@@ -240,9 +240,9 @@ impl RecordEndpoints {
             .call(&mut scope.environment, &method, request.arguments)
             .await?;
 
-        let simulating = scope.simulating;
+        let apply_modules = changes && !scope.simulating && scope.environment.modules_marked();
         scope.commit().await?;
-        if changes && !simulating {
+        if apply_modules {
             ModuleOperations::apply_pending(&state).await?;
         }
         Ok(Json(json!({ "result": result })))

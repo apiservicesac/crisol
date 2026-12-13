@@ -26,6 +26,7 @@ pub struct Environment {
     access_policy: Option<Arc<dyn AccessPolicy>>,
     sudo_depth: u32,
     query_count: u64,
+    modules_marked: bool,
 }
 
 impl Environment {
@@ -40,6 +41,7 @@ impl Environment {
             access_policy: None,
             sudo_depth: 0,
             query_count: 0,
+            modules_marked: false,
         })
     }
 
@@ -75,6 +77,14 @@ impl Environment {
 
     pub fn context_mut(&mut self) -> &mut EnvironmentContext {
         &mut self.context
+    }
+
+    pub fn mark_modules(&mut self) {
+        self.modules_marked = true;
+    }
+
+    pub fn modules_marked(&self) -> bool {
+        self.modules_marked
     }
 
     pub fn services(&self) -> &EnvironmentServices {
