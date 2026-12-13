@@ -72,17 +72,21 @@ impl ExternalIdentifierRenamer {
         let new_names =
             parameters.push_array(column(renames.iter().map(|(_, new)| new.name()).collect()));
         let table = SqlIdentifier::quote(ExternalIdentifierRecord::TABLE)?;
+        let [module_column, name_column] = SqlIdentifier::quote_all([
+            ExternalIdentifierRecord::FIELD_MODULE,
+            ExternalIdentifierRecord::FIELD_NAME,
+        ])?;
         let sql = format!(
             "UPDATE {table} AS identifier \
-             SET \"module\" = renamed.new_module, \"name\" = renamed.new_name \
+             SET {module_column} = renamed.new_module, {name_column} = renamed.new_name \
              FROM unnest({old_modules}::text[], {old_names}::text[], \
                          {new_modules}::text[], {new_names}::text[]) \
                   AS renamed(old_module, old_name, new_module, new_name) \
-             WHERE identifier.\"module\" = renamed.old_module \
-               AND identifier.\"name\" = renamed.old_name \
+             WHERE identifier.{module_column} = renamed.old_module \
+               AND identifier.{name_column} = renamed.old_name \
                AND NOT EXISTS (SELECT 1 FROM {table} AS taken \
-                               WHERE taken.\"module\" = renamed.new_module \
-                                 AND taken.\"name\" = renamed.new_name)"
+                               WHERE taken.{module_column} = renamed.new_module \
+                                 AND taken.{name_column} = renamed.new_name)"
         );
         Ok(environment
             .execute(SqlStatement::new(sql, parameters))

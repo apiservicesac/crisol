@@ -6,6 +6,7 @@ use sqlx::Row;
 use crate::{
     Grant, GrantEffect, GrantRow, GrantScope, GrantedOperations, PermissionSubject, SecurityError,
 };
+use crisol_orm::ModelSchema;
 
 pub struct GrantLoader;
 
@@ -23,10 +24,17 @@ impl GrantLoader {
         let groups = parameters.push_ids(&subject.user.group_ids);
         let user =
             parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user.user_id))?;
+        let [active_column, model_column, group_id_column, user_id_column] =
+            SqlIdentifier::quote_all([
+                Grant::FIELD_ACTIVE,
+                Grant::FIELD_MODEL,
+                Grant::GROUP_ID,
+                Grant::USER_ID,
+            ])?;
         let filter = format!(
-            "g.\"active\" AND g.\"model\" = ANY({models}) \
-             AND ((g.\"group_id\" IS NULL AND g.\"user_id\" IS NULL) \
-                  OR g.\"group_id\" = ANY({groups}) OR g.\"user_id\" = {user})"
+            "g.{active_column} AND g.{model_column} = ANY({models}) \
+             AND ((g.{group_id_column} IS NULL AND g.{user_id_column} IS NULL) \
+                  OR g.{group_id_column} = ANY({groups}) OR g.{user_id_column} = {user})"
         );
         Self::load(environment, &filter, parameters, &subject.user.language).await
     }
@@ -40,7 +48,9 @@ impl GrantLoader {
             Some(model.to_owned()),
             Some(GrantRow::EVERY_MODEL.to_owned()),
         ]));
-        let filter = format!("g.\"active\" AND g.\"model\" = ANY({models})");
+        let [active_column, model_column] =
+            SqlIdentifier::quote_all([Grant::FIELD_ACTIVE, Grant::FIELD_MODEL])?;
+        let filter = format!("g.{active_column} AND g.{model_column} = ANY({models})");
         let language = environment.context().language().to_owned();
         Self::load(environment, &filter, parameters, &language).await
     }
@@ -51,7 +61,9 @@ impl GrantLoader {
     ) -> Result<Option<GrantRow>, SecurityError> {
         let mut parameters = SqlParameters::new();
         let id = parameters.push_integer(grant_id);
-        let filter = format!("g.\"active\" AND g.\"id\" = {id}");
+        let [active_column, id_column] =
+            SqlIdentifier::quote_all([Grant::FIELD_ACTIVE, ModelSchema::ID])?;
+        let filter = format!("g.{active_column} AND g.{id_column} = {id}");
         let language = environment.context().language().to_owned();
         Ok(Self::load(environment, &filter, parameters, &language)
             .await?
@@ -60,8 +72,10 @@ impl GrantLoader {
 
     pub async fn changed(environment: &mut Environment) -> Result<Vec<GrantRow>, SecurityError> {
         let language = environment.context().language().to_owned();
-        let filter = "g.\"active\" AND g.\"write_date\" = now()";
-        Self::load(environment, filter, SqlParameters::new(), &language).await
+        let [active_column, write_date_column] =
+            SqlIdentifier::quote_all([Grant::FIELD_ACTIVE, ModelSchema::WRITE_DATE])?;
+        let filter = format!("g.{active_column} AND g.{write_date_column} = now()");
+        Self::load(environment, &filter, SqlParameters::new(), &language).await
     }
 
     async fn load(
@@ -70,12 +84,37 @@ impl GrantLoader {
         mut parameters: SqlParameters,
         language: &str,
     ) -> Result<Vec<GrantRow>, SecurityError> {
-        let name = TranslatedText::expression("g.\"name\"", language, &mut parameters);
+        let name = TranslatedText::expression(
+            &SqlIdentifier::qualified("g", Grant::FIELD_NAME)?,
+            language,
+            &mut parameters,
+        );
         let grants = SqlIdentifier::quote(Grant::TABLE)?;
+        let [
+            id_column,
+            model_column,
+            effect_column,
+            group_id_column,
+            user_id_column,
+            operations_column,
+            scope_column,
+            related_field_column,
+            domain_column,
+        ] = SqlIdentifier::quote_all([
+            ModelSchema::ID,
+            Grant::FIELD_MODEL,
+            Grant::FIELD_EFFECT,
+            Grant::GROUP_ID,
+            Grant::USER_ID,
+            Grant::FIELD_OPERATIONS,
+            Grant::FIELD_SCOPE,
+            Grant::FIELD_RELATED_FIELD,
+            Grant::FIELD_DOMAIN,
+        ])?;
         let sql = format!(
-            "SELECT g.\"id\", {name}, g.\"model\", g.\"effect\", g.\"group_id\", g.\"user_id\", \
-                    g.\"operations\", g.\"scope\", g.\"related_field\", g.\"domain\" \
-             FROM {grants} g WHERE {filter} ORDER BY g.\"id\""
+            "SELECT g.{id_column}, {name}, g.{model_column}, g.{effect_column}, g.{group_id_column}, g.{user_id_column}, \
+                    g.{operations_column}, g.{scope_column}, g.{related_field_column}, g.{domain_column} \
+             FROM {grants} g WHERE {filter} ORDER BY g.{id_column}"
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))

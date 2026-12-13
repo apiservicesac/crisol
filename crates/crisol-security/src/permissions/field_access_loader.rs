@@ -21,13 +21,28 @@ impl FieldAccessLoader {
         let user =
             parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user.user_id))?;
         let field_access = SqlIdentifier::quote(FieldPermission::TABLE)?;
+        let [
+            field_column,
+            level_column,
+            user_id_column,
+            group_id_column,
+            active_column,
+            model_column,
+        ] = SqlIdentifier::quote_all([
+            FieldPermission::FIELD_FIELD,
+            FieldPermission::FIELD_LEVEL,
+            FieldPermission::USER_ID,
+            FieldPermission::GROUP_ID,
+            FieldPermission::FIELD_ACTIVE,
+            FieldPermission::FIELD_MODEL,
+        ])?;
         let sql = format!(
-            "SELECT f.\"field\", f.\"level\", \
-                    CASE WHEN f.\"user_id\" IS NOT NULL THEN 2 WHEN f.\"group_id\" IS NOT NULL THEN 1 ELSE 0 END \
+            "SELECT f.{field_column}, f.{level_column}, \
+                    CASE WHEN f.{user_id_column} IS NOT NULL THEN 2 WHEN f.{group_id_column} IS NOT NULL THEN 1 ELSE 0 END \
              FROM {field_access} f \
-             WHERE f.\"active\" AND f.\"model\" = {model_parameter} \
-               AND ((f.\"group_id\" IS NULL AND f.\"user_id\" IS NULL) \
-                    OR f.\"group_id\" = ANY({groups}) OR f.\"user_id\" = {user})"
+             WHERE f.{active_column} AND f.{model_column} = {model_parameter} \
+               AND ((f.{group_id_column} IS NULL AND f.{user_id_column} IS NULL) \
+                    OR f.{group_id_column} = ANY({groups}) OR f.{user_id_column} = {user})"
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))

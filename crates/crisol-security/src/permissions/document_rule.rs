@@ -2,6 +2,7 @@ use crisol_orm::sql::{ColumnValues, SqlFragment, SqlIdentifier, SqlParameters};
 use crisol_orm::{Environment, Operation};
 
 use crate::{PermissionPolicy, PredicateAlgebra, SecurityError};
+use crisol_orm::ModelSchema;
 use crisol_orm::sql::TableAlias;
 
 pub struct DocumentRule;
@@ -50,9 +51,10 @@ impl DocumentRule {
             let mut parameters = SqlParameters::new();
             let model = parameters.push_text(schema.name());
             let condition = parameters.append(record_predicate, TableAlias::RELATED);
+            let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
             parts.push(SqlFragment::new(
                 format!(
-                    "({res_model} = {model} AND {res_id} IN (SELECT {alias}.\"id\" FROM {table} {alias} WHERE COALESCE(({condition}), FALSE)))",
+                    "({res_model} = {model} AND {res_id} IN (SELECT {alias}.{id_column} FROM {table} {alias} WHERE COALESCE(({condition}), FALSE)))",
                     alias = TableAlias::RELATED,
                     table = SqlIdentifier::quote(schema.table())?,
                 ),

@@ -136,3 +136,8 @@ pub struct Grant {
     )]
     pub imported_from: Option<GrantOrigin>,
 }
+
+impl Grant {
+    pub const GROUP_ID: &'static str = "group_id";
+    pub const USER_ID: &'static str = "user_id";
+}

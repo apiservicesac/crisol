@@ -160,8 +160,9 @@ impl PermissionExplainer {
             slots.push(position);
         }
         let id = parameters.push_value(&FieldKind::Integer, &Value::Integer(record_id))?;
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "SELECT {} FROM {} {alias} WHERE {alias}.\"id\" = {id}",
+            "SELECT {} FROM {} {alias} WHERE {alias}.{id_column} = {id}",
             columns.join(", "),
             SqlIdentifier::quote(schema.table())?,
             alias = TableAlias::RULE_TARGET

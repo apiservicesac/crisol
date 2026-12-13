@@ -1,7 +1,7 @@
 use axum::Json;
 use axum::extract::{Path, State};
-use crisol_orm::Operation;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
+use crisol_orm::{ModelSchema, Operation};
 use crisol_security::{Grant, GrantLoader, PermissionExplainer, UserContextLoader};
 use serde_json::{Value as JsonValue, json};
 use sqlx::Row;
@@ -148,7 +148,8 @@ impl PermissionEndpoints {
         let mut parameters = SqlParameters::new();
         let condition = parameters.append(&fragment, TableAlias::RULE_TARGET);
         let sql = format!(
-            "EXPLAIN (FORMAT JSON) SELECT {alias}.\"id\" FROM {} {alias} WHERE COALESCE(({condition}), FALSE)",
+            "EXPLAIN (FORMAT JSON) SELECT {} FROM {} {alias} WHERE COALESCE(({condition}), FALSE)",
+            SqlIdentifier::qualified(TableAlias::RULE_TARGET, ModelSchema::ID)?,
             SqlIdentifier::quote(schema.table())?,
             alias = TableAlias::RULE_TARGET
         );

@@ -4,8 +4,11 @@ pub struct SecuritySchema;
 
 impl SecuritySchema {
     pub const CONTRACT: [(&'static str, &'static [&'static str]); 3] = [
-        (Session::TABLE, &["user_id"]),
-        (Grant::TABLE, &["group_id", "user_id"]),
-        (FieldPermission::TABLE, &["group_id", "user_id"]),
+        (Session::TABLE, &[Session::USER_ID]),
+        (Grant::TABLE, &[Grant::GROUP_ID, Grant::USER_ID]),
+        (
+            FieldPermission::TABLE,
+            &[FieldPermission::GROUP_ID, FieldPermission::USER_ID],
+        ),
     ];
 }

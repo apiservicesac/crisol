@@ -30,9 +30,10 @@ impl PermissionGeneration {
 
     async fn advance(environment: &mut Environment) -> Result<(), OrmError> {
         let state_table = SqlIdentifier::quote(PermissionState::TABLE)?;
+        let generation_column = SqlIdentifier::quote(PermissionState::FIELD_GENERATION)?;
         environment
             .execute(SqlStatement::without_parameters(format!(
-                "UPDATE {state_table} SET \"generation\" = \"generation\" + 1"
+                "UPDATE {state_table} SET {generation_column} = {generation_column} + 1"
             )))
             .await?;
         Ok(())

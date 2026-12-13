@@ -6,6 +6,7 @@ use crate::{
     FieldPermission, GrantCompiler, GrantLoader, GrantRow, GrantScope, PermissionSubject,
     SecurityError,
 };
+use crisol_orm::ModelSchema;
 
 pub(crate) struct GrantValidator;
 
@@ -53,10 +54,23 @@ impl GrantValidator {
     }
 
     async fn validate_field_access(environment: &mut Environment) -> Result<(), SecurityError> {
+        let [
+            model_column,
+            field_column,
+            level_column,
+            active_column,
+            write_date_column,
+        ] = SqlIdentifier::quote_all([
+            FieldPermission::FIELD_MODEL,
+            FieldPermission::FIELD_FIELD,
+            FieldPermission::FIELD_LEVEL,
+            FieldPermission::FIELD_ACTIVE,
+            ModelSchema::WRITE_DATE,
+        ])?;
         let rows = environment
             .fetch_all(SqlStatement::new(
                 format!(
-                    "SELECT \"model\", \"field\", \"level\" FROM {} WHERE \"active\" AND \"write_date\" = now()",
+                    "SELECT {model_column}, {field_column}, {level_column} FROM {} WHERE {active_column} AND {write_date_column} = now()",
                     SqlIdentifier::quote(FieldPermission::TABLE)?
                 ),
                 SqlParameters::new(),

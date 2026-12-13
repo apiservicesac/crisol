@@ -33,3 +33,7 @@ pub struct Session {
     )]
     pub second_factor_pending: bool,
 }
+
+impl Session {
+    pub const USER_ID: &'static str = "user_id";
+}

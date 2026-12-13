@@ -16,8 +16,9 @@ pub struct PermissionState {
 impl PermissionState {
     pub fn current_generation() -> Result<String, OrmError> {
         let table = SqlIdentifier::quote(Self::TABLE)?;
+        let generation_column = SqlIdentifier::quote(Self::FIELD_GENERATION)?;
         Ok(format!(
-            "COALESCE((SELECT max(\"generation\") FROM {table}), 0)"
+            "COALESCE((SELECT max({generation_column}) FROM {table}), 0)"
         ))
     }
 }

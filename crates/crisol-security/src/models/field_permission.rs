@@ -28,3 +28,8 @@ pub struct FieldPermission {
     )]
     pub level: FieldAccessLevel,
 }
+
+impl FieldPermission {
+    pub const GROUP_ID: &'static str = "group_id";
+    pub const USER_ID: &'static str = "user_id";
+}

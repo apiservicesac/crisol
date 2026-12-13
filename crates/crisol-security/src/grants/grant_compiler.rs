@@ -53,8 +53,9 @@ impl GrantCompiler {
             None => format!("{column} IS NOT NULL"),
             Some(predicate) => {
                 let condition = parameters.append(predicate, TableAlias::RELATED);
+                let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
                 format!(
-                    "{column} IN (SELECT {}.\"id\" FROM {} {} WHERE COALESCE(({condition}), FALSE))",
+                    "{column} IN (SELECT {}.{id_column} FROM {} {} WHERE COALESCE(({condition}), FALSE))",
                     TableAlias::RELATED,
                     SqlIdentifier::quote(parent_schema.table())?,
                     TableAlias::RELATED
