@@ -96,7 +96,7 @@ impl CreateExecutor {
             )
             .await?;
             for row in &prepared {
-                ValuesValidator::check_required(schema, row)?;
+                ValuesValidator::check_required(environment, schema, row)?;
             }
             let mut ids = Vec::with_capacity(prepared.len());
             for batch in prepared.chunks(Self::BATCH_SIZE) {

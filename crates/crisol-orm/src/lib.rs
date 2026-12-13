@@ -28,7 +28,7 @@ pub use environment::{
     Environment, EnvironmentContext, EnvironmentServices, LanguageLoader, MessageTranslator,
     SearchOptions,
 };
-pub use error::OrmError;
+pub use error::{OrmError, OrmMessages};
 pub use external_identifiers::{ExternalIdentifierRecord, ExternalIdentifierStore};
 pub use method::{
     ComputeArguments, MethodChain, MethodDefinition, MethodExposure, MethodHandler, NextMethod,

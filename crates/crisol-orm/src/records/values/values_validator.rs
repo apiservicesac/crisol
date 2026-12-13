@@ -1,14 +1,15 @@
-use crisol_core::{CrisolError, FieldKind, FieldValues, Value};
+use crisol_core::{CrisolError, FieldKind, FieldValues, UserMessage, Value};
 
-use crate::ModelSchema;
+use crate::{Environment, ModelSchema, OrmError, OrmMessages};
 
 pub(crate) struct ValuesValidator;
 
 impl ValuesValidator {
     pub(crate) fn check_writable(
+        environment: &Environment,
         schema: &ModelSchema,
         values: &FieldValues,
-    ) -> Result<(), CrisolError> {
+    ) -> Result<(), OrmError> {
         for (field_name, value) in values.iter() {
             let field = schema.field(field_name)?;
             let is_maintained_path =
@@ -17,19 +18,19 @@ impl ValuesValidator {
                 return Err(CrisolError::Validation(format!(
                     "`{}.{field_name}` is maintained by the server and cannot be written",
                     schema.name
-                )));
+                ))
+                .into());
             }
             if !field.accepts_writes() {
                 return Err(CrisolError::Validation(format!(
                     "`{}.{field_name}` is computed and cannot be written",
                     schema.name
-                )));
+                ))
+                .into());
             }
             if field.required && value.is_null() {
-                return Err(CrisolError::Validation(format!(
-                    "`{}.{field_name}` is required",
-                    schema.name
-                )));
+                return Err(environment
+                    .user_error(UserMessage::new(OrmMessages::REQUIRED).argument(&field.string)));
             }
             if field.kind == FieldKind::Properties
                 && !matches!(
@@ -40,34 +41,35 @@ impl ValuesValidator {
                 return Err(CrisolError::Validation(format!(
                     "`{}.{field_name}` takes a JSON object",
                     schema.name
-                )));
+                ))
+                .into());
             }
             if let (FieldKind::Selection(options), Value::Text(text)) = (&field.kind, value)
                 && field.selection_method.is_none()
                 && !options.iter().any(|option| &option.value == text)
             {
-                return Err(CrisolError::Validation(format!(
-                    "`{text}` is not an option of `{}.{field_name}`",
-                    schema.name
-                )));
+                return Err(environment.user_error(
+                    UserMessage::new(OrmMessages::NOT_AN_OPTION)
+                        .argument(text)
+                        .argument(&field.string),
+                ));
             }
         }
         Ok(())
     }
 
     pub(crate) fn check_required(
+        environment: &Environment,
         schema: &ModelSchema,
         values: &FieldValues,
-    ) -> Result<(), CrisolError> {
+    ) -> Result<(), OrmError> {
         let missing = schema
             .column_fields()
             .filter(|field| field.required && !field.is_computed() && field.related.is_none())
             .find(|field| values.get(&field.name).is_none_or(Value::is_null));
         match missing {
-            Some(field) => Err(CrisolError::Validation(format!(
-                "`{}.{}` is required",
-                schema.name, field.name
-            ))),
+            Some(field) => Err(environment
+                .user_error(UserMessage::new(OrmMessages::REQUIRED).argument(&field.string))),
             None => Ok(()),
         }
     }

@@ -185,7 +185,7 @@ async fn create_and_read_through_the_parent_within_budget() {
         )
         .await
         .unwrap_err();
-    assert!(error.to_string().contains("test.partner.name"), "{error}");
+    assert_eq!(error.to_string(), "The field name is required.");
 }
 
 #[tokio::test]

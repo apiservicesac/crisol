@@ -27,7 +27,7 @@ impl CreatePreparation {
         let mut forwarded = Vec::with_capacity(rows.len());
         for mut row in rows {
             normalizer.normalize(environment, schema, &mut row).await?;
-            ValuesValidator::check_writable(schema, &row)?;
+            ValuesValidator::check_writable(environment, schema, &row)?;
             selections.check(environment, schema, &row).await?;
             InverseApplier::apply(environment, schema, &[], &mut row).await?;
             forwarded.push(RelatedValues::split(schema, &mut row)?);

@@ -90,7 +90,10 @@ async fn paths_follow_the_reserved_prefixes_and_words() {
         .create("ir.actions.act_window", vec![action(None)])
         .await
         .unwrap_err();
-    assert!(validation_message(missing).contains("path"));
+    assert_eq!(
+        validation_message(missing),
+        "The field Path to show in the URL is required."
+    );
     let duplicate = environment
         .create("ir.actions.act_window", vec![action(Some("contacts"))])
         .await

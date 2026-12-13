@@ -162,7 +162,7 @@ impl WriteExecutor {
     ) -> Result<(), OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
-        ValuesValidator::check_writable(schema, &values)?;
+        ValuesValidator::check_writable(environment, schema, &values)?;
         SelectionResolver::new()
             .check(environment, schema, &values)
             .await?;

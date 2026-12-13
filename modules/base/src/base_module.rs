@@ -10,7 +10,7 @@ use crisol_loader::{
 use crisol_macros::module;
 use crisol_orm::{
     Attachment, AttachmentExtensions, ExternalIdentifierRecord, Module, ModuleMigration,
-    RegistryBuilder,
+    OrmMessages, RegistryBuilder,
 };
 use crisol_security::{
     Capabilities, Capability, FieldPermission, Grant, Identities, PermissionGeneration,
@@ -75,6 +75,7 @@ impl Module for BaseModule {
         terms.extend(OwnPasswordChange::MESSAGES);
         terms.extend(User::MESSAGES);
         terms.extend(CronScheduler::MESSAGES);
+        terms.extend(OrmMessages::ALL);
         terms.extend(PaperFormat::MESSAGES);
         terms.extend(ReportRenderer::MESSAGES);
         terms.push(MailServer::SUCCESSFUL_TEST);

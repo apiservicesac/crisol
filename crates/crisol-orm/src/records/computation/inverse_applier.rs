@@ -66,7 +66,7 @@ impl InverseApplier {
             }
             let produced =
                 ComputeRunner::inverse(environment, schema, inverse, ids, values).await?;
-            ValuesValidator::check_writable(schema, &produced)?;
+            ValuesValidator::check_writable(environment, schema, &produced)?;
             if !Self::is_stored(field) {
                 values.remove(&field.name);
             }

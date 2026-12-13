@@ -16,6 +16,12 @@ msgstr ""
 
 #. module: base
 #. crisol-python
+#: code:crates/crisol-orm/src/error/orm_messages.rs:0
+msgid "%s is not a valid option for the field %s."
+msgstr "%s no es una opción válida para el campo %s."
+
+#. module: base
+#. crisol-python
 #: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid "'action-' is a reserved prefix."
 msgstr "'action-' es un prefijo reservado."
@@ -18016,6 +18022,12 @@ msgstr "La compañía predeterminada de este usuario."
 #: model:ir.model.fields,help:base.field_crisol_access_explain_line__explain_id
 msgid "The explanation the line belongs to"
 msgstr "La explicación a la que pertenece la línea"
+
+#. module: base
+#. crisol-python
+#: code:crates/crisol-orm/src/error/orm_messages.rs:0
+msgid "The field %s is required."
+msgstr "El campo %s es obligatorio."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_field_access__field_id
