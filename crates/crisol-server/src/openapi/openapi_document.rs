@@ -1,4 +1,4 @@
-use crisol_orm::{ModuleRoute, Registry, RouteAccess, RouteAnswer, RouteMethod};
+use crisol_orm::{ModuleRoute, Registry, RouteAccess, RouteAnswer, RouteMethod, RoutePath};
 use serde_json::{Map, Value as Json, json};
 
 use super::{OpenApiOperation, OpenApiSchemas};
@@ -426,6 +426,14 @@ impl OpenApiDocument {
     fn route_operation(route: &dyn ModuleRoute) -> OpenApiOperation {
         let contract = route.contract();
         let mut operation = OpenApiOperation::new(route.summary());
+        for name in RoutePath::parameter_names(route.path()) {
+            let schema = contract
+                .path_parameters
+                .iter()
+                .find(|(parameter, _)| parameter == name)
+                .map_or_else(|| json!({ "type": "string" }), |(_, schema)| schema.clone());
+            operation = operation.path(name, schema);
+        }
         operation = match route.access() {
             RouteAccess::Public => operation.public(),
             RouteAccess::PendingSession => operation.pending_session().refusing(&[429]),
@@ -457,6 +465,17 @@ impl OpenApiDocument {
                 "The session, with its cookie, or the second factor still due",
                 "SessionAnswer",
             ),
+            (RouteAnswer::File { accepted }, false) => {
+                let operation = operation.answer_file("The file");
+                match accepted {
+                    Some(schema) => operation.answer_schema(
+                        202,
+                        "Accepted: a job makes the file",
+                        schema.clone(),
+                    ),
+                    None => operation,
+                }
+            }
         };
         operation.refusing(&contract.refusals)
     }

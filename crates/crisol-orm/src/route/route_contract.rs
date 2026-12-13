@@ -7,6 +7,7 @@ pub struct RouteContract {
     pub request: Option<Json>,
     pub answer: RouteAnswer,
     pub refusals: Vec<u16>,
+    pub path_parameters: Vec<(String, Json)>,
 }
 
 impl RouteContract {
@@ -15,7 +16,13 @@ impl RouteContract {
             request,
             answer,
             refusals: Vec::new(),
+            path_parameters: Vec::new(),
         }
+    }
+
+    pub fn with_path_parameter(mut self, name: &str, schema: Json) -> Self {
+        self.path_parameters.push((name.to_owned(), schema));
+        self
     }
 
     pub fn refusing(mut self, statuses: &[u16]) -> Self {

@@ -25,6 +25,7 @@ pub mod properties_field_test;
 pub mod record_name_test;
 pub mod record_observer_test;
 pub mod related_field_test;
+pub mod route_path_test;
 pub mod schema_and_crud_test;
 pub mod selection_method_test;
 pub mod settings_parameters_test;

@@ -5,4 +5,5 @@ pub enum RouteAnswer {
     Json(Json),
     NoContent,
     Session,
+    File { accepted: Option<Json> },
 }

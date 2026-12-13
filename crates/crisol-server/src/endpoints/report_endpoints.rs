@@ -1,16 +1,17 @@
 use axum::Json;
-use axum::body::Body;
 use axum::extract::{Path, Query, State};
-use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
+use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use crisol_core::{Domain, FieldValues, Order, StoredDomain, Value};
 use crisol_loader::ReflectedModel;
-use crisol_orm::{Attachment, Environment, ExternalIdentifierStore, Operation, SearchOptions};
+use crisol_orm::{
+    Attachment, Environment, ExternalIdentifierStore, Operation, RouteFile, SearchOptions,
+};
 use serde_json::{Value as JsonValue, json};
 
-use crate::content::{ContentDisposition, ContentResponse};
+use crate::content::FileDownload;
 use crate::request_scope::RequestScope;
 use crate::requests::ReportQuery;
 use crate::{ApiError, ApiResult, ServerState};
@@ -118,7 +119,12 @@ impl ReportEndpoints {
             .map_err(|error| ApiError::internal(error.to_string()))?;
         let mimetype = printed["mimetype"].as_str().unwrap_or("application/pdf");
         let filename = printed["filename"].as_str().unwrap_or("report");
-        Self::file(content, mimetype, filename, query.download)
+        FileDownload::response(RouteFile {
+            content,
+            mimetype: mimetype.to_owned(),
+            file_name: filename.to_owned(),
+            download: query.download,
+        })
     }
 
     pub(crate) async fn job(mut scope: RequestScope, Path(job_id): Path<i64>) -> ApiResult {
@@ -146,8 +152,12 @@ impl ReportEndpoints {
                 .unwrap_or_default()
                 .to_owned()
         };
-        let content = state.attachment_store.load(&text("checksum")).await?;
-        Self::file(content, &text("mimetype"), &text("name"), true)
+        FileDownload::response(RouteFile {
+            content: state.attachment_store.load(&text("checksum")).await?,
+            mimetype: text("mimetype"),
+            file_name: text("name"),
+            download: true,
+        })
     }
 
     async fn job_file(
@@ -191,40 +201,6 @@ impl ReportEndpoints {
             .into_iter()
             .next();
         Ok((job, file))
-    }
-
-    fn file(
-        content: Vec<u8>,
-        mimetype: &str,
-        filename: &str,
-        download: bool,
-    ) -> Result<Response, ApiError> {
-        let disposition = if download {
-            ContentDisposition::ATTACHMENT
-        } else {
-            ContentDisposition::INLINE
-        };
-        let mut response = (StatusCode::OK, Body::from(content)).into_response();
-        let response_headers = response.headers_mut();
-        for (name, value) in [
-            (header::CONTENT_TYPE, mimetype.to_owned()),
-            (
-                header::CONTENT_DISPOSITION,
-                ContentDisposition::header(disposition, filename),
-            ),
-            (header::CACHE_CONTROL, "no-store".to_owned()),
-            (header::X_CONTENT_TYPE_OPTIONS, "nosniff".to_owned()),
-            (
-                header::CONTENT_SECURITY_POLICY,
-                ContentResponse::SANDBOX_POLICY.to_owned(),
-            ),
-        ] {
-            let value = HeaderValue::from_str(&value).map_err(|_| {
-                ApiError::internal(format!("the {name} header of `{filename}` is invalid"))
-            })?;
-            response_headers.insert(name, value);
-        }
-        Ok(response)
     }
 
     async fn bound_reports(

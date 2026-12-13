@@ -44,7 +44,7 @@ pub use registry::{
 };
 pub use route::{
     ModuleRoute, RouteAccess, RouteAnswer, RouteAttemptKey, RouteAttemptLimit, RouteContract,
-    RouteCookie, RouteMethod, RouteRequest, RouteResponse,
+    RouteCookie, RouteFile, RouteMatch, RouteMethod, RoutePath, RouteRequest, RouteResponse,
 };
 pub use schema::{SchemaReport, SchemaSynchronizer};
 

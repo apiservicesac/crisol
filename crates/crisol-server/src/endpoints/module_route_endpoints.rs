@@ -12,6 +12,7 @@ use crisol_security::{AttemptKind, Authenticator};
 use serde_json::Value as JsonValue;
 
 use super::SessionEndpoints;
+use crate::content::FileDownload;
 use crate::http::{RequestClient, RequestCookies, ResponseCookie, SessionCookie};
 use crate::interface_groups::InterfaceGroups;
 use crate::request_scope::RequestScope;
@@ -35,11 +36,12 @@ impl ModuleRouteEndpoints {
             _ => return Err(Self::unknown()),
         };
         let registry = state.registry.current();
-        let route = registry
+        let found = registry
             .route(route_method, uri.path())
-            .ok_or_else(Self::unknown)?
-            .clone();
-        let request = Self::request(query, &headers, &body)?;
+            .ok_or_else(Self::unknown)?;
+        let route = found.route;
+        let mut request = Self::request(query, &headers, &body)?;
+        request.path_parameters = found.path_parameters;
         Self::count_attempts(&state, route.as_ref(), &request)?;
         if route.runs_after_answer() {
             tokio::spawn(async move {
@@ -83,14 +85,6 @@ impl ModuleRouteEndpoints {
             .as_superuser(async |environment| route.handle(environment, &request).await)
             .await?;
         match answer {
-            RouteResponse::Json(body) => {
-                environment.commit().await?;
-                Ok(Json(body).into_response())
-            }
-            RouteResponse::NoContent => {
-                environment.commit().await?;
-                Ok(StatusCode::NO_CONTENT.into_response())
-            }
             RouteResponse::NotFound(message) => {
                 environment.rollback().await?;
                 Err(ApiError::not_found(message))
@@ -113,6 +107,26 @@ impl ModuleRouteEndpoints {
                     .collect();
                 SessionEndpoints::opened(state, environment, headers, token, user, cookies).await
             }
+            answer => {
+                let response = Self::respond(answer)?;
+                environment.commit().await?;
+                Ok(response)
+            }
+        }
+    }
+
+    fn respond(answer: RouteResponse) -> Result<Response, ApiError> {
+        match answer {
+            RouteResponse::Json(body) => Ok(Json(body).into_response()),
+            RouteResponse::Accepted(body) => Ok((StatusCode::ACCEPTED, Json(body)).into_response()),
+            RouteResponse::File(file) => FileDownload::response(file),
+            RouteResponse::NoContent => Ok(StatusCode::NO_CONTENT.into_response()),
+            RouteResponse::BadRequest(message) => Err(ApiError::bad_request(message)),
+            RouteResponse::NotFound(message) => Err(ApiError::not_found(message)),
+            RouteResponse::Refused(message) => Err(ApiError::validation(message)),
+            RouteResponse::SignIn { .. } | RouteResponse::SessionCompleted { .. } => Err(
+                ApiError::internal("only a route of the sign-in may open a session"),
+            ),
         }
     }
 
@@ -125,17 +139,7 @@ impl ModuleRouteEndpoints {
         let mut scope = RequestScope::open(&state, &headers).await?;
         request.user_id = Some(scope.user.user_id);
         request.group_ids = InterfaceGroups::ids(&mut scope).await?;
-        let response = match route.handle(&mut scope.environment, &request).await? {
-            RouteResponse::Json(body) => Json(body).into_response(),
-            RouteResponse::NoContent => StatusCode::NO_CONTENT.into_response(),
-            RouteResponse::NotFound(message) => return Err(ApiError::not_found(message)),
-            RouteResponse::Refused(message) => return Err(ApiError::validation(message)),
-            RouteResponse::SignIn { .. } | RouteResponse::SessionCompleted { .. } => {
-                return Err(ApiError::internal(
-                    "a route for signed-in users cannot open a session",
-                ));
-            }
-        };
+        let response = Self::respond(route.handle(&mut scope.environment, &request).await?)?;
         scope.commit().await?;
         Ok(response)
     }
@@ -184,6 +188,7 @@ impl ModuleRouteEndpoints {
         let client = RequestClient::describe(headers);
         Ok(RouteRequest {
             query,
+            path_parameters: HashMap::new(),
             body,
             cookies: RequestCookies::of(headers),
             client_platform: client.platform().map(str::to_owned),

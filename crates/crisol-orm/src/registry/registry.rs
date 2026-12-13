@@ -9,7 +9,7 @@ use super::{
     PrecisionProvider, RecordObserver, RelatedTrigger, ViewProcessor,
 };
 use crate::access::Operation;
-use crate::{MethodChain, ModuleRoute, RouteMethod};
+use crate::{MethodChain, ModuleRoute, RouteMatch, RouteMethod, RoutePath};
 
 pub struct Registry {
     pub(crate) models: BTreeMap<String, ModelSchema>,
@@ -113,10 +113,16 @@ impl Registry {
             .unwrap_or(&[]))
     }
 
-    pub fn route(&self, method: RouteMethod, path: &str) -> Option<&Arc<dyn ModuleRoute>> {
-        self.routes
-            .iter()
-            .find(|route| route.method() == method && route.path() == path)
+    pub fn route(&self, method: RouteMethod, path: &str) -> Option<RouteMatch> {
+        self.routes.iter().find_map(|route| {
+            if route.method() != method {
+                return None;
+            }
+            RoutePath::matches(route.path(), path).map(|path_parameters| RouteMatch {
+                route: route.clone(),
+                path_parameters,
+            })
+        })
     }
 
     pub fn routes(&self) -> &[Arc<dyn ModuleRoute>] {
