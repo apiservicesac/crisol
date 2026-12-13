@@ -15,6 +15,7 @@ pub(crate) struct FieldOptions {
     pub help: Option<LitStr>,
     pub required: bool,
     pub readonly: bool,
+    pub copy: Option<bool>,
     pub writable: Option<Span>,
     pub sensitive: bool,
     pub secret: bool,
@@ -165,6 +166,10 @@ impl FieldOptions {
             FieldOption::DefaultModel => self.default_model = Some(meta.value()?.parse()?),
             FieldOption::Digits => self.digits = Some((span, Self::parse_digits(meta)?)),
             FieldOption::CurrencyField => self.currency_field = Some(meta.value()?.parse()?),
+            FieldOption::Copy => {
+                let flag: syn::LitBool = meta.value()?.parse()?;
+                self.copy = Some(flag.value);
+            }
         }
         Ok(())
     }

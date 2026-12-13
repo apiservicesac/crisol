@@ -14,6 +14,7 @@ pub(crate) use computation::RelatedRefresher;
 pub(crate) use computation::SameRecordRecomputer;
 pub(crate) use hierarchy::HierarchyResolver;
 pub(crate) use hierarchy::ParentPathMaintainer;
+pub(crate) use operations::CopyExecutor;
 pub(crate) use operations::CreateExecutor;
 pub(crate) use operations::GroupExecutor;
 pub use operations::GroupRow;

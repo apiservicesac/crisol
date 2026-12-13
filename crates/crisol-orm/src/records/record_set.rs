@@ -1,6 +1,6 @@
 use crisol_core::{CrisolError, FieldValues, TypedModel};
 
-use super::{ReadExecutor, UnlinkExecutor, WriteExecutor};
+use super::{CopyExecutor, ReadExecutor, UnlinkExecutor, WriteExecutor};
 use crate::{Environment, NextMethod, Operation, OrmError};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,6 +66,15 @@ impl RecordSet {
         values: FieldValues,
     ) -> Result<(), OrmError> {
         WriteExecutor::write(environment, &self.model, &self.ids, values).await
+    }
+
+    pub async fn copy(
+        &self,
+        environment: &mut Environment,
+        default: &FieldValues,
+    ) -> Result<Self, OrmError> {
+        let ids = CopyExecutor::copy(environment, &self.model, &self.ids, default).await?;
+        Ok(Self::new(&self.model, ids))
     }
 
     pub async fn unlink(&self, environment: &mut Environment) -> Result<(), OrmError> {

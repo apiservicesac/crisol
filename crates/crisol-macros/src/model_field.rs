@@ -61,6 +61,9 @@ impl ModelField {
         if options.required {
             calls.push(quote!(.required()));
         }
+        if let Some(copied) = options.copy {
+            calls.push(quote!(.copy(#copied)));
+        }
         if options.readonly {
             calls.push(quote!(.readonly()));
         }

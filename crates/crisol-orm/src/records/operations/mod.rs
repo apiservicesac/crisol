@@ -1,3 +1,4 @@
+mod copy_executor;
 mod create_executor;
 mod create_preparation;
 mod created_relations;
@@ -14,6 +15,7 @@ mod transient_vacuum;
 mod unlink_executor;
 mod write_executor;
 
+pub(crate) use copy_executor::CopyExecutor;
 pub(crate) use create_executor::CreateExecutor;
 use create_preparation::CreatePreparation;
 use created_relations::CreatedRelations;

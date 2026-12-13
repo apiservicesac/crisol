@@ -5,6 +5,7 @@ pub mod computation_order_test;
 pub mod computation_test;
 pub mod computed_field_test;
 pub mod constraint_test;
+pub mod copy_test;
 pub mod default_test;
 pub mod delegation_test;
 pub mod domain_test;

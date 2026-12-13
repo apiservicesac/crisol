@@ -80,3 +80,24 @@ fn models_and_extensions_name_their_fields_with_constants() {
     assert_eq!(Currency::FIELD_NAME, "name");
     assert_eq!(PartnerOwnership::FIELD_SALESPERSON_ID, "salesperson_id");
 }
+
+#[model(name = "res.copy.sample", description = "Copy sample")]
+pub struct CopySample {
+    pub name: String,
+    #[field(copy = false)]
+    pub reference: Option<String>,
+}
+
+#[test]
+fn copy_option_marks_fields_a_copy_leaves_out() {
+    let definition = CopySample::definition();
+    let field = |name: &str| {
+        definition
+            .fields
+            .iter()
+            .find(|field| field.name == name)
+            .unwrap()
+    };
+    assert!(field("name").is_copied());
+    assert!(!field("reference").is_copied());
+}

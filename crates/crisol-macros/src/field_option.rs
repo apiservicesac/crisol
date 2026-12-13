@@ -56,4 +56,5 @@ field_options! {
     DefaultModel => "default_model",
     Digits => "digits",
     CurrencyField => "currency_field",
+    Copy => "copy",
 }

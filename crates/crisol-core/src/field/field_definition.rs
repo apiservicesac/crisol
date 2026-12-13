@@ -29,6 +29,7 @@ pub struct FieldDefinition {
     pub digits: Option<FieldDigits>,
     pub currency_field: Option<String>,
     pub model_field: Option<String>,
+    pub copy: Option<bool>,
 }
 
 impl FieldDefinition {
@@ -58,6 +59,7 @@ impl FieldDefinition {
             selection_method: None,
             tracking: None,
             model_field: None,
+            copy: None,
             digits: None,
             currency_field: None,
         }
@@ -192,6 +194,20 @@ impl FieldDefinition {
     pub fn readonly(mut self) -> Self {
         self.readonly = true;
         self
+    }
+
+    pub fn copy(mut self, copied: bool) -> Self {
+        self.copy = Some(copied);
+        self
+    }
+
+    pub fn is_copied(&self) -> bool {
+        self.copy.unwrap_or_else(|| {
+            !matches!(self.kind, FieldKind::One2many { .. })
+                && self.computation.is_none()
+                && self.related.is_none()
+                && self.resized_from.is_none()
+        })
     }
 
     pub fn index(mut self, index: bool) -> Self {

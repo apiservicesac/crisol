@@ -253,6 +253,18 @@ Resolved once per create call from the environment's context (`EnvironmentContex
 
 Stored defaults plug in through `DefaultsProvider`, registered with `RegistryBuilder::defaults_provider`. Providers run once per create call and model and may give stored fields and many2many id lists; precedence is: values passed by the caller, then providers (later modules win), then dynamic defaults, then constant defaults. Base registers `ir.default` itself (`DefaultValues`) and the groups of new users (`NewUserGroups`), see `docs/09-settings.md`.
 
+### Copying records
+
+```rust
+let copies = records.copy(&mut environment, &FieldValues::new().with("code", "COPY")).await?;
+#[field(copy = false)]   // FieldDefinition::copy(false): left out of copies
+pub reference: Option<String>,
+#[field(inverse = "order_id", copy = true)]   // the lines are copied with the order
+pub order_line: One2many<SaleOrderLine>,
+```
+
+`RecordSet::copy` creates one record per original, in order, with the values of its copied fields and then the given defaults, through the public `create` (the user's rights to read the originals and create the copies apply, and observers are told). A field is copied unless it says `copy = false`, except one2many, computed, related and resized fields, which are left out unless they say `copy = true`. Many2many fields keep the same links; a one2many field that is copied copies its children with their inverse pointing at the new record. Binary contents are shared, not duplicated. Through a delegation (`_inherits`) the parent's copied fields are copied too, so the copy gets a parent of its own. Translations other than the environment's language are not copied.
+
 ## Model options
 
 ### Delegation inheritance (`_inherits`)
