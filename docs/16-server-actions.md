@@ -17,6 +17,7 @@ no code: a type and a few fields describe what happens.
 | Send Email (`mail_post`) | mail | Renders `template_id`: queues an email, or posts a message or a note on the record (`mail_post_method`) |
 | Add Followers (`followers`) | mail | Adds `partner_ids` to the followers |
 | Remove Followers (`remove_followers`) | mail | Removes `partner_ids` from the followers |
+| Send SMS (`sms`) | sms | Renders `sms_template_id` and sends it to the record's phone, logs it on the record, or only logs it (`sms_method`) |
 
 The value of an update is read for the field type: text fields take the text
 as it is, the others read it as JSON (`42`, `true`, `[1, 2]`), and a blank value

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="view_server_action_form_sms" model="ir.ui.view">
+        <field name="name">ir.actions.server.form.sms</field>
+        <field name="model">ir.actions.server</field>
+        <field name="inherit_id" ref="base.view_server_action_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='webhook']" position="before">
+                <group name="sms" invisible="state != 'sms'">
+                    <group>
+                        <field name="sms_template_id" domain="[('model_id', '=', model_id)]" required="state == 'sms'"/>
+                        <field name="sms_method" widget="radio"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</crisol>

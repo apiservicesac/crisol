@@ -21,6 +21,11 @@ msgid ""
 msgstr ""
 
 #. module: sms
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__state__followers
+msgid "Add Followers"
+msgstr ""
+
+#. module: sms
 #: model:ir.model.fields,help:sms.field_res_config_settings__sms_http_url
 msgid ""
 "Address the messages are sent to; {{to}} and {{text}} may appear in it."
@@ -103,6 +108,16 @@ msgid "Country Not Supported"
 msgstr ""
 
 #. module: sms
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__state__next_activity
+msgid "Create Activity"
+msgstr ""
+
+#. module: sms
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__state__object_create
+msgid "Create Record"
+msgstr ""
+
+#. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_sms__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_template__create_uid
@@ -139,6 +154,11 @@ msgstr ""
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__res_model
 msgid "Document Model Name"
+msgstr ""
+
+#. module: sms
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__state__object_copy
+msgid "Duplicate Record"
 msgstr ""
 
 #. module: sms
@@ -286,6 +306,11 @@ msgid "Missing email address"
 msgstr ""
 
 #. module: sms
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__state__multi
+msgid "Multi Actions"
+msgstr ""
+
+#. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template__name
 msgid "Name"
 msgstr ""
@@ -294,6 +319,11 @@ msgstr ""
 #: model:ir.model.fields,help:sms.field_sms_sms__scheduled_date
 msgid ""
 "Not sent before this moment (set when a temporary failure is retried later)."
+msgstr ""
+
+#. module: sms
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__sms_method__note
+msgid "Note only"
 msgstr ""
 
 #. module: sms
@@ -384,6 +414,11 @@ msgid "Related Document Model"
 msgstr ""
 
 #. module: sms
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__state__remove_followers
+msgid "Remove Followers"
+msgstr ""
+
+#. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_sms__retry_count
 msgid "Retries"
 msgstr ""
@@ -402,6 +437,16 @@ msgstr ""
 #: model:ir.ui.menu,name:sms.sms_sms_menu
 #: model_terms:ir.ui.view,arch_db:sms.sms_tsms_view_form
 msgid "SMS"
+msgstr ""
+
+#. module: sms
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__sms_method__comment
+msgid "SMS (with note)"
+msgstr ""
+
+#. module: sms
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__sms_method__sms
+msgid "SMS (without note)"
 msgstr ""
 
 #. module: sms
@@ -425,6 +470,7 @@ msgid "SMS Status"
 msgstr ""
 
 #. module: sms
+#: model:ir.model.fields,field_description:sms.field_ir_actions_server__sms_template_id
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_view_form
 msgid "SMS Template"
 msgstr ""
@@ -460,6 +506,13 @@ msgid "SMS: SMS Queue Manager"
 msgstr ""
 
 #. module: sms
+#: model:ir.model.fields,help:sms.field_ir_actions_server__sms_method
+msgid ""
+"SMS: sent without a trace on the record. SMS and note: sent and logged on "
+"the record. Note only: logged on the record, nothing sent."
+msgstr ""
+
+#. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_sms__scheduled_date
 msgid "Scheduled Send Date"
 msgstr ""
@@ -476,6 +529,11 @@ msgid "Send"
 msgstr ""
 
 #. module: sms
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__state__mail_post
+msgid "Send Email"
+msgstr ""
+
+#. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_sms_view_tree
 #: model_terms:ir.ui.view,arch_db:sms.sms_tsms_view_form
 msgid "Send Now"
@@ -485,12 +543,23 @@ msgstr ""
 #. crisol-python
 #: code:modules/sms/src/services/sms_composition.rs:0
 #: model:ir.actions.act_window,name:sms.sms_composer_action_form
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__state__sms
 msgid "Send SMS"
+msgstr ""
+
+#. module: sms
+#: model:ir.model.fields,field_description:sms.field_ir_actions_server__sms_method
+msgid "Send SMS As"
 msgstr ""
 
 #. module: sms
 #: model:ir.model,name:sms.model_sms_composer
 msgid "Send SMS Wizard"
+msgstr ""
+
+#. module: sms
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__state__webhook
+msgid "Send Webhook Notification"
 msgstr ""
 
 #. module: sms
@@ -509,6 +578,11 @@ msgid "Sent"
 msgstr ""
 
 #. module: sms
+#: model:ir.model,name:sms.model_ir_actions_server
+msgid "Server Actions"
+msgstr ""
+
+#. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__mail_notification__failure_type__sms_server
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__failure_type__sms_server
 msgid "Server Error"
@@ -518,6 +592,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sms.selection__mail_mail__message_type__notification
 #: model:ir.model.fields.selection,name:sms.selection__mail_message__message_type__notification
 msgid "System notification"
+msgstr ""
+
+#. module: sms
+#: model:ir.model.fields,help:sms.field_ir_actions_server__sms_template_id
+msgid "Template rendered for each record."
 msgstr ""
 
 #. module: sms
@@ -555,6 +634,7 @@ msgid "To"
 msgstr ""
 
 #. module: sms
+#: model:ir.model.fields,field_description:sms.field_ir_actions_server__state
 #: model:ir.model.fields,field_description:sms.field_mail_mail__message_type
 #: model:ir.model.fields,field_description:sms.field_mail_message__message_type
 msgid "Type"
@@ -570,6 +650,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sms.selection__mail_notification__failure_type__sms_acc
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__failure_type__sms_acc
 msgid "Unregistered Account"
+msgstr ""
+
+#. module: sms
+#: model:ir.model.fields.selection,name:sms.selection__ir_actions_server__state__object_write
+msgid "Update Record"
 msgstr ""
 
 #. module: sms
@@ -594,6 +679,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:sms.selection__mail_mail__message_type__user_notification
 #: model:ir.model.fields.selection,name:sms.selection__mail_message__message_type__user_notification
 msgid "User Specific Notification"
+msgstr ""
+
+#. module: sms
+#: model:ir.model.fields,help:sms.field_ir_actions_server__state
+msgid "What the action does on each record it runs on."
 msgstr ""
 
 #. module: sms

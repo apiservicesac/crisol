@@ -7,9 +7,11 @@ use crisol_orm::{Module, RegistryBuilder};
 
 use crate::jobs::{SentSmsCleanup, SmsQueueJob};
 use crate::models::{
-    MessageSms, NotificationSms, Sms, SmsComposer, SmsSettings, SmsTemplate, ThreadSms,
+    MessageSms, NotificationSms, ServerActionSms, Sms, SmsComposer, SmsSettings, SmsTemplate,
+    ThreadSms,
 };
-use crate::services::{SmsComposition, SmsQueueTrigger, SmsSendingLimit};
+use crate::services::{SmsComposition, SmsQueueTrigger, SmsSendHandler, SmsSendingLimit};
+use crisol_module_base::services::ServerActionHandlers;
 
 pub struct SmsModule;
 
@@ -23,12 +25,14 @@ impl Module for SmsModule {
         registry.extend(NotificationSms::extension());
         registry.extend(ThreadSms::extension());
         registry.extend(SmsSettings::extension());
+        registry.extend(ServerActionSms::extension());
         Sms::register_methods(registry);
         SmsComposer::register_methods(registry);
         ThreadSms::register_methods(registry);
         registry.record_observer(Arc::new(SmsQueueTrigger));
         JobHandlers::register(registry, SmsQueueJob);
         JobHandlers::register(registry, SentSmsCleanup);
+        ServerActionHandlers::register(registry, SmsSendHandler);
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

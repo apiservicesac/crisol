@@ -1,5 +1,6 @@
 mod http_sms_gateway;
 mod log_sms_gateway;
+mod server_actions;
 mod sms_composition;
 mod sms_failure;
 mod sms_gateway;
@@ -13,6 +14,7 @@ mod sms_sending_limit;
 
 pub use http_sms_gateway::HttpSmsGateway;
 pub use log_sms_gateway::LogSmsGateway;
+pub use server_actions::SmsSendHandler;
 pub use sms_composition::SmsComposition;
 pub use sms_failure::SmsFailure;
 pub use sms_gateway::SmsGateway;
