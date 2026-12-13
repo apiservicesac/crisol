@@ -1,6 +1,7 @@
 use crisol_macros::extend;
+use crisol_module_mail::models::Notification;
 
-#[extend(model = "mail.notification")]
+#[extend(model = Notification::NAME)]
 pub struct NotificationSms {
     #[field(
         string = "Notification Type",

@@ -1,12 +1,13 @@
 use crisol_macros::{extend, methods};
 use crisol_module_base::models::WindowAction;
+use crisol_module_mail::models::MailThread;
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
 use super::SmsComposer;
 use crate::services::SmsComposition;
 
-#[extend(model = "mail.thread")]
+#[extend(model = MailThread::NAME)]
 pub struct ThreadSms {}
 
 #[methods]

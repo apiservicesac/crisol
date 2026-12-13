@@ -1,6 +1,7 @@
 use crisol_macros::extend;
+use crisol_module_base::models::User;
 
-#[extend(model = "res.users")]
+#[extend(model = User::NAME)]
 pub struct UserNotificationPreference {
     #[field(
         string = "Notification",

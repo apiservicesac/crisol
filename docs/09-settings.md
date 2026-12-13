@@ -6,19 +6,19 @@ Crisol's settings work): one transient model, `res.config.settings`, whose field
 
 `res.config.settings` is transient (`#[model(transient)]`, the `TransientModel`): its rows are temporary, and creating rows of a transient model deletes the ones written more than an hour ago (`TransientVacuum`; `TransientVacuum::vacuum_all` also runs daily in base's auto-vacuum, `docs/10-jobs.md`). Administrators (`base.group_system`) may read, create and write their own rows.
 
-Modules add fields with `#[extend(model = "res.config.settings")]` (or `<model inherit="res.config.settings">` in XML-only modules). The name and the parameters of a field decide what saving does, exactly:
+Modules add fields with `#[extend(model = ConfigSettings::NAME)]` (or `<model inherit="res.config.settings">` in XML-only modules). The name and the parameters of a field decide what saving does, exactly:
 
 | Field | Parameters | On save (`execute` → `set_values`) | Read (`default_get`) |
 |---|---|---|---|
 | `default_<field>` | `default_model = "res.partner"` | `ir.default` of `<field>` on that model, for everyone (`DefaultValues::set`) | The stored default |
 | `group_<name>` (boolean or `"0"`/`"1"` selection) | `implied_group = "sale.group_discount"`, `group = "base.group_user"` (default; several comma separated) | The groups imply the implied group, or stop implying it; groups switched off go first | whether every group implies it |
 | `module_<name>` (boolean or selection) | — | The module is marked `to install` (with its dependencies) or `to remove` (with the installed modules that depend on it) | whether it is installed |
-| any other name | `config_parameter = "sale.validity_days"` | `ir.config_parameter`, typed by the field: blank texts and zero numbers unset it | The parameter, else the field's default |
+| any other name | `config_parameter = "sale.validity_days"` (or the constant that holds the key, `SaleQuotations::VALIDITY_PARAMETER`) | `ir.config_parameter`, typed by the field: blank texts and zero numbers unset it | The parameter, else the field's default |
 | `related = "company_id.<field>"` | — | written on the current company when the field is written (the ORM's writable related fields) | read through `company_id` (the current company) |
 | anything else | — | The module's `set_values` override | The module's `get_values` override |
 
 ```rust
-#[extend(model = "res.config.settings")]
+#[extend(model = ConfigSettings::NAME)]
 pub struct SaleSettings {
     #[field(string = "Default Quotation Validity", config_parameter = "sale.default_validity_days", default = 30)]
     pub quotation_validity_days: i64,

@@ -1,9 +1,10 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::extend;
+use crisol_security::Grant;
 
 use crate::models::{Group, User};
 
-#[extend(model = "crisol.grant", owner = "user_id")]
+#[extend(model = Grant::NAME, owner = "user_id")]
 pub struct GrantHolder {
     #[field(
         string = "Group",

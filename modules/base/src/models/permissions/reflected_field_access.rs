@@ -1,8 +1,9 @@
 use crisol_core::typed::One2many;
+use crisol_loader::ReflectedField;
 use crisol_macros::extend;
 use crisol_security::FieldPermission;
 
-#[extend(model = "ir.model.fields")]
+#[extend(model = ReflectedField::NAME)]
 pub struct ReflectedFieldAccess {
     #[field(
         string = "Access",

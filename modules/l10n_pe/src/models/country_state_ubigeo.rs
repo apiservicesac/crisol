@@ -1,6 +1,7 @@
 use crisol_macros::extend;
+use crisol_module_base::models::CountryState;
 
-#[extend(model = "res.country.state")]
+#[extend(model = CountryState::NAME)]
 pub struct CountryStateUbigeo {
     #[field(
         string = "Ubigeo",

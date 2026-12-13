@@ -259,9 +259,10 @@ Stored defaults plug in through `DefaultsProvider`, registered with `RegistryBui
 
 ```rust
 ModelDefinition::new("res.users", "User").inherits("res.partner", "partner_id")
-#[model(name = "res.users", inherits = "res.partner:partner_id")]
+#[model(name = "res.users", inherits = (Partner::NAME, "partner_id"))]
 ```
 
+- `model`, `inherit` and the parent of `inherits` take the model's `NAME` constant, as `config_parameter` takes the constant of its key; a string literal (`inherits = "res.partner:partner_id"`) is for a model whose crate is not a dependency.
 - The child gets a required many2one `partner_id` (cascade, indexed), declared or not.
 - Every parent field (including fields other modules add to the parent, such as `l10n_pe_*` localization fields, and the parent's own delegated fields) appears on the child as a delegated field: no column, `field.is_delegated()`, `ModelSchema::delegated_fields()`, `ModelSchema::delegations`. The child's own fields win over the parent's.
 - Read, written, searched and ordered as if they were the child's own; reads cost one extra query per parent, searches compile to `partner_id IN (SELECT ...)`.
@@ -276,8 +277,8 @@ ModelDefinition::new("project.task", "Task").inherit("mail.thread")      // a ne
 ModelExtension::new("res.partner").inherit("mail.thread")                // an existing model taking it
 
 #[model(name = "mail.thread", description = "Email Thread", abstract_model)]
-#[model(name = "project.task", inherit = "mail.thread")]
-#[extend(model = "res.partner", inherit = "mail.thread", inherit = "mail.activity.mixin")]
+#[model(name = "project.task", inherit = MailThread::NAME)]
+#[extend(model = Partner::NAME, inherit = MailThread::NAME, inherit = ActivityMixin::NAME)]
 ```
 
 - An abstract model has no table, no records and no reflection; it is not in `Registry::models`. Other modules may extend it like any model (its new fields reach every model inheriting it).
@@ -340,7 +341,7 @@ impl Partner {
 ```rust
 ModelDefinition::new("sale.order", "Sales Order").owner("user_id").company("company_id")
 #[model(name = "sale.order", owner = "user_id", company = "company_id")]
-#[extend(model = "crisol.job", owner = "user_id")]
+#[extend(model = Job::NAME, owner = "user_id")]
 ```
 
 `owner` names the stored field holding the user who owns a record, for the `own` permission scope (`create_uid` when unset; `res.users` declares `id`). `company` names the stored many2one holding the record's company: the multi-company rule and the `company` scope use it, and a model without one belongs to no company, whatever its fields are called. The registry refuses an owner that is not stored and a company that is not a stored many2one; an extension may declare either for the model it extends. Model methods take a named permission with `#[api(write, permission = "sale.order.confirm", description = "Confirm the quotation")]` (`MethodDefinition::permission`); the description is what the permission screens show for that operation, and comments are never read as data; see `docs/08-permissions.md` for how environments enforce permissions (`with_access_policy`, `as_superuser`, `ensure_operation`, `field_access`) and how modules observe changes (`RegistryBuilder::change_observer`).

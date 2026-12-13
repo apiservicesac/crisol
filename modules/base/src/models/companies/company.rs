@@ -9,7 +9,7 @@ use crate::models::{Currency, DocumentBackground, DocumentFont, PaperFormat, Par
     description = "Companies",
     order = "sequence, name",
     parent_store,
-    inherits = "res.partner:partner_id"
+    inherits = (Partner::NAME, "partner_id")
 )]
 pub struct Company {
     pub id: i64,

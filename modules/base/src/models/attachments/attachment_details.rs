@@ -1,9 +1,10 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::extend;
+use crisol_orm::Attachment;
 
 use crate::models::Company;
 
-#[extend(model = "ir.attachment", company = "company_id")]
+#[extend(model = Attachment::NAME, company = "company_id")]
 pub struct AttachmentDetails {
     #[field(text)]
     pub description: Option<String>,

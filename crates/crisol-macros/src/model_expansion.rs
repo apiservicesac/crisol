@@ -23,7 +23,7 @@ impl ModelExpansion {
                 && link.many2one_target().is_none()
             {
                 return Err(syn::Error::new_spanned(
-                    &delegation.literal,
+                    &delegation.source,
                     format!(
                         "the delegation link `{}` must be a `Many2one<..>` to the parent",
                         delegation.link_field

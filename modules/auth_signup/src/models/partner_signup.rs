@@ -1,7 +1,8 @@
 use chrono::{DateTime, Utc};
 use crisol_macros::extend;
+use crisol_module_base::models::Partner;
 
-#[extend(model = "res.partner")]
+#[extend(model = Partner::NAME)]
 pub struct PartnerSignup {
     #[field(
         string = "Signup Token",

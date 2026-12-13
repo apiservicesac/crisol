@@ -19,7 +19,7 @@ pub(crate) struct ModelArguments {
     pub company: Option<LitStr>,
     pub transient: Option<Span>,
     pub abstract_model: Option<Span>,
-    pub inherit: Vec<LitStr>,
+    pub inherit: Vec<syn::Expr>,
     pub checks: Vec<ModelCheck>,
 }
 
@@ -41,7 +41,7 @@ impl ModelArguments {
         let mut company: Option<LitStr> = None;
         let mut transient: Option<Span> = None;
         let mut abstract_model: Option<Span> = None;
-        let mut inherit: Vec<LitStr> = Vec::new();
+        let mut inherit: Vec<syn::Expr> = Vec::new();
         let mut checks: Vec<ModelCheck> = Vec::new();
         let parser = syn::meta::parser(|meta| {
             if meta.path.is_ident("name") {

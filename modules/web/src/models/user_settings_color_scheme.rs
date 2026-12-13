@@ -1,8 +1,9 @@
 use crisol_macros::extend;
+use crisol_module_base::models::UserSettings;
 
 use super::ColorScheme;
 
-#[extend(model = "res.users.settings")]
+#[extend(model = UserSettings::NAME)]
 pub struct UserSettingsColorScheme {
     #[field(
         string = "Color Scheme",

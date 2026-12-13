@@ -1,10 +1,11 @@
 use crisol_macros::{extend, methods};
+use crisol_module_base::models::User;
 use crisol_orm::{Environment, NextMethod, OrmError, RecordSet};
 use serde_json::Value as Json;
 
 use crate::services::{SignupAccounts, SignupInvitations};
 
-#[extend(model = "res.users")]
+#[extend(model = User::NAME)]
 pub struct UserSignup {
     #[field(
         string = "Status",

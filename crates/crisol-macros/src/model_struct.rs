@@ -1,6 +1,6 @@
 use proc_macro2::TokenStream;
 use quote::quote;
-use syn::{Fields, ItemStruct, LitStr};
+use syn::{Fields, ItemStruct};
 
 use crate::field_options::FieldOptions;
 use crate::model_field::ModelField;
@@ -85,7 +85,7 @@ impl ModelStruct {
         quote!(#(#constants)*)
     }
 
-    pub(crate) fn typed_model_tokens(&self, model: &LitStr) -> TokenStream {
+    pub(crate) fn typed_model_tokens(&self, model: &impl quote::ToTokens) -> TokenStream {
         let ident = &self.item.ident;
         let names: Vec<String> = self.fields.iter().map(ModelField::name).collect();
         let idents = self.fields.iter().map(|field| &field.ident);

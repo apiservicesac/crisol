@@ -261,10 +261,10 @@ modules/sale/
 │   ├── sale_module.rs            # #[module(manifest = "manifest.toml")] impl Module: register() only
 │   ├── models/
 │   │   ├── orders/
-│   │   │   ├── sale_order.rs     # #[model(name = "sale.order", inherit = "mail.thread")]
+│   │   │   ├── sale_order.rs     # #[model(name = "sale.order", inherit = MailThread::NAME)]
 │   │   │   └── sale_order_line.rs
 │   │   └── partners/
-│   │       └── partner_sale.rs   # #[extend(model = "res.partner")]
+│   │       └── partner_sale.rs   # #[extend(model = Partner::NAME)]
 │   ├── services/
 │   │   ├── orders/
 │   │   │   ├── order_confirmation.rs  # confirm: ORM + sequence + message

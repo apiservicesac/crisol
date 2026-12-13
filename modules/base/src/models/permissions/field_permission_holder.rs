@@ -1,10 +1,11 @@
 use crisol_core::typed::Many2one;
 use crisol_loader::ReflectedField;
 use crisol_macros::extend;
+use crisol_security::FieldPermission;
 
 use crate::models::{Group, User};
 
-#[extend(model = "crisol.field.access", owner = "user_id")]
+#[extend(model = FieldPermission::NAME, owner = "user_id")]
 pub struct FieldPermissionHolder {
     #[field(
         string = "Field",

@@ -1,11 +1,12 @@
 use crisol_macros::{extend, methods};
 use crisol_module_auth_totp::services::TotpSecondFactor;
+use crisol_module_base::models::User;
 use crisol_orm::{Environment, NextMethod, OrmError, RecordSet};
 use serde_json::Value as Json;
 
 use crate::services::{TotpInvitations, TotpMailLogin, TotpMailPolicy};
 
-#[extend(model = "res.users")]
+#[extend(model = User::NAME)]
 pub struct UserTotpMail {}
 
 #[methods]

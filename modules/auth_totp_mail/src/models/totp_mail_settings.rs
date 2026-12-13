@@ -1,18 +1,19 @@
 use crisol_macros::{extend, methods};
+use crisol_module_base::models::ConfigSettings;
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{ComputeArguments, Environment, NextMethod, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
 use crate::services::TotpMailPolicy;
 
-#[extend(model = "res.config.settings")]
+#[extend(model = ConfigSettings::NAME)]
 pub struct TotpMailSettings {
     #[field(string = "Enforce two-factor authentication")]
     pub auth_totp_enforce: bool,
     #[field(
         string = "Two-factor authentication enforcing policy",
         selection = [("employee_required", "Employees only"), ("all_required", "All users")],
-        config_parameter = "auth_totp.policy"
+        config_parameter = TotpMailPolicy::PARAMETER
     )]
     pub auth_totp_policy: Option<String>,
 }

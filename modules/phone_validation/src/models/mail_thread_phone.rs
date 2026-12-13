@@ -1,4 +1,5 @@
 use crisol_macros::{methods, model};
+use crisol_module_mail::models::MailThread;
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
 
@@ -9,7 +10,7 @@ use crate::services::{PhoneCountries, PhoneNumbers};
     name = "mail.thread.phone",
     description = "Phone Blacklist Mixin",
     abstract_model,
-    inherit = "mail.thread"
+    inherit = MailThread::NAME
 )]
 pub struct MailThreadPhone {
     pub id: i64,

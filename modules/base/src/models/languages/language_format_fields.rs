@@ -1,6 +1,7 @@
+use crisol_loader::Language;
 use crisol_macros::extend;
 
-#[extend(model = "res.lang")]
+#[extend(model = Language::NAME)]
 pub struct LanguageFormatFields {
     #[field(
         string = "Date Format",

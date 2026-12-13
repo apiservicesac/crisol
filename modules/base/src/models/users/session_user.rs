@@ -1,9 +1,10 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::extend;
+use crisol_security::Session;
 
 use crate::models::User;
 
-#[extend(model = "auth.session", owner = "user_id")]
+#[extend(model = Session::NAME, owner = "user_id")]
 pub struct SessionUser {
     #[field(
         string = "User",

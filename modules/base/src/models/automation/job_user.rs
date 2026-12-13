@@ -1,9 +1,10 @@
 use crisol_core::typed::Many2one;
+use crisol_jobs::Job;
 use crisol_macros::extend;
 
 use crate::models::User;
 
-#[extend(model = "crisol.job", owner = "user_id")]
+#[extend(model = Job::NAME, owner = "user_id")]
 pub struct JobUser {
     #[field(
         string = "User",

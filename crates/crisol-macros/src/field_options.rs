@@ -42,7 +42,7 @@ pub(crate) struct FieldOptions {
     pub max_bytes: Option<LitInt>,
     pub max_width: Option<LitInt>,
     pub max_height: Option<LitInt>,
-    pub config_parameter: Option<LitStr>,
+    pub config_parameter: Option<syn::Expr>,
     pub implied_group: Option<LitStr>,
     pub group: Option<LitStr>,
     pub default_model: Option<LitStr>,

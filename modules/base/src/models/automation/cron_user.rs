@@ -1,10 +1,11 @@
 use crisol_core::typed::Many2one;
+use crisol_jobs::Cron;
 use crisol_loader::ReflectedModel;
 use crisol_macros::extend;
 
 use crate::models::User;
 
-#[extend(model = "ir.cron", owner = "user_id")]
+#[extend(model = Cron::NAME, owner = "user_id")]
 pub struct CronUser {
     #[field(
         string = "Model",

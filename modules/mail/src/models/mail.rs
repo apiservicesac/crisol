@@ -13,7 +13,7 @@ use crate::services::MailQueue;
     description = "Outgoing Mails",
     order = "id desc",
     rec_name = "subject",
-    inherits = "mail.message:mail_message_id"
+    inherits = (Message::NAME, "mail_message_id")
 )]
 pub struct Mail {
     pub id: i64,

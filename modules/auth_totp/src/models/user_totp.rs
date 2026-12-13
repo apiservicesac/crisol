@@ -1,12 +1,13 @@
 use crisol_core::typed::One2many;
 use crisol_macros::{extend, methods};
+use crisol_module_base::models::User;
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
 
 use super::{TotpEnabled, TrustedDevice};
 use crate::services::{TotpActivation, TotpLogin, TrustedDevices};
 
-#[extend(model = "res.users")]
+#[extend(model = User::NAME)]
 pub struct UserTotp {
     #[field(string = "TOTP Secret", sensitive, readonly)]
     pub totp_secret: Option<String>,

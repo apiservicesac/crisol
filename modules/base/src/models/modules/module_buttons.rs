@@ -8,7 +8,7 @@ use crate::BaseModule;
 use crate::models::ModuleUninstall;
 use crate::services::ActionResponse;
 
-#[extend(model = "ir.module.module")]
+#[extend(model = InstalledModule::NAME)]
 pub struct ModuleButtons {}
 
 #[methods]

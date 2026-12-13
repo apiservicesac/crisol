@@ -1,10 +1,12 @@
 use crisol_macros::{extend, methods};
+use crisol_module_base::models::Partner;
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
+use crate::models::MailThreadPhone;
 use crate::services::{PhoneCountries, PhoneFormat, PhoneNumbers};
 
-#[extend(model = "res.partner", inherit = "mail.thread.phone")]
+#[extend(model = Partner::NAME, inherit = MailThreadPhone::NAME)]
 pub struct PartnerPhone {}
 
 #[methods]

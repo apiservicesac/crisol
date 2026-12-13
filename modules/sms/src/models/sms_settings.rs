@@ -1,36 +1,39 @@
 use crisol_macros::extend;
+use crisol_module_base::models::ConfigSettings;
 
-#[extend(model = "res.config.settings")]
+use crate::services::SmsGateways;
+
+#[extend(model = ConfigSettings::NAME)]
 pub struct SmsSettings {
     #[field(
         string = "SMS Provider",
         selection = [("log", "Log only (testing)"), ("http", "HTTP gateway")],
-        config_parameter = "sms.provider"
+        config_parameter = SmsGateways::PROVIDER_PARAMETER
     )]
     pub sms_provider: Option<String>,
     #[field(
         string = "Gateway URL",
         help = "Address the messages are sent to; {{to}} and {{text}} may appear in it.",
-        config_parameter = "sms.http.url"
+        config_parameter = SmsGateways::URL_PARAMETER
     )]
     pub sms_http_url: Option<String>,
     #[field(
         string = "Method",
         selection = [("POST", "POST"), ("GET", "GET")],
-        config_parameter = "sms.http.method"
+        config_parameter = SmsGateways::METHOD_PARAMETER
     )]
     pub sms_http_method: Option<String>,
     #[field(
         string = "Authentication Header",
         help = "One header line sent with every message, e.g. Authorization: Bearer <token>.",
-        config_parameter = "sms.http.auth_header",
+        config_parameter = SmsGateways::AUTH_HEADER_PARAMETER,
         secret
     )]
     pub sms_http_auth_header: Option<String>,
     #[field(
         string = "Body Template",
         help = "JSON body of a POST, where {{to}} is the number and {{text}} the message, e.g. {\"to\": \"{{to}}\", \"message\": \"{{text}}\"}.",
-        config_parameter = "sms.http.body"
+        config_parameter = SmsGateways::BODY_PARAMETER
     )]
     pub sms_http_body: Option<String>,
 }

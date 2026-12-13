@@ -6,7 +6,7 @@ The `mail` module brings the chatter to Crisol: messages, notes, followers, trac
 
 | Model | Holds |
 |---|---|
-| `mail.thread` | Abstract (`docs/06-orm-reference.md`, "Abstract models and mixins"). Models take it with `inherit = "mail.thread"`: `message_is_follower`, `message_attachment_count`, and the methods below. |
+| `mail.thread` | Abstract (`docs/06-orm-reference.md`, "Abstract models and mixins"). Models take it with `inherit = MailThread::NAME`: `message_is_follower`, `message_attachment_count`, and the methods below. |
 | `mail.activity.mixin` | Abstract: `activity_state`, `activity_user_id`, `activity_type_id`, `activity_date_deadline`, `activity_summary`, the record's open activity with the nearest deadline. |
 | `mail.message` | A message of a record (`model`, `res_id`, a record reference): `message_type` (`comment`, `notification`, `email_outgoing`, `user_notification`...), `subtype_id`, `author_id`, `email_from`, `body` (sanitized HTML), `preview`, `attachment_ids`, `partner_ids` (recipients and mentions), `parent_id`, `tracking_value_ids`, `notification_ids`, `message_id`, `record_name`, `is_internal`, `mail_activity_type_id`. |
 | `mail.message.subtype` | Discussions (`mail.mt_comment`), Note (`mail.mt_note`, internal) and Activities (`mail.mt_activities`, internal), with the `default`, `internal`, `hidden`, `res_model`, `parent_id`, `relation_field`. |

@@ -1,10 +1,11 @@
 use crisol_macros::{extend, methods};
+use crisol_module_base::models::Partner;
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
 
 use crate::services::{PartnerEnrichment, TaxpayerLookup};
 
-#[extend(model = "res.partner")]
+#[extend(model = Partner::NAME)]
 pub struct PartnerTaxpayer {
     #[field(
         string = "SUNAT Status",

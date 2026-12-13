@@ -1,18 +1,18 @@
 use proc_macro2::{Span, TokenStream};
-use syn::LitStr;
 use syn::parse::Parser;
+use syn::{Expr, LitStr};
 
 pub(crate) struct ExtendArguments {
-    pub model: LitStr,
-    pub inherit: Vec<LitStr>,
+    pub model: Expr,
+    pub inherit: Vec<Expr>,
     pub owner: Option<LitStr>,
     pub company: Option<LitStr>,
 }
 
 impl ExtendArguments {
     pub(crate) fn parse(arguments: TokenStream) -> syn::Result<Self> {
-        let mut model: Option<LitStr> = None;
-        let mut inherit: Vec<LitStr> = Vec::new();
+        let mut model: Option<Expr> = None;
+        let mut inherit: Vec<Expr> = Vec::new();
         let mut owner: Option<LitStr> = None;
         let mut company: Option<LitStr> = None;
         let parser = syn::meta::parser(|meta| {
@@ -38,7 +38,7 @@ impl ExtendArguments {
         let model = model.ok_or_else(|| {
             syn::Error::new(
                 Span::call_site(),
-                "missing extended model: `#[extend(model = \"sale.order\")]`",
+                "missing extended model: `#[extend(model = SaleOrder::NAME)]`",
             )
         })?;
         Ok(Self {

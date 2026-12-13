@@ -1,6 +1,7 @@
 use crisol_macros::extend;
+use crisol_module_mail::models::Message;
 
-#[extend(model = "mail.message")]
+#[extend(model = Message::NAME)]
 pub struct MessageSms {
     #[field(
         string = "Type",

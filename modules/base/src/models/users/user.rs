@@ -22,7 +22,7 @@ use crate::services::{
     unique = "login",
     unique = "partner_id",
     owner = "id",
-    inherits = "res.partner:partner_id"
+    inherits = (Partner::NAME, "partner_id")
 )]
 pub struct User {
     pub id: i64,

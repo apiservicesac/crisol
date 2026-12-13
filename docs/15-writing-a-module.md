@@ -166,7 +166,7 @@ use super::LongBook;
     description = "Book",
     order = "name",
     company = "company_id",
-    inherit = "mail.thread"
+    inherit = MailThread::NAME
 )]
 pub struct Book {
     pub id: i64,
@@ -308,7 +308,7 @@ use crisol_macros::extend;
 use super::Book;
 
 /// The books a contact has borrowed, on `res.partner`.
-#[extend(model = "res.partner")]
+#[extend(model = Partner::NAME)]
 pub struct PartnerLibrary {
     #[field(string = "Borrowed Books", inverse = "borrower_id")]
     pub borrowed_book_ids: One2many<Book>,
