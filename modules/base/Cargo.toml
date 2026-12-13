@@ -23,6 +23,7 @@ crisol-views.workspace = true
 rust_decimal.workspace = true
 scraper.workspace = true
 serde_json.workspace = true
+subtle.workspace = true
 sqlx = { workspace = true, features = ["postgres", "runtime-tokio"] }
 tracing.workspace = true
 url.workspace = true

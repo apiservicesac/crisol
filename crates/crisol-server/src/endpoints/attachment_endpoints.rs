@@ -3,11 +3,12 @@ use axum::extract::{Multipart, Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Redirect, Response};
 use crisol_core::{FieldValues, Value};
-use crisol_orm::{Attachment, AttachmentKind, Environment, ModelSchema, Operation};
+use crisol_orm::{
+    Attachment, AttachmentExtensions, AttachmentKind, Environment, ModelSchema, Operation,
+};
 use crisol_security::Capability;
 use crisol_transport::MimeSniffer;
 use serde_json::json;
-use subtle::ConstantTimeEq;
 
 use crate::content::{ContentResponse, UploadForm};
 use crate::request_scope::RequestScope;
@@ -27,8 +28,7 @@ impl AttachmentEndpoints {
         "res_id",
         "type",
     ];
-    const CONTENT_FIELDS: [&'static str; 6] =
-        ["name", "type", "url", "checksum", "public", "access_token"];
+    const CONTENT_FIELDS: [&'static str; 5] = ["name", "type", "url", "checksum", "public"];
     const SAFE_TEXT: &'static str = MimeSniffer::PLAIN_TEXT;
 
     pub(crate) async fn upload(
@@ -42,17 +42,14 @@ impl AttachmentEndpoints {
             return Err(ApiError::bad_request("send at least one `file` part"));
         }
         let target = Self::target(&form)?;
-        let company_id = match &target {
-            Some((model, id)) => {
-                scope.ensure(model, &Operation::Write).await?;
-                scope
-                    .environment
-                    .ensure_operation(model, &Operation::Write, &[*id])
-                    .await?;
-                Self::record_company(&mut scope.environment, model, *id).await?
-            }
-            None => None,
-        };
+        if let Some((model, id)) = &target {
+            scope.ensure(model, &Operation::Write).await?;
+            scope
+                .environment
+                .ensure_operation(model, &Operation::Write, &[*id])
+                .await?;
+        }
+        let extension = AttachmentExtensions::of(scope.environment.registry());
         let may_serve_active = scope
             .user
             .has_capability(scope.environment.registry(), Capability::SettingsAdmin);
@@ -75,11 +72,11 @@ impl AttachmentEndpoints {
             if let Some((model, id)) = &target {
                 row = row.with("res_model", model.as_str()).with("res_id", *id);
             }
-            if let Some(company_id) = company_id {
-                row = row.with("company_id", company_id);
-            }
-            if let Some(description) = form.field("description") {
-                row = row.with("description", description);
+            if let Some(extension) = &extension {
+                let target = target.as_ref().map(|(model, id)| (model.as_str(), *id));
+                extension
+                    .uploaded(&mut scope.environment, &mut row, target, &form.fields)
+                    .await?;
             }
             rows.push(row);
         }
@@ -115,7 +112,7 @@ impl AttachmentEndpoints {
                     .as_superuser(async |environment| Self::attachment(environment, id).await)
                     .await;
                 let attachment = attachment?;
-                if !Self::token_matches(&attachment, &query) {
+                if !Self::shared(&mut scope.environment, id, &query).await? {
                     scope
                         .environment
                         .browse(Attachment::NAME, vec![id])
@@ -131,7 +128,7 @@ impl AttachmentEndpoints {
                     return Err(error);
                 };
                 let public = attachment.get("public") == Some(&Value::Boolean(true));
-                if !public && !Self::token_matches(&attachment, &query) {
+                if !public && !Self::shared(&mut environment, id, &query).await? {
                     return Err(error);
                 }
                 (environment, attachment, false)
@@ -181,30 +178,6 @@ impl AttachmentEndpoints {
         }
     }
 
-    async fn record_company(
-        environment: &mut Environment,
-        model: &str,
-        id: i64,
-    ) -> Result<Option<i64>, ApiError> {
-        let registry = environment.registry().clone();
-        let Some(company_field) = registry.model(model)?.company_field().map(str::to_owned) else {
-            return Ok(None);
-        };
-        let rows = environment
-            .as_superuser(async |environment| {
-                environment
-                    .browse(model, vec![id])
-                    .read(environment, &[company_field.as_str()])
-                    .await
-            })
-            .await;
-        let rows = rows?;
-        Ok(rows
-            .first()
-            .and_then(|row| row.get(&company_field))
-            .and_then(Value::as_integer))
-    }
-
     async fn attachment(environment: &mut Environment, id: i64) -> Result<FieldValues, ApiError> {
         let mut rows = environment
             .browse(Attachment::NAME, vec![id])
@@ -217,15 +190,24 @@ impl AttachmentEndpoints {
         ApiError::not_found("The attachment does not exist or you cannot read it")
     }
 
-    fn token_matches(attachment: &FieldValues, query: &ContentQuery) -> bool {
-        match (
-            attachment.get("access_token").and_then(Value::as_text),
-            query.access_token.as_deref(),
-        ) {
-            (Some(token), Some(given)) => {
-                !token.is_empty() && bool::from(token.as_bytes().ct_eq(given.as_bytes()))
-            }
-            _ => false,
-        }
+    async fn shared(
+        environment: &mut Environment,
+        id: i64,
+        query: &ContentQuery,
+    ) -> Result<bool, ApiError> {
+        let Some(token) = query
+            .access_token
+            .as_deref()
+            .filter(|token| !token.is_empty())
+        else {
+            return Ok(false);
+        };
+        let Some(extension) = AttachmentExtensions::of(environment.registry()) else {
+            return Ok(false);
+        };
+        let shared = environment
+            .as_superuser(async |environment| extension.shared(environment, id, token).await)
+            .await;
+        Ok(shared?)
     }
 }

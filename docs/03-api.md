@@ -242,14 +242,14 @@ Besides `<field>`, the search arch may contain predefined filters and groupings,
 
 Contents live in the attachment store; `ir.attachment` rows link them to records (`res_model`, `res_id`) and, for binary and image fields, to the field (`res_field`). Every served file answers `ETag` (its checksum) and `304 Not Modified` to a matching `If-None-Match`; with any `unique` query value (a checksum, a `write_date`) it is cached for a year (`Cache-Control: private, max-age=31536000, immutable`), otherwise revalidated (`private, no-cache`). Files carry `Content-Disposition` (`inline`, or `attachment` with `?download=true` and always for HTML, SVG, XML and scripts) with the UTF-8 name in `filename*`, `X-Content-Type-Options: nosniff` and a sandboxing `Content-Security-Policy`. Uploads are `multipart/form-data` and refused with 413 above `crisol serve --max-upload-size` (128 MiB by default). MIME types are detected from the content, never taken from the client.
 
-`POST /api/v1/attachments` — parts `file` (one or more), optional `res_model` and `res_id` (together; the user must be able to write that record) and `description`. Creates one attachment per file; HTML, SVG and other active contents uploaded by non-administrators are stored as `text/plain`, as in Odoo:
+`POST /api/v1/attachments` — parts `file` (one or more), optional `res_model` and `res_id` (together; the user must be able to write that record) and `description`. Creates one attachment per file; what a module adds to an upload comes from the `AttachmentExtension` it registers (`AttachmentExtensions::register`) (base: the record's company and the `description`); HTML, SVG and other active contents uploaded by non-administrators are stored as `text/plain`, as in Odoo:
 
 ```json
 { "attachments": [ { "id": 12, "name": "contract.pdf", "mimetype": "application/pdf", "file_size": 48213,
                      "checksum": "9f86d0…", "res_model": "res.partner", "res_id": 5, "type": "binary" } ] }
 ```
 
-`GET /api/v1/attachments/{id}/content[?download=true]` — the content of an attachment the user may read; a public attachment, or one requested with its `access_token`, is served without a session (the token is compared in constant time). An attachment that does not exist and one the user may not read answer the same 404 (401 without a session). A link attachment (`type = url`) redirects to its URL, only within a session (401 without one, public or not), so the server never sends strangers to another site.
+`GET /api/v1/attachments/{id}/content[?download=true]` — the content of an attachment the user may read; a public attachment, or one requested with its `access_token`, is served without a session (`AttachmentExtension::shared`: base compares the attachment's token in constant time). An attachment that does not exist and one the user may not read answer the same 404 (401 without a session). A link attachment (`type = url`) redirects to its URL, only within a session (401 without one, public or not), so the server never sends strangers to another site.
 
 `POST /api/v1/content` — exactly one `file` part, stored without a record: `{ "checksum": "…", "name": "logo.png", "mimetype": "image/png", "file_size": 6197 }`. The web client writes the checksum on a binary or image field with the record; contents never referenced are removed by `crisol attachment-gc`.
 

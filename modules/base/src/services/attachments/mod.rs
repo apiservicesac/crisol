@@ -1,0 +1,3 @@
+mod attachment_details_extension;
+
+pub use attachment_details_extension::AttachmentDetailsExtension;

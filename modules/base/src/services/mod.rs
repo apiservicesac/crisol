@@ -1,3 +1,4 @@
+mod attachments;
 mod currencies;
 mod languages;
 mod mail_servers;
@@ -12,6 +13,7 @@ mod settings;
 mod users;
 mod views;
 
+pub use attachments::AttachmentDetailsExtension;
 pub use currencies::{CompanyRates, CurrencyFormat};
 pub use languages::{LanguageActivation, LanguageFormats, TimezoneOffset, Timezones};
 pub use mail_servers::MailServerSettings;

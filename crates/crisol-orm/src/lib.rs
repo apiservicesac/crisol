@@ -23,8 +23,8 @@ pub use access::{
 };
 pub(crate) use attachments::FieldAttachments;
 pub use attachments::{
-    Attachment, AttachmentGarbageCollector, AttachmentKind, AttachmentStore, DiskAttachmentStore,
-    StoredContent,
+    Attachment, AttachmentExtension, AttachmentExtensions, AttachmentGarbageCollector,
+    AttachmentKind, AttachmentStore, DiskAttachmentStore, StoredContent,
 };
 pub use environment::{
     Environment, EnvironmentContext, EnvironmentServices, LanguageLoader, MessageTranslator,

@@ -8,7 +8,10 @@ use crisol_loader::{
     ReflectedSelection, View,
 };
 use crisol_macros::module;
-use crisol_orm::{Attachment, ExternalIdentifierRecord, Module, ModuleMigration, RegistryBuilder};
+use crisol_orm::{
+    Attachment, AttachmentExtensions, ExternalIdentifierRecord, Module, ModuleMigration,
+    RegistryBuilder,
+};
 use crisol_security::{
     Capabilities, Capability, FieldPermission, Grant, Identities, PermissionGeneration,
     PermissionState, RuleExtensions, Session, SessionInfoProviders, SessionObservers,
@@ -33,10 +36,10 @@ use crate::models::{
 };
 use crate::routes::{NavigationRoute, PrivilegesRoute};
 use crate::services::{
-    AddressFormatProcessor, ApiKeyDuration, AttachmentRule, BaseUrlRecorder, DecimalPrecisions,
-    DefaultValues, DeviceTracker, FieldAccessLink, IdentityCheck, LanguageActivation,
-    NewUserGroups, ReportRenderer, SessionDetails, UserIdentity, UserSettingsCreator,
-    VatLabelProcessor,
+    AddressFormatProcessor, ApiKeyDuration, AttachmentDetailsExtension, AttachmentRule,
+    BaseUrlRecorder, DecimalPrecisions, DefaultValues, DeviceTracker, FieldAccessLink,
+    IdentityCheck, LanguageActivation, NewUserGroups, ReportRenderer, SessionDetails, UserIdentity,
+    UserSettingsCreator, VatLabelProcessor,
 };
 
 pub struct BaseModule;
@@ -145,6 +148,7 @@ impl Module for BaseModule {
             ],
         );
         RuleExtensions::register(registry, AttachmentRule);
+        AttachmentExtensions::register(registry, AttachmentDetailsExtension);
         SessionObservers::register(registry, DeviceTracker);
         SessionObservers::register(registry, BaseUrlRecorder);
         SessionInfoProviders::register(registry, SessionDetails);
