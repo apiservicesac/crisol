@@ -82,6 +82,7 @@ export class ActionPage {
   });
   protected readonly bulkActions = injectBulkActions({
     model: this.collection.model,
+    creatable: computed(() => this.collection.capabilities().create),
     archivable: computed(() => this.collection.fields()['active'] !== undefined && this.collection.capabilities().edit),
     deletable: computed(() => this.collection.capabilities().delete),
     selection: this.collection.selection,

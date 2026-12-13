@@ -20,6 +20,12 @@ export class RecordMutations {
     await this.refresh(model);
   }
 
+  async copy(model: string, ids: number[]): Promise<number[]> {
+    const copies = await this.recordApi.copy(model, ids);
+    await this.refresh(model);
+    return copies;
+  }
+
   async unlink(model: string, ids: number[]): Promise<void> {
     await this.recordApi.unlink(model, ids);
     await this.queryClient.invalidateQueries({ queryKey: QueryKeys.records(model), refetchType: 'none' });

@@ -43,6 +43,7 @@ import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvalu
 import { FormNode } from './nodes/formNode';
 import { Statusbar } from './statusbar';
 import { RecordEditor } from './host/recordEditor';
+import { RecordMutations } from '../../core/data/recordMutations';
 import type { LeaveConfirmation } from './host/unsavedChangesGuard';
 
 @Component({
@@ -84,6 +85,7 @@ export class FormView implements LeaveConfirmation {
   protected readonly form = inject(FormContext);
   private readonly loader = inject(FormLoader);
   private readonly editor = inject(RecordEditor);
+  private readonly recordMutations = inject(RecordMutations);
   protected readonly viewport = inject(Viewport);
   private readonly stateStore = inject(CollectionStateStore);
   private readonly crisolUrl = inject(CrisolUrl);
@@ -171,6 +173,7 @@ export class FormView implements LeaveConfirmation {
       archivable: this.fields()['active'] !== undefined && !this.isNew() && this.capabilities().edit,
       archived: this.form.state.values()['active'] === false,
       isNew: this.isNew(),
+      canCreate: this.capabilities().create,
       canDelete: this.capabilities().delete,
       boundActions: this.actionResolver.boundTo(this.model()),
     }),
@@ -268,7 +271,13 @@ export class FormView implements LeaveConfirmation {
       }
       return;
     }
-    if (value === 'archive' || value === 'unarchive') {
+    if (value === 'duplicate') {
+      const [copyId] = await this.recordMutations.copy(this.model(), [recordId]);
+      if (copyId !== undefined) {
+        this.stateStore.peek(this.action().id)?.recordIds.update((ids) => [...ids, copyId]);
+        await this.showRecord(copyId);
+      }
+    } else if (value === 'archive' || value === 'unarchive') {
       await this.editor.setActive(recordId, value === 'unarchive');
     } else if (value === 'delete' && (await this.editor.delete(recordId, this.recordName()))) {
       this.stateStore.peek(this.action().id)?.recordIds.update((ids) => ids.filter((id) => id !== recordId));

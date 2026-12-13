@@ -9,7 +9,7 @@ import { ToastStore } from '../../core/feedback/toastStore';
 import type { GearAction } from '../controlPanel/gearMenu';
 import type { ListSelection } from './listSelection';
 
-type BulkOperation = 'archive' | 'unarchive' | 'delete';
+type BulkOperation = 'duplicate' | 'archive' | 'unarchive' | 'delete';
 
 interface BulkRequest {
   operation: BulkOperation;
@@ -18,6 +18,7 @@ interface BulkRequest {
 
 export interface BulkActionsSource {
   model: Signal<string>;
+  creatable: Signal<boolean>;
   archivable: Signal<boolean>;
   deletable: Signal<boolean>;
   selection: ListSelection;
@@ -25,6 +26,7 @@ export interface BulkActionsSource {
 
 export function injectBulkActions(source: BulkActionsSource) {
   const operationKeys: Readonly<Record<BulkOperation, { label: string; done: string }>> = {
+    duplicate: { label: 'actions.duplicate', done: 'actions.done.duplicate' },
     archive: { label: 'actions.archive', done: 'actions.done.archive' },
     unarchive: { label: 'actions.unarchive', done: 'actions.done.unarchive' },
     delete: { label: 'actions.delete', done: 'actions.done.delete' },
@@ -39,6 +41,8 @@ export function injectBulkActions(source: BulkActionsSource) {
     mutationFn: async ({ operation, ids }) => {
       if (operation === 'delete') {
         await mutations.unlink(source.model(), ids);
+      } else if (operation === 'duplicate') {
+        await mutations.copy(source.model(), ids);
       } else {
         await mutations.write(source.model(), ids, { active: operation === 'unarchive' });
       }
@@ -66,8 +70,6 @@ export function injectBulkActions(source: BulkActionsSource) {
       disabled: noSelection,
     });
     return [
-      ...(source.archivable() ? [action('archive', 'archive'), action('unarchive', 'unarchive')] : []),
-      ...(source.deletable() ? [action('delete', 'trash')] : []),
       {
         value: 'export',
         label: transloco.translate('actions.export'),
@@ -75,11 +77,14 @@ export function injectBulkActions(source: BulkActionsSource) {
         disabled: true,
         hint: transloco.translate('common.comingSoon'),
       },
+      ...(source.creatable() ? [action('duplicate', 'copy')] : []),
+      ...(source.archivable() ? [action('archive', 'archive'), action('unarchive', 'unarchive')] : []),
+      ...(source.deletable() ? [action('delete', 'trash')] : []),
     ];
   });
 
   const run = async (value: string): Promise<void> => {
-    if (value !== 'archive' && value !== 'unarchive' && value !== 'delete') {
+    if (value !== 'duplicate' && value !== 'archive' && value !== 'unarchive' && value !== 'delete') {
       return;
     }
     const ids = [...source.selection.ids()];

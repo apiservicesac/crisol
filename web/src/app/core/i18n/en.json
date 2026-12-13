@@ -96,6 +96,7 @@
     "actions": "Actions"
   },
   "actions": {
+    "duplicate": "Duplicate",
     "archive": "Archive",
     "unarchive": "Unarchive",
     "delete": "Delete",
@@ -106,6 +107,10 @@
       "other": "{{count}} records will be deleted. This cannot be undone."
     },
     "done": {
+      "duplicate": {
+        "one": "Record duplicated.",
+        "other": "{{count}} records duplicated."
+      },
       "archive": {
         "one": "Record archived.",
         "other": "{{count}} records archived."

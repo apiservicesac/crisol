@@ -5,6 +5,7 @@ export interface FormGearState {
   archivable: boolean;
   archived: boolean;
   isNew: boolean;
+  canCreate: boolean;
   canDelete: boolean;
   boundActions: readonly WindowAction[];
 }
@@ -22,6 +23,9 @@ export class FormGearActions {
 
   build(state: FormGearState): GearAction[] {
     const actions: GearAction[] = [];
+    if (state.canCreate && !state.isNew) {
+      actions.push({ value: 'duplicate', label: this.translate('actions.duplicate'), icon: 'copy', disabled: false });
+    }
     if (state.archivable) {
       const value = state.archived ? 'unarchive' : 'archive';
       actions.push({ value, label: this.translate(`actions.${value}`), icon: value, disabled: false });

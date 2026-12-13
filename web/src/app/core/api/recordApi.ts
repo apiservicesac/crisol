@@ -93,6 +93,11 @@ export class RecordApi {
     return result.values;
   }
 
+  async copy(model: string, ids: number[], defaultValues: RecordValues = {}): Promise<number[]> {
+    const result = await this.client.post<{ ids: number[] }>(`/models/${model}/copy`, { ids, default: defaultValues });
+    return result.ids;
+  }
+
   async unlink(model: string, ids: number[]): Promise<void> {
     await this.client.post<{ ok: boolean }>(`/models/${model}/unlink`, { ids });
   }

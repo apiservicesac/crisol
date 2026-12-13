@@ -96,6 +96,7 @@
     "actions": "Acciones"
   },
   "actions": {
+    "duplicate": "Duplicar",
     "archive": "Archivar",
     "unarchive": "Desarchivar",
     "delete": "Eliminar",
@@ -106,6 +107,10 @@
       "other": "Se eliminarán {{count}} registros. Esta acción no se puede deshacer."
     },
     "done": {
+      "duplicate": {
+        "one": "Registro duplicado.",
+        "other": "{{count}} registros duplicados."
+      },
       "archive": {
         "one": "Registro archivado.",
         "other": "{{count}} registros archivados."
