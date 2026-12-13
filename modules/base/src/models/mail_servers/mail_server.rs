@@ -1,8 +1,8 @@
-use crate::BaseModule;
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
 
+use crate::BaseModule;
 use crate::services::{ActionResponse, DisplayNotification, MailServerSettings};
 use crisol_core::{CodeTerm, CrisolError};
 use crisol_transport::SmtpDelivery;

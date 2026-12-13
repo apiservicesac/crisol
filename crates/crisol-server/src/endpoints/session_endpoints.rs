@@ -9,8 +9,7 @@ use crisol_security::{
 };
 use serde_json::{Value as JsonValue, json};
 
-use crate::http::SessionCookie;
-use crate::http::{RequestBaseUrl, RequestClient};
+use crate::http::{RequestBaseUrl, RequestClient, SessionCookie};
 use crate::request_scope::RequestScope;
 use crate::requests::LoginRequest;
 use crate::second_factor::SecondFactor;

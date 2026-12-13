@@ -5,8 +5,7 @@ use crisol_core::{FieldDefinition, FieldKind, FieldValues, Value};
 use sqlx::Row;
 
 use crate::access::{AccessRule, RecordGuard};
-use crate::sql::TableAlias;
-use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
+use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement, TableAlias};
 use crate::{Environment, FieldAttachments, ModelSchema, OrmError};
 
 pub(crate) struct StoredValuesReader;

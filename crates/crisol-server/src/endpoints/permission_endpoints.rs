@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, State};
-use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement, TableAlias};
 use crisol_orm::{ModelSchema, Operation};
 use crisol_security::{Grant, GrantLoader, PermissionExplainer, UserContextLoader};
 use serde_json::{Value as JsonValue, json};
@@ -9,7 +9,6 @@ use sqlx::Row;
 use crate::request_scope::RequestScope;
 use crate::requests::{ExplainRequest, SimulateRequest};
 use crate::{ApiError, ApiResult, ServerState};
-use crisol_orm::sql::TableAlias;
 
 pub(crate) struct PermissionEndpoints;
 

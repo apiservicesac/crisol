@@ -1,5 +1,6 @@
-use crisol_expression::Expression;
 use std::sync::Arc;
+
+use crisol_expression::Expression;
 
 use crate::QwebScope;
 

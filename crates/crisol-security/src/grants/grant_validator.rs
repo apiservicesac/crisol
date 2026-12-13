@@ -1,12 +1,11 @@
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{Environment, FieldAccessLevel};
+use crisol_orm::{Environment, FieldAccessLevel, ModelSchema};
 use sqlx::Row;
 
 use crate::{
     FieldPermission, GrantCompiler, GrantLoader, GrantRow, GrantScope, PermissionSubject,
     SecurityError,
 };
-use crisol_orm::ModelSchema;
 
 pub(crate) struct GrantValidator;
 

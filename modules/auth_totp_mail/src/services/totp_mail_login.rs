@@ -1,4 +1,3 @@
-use crate::AuthTotpMailModule;
 use chrono::Utc;
 use crisol_core::{CodeTerm, ExternalIdentifier};
 use crisol_module_auth_totp::services::{Totp, TotpLogin, TotpRateLimit};
@@ -7,6 +6,7 @@ use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
 
 use super::MailCodeKey;
+use crate::AuthTotpMailModule;
 
 pub struct TotpMailLogin;
 

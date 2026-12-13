@@ -1,4 +1,3 @@
-use crate::BaseModule;
 use chrono::{DateTime, Utc};
 use crisol_core::{CodeTerm, Value};
 use crisol_macros::{methods, model};
@@ -6,8 +5,8 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::UserContextLoader;
 use serde_json::{Value as Json, json};
 
-use crate::models::BaseGroups;
-use crate::models::{ApiKeyExpiration, ApiKeyShow};
+use crate::BaseModule;
+use crate::models::{ApiKeyExpiration, ApiKeyShow, BaseGroups};
 use crate::services::{
     ActionResponse, ApiKeyDuration, ApiKeyIssuer, IdentityCheck, WindowResponse,
 };

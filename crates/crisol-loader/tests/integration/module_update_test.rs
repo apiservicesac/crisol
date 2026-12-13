@@ -1,4 +1,3 @@
-use crisol_orm::SearchOptions;
 use std::sync::Arc;
 
 use crisol_core::{
@@ -6,7 +5,9 @@ use crisol_core::{
 };
 use crisol_loader::ModuleInstaller;
 use crisol_module_base::BaseModule;
-use crisol_orm::{Environment, ExternalIdentifierStore, Module, ModuleDataFile, RegistryBuilder};
+use crisol_orm::{
+    Environment, ExternalIdentifierStore, Module, ModuleDataFile, RegistryBuilder, SearchOptions,
+};
 use crisol_testkit::DisposableDatabase;
 use sqlx::PgPool;
 

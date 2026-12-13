@@ -1,12 +1,11 @@
 use crisol_core::{FieldKind, StoredDomain, Value};
-use crisol_orm::Environment;
 use crisol_orm::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
+use crisol_orm::{Environment, ModelSchema};
 use sqlx::Row;
 
 use crate::{
     Grant, GrantEffect, GrantRow, GrantScope, GrantedOperations, PermissionSubject, SecurityError,
 };
-use crisol_orm::ModelSchema;
 
 pub struct GrantLoader;
 

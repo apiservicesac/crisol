@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use crisol_core::{FieldKind, Value};
-use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters, SqlStatement, TableAlias};
 use crisol_orm::{Environment, ModelSchema, Operation};
 use sqlx::Row;
 
@@ -10,7 +10,6 @@ use crate::{
     GrantVerdict, PermissionEngine, PermissionPolicy, PermissionSubject, SecurityError,
     UserContextLoader,
 };
-use crisol_orm::sql::TableAlias;
 
 pub struct PermissionExplainer;
 

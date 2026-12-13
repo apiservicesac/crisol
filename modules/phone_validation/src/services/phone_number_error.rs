@@ -1,6 +1,7 @@
-use crate::PhoneValidationModule;
 use crisol_core::CodeTerm;
 use crisol_orm::Environment;
+
+use crate::PhoneValidationModule;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PhoneNumberError {

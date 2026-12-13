@@ -1,9 +1,9 @@
-use crate::BaseModule;
 use crisol_core::CodeTerm;
 use crisol_core::typed::{Many2one, One2many};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 
+use crate::BaseModule;
 use crate::models::{Company, SequenceDateRange};
 use crate::services::SequenceNumber;
 

@@ -1,5 +1,4 @@
-use crisol_orm::sql::TableAlias;
-use crisol_orm::sql::{SqlFragment, SqlParameters};
+use crisol_orm::sql::{SqlFragment, SqlParameters, TableAlias};
 
 pub struct PredicateAlgebra;
 

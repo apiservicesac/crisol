@@ -1,16 +1,14 @@
-use crate::models::SmsState;
-use crisol_module_mail::models::NotificationStatus;
+use crate::models::{Sms, SmsState};
+use crisol_module_mail::models::{Notification, NotificationStatus};
 use std::time::Duration as StdDuration;
 
 use chrono::Utc;
 use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_jobs::RetryPolicy;
-use crisol_module_mail::models::Notification;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
 use super::{SmsFailure, SmsGateway, SmsGateways};
-use crate::models::Sms;
 
 pub struct SmsQueue;
 

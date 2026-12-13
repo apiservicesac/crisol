@@ -1,4 +1,3 @@
-use crate::SmsModule;
 use crisol_core::{CodeTerm, Value};
 use crisol_module_base::services::{ActionResponse, DisplayNotification};
 use crisol_module_mail::services::QwebTemplateRenderer;
@@ -7,6 +6,7 @@ use crisol_orm::{Environment, Operation, OrmError};
 use serde_json::{Value as Json, json};
 
 use super::{SmsPoster, SmsRecipient, SmsRecipients, SmsSendingLimit};
+use crate::SmsModule;
 use crate::models::{SmsComposer, SmsTemplate};
 
 pub struct SmsComposition;

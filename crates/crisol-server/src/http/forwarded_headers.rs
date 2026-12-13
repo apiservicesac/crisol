@@ -6,8 +6,7 @@ use axum::middleware::Next;
 use axum::response::Response;
 use ipnet::IpNet;
 
-use crate::RequestHeaders;
-use crate::ServerState;
+use crate::{RequestHeaders, ServerState};
 
 pub(crate) struct ForwardedHeaders;
 

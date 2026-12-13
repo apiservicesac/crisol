@@ -1,7 +1,7 @@
-use crisol_loader::View;
 use std::sync::Arc;
 
 use crisol_core::{CrisolError, Domain, ExternalIdentifier, FieldValues, Order, Value};
+use crisol_loader::View;
 use crisol_orm::sql::{SqlIdentifier, SqlStatement};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_qweb::{CompiledTemplate, TemplateCompiler};

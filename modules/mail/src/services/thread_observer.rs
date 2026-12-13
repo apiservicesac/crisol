@@ -1,4 +1,3 @@
-use crate::MailModule;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crisol_core::{BoxFuture, CodeTerm, Domain, FieldKind, FieldValues, Value};
@@ -10,6 +9,7 @@ use super::{
     CurrentPartner, DocumentNames, EmailLayout, FollowerSubscriptions, MessagePoster,
     PostedMessage, TrackingValues,
 };
+use crate::MailModule;
 use crate::models::{Activity, Follower, Message};
 
 pub struct ThreadObserver;

@@ -1,6 +1,6 @@
-use crisol_expression::{BinaryOperator, ComparisonOperator};
 use std::cmp::Ordering;
 
+use crisol_expression::{BinaryOperator, ComparisonOperator};
 use rust_decimal::prelude::ToPrimitive;
 
 use crate::{QwebError, QwebValue, ValueArithmetic, ValueComparison, ValueDisplay, ValueIterator};

@@ -1,7 +1,6 @@
-use crate::AuthTotpModule;
 use chrono::Utc;
 use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
-use crisol_module_base::models::{Company, User, WindowAction};
+use crisol_module_base::models::{BaseGroups, Company, User, WindowAction};
 use crisol_module_base::services::{
     ActionResponse, ConfigParameters, DisplayNotification, IdentityCheck,
 };
@@ -10,8 +9,8 @@ use crisol_security::UserContextLoader;
 use serde_json::{Value as Json, json};
 
 use super::{Base32, Totp, TotpLogin, TotpProvisioning, TotpSecret, TrustedDevices};
+use crate::AuthTotpModule;
 use crate::models::TotpWizard;
-use crisol_module_base::models::BaseGroups;
 
 pub struct TotpActivation;
 

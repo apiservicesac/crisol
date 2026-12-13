@@ -1,8 +1,7 @@
 use axum::http::{HeaderMap, header};
 use crisol_security::ClientDescription;
 
-use crate::ForwardedHeaders;
-use crate::RequestHeaders;
+use crate::{ForwardedHeaders, RequestHeaders};
 
 pub(crate) struct RequestClient;
 

@@ -1,8 +1,8 @@
-use crate::BaseModule;
 use crisol_core::typed::One2many;
 use crisol_core::{CodeTerm, FieldValues, UserMessage, Value};
 use crisol_macros::{methods, model};
 
+use crate::BaseModule;
 use crate::models::{PaperPrintHeight, PaperPrintWidth, PaperSize, ReportAction};
 
 #[model(

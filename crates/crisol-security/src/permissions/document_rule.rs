@@ -1,9 +1,7 @@
-use crisol_orm::sql::{ColumnValues, SqlFragment, SqlIdentifier, SqlParameters};
-use crisol_orm::{Environment, Operation};
+use crisol_orm::sql::{ColumnValues, SqlFragment, SqlIdentifier, SqlParameters, TableAlias};
+use crisol_orm::{Environment, ModelSchema, Operation};
 
 use crate::{PermissionPolicy, PredicateAlgebra, SecurityError};
-use crisol_orm::ModelSchema;
-use crisol_orm::sql::TableAlias;
 
 pub struct DocumentRule;
 

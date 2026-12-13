@@ -1,4 +1,3 @@
-use crate::BaseModule;
 use crisol_core::{CodeTerm, CrisolError, UserMessage};
 use crisol_hooks::{PdfDocument, PdfEngines};
 use crisol_orm::{Environment, Operation, OrmError};
@@ -6,6 +5,7 @@ use crisol_qweb::{QwebRecords, QwebScope, QwebValue, ValueDisplay};
 use crisol_security::UserContextLoader;
 use crisol_transport::PdfMerger;
 
+use crate::BaseModule;
 use crate::models::ReportAction;
 use crate::services::{
     QwebRendering, ReportAttachments, ReportDefinition, ReportHtmlParts, ReportOutput, ReportPaper,

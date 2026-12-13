@@ -1,10 +1,8 @@
-use crate::models::SmsState;
+use crate::models::{Sms, SmsState};
 use chrono::Utc;
 use crisol_core::{BoxFuture, ExternalIdentifier, FieldValues, Value};
 use crisol_jobs::CronTrigger;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
-
-use crate::models::Sms;
 
 pub struct SmsQueueTrigger;
 

@@ -1,4 +1,3 @@
-use crate::AuthSignupModule;
 use crisol_core::{CodeTerm, ExternalIdentifier, UserMessage, Value};
 use crisol_module_base::models::User;
 use crisol_module_base::services::{ActionResponse, DisplayNotification};
@@ -7,6 +6,7 @@ use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
 
 use super::{SignupTokens, SignupUrl};
+use crate::AuthSignupModule;
 
 pub struct SignupInvitations;
 

@@ -1,4 +1,3 @@
-use crate::BaseModule;
 use chrono::{DateTime, Utc};
 use crisol_core::typed::{Html, Many2many, Many2one, One2many};
 use crisol_core::{CodeTerm, FieldValues, UserMessage, Value};
@@ -7,6 +6,7 @@ use crisol_orm::{Environment, Operation, OrmError, RecordSet};
 use crisol_security::Grant;
 use serde_json::{Value as Json, json};
 
+use crate::BaseModule;
 use crate::models::{
     ApiKey, ApiKeyDescription, Company, Device, Group, OwnPasswordChange, Partner, UserSettings,
 };

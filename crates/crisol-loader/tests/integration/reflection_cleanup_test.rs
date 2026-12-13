@@ -1,11 +1,10 @@
-use crisol_orm::SearchOptions;
 use std::sync::Arc;
 
 use crisol_core::{Domain, FieldDefinition, ModelDefinition, ModuleManifest};
 use crisol_loader::{InstallReport, ModuleInstaller};
 use crisol_module_base::BaseModule;
 use crisol_orm::sql::SqlStatement;
-use crisol_orm::{Environment, ExternalIdentifierRecord, Module, RegistryBuilder};
+use crisol_orm::{Environment, ExternalIdentifierRecord, Module, RegistryBuilder, SearchOptions};
 use crisol_testkit::DisposableDatabase;
 use serde_json::json;
 use sqlx::{PgPool, Row};

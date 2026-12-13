@@ -1,11 +1,10 @@
-use crisol_orm::SearchOptions;
 use std::path::Path;
 use std::sync::Arc;
 
 use crisol_core::{Domain, ExternalIdentifier, FieldKind};
 use crisol_loader::{AddonsDirectory, ModuleInstaller, ViewArchService};
 use crisol_module_base::BaseModule;
-use crisol_orm::{Environment, ExternalIdentifierStore, Module, RegistryBuilder};
+use crisol_orm::{Environment, ExternalIdentifierStore, Module, RegistryBuilder, SearchOptions};
 use crisol_testkit::DisposableDatabase;
 use crisol_views::XmlDocumentWriter;
 use serde_json::json;

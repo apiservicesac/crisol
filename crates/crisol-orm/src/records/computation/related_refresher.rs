@@ -1,7 +1,6 @@
 use sqlx::Row;
 
-use crate::sql::TableAlias;
-use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
+use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TableAlias};
 use crate::{Environment, ModelSchema, OrmError, RelatedTrigger};
 
 pub(crate) struct RelatedRefresher;

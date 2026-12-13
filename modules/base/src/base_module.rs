@@ -1,10 +1,8 @@
-use crisol_hooks::JobHandlers;
-use crisol_hooks::Routes;
+use crisol_hooks::{JobHandlers, Routes};
 use std::sync::Arc;
 
 use crisol_core::CodeTerm;
-use crisol_jobs::CronScheduler;
-use crisol_jobs::{Cron, CronTrigger, Job};
+use crisol_jobs::{Cron, CronScheduler, CronTrigger, Job};
 use crisol_loader::{
     InstalledModule, Language, ModuleCategory, ModuleDependency, ReflectedField, ReflectedModel,
     ReflectedSelection, View,

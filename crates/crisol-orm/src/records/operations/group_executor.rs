@@ -6,8 +6,9 @@ use crisol_core::{
 use sqlx::Row;
 
 use crate::records::{GroupRow, HierarchyResolver, SearchExecutor};
-use crate::sql::TableAlias;
-use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
+use crate::sql::{
+    RowDecoder, SqlIdentifier, SqlParameters, SqlStatement, TableAlias, TranslatedText,
+};
 use crate::{Environment, OrmError};
 
 pub(crate) struct GroupExecutor;

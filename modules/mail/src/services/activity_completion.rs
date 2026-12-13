@@ -1,10 +1,10 @@
-use crate::MailModule;
 use std::fmt::Write;
 
 use crisol_core::{CodeTerm, FieldValues, Value};
 use crisol_orm::{Environment, OrmError};
 
 use super::{ActivityStates, EmailLayout, MessagePoster, PostedMessage};
+use crate::MailModule;
 use crate::models::{Activity, ActivityType};
 
 pub struct ActivityCompletion;

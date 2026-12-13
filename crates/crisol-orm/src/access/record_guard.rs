@@ -4,8 +4,7 @@ use sqlx::Row;
 
 use super::{AccessRule, Operation};
 use crate::records::CompanyRule;
-use crate::sql::TableAlias;
-use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
+use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TableAlias};
 use crate::{Environment, ModelSchema, OrmError};
 
 pub(crate) struct RecordGuard;

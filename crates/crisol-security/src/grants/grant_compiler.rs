@@ -1,9 +1,8 @@
 use crisol_core::{DomainParser, FieldKind, Value};
-use crisol_orm::sql::{DomainCompiler, SqlFragment, SqlIdentifier, SqlParameters};
+use crisol_orm::sql::{DomainCompiler, SqlFragment, SqlIdentifier, SqlParameters, TableAlias};
 use crisol_orm::{AccessRule, Environment, ModelSchema};
 
 use crate::{DomainPlaceholders, GrantRow, PermissionSubject, RelatedTarget, SecurityError};
-use crisol_orm::sql::TableAlias;
 
 pub(crate) struct GrantCompiler;
 

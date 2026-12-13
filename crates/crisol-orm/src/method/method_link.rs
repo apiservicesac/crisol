@@ -1,5 +1,6 @@
-use super::MethodHandler;
 use std::sync::Arc;
+
+use super::MethodHandler;
 
 #[derive(Clone)]
 pub struct MethodLink {

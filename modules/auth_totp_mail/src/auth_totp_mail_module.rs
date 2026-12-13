@@ -1,7 +1,7 @@
-use crisol_hooks::Routes;
 use std::sync::Arc;
 
 use crisol_core::CodeTerm;
+use crisol_hooks::Routes;
 use crisol_macros::module;
 use crisol_orm::{Module, RegistryBuilder};
 

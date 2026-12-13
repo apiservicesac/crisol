@@ -1,10 +1,11 @@
-use crate::AuthTotpMailModule;
 use chrono::Utc;
 use crisol_core::{BoxFuture, CodeTerm, ExternalIdentifier, FieldValues, ServerDateFormat, Value};
 use crisol_module_base::models::User;
 use crisol_module_mail::services::TemplateMailer;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 use serde_json::json;
+
+use crate::AuthTotpMailModule;
 
 pub struct SecurityUpdateNotifier;
 

@@ -1,4 +1,3 @@
-use crate::models::{MailState, NotificationStatus};
 use std::time::Duration as StdDuration;
 
 use chrono::Utc;
@@ -13,7 +12,7 @@ use crisol_transport::{
 use serde_json::json;
 
 use super::MessagePoster;
-use crate::models::{Mail, Notification};
+use crate::models::{Mail, MailState, Notification, NotificationStatus};
 
 pub struct MailQueue;
 

@@ -1,10 +1,10 @@
-use crate::AuthTotpModule;
 use chrono::{Duration, Utc};
 use crisol_core::{CodeTerm, Domain, FieldKind, FieldValues, Value};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
+use crate::AuthTotpModule;
 use crate::models::RateLimitLog;
 
 pub struct TotpRateLimit;

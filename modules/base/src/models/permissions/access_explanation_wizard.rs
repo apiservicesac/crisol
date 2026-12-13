@@ -1,8 +1,8 @@
-use crisol_loader::{ReflectedField, ReflectedModel};
 use std::collections::BTreeSet;
 
 use crisol_core::typed::{Many2one, One2many};
 use crisol_core::{CrisolError, Domain, FieldValues, Value};
+use crisol_loader::{ReflectedField, ReflectedModel};
 use crisol_macros::{methods, model};
 use crisol_orm::{
     Environment, FieldAccessLevel, NamedPermission, Operation, OrmError, RecordSet, SearchOptions,

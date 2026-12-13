@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 
-use crisol_core::CodeTerm;
-use crisol_core::{FieldDefinition, FieldKind, Value};
+use crisol_core::{CodeTerm, FieldDefinition, FieldKind, Value};
 use crisol_loader::TranslationCatalog;
 
 use super::FieldLabels;

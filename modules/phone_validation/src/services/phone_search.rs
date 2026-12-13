@@ -1,6 +1,7 @@
-use crate::PhoneValidationModule;
 use crisol_core::{CodeTerm, CrisolError, Domain, DomainOperator};
 use serde_json::Value as Json;
+
+use crate::PhoneValidationModule;
 
 pub struct PhoneSearch;
 

@@ -1,12 +1,11 @@
-use crate::BaseModule;
 use chrono::{DateTime, Duration, Utc};
 use crisol_core::{CodeTerm, Value};
 use crisol_orm::{Environment, OrmError};
 use crisol_security::UserContextLoader;
 use serde_json::{Value as Json, json};
 
-use crate::models::BaseGroups;
-use crate::models::Group;
+use crate::BaseModule;
+use crate::models::{BaseGroups, Group};
 
 pub struct ApiKeyDuration;
 

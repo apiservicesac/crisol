@@ -1,7 +1,7 @@
-use crisol_expression::{Expression, UnaryOperator};
 use std::sync::Arc;
 
 use crisol_core::BoxFuture;
+use crisol_expression::{Expression, UnaryOperator};
 
 use crate::{
     BuiltinFunction, QwebContext, QwebError, QwebLambda, QwebRecords, QwebScope, QwebValue,

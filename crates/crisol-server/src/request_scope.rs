@@ -9,10 +9,8 @@ use crisol_security::{
     UserContextLoader,
 };
 
-use crate::RequestHeaders;
-use crate::http::RequestClient;
-use crate::http::SessionCookie;
-use crate::{ApiError, RequestStatistics, ServerState};
+use crate::http::{RequestClient, SessionCookie};
+use crate::{ApiError, RequestHeaders, RequestStatistics, ServerState};
 
 pub(crate) struct RequestScope {
     pub environment: Environment,

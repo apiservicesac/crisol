@@ -1,5 +1,6 @@
-use crisol_expression::ComparisonOperator;
 use std::cmp::Ordering;
+
+use crisol_expression::ComparisonOperator;
 
 use crate::{QwebError, QwebValue, ValueArithmetic};
 

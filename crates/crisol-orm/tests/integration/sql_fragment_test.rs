@@ -1,5 +1,4 @@
-use crisol_orm::sql::TableAlias;
-use crisol_orm::sql::{SqlFragment, SqlParameters};
+use crisol_orm::sql::{SqlFragment, SqlParameters, TableAlias};
 
 #[test]
 fn a_fragment_renumbers_its_parameters_and_names_its_alias_where_it_is_embedded() {

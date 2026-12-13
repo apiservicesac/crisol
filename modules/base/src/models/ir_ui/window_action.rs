@@ -1,8 +1,9 @@
-use crate::BaseModule;
 use crisol_core::typed::{Html, Many2one};
 use crisol_core::{CodeTerm, FieldValues, UserMessage, Value};
 use crisol_loader::ReflectedModel;
 use crisol_macros::{methods, model};
+
+use crate::BaseModule;
 
 #[model(
     name = "ir.actions.act_window",

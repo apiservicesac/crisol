@@ -2,8 +2,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use crisol_core::BoxFuture;
-use crisol_orm::sql::TableAlias;
-use crisol_orm::sql::{SqlFragment, SqlParameters};
+use crisol_orm::sql::{SqlFragment, SqlParameters, TableAlias};
 use crisol_orm::{
     AccessPolicy, AccessRule, Environment, FieldAccess, FieldAccessLevel, Operation, OrmError,
 };

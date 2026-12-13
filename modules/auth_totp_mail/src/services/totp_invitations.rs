@@ -1,10 +1,11 @@
-use crate::AuthTotpMailModule;
 use crisol_core::{CodeTerm, ExternalIdentifier, Value};
 use crisol_module_base::models::User;
 use crisol_module_base::services::{ActionResponse, ConfigParameters, DisplayNotification};
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
+
+use crate::AuthTotpMailModule;
 
 pub struct TotpInvitations;
 

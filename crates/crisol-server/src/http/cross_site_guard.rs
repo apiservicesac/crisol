@@ -3,8 +3,7 @@ use axum::http::{HeaderMap, Method, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 
-use crate::RequestHeaders;
-use crate::{ApiError, ForwardedHeaders};
+use crate::{ApiError, ForwardedHeaders, RequestHeaders};
 
 // CSRF defence beyond SameSite=Lax; requests with neither Sec-Fetch-Site nor Origin are not browsers.
 pub(crate) struct CrossSiteGuard;

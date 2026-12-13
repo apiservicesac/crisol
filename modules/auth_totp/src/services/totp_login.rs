@@ -1,4 +1,3 @@
-use crate::AuthTotpModule;
 use chrono::Utc;
 use crisol_core::{CodeTerm, FieldValues, Value};
 use crisol_module_base::models::User;
@@ -6,6 +5,7 @@ use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
 
 use super::{Base32, Totp, TotpRateLimit};
+use crate::AuthTotpModule;
 
 pub struct TotpLogin;
 

@@ -1,9 +1,9 @@
-use crate::MailModule;
 use crisol_core::{BoxFuture, CodeTerm, FieldValues, Value};
 use crisol_module_base::models::User;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 use super::{CurrentPartner, EmailLayout, FollowerSubscriptions, MessagePoster, PostedMessage};
+use crate::MailModule;
 use crate::models::{Activity, ActivityType};
 
 pub struct ActivityObserver;

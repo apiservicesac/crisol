@@ -1,13 +1,11 @@
-use crate::models::SmsState;
+use crate::models::{Sms, SmsState};
 use crisol_core::{FieldValues, Value};
-use crisol_module_mail::models::NotificationStatus;
-use crisol_module_mail::models::{Message, Notification};
+use crisol_module_mail::models::{Message, Notification, NotificationStatus};
 use crisol_module_mail::services::{EmailLayout, MessagePoster, PostedMessage};
 use crisol_module_phone_validation::services::{PhoneCountry, PhoneNumbers};
 use crisol_orm::{Environment, OrmError};
 
 use super::{SmsFailure, SmsRecipient};
-use crate::models::Sms;
 
 pub struct SmsPoster;
 

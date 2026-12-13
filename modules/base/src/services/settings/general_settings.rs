@@ -3,8 +3,7 @@ use crisol_loader::{Language, ReflectedField};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Map, Value as Json, json};
 
-use crate::models::BaseGroups;
-use crate::models::{Company, Country, CountryState, Group, User};
+use crate::models::{BaseGroups, Company, Country, CountryState, Group, User};
 use crate::services::GroupImplication;
 
 pub struct GeneralSettings;

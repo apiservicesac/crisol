@@ -1,10 +1,10 @@
-use crate::BaseModule;
 use crisol_core::CodeTerm;
 use crisol_loader::{InstalledModule, ModuleChanges};
 use crisol_macros::{extend, methods};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
 
+use crate::BaseModule;
 use crate::models::ModuleUninstall;
 use crate::services::ActionResponse;
 

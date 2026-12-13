@@ -1,8 +1,7 @@
-use crisol_orm::OrmError;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters};
+use crisol_orm::{ModelSchema, OrmError};
 
 use crate::{Session, SessionToken};
-use crisol_orm::ModelSchema;
 
 pub struct SessionQuery {
     digest: String,
