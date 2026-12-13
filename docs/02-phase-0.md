@@ -9,13 +9,13 @@ Closed on December 5, 2026. Everything runs with `make test`, `make lint` and `m
 | Piece | Crate | What it does |
 |---|---|---|
 | Macros | `crisol-macros` | `#[model]`, `#[extend]`, `#[methods]` with `#[api]` and `#[override_of]`; typed records with `read_as::<T>()` |
-| Metadata | `crisol-core` | `Value`, `FieldValues`, 13 field types, `ModelDefinition`, `ModelExtension`, Odoo domains (`DomainParser`), `ModuleGraph` with deterministic order and `auto_install` modules |
+| Metadata | `crisol-core` | `Value`, `FieldValues`, 13 field types, `ModelDefinition`, `ModelExtension`, domains (`DomainParser`), `ModuleGraph` with deterministic order and `auto_install` modules |
 | Registry and inheritance | `crisol-orm` | `RegistryBuilder` merges the fields of all modules in dependency order and builds method chains; `NextMethod` is `super()` |
 | Execution | `crisol-orm` | `Environment` (one transaction), `RecordSet` with `read`, `write`, `unlink`, `call`; search with company rule |
-| SQL | `crisol-orm` | Domain to SQL with Odoo's null semantics, `partner_id.city` paths, `any`; bulk INSERT and UPDATE with `unnest`; validated identifiers and values always as parameters |
+| SQL | `crisol-orm` | Domain to SQL with the null semantics, `partner_id.city` paths, `any`; bulk INSERT and UPDATE with `unnest`; validated identifiers and values always as parameters |
 | Computed fields | `crisol-orm` | Same record (with chained dependencies) and aggregates (`sum`, `count`, `min`, `max`) refreshed with one UPDATE per group |
 | Schema | `crisol-orm` | `SchemaSynchronizer`: creates tables, columns, foreign keys, indexes and many2many tables; never deletes |
-| XML | `crisol-views` | XPath (subset), view inheritance with `before`, `after`, `inside`, `replace`, `attributes`, `move`; resolution by priority; `<crisol>`/`<odoo>` data files; `invisible="..."` expressions compiled to JSON |
+| XML | `crisol-views` | XPath (subset), view inheritance with `before`, `after`, `inside`, `replace`, `attributes`, `move`; resolution by priority; `<crisol>` data files; `invisible="..."` expressions compiled to JSON |
 | Loader | `crisol-loader` | XML-only modules (`manifest.toml` + `<model inherit>` + views), `ir.model.data` with `module.name`, idempotent installation (creates the first time, updates afterwards), final view with all extensions applied |
 | Permissions | `crisol-orm` | Company rule in search and also in read, write and delete by id (`AccessDenied`); internal recomputations skip it, like `sudo` |
 | Indexes | `crisol-orm` | `trigram_index()` creates `pg_trgm` GIN indexes for `ilike`; `unique(&[...])` creates unique indexes |
@@ -24,20 +24,11 @@ Closed on December 5, 2026. Everything runs with `make test`, `make lint` and `m
 
 Tests: 99, including those of the ORM, the macros and the loader against a real PostgreSQL. Release binary of about 7 MB.
 
-## Benchmark against Odoo 19
+## Benchmark
 
 These are phase 0's numbers, on a database with the schema only (no module data, user or `mail`); they are kept as history. Current numbers, with their method, date and hardware, are in [`benchmarks.md`](benchmarks.md).
 
-Same server, same development PostgreSQL 17, fresh database with only `base`, on Odoo 19.0-20261015 and on Crisol. 100,000 contacts, run with `bench/odoo_partner_bench.py` in `odoo shell` and with `crisol bench --records 100000`.
-
-| Step | Odoo 19 | Crisol | Queries Odoo → Crisol |
-|---|---:|---:|---:|
-| Create 100,000 contacts in one call | 43,882 ms | 1,065 ms | 2,009 → 10 |
-| ilike search + count (list view) | 113 ms | 100 ms | 2 → 2 |
-| Read a page of 80 | 0.8 ms | 0.9 ms | 1 → 1 |
-| Write one field on 10,000 contacts | 695 ms | 159 ms | 211 → 1 |
-
-Reads and search are tied: PostgreSQL dominates there. The difference is in writes, which is exactly what Crisol changes. Odoo's `res.partner` has more fields and computations than Crisol's, so creation is not a like-for-like comparison; writes of a simple field are.
+With 100,000 contacts, `crisol bench --records 100000` created them in one call in 1,065 ms with 10 queries, ran an `ilike` search with its count in 100 ms (2 queries), read a page of 80 in 0.9 ms (1 query) and wrote one field on 10,000 contacts in 159 ms (1 query).
 
 With 1,000,000 contacts, Crisol creates 83,000 records per second while maintaining the trigram index on the name (107,000 without it); the `ilike` search + count drops from 347 ms to 76 ms with that index; it creates 10,000 orders with 100,000 lines, subtotals and totals in 1.27 s with 13 queries, and recomputes 1,000 lines and their totals in 57 ms with 5 queries.
 
@@ -84,7 +75,7 @@ impl SaleOrderDelivery {
 }
 ```
 
-Calling `SaleOrder::action_confirm(...)` from Rust always walks the full override chain, as in Odoo. `records.read_as::<SaleOrder>()` returns typed structs.
+Calling `SaleOrder::action_confirm(...)` from Rust always walks the full override chain. `records.read_as::<SaleOrder>()` returns typed structs.
 
 ## Modules without compilation
 

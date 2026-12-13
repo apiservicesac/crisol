@@ -1,6 +1,6 @@
 # 10 · Jobs and scheduled actions
 
-Background work runs in PostgreSQL, without a broker: modules queue jobs in the transaction that needs them, workers claim them with `FOR UPDATE SKIP LOCKED`, and Odoo 19's scheduled actions (`ir.cron`) queue jobs when they are due. The runtime is the `crisol-jobs` crate; the models, the handlers of base and the screens live in `base`.
+Background work runs in PostgreSQL, without a broker: modules queue jobs in the transaction that needs them, workers claim them with `FOR UPDATE SKIP LOCKED`, and the scheduled actions (`ir.cron`) queue jobs when they are due. The runtime is the `crisol-jobs` crate; the models, the handlers of base and the screens live in `base`.
 
 ## Processes
 
@@ -13,7 +13,7 @@ crisol serve --role worker       # job workers and scheduler only
 | Option | Environment | Default | |
 |---|---|---|---|
 | `--role web\|worker\|all` | `CRISOL_ROLE` | `all` | what the process runs |
-| `--job-workers N` | `CRISOL_JOB_WORKERS` | 2 | jobs run at the same time (Odoo's `max_cron_threads`) |
+| `--job-workers N` | `CRISOL_JOB_WORKERS` | 2 | jobs run at the same time |
 | `--job-timeout SECONDS` | `CRISOL_JOB_TIMEOUT` | 900 | longest run of a job |
 | `--db-pool-size N` | `CRISOL_DB_POOL_SIZE` | 16 | PostgreSQL connections the process keeps at most |
 | `--db-acquire-timeout SECONDS` | `CRISOL_DB_ACQUIRE_TIMEOUT` | 30 | how long a request or job waits for a free connection |
@@ -27,10 +27,10 @@ A worker process runs `JobWorkerPool`: `--job-workers` job workers and one sched
 | Model | Holds |
 |---|---|
 | `crisol.job` | A job: `name`, `handler`, `arguments` (JSON), `state`, `priority` (0 first, 10 by default), `date_scheduled` (not before), `date_started`, `date_done`, `attempts`, `max_attempts` (5 by default), `lease_expiration_date`, `worker` (`host:pid/n`), `error`, `cron_id`, `user_id`. |
-| `ir.cron` | Odoo 19's scheduled action: `name`, `model_id`, `handler` and `arguments` (instead of Python code), `user_id`, `active`, `interval_number`, `interval_type` (minutes, hours, days, weeks, months), `nextcall`, `lastcall`, `priority`, `failure_count`, `first_failure_date`. `interval_number` must be positive. |
-| `ir.cron.trigger` | `cron_id`, `call_at`: an extra call of a cron (Odoo's `_trigger`), as soon as possible when `call_at` has passed. |
+| `ir.cron` | The scheduled action: `name`, `model_id`, `handler` and `arguments` (instead of Python code), `user_id`, `active`, `interval_number`, `interval_type` (minutes, hours, days, weeks, months), `nextcall`, `lastcall`, `priority`, `failure_count`, `first_failure_date`. `interval_number` must be positive. |
+| `ir.cron.trigger` | `cron_id`, `call_at`: an extra call of a cron, as soon as possible when `call_at` has passed. |
 
-Administrators (`base.group_system`) manage scheduled actions and triggers, as in Odoo, and may read, edit, cancel, requeue and delete jobs.
+Administrators (`base.group_system`) manage scheduled actions and triggers, and may read, edit, cancel, requeue and delete jobs.
 
 ### States of a job
 
@@ -87,7 +87,7 @@ impl JobHandler for SendQuotation {
 JobHandlers::register(registry, SendQuotation);
 ```
 
-`JobRun` carries the job's id, arguments, attempt number, cron and the cron's `lastcall` (Odoo's `lastcall` context key). A handler that answers `autovacuum() = true` also runs in base's daily cleanup (Odoo's `@api.autovacuum`). `Registry::job_handlers` lists them; `ir.cron.handler` is a selection of them.
+`JobRun` carries the job's id, arguments, attempt number, cron and the cron's `lastcall`. A handler that answers `autovacuum() = true` also runs in base's daily cleanup. `Registry::job_handlers` lists them; `ir.cron.handler` is a selection of them.
 
 ## Workers
 
@@ -104,19 +104,19 @@ Every poll interval (1 s) the scheduler of each worker process queues the jobs o
 
 Queuing a cron's job, in the same transaction:
 
-- inserts a job of the cron's handler, arguments, priority and user, named after the cron (in English, as Odoo's `cron_name`), with `max_attempts = 1`: as in Odoo, a failure waits for the next call;
-- moves `nextcall` past now by whole intervals, skipping missed calls and keeping the rhythm (Odoo's `_reschedule_later`). Months keep the day of the month, the last one in shorter months. Crisol adds the interval in UTC, Odoo in the user's timezone; they differ only across a daylight saving change;
+- inserts a job of the cron's handler, arguments, priority and user, named after the cron (in English), with `max_attempts = 1`:, a failure waits for the next call;
+- moves `nextcall` past now by whole intervals, skipping missed calls and keeping the rhythm. Months keep the day of the month, the last one in shorter months. Crisol adds the interval in UTC, not in the user's timezone, which differs only across a daylight saving change;
 - deletes the triggers that have come.
 
-When the job ends, the cron records it as Odoo 19's `_update_failure_count`: success sets `lastcall` and clears `failure_count` and `first_failure_date`; a failure sets `lastcall`, counts one more failure and remembers the first one. A cron that reaches 5 consecutive failures whose first is more than 7 days old is deactivated, its counters cleared, and a warning is logged (Odoo's `MIN_FAILURE_COUNT_BEFORE_DEACTIVATION` and `MIN_DELTA_BEFORE_DEACTIVATION`).
+When the job ends, the cron records it: success sets `lastcall` and clears `failure_count` and `first_failure_date`; a failure sets `lastcall`, counts one more failure and remembers the first one. A cron that reaches 5 consecutive failures whose first is more than 7 days old is deactivated, its counters cleared, and a warning is logged.
 
-**Run Manually** (`method_direct_trigger`, for writers of `ir.cron`) queues the cron's job at once, active or not, moving a due `nextcall` and deleting due triggers as the scheduler does. It refuses with "This scheduled action is already running." while the cron is being queued or has a job pending or running. Odoo runs the action inside the request instead; in Crisol the job shows in the Jobs list with its result.
+**Run Manually** (`method_direct_trigger`, for writers of `ir.cron`) queues the cron's job at once, active or not, moving a due `nextcall` and deleting due triggers as the scheduler does. It refuses with "This scheduled action is already running." while the cron is being queued or has a job pending or running. In Crisol the job shows in the Jobs list with its result.
 
 ## What base ships
 
-`base.autovacuum_job`, Odoo's "Base: Auto-vacuum internal data": every day, priority 3, as the administrator, handler `base.autovacuum`. It runs every autovacuum handler, each in a savepoint, so one that fails is rolled back and logged without stopping the others:
+`base.autovacuum_job`, the "Base: Auto-vacuum internal data": every day, priority 3, as the administrator, handler `base.autovacuum`. It runs every autovacuum handler, each in a savepoint, so one that fails is rolled back and logged without stopping the others:
 
-| Handler | Odoo | Deletes |
+| Handler | Usual name | Deletes |
 |---|---|---|
 | `base.transient_vacuum` | `_transient_vacuum` | rows of transient models written over an hour ago (`TransientVacuum::vacuum_all`) |
 | `base.attachment_gc` | `_gc_file_store` | stored contents no attachment references, older than an hour (`crisol attachment-gc`) |
@@ -127,21 +127,21 @@ When the job ends, the cron records it as Odoo 19's `_update_failure_count`: suc
 | `base.cron_trigger_gc` | `_gc_cron_triggers` | triggers of inactive crons older than a week |
 | `base.job_gc` | (queue_job's vacuum) | jobs done or cancelled over 30 days ago; failed jobs stay |
 
-Base also registers `base.report_render_batch`, which prints reports of many records outside the request (`docs/13-reports.md`). Odoo base has no other periodic task Crisol shares (its currency rates update belongs to Invoicing). `mail` adds Odoo's "Mail: Email Queue Manager" (`mail.ir_cron_mail_scheduler_action`, hourly, handler `mail.process_email_queue`), which every queued email triggers (`docs/11-messaging.md`). `sms` adds "SMS: SMS Queue Manager" (`sms.ir_cron_sms_scheduler_action`, daily, handler `sms.process_queue`), which every queued SMS triggers, and the auto-vacuum handler `sms.sms_gc` (`docs/12-phone-sms-and-sign-in.md`).
+Base also registers `base.report_render_batch`, which prints reports of many records outside the request (`docs/13-reports.md`). Base has no other periodic task (its currency rates update belongs to Invoicing). `mail` adds the "Mail: Email Queue Manager" (`mail.ir_cron_mail_scheduler_action`, hourly, handler `mail.process_email_queue`), which every queued email triggers (`docs/11-messaging.md`). `sms` adds "SMS: SMS Queue Manager" (`sms.ir_cron_sms_scheduler_action`, daily, handler `sms.process_queue`), which every queued SMS triggers, and the auto-vacuum handler `sms.sms_gc` (`docs/12-phone-sms-and-sign-in.md`).
 
 ## Screens
 
 | Screen | URL | Menu |
 |---|---|---|
-| Scheduled Actions (Run Manually in the form), opened on Odoo's All filter | `/crisol/crons` | Settings ▸ Technical ▸ Automation ▸ Scheduled Actions |
+| Scheduled Actions (Run Manually in the form), opened on the All filter | `/crisol/crons` | Settings ▸ Technical ▸ Automation ▸ Scheduled Actions |
 | Scheduled Actions Triggers | `/crisol/cron-triggers` | Settings ▸ Technical ▸ Automation ▸ Scheduled Actions Triggers |
 | Jobs: name, handler, dates, attempts and state; Cancel and Requeue in the form | `/crisol/jobs` | Settings ▸ Technical ▸ Automation ▸ Jobs |
 
 Like the rest of Technical, they show in developer mode.
 
-## Differences from Odoo
+## Design choices
 
 - Handlers in Rust named by modules replace server actions with Python code; `model_id` is informative.
 - Crons run through jobs, so Run Manually queues instead of running in the request, and every run leaves a job with its error.
-- Odoo's progress API (`ir.cron.progress`, `_commit_progress`, partially done runs) is not there: a handler runs in one transaction and queues follow-up jobs if it needs to split its work.
-- Jobs retry with a growing wait; Odoo's crons do not retry, and Crisol's cron jobs do not either.
+- The progress API (`ir.cron.progress`, `_commit_progress`, partially done runs) is not there: a handler runs in one transaction and queues follow-up jobs if it needs to split its work.
+- Jobs retry with a growing wait; the crons do not retry, and Crisol's cron jobs do not either.

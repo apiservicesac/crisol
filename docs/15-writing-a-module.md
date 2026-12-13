@@ -6,7 +6,7 @@ What each piece is in depth: `docs/06-orm-reference.md` (fields and models), `do
 
 ## Two kinds of module
 
-- **XML-only** (Odoo's data modules, no compilation): a folder with `manifest.toml` and XML files that add fields (`<model inherit="res.partner"><field name="x_note" type="char"/></model>`), views, menus, actions, grants and data. Put it in a folder given to `--addons-path` (`CRISOL_ADDONS_PATH`) and install it with `crisol --addons-path <folder> module-install my_module`; `crates/crisol-loader/tests/fixtures/addons/partner_note` is one.
+- **XML-only**: a folder with `manifest.toml` and XML files that add fields (`<model inherit="res.partner"><field name="x_note" type="char"/></model>`), views, menus, actions, grants and data. Put it in a folder given to `--addons-path` (`CRISOL_ADDONS_PATH`) and install it with `crisol --addons-path <folder> module-install my_module`; `crates/crisol-loader/tests/fixtures/addons/partner_note` is one.
 - **Rust** (this guide): a crate of the workspace, compiled into the `crisol` binary, for models with code: methods, computed fields, jobs, routes.
 
 ## 1. The crate and its manifest
@@ -140,13 +140,13 @@ impl Module for LibraryModule {
 
 Then the binary has to carry it, in three places:
 
-1. the root `Cargo.toml`: `"modules/library"` in `[workspace] members`, and `crisol-module-library = { version = "0.1.0", path = "modules/library" }` in `[workspace.dependencies]`;
+1. The root `Cargo.toml`: `"modules/library"` in `[workspace] members`, and `crisol-module-library = { version = "0.1.0", path = "modules/library" }` in `[workspace.dependencies]`;
 2. `crates/crisol-cli/Cargo.toml`: `crisol-module-library.workspace = true`;
 3. `crates/crisol-cli/src/module_catalog.rs`: `Arc::new(LibraryModule)` in `ModuleCatalog::load`, the list every command and the server install from. Add it to the module lists of the tests in `crates/crisol-cli/tests/integration/` too (`module_manifest_test.rs`, `code_term_coverage_test.rs`, `openapi_coverage_test.rs`), which check every compiled module against its manifest, its messages and the OpenAPI document.
 
 ## 2. Models and fields
 
-A model is a struct with `#[model]`; each field is a struct field whose Rust type gives its kind (`String` char, `i64` integer, `f64` float, `Decimal` monetary, `NaiveDate` date, `Many2one<T>`, `One2many<T>`…), optional when wrapped in `Option`. `id` is always there. `inherit = "mail.thread"` gives the book Odoo's chatter: messages, followers, activities and the tracking of the fields marked `tracking`.
+A model is a struct with `#[model]`; each field is a struct field whose Rust type gives its kind (`String` char, `i64` integer, `f64` float, `Decimal` monetary, `NaiveDate` date, `Many2one<T>`, `One2many<T>`…), optional when wrapped in `Option`. `id` is always there. `inherit = "mail.thread"` gives the book the chatter: messages, followers, activities and the tracking of the fields marked `tracking`.
 
 ```rust
 use chrono::{Days, NaiveDate, Utc};
@@ -263,7 +263,7 @@ What the fields show:
 
 - **related** (`author_country_code`): read through the author's country, not stored (`store` would keep a column up to date). A related field over a single many2one hop is writable and writes on the linked record, so `currency_id` is `readonly`: otherwise editing a book's currency would change the company's.
 - **computed** (`is_long`): `LongBook` computes it from `page_count`, stored and recomputed in the same write when the pages change. A computation that needs other records is a model method instead (`compute = "compute_x"`, `docs/06-orm-reference.md`).
-- **digits** (`rating`): one decimal, like Odoo's `digits=(3, 1)`; `digits = "Product Price"` names a `decimal.precision` instead.
+- **digits** (`rating`): one decimal; `digits = "Product Price"` names a `decimal.precision` instead.
 - **monetary with its currency** (`replacement_cost`): `currency_field` names the many2one of its currency (`currency_id` is the default). `GET /fields` gives both, so views need no `digits` or `options`.
 - **defaults**: `company()` is the environment's company; `default = "available"` a constant (`user()`, `today()`, `now()`, `lang()`, `tz()` are the others).
 - **methods**: `#[api(write)]` exposes a method to `POST /api/v1/models/library.book/call/action_borrow` and to `<button type="object">`; `#[api(read)]` for methods that change nothing, `#[api(private)]` for those only code calls. A message for the user is a `CodeTerm` raised with `environment.user_error(..)`, translated for the user from the module's `.po` files and listed in `code_terms()`.
@@ -314,11 +314,11 @@ pub struct PartnerLibrary {
 }
 ```
 
-Other modules extend `library.book` the same way, and override its methods with `#[override_of("action_borrow")]` and a `next.call(..)` (Odoo's `super()`); the order of the chain follows the manifests' dependencies.
+Other modules extend `library.book` the same way, and override its methods with `#[override_of("action_borrow")]` and a `next.call(..)`; the order of the chain follows the manifests' dependencies.
 
 ## 3. Views, actions and menus
 
-Views are `ir.ui.view` records with Odoo's arch: `invisible`, `readonly` and `required` take Python expressions, the `<header>` holds the buttons and the statusbar, `<chatter/>` after the sheet shows the chatter of a `mail.thread` model. `widget="isbn"` is the web addon's (step 9).
+Views are `ir.ui.view` records with the arch: `invisible`, `readonly` and `required` take Python expressions, the `<header>` holds the buttons and the statusbar, `<chatter/>` after the sheet shows the chatter of a `mail.thread` model. `widget="isbn"` is the web addon's (step 9).
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -562,7 +562,7 @@ impl JobHandler for FlagOverdueBooks {
 
 ## 7. Module routes
 
-A module adds an HTTP endpoint under `/api/v1` with `Routes::register(registry, ..)` (Odoo's `@http.route`; `crisol-hooks`). The server handles the attempt limits, the transaction and the sessions; the route runs as the superuser, so a public route answers only what anyone may know. `contract()` describes its query or body and its answer for `GET /api/openapi.json` (a test of `crisol-cli` checks every route has one).
+A module adds an HTTP endpoint under `/api/v1` with `Routes::register(registry, ..)`. The server handles the attempt limits, the transaction and the sessions; the route runs as the superuser, so a public route answers only what anyone may know. `contract()` describes its query or body and its answer for `GET /api/openapi.json` (a test of `crisol-cli` checks every route has one).
 
 ```rust
 use crisol_core::{BoxFuture, Domain};
@@ -633,7 +633,7 @@ pub use book_availability_route::BookAvailabilityRoute;
 
 ## 8. View processors
 
-A `ViewProcessor` changes the arch before the client gets it, for the request's user and company (Odoo's `_get_view` overrides). It reaches the view already translated.
+A `ViewProcessor` changes the arch before the client gets it, for the request's user and company. It reaches the view already translated.
 
 ```rust
 use crisol_core::BoxFuture;
@@ -644,8 +644,7 @@ use crisol_views::{XmlElement, XmlNode};
 use crate::models::Book;
 
 /// Adds the current company's currency to the label of the replacement
-/// cost in the book form, `Replacement Cost (PEN)`, as Odoo's `_get_view`
-/// overrides adapt a view to the company. The arch reaches it translated,
+/// cost in the book form, `Replacement Cost (PEN)`. The arch reaches it translated,
 /// so it appends to the label the view gives (`string`).
 pub struct CostLabelProcessor;
 
@@ -817,7 +816,7 @@ msgid "Lend"
 msgstr "Prestar"
 
 #. module: library
-#. odoo-python
+#. crisol-python
 #: code:modules/library/src/models/book.rs:0
 msgid "Choose who borrows the book first."
 msgstr "Primero elija a quién se presta el libro."

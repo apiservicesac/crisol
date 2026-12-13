@@ -16,7 +16,7 @@ Every field kind and model option of the Crisol ORM, with the builder API (`cris
 | date | `FieldDefinition::date("date_order")` | `NaiveDate` | `date` | comparisons, `in` |
 | datetime | `FieldDefinition::datetime("checked_at")` | `DateTime<Utc>` | `timestamp with time zone` | comparisons, `in` |
 | selection | `FieldDefinition::selection("state", &[("draft", "Draft")])` | `String` + `#[field(selection = [..])]` | `character varying` | as char |
-| selection from an enum | `FieldDefinition::selection("state", TicketState::OPTIONS)` | the enum + `#[field(selection)]` | `character varying` | as char |
+| selection from an enum | `FieldDefinition::selection("state", TicketState::OPTIONS)` | The enum + `#[field(selection)]` | `character varying` | as char |
 | selection from a method | `FieldDefinition::selection_from("lang", "lang_get")` | `String` + `#[field(selection = "lang_get")]` | `character varying` | as char |
 | json | `FieldDefinition::json("data")` | `serde_json::Value` | `jsonb` | `=`, `!=` |
 | properties | `FieldDefinition::properties("lead_properties")` | `Properties` | `jsonb` (object) | `= false`, `!= false` |
@@ -26,7 +26,7 @@ Every field kind and model option of the Crisol ORM, with the builder API (`cris
 | one2many | `FieldDefinition::one2many("line_ids", "sale.order.line", "order_id")` | `One2many<Line>` + `#[field(inverse = "..")]` | none | `in`, `= false`, `any` |
 | many2many | `FieldDefinition::many2many("tag_ids", "res.partner.category", "rel", "partner_id", "category_id")` | `Many2many<Tag>` | relation table | `in`, `= false`, `any`, `child_of` |
 
-An integer field with `.model_field("res_model")` (macro `model_field = "res_model"`) is Odoo's `Many2oneReference`: the id of a record of the model its char field names (`ir.attachment.res_id`, `mail.message.res_id`); the permission engine's `related` scope follows it (`docs/08-permissions.md`).
+An integer field with `.model_field("res_model")` (macro `model_field = "res_model"`) is the `Many2oneReference`: the id of a record of the model its char field names (`ir.attachment.res_id`, `mail.message.res_id`); the permission engine's `related` scope follows it (`docs/08-permissions.md`).
 
 Wrap any type in `Option<..>` when the field may be empty. Common options: `.string("Label")`, `.help("..")`, `.required()`, `.readonly()`, `.index(true)`, `.trigram_index()`, `.sensitive()`, `.secret()`, `.on_delete(OnDelete::Cascade)` (macro: `string`, `help`, `required`, `readonly`, `index`, `index = "trigram"`, `sensitive`, `secret`, `on_delete = "cascade"`). A `sensitive` field (password hashes, token digests) is hidden from every user and only code in `as_superuser` reads or writes it; a `secret` field (a credential the server needs in clear, such as `ir.mail_server.smtp_pass`) is written like any field but never logged nor sent back to clients: neither is tracked in the chatter, and a `secret` settings field bound to a parameter is not read back into the settings form (left blank, it keeps its value).
 
@@ -41,7 +41,7 @@ pub description: Option<Html>,
 
 ### binary and image
 
-The content never enters the database and the field has no column. As in Odoo, each record and field with a content has an `ir.attachment` row (`res_model`, `res_field`, `res_id`) holding its `checksum` (SHA-256, 64 hex digits, the content address), `file_size` and `mimetype`; the bytes go to the `AttachmentStore` set on the environment. `DiskAttachmentStore` stores files under `<directory>/<first two digits>/<hash>`, written to a temporary name and renamed; equal contents are stored once. `ir.attachment` is declared by `base`: a registry with binary fields and without it (or without one of the columns of `FieldAttachments::REQUIRED_FIELDS`) fails to build.
+The content never enters the database and the field has no column. As, each record and field with a content has an `ir.attachment` row (`res_model`, `res_field`, `res_id`) holding its `checksum` (SHA-256, 64 hex digits, the content address), `file_size` and `mimetype`; the bytes go to the `AttachmentStore` set on the environment. `DiskAttachmentStore` stores files under `<directory>/<first two digits>/<hash>`, written to a temporary name and renamed; equal contents are stored once. `ir.attachment` is declared by `base`: a registry with binary fields and without it (or without one of the columns of `FieldAttachments::REQUIRED_FIELDS`) fails to build.
 
 ```rust
 let environment = environment.with_attachment_store(Arc::new(DiskAttachmentStore::new("/srv/crisol/filestore")));
@@ -53,12 +53,12 @@ let bytes = environment.attachment_store().unwrap().load(&reference).await?;
 - Writes take `Value::Bytes` (API: a base64 string) or the reference of a content already in the store (API: the checksum returned by `POST /api/v1/content`); a reference that is not in the store is refused. `Value::Null` (`false`) deletes the row.
 - Reads return the reference, all binary fields of a read in one query; typed records read it as `Binary` / `Image` (`.reference()`).
 - `= false` / `!= false` compile to `NOT EXISTS` / `EXISTS` on `ir_attachment`; binary fields cannot be ordered or grouped by.
-- Deleting records deletes every attachment of theirs, of a field or not, as Odoo's `unlink`.
+- Deleting records deletes every attachment of theirs, of a field or not.
 - The MIME type is detected from the bytes (`MimeSniffer`: signatures, RIFF/ISO and ZIP containers, text formats), never taken from the client; the file name only refines Office 97 containers and plain text, and never yields a type a browser would run.
 
-Images are checked and scaled when written (`ImageProcessor`, Odoo's `image_process`): only PNG, JPEG, GIF and WebP recognized from the content are accepted (SVG is refused), images above 50 megapixels are refused before decoding and decoding allocates at most 200 MB (8 bits per channel at that size), the work runs on the blocking pool one image per core at a time, the EXIF orientation is applied, and images larger than `max_width` × `max_height` (0: no bound) are scaled down keeping their aspect ratio, never up, in their own format. `max_bytes` (10 MiB by default) bounds the uploaded size.
+Images are checked and scaled when written (`ImageProcessor`, the `image_process`): only PNG, JPEG, GIF and WebP recognized from the content are accepted (SVG is refused), images above 50 megapixels are refused before decoding and decoding allocates at most 200 MB (8 bits per channel at that size), the work runs on the blocking pool one image per core at a time, the EXIF orientation is applied, and images larger than `max_width` × `max_height` (0: no bound) are scaled down keeping their aspect ratio, never up, in their own format. `max_bytes` (10 MiB by default) bounds the uploaded size.
 
-Resized copies are Odoo's stored related images: an `Image` field related to another image field of the same record is regenerated from it at each write, from the same decoded image, and cannot be written itself. A copy of an image that already fits shares its file.
+Resized copies are the stored related images: an `Image` field related to another image field of the same record is regenerated from it at each write, from the same decoded image, and cannot be written itself. A copy of an image that already fits shares its file.
 
 ```rust
 #[field(max_width = 1920, max_height = 1920)]
@@ -92,13 +92,13 @@ Char, text and html fields only. The column is `jsonb` keyed by language code: `
 - Translatable fields get no index (the expression differs per language) and cannot be computed.
 - Making an existing field translatable turns its column into `jsonb` at schema sync, the old text becoming the `en_US` value.
 
-Fields holding XML (view architectures) are translated term by term, like Odoo's `xml_translate`: `FieldDefinition::text("arch_db").translate_terms()` (macro: `#[field(translate = "terms", text)]`). Every language keeps the same structure with its own texts and labels; writing the source (`en_US`) value drops the other languages, which the translation import rebuilds from the new terms (see `docs/07-translations.md`).
+Fields holding XML (view architectures) are translated term by term: `FieldDefinition::text("arch_db").translate_terms()` (macro: `#[field(translate = "terms", text)]`). Every language keeps the same structure with its own texts and labels; writing the source (`en_US`) value drops the other languages, which the translation import rebuilds from the new terms (see `docs/07-translations.md`).
 
 ### Decimals and currencies
 
-Float and monetary fields declare their decimals like Odoo's `digits=`: fixed, `FieldDefinition::float("ratio").digits(16, 4)` (`#[field(digits = (16, 4))]`), or a named `decimal.precision`, `FieldDefinition::float("price_unit").decimal_precision("Product Price")` (`#[field(digits = "Product Price")]`), whose decimals `base` reads from its records (2 for a name without one, as `precision_get`). The module that uses a precision ships its `decimal.precision` record.
+Float and monetary fields declare their decimals: fixed, `FieldDefinition::float("ratio").digits(16, 4)` (`#[field(digits = (16, 4))]`), or a named `decimal.precision`, `FieldDefinition::float("price_unit").decimal_precision("Product Price")` (`#[field(digits = "Product Price")]`), whose decimals `base` reads from its records (2 for a name without one, as `precision_get`). The module that uses a precision ships its `decimal.precision` record.
 
-A monetary field without digits is an amount: its currency is the many2one its `currency_field` names (`#[field(currency_field = "company_currency_id")]`), `currency_id` when the model has one, as Odoo's `get_currency_field`. A monetary field with digits is an exact decimal without currency (a rate). `GET /fields` gives both resolved (`"digits": [16, 4]`, `"currency_field": "currency_id"`), so views need no `digits` or `options` to show them; an arch's own still wins.
+A monetary field without digits is an amount: its currency is the many2one its `currency_field` names (`#[field(currency_field = "company_currency_id")]`), `currency_id` when the model has one. A monetary field with digits is an exact decimal without currency (a rate). `GET /fields` gives both resolved (`"digits": [16, 4]`, `"currency_field": "currency_id"`), so views need no `digits` or `options` to show them; an arch's own still wins.
 
 Data files load translations with a `lang` attribute; the other values of the record load first, then each language is written with the environment switched to it:
 
@@ -138,19 +138,19 @@ FieldDefinition::char("complete_name").computed(&["name", "parent_name"], Arc::n
 #[field(compute = CompleteName, store, depends = ["name", "parent_name"])] pub complete_name: Option<String>,
 ```
 
-A `FieldComputer` gets the record's values for every declared dependency and returns the field's value; a method of the model may compute it instead when it needs other records (below). As in Odoo, a computed field is **not stored** unless declared `store`:
+A `FieldComputer` gets the record's values for every declared dependency and returns the field's value; a method of the model may compute it instead when it needs other records (below). As, a computed field is **not stored** unless declared `store`:
 
 - **Not stored**: no column; it is computed each time it is read. The dependencies not asked for are read in the same pass (computed ones included, in dependency order) and dropped from the result. It cannot be ordered or grouped by, nor copied by a stored related field, and it can be searched only through a search method (below).
 - **Stored**: a column recomputed in the same create or write when a dependency changes (one read of the dependencies, one `UPDATE ... FROM unnest(...)`). After a create, those depending on `id` or on a stored related field are computed once the rows exist.
 
-Dependencies are fields of the same record or paths through many2one fields, `"parent_id.lang"` (`DependencyPath`): a path is read like a non-stored related field (at create, one read per path for all the rows) and triggers recomputation only when its first many2one changes, as Odoo's `@api.depends('parent_id')` reading `partner.parent_id.lang`.
+Dependencies are fields of the same record or paths through many2one fields, `"parent_id.lang"` (`DependencyPath`): a path is read like a non-stored related field (at create, one read per path for all the rows) and triggers recomputation only when its first many2one changes.
 
 Computed fields are read-only unless:
 
 | Declared | Builder | Writing the field |
 |---|---|---|
-| `inverse = Type` (`FieldInverse`) | `.inverse(Arc::new(Type))` | its value is checked (a selection's options), the inverse turns it into values of the fields it comes from, which join the write; a stored field keeps the written value too (Odoo's `inverse=`) |
-| `store, readonly = false` | `.store().writable()` | the value is stored as is; a value given at create replaces the computed one, a written value stays until a dependency changes and the field is recomputed (Odoo's `readonly=False` on a computed field) |
+| `inverse = Type` (`FieldInverse`) | `.inverse(Arc::new(Type))` | its value is checked (a selection's options), the inverse turns it into values of the fields it comes from, which join the write; a stored field keeps the written value too |
+| `store, readonly = false` | `.store().writable()` | The value is stored as is; a value given at create replaces the computed one, a written value stays until a dependency changes and the field is recomputed |
 
 ```rust
 impl FieldComputer for CompanyType {    // company_type from is_company
@@ -168,11 +168,11 @@ impl FieldInverse for CompanyType {     // is_company from company_type
 pub company_type: Option<String>,
 ```
 
-The inverse receives the values being written (a create's whole row) and runs before the write; when a write lacks a stored field the inverse depends on, each record is written with its own current value of it, so the inverse sees its record (writing `perm_read` on several grants keeps each grant's other operations), so delegated copies of the field (`res.users.company_type`) are written through their parent. A field written in the same write as its dependencies keeps the written value, as Odoo protects it.
+The inverse receives the values being written (a create's whole row) and runs before the write; when a write lacks a stored field the inverse depends on, each record is written with its own current value of it, so the inverse sees its record (writing `perm_read` on several grants keeps each grant's other operations), so delegated copies of the field (`res.users.company_type`) are written through their parent. A field written in the same write as its dependencies keeps the written value protects it.
 
-`search = Type` (`FieldSearch`, builder `.search(..)`) makes a non-stored computed field searchable: each condition on it becomes the domain the search method gives, compiled in its place (Odoo's `search=`).
+`search = Type` (`FieldSearch`, builder `.search(..)`) makes a non-stored computed field searchable: each condition on it becomes the domain the search method gives, compiled in its place.
 
-`Environment::onchange(model, values, Some(changed_field))` (API: `POST /models/{model}/onchange`) gives what changing a field of a form changes, without writing (Odoo's `onchange`): the inverse of the changed field, then the onchange methods watching the fields changed so far, then every computed field whose dependencies changed, in dependency order, paths read on the linked records. With `None`, the values are a new record's: the defaults of the fields they lack (as a create would apply them), then every computed field they lack.
+`Environment::onchange(model, values, Some(changed_field))` (API: `POST /models/{model}/onchange`) gives what changing a field of a form changes, without writing: the inverse of the changed field, then the onchange methods watching the fields changed so far, then every computed field whose dependencies changed, in dependency order, paths read on the linked records. With `None`, the values are a new record's: the defaults of the fields they lack (as a create would apply them), then every computed field they lack.
 
 ### Onchange methods
 
@@ -181,11 +181,11 @@ ModelExtension::new("res.partner").onchange(&["phone", "country_id"], "onchange_
 ModelDefinition::new("x.note", "Note").onchange(&["name"], "onchange_name")
 ```
 
-Odoo's `@api.onchange('phone', 'country_id')`: when a form changes one of the fields, the model method is called (once per onchange, on the record being edited, none for a new one) with `{"values": {..}}`, the form's values in the API's JSON form, and answers an object with the values of other fields, which join the form; they may run other onchange methods and recompute the computed fields depending on them. Nothing is written: saving writes what the form holds. The method is an ordinary model method (`#[api(private)]`, overridable); the registry refuses an onchange naming a field or a method the model lacks. `GET /fields` marks the fields an onchange watches with `"onchange": true`, so the web client asks the server when they change.
+the `@api.onchange('phone', 'country_id')`: when a form changes one of the fields, the model method is called (once per onchange, on the record being edited, none for a new one) with `{"values": {..}}`, the form's values in the API's JSON form, and answers an object with the values of other fields, which join the form; they may run other onchange methods and recompute the computed fields depending on them. Nothing is written: saving writes what the form holds. The method is an ordinary model method (`#[api(private)]`, overridable); the registry refuses an onchange naming a field or a method the model lacks. `GET /fields` marks the fields an onchange watches with `"onchange": true`, so the web client asks the server when they change.
 
 ### Compute and inverse methods
 
-A `FieldComputer` only sees its record's values. When a computation needs other records (counting the active languages, looking for another contact with the same tax ID, converting a rate with the company currency's rate), it is a method of the model, as Odoo's `compute='_compute_x'`:
+A `FieldComputer` only sees its record's values. When a computation needs other records (counting the active languages, looking for another contact with the same tax ID, converting a rate with the company currency's rate), it is a method of the model:
 
 ```rust
 FieldDefinition::integer("active_lang_count").computed_by_method(&["lang"], "compute_active_lang_count")
@@ -202,8 +202,8 @@ async fn compute_active_lang_count(environment: &mut Environment, records: Recor
 
 - The compute method is called once per batch (a read, a recomputation, a create, an onchange) with `{"records": [{..}, ..]}`: each record's dependency values in the API's JSON form, with `id` (`false` for a record not created yet, such as a form being edited); the record set holds the ids that exist. It answers one value per record, in order.
 - The inverse method is called with `{"values": {..}}`, the values being written (the field's new value among them, and the current values of the stored fields it depends on), on the written records (none at create), and answers an object with the values of other fields to write.
-- Both run in the caller's environment (user, company, language, transaction), so they read and search other records with the user's rights, or call `as_superuser` for what the user may not see, as Odoo's `sudo()`. They are ordinary methods: another module can override them (`#[override_of]`), and the registry refuses a field naming a method its model lacks.
-- Dependencies keep their meaning: `depends` gives the values the method receives, which changes recompute a stored field, and which changes of a form ask the onchange again. Records found through the environment are not dependencies: a field **without store** is computed at each read and always sees them as they are (what Odoo's `depends_context` and cache invalidation achieve); a **stored** field is only recomputed when its declared dependencies change, as in Odoo. Use stored method computes for values that only need to be right when the record changes.
+- Both run in the caller's environment (user, company, language, transaction), so they read and search other records with the user's rights, or call `as_superuser` for what the user may not see. They are ordinary methods: another module can override them (`#[override_of]`), and the registry refuses a field naming a method its model lacks.
+- Dependencies keep their meaning: `depends` gives the values the method receives, which changes recompute a stored field, and which changes of a form ask the onchange again. Records found through the environment are not dependencies: a field **without store** is computed at each read and always sees them as they are (what the `depends_context` and cache invalidation achieve); a **stored** field is only recomputed when its declared dependencies change. Use stored method computes for values that only need to be right when the record changes.
 - A non-stored computed many2one has no column and no foreign key; it is read as the id the method answers.
 
 ### Selections from an enum
@@ -235,7 +235,7 @@ async fn lang_get(environment: &mut Environment, records: RecordSet, arguments: 
 }
 ```
 
-The options of the field come from a method of the model that declares it (Odoo's `selection='_lang_get'`), which answers `[[value, label], ...]` with labels in the user's language. `SelectionResolver` asks it once per field (related and delegated fields ask their source's), creates and writes check values against it, and `GET /fields` lists the options it answers. Such options are not reflected into `ir.model.fields.selection` nor exported to `.pot` files.
+The options of the field come from a method of the model that declares it, which answers `[[value, label], ...]` with labels in the user's language. `SelectionResolver` asks it once per field (related and delegated fields ask their source's), creates and writes check values against it, and `GET /fields` lists the options it answers. Such options are not reflected into `ir.model.fields.selection` nor exported to `.pot` files.
 
 ### Defaults
 
@@ -249,9 +249,9 @@ FieldDefinition::char("lang").default_language()          // #[field(default = l
 FieldDefinition::char("tz").default_timezone()            // #[field(default = tz())]
 ```
 
-Resolved once per create call from the environment's context (`EnvironmentContext`): `with_user`, `with_company` (or the first of `with_companies`), and `with_timezone("America/Lima")` for `today` (the date in the user's timezone, computed by PostgreSQL; UTC without a timezone). `now` is the same instant for every row of the call. `lang` and `tz` take the environment's language (`with_language`, `en_US` by default) and timezone (empty without one), Odoo's `self.env.lang` and the context's `tz`.
+Resolved once per create call from the environment's context (`EnvironmentContext`): `with_user`, `with_company` (or the first of `with_companies`), and `with_timezone("America/Lima")` for `today` (the date in the user's timezone, computed by PostgreSQL; UTC without a timezone). `now` is the same instant for every row of the call. `lang` and `tz` take the environment's language (`with_language`, `en_US` by default) and timezone (empty without one), the `self.env.lang` and the context's `tz`.
 
-Stored defaults (Odoo `ir.default`) plug in through `DefaultsProvider`, registered with `RegistryBuilder::defaults_provider`. Providers run once per create call and model and may give stored fields and many2many id lists; precedence is: values passed by the caller, then providers (later modules win), then dynamic defaults, then constant defaults. Base registers `ir.default` itself (`DefaultValues`) and the groups of new users (`NewUserGroups`), see `docs/09-settings.md`.
+Stored defaults plug in through `DefaultsProvider`, registered with `RegistryBuilder::defaults_provider`. Providers run once per create call and model and may give stored fields and many2many id lists; precedence is: values passed by the caller, then providers (later modules win), then dynamic defaults, then constant defaults. Base registers `ir.default` itself (`DefaultValues`) and the groups of new users (`NewUserGroups`), see `docs/09-settings.md`.
 
 ## Model options
 
@@ -352,7 +352,7 @@ ModelDefinition::new("res.config.settings", "Config Settings").transient()
 #[model(name = "res.config.settings", transient)]
 ```
 
-Odoo's `TransientModel`: records for wizards and settings. Creating records of a transient model deletes its rows written more than `TransientVacuum::MAX_AGE_HOURS` (1) ago, through the ORM as the superuser; `TransientVacuum::vacuum_all` cleans every transient model.
+the `TransientModel`: records for wizards and settings. Creating records of a transient model deletes its rows written more than `TransientVacuum::MAX_AGE_HOURS` (1) ago, through the ORM as the superuser; `TransientVacuum::vacuum_all` cleans every transient model.
 
 ### Tracked fields
 
@@ -361,11 +361,11 @@ FieldDefinition::char("email").tracking(1)                 // #[field(tracking =
 ModelExtension::new("res.partner").tracking("email", 1)     // tracks a field another module declared
 ```
 
-Odoo's `tracking=`: the field's changes are logged in the chatter of models inheriting `mail.thread` (`docs/11-messaging.md`), in the order of the number. The ORM only keeps the flag; `mail` reads it.
+the `tracking=`: the field's changes are logged in the chatter of models inheriting `mail.thread` (`docs/11-messaging.md`), in the order of the number. The ORM only keeps the flag; `mail` reads it.
 
 ### Record observers
 
-`RecordObserver` (`RegistryBuilder::record_observer`) is told about the records of the models it `observes` as the public API creates (`created`, after the rows exist, with the values they were created with), writes (`written`, with each record's values of its `previous_fields` that the write gave, read before the write as the superuser) and deletes them (`unlinking`, before the rows go). It runs after the access checks, in the caller's environment, inside the same transaction, whoever calls (the API, a job, another module): Odoo's overrides of `create`, `write` and `unlink` in a mixin. Writes and creations the ORM does on its own (delegated parents, one2many children, recomputations) are not observed. `mail` uses it for the chatter and `base` to activate languages. There is no generic audit log, as in Odoo: tracked fields of `mail.thread` models are the history.
+`RecordObserver` (`RegistryBuilder::record_observer`) is told about the records of the models it `observes` as the public API creates (`created`, after the rows exist, with the values they were created with), writes (`written`, with each record's values of its `previous_fields` that the write gave, read before the write as the superuser) and deletes them (`unlinking`, before the rows go). It runs after the access checks, in the caller's environment, inside the same transaction, whoever calls (the API, a job, another module): the overrides of `create`, `write` and `unlink` in a mixin. Writes and creations the ORM does on its own (delegated parents, one2many children, recomputations) are not observed. `mail` uses it for the chatter and `base` to activate languages. There is no generic audit log: tracked fields of `mail.thread` models are the history.
 
 ### Settings parameters
 
@@ -381,7 +381,7 @@ A `#[model]` type also carries `NAME` (the model, `"sale.order"`) and `TABLE` (`
 
 ## Environment
 
-- **Superuser.** `environment.as_superuser(async |environment| { .. }).await` runs a block as the superuser (Odoo's `sudo()`); it is the only way in and out, so a `?` inside cannot leave the environment in sudo.
+- **Superuser.** `environment.as_superuser(async |environment| { .. }).await` runs a block as the superuser; it is the only way in and out, so a `?` inside cannot leave the environment in sudo.
 - **External identifiers.** A record of a data file is named `module.name`, an `ExternalIdentifier`. Code declares the ones it uses as constants, checked at compile time: `const PERU: ExternalIdentifier = ExternalIdentifier::from_static("base.pe")`; text that comes from outside goes through `ExternalIdentifier::parse`. `environment.reference(&Self::PERU)` answers the record id, read as the superuser, or an error; `reference_optional` answers `None` instead, and `reference_in(model, &identifier)` only a record of that model. `ExternalIdentifierStore` reads and registers the rows of `ir.model.data`.
 - **Services.** The server and the job workers begin environments with `Environment::begin_with(registry, pool, &services)`: `EnvironmentServices` holds the attachment store, the PDF engine, the message translator and the language loader of the process.
 - **Domains in Rust.** Fixed domains use the typed constructors, `Domain::equal("state", json!("draft")).and(Domain::is_in("id", json!(ids)))`, `.or(..)`, `Domain::later_than`, `since` and `until` for moments, and `Domain::condition(path, DomainOperator::X, value)`; JSON domains (`DomainParser`) are for the API and data files.
@@ -397,7 +397,7 @@ What a module registers in `register(&self, registry)` besides models, extension
 | `registry.change_observer(Arc::new(X))` | be told a model changed, whoever changed it (permission caches) |
 | `registry.defaults_provider(Arc::new(X))` | defaults stored as data (`ir.default`) |
 | `JobHandlers::register(registry, X)` (`crisol-hooks`) | a background job handler, under `X::name()` (`docs/10-jobs.md`) |
-| `registry.view_processor(Arc::new(X))` | change the arch of views before the client gets them (Odoo's `_get_view`): base labels the tax ID and orders address fields |
+| `registry.view_processor(Arc::new(X))` | change the arch of views before the client gets them: base labels the tax ID and orders address fields |
 | `Routes::register(registry, X)` (`crisol-hooks`) | an HTTP endpoint under `/api/v1` (`ModuleRoute`, with its `contract()` for the OpenAPI document): signup links, the second factor (`docs/03-api.md`) |
 | `registry.precision_provider(Arc::new(X))` | read the digits of named decimal precisions (`digits = "Product Price"`); base registers `decimal.precision` |
 | `registry.provide(X)`, `registry.contribute(X)` | a typed service a kernel crate looks up with `registry.service::<X>()` (the last module to provide it wins), or one more item of the list `registry.contributions::<X>()`; `crisol-security` finds its `IdentityProvider`, `SessionObserver`s, `RuleExtension`s and the models that change permissions this way (`Identities::register`, `SessionObservers::register`, `RuleExtensions::register`, `PermissionGeneration::register`: `docs/08-permissions.md`) |

@@ -1,14 +1,14 @@
 # Crisol ERP
 
-Open source ERP written in Rust. It is modular and inheritable like Odoo, but it accesses the database in a predictable way, installs as a single binary plus PostgreSQL, and hides no magic.
+Open source ERP written in Rust. It is modular and inheritable, but it accesses the database in a predictable way, installs as a single binary plus PostgreSQL, and hides no magic.
 
 ## Principles
 
-1. **Familiar to Odoo users.** Named models (`sale.order`), model inheritance, methods and views, a manifest per module (`manifest.toml`), XML views and data, permissions that import Odoo's `ir.model.access.csv` and `ir.rule`, and `.po` translations.
+1. **Familiar.** Named models (`sale.order`), model inheritance, methods and views, a manifest per module (`manifest.toml`), XML views and data, permissions that import the `ir.model.access.csv` and `ir.rule`, and `.po` translations.
 2. **Performance by design.** All data access is translated to set-based SQL, with no implicit recompute cascades and no arbitrary access rules converted to SQL.
-3. **Lightweight.** One binary (`crisol`) and PostgreSQL, with Odoo's Paper Muncher installed beside it for PDF reports. No wkhtmltopdf, no browser, no Redis and no message broker in version 1.
+3. **Lightweight.** One binary (`crisol`) and PostgreSQL, with the Paper Muncher installed beside it for PDF reports. No wkhtmltopdf, no browser, no Redis and no message broker in version 1.
 4. **Explicit control.** Every extension goes through a declared point, and the inheritance order is set by the dependency graph, never by import order or the linker.
-5. **Simple.** If an Odoo feature exists for historical reasons and almost nobody uses it, it is not copied.
+5. **Simple.** A feature that exists only for historical reasons and that almost nobody uses is not added.
 
 ## Quick start
 
@@ -28,7 +28,7 @@ Open http://127.0.0.1:8090 and sign in as `admin` with the password you chose. T
 
 - **The database.** `DATABASE` names the database every `make crisol` and `make serve` works on, so another one is `make db-create DATABASE=mine`, `make crisol DATABASE=mine ARGS="module-install base"` and `make serve DATABASE=mine`; `SERVER_PORT` moves the server (`make serve SERVER_PORT=8190`). The admin user has no password until `user-password` sets one (`CRISOL_PASSWORD`, which the Makefile passes into the container).
 - **More modules and languages.** `make crisol ARGS="module-install l10n_pe"` adds Peru's localization (any module of `modules/`; installing again updates); `make crisol ARGS="language-install es_PE"` activates Spanish (Peru), and each user picks their language in My Preferences. `make crisol ARGS="--help"` lists every command.
-- **PDF reports.** The toolchain image carries Paper Muncher, Odoo 20's HTML to PDF engine (`docs/13-reports.md`), installed from its release package in `/opt/paper-muncher`, so `make serve` prints PDFs with nothing else to install. Outside the image, install its package beside `crisol` or reports print as HTML only.
+- **PDF reports.** The toolchain image carries Paper Muncher, the HTML to PDF engine (`docs/13-reports.md`), installed from its release package in `/opt/paper-muncher`, so `make serve` prints PDFs with nothing else to install. Outside the image, install its package beside `crisol` or reports print as HTML only.
 - **Local cookies.** `make serve` passes `--insecure-cookie`: session cookies without `Secure` and no HSTS, because the dev server speaks plain HTTP. It listens on loopback only (`SERVER_HOST`); never expose it.
 - **Private services.** Outgoing connections (SMTP, SMS gateways, the RUC/DNI lookup) reach only public addresses. To try them against a service on your machine or network, such as a local mail catcher, start the server with `make serve ARGS="--allow-private-egress"`.
 - **The web client while you change it.** `make web-dev` serves it with live reload on http://127.0.0.1:5190, proxying `/api` to `make serve` (`web/README.md`).
@@ -57,7 +57,7 @@ How to contribute, commit and propose a dependency is in [CONTRIBUTING.md](CONTR
 | Document | Contents |
 |---|---|
 | [01 Architecture](docs/01-architecture.md) | Stack, crates and modules, request flow, jobs, PDF engine, repository structure |
-| [02 Phase 0](docs/02-phase-0.md) | Historical: the core and the first benchmark against Odoo 19 |
+| [02 Phase 0](docs/02-phase-0.md) | Historical: the core and the first benchmark |
 | [03 API](docs/03-api.md) | JSON contract of API v1 (`GET /api/openapi.json` describes it too) |
 | [04 Phase 1](docs/04-phase-1.md) | Historical: users, permissions, sessions, API and web client |
 | [05 Roadmap](docs/05-roadmap-base-and-permissions.md) | Phases 2.0 to 2.8: the full base, permissions, jobs, messaging, sign-in security and reports |
@@ -71,7 +71,7 @@ How to contribute, commit and propose a dependency is in [CONTRIBUTING.md](CONTR
 | [13 Reports](docs/13-reports.md) | QWeb, report actions, layouts and the PDF engine |
 | [14 Migrations](docs/14-migrations.md) | Versioned migrations of a module's data |
 | [15 Writing a module](docs/15-writing-a-module.md) | A module from zero to installed, step by step |
-| [Benchmarks](docs/benchmarks.md) | Measurements against Odoo 19, with method and hardware |
+| [Benchmarks](docs/benchmarks.md) | Measurements, with method and hardware |
 | [Web client](web/README.md) | The Angular client: layers, registries, URLs and conventions |
 
 ## Security notes for deployments

@@ -1,6 +1,6 @@
 # 07 · Translations
 
-Crisol handles translations the way Odoo 19 does: every module ships gettext files with Odoo's comments and references, interface labels are records like any other, translated values live in `jsonb` columns keyed by language, and server messages are read from the files at runtime. A `.po` file written for Odoo reads the same in Crisol.
+Crisol handles translations with gettext: every module ships gettext files with the comments and references, interface labels are records like any other, translated values live in `jsonb` columns keyed by language, and server messages are read from the files at runtime. A `.po` file written by another gettext tool reads the same.
 
 ## Files
 
@@ -28,25 +28,25 @@ msgid "City"
 msgstr "Ciudad"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-server/src/responses/value_labeler.rs:0
 msgid "None"
 msgstr "Sin valor"
 ```
 
-- `#. module: base` (or `#. modules: a, b`) names the module; other `#.` lines are comments, among them `odoo-python` (a server message) and `odoo-javascript` (a web client message).
+- `#. module: base` (or `#. modules: a, b`) names the module; other `#.` lines are comments, among them `crisol-python` (a server message; files written by other tools may say `odoo-python`, read the same way).
 - `#:` lines are references, one per line, sorted code, model, model terms:
   - `model:<model>,<field>:<xml id>` — the whole value of a translatable field of a record found by its external identifier: `model:res.country,name:base.pe`, `model:ir.ui.menu,name:base.menu_contacts`, `model:ir.actions.act_window,name:base.action_partners`.
   - `model_terms:<model>,<field>:<xml id>` — one term inside a field translated by terms: `model_terms:ir.ui.view,arch_db:base.view_partner_form`.
   - `code:<path>:0` — a message of the source code (the line is always 0, so moving code leaves the files unchanged).
-- `#,` flags, `msgctxt`, multi-line strings and C escapes are read and written; obsolete `#~` entries are skipped; plural forms are refused (Odoo has none).
+- `#,` flags, `msgctxt`, multi-line strings and C escapes are read and written; obsolete `#~` entries are skipped; plural forms are refused.
 - When the module has a template, each `.po` takes its comments and references from the `<module>.pot` of its folder (`.po` comments get outdated), and entries whose source the template no longer has are obsolete and ignored. An entry with its own `msgctxt` keeps its own references.
 
-`PoReader` and `PoWriter` (crate `crisol-loader`) read and write this format; strings are wrapped at 78 columns and split after line breaks, as Odoo exports them.
+`PoReader` and `PoWriter` (crate `crisol-loader`) read and write this format; strings are wrapped at 78 columns and split after line breaks exports them.
 
 ## The language chain
 
-A language is the union of several files, later files overriding earlier ones (Odoo's `get_base_langs`):
+A language is the union of several files, later files overriding earlier ones:
 
 | Language | Files read, in order |
 |---|---|
@@ -61,12 +61,12 @@ Every Spanish but Spain's and `es_419` itself reads `es_419.po` after `es.po`. F
 ## Storage
 
 - **Record values** (`model:`): translatable fields (`FieldDefinition::translate()`, `#[field(translate)]`) are `jsonb` columns keyed by the full code of each active language: `{"en_US": "Peru", "es_PE": "Perú"}`. `en_US` is the source. Reads fall back from the language to its base, then `en_US` (`docs/06-orm-reference.md`).
-- **Terms** (`model_terms:`): fields translated by terms (`translate_terms()`, `#[field(translate = "terms")]`), today `ir.ui.view.arch_db`, keep one complete value per language built from the `en_US` one by replacing each term. A term is a run of text together with the inline elements inside it (`Fill the <b>address</b>`), written as XML, or the value of a translatable attribute (`string`, `help`, `placeholder`, `title`, `confirm`, `aria-label`, `data-tooltip` and the rest of Odoo's list); `<script>`, `<style>` and `<title>` are skipped, `<attribute name="string">` of view extensions is translated (`ArchTerms`). Writing the `en_US` value drops the other languages; the next import rebuilds them from the new terms.
-- **Server messages** (`code:`) are not stored: `TranslationCatalog` parses every module's files once and `code_message` reads the chain at each call. A message is declared where the code uses it, `CodeTerm::new("base", "None", file!())`; `crisol_server::ServerMessages::ALL` lists the server's and `Module::code_terms()` each module's (the messages of its constraints, such as `WindowAction::MESSAGES`). A message for the user is translated where it is raised, as Odoo's `UserError(_(...))`: `environment.user_error(Self::TERM)` (or `UserMessage::new(Self::TERM).argument(value)` for a `%s`) gives a `CrisolError::UserError` in the environment's language; a model constraint, which has no environment, answers the `UserMessage` and the ORM translates it. Translations are never looked up by their English text.
+- **Terms** (`model_terms:`): fields translated by terms (`translate_terms()`, `#[field(translate = "terms")]`), today `ir.ui.view.arch_db`, keep one complete value per language built from the `en_US` one by replacing each term. A term is a run of text together with the inline elements inside it (`Fill the <b>address</b>`), written as XML, or the value of a translatable attribute (`string`, `help`, `placeholder`, `title`, `confirm`, `aria-label`, `data-tooltip` and the rest of the list); `<script>`, `<style>` and `<title>` are skipped, `<attribute name="string">` of view extensions is translated (`ArchTerms`). Writing the `en_US` value drops the other languages; the next import rebuilds them from the new terms.
+- **Server messages** (`code:`) are not stored: `TranslationCatalog` parses every module's files once and `code_message` reads the chain at each call. A message is declared where the code uses it, `CodeTerm::new("base", "None", file!())`; `crisol_server::ServerMessages::ALL` lists the server's and `Module::code_terms()` each module's (the messages of its constraints, such as `WindowAction::MESSAGES`). A message for the user is translated where it is raised: `environment.user_error(Self::TERM)` (or `UserMessage::new(Self::TERM).argument(value)` for a `%s`) gives a `CrisolError::UserError` in the environment's language; a model constraint, which has no environment, answers the `UserMessage` and the ORM translates it. Translations are never looked up by their English text.
 
-- **Messages written into records** (a chatter note, an email subject): `environment.translate(&term)` answers a code term in the environment's language, Odoo's `_()`. The server and the job workers give their environments the catalog (`Environment::with_translator`, `MessageTranslator`); without one (tests, the command line) the English source is written.
+- **Messages written into records** (a chatter note, an email subject): `environment.translate(&term)` answers a code term in the environment's language, the `_()`. The server and the job workers give their environments the catalog (`Environment::with_translator`, `MessageTranslator`); without one (tests, the command line) the English source is written.
 
-Nothing like Odoo's former `ir.translation` table exists.
+Nothing.
 
 ## Interface labels are records
 
@@ -117,14 +117,14 @@ crisol --addons-path ./addons i18n-export my_module
 
 The export needs no database. It lists, for the module:
 
-- the labels of the models and fields it declares or extends, and of their selection options (`model:ir.model…`, `model:ir.model.fields…`, `model:ir.model.fields.selection…`);
-- the translatable values of the records its data files create **or write**, with the values all data files leave (menus, actions, countries; a localization module's file lists the base records it writes, so it can translate them);
-- the terms of its views (`model_terms:ir.ui.view,arch_db:…`);
-- the server messages declared for it, by the server or by the module's `code_terms()` (`code:`).
+- The labels of the models and fields it declares or extends, and of their selection options (`model:ir.model…`, `model:ir.model.fields…`, `model:ir.model.fields.selection…`);
+- The translatable values of the records its data files create **or write**, with the values all data files leave (menus, actions, countries; a localization module's file lists the base records it writes, so it can translate them);
+- The terms of its views (`model_terms:ir.ui.view,arch_db:…`);
+- The server messages declared for it, by the server or by the module's `code_terms()` (`code:`).
 
 Entries are grouped by source text and sorted. With `--lang`, translations come from the module's current files of exactly that language (`i18n/<lang>.po`, then `i18n_extra/<lang>.po`), by reference and source first, then by source. A file of a base language (`es`) lists every entry, translated or not; a regional one (`es_419`, `es_PE`) only the entries it translates, which keeps it to what differs. The header carries no dates, so exporting twice gives the same file.
 
-Two records with the same source translated differently (state names such as "Western" in several countries) get an entry each: the most common translation without context, the others with `msgctxt` set to their first record. Odoo's reader handles them, since it reads translations per reference. A translation equal to its source is kept (Odoo drops it), because in a regional file it overrides a different base translation.
+Two records with the same source translated differently (state names such as "Western" in several countries) get an entry each: the most common translation without context, the others with `msgctxt` set to their first record. The reader handles them, since it reads translations per reference. A translation equal to its source is kept, because in a regional file it overrides a different base translation.
 
 ## A localization module overriding Spanish
 

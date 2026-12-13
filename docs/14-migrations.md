@@ -2,7 +2,7 @@
 
 A module's code and its data change between versions. Most changes need no migration: `crisol module-install` synchronizes the schema (new tables, new columns, a column that became translatable or optional), reloads the module's data files and deletes the records the module no longer ships. A migration is needed when old data must be rewritten for the new code: a column renamed, values moved to another field, a selection value replaced, records merged.
 
-Migrations work like Odoo's `migrations/<version>/pre-*.py` and `post-*.py`, written in Rust through the module API.
+Migrations work, written in Rust through the module API.
 
 ## When a migration runs
 
@@ -12,12 +12,12 @@ Migrations work like Odoo's `migrations/<version>/pre-*.py` and `post-*.py`, wri
 installed version < migration version <= manifest version
 ```
 
-in version order. Versions are numbers separated by dots (`1.1.0`, Odoo's `19.0.1.1`), compared number by number; `1.1` equals `1.1.0`.
+in version order. Versions are numbers separated by dots (`1.1.0`, the `19.0.1.1`), compared number by number; `1.1` equals `1.1.0`.
 
 | Step | When | What it may use |
 |---|---|---|
 | `pre` | before the schema of the new code is synchronized, for every module in dependency order | SQL through `environment.execute(..)`: the tables still have the old columns, the registry is already the new one |
-| `post` | after the module's data files are loaded and its terms translated | the ORM: the new fields exist and the module's records are loaded |
+| `post` | after the module's data files are loaded and its terms translated | The ORM: the new fields exist and the module's records are loaded |
 
 The update records the manifest's version in `ir.module.module`, so a migration runs once. A fresh install runs no migration: the module's data already is at its version. Everything runs in the installation's transaction: a failing migration rolls the whole update back.
 

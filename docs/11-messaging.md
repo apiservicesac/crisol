@@ -1,6 +1,6 @@
 # 11 · Messaging
 
-The `mail` module brings Odoo 19's chatter to Crisol: messages, notes, followers, tracked changes, activities, notifications in an inbox or by email, and the outgoing mail queue. Only what Odoo's `mail` provides for the backend is there: no Discuss channels, chat, calls, livechat, website or IAP. `auth_signup` (installed automatically with `mail`) adds invitations and password resets by email. Outgoing mail servers (`ir.mail_server`) belong to `base`, as in Odoo.
+The `mail` module brings the chatter to Crisol: messages, notes, followers, tracked changes, activities, notifications in an inbox or by email, and the outgoing mail queue. Only what the `mail` provides for the backend is there: no Discuss channels, chat, calls, livechat, website or IAP. `auth_signup` (installed automatically with `mail`) adds invitations and password resets by email. Outgoing mail servers (`ir.mail_server`) belong to `base`.
 
 ## Models
 
@@ -9,22 +9,22 @@ The `mail` module brings Odoo 19's chatter to Crisol: messages, notes, followers
 | `mail.thread` | Abstract (`docs/06-orm-reference.md`, "Abstract models and mixins"). Models take it with `inherit = "mail.thread"`: `message_is_follower`, `message_attachment_count`, and the methods below. |
 | `mail.activity.mixin` | Abstract: `activity_state`, `activity_user_id`, `activity_type_id`, `activity_date_deadline`, `activity_summary`, the record's open activity with the nearest deadline. |
 | `mail.message` | A message of a record (`model`, `res_id`, a record reference): `message_type` (`comment`, `notification`, `email_outgoing`, `user_notification`...), `subtype_id`, `author_id`, `email_from`, `body` (sanitized HTML), `preview`, `attachment_ids`, `partner_ids` (recipients and mentions), `parent_id`, `tracking_value_ids`, `notification_ids`, `message_id`, `record_name`, `is_internal`, `mail_activity_type_id`. |
-| `mail.message.subtype` | Discussions (`mail.mt_comment`), Note (`mail.mt_note`, internal) and Activities (`mail.mt_activities`, internal), with Odoo's `default`, `internal`, `hidden`, `res_model`, `parent_id`, `relation_field`. |
+| `mail.message.subtype` | Discussions (`mail.mt_comment`), Note (`mail.mt_note`, internal) and Activities (`mail.mt_activities`, internal), with the `default`, `internal`, `hidden`, `res_model`, `parent_id`, `relation_field`. |
 | `mail.followers` | A partner following a record (`res_model`, `res_id`) and the subtypes it follows. |
-| `mail.tracking.value` | One field's value before and after a change, stored by kind as Odoo does (`old_value_integer`/`float`/`char`/`text`/`datetime` and `new_value_*`; a many2one keeps its id and its name, a selection its label). |
+| `mail.tracking.value` | One field's value before and after a change, stored by kind (`old_value_integer`/`float`/`char`/`text`/`datetime` and `new_value_*`; a many2one keeps its id and its name, a selection its label). |
 | `mail.notification` | A message delivered to one partner: `notification_type` (`inbox` or `email`), `notification_status`, `is_read`, `read_date`, `mail_mail_id`, failure type and reason. |
-| `mail.activity.type` | To-Do, Call, Email, Meeting, Document (upload) and Exception, with Odoo's icons, delays, categories and decorations. |
+| `mail.activity.type` | To-Do, Call, Email, Meeting, Document (upload) and Exception, with the icons, delays, categories and decorations. |
 | `mail.activity` | Something to do on a record by a user: `res_model`, `res_id`, `res_name`, `activity_type_id`, `summary`, `note`, `date_deadline`, `user_id`, `state` (overdue, today, planned, done, in the user's timezone), `date_done`, `feedback`, `active`. |
 | `mail.mail` | An outgoing email: a message (delegation to `mail.message`) with `body_html`, `email_to`, `email_cc`, `recipient_ids`, `state` (outgoing, sent, received, exception, cancel), `failure_type`, `failure_reason`, `scheduled_date`, `auto_delete`, `is_notification` and Crisol's `retry_count`. |
 | `mail.template` | An email written once for a model: `subject`, `body_html` (QWeb), `email_from`, `email_to`, `partner_to`, `email_cc`, `reply_to`, `lang`, `mail_server_id`, `auto_delete`. |
-| `ir.mail_server` (base) | SMTP host and port, encryption (Odoo's none, STARTTLS and SSL/TLS, each with or without certificate validation; STARTTLS with validation by default, where Odoo defaults to none), user and password (a `secret` field: written, never read back nor logged), `from_filter`, `sequence`, Test Connection. |
+| `ir.mail_server` (base) | SMTP host and port, encryption, user and password (a `secret` field: written, never read back nor logged), `from_filter`, `sequence`, Test Connection. |
 | `res.users` (field `notification_type`) | By Emails (`email`, default) or In Crisol (`inbox`), in the user form and My Preferences. |
 
-`res.partner` inherits `mail.thread` and `mail.activity.mixin` and tracks `name`, `email`, `phone`, `parent_id` and `vat` (Odoo's `tracking=1..5`; Crisol has no salesperson on contacts yet). `res.users` and `res.company` take no mixin, as in Odoo 19, and their forms have no chatter.
+`res.partner` inherits `mail.thread` and `mail.activity.mixin` and tracks `name`, `email`, `phone`, `parent_id` and `vat`. `res.users` and `res.company` take no mixin, and their forms have no chatter.
 
 ## What happens on a record
 
-`ThreadObserver` (a `RecordObserver`, `docs/06-orm-reference.md`) does Odoo's `mail.thread` overrides of `create`, `write` and `unlink`:
+`ThreadObserver` (a `RecordObserver`, `docs/06-orm-reference.md`) does the `mail.thread` overrides of `create`, `write` and `unlink`:
 
 - **Create**: the creating user follows the record with the default subtypes, and a note "Contact created" (the model's label in the user's language) is logged.
 - **Write**: the tracked fields whose value changed are logged on one note of type `notification`, with their tracking values; users set in a tracked many2one to `res.users` follow the record.
@@ -34,22 +34,22 @@ While `mail` installs, the records created by the data of earlier modules are no
 
 ## Posting and notifying
 
-`message_post` (write access to the record, Odoo's `_mail_post_access`) takes `{"body", "subtype_xmlid": "mail.mt_comment" | "mail.mt_note", "partner_ids", "attachment_ids", "subject"}`:
+`message_post` (write access to the record, the `_mail_post_access`) takes `{"body", "subtype_xmlid": "mail.mt_comment" | "mail.mt_note", "partner_ids", "attachment_ids", "subject"}`:
 
-1. The message is created as the superuser with the user's partner as author and `"Name" <email>` as sender; attachments already on the record, and those of no record the poster uploaded (Odoo's `_check_attachments_access`), move onto it; others are left where they are.
+1. The message is created as the superuser with the user's partner as author and `"Name" <email>` as sender; attachments already on the record, and those of no record the poster uploaded, move onto it; others are left where they are.
 2. The author follows the record (comments only).
 3. `RecipientNotifier` tells the followers subscribed to the subtype and the partners named (mentions), never the author. Internal subtypes (notes, activities) reach internal users only, so a note reaches only the internal users it mentions.
-4. Users who chose In Crisol get an inbox notification; every other recipient with an email gets an email notification and is a recipient of one `mail.mail` queued for the message, in Odoo's notification layout (the record's name, the message, "Sent by <company> using Crisol").
+4. Users who chose In Crisol get an inbox notification; every other recipient with an email gets an email notification and is a recipient of one `mail.mail` queued for the message, in the notification layout (the record's name, the message, "Sent by <company> using Crisol").
 
 Mentions are explicit: the composer sends the partners chosen after `@` as `partner_ids`, and the body keeps `@Name` as text.
 
 ## Activities
 
-Creating an activity (write access to the record, or as its assignee) makes the assignee follow the record and, when someone else assigned it, posts a `user_notification` message telling the assignee in their inbox or by email ("<user> has just assigned you the following activity"). `action_done` and `action_feedback` (`{"feedback"}`) log "<type> done: <summary>" with the original note and the feedback under the Activities subtype, then archive the activity with its done date (Odoo 19 keeps done activities archived). Cancel deletes it. Odoo's activity plans, chaining and suggested next activities are not there.
+Creating an activity (write access to the record, or as its assignee) makes the assignee follow the record and, when someone else assigned it, posts a `user_notification` message telling the assignee in their inbox or by email ("<user> has just assigned you the following activity"). `action_done` and `action_feedback` (`{"feedback"}`) log "<type> done: <summary>" with the original note and the feedback under the Activities subtype, then archive the activity with its done date. Cancel deletes it. The activity plans, chaining and suggested next activities are not there.
 
 ## Access
 
-Messages, followers and activities follow their record through the permission engine's `related` scope on the record reference `res_id` (`docs/08-permissions.md`): reading the record lets one read them, writing it lets one create, change and delete them. On top of that, users read the messages they wrote or received, write and delete the activities assigned to them, and read and mark their own notifications; tracking values follow their message. Administrators manage everything. The chatter's methods check the user's access to the record, then read and write as the superuser, as Odoo does.
+Messages, followers and activities follow their record through the permission engine's `related` scope on the record reference `res_id` (`docs/08-permissions.md`): reading the record lets one read them, writing it lets one create, change and delete them. On top of that, users read the messages they wrote or received, write and delete the activities assigned to them, and read and mark their own notifications; tracking values follow their message. Administrators manage everything. The chatter's methods check the user's access to the record, then read and write as the superuser.
 
 ## Methods of the chatter
 
@@ -76,46 +76,46 @@ message_post / send_mail ──▶ mail.mail (outgoing) ──▶ ir.cron.trigge
                                                                          └─▶ SMTP ──▶ sent / retry / exception
 ```
 
-- Creating a `mail.mail` triggers the scheduled action "Mail: Email Queue Manager" (`mail.ir_cron_mail_scheduler_action`, hourly otherwise, Odoo's `_trigger`), so the worker sends it within a second of the commit (`docs/10-jobs.md`).
+- Creating a `mail.mail` triggers the scheduled action "Mail: Email Queue Manager" (`mail.ir_cron_mail_scheduler_action`, hourly otherwise, the `_trigger`), so the worker sends it within a second of the commit (`docs/10-jobs.md`).
 - `MailQueue::process` sends the outgoing emails whose `scheduled_date` has come (1000 per run), each to every recipient on its own: its recipient partners as `"Name" <email>`, then the addresses of `email_to`. The server is the email's `mail_server_id`, else the active `ir.mail_server` with the lowest sequence; without one the email fails. The sender is the email's `email_from`, else the `mail.default.from` parameter.
-- `SmtpDelivery` (base) talks SMTP through `lettre`: an HTML part and a plain text one derived from it, attachments read from the attachment store, `Message-Id` kept. SMTP runs inside a request only for Test Connection, Send Now and the signup emails, as in Odoo; everything else goes through the queue.
+- `SmtpDelivery` (base) talks SMTP through `lettre`: an HTML part and a plain text one derived from it, attachments read from the attachment store, `Message-Id` kept. SMTP runs inside a request only for Test Connection, Send Now and the signup emails; everything else goes through the queue.
 - Success: `sent` (deleted with `auto_delete`, as notification emails are), its notifications `sent`. A temporary failure (a 4xx reply, a server down or too slow) keeps the email outgoing with `retry_count` + 1 and `scheduled_date` 5, 10... minutes later, up to `MailQueue::MAX_RETRIES` (3) attempts; any other failure, or the last attempt, makes it `exception` with the reason, its notifications `exception`. Retry queues it again; Cancel stops it.
 
-Odoo's incoming mail (fetchmail, mail gateway, aliases), bounce handling, blacklist, mass mailing and DKIM are not there.
+The incoming mail (fetchmail, mail gateway, aliases), bounce handling, blacklist, mass mailing and DKIM are not there.
 
 ## Templates
 
-`mail.template.send_mail` renders the subject, body, sender, recipients and language for the record and queues a `mail.mail` of type `email_outgoing`. Every template goes through `QwebTemplateRenderer::render` (`docs/13-reports.md`), as Odoo's `mail.render.mixin`: the body is QWeb (`<p>Dear <t t-out="object.name"/></p>`, `<a t-att-href="ctx.get('signup_url')">`), the other texts are inline templates (`{{ object.partner_id.email }}`, `{{ object.email || 'default' }}`). Templates see `object` (the record), `ctx` (a dict of what the caller gives), `user`, `res_company`, `lang` and `time`. The body is kept as written, directives included; the email it renders is sanitized. `lang` (`{{ object.lang }}`) picks the language the template's translatable texts are read in.
+`mail.template.send_mail` renders the subject, body, sender, recipients and language for the record and queues a `mail.mail` of type `email_outgoing`. Every template goes through `QwebTemplateRenderer::render` (`docs/13-reports.md`): the body is QWeb (`<p>Dear <t t-out="object.name"/></p>`, `<a t-att-href="ctx.get('signup_url')">`), the other texts are inline templates (`{{ object.partner_id.email }}`, `{{ object.email || 'default' }}`). Templates see `object` (the record), `ctx` (a dict of what the caller gives), `user`, `res_company`, `lang` and `time`. The body is kept as written, directives included; the email it renders is sanitized. `lang` (`{{ object.lang }}`) picks the language the template's translatable texts are read in.
 
 ## Invitations and password resets (`auth_signup`)
 
-- **Invite New Users** in General Settings (Odoo's `res_config_invite_users`): `res.users.web_create_users` (base) creates a user per address (login, email and name are the address); `auth_signup` overrides it to email each one `auth_signup.set_password_email`. The widget lists the users who never logged in.
+- **Invite New Users** in General Settings: `res.users.web_create_users` (base) creates a user per address (login, email and name are the address); `auth_signup` overrides it to email each one `auth_signup.set_password_email`. The widget lists the users who never logged in.
 - **Send an Invitation Email** / **Send Password Reset Instructions** on the user form (`action_reset_password`): users who never logged in (`state = new`) get the invitation, the others `auth_signup.reset_password_email`. The emails are sent at once.
 - **Reset Password** on the login page: `POST /api/v1/auth/reset_password` emails a link to the user of that login or email; unknown logins send nothing and the page says the same.
-- A link is `<web.base.url>/reset-password?token=<token>`. The token is 32 random bytes; the contact keeps only its SHA-256 (`signup_token`), its kind (`signup_type`) and when it expires (`signup_expiration`: `auth_signup.signup.validity.hours`, 144, for invitations; `auth_signup.reset_password.validity.hours`, 4, for resets). Odoo 17+ signs its tokens instead of storing them; both expire and both stop working once used. Setting the password spends the token and logs the user in.
-- `web.base.url` is saved when an administrator logs in (the address the request came to, through `X-Forwarded-Host` and `X-Forwarded-Proto`), unless `web.base.url.freeze` is set, as in Odoo.
+- A link is `<web.base.url>/reset-password?token=<token>`. The token is 32 random bytes; the contact keeps only its SHA-256 (`signup_token`), its kind (`signup_type`) and when it expires (`signup_expiration`: `auth_signup.signup.validity.hours`, 144, for invitations; `auth_signup.reset_password.validity.hours`, 4, for resets). Signed tokens would avoid storing them; stored ones expire and stop working once used just the same. Setting the password spends the token and logs the user in.
+- `web.base.url` is saved when an administrator logs in (the address the request came to, through `X-Forwarded-Host` and `X-Forwarded-Proto`), unless `web.base.url.freeze` is set.
 
-Odoo's portal sign up, unregistered user reminders and the B2C invitation scope are not there.
+The portal sign up, unregistered user reminders and the B2C invitation scope are not there.
 
 ## Screens
 
 | Screen | URL | Menu |
 |---|---|---|
 | The chatter of contacts | `/crisol/contacts/5` | |
-| Inbox | `/crisol/inbox` | the systray's messages |
-| My Activities | `/crisol/my-activities[?model=res.partner]` | the systray's activity menu |
-| Set or reset a password | `/reset-password[?token=…]` | the login page's Reset Password |
+| Inbox | `/crisol/inbox` | The systray's messages |
+| My Activities | `/crisol/my-activities[?model=res.partner]` | The systray's activity menu |
+| Set or reset a password | `/reset-password[?token=…]` | The login page's Reset Password |
 | Emails | `/crisol/emails` | Settings ▸ Technical ▸ Email ▸ Emails |
 | Outgoing Mail Servers | `/crisol/mail-servers` | Settings ▸ Technical ▸ Email ▸ Outgoing Mail Servers |
 | Email Templates | `/crisol/email-templates` | Settings ▸ Technical ▸ Email ▸ Email Templates |
 | Messages, Subtypes, Tracking Values, Notifications, Followers | `/crisol/messages`, `/crisol/message-subtypes`, `/crisol/tracking-values`, `/crisol/notifications`, `/crisol/followers` | Settings ▸ Technical ▸ Discuss |
 | Activity Overview, Activity Types | `/crisol/activity-overview`, `/crisol/activity-types` | Settings ▸ Technical ▸ Activities |
 
-Like the rest of Technical, those menus show in developer mode; the menus keep Odoo 19's identifiers and sequences (`base.menu_email`, `mail.mail_menu_technical`, `mail.menu_mail_activities_section`...).
+Like the rest of Technical, those menus show in developer mode; the menus keep the identifiers and sequences (`base.menu_email`, `mail.mail_menu_technical`, `mail.menu_mail_activities_section`...).
 
 ## Web client
 
-`web/src/app/addons/mail/chatter/chatterPanel.ts` asks `mail_thread_data`; the form shows it only for models that inherit `mail.thread` (others have no chatter, as in Odoo). Odoo 20's layout, in one row: Send message, Log note and Activity, then the paperclip and the followers (Follow or Unfollow, Add Followers, Edit subscription, remove); the planned activities (deadline in the color of their state, Mark Done with feedback, Edit and Cancel in the activity's popup form `mail.mail_activity_view_form_popup`); then the messages by day, discussions in a bubble, notes marked, tracked changes as old → new (field). The composer (`chatterComposer.ts`) sends with Ctrl+Enter, attaches files to the record, and suggests contacts after `@` (`mentionQuery.ts`). The systray's messages (`addons/mail/systray/inboxButton.ts`) and activity menu (`addons/mail/systray/activityMenu.ts`), in Odoo's order, are registered by the `mail` addon (`provideMail()`), so they show only while `mail` is installed. `display_notification` answers show as toasts.
+`web/src/app/addons/mail/chatter/chatterPanel.ts` asks `mail_thread_data`; the form shows it only for models that inherit `mail.thread` (others have no chatter). The layout, in one row: Send message, Log note and Activity, then the paperclip and the followers (Follow or Unfollow, Add Followers, Edit subscription, remove); the planned activities (deadline in the color of their state, Mark Done with feedback, Edit and Cancel in the activity's popup form `mail.mail_activity_view_form_popup`); then the messages by day, discussions in a bubble, notes marked, tracked changes as old → new (field). The composer (`chatterComposer.ts`) sends with Ctrl+Enter, attaches files to the record, and suggests contacts after `@` (`mentionQuery.ts`). The systray's messages (`addons/mail/systray/inboxButton.ts`) and activity menu (`addons/mail/systray/activityMenu.ts`), in the order, are registered by the `mail` addon (`provideMail()`), so they show only while `mail` is installed. `display_notification` answers show as toasts.
 
 ## Tests
 
