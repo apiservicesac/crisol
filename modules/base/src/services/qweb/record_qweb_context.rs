@@ -3,8 +3,8 @@ use std::sync::Arc;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use crisol_core::{BoxFuture, CrisolError, Domain, FieldKind, Value};
-use crisol_orm::{Environment, OrmError, SearchOptions};
+use crisol_core::{BoxFuture, CrisolError, Domain, FieldDefinition, FieldKind, Value};
+use crisol_orm::{Environment, ModelSchema, OrmError, SearchOptions};
 use crisol_qweb::{CompiledTemplate, QwebContext, QwebError, QwebRecords, QwebValue, ValueDisplay};
 use crisol_security::{UserContext, UserContextLoader};
 use serde_json::json;
@@ -14,8 +14,8 @@ use crate::services::{LanguageFormats, QwebFieldFormatter, QwebTemplateStore, Qw
 pub struct RecordQwebContext<'e> {
     environment: &'e mut Environment,
     known_ids: HashMap<String, Vec<i64>>,
-    values: HashMap<(String, i64, String), QwebValue>,
-    contents: HashMap<(String, i64, String), QwebValue>,
+    values: HashMap<(String, String), HashMap<i64, QwebValue>>,
+    contents: HashMap<String, QwebValue>,
     formats: HashMap<String, LanguageFormats>,
     user: Option<UserContext>,
     failure: Option<OrmError>,
@@ -74,17 +74,7 @@ impl<'e> RecordQwebContext<'e> {
             ));
         }
         if name == Self::DISPLAY_NAME && schema.field(name).is_err() {
-            let names = self
-                .environment
-                .display_names(&records.model, &records.ids)
-                .await?;
-            return Ok(records
-                .ids
-                .first()
-                .and_then(|id| names.get(id))
-                .map_or(QwebValue::Boolean(false), |name| {
-                    QwebValue::from(name.as_str())
-                }));
+            return self.display_name(records).await;
         }
         let field = schema.field(name).map_err(|_| {
             CrisolError::Validation(format!(
@@ -103,74 +93,100 @@ impl<'e> RecordQwebContext<'e> {
                 .into());
             }
         };
-        let model = records.model.to_string();
-        let key = (model.clone(), id, name.to_owned());
-        if !self.values.contains_key(&key) {
-            let mut ids: Vec<i64> = self
-                .known_ids
-                .get(&model)
-                .filter(|known| known.contains(&id))
-                .map(|known| {
-                    known
-                        .iter()
-                        .filter(|other| {
-                            !self
-                                .values
-                                .contains_key(&(model.clone(), **other, name.to_owned()))
-                        })
-                        .take(Self::PREFETCH_LIMIT)
-                        .copied()
-                        .collect()
-                })
-                .unwrap_or_default();
-            if !ids.contains(&id) {
-                ids.push(id);
-            }
-            let rows = self
-                .environment
-                .browse(&model, ids)
-                .read(self.environment, &[name])
-                .await?;
-            for row in rows {
-                let Some(row_id) = row.get("id").and_then(Value::as_integer) else {
-                    continue;
-                };
-                let value = QwebValueConverter::convert(
-                    field,
-                    row.get(name).cloned().unwrap_or(Value::Null),
-                );
-                if let QwebValue::Records(linked) = &value {
-                    self.remember(linked);
-                }
-                self.values
-                    .insert((model.clone(), row_id, name.to_owned()), value);
-            }
-        }
-        let value =
-            self.values.get(&key).cloned().ok_or_else(|| {
-                OrmError::missing(format!("Record {model}({id}) does not exist."))
-            })?;
+        let value = self.field_value(field, &records.model, id).await?;
         match (&field.kind, value) {
             (FieldKind::Binary | FieldKind::Image { .. }, QwebValue::Text(reference)) => {
-                self.content(&key, &reference).await
+                self.content(&reference).await
             }
             (_, value) => Ok(value),
         }
     }
 
-    async fn content(
+    async fn display_name(&mut self, records: &QwebRecords) -> Result<QwebValue, OrmError> {
+        let names = self
+            .environment
+            .display_names(&records.model, &records.ids)
+            .await?;
+        Ok(records
+            .ids
+            .first()
+            .and_then(|id| names.get(id))
+            .map_or(QwebValue::Boolean(false), |name| {
+                QwebValue::from(name.as_str())
+            }))
+    }
+
+    async fn field_value(
         &mut self,
-        key: &(String, i64, String),
-        reference: &str,
+        field: &FieldDefinition,
+        model: &str,
+        id: i64,
     ) -> Result<QwebValue, OrmError> {
-        if let Some(content) = self.contents.get(key) {
+        let key = (model.to_owned(), field.name.clone());
+        if !self
+            .values
+            .get(&key)
+            .is_some_and(|read| read.contains_key(&id))
+        {
+            let ids = self.prefetch_ids(&key, id);
+            let rows = self
+                .environment
+                .browse(model, ids)
+                .read(self.environment, &[field.name.as_str()])
+                .await?;
+            let mut read = Vec::with_capacity(rows.len());
+            for row in rows {
+                let Some(row_id) = row.get(ModelSchema::ID).and_then(Value::as_integer) else {
+                    continue;
+                };
+                let value = QwebValueConverter::convert(
+                    field,
+                    row.get(&field.name).cloned().unwrap_or(Value::Null),
+                );
+                if let QwebValue::Records(linked) = &value {
+                    self.remember(linked);
+                }
+                read.push((row_id, value));
+            }
+            self.values.entry(key.clone()).or_default().extend(read);
+        }
+        self.values
+            .get(&key)
+            .and_then(|read| read.get(&id))
+            .cloned()
+            .ok_or_else(|| OrmError::missing(format!("Record {model}({id}) does not exist.")))
+    }
+
+    fn prefetch_ids(&self, key: &(String, String), id: i64) -> Vec<i64> {
+        let read = self.values.get(key);
+        let mut ids: Vec<i64> = self
+            .known_ids
+            .get(&key.0)
+            .filter(|known| known.contains(&id))
+            .map(|known| {
+                known
+                    .iter()
+                    .filter(|other| !read.is_some_and(|read| read.contains_key(other)))
+                    .take(Self::PREFETCH_LIMIT)
+                    .copied()
+                    .collect()
+            })
+            .unwrap_or_default();
+        if !ids.contains(&id) {
+            ids.push(id);
+        }
+        ids
+    }
+
+    async fn content(&mut self, reference: &str) -> Result<QwebValue, OrmError> {
+        if let Some(content) = self.contents.get(reference) {
             return Ok(content.clone());
         }
         let Some(store) = self.environment.services().attachment_store.clone() else {
             return Ok(QwebValue::Boolean(false));
         };
         let content = QwebValue::from(STANDARD.encode(store.load(reference).await?));
-        self.contents.insert(key.clone(), content.clone());
+        self.contents.insert(reference.to_owned(), content.clone());
         Ok(content)
     }
 
