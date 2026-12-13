@@ -36,6 +36,10 @@ pub enum OrmError {
 }
 
 impl OrmError {
+    pub fn missing(message: impl Into<String>) -> Self {
+        CrisolError::Missing(message.into()).into()
+    }
+
     pub(crate) fn unsupported_value(model: &str, field: &str, value: &Value) -> Self {
         CrisolError::Validation(format!("`{model}.{field}` cannot be set from {value:?}")).into()
     }

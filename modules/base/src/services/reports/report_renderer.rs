@@ -1,4 +1,4 @@
-use crisol_core::{CodeTerm, CrisolError, UserMessage};
+use crisol_core::{CodeTerm, UserMessage};
 use crisol_hooks::{PdfDocument, PdfEngines};
 use crisol_orm::{Environment, Operation, OrmError};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue, ValueDisplay};
@@ -51,10 +51,9 @@ impl ReportRenderer {
                 Self::PDF_MIMETYPE,
             ),
             other => {
-                return Err(CrisolError::Missing(format!(
+                return Err(OrmError::missing(format!(
                     "Reports print as html or pdf, not {other}."
-                ))
-                .into());
+                )));
             }
         };
         Ok(ReportOutput {

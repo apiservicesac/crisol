@@ -1,4 +1,4 @@
-use crisol_core::{CrisolError, Domain, ExternalIdentifier, FieldValues, Value};
+use crisol_core::{Domain, ExternalIdentifier, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
@@ -36,9 +36,10 @@ impl ReportDefinition {
         let rows = environment
             .as_superuser(async |environment| Self::search(environment, reference).await)
             .await;
-        let row = rows?.into_iter().next().ok_or_else(|| {
-            CrisolError::Missing(format!("The report {reference} does not exist."))
-        })?;
+        let row = rows?
+            .into_iter()
+            .next()
+            .ok_or_else(|| OrmError::missing(format!("The report {reference} does not exist.")))?;
         let text = |field: &str| row.get(field).and_then(Value::as_text).map(str::to_owned);
         Ok(Self {
             id: row

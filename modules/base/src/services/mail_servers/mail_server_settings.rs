@@ -30,7 +30,7 @@ impl MailServerSettings {
         let row = rows?
             .into_iter()
             .next()
-            .ok_or_else(|| CrisolError::Missing(format!("mail server {server_id} not found")))?;
+            .ok_or_else(|| OrmError::missing(format!("mail server {server_id} not found")))?;
         Self::from_values(&row)
     }
 

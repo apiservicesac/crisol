@@ -37,11 +37,7 @@ impl SequenceNumber {
             .await?;
         let id: i64 = rows
             .first()
-            .ok_or_else(|| {
-                OrmError::Core(CrisolError::Missing(format!(
-                    "no sequence with code `{code}`"
-                )))
-            })?
+            .ok_or_else(|| OrmError::missing(format!("no sequence with code `{code}`")))?
             .try_get(0)?;
         Self::next_by_id(environment, id, date).await
     }
@@ -97,9 +93,9 @@ impl SequenceNumber {
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
             .await?;
-        let row = rows.first().ok_or_else(|| {
-            OrmError::Core(CrisolError::Missing(format!("no sequence with id {id}")))
-        })?;
+        let row = rows
+            .first()
+            .ok_or_else(|| OrmError::missing(format!("no sequence with id {id}")))?;
         Ok(SequenceSettings {
             prefix: row.try_get(0)?,
             suffix: row.try_get(1)?,
@@ -128,7 +124,7 @@ impl SequenceNumber {
             .await?;
         Ok(rows
             .first()
-            .ok_or_else(|| OrmError::Core(CrisolError::Missing(format!("no row {id} in {table}"))))?
+            .ok_or_else(|| OrmError::missing(format!("no row {id} in {table}")))?
             .try_get(0)?)
     }
 
@@ -160,7 +156,7 @@ impl SequenceNumber {
             .await?;
         let row = rows
             .first()
-            .ok_or_else(|| OrmError::Core(CrisolError::Missing("no date range".to_owned())))?;
+            .ok_or_else(|| OrmError::missing("no date range"))?;
         if let (Some(id), Some(start)) = (
             row.try_get::<Option<i64>, _>(0)?,
             row.try_get::<Option<NaiveDate>, _>(1)?,

@@ -146,11 +146,10 @@ impl<'e> RecordQwebContext<'e> {
                     .insert((model.clone(), row_id, name.to_owned()), value);
             }
         }
-        let value = self.values.get(&key).cloned().ok_or_else(|| {
-            OrmError::from(CrisolError::Missing(format!(
-                "Record {model}({id}) does not exist."
-            )))
-        })?;
+        let value =
+            self.values.get(&key).cloned().ok_or_else(|| {
+                OrmError::missing(format!("Record {model}({id}) does not exist."))
+            })?;
         match (&field.kind, value) {
             (FieldKind::Binary | FieldKind::Image { .. }, QwebValue::Text(reference)) => {
                 self.content(&key, &reference).await

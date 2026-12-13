@@ -134,8 +134,9 @@ impl TemplateMailer {
             })
             .await;
         environment.context_mut().set_language(&previous);
-        rows?.into_iter().next().ok_or_else(|| {
-            CrisolError::Missing(format!("Template {template_id} not found.")).into()
-        })
+        rows?
+            .into_iter()
+            .next()
+            .ok_or_else(|| OrmError::missing(format!("Template {template_id} not found.")))
     }
 }

@@ -19,7 +19,7 @@ impl QwebTemplateStore {
         name: &str,
         language: &str,
     ) -> Result<Arc<CompiledTemplate>, OrmError> {
-        let unknown = || CrisolError::Missing(format!("The template {name} does not exist."));
+        let unknown = || OrmError::missing(format!("The template {name} does not exist."));
         let view_id = match name.parse::<i64>() {
             Ok(view_id) => view_id,
             Err(_) => {
