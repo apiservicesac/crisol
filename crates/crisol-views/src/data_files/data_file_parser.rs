@@ -13,7 +13,10 @@ impl DataFileParser {
     const QWEB_ROOT: &'static str = "t";
 
     pub fn parse(source: &str) -> Result<DataFile, ViewError> {
-        let mut root = XmlDocumentParser::parse_keeping_whitespace(source)?;
+        Self::from_element(XmlDocumentParser::parse_keeping_whitespace(source)?)
+    }
+
+    pub fn from_element(mut root: XmlElement) -> Result<DataFile, ViewError> {
         Self::strip_outside_templates(&mut root);
         if !Self::ROOT_ELEMENTS.contains(&root.name.as_str()) {
             return Err(ViewError::InvalidDataFile(format!(

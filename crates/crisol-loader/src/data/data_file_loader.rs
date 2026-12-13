@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use crisol_core::{CrisolError, ExternalIdentifier, FieldValues};
 use crisol_orm::{Environment, ExternalIdentifierRecord, ExternalIdentifierStore, ModuleDataFile};
-use crisol_views::{DataFileParser, DataRecord, XmlDocumentWriter};
+use crisol_views::{DataFileParser, DataRecord, XmlDocumentParser};
 
 use crate::{
     AccessFileImporter, AccessFileReader, CsvDataReader, DataValueConverter, LoadedIdentifiers,
@@ -30,16 +30,14 @@ impl DataFileLoader {
         } else if CsvDataReader::is_csv(&file.path) {
             CsvDataReader::read(&file.path, &file.content)?
         } else {
-            let mut root = AccessFileReader::parse(&file.content)?;
+            let mut root = XmlDocumentParser::parse_keeping_whitespace(&file.content)?;
             let permissions = AccessFileReader::read_xml(&root);
-            if permissions.is_empty() {
-                DataFileParser::parse(&file.content)?.records
-            } else {
+            if !permissions.is_empty() {
                 AccessFileImporter::import(environment, module, &permissions, &mut imported)
                     .await?;
                 AccessFileReader::strip(&mut root);
-                DataFileParser::parse(&XmlDocumentWriter::write(&root))?.records
             }
+            DataFileParser::from_element(root)?.records
         };
         counts.0 += imported.created;
         counts.1 += imported.updated;
