@@ -31,7 +31,8 @@ import { ActionService } from '../../core/actions/actionService';
 import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
 import { CollectionStateStore } from '../search/collectionStateStore';
 import { ControlPanel } from '../controlPanel/controlPanel';
-import { GearMenu, type GearAction } from '../controlPanel/gearMenu';
+import { GearMenu } from '../controlPanel/gearMenu';
+import { FormGearActions } from './formGearActions';
 import { Pager } from '../controlPanel/pager';
 import { StatButtons } from '../controlPanel/statButtons';
 import { FormContext } from './host/formContext';
@@ -78,7 +79,6 @@ import type { LeaveConfirmation } from './host/unsavedChangesGuard';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormView implements LeaveConfirmation {
-  private static readonly boundActionPrefix = 'action:';
   private static readonly threadField = 'message_is_follower';
 
   protected readonly form = inject(FormContext);
@@ -166,39 +166,15 @@ export class FormView implements LeaveConfirmation {
       : [],
   );
 
-  protected readonly gearActions = computed<GearAction[]>(() => {
-    const actions: GearAction[] = [];
-    const active = this.form.state.values()['active'];
-    if (this.fields()['active'] && !this.isNew() && this.capabilities().edit) {
-      actions.push(
-        active === false
-          ? {
-              value: 'unarchive',
-              label: this.transloco.translate('actions.unarchive'),
-              icon: 'unarchive',
-              disabled: false,
-            }
-          : { value: 'archive', label: this.transloco.translate('actions.archive'), icon: 'archive', disabled: false },
-      );
-    }
-    for (const bound of this.actionResolver.boundTo(this.model())) {
-      actions.push({
-        value: `${FormView.boundActionPrefix}${bound.id}`,
-        label: bound.name,
-        icon: 'arrowRight',
-        disabled: this.isNew(),
-      });
-    }
-    if (this.capabilities().delete) {
-      actions.push({
-        value: 'delete',
-        label: this.transloco.translate('actions.delete'),
-        icon: 'trash',
-        disabled: this.isNew(),
-      });
-    }
-    return actions;
-  });
+  protected readonly gearActions = computed(() =>
+    new FormGearActions((key) => this.transloco.translate(key)).build({
+      archivable: this.fields()['active'] !== undefined && !this.isNew() && this.capabilities().edit,
+      archived: this.form.state.values()['active'] === false,
+      isNew: this.isNew(),
+      canDelete: this.capabilities().delete,
+      boundActions: this.actionResolver.boundTo(this.model()),
+    }),
+  );
 
   constructor() {
     this.loader.load({ model: this.model, recordId: this.recordId });
@@ -284,8 +260,9 @@ export class FormView implements LeaveConfirmation {
     if (recordId === null) {
       return;
     }
-    if (value.startsWith(FormView.boundActionPrefix)) {
-      const bound = this.actionResolver.byId(Number(value.slice(FormView.boundActionPrefix.length)));
+    const boundId = FormGearActions.boundActionId(value);
+    if (boundId !== null) {
+      const bound = this.actionResolver.byId(boundId);
       if (bound) {
         await this.actionService.openAction(bound, recordId);
       }
