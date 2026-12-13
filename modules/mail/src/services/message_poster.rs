@@ -8,7 +8,9 @@ use crisol_module_base::models::Partner;
 use crisol_orm::{Attachment, Environment, OrmError};
 use serde_json::json;
 
-use super::{CurrentPartner, FollowerSubscriptions, PostedMessage, RecipientNotifier};
+use super::{
+    CurrentPartner, FollowerSubscriptions, MessageHeader, PostedMessage, RecipientNotifier,
+};
 use crate::models::Message;
 
 pub struct MessagePoster;
@@ -32,6 +34,59 @@ impl MessagePoster {
         if messages.is_empty() {
             return Ok(Vec::new());
         }
+        let header = Self::header(environment, model, messages).await?;
+        let mut rows = Vec::with_capacity(messages.len());
+        let mut attached = Vec::new();
+        for (index, (res_id, posted)) in messages.iter().enumerate() {
+            let mut values = header.values(model, index, *res_id, posted);
+            let attachment_ids =
+                Self::attachable(environment, model, *res_id, &posted.attachment_ids).await?;
+            if !attachment_ids.is_empty() {
+                values.insert(
+                    Message::FIELD_ATTACHMENT_IDS,
+                    Value::Ids(attachment_ids.clone()),
+                );
+                attached.push((*res_id, attachment_ids));
+            }
+            rows.push(values);
+        }
+        let created = environment
+            .as_superuser(async |environment| {
+                Self::create(environment, model, rows, &attached).await
+            })
+            .await;
+        let message_ids = created?;
+        let author_id = header.author_id;
+        if let Some(author_id) = author_id {
+            let commented: Vec<i64> = messages
+                .iter()
+                .filter(|(_, posted)| posted.message_type == PostedMessage::COMMENT)
+                .map(|(res_id, _)| *res_id)
+                .collect();
+            FollowerSubscriptions::subscribe(environment, model, &commented, &[author_id], None)
+                .await?;
+        }
+        let notified: Vec<(i64, i64, i64, &PostedMessage)> = message_ids
+            .iter()
+            .zip(messages)
+            .map(|(message_id, (res_id, posted))| {
+                (
+                    *message_id,
+                    *res_id,
+                    header.subtypes[&posted.subtype],
+                    posted,
+                )
+            })
+            .collect();
+        RecipientNotifier::notify_many(environment, model, &notified, author_id).await?;
+        Ok(message_ids)
+    }
+
+    async fn header(
+        environment: &mut Environment,
+        model: &str,
+        messages: &[(i64, PostedMessage)],
+    ) -> Result<MessageHeader, OrmError> {
         let author_id = CurrentPartner::of(environment).await?;
         let email_from = match author_id {
             Some(author_id) => Self::formatted_email(environment, author_id).await?,
@@ -50,79 +105,13 @@ impl MessagePoster {
             .collect::<BTreeSet<i64>>()
             .into_iter()
             .collect();
-        let record_names = environment.display_names(model, &res_ids).await?;
-        let nonce = Self::nonce();
-        let mut rows = Vec::with_capacity(messages.len());
-        let mut attached = Vec::new();
-        for (index, (res_id, posted)) in messages.iter().enumerate() {
-            let mut values = FieldValues::new()
-                .with("model", model)
-                .with("res_id", *res_id)
-                .with("body", posted.body.as_str())
-                .with("message_type", posted.message_type.as_str())
-                .with("subtype_id", subtypes[&posted.subtype])
-                .with("is_internal", posted.is_note())
-                .with("date", Value::DateTime(Utc::now()))
-                .with(
-                    "message_id",
-                    format!("<{nonce}.{index}-crisol-{model}-{res_id}@crisol>"),
-                );
-            if let Some(record_name) = record_names.get(res_id) {
-                values.insert("record_name", Value::Text(record_name.clone()));
-            }
-            if let Some(subject) = &posted.subject {
-                values.insert("subject", Value::Text(subject.clone()));
-            }
-            if let Some(author_id) = author_id {
-                values.insert("author_id", Value::Integer(author_id));
-            }
-            if let Some(email_from) = &email_from {
-                values.insert("email_from", Value::Text(email_from.clone()));
-            }
-            if !posted.partner_ids.is_empty() {
-                values.insert("partner_ids", Value::Ids(posted.partner_ids.clone()));
-            }
-            if let Some(activity_type_id) = posted.mail_activity_type_id {
-                values.insert("mail_activity_type_id", Value::Integer(activity_type_id));
-            }
-            if !posted.tracking_values.is_empty() {
-                values.insert(
-                    "tracking_value_ids",
-                    Value::Children(posted.tracking_values.clone()),
-                );
-            }
-            let attachment_ids =
-                Self::attachable(environment, model, *res_id, &posted.attachment_ids).await?;
-            if !attachment_ids.is_empty() {
-                values.insert("attachment_ids", Value::Ids(attachment_ids.clone()));
-                attached.push((*res_id, attachment_ids));
-            }
-            rows.push(values);
-        }
-        let created = environment
-            .as_superuser(async |environment| {
-                Self::create(environment, model, rows, &attached).await
-            })
-            .await;
-        let message_ids = created?;
-        if let Some(author_id) = author_id {
-            let commented: Vec<i64> = messages
-                .iter()
-                .filter(|(_, posted)| posted.message_type == PostedMessage::COMMENT)
-                .map(|(res_id, _)| *res_id)
-                .collect();
-            FollowerSubscriptions::subscribe(environment, model, &commented, &[author_id], None)
-                .await?;
-        }
-        let notified: Vec<(i64, i64, i64, &PostedMessage)> = message_ids
-            .iter()
-            .zip(messages)
-            .map(|(message_id, (res_id, posted))| {
-                (*message_id, *res_id, subtypes[&posted.subtype], posted)
-            })
-            .collect();
-        RecipientNotifier::notify_many(environment, model, &notified, author_id).await?;
-        Ok(message_ids)
+        Ok(MessageHeader {
+            author_id,
+            email_from,
+            nonce: Self::nonce(),
+            record_names: environment.display_names(model, &res_ids).await?,
+            subtypes,
+        })
     }
 
     async fn create(
