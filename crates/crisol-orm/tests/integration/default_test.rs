@@ -35,11 +35,11 @@ impl Module for ProjectModule {
 
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(
-            ModelDefinition::new("res.company", "Company")
+            ModelDefinition::new("test.company", "Company")
                 .field(FieldDefinition::char("name").required()),
         );
         registry.model(
-            ModelDefinition::new("res.users", "User")
+            ModelDefinition::new("test.user", "User")
                 .field(FieldDefinition::char("name").required()),
         );
         registry.model(
@@ -47,8 +47,8 @@ impl Module for ProjectModule {
                 .owner("user_id")
                 .company("company_id")
                 .field(FieldDefinition::char("name").required())
-                .field(FieldDefinition::many2one("user_id", "res.users").default_user())
-                .field(FieldDefinition::many2one("company_id", "res.company").default_company())
+                .field(FieldDefinition::many2one("user_id", "test.user").default_user())
+                .field(FieldDefinition::many2one("company_id", "test.company").default_company())
                 .field(FieldDefinition::date("date_start").default_today())
                 .field(FieldDefinition::datetime("assigned_at").default_now())
                 .field(FieldDefinition::char("lang").default_language())
@@ -56,7 +56,7 @@ impl Module for ProjectModule {
                 .field(FieldDefinition::integer("priority").default(1))
                 .field(FieldDefinition::many2many(
                     "follower_ids",
-                    "res.users",
+                    "test.user",
                     "project_task_follower_rel",
                     "task_id",
                     "user_id",
@@ -83,12 +83,15 @@ async fn dynamic_defaults_come_from_the_environment() {
         TestDatabase::synchronized("orm2_dynamic_defaults", &[&ProjectModule], &["project"]).await;
     let mut environment = database.environment().await;
     let company = environment
-        .create("res.company", vec![FieldValues::new().with("name", "Acme")])
+        .create(
+            "test.company",
+            vec![FieldValues::new().with("name", "Acme")],
+        )
         .await
         .unwrap()
         .ids()[0];
     let user = environment
-        .create("res.users", vec![FieldValues::new().with("name", "Ana")])
+        .create("test.user", vec![FieldValues::new().with("name", "Ana")])
         .await
         .unwrap()
         .ids()[0];
@@ -217,7 +220,7 @@ async fn stored_defaults_override_field_defaults() {
     let mut environment = database.environment().await;
     let users = environment
         .create(
-            "res.users",
+            "test.user",
             vec![
                 FieldValues::new().with("name", "Ana"),
                 FieldValues::new().with("name", "Luis"),

@@ -12,7 +12,7 @@ fn view_record_with_inherit_ref_and_arch() {
                 <field name="priority" type="int">20</field>
                 <field name="arch" type="xml">
                     <xpath expr="//field[@name='partner_id']" position="after">
-                        <field name="l10n_pe_document_type"/>
+                        <field name="document_type"/>
                     </xpath>
                 </field>
             </record>
@@ -37,7 +37,7 @@ fn view_record_with_inherit_ref_and_arch() {
     };
     assert_eq!(
         XmlDocumentWriter::write(arch),
-        r#"<xpath expr="//field[@name='partner_id']" position="after"><field name="l10n_pe_document_type"/></xpath>"#
+        r#"<xpath expr="//field[@name='partner_id']" position="after"><field name="document_type"/></xpath>"#
             .replace('\'', "&apos;")
     );
 }
@@ -84,7 +84,7 @@ fn model_extension_with_selection_and_relations() {
         r#"<crisol>
             <model name="lab.sample">
                 <field name="name" type="char" string="Code" required="1"/>
-                <field name="partner_id" type="many2one" comodel="res.partner" string="Customer"/>
+                <field name="partner_id" type="many2one" comodel="test.partner" string="Customer"/>
                 <field name="result_ids" type="one2many" comodel="lab.result" inverse="sample_id"/>
             </model>
             <model inherit="res.config.settings">
@@ -118,7 +118,7 @@ fn model_extension_with_selection_and_relations() {
     assert_eq!(sample.name, "lab.sample");
     assert!(!sample.is_extension);
     assert!(sample.fields[0].required);
-    assert_eq!(sample.fields[1].comodel.as_deref(), Some("res.partner"));
+    assert_eq!(sample.fields[1].comodel.as_deref(), Some("test.partner"));
     assert_eq!(sample.fields[2].inverse.as_deref(), Some("sample_id"));
     assert_eq!(sale_order.name, "sale.order");
     assert!(sale_order.is_extension);
@@ -156,11 +156,11 @@ fn invalid_model_fields_are_rejected() {
         ),
         (r#"<field name="a" type="many2one"/>"#, "needs `comodel`"),
         (
-            r#"<field name="a" type="char" comodel="res.partner"/>"#,
+            r#"<field name="a" type="char" comodel="test.partner"/>"#,
             "only relational",
         ),
         (
-            r#"<field name="a" type="one2many" comodel="res.partner"/>"#,
+            r#"<field name="a" type="one2many" comodel="test.partner"/>"#,
             "needs `inverse`",
         ),
         (
@@ -211,7 +211,7 @@ fn invalid_files_are_rejected() {
 #[test]
 fn refs_lists_many2many_identifiers() {
     let data_file = DataFileParser::parse(
-        r#"<crisol><record id="user_admin" model="res.users">
+        r#"<crisol><record id="user_admin" model="test.user">
             <field name="group_ids" refs="base.group_user, base.group_system"/>
         </record></crisol>"#,
     )

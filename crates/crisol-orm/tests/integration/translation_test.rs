@@ -16,7 +16,7 @@ impl Module for CountryModule {
 
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(
-            ModelDefinition::new("res.country", "Country")
+            ModelDefinition::new("test.country", "Country")
                 .order(Order::by("name"))
                 .field(FieldDefinition::char("name").translate().required())
                 .field(FieldDefinition::char("code"))
@@ -28,7 +28,7 @@ impl Module for CountryModule {
 async fn names(environment: &mut Environment, domain: serde_json::Value) -> Vec<String> {
     let domain = DomainParser::parse(&domain).unwrap();
     environment
-        .search_read("res.country", &domain, &["name"], &SearchOptions::new())
+        .search_read("test.country", &domain, &["name"], &SearchOptions::new())
         .await
         .unwrap()
         .iter()
@@ -79,7 +79,7 @@ async fn translatable_fields_read_write_search_and_order_by_language() {
     let mut environment = database.environment().await;
     let countries = environment
         .create(
-            "res.country",
+            "test.country",
             vec![
                 FieldValues::new()
                     .with("name", "Germany")
@@ -98,19 +98,19 @@ async fn translatable_fields_read_write_search_and_order_by_language() {
         .await
         .with_context(|context| context.with_language("es_PE"));
     spanish
-        .browse("res.country", vec![ids[0]])
+        .browse("test.country", vec![ids[0]])
         .write(&mut spanish, FieldValues::new().with("name", "Alemania"))
         .await
         .unwrap();
     spanish.context_mut().set_language("es");
     spanish
-        .browse("res.country", vec![ids[1]])
+        .browse("test.country", vec![ids[1]])
         .write(&mut spanish, FieldValues::new().with("name", "Perú"))
         .await
         .unwrap();
     spanish.context_mut().set_language("es_PE");
     spanish
-        .browse("res.country", vec![ids[2]])
+        .browse("test.country", vec![ids[2]])
         .write(
             &mut spanish,
             FieldValues::new()
@@ -139,7 +139,7 @@ async fn translatable_fields_read_write_search_and_order_by_language() {
             .is_empty()
     );
     let note = &spanish
-        .browse("res.country", vec![ids[2]])
+        .browse("test.country", vec![ids[2]])
         .read(&mut spanish, &["note"])
         .await
         .unwrap()[0];
@@ -160,7 +160,7 @@ async fn translatable_fields_read_write_search_and_order_by_language() {
     );
     let groups = english
         .read_group(
-            "res.country",
+            "test.country",
             &crisol_core::Domain::all(),
             &GroupBy::field("name"),
             &[],
@@ -185,7 +185,7 @@ async fn translatable_fields_read_write_search_and_order_by_language() {
         .with_context(|context| context.with_language("es_PE"));
     let chile = created_in_spanish
         .create(
-            "res.country",
+            "test.country",
             vec![FieldValues::new().with("name", "Chile")],
         )
         .await
@@ -279,7 +279,7 @@ async fn a_field_that_becomes_translatable_keeps_its_text_as_english() {
         }
         fn register(&self, registry: &mut RegistryBuilder) {
             registry.model(
-                ModelDefinition::new("res.country", "Country")
+                ModelDefinition::new("test.country", "Country")
                     .field(FieldDefinition::char("name").required()),
             );
         }
@@ -288,7 +288,10 @@ async fn a_field_that_becomes_translatable_keeps_its_text_as_english() {
         TestDatabase::synchronized("orm2_translatable_column", &[&PlainModule], &["plain"]).await;
     let mut environment = database.environment().await;
     let peru = environment
-        .create("res.country", vec![FieldValues::new().with("name", "Peru")])
+        .create(
+            "test.country",
+            vec![FieldValues::new().with("name", "Peru")],
+        )
         .await
         .unwrap();
     environment.commit().await.unwrap();
@@ -302,14 +305,14 @@ async fn a_field_that_becomes_translatable_keeps_its_text_as_english() {
     let report = crisol_orm::SchemaSynchronizer::synchronize(&mut environment)
         .await
         .unwrap();
-    assert_eq!(report.columns_translated, ["res_country.name"]);
+    assert_eq!(report.columns_translated, ["test_country.name"]);
     let again = crisol_orm::SchemaSynchronizer::synchronize(&mut environment)
         .await
         .unwrap();
     assert!(again.columns_translated.is_empty());
     environment.context_mut().set_language("es_PE");
     let row = &environment
-        .browse("res.country", peru.ids().to_vec())
+        .browse("test.country", peru.ids().to_vec())
         .read(&mut environment, &["name"])
         .await
         .unwrap()[0];

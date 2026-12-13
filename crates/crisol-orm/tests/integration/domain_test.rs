@@ -28,7 +28,7 @@ async fn seeded() -> (TestDatabase, Environment) {
     let mut environment = database.environment().await;
     let partners = environment
         .create(
-            "res.partner",
+            "test.partner",
             vec![
                 FieldValues::new().with("name", "Acme").with("city", "Lima"),
                 FieldValues::new()
@@ -64,7 +64,7 @@ async fn odoo_null_semantics() {
     assert_eq!(
         names(
             &mut environment,
-            "res.partner",
+            "test.partner",
             json!([["city", "!=", "Lima"]])
         )
         .await,
@@ -73,7 +73,7 @@ async fn odoo_null_semantics() {
     assert_eq!(
         names(
             &mut environment,
-            "res.partner",
+            "test.partner",
             json!([["city", "=", false]])
         )
         .await,
@@ -82,7 +82,7 @@ async fn odoo_null_semantics() {
     assert_eq!(
         names(
             &mut environment,
-            "res.partner",
+            "test.partner",
             json!([["city", "in", ["Lima", false]]])
         )
         .await,
@@ -91,16 +91,20 @@ async fn odoo_null_semantics() {
     assert_eq!(
         names(
             &mut environment,
-            "res.partner",
+            "test.partner",
             json!([["city", "not in", ["Lima"]]])
         )
         .await,
         ["Beta", "Gamma"]
     );
     assert!(
-        names(&mut environment, "res.partner", json!([["city", "in", []]]))
-            .await
-            .is_empty()
+        names(
+            &mut environment,
+            "test.partner",
+            json!([["city", "in", []]])
+        )
+        .await
+        .is_empty()
     );
 }
 
@@ -110,7 +114,7 @@ async fn patterns_and_boolean_logic() {
     assert_eq!(
         names(
             &mut environment,
-            "res.partner",
+            "test.partner",
             json!([["name", "ilike", "a"]])
         )
         .await,
@@ -119,7 +123,7 @@ async fn patterns_and_boolean_logic() {
     assert_eq!(
         names(
             &mut environment,
-            "res.partner",
+            "test.partner",
             json!([["name", "=ilike", "a%"]])
         )
         .await,
@@ -128,7 +132,7 @@ async fn patterns_and_boolean_logic() {
     assert_eq!(
         names(
             &mut environment,
-            "res.partner",
+            "test.partner",
             json!([["name", "ilike", "100%"]])
         )
         .await,
@@ -137,7 +141,7 @@ async fn patterns_and_boolean_logic() {
     assert_eq!(
         names(
             &mut environment,
-            "res.partner",
+            "test.partner",
             json!(["|", ["city", "=", "Lima"], "!", ["name", "like", "Gam"]])
         )
         .await,
@@ -160,7 +164,7 @@ async fn relational_paths_and_any() {
     assert_eq!(
         names(
             &mut environment,
-            "res.partner",
+            "test.partner",
             json!([["name", "!=", "x"], ["company_id", "=", false]])
         )
         .await
@@ -183,7 +187,7 @@ async fn company_rule_filters_other_companies() {
     let (database, mut environment) = seeded().await;
     let companies = environment
         .create(
-            "res.company",
+            "test.company",
             vec![
                 FieldValues::new().with("name", "One"),
                 FieldValues::new().with("name", "Two"),
@@ -194,7 +198,7 @@ async fn company_rule_filters_other_companies() {
     let (one, two) = (companies.ids()[0], companies.ids()[1]);
     environment
         .create(
-            "res.partner",
+            "test.partner",
             vec![
                 FieldValues::new()
                     .with("name", "Only one")
@@ -205,7 +209,7 @@ async fn company_rule_filters_other_companies() {
         .unwrap();
     environment
         .create(
-            "res.partner",
+            "test.partner",
             vec![
                 FieldValues::new()
                     .with("name", "Only two")
@@ -221,7 +225,7 @@ async fn company_rule_filters_other_companies() {
         .with_context(|context| context.with_companies(vec![one]));
     let visible = names(
         &mut scoped,
-        "res.partner",
+        "test.partner",
         json!([["name", "=like", "Only%"]]),
     )
     .await;

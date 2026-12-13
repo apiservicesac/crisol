@@ -31,7 +31,10 @@ async fn override_runs_around_the_original_like_super() {
 
     let mut environment = database.environment().await;
     let partner = environment
-        .create("res.partner", vec![FieldValues::new().with("name", "Acme")])
+        .create(
+            "test.partner",
+            vec![FieldValues::new().with("name", "Acme")],
+        )
         .await
         .unwrap();
     let orders = environment

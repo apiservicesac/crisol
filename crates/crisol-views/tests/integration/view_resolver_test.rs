@@ -38,11 +38,11 @@ fn sale_views() -> Vec<ViewDefinition> {
             r#"<field name="partner_id" position="after"><field name="warehouse_id"/></field>"#,
         ),
         view(
-            "l10n_pe.view_order_form",
+            "localization.view_order_form",
             Some("sale.view_order_form"),
             10,
             3,
-            r#"<field name="partner_id" position="after"><field name="l10n_pe_document_type"/></field>"#,
+            r#"<field name="partner_id" position="after"><field name="document_type"/></field>"#,
         ),
         view(
             "sale_margin.view_order_form",
@@ -66,7 +66,7 @@ fn extensions_apply_by_priority_then_load_order_depth_first() {
     let resolver = ViewResolver::new(sale_views());
     assert_eq!(
         resolved(&resolver, "sale.view_order_form"),
-        r#"<form><field name="partner_id"/><field name="warehouse_id"/><field name="incoterm"/><field name="margin"/><field name="l10n_pe_document_type"/></form>"#
+        r#"<form><field name="partner_id"/><field name="warehouse_id"/><field name="incoterm"/><field name="margin"/><field name="document_type"/></form>"#
     );
 }
 

@@ -4,7 +4,7 @@ use crisol_core::{CrisolError, FieldValues, Value};
 use crisol_macros::model;
 use rust_decimal::Decimal;
 
-#[model(name = "res.partner")]
+#[model(name = "test.partner")]
 pub struct Partner {
     pub name: String,
 }
@@ -80,7 +80,7 @@ fn from_values_converts_every_field() {
     assert_eq!(invoice.follower_ids.ids(), [42]);
     assert_eq!(
         format!("{:?}", invoice.partner_id),
-        "Many2one<res.partner>(Some(42))"
+        "Many2one<test.partner>(Some(42))"
     );
 }
 

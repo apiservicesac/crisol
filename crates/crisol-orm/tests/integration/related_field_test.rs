@@ -15,26 +15,26 @@ impl Module for ContactsModule {
 
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(
-            ModelDefinition::new("res.country", "Country")
+            ModelDefinition::new("test.country", "Country")
                 .field(FieldDefinition::char("name").translate())
                 .field(FieldDefinition::char("code")),
         );
         registry.model(
-            ModelDefinition::new("res.partner", "Contact")
+            ModelDefinition::new("test.partner", "Contact")
                 .field(FieldDefinition::char("name").required())
                 .field(FieldDefinition::selection(
                     "lang",
                     &[("en_US", "English"), ("es_PE", "Spanish (PE)")],
                 ))
-                .field(FieldDefinition::many2one("country_id", "res.country")),
+                .field(FieldDefinition::many2one("country_id", "test.country")),
         );
         registry.model(
             ModelDefinition::new("sale.order", "Order")
                 .field(FieldDefinition::char("name").required())
-                .field(FieldDefinition::many2one("partner_id", "res.partner"))
+                .field(FieldDefinition::many2one("partner_id", "test.partner"))
                 .field(FieldDefinition::selection("partner_lang", &[]).related("partner_id.lang"))
                 .field(
-                    FieldDefinition::many2one("partner_country_id", "res.country")
+                    FieldDefinition::many2one("partner_country_id", "test.country")
                         .related("partner_id.country_id"),
                 )
                 .field(FieldDefinition::char("country_code").related("partner_id.country_id.code"))
@@ -49,7 +49,7 @@ async fn seeded() -> (TestDatabase, Environment, Vec<i64>, Vec<i64>) {
     let mut environment = database.environment().await;
     let countries = environment
         .create(
-            "res.country",
+            "test.country",
             vec![
                 FieldValues::new().with("name", "Peru").with("code", "PE"),
                 FieldValues::new().with("name", "Chile").with("code", "CL"),
@@ -59,7 +59,7 @@ async fn seeded() -> (TestDatabase, Environment, Vec<i64>, Vec<i64>) {
         .unwrap();
     let partners = environment
         .create(
-            "res.partner",
+            "test.partner",
             vec![
                 FieldValues::new()
                     .with("name", "Ana")
@@ -224,7 +224,7 @@ async fn single_hop_related_fields_write_through() {
         .await
         .unwrap();
     let partner = &environment
-        .browse("res.partner", vec![partners[1]])
+        .browse("test.partner", vec![partners[1]])
         .read(&mut environment, &["lang"])
         .await
         .unwrap()[0];
@@ -253,7 +253,7 @@ async fn single_hop_related_fields_write_through() {
         .await
         .unwrap();
     let partner = &environment
-        .browse("res.partner", vec![partners[0]])
+        .browse("test.partner", vec![partners[0]])
         .read(&mut environment, &["lang"])
         .await
         .unwrap()[0];

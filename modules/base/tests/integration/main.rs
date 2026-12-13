@@ -29,3 +29,4 @@ mod support;
 pub mod technical_test;
 pub mod user_settings_test;
 pub mod users_test;
+pub mod window_action_path_test;

@@ -13,7 +13,7 @@ use crisol_orm::{Attachment, DiskAttachmentStore, Module, OrmError, RegistryBuil
 const PIXEL_PNG: &[u8] = b"\x89\x50\x4e\x47\x0d\x0a\x1a\x0a\x00\x00\x00\x0d\x49\x48\x44\x52\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\x0d\x49\x44\x41\x54\x78\xda\x63\xfc\xcf\xc0\x50\x0f\x00\x04\x85\x01\x80\x84\xa9\x8c\x21\x00\x00\x00\x00\x49\x45\x4e\x44\xae\x42\x60\x82";
 
 #[model(
-    name = "res.country",
+    name = "test.country",
     description = "Country",
     rec_name = "code",
     owner = "create_uid"
@@ -25,7 +25,7 @@ pub struct Country {
 }
 
 #[model(
-    name = "res.partner",
+    name = "test.partner",
     description = "Contact",
     check(
         name = "email_has_at",
@@ -46,9 +46,9 @@ pub struct Partner {
 }
 
 #[model(
-    name = "res.users",
+    name = "test.user",
     description = "User",
-    inherits = "res.partner:partner_id"
+    inherits = "test.partner:partner_id"
 )]
 pub struct User {
     #[field(required)]
@@ -117,9 +117,9 @@ pub struct Task {
     pub r#type: String,
 }
 
-#[extend(model = "res.partner")]
+#[extend(model = "test.partner")]
 pub struct PartnerPeru {
-    pub l10n_pe_ubigeo: Option<String>,
+    pub district_code: Option<String>,
 }
 
 #[methods]
@@ -143,11 +143,11 @@ impl Partner {
 impl PartnerPeru {
     const UBIGEO_LENGTH: CodeTerm = CodeTerm::new("test", "an ubigeo has six digits", file!());
 
-    #[constraint(fields = ["l10n_pe_ubigeo"])]
+    #[constraint(fields = ["district_code"])]
     fn check_ubigeo_length(records: &[FieldValues]) -> Result<(), UserMessage> {
         let invalid = records
             .iter()
-            .filter_map(|record| record.get("l10n_pe_ubigeo").and_then(Value::as_text))
+            .filter_map(|record| record.get("district_code").and_then(Value::as_text))
             .any(|ubigeo| ubigeo.len() != 6);
         if invalid {
             return Err(UserMessage::new(Self::UBIGEO_LENGTH));
@@ -179,7 +179,7 @@ struct PeruModule;
 
 impl Module for PeruModule {
     fn manifest(&self) -> ModuleManifest {
-        ModuleManifest::new("l10n_pe", "1.0.0", "Peru").depends(&["options"])
+        ModuleManifest::new("test_localization", "1.0.0", "Localization").depends(&["options"])
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
@@ -192,7 +192,7 @@ impl Module for PeruModule {
 fn model_options_become_definition_calls() {
     let user = User::definition();
     assert_eq!(user.inherits.len(), 1);
-    assert_eq!(user.inherits[0].parent_model, "res.partner");
+    assert_eq!(user.inherits[0].parent_model, "test.partner");
     assert_eq!(user.inherits[0].link_field, "partner_id");
     let category = Category::definition();
     assert!(category.parent_store);
@@ -335,11 +335,11 @@ async fn macro_declared_options_work_against_the_database() {
     let database = TestDatabase::synchronized(
         "orm2_macro_options",
         &[&OptionsModule, &PeruModule],
-        &["l10n_pe"],
+        &["test_localization"],
     )
     .await;
     let users = database.registry.model(User::NAME).unwrap();
-    assert!(users.field("l10n_pe_ubigeo").unwrap().is_delegated());
+    assert!(users.field("district_code").unwrap().is_delegated());
     assert!(matches!(
         users.field("partner_id").unwrap().kind,
         FieldKind::Many2one {
@@ -413,7 +413,7 @@ async fn macro_declared_options_work_against_the_database() {
     let error = partner
         .write(
             &mut environment,
-            FieldValues::new().with("l10n_pe_ubigeo", "15"),
+            FieldValues::new().with("district_code", "15"),
         )
         .await
         .unwrap_err();

@@ -8,7 +8,7 @@ async fn company_rule_applies_to_read_write_and_unlink_by_id() {
     let mut environment = database.environment().await;
     let companies = environment
         .create(
-            "res.company",
+            "test.company",
             vec![
                 FieldValues::new().with("name", "One"),
                 FieldValues::new().with("name", "Two"),
@@ -19,7 +19,7 @@ async fn company_rule_applies_to_read_write_and_unlink_by_id() {
     let (one, two) = (companies.ids()[0], companies.ids()[1]);
     let partners = environment
         .create(
-            "res.partner",
+            "test.partner",
             vec![
                 FieldValues::new()
                     .with("name", "Mine")
@@ -39,14 +39,14 @@ async fn company_rule_applies_to_read_write_and_unlink_by_id() {
         .environment()
         .await
         .with_context(|context| context.with_companies(vec![one]));
-    let allowed = scoped.browse("res.partner", vec![mine, shared]);
+    let allowed = scoped.browse("test.partner", vec![mine, shared]);
     assert_eq!(allowed.read(&mut scoped, &["name"]).await.unwrap().len(), 2);
     allowed
         .write(&mut scoped, FieldValues::new().with("city", "Lima"))
         .await
         .unwrap();
 
-    let forbidden = scoped.browse("res.partner", vec![mine, theirs]);
+    let forbidden = scoped.browse("test.partner", vec![mine, theirs]);
     let denied = forbidden.read(&mut scoped, &["name"]).await.unwrap_err();
     assert!(
         matches!(denied, OrmError::AccessDenied { ref ids, .. } if ids == &vec![theirs]),

@@ -124,7 +124,7 @@ async fn calls_switch_language_with_t_lang() {
 async fn fields_and_widgets_go_through_the_context() {
     let mut context = FakeContext::new()
         .record(
-            "res.partner",
+            "test.partner",
             1,
             vec![
                 ("name", QwebValue::from("Ana & Co")),
@@ -137,7 +137,7 @@ async fn fields_and_widgets_go_through_the_context() {
         );
     let scope = QwebScope::new().with(
         "doc",
-        QwebValue::Records(QwebRecords::new("res.partner", vec![1])),
+        QwebValue::Records(QwebRecords::new("test.partner", vec![1])),
     );
     assert_eq!(
         render(&mut context, "test.fields", scope).await,

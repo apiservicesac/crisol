@@ -36,7 +36,10 @@ async fn nested_create_computes_lines_and_aggregates_with_a_query_budget() {
     let database = TestDatabase::synchronized("compute_create", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let partner = environment
-        .create("res.partner", vec![FieldValues::new().with("name", "Acme")])
+        .create(
+            "test.partner",
+            vec![FieldValues::new().with("name", "Acme")],
+        )
         .await
         .unwrap();
     let before = environment.query_count();
@@ -64,7 +67,10 @@ async fn editing_moving_and_deleting_lines_keeps_totals_right() {
     let database = TestDatabase::synchronized("compute_write", &[&SalesModule], &["sales"]).await;
     let mut environment = database.environment().await;
     let partner = environment
-        .create("res.partner", vec![FieldValues::new().with("name", "Acme")])
+        .create(
+            "test.partner",
+            vec![FieldValues::new().with("name", "Acme")],
+        )
         .await
         .unwrap();
     let partner_id = partner.ids()[0];

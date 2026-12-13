@@ -5,7 +5,7 @@ use crate::support::FakeContext;
 #[tokio::test]
 async fn inline_templates_insert_values_with_defaults() {
     let mut context = FakeContext::new().record(
-        "res.users",
+        "test.user",
         7,
         vec![
             ("name", QwebValue::from("Ana <Admin>")),
@@ -14,7 +14,7 @@ async fn inline_templates_insert_values_with_defaults() {
     );
     let scope = QwebScope::new().with(
         "object",
-        QwebValue::Records(QwebRecords::new("res.users", vec![7])),
+        QwebValue::Records(QwebRecords::new("test.user", vec![7])),
     );
     let template =
         InlineTemplate::parse("Hello {{ object.name }} <{{ object.email || 'no email' }}>")

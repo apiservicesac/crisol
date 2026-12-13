@@ -173,7 +173,7 @@ crisol/
 │   ├── crisol-cli/               # `crisol` binary: one ModuleCatalog; bench behind the `bench` feature
 │   ├── crisol-testkit/           # tests only: a database per test, cloned from templates named after
 │   │                             # a fingerprint of the sources (SourceFingerprint); QueryBudget, SmtpCatcher
-│   └── crisol-test-fixtures/     # tests only: the «sales» example module the ORM and macro tests share
+│   └── crisol-test-fixtures/     # tests only: the «sales» example module (test.partner, test.company, sale.order) the ORM and macro tests share
 ├── modules/
 │   ├── base/                     # models/ and services/ by domain (partners, companies, currencies,
 │   │                             # countries, languages, users, permissions, precisions, ir_ui, automation,

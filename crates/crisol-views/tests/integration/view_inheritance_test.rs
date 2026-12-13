@@ -45,11 +45,10 @@ fn xpath_after_partner_id() {
 
 #[test]
 fn shorthand_field_after_vat_as_single_spec_root() {
-    let result = inherit(
-        r#"<field name="vat" position="after"><field name="l10n_pe_document_type"/></field>"#,
-    )
-    .expect("applied");
-    assert!(result.contains(r#"<field name="vat"/><field name="l10n_pe_document_type"/></group>"#));
+    let result =
+        inherit(r#"<field name="vat" position="after"><field name="document_type"/></field>"#)
+            .expect("applied");
+    assert!(result.contains(r#"<field name="vat"/><field name="document_type"/></group>"#));
 }
 
 #[test]
@@ -120,11 +119,11 @@ fn attributes_set_and_remove() {
     let result = inherit(
         r#"<field name="partner_id" position="attributes">
             <attribute name="readonly">state != 'draft'</attribute>
-            <attribute name="widget">res_partner_many2one</attribute>
+            <attribute name="widget">test_partner_many2one</attribute>
         </field>"#,
     )
     .expect("applied");
-    assert!(result.contains(r#"<field name="partner_id" readonly="state != &apos;draft&apos;" widget="res_partner_many2one"/>"#));
+    assert!(result.contains(r#"<field name="partner_id" readonly="state != &apos;draft&apos;" widget="test_partner_many2one"/>"#));
 
     let removed =
         inherit(r#"<field name="state" position="attributes"><attribute name="widget"/></field>"#)

@@ -7,7 +7,7 @@ fn parses_nested_elements_with_ordered_attributes() {
         <!-- sale order -->
         <form string="Sales Order" create="false">
             <sheet>
-                <field name="partner_id" widget="res_partner_many2one"/>
+                <field name="partner_id" widget="test_partner_many2one"/>
             </sheet>
         </form>"#,
     )
@@ -21,7 +21,7 @@ fn parses_nested_elements_with_ordered_attributes() {
     assert_eq!(names, ["string", "create"]);
     assert_eq!(form.children.len(), 1);
     let field = form.element_at(&[0, 0]).expect("field");
-    assert_eq!(field.attribute("widget"), Some("res_partner_many2one"));
+    assert_eq!(field.attribute("widget"), Some("test_partner_many2one"));
 }
 
 #[test]

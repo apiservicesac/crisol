@@ -100,49 +100,49 @@ async fn markup_concatenation_escapes_text() {
 async fn recordsets_read_filter_map_and_sort_through_the_context() {
     let mut context = FakeContext::new()
         .record(
-            "res.partner",
+            "test.partner",
             1,
             vec![
                 ("name", QwebValue::from("Ana")),
                 ("city", QwebValue::from("Lima")),
                 (
                     "parent_id",
-                    QwebValue::Records(QwebRecords::new("res.partner", vec![3])),
+                    QwebValue::Records(QwebRecords::new("test.partner", vec![3])),
                 ),
             ],
         )
         .record(
-            "res.partner",
+            "test.partner",
             2,
             vec![
                 ("name", QwebValue::from("Luis")),
                 ("city", QwebValue::Boolean(false)),
                 (
                     "parent_id",
-                    QwebValue::Records(QwebRecords::new("res.partner", vec![3])),
+                    QwebValue::Records(QwebRecords::new("test.partner", vec![3])),
                 ),
             ],
         )
         .record(
-            "res.partner",
+            "test.partner",
             3,
             vec![
                 ("name", QwebValue::from("Andes SAC")),
                 ("city", QwebValue::from("Cusco")),
                 (
                     "parent_id",
-                    QwebValue::Records(QwebRecords::new("res.partner", vec![])),
+                    QwebValue::Records(QwebRecords::new("test.partner", vec![])),
                 ),
             ],
         );
     let scope = QwebScope::new().with(
         "partners",
-        QwebValue::Records(QwebRecords::new("res.partner", vec![2, 1])),
+        QwebValue::Records(QwebRecords::new("test.partner", vec![2, 1])),
     );
     let render = |value: QwebValue| ValueDisplay::text(&value);
     assert_eq!(
         render(evaluate_in("partners.filtered('city')", &scope, &mut context).await),
-        "res.partner(1,)"
+        "test.partner(1,)"
     );
     assert_eq!(
         render(

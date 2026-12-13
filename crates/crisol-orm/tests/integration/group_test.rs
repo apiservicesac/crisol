@@ -8,7 +8,7 @@ async fn groups_with_counts_sums_and_empty_values_last() {
     let mut environment = database.environment().await;
     let partners = environment
         .create(
-            "res.partner",
+            "test.partner",
             vec![
                 FieldValues::new().with("name", "Acme").with("city", "Lima"),
                 FieldValues::new().with("name", "Beta").with("city", "Lima"),
@@ -62,7 +62,7 @@ async fn groups_with_counts_sums_and_empty_values_last() {
         .unwrap();
 
     let by_city = environment
-        .read_group("res.partner", &Domain::all(), &GroupBy::field("city"), &[])
+        .read_group("test.partner", &Domain::all(), &GroupBy::field("city"), &[])
         .await
         .unwrap();
     let summary: Vec<(Value, i64)> = by_city
@@ -111,7 +111,7 @@ async fn groups_with_counts_sums_and_empty_values_last() {
     assert!(
         environment
             .read_group(
-                "res.partner",
+                "test.partner",
                 &Domain::all(),
                 &GroupBy::field("child_ids"),
                 &[]

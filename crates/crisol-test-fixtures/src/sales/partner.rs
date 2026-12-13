@@ -4,7 +4,7 @@ use crisol_macros::model;
 use super::Company;
 
 #[model(
-    name = "res.partner",
+    name = "test.partner",
     description = "Contact",
     order = "name",
     company = "company_id"

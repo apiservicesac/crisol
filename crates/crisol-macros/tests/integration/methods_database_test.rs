@@ -122,7 +122,7 @@ async fn read_as_refuses_a_struct_of_another_model() {
     assert_eq!(
         error.to_string(),
         format!(
-            "validation failed: cannot read `res.partner` records as `{}`",
+            "validation failed: cannot read `test.partner` records as `{}`",
             <SaleOrder as TypedModel>::MODEL
         )
     );

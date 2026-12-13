@@ -37,7 +37,7 @@ impl AccessPolicy for FixedPolicy {
         Box::pin(async move {
             let rule = match (model, operation) {
                 (_, Operation::Create) => AccessRule::denied(model, operation),
-                ("res.partner", _) => AccessRule {
+                ("test.partner", _) => AccessRule {
                     predicate: Some(self.city_predicate()),
                     ..AccessRule::unrestricted(model, operation)
                 },
@@ -57,7 +57,7 @@ impl AccessPolicy for FixedPolicy {
                 ("city".to_owned(), FieldAccessLevel::ReadOnly),
                 ("active".to_owned(), FieldAccessLevel::Hidden),
             ]);
-            Ok(Arc::new(if model == "res.partner" {
+            Ok(Arc::new(if model == "test.partner" {
                 FieldAccess::new(model, levels)
             } else {
                 FieldAccess::unrestricted(model)

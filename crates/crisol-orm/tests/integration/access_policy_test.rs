@@ -11,7 +11,7 @@ async fn an_access_policy_filters_searches_and_guards_every_operation() {
     let mut environment = database.environment().await;
     let partners = environment
         .create(
-            "res.partner",
+            "test.partner",
             vec![
                 FieldValues::new()
                     .with("name", "Lima one")
@@ -34,25 +34,25 @@ async fn an_access_policy_filters_searches_and_guards_every_operation() {
     let mut scoped = database.environment().await.with_access_policy(policy);
 
     let found = scoped
-        .search("res.partner", &Domain::all(), &SearchOptions::new())
+        .search("test.partner", &Domain::all(), &SearchOptions::new())
         .await
         .unwrap();
     assert_eq!(found.ids(), [lima, other_lima]);
     assert_eq!(
         scoped
-            .search_count("res.partner", &Domain::all(), &SearchOptions::new())
+            .search_count("test.partner", &Domain::all(), &SearchOptions::new())
             .await
             .unwrap(),
         2
     );
     let groups = scoped
-        .read_group("res.partner", &Domain::all(), &GroupBy::field("city"), &[])
+        .read_group("test.partner", &Domain::all(), &GroupBy::field("city"), &[])
         .await
         .unwrap();
     assert_eq!(groups.len(), 1);
 
     let records = scoped
-        .browse("res.partner", vec![lima])
+        .browse("test.partner", vec![lima])
         .read(&mut scoped, &[])
         .await
         .unwrap();
@@ -62,7 +62,7 @@ async fn an_access_policy_filters_searches_and_guards_every_operation() {
         "hidden fields are left out"
     );
     let denied = scoped
-        .browse("res.partner", vec![lima, cusco])
+        .browse("test.partner", vec![lima, cusco])
         .read(&mut scoped, &["name"])
         .await
         .unwrap_err();
@@ -73,31 +73,34 @@ async fn an_access_policy_filters_searches_and_guards_every_operation() {
     let hidden_search = Domain::equal("active", json!(true));
     assert!(matches!(
         scoped
-            .search("res.partner", &hidden_search, &SearchOptions::new())
+            .search("test.partner", &hidden_search, &SearchOptions::new())
             .await,
         Err(OrmError::FieldAccessDenied { .. })
     ));
     assert!(matches!(
         scoped
-            .browse("res.partner", vec![lima])
+            .browse("test.partner", vec![lima])
             .write(&mut scoped, FieldValues::new().with("city", "Cusco"))
             .await,
         Err(OrmError::FieldAccessDenied { .. })
     ));
     assert!(matches!(
         scoped
-            .create("res.partner", vec![FieldValues::new().with("name", "New")])
+            .create("test.partner", vec![FieldValues::new().with("name", "New")])
             .await,
         Err(OrmError::OperationDenied { ref operation, .. }) if operation == &Operation::Create
     ));
     assert!(matches!(
         scoped
-            .browse("res.partner", vec![cusco])
+            .browse("test.partner", vec![cusco])
             .unlink(&mut scoped)
             .await,
         Err(OrmError::AccessDenied { .. })
     ));
-    let names = scoped.display_names("res.partner", &[cusco]).await.unwrap();
+    let names = scoped
+        .display_names("test.partner", &[cusco])
+        .await
+        .unwrap();
     assert_eq!(
         names[&cusco], "Cusco",
         "display names are read as the superuser"
@@ -106,19 +109,19 @@ async fn an_access_policy_filters_searches_and_guards_every_operation() {
     scoped
         .as_superuser(async |environment| {
             let everything = environment
-                .search("res.partner", &Domain::all(), &SearchOptions::new())
+                .search("test.partner", &Domain::all(), &SearchOptions::new())
                 .await
                 .unwrap();
             assert_eq!(everything.len(), 3);
             environment
-                .browse("res.partner", vec![cusco])
+                .browse("test.partner", vec![cusco])
                 .write(environment, FieldValues::new().with("city", "Lima"))
                 .await
                 .unwrap();
         })
         .await;
     let records = scoped
-        .browse("res.partner", vec![cusco])
+        .browse("test.partner", vec![cusco])
         .read(&mut scoped, &["city"])
         .await
         .unwrap();
@@ -132,7 +135,7 @@ async fn reads_under_a_policy_keep_their_query_budget() {
     let mut environment = database.environment().await;
     let partners = environment
         .create(
-            "res.partner",
+            "test.partner",
             vec![FieldValues::new().with("name", "Lima").with("city", "Lima")],
         )
         .await
@@ -144,7 +147,7 @@ async fn reads_under_a_policy_keep_their_query_budget() {
     let mut scoped = database.environment().await.with_access_policy(policy);
     let before = scoped.query_count();
     scoped
-        .search("res.partner", &Domain::all(), &SearchOptions::new())
+        .search("test.partner", &Domain::all(), &SearchOptions::new())
         .await
         .unwrap();
     assert!(

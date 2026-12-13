@@ -28,18 +28,18 @@ impl Module for StoredModule {
 
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(
-            ModelDefinition::new("res.country", "Country").field(FieldDefinition::char("code")),
+            ModelDefinition::new("test.country", "Country").field(FieldDefinition::char("code")),
         );
         registry.model(
-            ModelDefinition::new("res.partner", "Contact")
+            ModelDefinition::new("test.partner", "Contact")
                 .field(FieldDefinition::char("name"))
                 .field(FieldDefinition::char("lang"))
-                .field(FieldDefinition::many2one("country_id", "res.country")),
+                .field(FieldDefinition::many2one("country_id", "test.country")),
         );
         registry.model(
             ModelDefinition::new("sale.order", "Order")
                 .field(FieldDefinition::char("name"))
-                .field(FieldDefinition::many2one("partner_id", "res.partner"))
+                .field(FieldDefinition::many2one("partner_id", "test.partner"))
                 .field(
                     FieldDefinition::char("partner_lang")
                         .related("partner_id.lang")
@@ -85,13 +85,13 @@ async fn stored_related_fields_follow_their_sources() {
 
     let mut environment = database.environment().await;
     let peru = environment
-        .create("res.country", vec![FieldValues::new().with("code", "PE")])
+        .create("test.country", vec![FieldValues::new().with("code", "PE")])
         .await
         .unwrap()
         .ids()[0];
     let partners = environment
         .create(
-            "res.partner",
+            "test.partner",
             vec![
                 FieldValues::new()
                     .with("name", "Ana")
@@ -132,7 +132,7 @@ async fn stored_related_fields_follow_their_sources() {
 
     let before = environment.query_count();
     environment
-        .browse("res.partner", vec![partners.ids()[0]])
+        .browse("test.partner", vec![partners.ids()[0]])
         .write(&mut environment, FieldValues::new().with("lang", "es_AR"))
         .await
         .unwrap();
@@ -150,7 +150,7 @@ async fn stored_related_fields_follow_their_sources() {
     );
 
     environment
-        .browse("res.country", vec![peru])
+        .browse("test.country", vec![peru])
         .write(&mut environment, FieldValues::new().with("code", "PER"))
         .await
         .unwrap();
@@ -187,7 +187,7 @@ async fn stored_related_fields_follow_their_sources() {
         .await
         .unwrap();
     let partner = &environment
-        .browse("res.partner", vec![partners.ids()[0]])
+        .browse("test.partner", vec![partners.ids()[0]])
         .read(&mut environment, &["lang"])
         .await
         .unwrap()[0];

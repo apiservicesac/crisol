@@ -20,7 +20,7 @@ async fn create_read_write_unlink() {
     let mut environment = database.environment().await;
     let partners = environment
         .create(
-            "res.partner",
+            "test.partner",
             vec![
                 FieldValues::new().with("name", "Acme").with("city", "Lima"),
                 FieldValues::new().with("name", "Beta"),
@@ -47,7 +47,7 @@ async fn create_read_write_unlink() {
         .unwrap();
     let in_cusco = environment
         .search_count(
-            "res.partner",
+            "test.partner",
             &Domain::equal("city", "Cusco".into()),
             &SearchOptions::new(),
         )
@@ -57,7 +57,7 @@ async fn create_read_write_unlink() {
 
     partners.unlink(&mut environment).await.unwrap();
     let left = environment
-        .search("res.partner", &Domain::all(), &SearchOptions::new())
+        .search("test.partner", &Domain::all(), &SearchOptions::new())
         .await
         .unwrap();
     assert!(left.is_empty());
@@ -69,12 +69,18 @@ async fn validation_rejects_missing_required_and_bad_selection() {
     let mut environment = database.environment().await;
     assert!(
         environment
-            .create("res.partner", vec![FieldValues::new().with("city", "Lima")])
+            .create(
+                "test.partner",
+                vec![FieldValues::new().with("city", "Lima")]
+            )
             .await
             .is_err()
     );
     let partner = environment
-        .create("res.partner", vec![FieldValues::new().with("name", "Acme")])
+        .create(
+            "test.partner",
+            vec![FieldValues::new().with("name", "Acme")],
+        )
         .await
         .unwrap();
     let bad_state = FieldValues::new()

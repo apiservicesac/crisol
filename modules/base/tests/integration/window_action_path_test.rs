@@ -3,12 +3,11 @@ use std::collections::HashSet;
 use crisol_core::{CrisolError, Domain, FieldValues, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_base::models::WindowAction;
-use crisol_module_l10n_pe::L10nPeModule;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use crisol_testkit::TestDatabase;
 
 async fn installed_environment(name: &str) -> (TestDatabase, Environment) {
-    let database = TestDatabase::with_modules(name, &[&BaseModule, &L10nPeModule]).await;
+    let database = TestDatabase::with_modules(name, &[&BaseModule]).await;
     let environment = database.environment().await;
     (database, environment)
 }
@@ -63,7 +62,7 @@ async fn every_shipped_action_has_a_valid_unique_path() {
 }
 
 #[tokio::test]
-async fn paths_follow_odoo_rules() {
+async fn paths_follow_the_reserved_prefixes_and_words() {
     let (_database, mut environment) = installed_environment("action_paths_rules").await;
     let accepted = environment
         .create(

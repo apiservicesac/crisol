@@ -34,7 +34,7 @@ fn malformed_terms_are_refused() {
         "name desc nulls",
         "name desc nulls middle",
         "name desc nulls last please",
-        "name desc; drop table res_users",
+        "name desc; drop table test_user",
     ] {
         assert!(
             matches!(Order::parse(text), Err(CrisolError::InvalidOrder(_))),

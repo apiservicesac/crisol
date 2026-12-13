@@ -36,7 +36,7 @@ impl FieldInverse for Doubled {
     }
 }
 
-#[model(name = "res.partner", description = "Contact", order = "name")]
+#[model(name = "test.partner", description = "Contact", order = "name")]
 pub struct Partner {
     #[field(required, index = "trigram")]
     pub name: String,
@@ -169,7 +169,7 @@ fn relations_point_to_the_comodel_name() {
     assert_eq!(
         field(&definition, "partner_id").kind,
         FieldKind::Many2one {
-            comodel: "res.partner".to_owned(),
+            comodel: "test.partner".to_owned(),
             on_delete: OnDelete::Restrict,
         }
     );

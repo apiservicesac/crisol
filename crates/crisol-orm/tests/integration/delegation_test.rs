@@ -6,40 +6,40 @@ use crisol_core::{
 use crisol_orm::{Environment, Module, RegistryBuilder, SearchOptions};
 use serde_json::json;
 
-struct BaseModule;
+struct TestBaseModule;
 
-impl Module for BaseModule {
+impl Module for TestBaseModule {
     fn manifest(&self) -> ModuleManifest {
-        ModuleManifest::new("base", "1.0.0", "Base")
+        ModuleManifest::new("test_base", "1.0.0", "Test base")
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(
-            ModelDefinition::new("res.country", "Country").field(FieldDefinition::char("code")),
+            ModelDefinition::new("test.country", "Country").field(FieldDefinition::char("code")),
         );
         registry.model(
-            ModelDefinition::new("res.partner", "Contact")
+            ModelDefinition::new("test.partner", "Contact")
                 .field(FieldDefinition::char("name").required())
                 .field(FieldDefinition::char("email"))
                 .field(FieldDefinition::boolean("active").default(true))
-                .field(FieldDefinition::many2one("country_id", "res.country"))
-                .field(FieldDefinition::many2one("parent_id", "res.partner"))
+                .field(FieldDefinition::many2one("country_id", "test.country"))
+                .field(FieldDefinition::many2one("parent_id", "test.partner"))
                 .field(FieldDefinition::one2many(
                     "child_ids",
-                    "res.partner",
+                    "test.partner",
                     "parent_id",
                 )),
         );
         registry.model(
-            ModelDefinition::new("res.users", "User")
-                .inherits("res.partner", "partner_id")
+            ModelDefinition::new("test.user", "User")
+                .inherits("test.partner", "partner_id")
                 .order(Order::by("name"))
                 .field(FieldDefinition::char("login").required())
                 .field(FieldDefinition::boolean("active").default(true)),
         );
         registry.model(
-            ModelDefinition::new("res.users.badge", "Badge")
-                .inherits("res.users", "user_id")
+            ModelDefinition::new("test.user.badge", "Badge")
+                .inherits("test.user", "user_id")
                 .field(FieldDefinition::char("level")),
         );
     }
@@ -49,24 +49,29 @@ struct LocalizationModule;
 
 impl Module for LocalizationModule {
     fn manifest(&self) -> ModuleManifest {
-        ModuleManifest::new("l10n_pe", "1.0.0", "Peru").depends(&["base"])
+        ModuleManifest::new("test_localization", "1.0.0", "Localization").depends(&["test_base"])
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.extend(
-            ModelExtension::new("res.partner").field(FieldDefinition::char("l10n_pe_ubigeo")),
+            ModelExtension::new("test.partner").field(FieldDefinition::char("district_code")),
         );
     }
 }
 
 async fn database(name: &str) -> TestDatabase {
-    TestDatabase::synchronized(name, &[&BaseModule, &LocalizationModule], &["l10n_pe"]).await
+    TestDatabase::synchronized(
+        name,
+        &[&TestBaseModule, &LocalizationModule],
+        &["test_localization"],
+    )
+    .await
 }
 
 async fn user_logins(environment: &mut Environment, domain: serde_json::Value) -> Vec<String> {
     let domain = DomainParser::parse(&domain).unwrap();
     environment
-        .search_read("res.users", &domain, &["login"], &SearchOptions::new())
+        .search_read("test.user", &domain, &["login"], &SearchOptions::new())
         .await
         .unwrap()
         .iter()
@@ -77,7 +82,7 @@ async fn user_logins(environment: &mut Environment, domain: serde_json::Value) -
 #[tokio::test]
 async fn the_registry_exposes_delegated_fields() {
     let database = database("orm2_delegation_registry").await;
-    let users = database.registry.model("res.users").unwrap();
+    let users = database.registry.model("test.user").unwrap();
     let link = users.field("partner_id").unwrap();
     assert!(link.required && link.has_column());
     assert_eq!(link.index, FieldIndex::Btree);
@@ -90,7 +95,7 @@ async fn the_registry_exposes_delegated_fields() {
     ));
     let name = users.field("name").unwrap();
     assert!(name.is_delegated() && !name.has_column() && name.required);
-    assert!(users.field("l10n_pe_ubigeo").unwrap().is_delegated());
+    assert!(users.field("district_code").unwrap().is_delegated());
     assert!(
         !users.field("active").unwrap().is_delegated(),
         "own fields win"
@@ -109,11 +114,11 @@ async fn the_registry_exposes_delegated_fields() {
             "country_id",
             "parent_id",
             "child_ids",
-            "l10n_pe_ubigeo"
+            "district_code"
         ]
     );
     assert_eq!(users.rec_name(), Some("name"));
-    let badge = database.registry.model("res.users.badge").unwrap();
+    let badge = database.registry.model("test.user.badge").unwrap();
     assert_eq!(
         badge
             .field("email")
@@ -137,19 +142,19 @@ async fn create_and_read_through_the_parent_within_budget() {
             FieldValues::new()
                 .with("name", format!("User {position:04}"))
                 .with("email", format!("user{position}@crisol.dev"))
-                .with("l10n_pe_ubigeo", "150101")
+                .with("district_code", "150101")
                 .with("login", format!("user{position}"))
         })
         .collect();
     let before = environment.query_count();
-    let users = environment.create("res.users", rows).await.unwrap();
+    let users = environment.create("test.user", rows).await.unwrap();
     assert!(
         environment.query_count() - before <= 2,
         "one INSERT for the partners, one for the users"
     );
     let partners = environment
         .search_count(
-            "res.partner",
+            "test.partner",
             &crisol_core::Domain::all(),
             &SearchOptions::new(),
         )
@@ -161,7 +166,7 @@ async fn create_and_read_through_the_parent_within_budget() {
     let rows = users
         .read(
             &mut environment,
-            &["login", "name", "email", "l10n_pe_ubigeo"],
+            &["login", "name", "email", "district_code"],
         )
         .await
         .unwrap();
@@ -171,16 +176,16 @@ async fn create_and_read_through_the_parent_within_budget() {
     );
     assert_eq!(rows[7].get("name"), Some(&Value::from("User 0007")));
     assert_eq!(rows[7].get("email"), Some(&Value::from("user7@crisol.dev")));
-    assert_eq!(rows[7].get("l10n_pe_ubigeo"), Some(&Value::from("150101")));
+    assert_eq!(rows[7].get("district_code"), Some(&Value::from("150101")));
 
     let error = environment
         .create(
-            "res.users",
+            "test.user",
             vec![FieldValues::new().with("login", "nameless")],
         )
         .await
         .unwrap_err();
-    assert!(error.to_string().contains("res.partner.name"), "{error}");
+    assert!(error.to_string().contains("test.partner.name"), "{error}");
 }
 
 #[tokio::test]
@@ -188,13 +193,13 @@ async fn write_search_order_and_unlink_through_the_link() {
     let database = database("orm2_delegation_crud").await;
     let mut environment = database.environment().await;
     let peru = environment
-        .create("res.country", vec![FieldValues::new().with("code", "PE")])
+        .create("test.country", vec![FieldValues::new().with("code", "PE")])
         .await
         .unwrap()
         .ids()[0];
     let users = environment
         .create(
-            "res.users",
+            "test.user",
             vec![
                 FieldValues::new()
                     .with("name", "Zoe")
@@ -210,7 +215,7 @@ async fn write_search_order_and_unlink_through_the_link() {
     let ids = users.ids().to_vec();
 
     environment
-        .browse("res.users", vec![ids[1]])
+        .browse("test.user", vec![ids[1]])
         .write(
             &mut environment,
             FieldValues::new()
@@ -221,7 +226,7 @@ async fn write_search_order_and_unlink_through_the_link() {
         .await
         .unwrap();
     let row = &environment
-        .browse("res.users", vec![ids[1]])
+        .browse("test.user", vec![ids[1]])
         .read(&mut environment, &["name", "login", "partner_id"])
         .await
         .unwrap()[0];
@@ -243,17 +248,17 @@ async fn write_search_order_and_unlink_through_the_link() {
         ["asmith", "zoe"]
     );
     assert_eq!(
-        environment.name_search("res.users", "zo", 5).await.unwrap(),
+        environment.name_search("test.user", "zo", 5).await.unwrap(),
         vec![(ids[0], "Zoe".to_owned())]
     );
 
     environment
-        .browse("res.users", vec![ids[1]])
+        .browse("test.user", vec![ids[1]])
         .unlink(&mut environment)
         .await
         .unwrap();
     let partner = environment
-        .browse("res.partner", vec![partner_id])
+        .browse("test.partner", vec![partner_id])
         .read(&mut environment, &["name"])
         .await
         .unwrap();
@@ -264,7 +269,7 @@ async fn write_search_order_and_unlink_through_the_link() {
     );
 
     let zoe_partner = environment
-        .browse("res.users", vec![ids[0]])
+        .browse("test.user", vec![ids[0]])
         .read(&mut environment, &["partner_id"])
         .await
         .unwrap()[0]
@@ -272,7 +277,7 @@ async fn write_search_order_and_unlink_through_the_link() {
         .and_then(Value::as_integer)
         .unwrap();
     environment
-        .browse("res.partner", vec![zoe_partner])
+        .browse("test.partner", vec![zoe_partner])
         .unlink(&mut environment)
         .await
         .unwrap();
@@ -288,7 +293,7 @@ async fn an_existing_parent_can_be_linked_and_chains_create_every_level() {
     let mut environment = database.environment().await;
     let partner = environment
         .create(
-            "res.partner",
+            "test.partner",
             vec![FieldValues::new().with("name", "Existing")],
         )
         .await
@@ -296,7 +301,7 @@ async fn an_existing_parent_can_be_linked_and_chains_create_every_level() {
         .ids()[0];
     let user = environment
         .create(
-            "res.users",
+            "test.user",
             vec![
                 FieldValues::new()
                     .with("partner_id", partner)
@@ -315,7 +320,7 @@ async fn an_existing_parent_can_be_linked_and_chains_create_every_level() {
 
     let badges = environment
         .create(
-            "res.users.badge",
+            "test.user.badge",
             vec![
                 FieldValues::new()
                     .with("name", "Gold")
@@ -341,7 +346,7 @@ async fn an_existing_parent_can_be_linked_and_chains_create_every_level() {
     let domain = DomainParser::parse(&json!([["name", "=", "Platinum"]])).unwrap();
     assert_eq!(
         environment
-            .search_count("res.partner", &domain, &SearchOptions::new())
+            .search_count("test.partner", &domain, &SearchOptions::new())
             .await
             .unwrap(),
         1
@@ -350,15 +355,20 @@ async fn an_existing_parent_can_be_linked_and_chains_create_every_level() {
 
 #[test]
 fn delegated_fields_belong_to_the_modules_of_the_parent_field() {
-    let registry =
-        RegistryBuilder::build(&[&BaseModule, &LocalizationModule], &["l10n_pe".to_owned()])
-            .unwrap();
-    let users = registry.model("res.users").unwrap();
-    assert_eq!(users.field_modules("login"), ["base"]);
-    assert_eq!(users.field_modules("email"), ["base"]);
-    assert_eq!(users.field_modules("l10n_pe_ubigeo"), ["l10n_pe"]);
-    let badge = registry.model("res.users.badge").unwrap();
-    assert_eq!(badge.field_modules("l10n_pe_ubigeo"), ["l10n_pe"]);
-    let partner = registry.model("res.partner").unwrap();
-    assert_eq!(partner.field_modules("l10n_pe_ubigeo"), ["l10n_pe"]);
+    let registry = RegistryBuilder::build(
+        &[&TestBaseModule, &LocalizationModule],
+        &["test_localization".to_owned()],
+    )
+    .unwrap();
+    let users = registry.model("test.user").unwrap();
+    assert_eq!(users.field_modules("login"), ["test_base"]);
+    assert_eq!(users.field_modules("email"), ["test_base"]);
+    assert_eq!(users.field_modules("district_code"), ["test_localization"]);
+    let badge = registry.model("test.user.badge").unwrap();
+    assert_eq!(badge.field_modules("district_code"), ["test_localization"]);
+    let partner = registry.model("test.partner").unwrap();
+    assert_eq!(
+        partner.field_modules("district_code"),
+        ["test_localization"]
+    );
 }

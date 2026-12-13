@@ -9,5 +9,3 @@
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.access
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.model.access
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.rule
-1 crates/crisol-test-fixtures/src/sales/company.rs res.company
-1 crates/crisol-test-fixtures/src/sales/partner.rs res.partner

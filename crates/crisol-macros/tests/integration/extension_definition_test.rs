@@ -9,7 +9,7 @@ pub struct Currency {
     pub name: String,
 }
 
-#[extend(model = "res.partner")]
+#[extend(model = "test.partner")]
 pub struct PartnerCredit {
     #[field(default = 0, help = "Maximum amount owed")]
     pub credit_limit: Decimal,
@@ -23,7 +23,7 @@ pub struct PartnerCredit {
 
 #[test]
 fn extension_lists_its_fields_for_the_extended_model() {
-    let expected = ModelExtension::new("res.partner")
+    let expected = ModelExtension::new("test.partner")
         .field(
             FieldDefinition::monetary("credit_limit")
                 .string("Credit Limit")
@@ -50,15 +50,19 @@ fn extension_lists_its_fields_for_the_extended_model() {
 
 #[test]
 fn extension_names_and_reads_the_extended_model() {
-    assert_eq!(PartnerCredit::NAME, "res.partner");
-    assert_eq!(<PartnerCredit as TypedModel>::MODEL, "res.partner");
+    assert_eq!(PartnerCredit::NAME, "test.partner");
+    assert_eq!(<PartnerCredit as TypedModel>::MODEL, "test.partner");
     assert_eq!(
         PartnerCredit::FIELD_NAMES,
         ["credit_limit", "vat", "currency_id", "credit_state"]
     );
 }
 
-#[extend(model = "res.partner", owner = "salesperson_id", company = "branch_id")]
+#[extend(
+    model = "test.partner",
+    owner = "salesperson_id",
+    company = "branch_id"
+)]
 pub struct PartnerOwnership {
     pub salesperson_id: Option<i64>,
     pub branch_id: Option<i64>,
