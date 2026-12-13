@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 
 use crisol_core::{
     BoxFuture, ComputeSource, CrisolError, FieldComputation, FieldDefinition, FieldKind, FieldPath,
@@ -9,8 +9,8 @@ use sqlx::Row;
 use crate::access::{NestedWriteGuard, Operation, RecordGuard};
 use crate::records::{
     ChangePropagator, ComputeRunner, ConstraintChecker, DefaultResolver, InverseApplier,
-    ParentPathMaintainer, ReadExecutor, RelatedValues, RelationalValues, SelectionResolver,
-    TransientVacuum, ValuesNormalizer, ValuesValidator, WriteExecutor,
+    LinkedValues, Many2manyTable, ParentPathMaintainer, RelatedValues, RelationalValues,
+    SelectionResolver, TransientVacuum, ValuesNormalizer, ValuesValidator, WriteExecutor,
 };
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError, StoredContent};
@@ -152,32 +152,9 @@ impl CreateExecutor {
             else {
                 continue;
             };
-            let targets: Vec<i64> = rows
-                .iter()
-                .filter_map(|row| row.get(link).and_then(Value::as_integer))
-                .collect::<BTreeSet<i64>>()
-                .into_iter()
-                .collect();
-            let linked: HashMap<i64, Value> =
-                ReadExecutor::read_dependencies(environment, comodel, &targets, [&rest])
-                    .await?
-                    .into_iter()
-                    .filter_map(|record| {
-                        let id = record.get(ModelSchema::ID).and_then(Value::as_integer)?;
-                        Some((
-                            id,
-                            record.get(rest.as_str()).cloned().unwrap_or(Value::Null),
-                        ))
-                    })
-                    .collect();
+            let linked = LinkedValues::read(environment, comodel, rows, link, &rest).await?;
             for (row, input) in rows.iter().zip(inputs.iter_mut()) {
-                let value = row
-                    .get(link)
-                    .and_then(Value::as_integer)
-                    .and_then(|id| linked.get(&id))
-                    .cloned()
-                    .unwrap_or(Value::Null);
-                input.insert(path.as_str(), value);
+                input.insert(path.as_str(), linked.of(row));
             }
         }
         Ok(inputs)
@@ -212,35 +189,12 @@ impl CreateExecutor {
             {
                 continue;
             }
-            let targets: Vec<i64> = rows
-                .iter()
-                .filter_map(|row| row.get(&link.name).and_then(Value::as_integer))
-                .collect::<BTreeSet<i64>>()
-                .into_iter()
-                .collect();
-            let values: HashMap<i64, Value> =
-                ReadExecutor::read_dependencies(environment, comodel, &targets, [&rest])
-                    .await?
-                    .into_iter()
-                    .filter_map(|record| {
-                        let id = record.get(ModelSchema::ID).and_then(Value::as_integer)?;
-                        Some((
-                            id,
-                            record.get(rest.as_str()).cloned().unwrap_or(Value::Null),
-                        ))
-                    })
-                    .collect();
+            let linked = LinkedValues::read(environment, comodel, rows, &link.name, &rest).await?;
             for (row, names) in rows.iter_mut().zip(given) {
-                if names.contains(&field.name) {
-                    continue;
+                if !names.contains(&field.name) {
+                    let value = linked.of(row);
+                    row.insert(&field.name, value);
                 }
-                let value = row
-                    .get(&link.name)
-                    .and_then(Value::as_integer)
-                    .and_then(|id| values.get(&id))
-                    .cloned()
-                    .unwrap_or(Value::Null);
-                row.insert(&field.name, value);
             }
             filled.insert(field.name.clone());
         }
@@ -503,27 +457,8 @@ impl CreateExecutor {
             }
         }
         for (field_name, (owners, targets)) in pairs {
-            let field = schema.field(field_name)?;
-            let FieldKind::Many2many {
-                relation,
-                column,
-                comodel_column,
-                ..
-            } = &field.kind
-            else {
-                return Err(Self::not_relational(schema, field_name));
-            };
-            let mut parameters = SqlParameters::new();
-            let owners = parameters.push_ids(&owners);
-            let targets = parameters.push_ids(&targets);
-            let sql = format!(
-                "INSERT INTO {} ({}, {}) SELECT * FROM unnest({owners}, {targets}) ON CONFLICT DO NOTHING",
-                SqlIdentifier::quote(relation)?,
-                SqlIdentifier::quote(column)?,
-                SqlIdentifier::quote(comodel_column)?
-            );
-            environment
-                .execute(SqlStatement::new(sql, parameters))
+            Many2manyTable::of(schema, field_name)?
+                .link(environment, &owners, &targets)
                 .await?;
         }
         Ok(())

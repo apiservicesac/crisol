@@ -5,6 +5,8 @@ use crisol_core::{
     FieldDefinition, FieldIndex, ModelDefinition, OnDelete, OnchangeMethod, Order,
 };
 
+use super::ComputeOrder;
+
 #[derive(Debug, Clone)]
 pub struct ModelSchema {
     pub name: String,
@@ -182,35 +184,16 @@ impl ModelSchema {
     }
 
     pub(crate) fn same_record_computed_fields(&self) -> impl Iterator<Item = &FieldDefinition> {
-        let mut pending: Vec<&FieldDefinition> = self
-            .fields
-            .iter()
-            .filter(|field| {
-                matches!(
-                    field.computation,
-                    Some(FieldComputation::SameRecord { stored: true, .. })
-                )
-            })
-            .collect();
-        let mut ordered: Vec<&FieldDefinition> = Vec::with_capacity(pending.len());
-        while !pending.is_empty() {
-            let position = pending
-                .iter()
-                .position(|field| {
-                    let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation
-                    else {
-                        return true;
-                    };
-                    !depends.iter().any(|depend| {
-                        pending
-                            .iter()
-                            .any(|other| other.name == depend.as_str() && other.name != field.name)
-                    })
-                })
-                .unwrap_or(0);
-            ordered.push(pending.remove(position));
-        }
-        ordered.into_iter()
+        ComputeOrder::sort(self.stored_same_record_fields()).into_iter()
+    }
+
+    pub(crate) fn stored_same_record_fields(&self) -> impl Iterator<Item = &FieldDefinition> {
+        self.fields.iter().filter(|field| {
+            matches!(
+                field.computation,
+                Some(FieldComputation::SameRecord { stored: true, .. })
+            )
+        })
     }
 
     pub fn owner_field(&self) -> &str {

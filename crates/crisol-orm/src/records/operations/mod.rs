@@ -1,6 +1,7 @@
 mod create_executor;
 mod group_executor;
 mod group_row;
+mod many2many_table;
 mod onchange_executor;
 mod read_executor;
 mod search_executor;
@@ -11,6 +12,7 @@ mod write_executor;
 pub(crate) use create_executor::CreateExecutor;
 pub(crate) use group_executor::GroupExecutor;
 pub use group_row::GroupRow;
+pub(crate) use many2many_table::Many2manyTable;
 pub(crate) use onchange_executor::OnchangeExecutor;
 pub(crate) use read_executor::ReadExecutor;
 pub(crate) use search_executor::SearchExecutor;

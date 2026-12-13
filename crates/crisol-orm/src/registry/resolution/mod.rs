@@ -1,5 +1,6 @@
 mod aggregate_trigger;
 mod check_messages;
+mod compute_order;
 mod constraint_registration;
 mod delegation_resolver;
 mod dependency_path;
@@ -12,6 +13,7 @@ mod trigger_index;
 
 pub(crate) use aggregate_trigger::AggregateTrigger;
 pub(crate) use check_messages::CheckMessages;
+pub(crate) use compute_order::ComputeOrder;
 pub(crate) use constraint_registration::ConstraintRegistration;
 pub(crate) use delegation_resolver::DelegationResolver;
 pub(crate) use dependency_path::DependencyPath;

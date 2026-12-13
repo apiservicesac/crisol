@@ -6,8 +6,8 @@ use crisol_core::{BoxFuture, FieldKind, FieldPath, FieldValues, Value};
 use crate::access::{NestedWriteGuard, Operation, RecordGuard};
 use crate::records::{
     ChangeOrigin, ChangePropagator, ConstraintChecker, CreateExecutor, InverseApplier,
-    ParentPathMaintainer, ReadExecutor, RelatedValues, SelectionResolver, ValuesNormalizer,
-    ValuesValidator,
+    Many2manyTable, ParentPathMaintainer, ReadExecutor, RelatedValues, SelectionResolver,
+    ValuesNormalizer, ValuesValidator,
 };
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, FieldAttachments, ModelSchema, OrmError, RecordObserver};
@@ -293,39 +293,11 @@ impl WriteExecutor {
             (kind, Value::Null) if kind.is_binary() => {
                 FieldAttachments::replace(environment, &schema.name, field_name, ids, None).await?;
             }
-            (
-                FieldKind::Many2many {
-                    relation,
-                    column,
-                    comodel_column,
-                    ..
-                },
-                Value::Ids(linked),
-            ) => {
+            (FieldKind::Many2many { .. }, Value::Ids(linked)) => {
                 let mut seen = BTreeSet::new();
                 let linked: Vec<i64> = linked.into_iter().filter(|id| seen.insert(*id)).collect();
-                let relation = SqlIdentifier::quote(relation)?;
-                let column = SqlIdentifier::quote(column)?;
-                let comodel_column = SqlIdentifier::quote(comodel_column)?;
-                let mut parameters = SqlParameters::new();
-                let placeholder = parameters.push_ids(ids);
-                let delete = format!("DELETE FROM {relation} WHERE {column} = ANY({placeholder})");
-                environment
-                    .execute(SqlStatement::new(delete, parameters))
-                    .await?;
-                let owners: Vec<i64> = ids
-                    .iter()
-                    .flat_map(|id| std::iter::repeat_n(*id, linked.len()))
-                    .collect();
-                let targets: Vec<i64> = ids.iter().flat_map(|_| linked.iter().copied()).collect();
-                let mut parameters = SqlParameters::new();
-                let owners = parameters.push_ids(&owners);
-                let targets = parameters.push_ids(&targets);
-                let insert = format!(
-                    "INSERT INTO {relation} ({column}, {comodel_column}) SELECT * FROM unnest({owners}, {targets})"
-                );
-                environment
-                    .execute(SqlStatement::new(insert, parameters))
+                Many2manyTable::of(schema, field_name)?
+                    .replace(environment, ids, &linked)
                     .await?;
             }
             (FieldKind::One2many { comodel, inverse }, Value::Children(children)) => {

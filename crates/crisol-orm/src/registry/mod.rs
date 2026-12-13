@@ -24,6 +24,7 @@ pub use registry_builder::RegistryBuilder;
 pub use registry_handle::RegistryHandle;
 pub(crate) use resolution::AggregateTrigger;
 pub(crate) use resolution::CheckMessages;
+pub(crate) use resolution::ComputeOrder;
 pub(crate) use resolution::ConstraintRegistration;
 pub(crate) use resolution::DelegationResolver;
 pub(crate) use resolution::DependencyPath;

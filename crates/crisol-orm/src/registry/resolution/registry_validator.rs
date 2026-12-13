@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use crisol_core::{ComputeSource, CrisolError, FieldComputation, FieldKind, InverseSource};
 
-use crate::registry::{DependencyPath, ModelSchema};
+use crate::registry::{ComputeOrder, DependencyPath, ModelSchema};
 use crate::{FieldAttachments, MethodChain};
 
 pub(crate) struct RegistryValidator;
@@ -16,6 +16,7 @@ impl RegistryValidator {
         Self::validate_constraints(models)?;
         Self::validate_hierarchies(models)?;
         Self::validate_ownership(models)?;
+        Self::validate_compute_order(models)?;
         Self::validate_model_references(models)?;
         Self::validate_resized_images(models)?;
         Self::validate_settings_parameters(models)?;
@@ -201,6 +202,20 @@ impl RegistryValidator {
                     schema.name, schema.name
                 )));
             }
+        }
+        Ok(())
+    }
+
+    fn validate_compute_order(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            ComputeOrder::check(&schema.name, schema.stored_same_record_fields())?;
+            ComputeOrder::check(
+                &schema.name,
+                schema
+                    .fields()
+                    .iter()
+                    .filter(|field| field.is_computed_on_read()),
+            )?;
         }
         Ok(())
     }

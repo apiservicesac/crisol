@@ -1,5 +1,5 @@
 use std::borrow::Cow;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use crisol_core::{
@@ -9,7 +9,8 @@ use crisol_core::{
 use sqlx::Row;
 
 use crate::access::{AccessRule, Operation, RecordGuard};
-use crate::records::ComputeRunner;
+use crate::records::{ComputeRunner, LinkedValues};
+use crate::registry::ComputeOrder;
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError, Registry};
 
@@ -234,12 +235,13 @@ impl ReadExecutor {
         fields: &[&FieldDefinition],
         records: &mut HashMap<i64, FieldValues>,
     ) -> Result<(), OrmError> {
-        let mut pending: Vec<&FieldDefinition> = fields
-            .iter()
-            .copied()
-            .filter(|field| field.is_computed_on_read())
-            .collect();
-        if pending.is_empty() {
+        let ordered = ComputeOrder::sort(
+            fields
+                .iter()
+                .copied()
+                .filter(|field| field.is_computed_on_read()),
+        );
+        if ordered.is_empty() {
             return Ok(());
         }
         let mut batch: Vec<FieldValues> = records
@@ -249,22 +251,7 @@ impl ReadExecutor {
                 record
             })
             .collect();
-        while !pending.is_empty() {
-            let position = pending
-                .iter()
-                .position(|field| {
-                    let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation
-                    else {
-                        return true;
-                    };
-                    !depends.iter().any(|depend| {
-                        pending
-                            .iter()
-                            .any(|other| other.name == depend.as_str() && other.name != field.name)
-                    })
-                })
-                .unwrap_or(0);
-            let field = pending.remove(position);
+        for field in ordered {
             let values = ComputeRunner::compute(environment, model, field, &batch).await?;
             for (record, value) in batch.iter_mut().zip(values) {
                 record.insert(&field.name, value);
@@ -294,12 +281,7 @@ impl ReadExecutor {
             let Some(comodel) = schema.field(link)?.kind.comodel() else {
                 continue;
             };
-            let targets: Vec<i64> = records
-                .values()
-                .filter_map(|record| record.get(link).and_then(Value::as_integer))
-                .collect::<BTreeSet<i64>>()
-                .into_iter()
-                .collect();
+            let targets = LinkedValues::targets(records.values(), link);
             let remainders: Vec<FieldDefinition> = group
                 .iter()
                 .map(|field| Self::remainder(environment, comodel, field))
