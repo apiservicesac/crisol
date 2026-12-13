@@ -3,13 +3,12 @@ use std::sync::Arc;
 use base64::Engine;
 
 use crisol_core::{Domain, FieldValues, Order, Value};
+use crisol_hooks::{JobHandler, JobRun, PdfEngines};
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
 use crisol_module_base::BaseModule;
 use crisol_module_base::jobs::ReportBatch;
 use crisol_module_base::services::{PrintedReport, ReportPrinting};
-use crisol_orm::{
-    DiskAttachmentStore, Environment, JobHandler, JobRun, ModuleDataFile, SearchOptions,
-};
+use crisol_orm::{DiskAttachmentStore, Environment, ModuleDataFile, SearchOptions};
 use crisol_testkit::TestDatabase;
 use serde_json::{Value as Json, json};
 
@@ -42,9 +41,10 @@ async fn reports_print_html_and_pdf_with_attachments() {
         .company_environment()
         .await
         .with_services(|services| {
-            services
-                .with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore)))
-                .with_pdf_engine(engine.clone())
+            PdfEngines::install(
+                services.with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore))),
+                engine.clone(),
+            )
         });
     let file = ModuleDataFile::new(
         "views/test_report.xml",
@@ -200,9 +200,10 @@ async fn many_records_print_through_a_job() {
         .company_environment()
         .await
         .with_services(|services| {
-            services
-                .with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore)))
-                .with_pdf_engine(engine.clone())
+            PdfEngines::install(
+                services.with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore))),
+                engine.clone(),
+            )
         });
     let file = ModuleDataFile::new(
         "views/test_report.xml",

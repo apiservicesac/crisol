@@ -1,10 +1,11 @@
 use chrono::Utc;
 use crisol_core::{DomainParser, FieldValues, Value};
+use crisol_hooks::{ModuleRoute, RouteRequest, RouteResponse};
 use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_signup::routes::{PasswordResetRoute, SignupInfoRoute};
 use crisol_module_base::BaseModule;
 use crisol_module_mail::MailModule;
-use crisol_orm::{Environment, ModuleRoute, RouteRequest, RouteResponse, SearchOptions};
+use crisol_orm::{Environment, SearchOptions};
 use crisol_security::Authenticator;
 use crisol_testkit::{SmtpCatcher, TestDatabase};
 use crisol_transport::EgressPolicy;

@@ -1,4 +1,4 @@
-use crisol_orm::RoutePath;
+use crisol_hooks::RoutePath;
 
 #[test]
 fn a_route_path_matches_its_parameters_by_segment() {

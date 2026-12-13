@@ -1,7 +1,8 @@
 use crisol_core::{BoxFuture, FieldKind, Value};
+use crisol_hooks::{JobHandler, JobRun};
 use crisol_jobs::{Job, JobState};
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
+use crisol_orm::{Environment, OrmError};
 
 pub struct FinishedJobsCleanup;
 

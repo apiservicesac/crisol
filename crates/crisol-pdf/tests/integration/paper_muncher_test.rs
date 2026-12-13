@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use crisol_orm::{PdfDocument, PdfEngine, PdfPaper};
+use crisol_hooks::{PdfDocument, PdfEngine, PdfPaper};
 use crisol_pdf::{PaperMuncherBinary, PaperMuncherPdfEngine};
 
 fn engine() -> Option<PaperMuncherPdfEngine> {

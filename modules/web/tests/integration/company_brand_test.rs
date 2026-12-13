@@ -3,8 +3,9 @@ use std::sync::Arc;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use crisol_core::FieldValues;
+use crisol_hooks::{ModuleRoute, RouteRequest, RouteResponse};
 use crisol_module_web::routes::CompanyBrandRoute;
-use crisol_orm::{DiskAttachmentStore, ModuleRoute, RouteRequest, RouteResponse};
+use crisol_orm::DiskAttachmentStore;
 use serde_json::json;
 
 use crate::support::WebFixture;

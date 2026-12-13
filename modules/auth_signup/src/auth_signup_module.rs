@@ -1,4 +1,5 @@
 use crisol_core::CodeTerm;
+use crisol_hooks::Routes;
 use crisol_macros::module;
 use crisol_orm::{Module, RegistryBuilder};
 
@@ -14,9 +15,9 @@ impl Module for AuthSignupModule {
         registry.extend(PartnerSignup::extension());
         registry.extend(UserSignup::extension());
         UserSignup::register_methods(registry);
-        registry.route(SignupInfoRoute);
-        registry.route(SignupRoute);
-        registry.route(PasswordResetRoute);
+        Routes::register(registry, SignupInfoRoute);
+        Routes::register(registry, SignupRoute);
+        Routes::register(registry, PasswordResetRoute);
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

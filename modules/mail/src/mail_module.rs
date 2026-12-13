@@ -1,3 +1,4 @@
+use crisol_hooks::JobHandlers;
 use std::sync::Arc;
 
 use crisol_core::{CodeTerm, ModelExtension};
@@ -52,7 +53,7 @@ impl Module for MailModule {
         registry.record_observer(Arc::new(ThreadObserver));
         registry.record_observer(Arc::new(ActivityObserver));
         registry.record_observer(Arc::new(MailQueueTrigger));
-        registry.job(MailQueueJob);
+        JobHandlers::register(registry, MailQueueJob);
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

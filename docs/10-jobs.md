@@ -84,7 +84,7 @@ impl JobHandler for SendQuotation {
     }
 }
 
-registry.job(SendQuotation);
+JobHandlers::register(registry, SendQuotation);
 ```
 
 `JobRun` carries the job's id, arguments, attempt number, cron and the cron's `lastcall` (Odoo's `lastcall` context key). A handler that answers `autovacuum() = true` also runs in base's daily cleanup (Odoo's `@api.autovacuum`). `Registry::job_handlers` lists them; `ir.cron.handler` is a selection of them.

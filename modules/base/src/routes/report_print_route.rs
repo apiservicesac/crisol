@@ -1,8 +1,9 @@
 use crisol_core::BoxFuture;
-use crisol_orm::{
-    Environment, ModuleRoute, OrmError, RouteAccess, RouteAnswer, RouteContract, RouteFile,
-    RouteMethod, RouteRequest, RouteResponse,
+use crisol_hooks::{
+    ModuleRoute, RouteAccess, RouteAnswer, RouteContract, RouteFile, RouteMethod, RouteRequest,
+    RouteResponse,
 };
+use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
 
 use crate::services::{PrintedReport, ReportPrinting};

@@ -5,8 +5,8 @@ use axum::body::Bytes;
 use axum::extract::{Query, State};
 use axum::http::{HeaderMap, Method, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
-use crisol_orm::{
-    ModuleRoute, RouteAccess, RouteAttemptKey, RouteMethod, RouteRequest, RouteResponse,
+use crisol_hooks::{
+    ModuleRoute, RouteAccess, RouteAttemptKey, RouteMethod, RouteRequest, RouteResponse, Routes,
 };
 use crisol_security::{AttemptKind, Authenticator};
 use serde_json::Value as JsonValue;
@@ -36,9 +36,7 @@ impl ModuleRouteEndpoints {
             _ => return Err(Self::unknown()),
         };
         let registry = state.registry.current();
-        let found = registry
-            .route(route_method, uri.path())
-            .ok_or_else(Self::unknown)?;
+        let found = Routes::find(&registry, route_method, uri.path()).ok_or_else(Self::unknown)?;
         let route = found.route;
         let mut request = Self::request(query, &headers, &body)?;
         request.path_parameters = found.path_parameters;

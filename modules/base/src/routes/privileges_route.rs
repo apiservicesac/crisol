@@ -1,9 +1,9 @@
 use crisol_core::{BoxFuture, Domain, FieldValues, Order, Value};
-use crisol_loader::ModuleCategory;
-use crisol_orm::{
-    Environment, ModuleRoute, OrmError, RouteAccess, RouteAnswer, RouteContract, RouteMethod,
-    RouteRequest, RouteResponse, SearchOptions,
+use crisol_hooks::{
+    ModuleRoute, RouteAccess, RouteAnswer, RouteContract, RouteMethod, RouteRequest, RouteResponse,
 };
+use crisol_loader::ModuleCategory;
+use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
 use crate::models::{Group, GroupPrivilege};

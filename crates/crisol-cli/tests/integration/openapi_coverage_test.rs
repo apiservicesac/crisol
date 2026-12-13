@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use crisol_hooks::{RouteMethod, Routes};
 use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
@@ -9,7 +10,7 @@ use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
 use crisol_module_sms::SmsModule;
 use crisol_module_web::WebModule;
-use crisol_orm::{Module, RegistryBuilder, RouteMethod};
+use crisol_orm::{Module, RegistryBuilder};
 use crisol_server::OpenApiDocument;
 use serde_json::Value;
 
@@ -105,8 +106,7 @@ fn the_openapi_document_describes_every_route() {
     let mut expected = router_routes();
     expected.retain(|(_, path)| path != "/api/openapi.json");
     assert!(expected.len() > 20, "the router was read: {expected:?}");
-    let module_routes: Vec<(String, String)> = registry
-        .routes()
+    let module_routes: Vec<(String, String)> = Routes::of(&registry)
         .iter()
         .map(|route| {
             let method = match route.method() {

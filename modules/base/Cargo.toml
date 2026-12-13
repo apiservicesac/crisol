@@ -8,6 +8,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+crisol-hooks.workspace = true
 base64.workspace = true
 chrono.workspace = true
 crisol-core.workspace = true

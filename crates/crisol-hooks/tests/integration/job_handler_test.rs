@@ -1,5 +1,6 @@
 use crisol_core::{BoxFuture, CrisolError, ModuleManifest};
-use crisol_orm::{Environment, JobHandler, JobRun, Module, OrmError, RegistryBuilder};
+use crisol_hooks::{JobHandler, JobHandlers, JobRun};
+use crisol_orm::{Environment, Module, OrmError, RegistryBuilder};
 
 struct NothingToDo {
     name: &'static str,
@@ -52,9 +53,9 @@ impl Module for HandlersModule {
 
     fn register(&self, registry: &mut RegistryBuilder) {
         for name in &self.names {
-            registry.job(NothingToDo { name });
+            JobHandlers::register(registry, NothingToDo { name });
         }
-        registry.job(CleanupHandler);
+        JobHandlers::register(registry, CleanupHandler);
     }
 }
 
@@ -65,11 +66,11 @@ fn build(names: Vec<&'static str>) -> Result<crisol_orm::Registry, CrisolError> 
 #[test]
 fn modules_register_job_handlers_by_name() {
     let registry = build(vec!["stock.recompute_forecast"]).unwrap();
-    assert!(registry.job_handler("stock.recompute_forecast").is_some());
-    assert!(registry.job_handler("stock.unknown").is_none());
-    let handlers: Vec<(&str, bool)> = registry
-        .job_handlers()
-        .map(|(name, handler)| (name, handler.autovacuum()))
+    assert!(JobHandlers::find(&registry, "stock.recompute_forecast").is_some());
+    assert!(JobHandlers::find(&registry, "stock.unknown").is_none());
+    let handlers: Vec<(&str, bool)> = JobHandlers::of(&registry)
+        .into_iter()
+        .map(|handler| (handler.name(), handler.autovacuum()))
         .collect();
     assert_eq!(
         handlers,

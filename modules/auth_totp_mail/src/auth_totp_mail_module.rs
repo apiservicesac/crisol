@@ -1,3 +1,4 @@
+use crisol_hooks::Routes;
 use std::sync::Arc;
 
 use crisol_core::CodeTerm;
@@ -21,7 +22,7 @@ impl Module for AuthTotpMailModule {
         UserTotpMail::register_methods(registry);
         TotpMailSettings::register_methods(registry);
         registry.record_observer(Arc::new(SecurityUpdateNotifier));
-        registry.route(SecondFactorResendRoute);
+        Routes::register(registry, SecondFactorResendRoute);
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

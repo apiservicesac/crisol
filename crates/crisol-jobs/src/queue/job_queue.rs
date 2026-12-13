@@ -1,3 +1,4 @@
+use crisol_hooks::JobHandlers;
 use crisol_orm::Environment;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 
@@ -7,7 +8,7 @@ pub struct JobQueue;
 
 impl JobQueue {
     pub async fn enqueue(environment: &mut Environment, job: NewJob) -> Result<i64, JobsError> {
-        if environment.registry().job_handler(&job.handler).is_none() {
+        if JobHandlers::find(environment.registry(), &job.handler).is_none() {
             return Err(JobsError::UnknownHandler(job.handler));
         }
         let mut values = job.values();

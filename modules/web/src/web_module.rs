@@ -1,3 +1,4 @@
+use crisol_hooks::Routes;
 use crisol_macros::module;
 use crisol_orm::{Module, RegistryBuilder};
 
@@ -17,6 +18,6 @@ impl Module for WebModule {
         DocumentLayout::register_methods(registry);
         registry.extend(UserSettingsColorScheme::extension());
         registry.extend(UserColorScheme::extension());
-        registry.route(CompanyBrandRoute);
+        Routes::register(registry, CompanyBrandRoute);
     }
 }

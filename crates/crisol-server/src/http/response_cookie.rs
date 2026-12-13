@@ -1,5 +1,5 @@
 use axum::http::HeaderValue;
-use crisol_orm::RouteCookie;
+use crisol_hooks::RouteCookie;
 
 pub(crate) struct ResponseCookie;
 

@@ -1,3 +1,5 @@
+use crisol_hooks::JobHandlers;
+use crisol_hooks::Routes;
 use std::sync::Arc;
 
 use crisol_core::CodeTerm;
@@ -156,22 +158,22 @@ impl Module for BaseModule {
         SessionInfoProviders::register(registry, SessionDetails);
         registry.view_processor(Arc::new(AddressFormatProcessor));
         registry.view_processor(Arc::new(VatLabelProcessor));
-        registry.route(NavigationRoute);
-        registry.route(PrivilegesRoute);
-        registry.route(ReportsRoute);
-        registry.route(ReportPrintRoute);
-        registry.route(PrintJobRoute);
-        registry.route(PrintJobContentRoute);
-        registry.job(Autovacuum);
-        registry.job(TransientRecordsCleanup);
-        registry.job(AttachmentFilesCleanup);
-        registry.job(ExpiredSessionsCleanup);
-        registry.job(DeviceLogCleanup);
-        registry.job(UserLogCleanup);
-        registry.job(ExpiredApiKeysCleanup);
-        registry.job(CronTriggerCleanup);
-        registry.job(FinishedJobsCleanup);
-        registry.job(ReportBatch);
+        Routes::register(registry, NavigationRoute);
+        Routes::register(registry, PrivilegesRoute);
+        Routes::register(registry, ReportsRoute);
+        Routes::register(registry, ReportPrintRoute);
+        Routes::register(registry, PrintJobRoute);
+        Routes::register(registry, PrintJobContentRoute);
+        JobHandlers::register(registry, Autovacuum);
+        JobHandlers::register(registry, TransientRecordsCleanup);
+        JobHandlers::register(registry, AttachmentFilesCleanup);
+        JobHandlers::register(registry, ExpiredSessionsCleanup);
+        JobHandlers::register(registry, DeviceLogCleanup);
+        JobHandlers::register(registry, UserLogCleanup);
+        JobHandlers::register(registry, ExpiredApiKeysCleanup);
+        JobHandlers::register(registry, CronTriggerCleanup);
+        JobHandlers::register(registry, FinishedJobsCleanup);
+        JobHandlers::register(registry, ReportBatch);
     }
 
     fn migrations(&self) -> Vec<Arc<dyn ModuleMigration>> {

@@ -1,7 +1,8 @@
 use std::time::Duration;
 
 use crisol_core::BoxFuture;
-use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
+use crisol_hooks::{JobHandler, JobRun};
+use crisol_orm::{Environment, OrmError};
 
 use super::JobsTestModule;
 use super::RecordingJob;

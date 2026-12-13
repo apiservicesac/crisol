@@ -8,11 +8,11 @@ use crisol_core::{
 
 use super::{
     ChangeObserver, CheckMessages, ConstraintRegistration, DefaultsProvider, DelegationResolver,
-    ExtensionRegistration, JobHandler, MethodChainBuilder, MethodOverride, MethodRegistration,
-    ModelResolver, ModelSchema, ModuleServices, PrecisionProvider, RecordObserver, Registry,
-    RegistryValidator, RelatedResolver, TriggerIndex, ViewProcessor,
+    ExtensionRegistration, MethodChainBuilder, MethodOverride, MethodRegistration, ModelResolver,
+    ModelSchema, ModuleServices, PrecisionProvider, RecordObserver, Registry, RegistryValidator,
+    RelatedResolver, TriggerIndex, ViewProcessor,
 };
-use crate::{MethodDefinition, MethodHandler, Module, ModuleRoute};
+use crate::{MethodDefinition, MethodHandler, Module};
 
 #[derive(Default)]
 pub struct RegistryBuilder {
@@ -28,8 +28,6 @@ pub struct RegistryBuilder {
     record_observers: Vec<Arc<dyn RecordObserver>>,
     view_processors: Vec<Arc<dyn ViewProcessor>>,
     precision_provider: Option<Arc<dyn PrecisionProvider>>,
-    routes: Vec<Arc<dyn ModuleRoute>>,
-    job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
     services: ModuleServices,
     errors: Vec<CrisolError>,
 }
@@ -118,22 +116,6 @@ impl RegistryBuilder {
         self.view_processors.push(processor);
     }
 
-    pub fn route(&mut self, route: impl ModuleRoute + 'static) {
-        let taken = self
-            .routes
-            .iter()
-            .any(|existing| existing.method() == route.method() && existing.path() == route.path());
-        if taken {
-            self.errors.push(CrisolError::InvalidDefinition(format!(
-                "the route {:?} {} is registered twice",
-                route.method(),
-                route.path()
-            )));
-            return;
-        }
-        self.routes.push(Arc::new(route));
-    }
-
     pub fn precision_provider(&mut self, provider: Arc<dyn PrecisionProvider>) {
         self.precision_provider = Some(provider);
     }
@@ -146,28 +128,16 @@ impl RegistryBuilder {
         self.services.contribute(item);
     }
 
-    pub fn defaults_provider(&mut self, provider: Arc<dyn DefaultsProvider>) {
-        self.defaults_providers.push(provider);
+    pub fn contributions<T: Any>(&self) -> &[T] {
+        self.services.all::<T>()
     }
 
-    pub fn job(&mut self, handler: impl JobHandler + 'static) {
-        let handler: Arc<dyn JobHandler> = Arc::new(handler);
-        let name = handler.name().to_owned();
-        let name = name.as_str();
-        let prefix = format!("{}.", self.current_module);
-        if !name.starts_with(&prefix) || name.len() == prefix.len() {
-            self.errors.push(CrisolError::InvalidDefinition(format!(
-                "job handler `{name}` must be named `{prefix}<name>`"
-            )));
-            return;
-        }
-        if self.job_handlers.contains_key(name) {
-            self.errors.push(CrisolError::InvalidDefinition(format!(
-                "job handler `{name}` is registered twice"
-            )));
-            return;
-        }
-        self.job_handlers.insert(name.to_owned(), handler);
+    pub fn current_module(&self) -> &str {
+        &self.current_module
+    }
+
+    pub fn defaults_provider(&mut self, provider: Arc<dyn DefaultsProvider>) {
+        self.defaults_providers.push(provider);
     }
 
     fn change_observers_by_model(
@@ -243,8 +213,6 @@ impl RegistryBuilder {
             record_observers,
             view_processors: self.view_processors,
             precision_provider: self.precision_provider,
-            routes: self.routes,
-            job_handlers: self.job_handlers,
             services: self.services,
             module_order: order,
             available_modules: Vec::new(),

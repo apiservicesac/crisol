@@ -1,11 +1,12 @@
 use std::time::Duration;
 
 use crisol_core::BoxFuture;
-use crisol_module_base::models::User;
-use crisol_orm::{
-    Environment, ModuleRoute, OrmError, RouteAnswer, RouteAttemptKey, RouteAttemptLimit,
-    RouteContract, RouteMethod, RouteRequest, RouteResponse,
+use crisol_hooks::{
+    ModuleRoute, RouteAnswer, RouteAttemptKey, RouteAttemptLimit, RouteContract, RouteMethod,
+    RouteRequest, RouteResponse,
 };
+use crisol_module_base::models::User;
+use crisol_orm::{Environment, OrmError};
 use serde_json::json;
 
 pub struct PasswordResetRoute;

@@ -1,10 +1,11 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use crisol_hooks::{PdfEngine, PdfEngines};
 use crisol_jobs::{JobRuntime, JobWorkerPool, Shutdown, WorkerSettings};
 use crisol_loader::{CatalogLanguageLoader, TranslationCatalog};
 use crisol_orm::{
-    DiskAttachmentStore, EnvironmentServices, PdfEngine, RegistryBuilder, RegistryHandle,
+    AttachmentStore, DiskAttachmentStore, EnvironmentServices, RegistryBuilder, RegistryHandle,
 };
 use crisol_pdf::{PaperMuncherBinary, PaperMuncherPdfEngine};
 use crisol_security::{AttemptLimiter, PermissionEngine};
@@ -56,14 +57,11 @@ impl ServeCommand {
                 pool: pool.clone(),
                 registry: registry.clone(),
                 permissions: permissions.clone(),
-                services: EnvironmentServices {
-                    attachment_store: Some(attachment_store.clone()),
-                    pdf_engine: pdf_engine.clone(),
-                    translator: Some(translations.clone()),
-                    language_loader: Some(Arc::new(CatalogLanguageLoader::new(
-                        translations.clone(),
-                    ))),
-                },
+                services: Self::environment_services(
+                    attachment_store.clone(),
+                    pdf_engine.clone(),
+                    translations.clone(),
+                ),
             };
             let mut settings = WorkerSettings::new(&Self::worker_name());
             settings.concurrency = options.job_workers;
@@ -124,6 +122,21 @@ impl ServeCommand {
                 println!("pdf engine: {error}; reports print as HTML only");
                 None
             }
+        }
+    }
+
+    fn environment_services(
+        attachment_store: Arc<dyn AttachmentStore>,
+        pdf_engine: Option<Arc<dyn PdfEngine>>,
+        translations: Arc<TranslationCatalog>,
+    ) -> EnvironmentServices {
+        let services = EnvironmentServices::default()
+            .with_attachment_store(attachment_store)
+            .with_translator(translations.clone())
+            .with_language_loader(Arc::new(CatalogLanguageLoader::new(translations)));
+        match pdf_engine {
+            Some(engine) => PdfEngines::install(services, engine),
+            None => services,
         }
     }
 

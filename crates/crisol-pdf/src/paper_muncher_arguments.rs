@@ -1,4 +1,4 @@
-use crisol_orm::PdfDocument;
+use crisol_hooks::PdfDocument;
 
 pub struct PaperMuncherArguments;
 

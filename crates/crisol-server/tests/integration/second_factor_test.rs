@@ -1,3 +1,4 @@
+use crisol_hooks::Routes;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -6,12 +7,15 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use crisol_core::ModuleManifest;
 use crisol_core::{BoxFuture, Domain, ExternalIdentifier, FieldValues};
+use crisol_hooks::{
+    ModuleRoute, RouteAccess, RouteAnswer, RouteAttemptKey, RouteAttemptLimit, RouteContract,
+    RouteCookie, RouteMethod, RouteRequest, RouteResponse,
+};
 use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
 use crisol_module_base::BaseModule;
 use crisol_orm::{
-    DiskAttachmentStore, Environment, Module, ModuleRoute, OrmError, RegistryBuilder,
-    RegistryHandle, RouteAccess, RouteAnswer, RouteAttemptKey, RouteAttemptLimit, RouteContract,
-    RouteCookie, RouteMethod, RouteRequest, RouteResponse, SearchOptions,
+    DiskAttachmentStore, Environment, Module, OrmError, RegistryBuilder, RegistryHandle,
+    SearchOptions,
 };
 use crisol_security::{
     AttemptLimiter, Authenticator, ClientDescription, PermissionEngine, SecondFactorProvider,
@@ -151,12 +155,15 @@ impl FakeSecondFactorModule {
         access: RouteAccess,
         answer: FakeAnswer,
     ) {
-        registry.route(FakeRoute {
-            method: RouteMethod::Post,
-            path,
-            access,
-            answer,
-        });
+        Routes::register(
+            registry,
+            FakeRoute {
+                method: RouteMethod::Post,
+                path,
+                access,
+                answer,
+            },
+        );
     }
 }
 

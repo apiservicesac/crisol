@@ -1,7 +1,7 @@
 use crisol_core::BoxFuture;
 
 use super::JobRun;
-use crate::{Environment, OrmError};
+use crisol_orm::{Environment, OrmError};
 
 pub trait JobHandler: Send + Sync {
     fn name(&self) -> &str;

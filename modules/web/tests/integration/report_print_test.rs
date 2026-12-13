@@ -1,5 +1,7 @@
 use std::sync::Arc;
 
+use crisol_hooks::PdfEngines;
+
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use crisol_core::FieldValues;
@@ -42,9 +44,10 @@ async fn every_layout_prints_a_long_invoice_with_paper_muncher() {
     let fixture = WebFixture::create("web_report_print").await;
     let filestore = std::env::temp_dir().join(format!("crisol-web-print-{}", std::process::id()));
     let mut environment = fixture.environment().await.with_services(|services| {
-        services
-            .with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore)))
-            .with_pdf_engine(Arc::new(PaperMuncherPdfEngine::new(binary)))
+        PdfEngines::install(
+            services.with_attachment_store(Arc::new(DiskAttachmentStore::new(&filestore))),
+            Arc::new(PaperMuncherPdfEngine::new(binary)),
+        )
     });
     environment
         .browse("res.company", vec![1])

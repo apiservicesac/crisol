@@ -2,7 +2,8 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use crisol_core::BoxFuture;
-use crisol_orm::{OrmError, PdfDocument, PdfEngine};
+use crisol_hooks::{PdfDocument, PdfEngine};
+use crisol_orm::OrmError;
 use tokio::sync::Semaphore;
 
 use crate::PaperMuncherSession;

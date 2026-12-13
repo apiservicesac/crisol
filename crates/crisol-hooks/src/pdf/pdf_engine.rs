@@ -1,7 +1,7 @@
 use crisol_core::BoxFuture;
 
 use super::PdfDocument;
-use crate::OrmError;
+use crisol_orm::OrmError;
 
 pub trait PdfEngine: Send + Sync {
     fn name(&self) -> &str;

@@ -111,7 +111,7 @@ QWeb templates live in each module (`report/*.xml` or `views/*.xml`), as `ir.ui.
 ```mermaid
 flowchart LR
     print["Print (POST /api/v1/reports/print)"] --> renderer["ReportRenderer (base):<br/>the print operation, QWeb to HTML"]
-    renderer -- "20 records or fewer" --> engine["PdfEngine (crisol-orm)"]
+    renderer -- "20 records or fewer" --> engine["PdfEngine (crisol-hooks)"]
     renderer -- "more: base.report_render_batch job" --> job["worker"] --> engine
     engine --> paper["PaperMuncherPdfEngine (crisol-pdf):<br/>paper-muncher --sandboxed, one process per document,<br/>body, header and footer over its pipe"]
     paper --> merge["PdfMerger (crisol-transport) joins the PDFs"]
@@ -153,10 +153,12 @@ crisol/
 │   ├── crisol-views/             # XML: xml/, xpath/, inheritance/, expressions/, data_files/
 │   ├── crisol-qweb/              # QWeb engine: expressions/, templates/, rendering/, values/
 │   ├── crisol-orm/               # registry and its extension points (observers, view processors,
-│   │                             # routes, precision provider), Environment (as_superuser, reference,
+│   │                             # precision provider, typed services), Environment (as_superuser, reference,
 │   │                             # EnvironmentContext, EnvironmentServices), set-based SQL, schema sync,
 │   │                             # ir.model.data (external_identifiers/), ir.attachment (attachments/);
 │   │                             # `sql` is its only public module (raw SQL for the kernel)
+│   ├── crisol-hooks/             # what modules plug into the server and the workers: route/ (ModuleRoute,
+│   │                             # Routes), job/ (JobHandler, JobHandlers), pdf/ (PdfEngine, PdfEngines)
 │   ├── crisol-macros/            # #[model], #[extend], #[methods], #[module(manifest = "manifest.toml")]
 │   ├── crisol-security/          # models/ (auth.session, crisol.grant, crisol.field.access,
 │   │                             # crisol.permission.state), authentication/, permissions/, grants/,
@@ -197,6 +199,7 @@ flowchart BT
     views["crisol-views<br/>XML, XPath, inheritance"]
     qweb["crisol-qweb"]
     orm["crisol-orm<br/>registry, Environment, SQL"]
+    hooks["crisol-hooks<br/>routes, jobs, PDF engine"]
     macros["crisol-macros"]
     security["crisol-security"]
     jobs["crisol-jobs"]
@@ -210,12 +213,13 @@ flowchart BT
     qweb --> core & expression & views
     macros --> core
     orm --> core & transport & views & macros
+    hooks --> orm
     security --> orm & macros
-    jobs --> orm & security & macros
+    jobs --> orm & hooks & security & macros
     loader --> orm & views & expression & security & macros
-    pdf --> orm
-    server --> security & loader & orm & transport
-    modules --> orm & macros & security & jobs & loader & qweb & transport
+    pdf --> hooks
+    server --> security & loader & orm & hooks & transport
+    modules --> orm & hooks & macros & security & jobs & loader & qweb & transport
     cli --> server & loader & jobs & pdf & modules
 ```
 
@@ -309,7 +313,7 @@ impl Module for SaleModule {
         registry.model(SaleOrderLine::definition());
         registry.extend(PartnerSale::extension());
         SaleOrder::register_methods(registry);
-        registry.job(SendQuotation);
+        JobHandlers::register(registry, SendQuotation);
     }
 }
 ```

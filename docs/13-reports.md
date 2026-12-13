@@ -9,7 +9,7 @@ Phase 2.8 prints records as Odoo 20 does: a QWeb template (`ir.ui.view` of type 
 | QWeb engine: expressions, directives, escaping, `t-call`, inline templates | `crates/crisol-qweb` | `ir.qweb` |
 | Templates over records: fields, `t-field` formats, caches | `base` (`QwebRendering`, `RecordQwebContext`, `QwebFieldFormatter`, `QwebTemplateStore`) | `ir.qweb`, `ir.qweb.field.*` |
 | `ir.actions.report`, `report.paperformat`, printing, attachments, the batch job | `base` | `ir.actions.report`, `report.paperformat` |
-| The PDF engine interface | `crisol-orm` (`PdfEngine`, `PdfDocument`, `PdfPaper`) | Odoo 20's `_run_pdf_engine` |
+| The PDF engine interface | `crisol-hooks` (`PdfEngine`, `PdfDocument`, `PdfPaper`; `PdfEngines::install` puts one in the environment's services) | Odoo 20's `_run_pdf_engine` |
 | Paper Muncher as a sandboxed process | `crates/crisol-pdf` (`PaperMuncherPdfEngine`) | Odoo 20's `base_report_paper_muncher` |
 | Layouts, `report.layout`, Configure Document Layout | `web` (installed with `base`) | `web` |
 | Print menu, downloads, the wizard's widgets | web client | `web` |

@@ -1,7 +1,8 @@
 use std::sync::Mutex;
 
 use crisol_core::BoxFuture;
-use crisol_orm::{OrmError, PdfDocument, PdfEngine};
+use crisol_hooks::{PdfDocument, PdfEngine};
+use crisol_orm::OrmError;
 use lopdf::content::{Content, Operation};
 use lopdf::{Document, Object, Stream, dictionary};
 

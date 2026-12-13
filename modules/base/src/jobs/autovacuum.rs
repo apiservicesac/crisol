@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
 use crisol_core::BoxFuture;
+use crisol_hooks::{JobHandler, JobHandlers, JobRun};
 use crisol_orm::sql::{SqlIdentifier, SqlStatement};
-use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
+use crisol_orm::{Environment, OrmError};
 
 pub struct Autovacuum;
 
@@ -11,11 +12,10 @@ impl Autovacuum {
     const SAVEPOINT: &'static str = "crisol_autovacuum";
 
     async fn run_all(environment: &mut Environment, job: &JobRun) -> Result<(), OrmError> {
-        let handlers: Vec<(String, Arc<dyn JobHandler>)> = environment
-            .registry()
-            .job_handlers()
-            .filter(|(_, handler)| handler.autovacuum())
-            .map(|(name, handler)| (name.to_owned(), handler.clone()))
+        let handlers: Vec<(String, Arc<dyn JobHandler>)> = JobHandlers::of(environment.registry())
+            .into_iter()
+            .filter(|handler| handler.autovacuum())
+            .map(|handler| (handler.name().to_owned(), handler.clone()))
             .collect();
         for (name, handler) in handlers {
             Self::savepoint(environment, "SAVEPOINT").await?;

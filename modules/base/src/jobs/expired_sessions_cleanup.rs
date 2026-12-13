@@ -1,6 +1,7 @@
 use crisol_core::{BoxFuture, FieldKind, Value};
+use crisol_hooks::{JobHandler, JobRun};
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
+use crisol_orm::{Environment, OrmError};
 use crisol_security::Session;
 
 use crate::models::{Device, DeviceLog};

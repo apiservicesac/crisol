@@ -1,5 +1,6 @@
 use crisol_core::Value;
-use crisol_orm::{Environment, OrmError, PdfPaper};
+use crisol_hooks::PdfPaper;
+use crisol_orm::{Environment, OrmError};
 
 use crate::models::{Company, PaperFormat, PaperPageSize};
 

@@ -1,4 +1,4 @@
-use crisol_orm::{PdfDocument, PdfPaper};
+use crisol_hooks::{PdfDocument, PdfPaper};
 use crisol_pdf::{PaperMuncherArguments, PipeRequest};
 
 #[test]

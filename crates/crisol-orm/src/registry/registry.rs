@@ -5,11 +5,11 @@ use std::sync::Arc;
 use crisol_core::{CrisolError, ModuleManifest};
 
 use super::{
-    AggregateTrigger, ChangeObserver, DefaultsProvider, JobHandler, ModelSchema, ModuleServices,
+    AggregateTrigger, ChangeObserver, DefaultsProvider, ModelSchema, ModuleServices,
     PrecisionProvider, RecordObserver, RelatedTrigger, ViewProcessor,
 };
+use crate::MethodChain;
 use crate::access::Operation;
-use crate::{MethodChain, ModuleRoute, RouteMatch, RouteMethod, RoutePath};
 
 pub struct Registry {
     pub(crate) models: BTreeMap<String, ModelSchema>,
@@ -22,8 +22,6 @@ pub struct Registry {
     pub(crate) record_observers: HashMap<String, Vec<Arc<dyn RecordObserver>>>,
     pub(crate) view_processors: Vec<Arc<dyn ViewProcessor>>,
     pub(crate) precision_provider: Option<Arc<dyn PrecisionProvider>>,
-    pub(crate) routes: Vec<Arc<dyn ModuleRoute>>,
-    pub(crate) job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
     pub(crate) services: ModuleServices,
     pub(crate) module_order: Vec<String>,
     pub(crate) available_modules: Vec<ModuleManifest>,
@@ -113,22 +111,6 @@ impl Registry {
             .unwrap_or(&[]))
     }
 
-    pub fn route(&self, method: RouteMethod, path: &str) -> Option<RouteMatch> {
-        self.routes.iter().find_map(|route| {
-            if route.method() != method {
-                return None;
-            }
-            RoutePath::matches(route.path(), path).map(|path_parameters| RouteMatch {
-                route: route.clone(),
-                path_parameters,
-            })
-        })
-    }
-
-    pub fn routes(&self) -> &[Arc<dyn ModuleRoute>] {
-        &self.routes
-    }
-
     pub fn precision_provider(&self) -> Option<&Arc<dyn PrecisionProvider>> {
         self.precision_provider.as_ref()
     }
@@ -139,16 +121,6 @@ impl Registry {
 
     pub(crate) fn defaults_providers(&self) -> &[Arc<dyn DefaultsProvider>] {
         &self.defaults_providers
-    }
-
-    pub fn job_handler(&self, name: &str) -> Option<&Arc<dyn JobHandler>> {
-        self.job_handlers.get(name)
-    }
-
-    pub fn job_handlers(&self) -> impl Iterator<Item = (&str, &Arc<dyn JobHandler>)> {
-        self.job_handlers
-            .iter()
-            .map(|(name, handler)| (name.as_str(), handler))
     }
 
     pub fn available_modules(&self) -> &[ModuleManifest] {

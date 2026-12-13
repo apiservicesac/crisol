@@ -4,6 +4,7 @@ members = [
     "crates/crisol-core",
     "crates/crisol-expression",
     "crates/crisol-orm",
+    "crates/crisol-hooks",
     "crates/crisol-views",
     "crates/crisol-qweb",
     "crates/crisol-pdf",
@@ -48,6 +49,7 @@ crisol-module-phone-validation = { version = "0.1.0", path = "modules/phone_vali
 crisol-module-sms = { version = "0.1.0", path = "modules/sms" }
 crisol-module-web = { version = "0.1.0", path = "modules/web" }
 crisol-orm = { version = "0.1.0", path = "crates/crisol-orm" }
+crisol-hooks = { version = "0.1.0", path = "crates/crisol-hooks" }
 crisol-pdf = { version = "0.1.0", path = "crates/crisol-pdf" }
 crisol-qweb = { version = "0.1.0", path = "crates/crisol-qweb" }
 crisol-security = { version = "0.1.0", path = "crates/crisol-security" }

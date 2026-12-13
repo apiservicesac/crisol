@@ -1,4 +1,5 @@
 use chrono::{DateTime, Utc};
+use crisol_hooks::JobHandlers;
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
@@ -98,10 +99,9 @@ impl Cron {
         arguments: Json,
     ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
-        let options: Vec<Json> = environment
-            .registry()
-            .job_handlers()
-            .map(|(name, _)| json!([name, name]))
+        let options: Vec<Json> = JobHandlers::of(environment.registry())
+            .into_iter()
+            .map(|handler| json!([handler.name(), handler.name()]))
             .collect();
         Ok(Json::Array(options))
     }

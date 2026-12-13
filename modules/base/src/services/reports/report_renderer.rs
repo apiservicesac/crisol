@@ -1,5 +1,6 @@
 use crisol_core::{CodeTerm, CrisolError, UserMessage};
-use crisol_orm::{Environment, Operation, OrmError, PdfDocument};
+use crisol_hooks::{PdfDocument, PdfEngines};
+use crisol_orm::{Environment, Operation, OrmError};
 use crisol_qweb::{QwebRecords, QwebScope, QwebValue, ValueDisplay};
 use crisol_security::UserContextLoader;
 use crisol_transport::PdfMerger;
@@ -99,11 +100,8 @@ impl ReportRenderer {
         report: &ReportDefinition,
         ids: &[i64],
     ) -> Result<Vec<u8>, OrmError> {
-        let engine = environment
-            .services()
-            .pdf_engine
-            .clone()
-            .ok_or_else(|| environment.user_error(Self::NO_ENGINE))?;
+        let engine =
+            PdfEngines::of(environment).ok_or_else(|| environment.user_error(Self::NO_ENGINE))?;
         if let Some(wanted) = report.engine()
             && wanted != engine.name()
         {

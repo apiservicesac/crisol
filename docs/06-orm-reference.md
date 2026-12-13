@@ -396,9 +396,9 @@ What a module registers in `register(&self, registry)` besides models, extension
 | `registry.record_observer(Arc::new(X))` | react to created, written and deleted records (chatter, language activation) |
 | `registry.change_observer(Arc::new(X))` | be told a model changed, whoever changed it (permission caches) |
 | `registry.defaults_provider(Arc::new(X))` | defaults stored as data (`ir.default`) |
-| `registry.job(X)` | a background job handler, under `X::name()` (`docs/10-jobs.md`) |
+| `JobHandlers::register(registry, X)` (`crisol-hooks`) | a background job handler, under `X::name()` (`docs/10-jobs.md`) |
 | `registry.view_processor(Arc::new(X))` | change the arch of views before the client gets them (Odoo's `_get_view`): base labels the tax ID and orders address fields |
-| `registry.route(X)` | an HTTP endpoint under `/api/v1` (`ModuleRoute`, with its `contract()` for the OpenAPI document): signup links, the second factor (`docs/03-api.md`) |
+| `Routes::register(registry, X)` (`crisol-hooks`) | an HTTP endpoint under `/api/v1` (`ModuleRoute`, with its `contract()` for the OpenAPI document): signup links, the second factor (`docs/03-api.md`) |
 | `registry.precision_provider(Arc::new(X))` | read the digits of named decimal precisions (`digits = "Product Price"`); base registers `decimal.precision` |
 | `registry.provide(X)`, `registry.contribute(X)` | a typed service a kernel crate looks up with `registry.service::<X>()` (the last module to provide it wins), or one more item of the list `registry.contributions::<X>()`; `crisol-security` finds its `IdentityProvider`, `SessionObserver`s, `RuleExtension`s and the models that change permissions this way (`Identities::register`, `SessionObservers::register`, `RuleExtensions::register`, `PermissionGeneration::register`: `docs/08-permissions.md`) |
 | `registry.constraint(model, ..)`, `registry.override_method(model, method, ..)` | a constraint or a method override on a model by name, when no `#[extend]` type carries it |

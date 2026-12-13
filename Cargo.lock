@@ -594,6 +594,7 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "crisol-core",
+ "crisol-hooks",
  "crisol-jobs",
  "crisol-loader",
  "crisol-module-auth-signup",
@@ -643,11 +644,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "crisol-hooks"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "crisol-core",
+ "crisol-orm",
+ "serde_json",
+]
+
+[[package]]
 name = "crisol-jobs"
 version = "0.1.0"
 dependencies = [
  "chrono",
  "crisol-core",
+ "crisol-hooks",
  "crisol-macros",
  "crisol-module-base",
  "crisol-orm",
@@ -704,6 +716,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "crisol-core",
+ "crisol-hooks",
  "crisol-macros",
  "crisol-module-base",
  "crisol-module-mail",
@@ -723,6 +736,7 @@ dependencies = [
  "base64 0.23.1",
  "chrono",
  "crisol-core",
+ "crisol-hooks",
  "crisol-macros",
  "crisol-module-base",
  "crisol-orm",
@@ -742,6 +756,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "crisol-core",
+ "crisol-hooks",
  "crisol-macros",
  "crisol-module-auth-totp",
  "crisol-module-base",
@@ -765,6 +780,7 @@ dependencies = [
  "chrono",
  "crisol-core",
  "crisol-expression",
+ "crisol-hooks",
  "crisol-jobs",
  "crisol-loader",
  "crisol-macros",
@@ -805,6 +821,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "crisol-core",
+ "crisol-hooks",
  "crisol-jobs",
  "crisol-loader",
  "crisol-macros",
@@ -840,6 +857,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "crisol-core",
+ "crisol-hooks",
  "crisol-jobs",
  "crisol-loader",
  "crisol-macros",
@@ -862,6 +880,7 @@ version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
  "crisol-core",
+ "crisol-hooks",
  "crisol-loader",
  "crisol-macros",
  "crisol-module-base",
@@ -903,6 +922,7 @@ name = "crisol-pdf"
 version = "0.1.0"
 dependencies = [
  "crisol-core",
+ "crisol-hooks",
  "crisol-orm",
  "httparse",
  "lopdf",
@@ -951,6 +971,7 @@ dependencies = [
  "base64 0.23.1",
  "chrono",
  "crisol-core",
+ "crisol-hooks",
  "crisol-loader",
  "crisol-module-auth-totp",
  "crisol-module-base",

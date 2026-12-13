@@ -1,5 +1,6 @@
 use crisol_core::BoxFuture;
-use crisol_orm::{Environment, JobHandler, JobRun, OrmError, TransientVacuum};
+use crisol_hooks::{JobHandler, JobRun};
+use crisol_orm::{Environment, OrmError, TransientVacuum};
 
 pub struct TransientRecordsCleanup;
 

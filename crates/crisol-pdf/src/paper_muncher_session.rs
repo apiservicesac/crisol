@@ -2,7 +2,8 @@ use std::fmt::Write;
 use std::path::Path;
 use std::process::{ExitStatus, Stdio};
 
-use crisol_orm::{OrmError, PdfDocument};
+use crisol_hooks::PdfDocument;
+use crisol_orm::OrmError;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{ChildStdin, Command};
 

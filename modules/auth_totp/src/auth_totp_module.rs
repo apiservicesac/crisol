@@ -1,3 +1,4 @@
+use crisol_hooks::Routes;
 use std::sync::Arc;
 
 use crisol_core::CodeTerm;
@@ -23,7 +24,7 @@ impl Module for AuthTotpModule {
         UserTotp::register_methods(registry);
         TotpWizard::register_methods(registry);
         registry.record_observer(Arc::new(TrustedDeviceRevoker));
-        registry.route(SecondFactorRoute);
+        Routes::register(registry, SecondFactorRoute);
         SecondFactors::register(registry, TotpSecondFactor);
     }
 

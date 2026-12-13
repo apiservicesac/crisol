@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use crisol_hooks::{PdfEngine, PdfEngines};
 use crisol_loader::{CatalogLanguageLoader, TranslationCatalog};
 use crisol_orm::{
-    AttachmentStore, Environment, EnvironmentServices, Module, OrmError, PdfEngine, RegistryHandle,
+    AttachmentStore, Environment, EnvironmentServices, Module, OrmError, RegistryHandle,
 };
 use crisol_security::{AttemptLimiter, PermissionEngine};
 use ipnet::IpNet;
@@ -38,13 +39,15 @@ impl ServerState {
     }
 
     fn environment_services(&self) -> EnvironmentServices {
-        EnvironmentServices {
-            attachment_store: Some(self.attachment_store.clone()),
-            pdf_engine: self.pdf_engine.clone(),
-            translator: Some(self.translations.clone()),
-            language_loader: Some(Arc::new(CatalogLanguageLoader::new(
+        let services = EnvironmentServices::default()
+            .with_attachment_store(self.attachment_store.clone())
+            .with_translator(self.translations.clone())
+            .with_language_loader(Arc::new(CatalogLanguageLoader::new(
                 self.translations.clone(),
-            ))),
+            )));
+        match &self.pdf_engine {
+            Some(engine) => PdfEngines::install(services, engine.clone()),
+            None => services,
         }
     }
 }

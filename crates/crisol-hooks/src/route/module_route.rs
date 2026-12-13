@@ -3,7 +3,7 @@ use crisol_core::BoxFuture;
 use super::{
     RouteAccess, RouteAttemptLimit, RouteContract, RouteMethod, RouteRequest, RouteResponse,
 };
-use crate::{Environment, OrmError};
+use crisol_orm::{Environment, OrmError};
 
 // Neither the answer nor its timing may reveal whether an account exists.
 pub trait ModuleRoute: Send + Sync {

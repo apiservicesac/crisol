@@ -36,12 +36,7 @@ impl JobsFixture {
             pool: database.pool.clone(),
             registry: RegistryHandle::new(database.registry.clone()),
             permissions: PermissionEngine::new(),
-            services: EnvironmentServices {
-                attachment_store: None,
-                pdf_engine: None,
-                translator: None,
-                language_loader: None,
-            },
+            services: EnvironmentServices::default(),
         };
         let fixture = Self { database, runtime };
         fixture.execute("UPDATE ir_cron SET active = false").await;

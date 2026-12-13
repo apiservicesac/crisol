@@ -123,8 +123,8 @@ impl Module for LibraryModule {
         registry.model(Book::definition());
         registry.extend(PartnerLibrary::extension());
         Book::register_methods(registry);
-        registry.job(FlagOverdueBooks);
-        registry.route(BookAvailabilityRoute);
+        JobHandlers::register(registry, FlagOverdueBooks);
+        Routes::register(registry, BookAvailabilityRoute);
         registry.view_processor(Arc::new(CostLabelProcessor));
     }
 
@@ -509,12 +509,13 @@ Data files create or update records by external identifier (`library.ir_cron_fla
 
 ## 6. Jobs and scheduled actions
 
-A job handler is named `<module>.<name>` and registered with `registry.job(..)`. Code queues one with `JobQueue::enqueue` in its transaction, and a scheduled action (`ir.cron`, above) queues one on its interval; workers of `crisol serve` run it after the commit (`docs/10-jobs.md`). Work on all the records at once, as here, one search and one write whatever their number.
+A job handler is named `<module>.<name>` and registered with `JobHandlers::register(registry, ..)` (`crisol-hooks`). Code queues one with `JobQueue::enqueue` in its transaction, and a scheduled action (`ir.cron`, above) queues one on its interval; workers of `crisol serve` run it after the commit (`docs/10-jobs.md`). Work on all the records at once, as here, one search and one write whatever their number.
 
 ```rust
 use chrono::Utc;
 use crisol_core::{BoxFuture, Domain, DomainOperator, FieldValues};
-use crisol_orm::{Environment, JobHandler, JobRun, OrmError, SearchOptions};
+use crisol_hooks::{JobHandler, JobRun};
+use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
 use crate::models::Book;
@@ -561,14 +562,14 @@ impl JobHandler for FlagOverdueBooks {
 
 ## 7. Module routes
 
-A module adds an HTTP endpoint under `/api/v1` with `registry.route(..)` (Odoo's `@http.route`). The server handles the attempt limits, the transaction and the sessions; the route runs as the superuser, so a public route answers only what anyone may know. `contract()` describes its query or body and its answer for `GET /api/openapi.json` (a test of `crisol-cli` checks every route has one).
+A module adds an HTTP endpoint under `/api/v1` with `Routes::register(registry, ..)` (Odoo's `@http.route`; `crisol-hooks`). The server handles the attempt limits, the transaction and the sessions; the route runs as the superuser, so a public route answers only what anyone may know. `contract()` describes its query or body and its answer for `GET /api/openapi.json` (a test of `crisol-cli` checks every route has one).
 
 ```rust
 use crisol_core::{BoxFuture, Domain};
-use crisol_orm::{
-    Environment, ModuleRoute, OrmError, RouteAnswer, RouteContract, RouteMethod, RouteRequest,
-    RouteResponse, SearchOptions,
+use crisol_hooks::{
+    ModuleRoute, RouteAnswer, RouteContract, RouteMethod, RouteRequest, RouteResponse,
 };
+use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
 use crate::models::Book;
@@ -878,7 +879,8 @@ use crisol_module_library::LibraryModule;
 use crisol_module_library::jobs::FlagOverdueBooks;
 use crisol_module_library::models::Book;
 use crisol_module_mail::MailModule;
-use crisol_orm::{Environment, JobHandler, JobRun};
+use crisol_hooks::{JobHandler, JobRun};
+use crisol_orm::Environment;
 use crisol_testkit::{QueryBudget, TestDatabase};
 use serde_json::json;
 

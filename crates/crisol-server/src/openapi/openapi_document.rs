@@ -1,5 +1,6 @@
 use crisol_core::typed::Selection;
-use crisol_orm::{ModuleRoute, Registry, RouteAccess, RouteAnswer, RouteMethod, RoutePath};
+use crisol_hooks::{ModuleRoute, RouteAccess, RouteAnswer, RouteMethod, RoutePath, Routes};
+use crisol_orm::Registry;
 use serde_json::{Map, Value as Json, json};
 
 use super::{OpenApiOperation, OpenApiSchemas};
@@ -15,7 +16,7 @@ impl OpenApiDocument {
         Self::record_paths(&mut paths, registry);
         Self::permission_paths(&mut paths, registry);
         Self::content_paths(&mut paths, registry);
-        for route in registry.routes() {
+        for route in Routes::of(registry) {
             Self::insert(
                 &mut paths,
                 &format!("/api/v1{}", route.path()),

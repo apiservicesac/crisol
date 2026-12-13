@@ -1,3 +1,4 @@
+use crisol_hooks::JobHandlers;
 use std::sync::Arc;
 
 use crisol_core::CodeTerm;
@@ -26,8 +27,8 @@ impl Module for SmsModule {
         SmsComposer::register_methods(registry);
         ThreadSms::register_methods(registry);
         registry.record_observer(Arc::new(SmsQueueTrigger));
-        registry.job(SmsQueueJob);
-        registry.job(SentSmsCleanup);
+        JobHandlers::register(registry, SmsQueueJob);
+        JobHandlers::register(registry, SentSmsCleanup);
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

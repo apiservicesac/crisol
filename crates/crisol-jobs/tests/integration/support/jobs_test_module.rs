@@ -1,4 +1,5 @@
 use crisol_core::{FieldDefinition, ModelDefinition, ModuleManifest};
+use crisol_hooks::JobHandlers;
 use crisol_orm::{Module, RegistryBuilder};
 
 use super::{FailingJob, GuardedJob, PanickingJob, RecordingJob, SleepingJob};
@@ -26,10 +27,10 @@ impl Module for JobsTestModule {
                 .field(FieldDefinition::integer("job_id"))
                 .field(FieldDefinition::integer("attempt")),
         );
-        registry.job(RecordingJob);
-        registry.job(GuardedJob);
-        registry.job(FailingJob);
-        registry.job(SleepingJob);
-        registry.job(PanickingJob);
+        JobHandlers::register(registry, RecordingJob);
+        JobHandlers::register(registry, GuardedJob);
+        JobHandlers::register(registry, FailingJob);
+        JobHandlers::register(registry, SleepingJob);
+        JobHandlers::register(registry, PanickingJob);
     }
 }

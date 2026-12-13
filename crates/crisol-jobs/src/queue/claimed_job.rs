@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use crisol_orm::JobRun;
+use crisol_hooks::JobRun;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ClaimedJob {

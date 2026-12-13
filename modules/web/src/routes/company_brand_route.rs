@@ -1,11 +1,11 @@
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use crisol_core::{BoxFuture, ExternalIdentifier};
-use crisol_module_base::models::Company;
-use crisol_orm::{
-    Environment, ModuleRoute, OrmError, RouteAnswer, RouteContract, RouteMethod, RouteRequest,
-    RouteResponse,
+use crisol_hooks::{
+    ModuleRoute, RouteAnswer, RouteContract, RouteMethod, RouteRequest, RouteResponse,
 };
+use crisol_module_base::models::Company;
+use crisol_orm::{Environment, OrmError};
 use crisol_transport::MimeSniffer;
 use serde_json::{Value as Json, json};
 

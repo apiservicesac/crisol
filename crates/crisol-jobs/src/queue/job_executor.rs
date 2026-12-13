@@ -1,7 +1,8 @@
 use std::time::Duration;
 
+use crisol_hooks::{JobHandler, JobHandlers};
+use crisol_orm::Environment;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
-use crisol_orm::{Environment, JobHandler};
 use crisol_security::UserContextLoader;
 
 use crate::{ClaimedJob, JobFailure, JobOutcome, JobRuntime, JobState, JobsError};
@@ -19,7 +20,7 @@ impl JobExecutor {
 
     pub async fn execute(&self, job: &ClaimedJob) -> Result<JobState, JobsError> {
         let registry = self.runtime.registry.current();
-        let Some(handler) = registry.job_handler(&job.handler).cloned() else {
+        let Some(handler) = JobHandlers::find(&registry, &job.handler).cloned() else {
             let error = JobsError::UnknownHandler(job.handler.clone());
             return self
                 .record_failure(job, &JobFailure::Preparation(error))
