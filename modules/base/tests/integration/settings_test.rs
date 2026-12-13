@@ -61,7 +61,7 @@ impl Module for ReportsModule {
 }
 
 #[tokio::test]
-async fn execute_saves_each_kind_of_setting_where_odoo_does() {
+async fn execute_saves_each_kind_of_setting_in_its_place() {
     let database = TestDatabase::installed_from_template(
         "base_sales_settings",
         "base_settings",
@@ -229,7 +229,7 @@ async fn execute_saves_each_kind_of_setting_where_odoo_does() {
             .await
             .unwrap(),
         None,
-        "zero unsets it, as in Odoo"
+        "zero unsets it"
     );
     assert!(
         !GroupImplication::all_implied(&mut environment, &[user_group])

@@ -52,7 +52,7 @@ msgstr ""
 "#;
 
 #[test]
-fn reads_odoo_entries_with_comments_references_and_escapes() {
+fn reads_entries_with_comments_references_and_escapes() {
     let file = PoReader::read("base/i18n/es.po", SPANISH).unwrap();
     assert!(
         file.metadata
@@ -219,7 +219,7 @@ fn template_merge_takes_references_and_drops_obsolete_entries() {
 }
 
 #[test]
-fn language_chain_follows_odoo() {
+fn language_chain_falls_back_from_region_to_language() {
     for (language, expected) in [
         ("es_PE", vec!["es", "es_419", "es_PE"]),
         ("es_419", vec!["es", "es_419"]),

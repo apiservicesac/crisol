@@ -291,7 +291,7 @@ fn computed_and_aggregate_fields_are_readonly() {
 }
 
 #[test]
-fn labels_are_derived_from_field_names_like_odoo() {
+fn labels_are_derived_from_field_names() {
     let definition = CatalogItem::definition();
     let labels = [
         ("name", "Reference"),

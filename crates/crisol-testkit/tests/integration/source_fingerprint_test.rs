@@ -28,7 +28,7 @@ fn workspace(name: &str) -> PathBuf {
             "mod api_test;",
         ),
         ("modules/base/manifest.toml", "name = \"base\""),
-        ("modules/base/data/res_partner.xml", "<odoo/>"),
+        ("modules/base/data/res_partner.xml", "<crisol/>"),
         (
             "modules/base/tests/integration/main.rs",
             "mod partner_test;",
@@ -92,7 +92,7 @@ fn a_content_change_in_the_build_sources_changes_every_fingerprint() {
         ("Cargo.lock", "version = 5"),
         ("crates/crisol-orm/src/lib.rs", "pub struct Registry(u8);"),
         ("modules/base/data/res_partner.xml", "<crisol></crisol>"),
-        ("modules/base/data/res_bank.xml", "<odoo/>"),
+        ("modules/base/data/res_bank.xml", "<crisol/>"),
     ] {
         let root = workspace("build-source");
         let before = fingerprints(&root);

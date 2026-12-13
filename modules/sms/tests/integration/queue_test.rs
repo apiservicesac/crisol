@@ -142,7 +142,7 @@ async fn temporary_failures_are_retried_and_refusals_fail_at_once() {
 }
 
 #[tokio::test]
-async fn without_a_provider_or_a_number_messages_fail_with_odoo_reasons() {
+async fn without_a_provider_or_a_number_messages_fail_with_their_reasons() {
     let (_fixture, mut environment) = SmsFixture::create("sms_failures").await;
     let partner_id = SmsFixture::contact(&mut environment, "Bob", None).await;
     let composer_id = SmsFixture::composer(&mut environment, partner_id, "Hi").await;

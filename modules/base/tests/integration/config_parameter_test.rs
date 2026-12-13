@@ -60,7 +60,7 @@ async fn parameters_are_read_and_written_with_their_type() {
             .unwrap()
             .as_deref(),
         Some("True"),
-        "stored as Odoo stores it"
+        "stored as text"
     );
     assert_eq!(
         ConfigParameters::get_int(&mut environment, "web.base.url")

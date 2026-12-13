@@ -59,7 +59,7 @@ async fn seeded() -> (TestDatabase, Environment) {
 }
 
 #[tokio::test]
-async fn odoo_null_semantics() {
+async fn null_semantics() {
     let (_database, mut environment) = seeded().await;
     assert_eq!(
         names(

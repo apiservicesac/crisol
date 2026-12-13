@@ -550,7 +550,7 @@ async fn computed_fields_depend_on_fields_of_linked_records() {
     assert_eq!(
         rows[0].get("lang"),
         Some(&Value::from("fr_FR")),
-        "only the link triggers, as Odoo's depends('parent_id')"
+        "only the link triggers, as a dependency on parent_id does"
     );
 }
 

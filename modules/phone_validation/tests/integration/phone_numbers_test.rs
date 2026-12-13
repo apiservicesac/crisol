@@ -45,7 +45,7 @@ fn numbers_dialed_with_00_or_without_plus_are_read_again_as_international() {
 }
 
 #[test]
-fn wrong_numbers_give_odoo_reasons() {
+fn wrong_numbers_give_their_reasons() {
     assert_eq!(
         PhoneNumbers::parse("98", &peru()).err(),
         Some(PhoneNumberError::InvalidPrefix {

@@ -17,7 +17,7 @@ pub struct MailServer {
     pub name: String,
     #[field(
         string = "FROM Filtering",
-        help = "Comma-separated list of addresses or domains for which this server can be used.\ne.g.: \"notification@odoo.com\" or \"odoo.com\""
+        help = "Comma-separated list of addresses or domains for which this server can be used.\ne.g.: \"notification@example.com\" or \"example.com\""
     )]
     pub from_filter: Option<String>,
     #[field(string = "SMTP Server", help = "Hostname or IP of SMTP server")]

@@ -162,8 +162,5 @@ async fn installed_modules_carry_their_manifest() {
         ))
         .await
         .unwrap();
-    assert_eq!(
-        category, core,
-        "the category path becomes Odoo's identifiers"
-    );
+    assert_eq!(category, core, "the category path becomes the identifiers");
 }

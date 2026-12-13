@@ -169,7 +169,7 @@ impl TemplateCompiler {
                 _ if Self::REMOVED.contains(&name) => {
                     return Err(self.located_error(
                         element,
-                        &format!("{name} was removed in Odoo 20: use t-out"),
+                        &format!("{name} is no longer supported: use t-out"),
                     ));
                 }
                 _ => {

@@ -8,7 +8,7 @@ impl RecordSchemas {
     pub(crate) fn insert(schemas: &mut Map<String, Json>) {
         schemas.insert("Domain".to_owned(), json!({
                 "type": "array",
-                "description": "An Odoo domain: conditions [field, operator, value] and the prefix operators \"&\", \"|\", \"!\"",
+                "description": "A domain: conditions [field, operator, value] and the prefix operators \"&\", \"|\", \"!\"",
                 "items": { "oneOf": [{ "type": "string", "enum": ["&", "|", "!"] }, { "type": "array", "minItems": 3, "maxItems": 3 }] }
             }));
         schemas.insert("RequestContext".to_owned(), json!({

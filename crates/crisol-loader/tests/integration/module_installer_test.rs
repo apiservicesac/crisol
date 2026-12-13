@@ -106,7 +106,7 @@ async fn identifiers(environment: &mut Environment, names: &[&str]) -> Vec<(Stri
 }
 
 #[tokio::test]
-async fn models_fields_and_options_are_reflected_with_odoo_identifiers() {
+async fn models_fields_and_options_are_reflected_with_their_identifiers() {
     let database = DisposableDatabase::create("loader_reflection").await;
     let pool = database.pool.clone();
     let addons = addons();

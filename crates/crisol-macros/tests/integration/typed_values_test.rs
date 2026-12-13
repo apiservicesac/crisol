@@ -63,7 +63,7 @@ fn from_values_converts_every_field() {
     assert_eq!(invoice.id, 7);
     assert_eq!(invoice.name, "INV/001");
     assert_eq!(invoice.reference, None);
-    assert!(!invoice.posted, "null booleans read as false, like Odoo");
+    assert!(!invoice.posted, "null booleans read as false");
     assert_eq!(invoice.sequence, 3);
     assert_eq!(invoice.rate, 0.18);
     assert_eq!(invoice.amount, Decimal::new(11800, 2));
@@ -129,7 +129,7 @@ fn wrong_types_and_missing_fields_are_errors() {
 }
 
 #[test]
-fn scalar_conversions_follow_odoo_null_rules() {
+fn scalar_conversions_follow_the_null_rules() {
     assert_eq!(bool::from_field_value(&Value::Null), Ok(false));
     assert!(i64::from_field_value(&Value::Null).is_err());
     assert!(f64::from_field_value(&Value::Null).is_err());
