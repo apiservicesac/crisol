@@ -169,8 +169,8 @@ impl DefaultValues {
              AND (stored.\"company_id\" IS NULL OR stored.\"company_id\" = {company}) \
              AND stored.\"condition\" IS NULL \
              ORDER BY stored.\"user_id\", stored.\"company_id\", stored.\"id\"",
-            defaults = SqlIdentifier::quote(&registry.model(DefaultValue::NAME)?.table)?,
-            fields = SqlIdentifier::quote(&registry.model(ReflectedField::NAME)?.table)?,
+            defaults = SqlIdentifier::quote(registry.model(DefaultValue::NAME)?.table())?,
+            fields = SqlIdentifier::quote(registry.model(ReflectedField::NAME)?.table())?,
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))

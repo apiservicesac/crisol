@@ -82,7 +82,7 @@ async fn models_take_the_fields_of_the_abstract_models_they_inherit() {
         "Subject",
         "the model's own field wins"
     );
-    assert_eq!(ticket.inherit, ["test.followable", "test.thread"]);
+    assert_eq!(ticket.inherit(), ["test.followable", "test.thread"]);
     assert!(ticket.inherits_from("test.followable"));
     let note = database.registry.model("test.note").unwrap();
     assert!(note.has_field("message_count"));

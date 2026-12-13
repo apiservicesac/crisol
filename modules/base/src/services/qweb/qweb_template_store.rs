@@ -47,7 +47,7 @@ impl QwebTemplateStore {
     }
 
     async fn stamp(environment: &mut Environment) -> Result<(String, String), OrmError> {
-        let table = environment.registry().model(View::NAME)?.table.clone();
+        let table = environment.registry().model(View::NAME)?.table().to_owned();
         let sql = format!(
             "SELECT current_database()::text, count(*)::text || ':' || coalesce(max(\"write_date\")::text, '') FROM {}",
             SqlIdentifier::quote(&table)?

@@ -33,18 +33,14 @@ async fn rec_name_defaults_to_name_and_can_be_chosen() {
         TestDatabase::synchronized("orm2_rec_name", &[&CatalogModule], &["catalog"]).await;
     let registry = &database.registry;
     assert_eq!(
-        registry.model("catalog.tag").unwrap().rec_name.as_deref(),
+        registry.model("catalog.tag").unwrap().rec_name(),
         Some("name")
     );
     assert_eq!(
-        registry
-            .model("catalog.account")
-            .unwrap()
-            .rec_name
-            .as_deref(),
+        registry.model("catalog.account").unwrap().rec_name(),
         Some("code")
     );
-    assert_eq!(registry.model("catalog.move").unwrap().rec_name, None);
+    assert_eq!(registry.model("catalog.move").unwrap().rec_name(), None);
 
     let mut environment = database.environment().await;
     let accounts = environment

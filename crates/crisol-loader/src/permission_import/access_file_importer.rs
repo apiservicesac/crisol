@@ -226,7 +226,7 @@ impl AccessFileImporter {
         environment
             .registry()
             .models()
-            .find(|schema| schema.name.replace('.', "_") == table)
-            .map(|schema| schema.name.clone())
+            .find(|schema| schema.name().replace('.', "_") == table)
+            .map(|schema| schema.name().to_owned())
     }
 }

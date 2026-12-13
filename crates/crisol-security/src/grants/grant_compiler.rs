@@ -57,7 +57,7 @@ impl GrantCompiler {
                 format!(
                     "{column} IN (SELECT {}.\"id\" FROM {} {} WHERE COALESCE(({condition}), FALSE))",
                     Self::RELATED_ALIAS,
-                    SqlIdentifier::quote(&parent_schema.table)?,
+                    SqlIdentifier::quote(parent_schema.table())?,
                     Self::RELATED_ALIAS
                 )
             }
@@ -76,7 +76,9 @@ impl GrantCompiler {
         };
         let json = DomainPlaceholders::substitute(stored.json(), subject)?;
         let domain = DomainParser::parse(&json)?;
-        let domain = environment.resolve_hierarchy(&schema.name, &domain).await?;
+        let domain = environment
+            .resolve_hierarchy(schema.name(), &domain)
+            .await?;
         let registry = environment.registry().clone();
         let mut parameters = SqlParameters::new();
         let sql = DomainCompiler::new(&registry, &mut parameters, &subject.user.language).compile(
@@ -106,7 +108,8 @@ impl GrantCompiler {
             }),
             _ => Err(SecurityError::InvalidPermission(format!(
                 "permission `{}`: `{field_name}` is not a stored many2one nor a record reference of `{}`",
-                grant.name, schema.name
+                grant.name,
+                schema.name()
             ))),
         }
     }

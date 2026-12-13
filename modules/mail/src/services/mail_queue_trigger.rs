@@ -14,7 +14,7 @@ impl MailQueueTrigger {
 
 impl RecordObserver for MailQueueTrigger {
     fn observes(&self, schema: &ModelSchema) -> bool {
-        schema.name == Mail::NAME
+        schema.name() == Mail::NAME
     }
 
     fn previous_fields(&self, schema: &ModelSchema) -> Vec<String> {

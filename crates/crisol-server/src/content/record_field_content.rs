@@ -18,7 +18,7 @@ impl RecordFieldContent {
         if !field.kind.is_binary() || field.confidentiality.is_sensitive() {
             return Err(ApiError::not_found(format!(
                 "`{}.{field_name}` has no content to serve",
-                schema.name
+                schema.name()
             )));
         }
         Ok(field)
@@ -39,18 +39,18 @@ impl RecordFieldContent {
             if !readable {
                 return Err(ApiError::bad_request(format!(
                     "`{}.{other}` cannot be read",
-                    schema.name
+                    schema.name()
                 )));
             }
             fields.push(other);
         }
         let values = scope
             .environment
-            .browse(&schema.name, vec![id])
+            .browse(schema.name(), vec![id])
             .read(&mut scope.environment, &fields)
             .await?
             .pop()
-            .ok_or_else(|| ApiError::not_found(format!("{} {id} does not exist", schema.name)))?;
+            .ok_or_else(|| ApiError::not_found(format!("{} {id} does not exist", schema.name())))?;
         let reference = values
             .get(&field.name)
             .and_then(Value::as_text)

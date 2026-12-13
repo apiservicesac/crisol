@@ -11,7 +11,7 @@ fn the_security_sql_matches_base_models() {
     for (table, columns) in SecuritySchema::CONTRACT {
         let mut known: BTreeSet<String> = BTreeSet::new();
         for schema in registry.models() {
-            if schema.table == table {
+            if schema.table() == table {
                 known.extend(
                     [
                         ModelSchema::ID,

@@ -106,22 +106,22 @@ impl ModelReflector {
                 .iter()
                 .map(|schema| {
                     let values = FieldValues::new()
-                        .with("model", schema.name.as_str())
-                        .with("name", schema.description.as_str())
-                        .with("order", schema.order.to_string())
-                        .with("modules", schema.modules.join(", "));
-                    (schema.name.clone(), values)
+                        .with("model", schema.name())
+                        .with("name", schema.description())
+                        .with("order", schema.order().to_string())
+                        .with("modules", schema.modules().join(", "));
+                    (schema.name().to_owned(), values)
                 })
                 .collect(),
             stale,
         )
         .await?;
         for schema in schemas {
-            for module in &schema.modules {
+            for module in schema.modules() {
                 identifiers.push((
-                    ExternalIdentifier::new(module.clone(), Self::model_xml_name(&schema.name)),
+                    ExternalIdentifier::new(module.clone(), Self::model_xml_name(schema.name())),
                     ReflectedModel::NAME,
-                    model_ids[&schema.name],
+                    model_ids[schema.name()],
                 ));
             }
         }
@@ -147,8 +147,8 @@ impl ModelReflector {
                 let relation = field.kind.comodel().map_or(Value::Null, Value::from);
                 let values = FieldValues::new()
                     .with("name", field.name.as_str())
-                    .with("model", schema.name.as_str())
-                    .with("model_id", model_ids[&schema.name])
+                    .with("model", schema.name())
+                    .with("model_id", model_ids[schema.name()])
                     .with("field_description", field.string.as_str())
                     .with("help", help)
                     .with("ttype", field.kind.type_name())
@@ -165,7 +165,7 @@ impl ModelReflector {
                     .with("depends", Self::dependencies(field))
                     .with("modules", schema.field_modules(&field.name).join(", "));
                 let values = Self::with_relation_details(values, &field.kind);
-                desired_fields.push(((schema.name.clone(), field.name.clone()), values));
+                desired_fields.push(((schema.name().to_owned(), field.name.clone()), values));
             }
         }
         let field_ids = Self::synchronize(
@@ -205,12 +205,12 @@ impl ModelReflector {
 
         for schema in schemas {
             for field in schema.fields() {
-                let field_key = (schema.name.clone(), field.name.clone());
+                let field_key = (schema.name().to_owned(), field.name.clone());
                 for module in schema.field_modules(&field.name) {
                     identifiers.push((
                         ExternalIdentifier::new(
                             module.clone(),
-                            Self::field_xml_name(&schema.name, &field.name),
+                            Self::field_xml_name(schema.name(), &field.name),
                         ),
                         ReflectedField::NAME,
                         field_ids[&field_key],
@@ -232,7 +232,7 @@ impl ModelReflector {
         let mut desired_options = Vec::new();
         for schema in schemas {
             for field in schema.fields() {
-                let field_key = (schema.name.clone(), field.name.clone());
+                let field_key = (schema.name().to_owned(), field.name.clone());
                 let FieldKind::Selection(options) = &field.kind else {
                     continue;
                 };
@@ -245,7 +245,7 @@ impl ModelReflector {
                     desired_options.push((
                         (field_ids[&field_key], option.value.clone()),
                         values,
-                        (schema.name.clone(), field.name.clone()),
+                        (schema.name().to_owned(), field.name.clone()),
                     ));
                 }
             }

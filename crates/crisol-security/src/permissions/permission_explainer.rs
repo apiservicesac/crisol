@@ -162,7 +162,7 @@ impl PermissionExplainer {
         let sql = format!(
             "SELECT {} FROM {} {alias} WHERE {alias}.\"id\" = {id}",
             columns.join(", "),
-            SqlIdentifier::quote(&schema.table)?,
+            SqlIdentifier::quote(schema.table())?,
             alias = SqlFragment::ALIAS
         );
         let rows = environment

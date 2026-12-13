@@ -80,7 +80,7 @@ impl PermissionEndpoints {
         let mut models: Vec<String> = if request.models.is_empty() {
             registry
                 .models()
-                .map(|schema| schema.name.clone())
+                .map(|schema| schema.name().to_owned())
                 .collect()
         } else {
             request.models.clone()
@@ -148,7 +148,7 @@ impl PermissionEndpoints {
         let condition = parameters.append(&fragment, SqlFragment::ALIAS);
         let sql = format!(
             "EXPLAIN (FORMAT JSON) SELECT {alias}.\"id\" FROM {} {alias} WHERE COALESCE(({condition}), FALSE)",
-            SqlIdentifier::quote(&schema.table)?,
+            SqlIdentifier::quote(schema.table())?,
             alias = SqlFragment::ALIAS
         );
         let rows = scope
@@ -164,7 +164,7 @@ impl PermissionEndpoints {
         Self::scans(&plan, &mut scans);
         let full_scan = scans
             .iter()
-            .any(|(node, relation)| node == "Seq Scan" && relation == &schema.table);
+            .any(|(node, relation)| node == "Seq Scan" && relation == schema.table());
         let total_cost = plan[0]["Plan"]["Total Cost"].as_f64().unwrap_or_default();
         scope.commit().await?;
         Ok(Json(json!({

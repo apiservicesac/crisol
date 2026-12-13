@@ -35,7 +35,7 @@ impl SmsQueueTrigger {
 
 impl RecordObserver for SmsQueueTrigger {
     fn observes(&self, schema: &ModelSchema) -> bool {
-        schema.name == Sms::NAME
+        schema.name() == Sms::NAME
     }
 
     fn previous_fields(&self, schema: &ModelSchema) -> Vec<String> {

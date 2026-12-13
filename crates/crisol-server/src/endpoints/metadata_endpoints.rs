@@ -56,7 +56,7 @@ impl MetadataEndpoints {
             .filter(|field| field.selection_method.is_some())
         {
             let resolved = resolver
-                .options(environment, &schema.name, &field.name)
+                .options(environment, schema.name(), &field.name)
                 .await?;
             options.insert(field.name.clone(), resolved);
         }

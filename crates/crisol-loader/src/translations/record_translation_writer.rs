@@ -72,7 +72,7 @@ impl RecordTranslationWriter {
                      FROM entries GROUP BY res_id) \
                  UPDATE {table} AS m SET {column} = {merged} FROM merged WHERE m.id = merged.res_id",
                 data = SqlIdentifier::quote(ExternalIdentifierRecord::TABLE)?,
-                table = SqlIdentifier::quote(&schema.table)?,
+                table = SqlIdentifier::quote(schema.table())?,
             );
             environment
                 .execute(SqlStatement::new(sql, parameters))

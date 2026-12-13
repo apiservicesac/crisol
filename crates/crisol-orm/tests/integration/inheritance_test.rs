@@ -11,7 +11,7 @@ async fn bridge_module_is_auto_installed_and_extends_the_model() {
     .await;
     let schema = database.registry.model("sale.order").unwrap();
     assert!(schema.has_field("delivery_status"));
-    assert_eq!(schema.modules, vec!["sales", "sales_stock"]);
+    assert_eq!(schema.modules(), vec!["sales", "sales_stock"]);
     assert_eq!(database.registry.module_order(), ["sales", "sales_stock"]);
 }
 

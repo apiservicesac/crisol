@@ -9,23 +9,23 @@ use super::ComputeOrder;
 
 #[derive(Debug, Clone)]
 pub struct ModelSchema {
-    pub name: String,
-    pub description: String,
-    pub table: String,
-    pub order: Order,
-    pub modules: Vec<String>,
-    pub unique_constraints: Vec<Vec<String>>,
-    pub parent_store: Option<String>,
-    pub delegations: Vec<Delegation>,
-    pub rec_name: Option<String>,
-    pub owner: Option<String>,
-    pub company: Option<String>,
-    pub constraints: Vec<ConstraintDefinition>,
-    pub checks: Vec<CheckConstraint>,
-    pub transient: bool,
-    pub abstract_model: bool,
-    pub inherit: Vec<String>,
-    pub onchanges: Vec<OnchangeMethod>,
+    pub(crate) name: String,
+    pub(crate) description: String,
+    pub(crate) table: String,
+    pub(crate) order: Order,
+    pub(crate) modules: Vec<String>,
+    pub(crate) unique_constraints: Vec<Vec<String>>,
+    pub(crate) parent_store: Option<String>,
+    pub(crate) delegations: Vec<Delegation>,
+    pub(crate) rec_name: Option<String>,
+    pub(crate) owner: Option<String>,
+    pub(crate) company: Option<String>,
+    pub(crate) constraints: Vec<ConstraintDefinition>,
+    pub(crate) checks: Vec<CheckConstraint>,
+    pub(crate) transient: bool,
+    pub(crate) abstract_model: bool,
+    pub(crate) inherit: Vec<String>,
+    pub(crate) onchanges: Vec<OnchangeMethod>,
     fields: Vec<FieldDefinition>,
     positions: HashMap<String, usize>,
     field_modules: HashMap<String, Vec<String>>,
@@ -194,6 +194,66 @@ impl ModelSchema {
                 Some(FieldComputation::SameRecord { stored: true, .. })
             )
         })
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn description(&self) -> &str {
+        &self.description
+    }
+
+    pub fn table(&self) -> &str {
+        &self.table
+    }
+
+    pub fn order(&self) -> &Order {
+        &self.order
+    }
+
+    pub fn modules(&self) -> &[String] {
+        &self.modules
+    }
+
+    pub fn unique_constraints(&self) -> &[Vec<String>] {
+        &self.unique_constraints
+    }
+
+    pub fn parent_store(&self) -> Option<&str> {
+        self.parent_store.as_deref()
+    }
+
+    pub fn delegations(&self) -> &[Delegation] {
+        &self.delegations
+    }
+
+    pub fn rec_name(&self) -> Option<&str> {
+        self.rec_name.as_deref()
+    }
+
+    pub fn constraints(&self) -> &[ConstraintDefinition] {
+        &self.constraints
+    }
+
+    pub fn checks(&self) -> &[CheckConstraint] {
+        &self.checks
+    }
+
+    pub fn is_transient(&self) -> bool {
+        self.transient
+    }
+
+    pub fn is_abstract(&self) -> bool {
+        self.abstract_model
+    }
+
+    pub fn inherit(&self) -> &[String] {
+        &self.inherit
+    }
+
+    pub fn onchanges(&self) -> &[OnchangeMethod] {
+        &self.onchanges
     }
 
     pub fn owner_field(&self) -> &str {

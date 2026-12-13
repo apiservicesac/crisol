@@ -58,7 +58,7 @@ impl UserSettingsCreator {
 
 impl RecordObserver for UserSettingsCreator {
     fn observes(&self, schema: &ModelSchema) -> bool {
-        schema.name == User::NAME
+        schema.name() == User::NAME
     }
 
     fn previous_fields(&self, _schema: &ModelSchema) -> Vec<String> {

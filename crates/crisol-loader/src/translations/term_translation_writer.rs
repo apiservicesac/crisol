@@ -52,7 +52,7 @@ impl TermTranslationWriter {
                 "UPDATE {table} AS m SET {column} = m.{column} || changed.value \
                  FROM unnest({ids}::bigint[], {values}::jsonb[]) AS changed(id, value) \
                  WHERE m.id = changed.id",
-                table = SqlIdentifier::quote(&schema.table)?,
+                table = SqlIdentifier::quote(schema.table())?,
             );
             environment
                 .execute(SqlStatement::new(sql, parameters))
@@ -74,7 +74,7 @@ impl TermTranslationWriter {
             names.push(Some(identifier.name().to_owned()));
         }
         let mut parameters = SqlParameters::new();
-        let model = parameters.push_text(&schema.name);
+        let model = parameters.push_text(schema.name());
         let modules = parameters.push_array(ColumnValues::Text(modules));
         let names = parameters.push_array(ColumnValues::Text(names));
         let sql = format!(
@@ -85,7 +85,7 @@ impl TermTranslationWriter {
                  ON imd.module = input.module AND imd.name = input.name \
              WHERE m.{column} IS NOT NULL",
             column = SqlIdentifier::quote(field_name)?,
-            table = SqlIdentifier::quote(&schema.table)?,
+            table = SqlIdentifier::quote(schema.table())?,
             data = SqlIdentifier::quote(ExternalIdentifierRecord::TABLE)?,
         );
         let rows = environment

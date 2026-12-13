@@ -162,7 +162,7 @@ impl AccessExplanationWizard {
         let registry = environment.registry();
         registry
             .models()
-            .flat_map(|schema| registry.methods_of(&schema.name))
+            .flat_map(|schema| registry.methods_of(schema.name()))
             .filter_map(|chain| chain.permission.as_ref())
             .map(NamedPermission::to_string)
             .collect()

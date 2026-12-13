@@ -29,7 +29,7 @@ impl Module for ShelfModule {
 fn the_default_order_of_a_model_names_fields_it_stores() {
     let build = |order: Order| {
         RegistryBuilder::build(&[&ShelfModule { order }], &["shelf".to_owned()])
-            .map(|registry| registry.model("shelf.box").unwrap().order.clone())
+            .map(|registry| registry.model("shelf.box").unwrap().order().clone())
             .map_err(|error| error.to_string())
     };
     let order = Order::by("name").then_by_descending("create_date");

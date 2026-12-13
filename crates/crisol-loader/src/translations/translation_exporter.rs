@@ -150,12 +150,12 @@ impl TranslationExporter {
         entries: &mut BTreeMap<String, PoEntry>,
     ) {
         for schema in registry.models() {
-            if schema.modules.iter().any(|module| module == module_name) {
+            if schema.modules().iter().any(|module| module == module_name) {
                 let identifier = ExternalIdentifier::new(
                     module_name.to_owned(),
-                    ModelReflector::model_xml_name(&schema.name),
+                    ModelReflector::model_xml_name(schema.name()),
                 );
-                Self::entry(entries, &schema.description)
+                Self::entry(entries, schema.description())
                     .references
                     .push(PoReference::model(ReflectedModel::NAME, "name", identifier));
             }
@@ -169,7 +169,7 @@ impl TranslationExporter {
                 }
                 let identifier = ExternalIdentifier::new(
                     module_name.to_owned(),
-                    ModelReflector::field_xml_name(&schema.name, &field.name),
+                    ModelReflector::field_xml_name(schema.name(), &field.name),
                 );
                 Self::entry(entries, &field.string)
                     .references
@@ -188,7 +188,7 @@ impl TranslationExporter {
                         let identifier = ExternalIdentifier::new(
                             module_name.to_owned(),
                             ModelReflector::selection_xml_name(
-                                &schema.name,
+                                schema.name(),
                                 &field.name,
                                 &option.value,
                             ),

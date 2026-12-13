@@ -55,10 +55,7 @@ impl OpenApiDocument {
     }
 
     fn model_parameter(registry: &Registry) -> Json {
-        let models: Vec<&str> = registry
-            .models()
-            .map(|schema| schema.name.as_str())
-            .collect();
+        let models: Vec<&str> = registry.models().map(|schema| schema.name()).collect();
         json!({ "name": "model", "in": "path", "required": true, "schema": { "type": "string", "enum": models } })
     }
 

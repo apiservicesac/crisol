@@ -27,7 +27,7 @@ impl MigrationRunner {
             });
         };
         let mut parameters = SqlParameters::new();
-        let table = parameters.push_text(&schema.table);
+        let table = parameters.push_text(schema.table());
         let exists = environment
             .fetch_all(SqlStatement::new(
                 format!("SELECT to_regclass({table}) IS NOT NULL"),
@@ -48,7 +48,7 @@ impl MigrationRunner {
             "SELECT {}, {} FROM {} WHERE {} IN ({})",
             SqlIdentifier::quote("name")?,
             SqlIdentifier::quote("latest_version")?,
-            SqlIdentifier::quote(&schema.table)?,
+            SqlIdentifier::quote(schema.table())?,
             SqlIdentifier::quote("state")?,
             states.join(", ")
         );

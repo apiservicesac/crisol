@@ -29,7 +29,7 @@ async fn xml_module_extends_model_and_view_and_reinstall_updates() {
         partner.field("x_note").unwrap().kind,
         FieldKind::Char
     ));
-    assert_eq!(partner.modules, ["base", "partner_note"]);
+    assert_eq!(partner.modules(), ["base", "partner_note"]);
 
     let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
     let report = ModuleInstaller::install(&mut environment, &modules)

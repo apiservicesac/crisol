@@ -48,8 +48,8 @@ async fn creating_transient_records_deletes_the_old_ones() {
     let database =
         TestDatabase::synchronized("orm2_transient", &[&WizardModule], &["wizard"]).await;
     let registry = database.registry.clone();
-    assert!(registry.model("export.wizard").unwrap().transient);
-    assert!(!registry.model("res.note").unwrap().transient);
+    assert!(registry.model("export.wizard").unwrap().is_transient());
+    assert!(!registry.model("res.note").unwrap().is_transient());
 
     let mut environment = database.environment().await;
     environment

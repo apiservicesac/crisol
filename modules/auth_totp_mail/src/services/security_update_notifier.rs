@@ -80,7 +80,7 @@ impl SecurityUpdateNotifier {
 
 impl RecordObserver for SecurityUpdateNotifier {
     fn observes(&self, schema: &ModelSchema) -> bool {
-        schema.name == User::NAME
+        schema.name() == User::NAME
     }
 
     fn previous_fields(&self, schema: &ModelSchema) -> Vec<String> {

@@ -32,10 +32,10 @@ impl InspectCommand {
         let schema = registry.model(name)?;
         println!(
             "{} ({}) table {} modules {}",
-            schema.name,
-            schema.description,
-            schema.table,
-            schema.modules.join(", ")
+            schema.name(),
+            schema.description(),
+            schema.table(),
+            schema.modules().join(", ")
         );
         for field in schema.fields() {
             let computation = match &field.computation {

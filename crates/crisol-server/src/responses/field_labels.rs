@@ -26,7 +26,7 @@ impl FieldLabels {
         {
             return Ok(labels);
         }
-        let domain = Domain::equal("model", json!(schema.name));
+        let domain = Domain::equal("model", json!(schema.name()));
         let rows = environment
             .search_read(
                 ReflectedField::NAME,

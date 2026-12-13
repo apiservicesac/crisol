@@ -33,27 +33,27 @@ impl DocumentRule {
                 .fields()
                 .iter()
                 .any(|field| field.model_field.is_some());
-            if schema.name == own_model || references_records {
+            if schema.name() == own_model || references_records {
                 continue;
             }
             let rule = policy
-                .rule_at(environment, &schema.name, &record_operation, depth + 1)
+                .rule_at(environment, schema.name(), &record_operation, depth + 1)
                 .await?;
             if !rule.allowed {
                 continue;
             }
             let Some(record_predicate) = rule.record_predicate() else {
-                unrestricted.push(schema.name.clone());
+                unrestricted.push(schema.name().to_owned());
                 continue;
             };
             let mut parameters = SqlParameters::new();
-            let model = parameters.push_text(&schema.name);
+            let model = parameters.push_text(schema.name());
             let condition = parameters.append(record_predicate, GrantCompiler::RELATED_ALIAS);
             parts.push(SqlFragment::new(
                 format!(
                     "({res_model} = {model} AND {res_id} IN (SELECT {alias}.\"id\" FROM {table} {alias} WHERE COALESCE(({condition}), FALSE)))",
                     alias = GrantCompiler::RELATED_ALIAS,
-                    table = SqlIdentifier::quote(&schema.table)?,
+                    table = SqlIdentifier::quote(schema.table())?,
                 ),
                 parameters,
             ));

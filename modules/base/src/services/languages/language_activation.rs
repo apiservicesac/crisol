@@ -45,7 +45,7 @@ impl LanguageActivation {
 
 impl RecordObserver for LanguageActivation {
     fn observes(&self, schema: &ModelSchema) -> bool {
-        schema.name == Language::NAME
+        schema.name() == Language::NAME
     }
 
     fn previous_fields(&self, _schema: &ModelSchema) -> Vec<String> {

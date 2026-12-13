@@ -13,7 +13,7 @@ struct EventLog {
 
 impl RecordObserver for EventLog {
     fn observes(&self, schema: &ModelSchema) -> bool {
-        schema.name == "test.tracked"
+        schema.name() == "test.tracked"
     }
 
     fn previous_fields(&self, schema: &ModelSchema) -> Vec<String> {

@@ -112,7 +112,7 @@ async fn the_registry_exposes_delegated_fields() {
             "l10n_pe_ubigeo"
         ]
     );
-    assert_eq!(users.rec_name.as_deref(), Some("name"));
+    assert_eq!(users.rec_name(), Some("name"));
     let badge = database.registry.model("res.users.badge").unwrap();
     assert_eq!(
         badge

@@ -105,7 +105,7 @@ impl ActivityObserver {
 
 impl RecordObserver for ActivityObserver {
     fn observes(&self, schema: &ModelSchema) -> bool {
-        schema.name == Activity::NAME
+        schema.name() == Activity::NAME
     }
 
     fn previous_fields(&self, schema: &ModelSchema) -> Vec<String> {

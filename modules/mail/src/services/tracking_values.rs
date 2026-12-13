@@ -51,7 +51,7 @@ impl TrackingValues {
         if fields.is_empty() {
             return Ok(vec![Vec::new(); records.len()]);
         }
-        let field_ids = Self::field_ids(environment, &schema.name, &fields).await?;
+        let field_ids = Self::field_ids(environment, schema.name(), &fields).await?;
         let names = Self::many2one_names(environment, records, &changed).await?;
         Ok(records
             .iter()
