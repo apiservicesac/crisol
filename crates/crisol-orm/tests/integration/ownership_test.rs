@@ -59,3 +59,11 @@ fn the_company_must_be_a_stored_many2one() {
         Err(CrisolError::InvalidDefinition(message)) if message.contains("company `assignee`")
     ));
 }
+
+#[test]
+fn a_stored_field_needs_a_valid_sql_identifier() {
+    assert!(matches!(
+        build(|| task().field(FieldDefinition::char("Bad Name"))),
+        Err(CrisolError::InvalidDefinition(message)) if message.contains("invalid SQL identifier")
+    ));
+}

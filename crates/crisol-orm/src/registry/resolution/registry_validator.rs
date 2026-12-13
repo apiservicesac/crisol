@@ -4,6 +4,7 @@ use std::sync::Arc;
 use crisol_core::{ComputeSource, CrisolError, FieldComputation, FieldKind, InverseSource};
 
 use crate::registry::{ComputeOrder, DependencyPath, ModelSchema};
+use crate::sql::SqlIdentifier;
 use crate::{FieldAttachments, MethodChain};
 
 pub(crate) struct RegistryValidator;
@@ -15,6 +16,7 @@ impl RegistryValidator {
         Self::validate_orders(models)?;
         Self::validate_constraints(models)?;
         Self::validate_hierarchies(models)?;
+        Self::validate_identifiers(models)?;
         Self::validate_ownership(models)?;
         Self::validate_compute_order(models)?;
         Self::validate_model_references(models)?;
@@ -201,6 +203,18 @@ impl RegistryValidator {
                     "{}: parent_store needs `{parent_name}` to be a stored many2one to `{}`",
                     schema.name, schema.name
                 )));
+            }
+        }
+        Ok(())
+    }
+
+    fn validate_identifiers(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            SqlIdentifier::quote(&schema.table)?;
+            for field in schema.fields().iter().filter(|field| field.has_column()) {
+                SqlIdentifier::quote(&field.name).map_err(|error| {
+                    CrisolError::InvalidDefinition(format!("{}: {error}", schema.name))
+                })?;
             }
         }
         Ok(())
