@@ -19,7 +19,7 @@ impl StoredValuesReader {
         columns: &[&FieldDefinition],
         guard: Option<&[Arc<AccessRule>]>,
     ) -> Result<HashMap<i64, FieldValues>, OrmError> {
-        let mut selected = vec!["\"id\"".to_owned()];
+        let mut selected = vec![SqlIdentifier::quote(ModelSchema::ID)?];
         for field in columns {
             selected.push(SqlIdentifier::quote(&field.name)?);
         }
@@ -33,8 +33,9 @@ impl StoredValuesReader {
             selected.push(format!("({allowed}) IS NOT FALSE"));
         }
         let placeholder = parameters.push_ids(ids);
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "SELECT {} FROM {} {alias} WHERE {alias}.\"id\" = ANY({placeholder})",
+            "SELECT {} FROM {} {alias} WHERE {alias}.{id_column} = ANY({placeholder})",
             selected.join(", "),
             SqlIdentifier::quote(&schema.table)?,
             alias = TableAlias::GUARD
@@ -111,8 +112,9 @@ impl StoredValuesReader {
                 let registry = environment.registry().clone();
                 let target = registry.model(comodel)?;
                 let inverse = SqlIdentifier::quote(inverse)?;
+                let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
                 format!(
-                    "SELECT {inverse}, \"id\" FROM {} WHERE {inverse} = ANY({placeholder}) ORDER BY \"id\"",
+                    "SELECT {inverse}, {id_column} FROM {} WHERE {inverse} = ANY({placeholder}) ORDER BY {id_column}",
                     SqlIdentifier::quote(&target.table)?
                 )
             }

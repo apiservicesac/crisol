@@ -167,8 +167,9 @@ impl CreateExecutor {
             names.push(SqlIdentifier::quote(audit_column)?);
             arrays.push(parameters.push_array(values));
         }
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "INSERT INTO {} ({}) SELECT * FROM unnest({}) RETURNING \"id\"",
+            "INSERT INTO {} ({}) SELECT * FROM unnest({}) RETURNING {id_column}",
             SqlIdentifier::quote(&schema.table)?,
             names.join(", "),
             arrays.join(", ")

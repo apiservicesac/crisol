@@ -3,7 +3,7 @@ use std::collections::{BTreeSet, HashMap};
 use crate::access::{Operation, RecordGuard};
 use crate::records::{ChangeOrigin, ChangePropagator};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crate::{Environment, FieldAttachments, OrmError};
+use crate::{Environment, FieldAttachments, ModelSchema, OrmError};
 
 pub(crate) struct UnlinkExecutor;
 
@@ -47,8 +47,9 @@ impl UnlinkExecutor {
         }
         let mut parameters = SqlParameters::new();
         let placeholder = parameters.push_ids(ids);
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "DELETE FROM {} WHERE \"id\" = ANY({placeholder})",
+            "DELETE FROM {} WHERE {id_column} = ANY({placeholder})",
             SqlIdentifier::quote(&schema.table)?
         );
         environment

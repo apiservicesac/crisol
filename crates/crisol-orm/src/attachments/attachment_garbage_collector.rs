@@ -32,8 +32,9 @@ impl AttachmentGarbageCollector {
     }
 
     async fn referenced(environment: &mut Environment) -> Result<HashSet<String>, OrmError> {
+        let checksum_column = SqlIdentifier::quote(Attachment::FIELD_CHECKSUM)?;
         let sql = format!(
-            "SELECT DISTINCT \"checksum\" FROM {} WHERE \"checksum\" IS NOT NULL",
+            "SELECT DISTINCT {checksum_column} FROM {} WHERE {checksum_column} IS NOT NULL",
             SqlIdentifier::quote(Attachment::TABLE)?
         );
         let rows = environment

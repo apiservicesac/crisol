@@ -46,8 +46,9 @@ impl SearchExecutor {
         let offset = options.offset.map_or_else(String::new, |offset| {
             format!(" OFFSET {}", parameters.push_integer(offset))
         });
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "SELECT {}.\"id\" FROM {} {}{joins} WHERE {condition} ORDER BY {order}{limit}{offset}",
+            "SELECT {}.{id_column} FROM {} {}{joins} WHERE {condition} ORDER BY {order}{limit}{offset}",
             TableAlias::SEARCH,
             SqlIdentifier::quote(&schema.table)?,
             TableAlias::SEARCH

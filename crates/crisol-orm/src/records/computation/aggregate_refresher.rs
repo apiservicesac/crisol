@@ -1,7 +1,7 @@
 use crisol_core::AggregateFunction;
 
-use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crate::{AggregateTrigger, Environment, OrmError};
+use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TableAlias};
+use crate::{AggregateTrigger, Environment, ModelSchema, OrmError};
 
 pub(crate) struct AggregateRefresher;
 
@@ -26,8 +26,8 @@ impl AggregateRefresher {
         for trigger in triggers {
             let field = SqlIdentifier::quote(&trigger.parent_field)?;
             let measured = match &trigger.target_field {
-                Some(target) => format!("c.{}", SqlIdentifier::quote(target)?),
-                None => "c.\"id\"".to_owned(),
+                Some(target) => SqlIdentifier::qualified(TableAlias::SOURCE, target)?,
+                None => SqlIdentifier::qualified(TableAlias::SOURCE, ModelSchema::ID)?,
             };
             let aggregate = format!("{}({measured})", trigger.function.sql());
             let value = match trigger.function {
@@ -41,9 +41,10 @@ impl AggregateRefresher {
         }
         let mut parameters = SqlParameters::new();
         let placeholder = parameters.push_ids(parent_ids);
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "UPDATE {} p SET {} FROM (SELECT ids.\"id\", {} FROM unnest({placeholder}) AS ids(\"id\") \
-             LEFT JOIN {} c ON c.{inverse} = ids.\"id\" GROUP BY ids.\"id\") s WHERE p.\"id\" = s.\"id\"",
+            "UPDATE {} p SET {} FROM (SELECT ids.{id_column}, {} FROM unnest({placeholder}) AS ids({id_column}) \
+             LEFT JOIN {} c ON c.{inverse} = ids.{id_column} GROUP BY ids.{id_column}) s WHERE p.{id_column} = s.{id_column}",
             SqlIdentifier::quote(&parent.table)?,
             assignments.join(", "),
             selected.join(", "),

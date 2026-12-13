@@ -271,15 +271,20 @@ impl WriteExecutor {
                 parameters.push_value(&field.kind, value)?
             ));
         }
-        assignments.push("\"write_date\" = now()".to_owned());
-        let user = environment.context().user_value();
         assignments.push(format!(
-            "\"write_uid\" = {}",
+            "{} = now()",
+            SqlIdentifier::quote(ModelSchema::WRITE_DATE)?
+        ));
+        let user = environment.context().user_value();
+        let write_uid_column = SqlIdentifier::quote(ModelSchema::WRITE_UID)?;
+        assignments.push(format!(
+            "{write_uid_column} = {}",
             parameters.push_value(&FieldKind::Integer, &user)?
         ));
         let placeholder = parameters.push_ids(ids);
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "UPDATE {} SET {} WHERE \"id\" = ANY({placeholder})",
+            "UPDATE {} SET {} WHERE {id_column} = ANY({placeholder})",
             SqlIdentifier::quote(&schema.table)?,
             assignments.join(", ")
         );

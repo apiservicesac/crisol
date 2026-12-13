@@ -157,8 +157,9 @@ impl ChangePropagator {
         let column = SqlIdentifier::quote(inverse_field)?;
         let mut parameters = SqlParameters::new();
         let placeholder = parameters.push_ids(ids);
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "SELECT DISTINCT {column} FROM {} WHERE \"id\" = ANY({placeholder}) AND {column} IS NOT NULL",
+            "SELECT DISTINCT {column} FROM {} WHERE {id_column} = ANY({placeholder}) AND {column} IS NOT NULL",
             SqlIdentifier::quote(&schema.table)?
         );
         let rows = environment

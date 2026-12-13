@@ -50,7 +50,7 @@ impl SameRecordRecomputer {
             columns.push(column);
         }
         let mut parameters = SqlParameters::new();
-        let mut aliases = vec!["\"id\"".to_owned()];
+        let mut aliases = vec![SqlIdentifier::quote(ModelSchema::ID)?];
         let mut arrays = vec![parameters.push_ids(&record_ids)];
         let mut assignments = Vec::new();
         for (field, values) in targets.iter().zip(columns) {
@@ -59,8 +59,9 @@ impl SameRecordRecomputer {
             aliases.push(column);
             arrays.push(parameters.push_array(values));
         }
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "UPDATE {} t SET {} FROM unnest({}) AS v({}) WHERE t.\"id\" = v.\"id\"",
+            "UPDATE {} t SET {} FROM unnest({}) AS v({}) WHERE t.{id_column} = v.{id_column}",
             SqlIdentifier::quote(&schema.table)?,
             assignments.join(", "),
             arrays.join(", "),

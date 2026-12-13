@@ -25,10 +25,12 @@ impl TransientVacuum {
         let mut parameters = SqlParameters::new();
         let hours =
             parameters.push_value(&FieldKind::Integer, &Value::Integer(Self::MAX_AGE_HOURS))?;
+        let [id_column, write_date_column] =
+            SqlIdentifier::quote_all([ModelSchema::ID, ModelSchema::WRITE_DATE])?;
         let rows = environment
             .fetch_all(SqlStatement::new(
                 format!(
-                    "SELECT \"id\" FROM {} WHERE \"write_date\" < now() - make_interval(hours => {hours}::int)",
+                    "SELECT {id_column} FROM {} WHERE {write_date_column} < now() - make_interval(hours => {hours}::int)",
                     SqlIdentifier::quote(&schema.table)?
                 ),
                 parameters,

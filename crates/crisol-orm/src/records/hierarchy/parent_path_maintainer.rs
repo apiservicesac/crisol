@@ -25,9 +25,10 @@ impl ParentPathMaintainer {
         let parent = SqlIdentifier::quote(parent_name)?;
         let mut parameters = SqlParameters::new();
         let placeholder = parameters.push_ids(ids);
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "UPDATE {table} c SET {path} = COALESCE((SELECT p.{path} FROM {table} p WHERE p.\"id\" = c.{parent}), '') \
-             || c.\"id\"::text || '/' WHERE c.\"id\" = ANY({placeholder})"
+            "UPDATE {table} c SET {path} = COALESCE((SELECT p.{path} FROM {table} p WHERE p.{id_column} = c.{parent}), '') \
+             || c.{id_column}::text || '/' WHERE c.{id_column} = ANY({placeholder})"
         );
         environment
             .execute(SqlStatement::new(sql, parameters))
@@ -55,8 +56,9 @@ impl ParentPathMaintainer {
         }
         let mut parameters = SqlParameters::new();
         let placeholder = parameters.push_ids(&[*parent_id]);
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "SELECT {} FROM {} WHERE \"id\" = ANY({placeholder})",
+            "SELECT {} FROM {} WHERE {id_column} = ANY({placeholder})",
             SqlIdentifier::quote(ModelSchema::PARENT_PATH)?,
             SqlIdentifier::quote(&schema.table)?
         );
@@ -86,19 +88,20 @@ impl ParentPathMaintainer {
         let parent = SqlIdentifier::quote(parent_name)?;
         let mut parameters = SqlParameters::new();
         let placeholder = parameters.push_ids(ids);
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
             "WITH moved AS (\
-               SELECT c.\"id\", c.{path} AS old_path, \
-                      COALESCE(p.{path}, '') || c.\"id\"::text || '/' AS new_path \
-               FROM {table} c LEFT JOIN {table} p ON p.\"id\" = c.{parent} \
-               WHERE c.\"id\" = ANY({placeholder})), \
+               SELECT c.{id_column}, c.{path} AS old_path, \
+                      COALESCE(p.{path}, '') || c.{id_column}::text || '/' AS new_path \
+               FROM {table} c LEFT JOIN {table} p ON p.{id_column} = c.{parent} \
+               WHERE c.{id_column} = ANY({placeholder})), \
              targets AS (\
-               SELECT DISTINCT ON (d.\"id\") d.\"id\", \
+               SELECT DISTINCT ON (d.{id_column}) d.{id_column}, \
                       m.new_path || substr(d.{path}, length(m.old_path) + 1) AS new_path \
                FROM moved m JOIN {table} d ON d.{path} LIKE m.old_path || '%' \
-               ORDER BY d.\"id\", length(m.old_path) DESC) \
+               ORDER BY d.{id_column}, length(m.old_path) DESC) \
              UPDATE {table} t SET {path} = targets.new_path FROM targets \
-             WHERE t.\"id\" = targets.\"id\" AND t.{path} IS DISTINCT FROM targets.new_path"
+             WHERE t.{id_column} = targets.{id_column} AND t.{path} IS DISTINCT FROM targets.new_path"
         );
         environment
             .execute(SqlStatement::new(sql, parameters))
@@ -116,13 +119,14 @@ impl ParentPathMaintainer {
         let table = SqlIdentifier::quote(&schema.table)?;
         let path = SqlIdentifier::quote(ModelSchema::PARENT_PATH)?;
         let parent = SqlIdentifier::quote(parent_name)?;
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
             "WITH RECURSIVE tree AS (\
-               SELECT \"id\", \"id\"::text || '/' AS new_path FROM {table} WHERE {parent} IS NULL \
+               SELECT {id_column}, {id_column}::text || '/' AS new_path FROM {table} WHERE {parent} IS NULL \
                UNION ALL \
-               SELECT c.\"id\", tree.new_path || c.\"id\"::text || '/' \
-               FROM {table} c JOIN tree ON c.{parent} = tree.\"id\") \
-             UPDATE {table} t SET {path} = tree.new_path FROM tree WHERE t.\"id\" = tree.\"id\""
+               SELECT c.{id_column}, tree.new_path || c.{id_column}::text || '/' \
+               FROM {table} c JOIN tree ON c.{parent} = tree.{id_column}) \
+             UPDATE {table} t SET {path} = tree.new_path FROM tree WHERE t.{id_column} = tree.{id_column}"
         );
         environment
             .execute(SqlStatement::without_parameters(sql))

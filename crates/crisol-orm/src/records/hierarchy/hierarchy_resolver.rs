@@ -174,8 +174,9 @@ impl HierarchyResolver {
         }
         let mut parameters = SqlParameters::new();
         let placeholder = parameters.push_ids(ids);
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "SELECT {} FROM {} WHERE \"id\" = ANY({placeholder}) AND {} IS NOT NULL",
+            "SELECT {} FROM {} WHERE {id_column} = ANY({placeholder}) AND {} IS NOT NULL",
             SqlIdentifier::quote(ModelSchema::PARENT_PATH)?,
             SqlIdentifier::quote(&schema.table)?,
             SqlIdentifier::quote(ModelSchema::PARENT_PATH)?

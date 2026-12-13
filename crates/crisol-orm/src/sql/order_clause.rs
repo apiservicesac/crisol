@@ -114,8 +114,9 @@ impl<'a> OrderClause<'a> {
                 Some(joined_alias) => joined_alias,
                 None => {
                     let join_alias = format!("{}{}", Self::JOIN_ALIAS_PREFIX, self.joins.len() + 1);
+                    let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
                     self.join_sql.push(format!(
-                        "LEFT JOIN {} {join_alias} ON {join_alias}.\"id\" = {}",
+                        "LEFT JOIN {} {join_alias} ON {join_alias}.{id_column} = {}",
                         SqlIdentifier::quote(&target.table)?,
                         SqlIdentifier::qualified(&current_alias, &hop.name)?
                     ));

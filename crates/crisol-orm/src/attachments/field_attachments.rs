@@ -42,10 +42,21 @@ impl FieldAttachments {
         let field_parameter =
             parameters.push_array(ColumnValues::Text(names.into_iter().map(Some).collect()));
         let id_parameter = parameters.push_ids(ids);
+        let [
+            res_id_column,
+            res_field_column,
+            checksum_column,
+            res_model_column,
+        ] = SqlIdentifier::quote_all([
+            Attachment::FIELD_RES_ID,
+            Attachment::FIELD_RES_FIELD,
+            Attachment::FIELD_CHECKSUM,
+            Attachment::FIELD_RES_MODEL,
+        ])?;
         let sql = format!(
-            "SELECT \"res_id\", \"res_field\", \"checksum\" FROM {} \
-             WHERE \"res_model\" = {model_parameter} AND \"res_field\" = ANY({field_parameter}) \
-             AND \"res_id\" = ANY({id_parameter}) AND \"checksum\" IS NOT NULL",
+            "SELECT {res_id_column}, {res_field_column}, {checksum_column} FROM {} \
+             WHERE {res_model_column} = {model_parameter} AND {res_field_column} = ANY({field_parameter}) \
+             AND {res_id_column} = ANY({id_parameter}) AND {checksum_column} IS NOT NULL",
             Self::table()?
         );
         let rows = environment
@@ -84,9 +95,14 @@ impl FieldAttachments {
         let model_parameter = parameters.push_text(model);
         let field_parameter = parameters.push_text(field_name);
         let id_parameter = parameters.push_ids(&ids);
+        let [res_model_column, res_field_column, res_id_column] = SqlIdentifier::quote_all([
+            Attachment::FIELD_RES_MODEL,
+            Attachment::FIELD_RES_FIELD,
+            Attachment::FIELD_RES_ID,
+        ])?;
         let delete = format!(
-            "DELETE FROM {} WHERE \"res_model\" = {model_parameter} \
-             AND \"res_field\" = {field_parameter} AND \"res_id\" = ANY({id_parameter})",
+            "DELETE FROM {} WHERE {res_model_column} = {model_parameter} \
+             AND {res_field_column} = {field_parameter} AND {res_id_column} = ANY({id_parameter})",
             Self::table()?
         );
         environment
@@ -124,9 +140,32 @@ impl FieldAttachments {
                 .map(|(_, content)| Some(content.mimetype.clone()))
                 .collect(),
         ));
+        let [
+            name_column,
+            res_model_column,
+            res_field_column,
+            res_id_column,
+            type_column,
+            checksum_column,
+            file_size_column,
+            mimetype_column,
+            create_uid_column,
+            write_uid_column,
+        ] = SqlIdentifier::quote_all([
+            Attachment::FIELD_NAME,
+            Attachment::FIELD_RES_MODEL,
+            Attachment::FIELD_RES_FIELD,
+            Attachment::FIELD_RES_ID,
+            Attachment::FIELD_TYPE,
+            Attachment::FIELD_CHECKSUM,
+            Attachment::FIELD_FILE_SIZE,
+            Attachment::FIELD_MIMETYPE,
+            ModelSchema::CREATE_UID,
+            ModelSchema::WRITE_UID,
+        ])?;
         let insert = format!(
-            "INSERT INTO {} (\"name\", \"res_model\", \"res_field\", \"res_id\", \"type\", \
-             \"checksum\", \"file_size\", \"mimetype\", \"create_uid\", \"write_uid\") \
+            "INSERT INTO {} ({name_column}, {res_model_column}, {res_field_column}, {res_id_column}, {type_column}, \
+             {checksum_column}, {file_size_column}, {mimetype_column}, {create_uid_column}, {write_uid_column}) \
              SELECT {field_parameter}, {model_parameter}, {field_parameter}, content.id, \
              {type_parameter}, content.checksum, content.file_size, content.mimetype, \
              {user_parameter}, {user_parameter} \
@@ -151,8 +190,10 @@ impl FieldAttachments {
         let mut parameters = SqlParameters::new();
         let model_parameter = parameters.push_text(model);
         let id_parameter = parameters.push_ids(ids);
+        let [res_model_column, res_id_column] =
+            SqlIdentifier::quote_all([Attachment::FIELD_RES_MODEL, Attachment::FIELD_RES_ID])?;
         let sql = format!(
-            "DELETE FROM {} WHERE \"res_model\" = {model_parameter} AND \"res_id\" = ANY({id_parameter})",
+            "DELETE FROM {} WHERE {res_model_column} = {model_parameter} AND {res_id_column} = ANY({id_parameter})",
             Self::table()?
         );
         environment
@@ -172,9 +213,14 @@ impl FieldAttachments {
         let field_parameter = parameters.push_text(&field.name);
         let own_id = SqlIdentifier::qualified(alias, ModelSchema::ID)?;
         let negation = if negate { "NOT " } else { "" };
+        let [res_model_column, res_field_column, res_id_column] = SqlIdentifier::quote_all([
+            Attachment::FIELD_RES_MODEL,
+            Attachment::FIELD_RES_FIELD,
+            Attachment::FIELD_RES_ID,
+        ])?;
         Ok(format!(
-            "{negation}EXISTS (SELECT 1 FROM {} WHERE \"res_model\" = {model_parameter} \
-             AND \"res_field\" = {field_parameter} AND \"res_id\" = {own_id})",
+            "{negation}EXISTS (SELECT 1 FROM {} WHERE {res_model_column} = {model_parameter} \
+             AND {res_field_column} = {field_parameter} AND {res_id_column} = {own_id})",
             Self::table()?
         ))
     }

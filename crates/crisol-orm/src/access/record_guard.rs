@@ -72,8 +72,9 @@ impl RecordGuard {
             return Ok(Vec::new());
         };
         let placeholder = parameters.push_ids(ids);
+        let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
         let sql = format!(
-            "SELECT {alias}.\"id\" FROM {} {alias} WHERE {alias}.\"id\" = ANY({placeholder}) AND NOT ({condition})",
+            "SELECT {alias}.{id_column} FROM {} {alias} WHERE {alias}.{id_column} = ANY({placeholder}) AND NOT ({condition})",
             SqlIdentifier::quote(&schema.table)?,
             alias = TableAlias::GUARD
         );

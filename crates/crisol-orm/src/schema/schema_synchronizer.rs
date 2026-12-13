@@ -93,7 +93,7 @@ impl SchemaSynchronizer {
         let table = SqlIdentifier::quote(&schema.table)?;
         environment
             .execute(SqlStatement::without_parameters(
-                SchemaStatements::create_table_sql(&table),
+                SchemaStatements::create_table_sql(&table)?,
             ))
             .await?;
         for magic in ModelSchema::MAGIC_FIELDS {
@@ -177,8 +177,9 @@ impl SchemaSynchronizer {
                     return Ok(());
                 }
                 let target = registry.model(comodel)?;
+                let id_column = SqlIdentifier::quote(ModelSchema::ID)?;
                 let sql = format!(
-                    "ALTER TABLE {} ADD CONSTRAINT {} FOREIGN KEY ({}) REFERENCES {} (\"id\") ON DELETE {}",
+                    "ALTER TABLE {} ADD CONSTRAINT {} FOREIGN KEY ({}) REFERENCES {} ({id_column}) ON DELETE {}",
                     SqlIdentifier::quote(&schema.table)?,
                     SqlIdentifier::quote(&name)?,
                     SqlIdentifier::quote(&field.name)?,
