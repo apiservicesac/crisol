@@ -4,7 +4,7 @@ use std::time::Duration;
 use crisol_core::Value;
 use crisol_jobs::{
     ClaimedJob, Job, JobClaimer, JobFailure, JobOutcome, JobQueue, JobRecovery, JobState, NewJob,
-    RetryBackoff,
+    RetryPolicy,
 };
 use crisol_orm::Environment;
 
@@ -146,7 +146,7 @@ async fn failed_runs_are_retried_later_until_the_last_attempt() {
                      FROM crisol_job WHERE id = {job}"
                 ))
                 .await;
-            let delay = RetryBackoff::delay(attempt).as_secs() as i64;
+            let delay = RetryPolicy::JOBS.delay(attempt).as_secs() as i64;
             assert!(
                 (delay - 1..=delay + 1).contains(&wait),
                 "waits {wait}s after attempt {attempt}"
@@ -197,10 +197,13 @@ async fn failed_runs_are_retried_later_until_the_last_attempt() {
 #[test]
 fn the_wait_between_attempts_doubles_up_to_an_hour() {
     let delays: Vec<u64> = (1..=9)
-        .map(|attempt| RetryBackoff::delay(attempt).as_secs())
+        .map(|attempt| RetryPolicy::JOBS.delay(attempt).as_secs())
         .collect();
     assert_eq!(delays, [30, 60, 120, 240, 480, 960, 1920, 3600, 3600]);
-    assert_eq!(RetryBackoff::delay(i64::MAX), RetryBackoff::LONGEST_DELAY);
+    assert_eq!(
+        RetryPolicy::JOBS.delay(i64::MAX),
+        RetryPolicy::JOBS.longest_delay()
+    );
 }
 
 #[tokio::test]
@@ -260,4 +263,16 @@ async fn jobs_of_dead_workers_are_recovered_after_their_lease() {
         "failed",
         "a job recovered after its last attempt fails"
     );
+}
+
+#[test]
+fn a_policy_retries_until_its_last_attempt() {
+    let policy = RetryPolicy::new(
+        3,
+        std::time::Duration::from_secs(300),
+        std::time::Duration::from_secs(3600),
+    );
+    assert_eq!(policy.retry_after(1).map(|wait| wait.as_secs()), Some(300));
+    assert_eq!(policy.retry_after(2).map(|wait| wait.as_secs()), Some(600));
+    assert_eq!(policy.retry_after(3), None);
 }

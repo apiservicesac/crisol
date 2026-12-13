@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use crisol_core::{FieldValues, Value};
 
-use crate::Job;
+use crate::{Job, RetryPolicy};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct NewJob {
@@ -17,7 +17,7 @@ pub struct NewJob {
 
 impl NewJob {
     pub(crate) const DEFAULT_PRIORITY: i64 = 10;
-    pub(crate) const DEFAULT_MAX_ATTEMPTS: i64 = 5;
+    pub(crate) const DEFAULT_MAX_ATTEMPTS: i64 = RetryPolicy::JOBS.attempts();
 
     pub fn new(handler: &str) -> Self {
         Self {

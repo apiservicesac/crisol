@@ -12,7 +12,7 @@ pub use jobs_error::JobsError;
 pub use models::{Cron, CronTrigger, Job};
 pub use queue::{
     ClaimedJob, JobClaimer, JobExecutor, JobFailure, JobOutcome, JobQueue, JobRecovery, JobState,
-    NewJob, RetryBackoff,
+    NewJob, RetryPolicy,
 };
 pub(crate) use workers::JobWorker;
 pub(crate) use workers::SchedulerWorker;

@@ -1,5 +1,8 @@
-use chrono::{Duration, Utc};
+use std::time::Duration as StdDuration;
+
+use chrono::Utc;
 use crisol_core::{Domain, FieldValues, Order, Value};
+use crisol_jobs::RetryPolicy;
 use crisol_module_base::models::MailServer;
 use crisol_module_base::services::{ConfigParameters, MailServerSettings};
 use crisol_orm::{Attachment, Environment, OrmError, SearchOptions};
@@ -19,8 +22,11 @@ impl MailQueue {
     pub const EXCEPTION: &'static str = "exception";
     pub const CANCEL: &'static str = "cancel";
     pub const BATCH_SIZE: i64 = 1000;
-    pub const MAX_RETRIES: i64 = 3;
-    pub const FIRST_RETRY_MINUTES: i64 = 5;
+    pub const RETRY: RetryPolicy = RetryPolicy::new(
+        3,
+        StdDuration::from_secs(5 * 60),
+        StdDuration::from_secs(60 * 60),
+    );
     pub const DEFAULT_FROM_PARAMETER: &'static str = "mail.default.from";
 
     pub async fn process(environment: &mut Environment) -> Result<usize, OrmError> {
@@ -301,17 +307,17 @@ impl MailQueue {
                     .with("failure_type", Value::Null)
                     .with("failure_reason", Value::Null),
             ),
-            Err(failure) if failure.temporary && retries + 1 < Self::MAX_RETRIES => {
-                let wait = Self::FIRST_RETRY_MINUTES * (1 << retries);
+            Err(failure)
+                if let Some(wait) = Self::RETRY
+                    .retry_after(retries + 1)
+                    .filter(|_| failure.temporary) =>
+            {
                 (
                     FieldValues::new()
                         .with("retry_count", retries + 1)
                         .with("failure_reason", failure.reason.as_str())
                         .with("failure_type", "mail_smtp")
-                        .with(
-                            "scheduled_date",
-                            Value::DateTime(Utc::now() + Duration::minutes(wait)),
-                        ),
+                        .with("scheduled_date", Value::DateTime(Utc::now() + wait)),
                     FieldValues::new().with("notification_status", "ready"),
                 )
             }

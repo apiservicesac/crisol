@@ -7,7 +7,7 @@ mod job_queue;
 mod job_recovery;
 mod job_state;
 mod new_job;
-mod retry_backoff;
+mod retry_policy;
 
 pub use claimed_job::ClaimedJob;
 pub use job_claimer::JobClaimer;
@@ -18,4 +18,4 @@ pub use job_queue::JobQueue;
 pub use job_recovery::JobRecovery;
 pub use job_state::JobState;
 pub use new_job::NewJob;
-pub use retry_backoff::RetryBackoff;
+pub use retry_policy::RetryPolicy;

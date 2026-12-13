@@ -3,7 +3,7 @@ use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, ModelSchema};
 use sqlx::Row;
 
-use crate::{ClaimedJob, CronOutcome, Job, JobFailure, JobState, JobsError, RetryBackoff};
+use crate::{ClaimedJob, CronOutcome, Job, JobFailure, JobState, JobsError, RetryPolicy};
 
 pub struct JobOutcome;
 
@@ -66,7 +66,7 @@ impl JobOutcome {
         let error = parameters.push_text(&failure.to_string());
         let delay = parameters.push_value(
             &FieldKind::Float,
-            &Value::Float(RetryBackoff::delay(job.attempt).as_secs_f64()),
+            &Value::Float(RetryPolicy::JOBS.delay(job.attempt).as_secs_f64()),
         )?;
         let fence = Self::fence(&mut parameters, job)?;
         let job_table = SqlIdentifier::quote(Job::TABLE)?;

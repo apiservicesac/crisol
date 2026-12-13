@@ -1,5 +1,8 @@
-use chrono::{Duration, Utc};
+use std::time::Duration as StdDuration;
+
+use chrono::Utc;
 use crisol_core::{Domain, FieldValues, Order, Value};
+use crisol_jobs::RetryPolicy;
 use crisol_module_mail::models::Notification;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
@@ -15,8 +18,11 @@ impl SmsQueue {
     pub const ERROR: &'static str = "error";
     pub const CANCELED: &'static str = "canceled";
     pub const BATCH_SIZE: i64 = 100;
-    pub const MAX_RETRIES: i64 = 3;
-    pub const FIRST_RETRY_MINUTES: i64 = 5;
+    pub const RETRY: RetryPolicy = RetryPolicy::new(
+        3,
+        StdDuration::from_secs(5 * 60),
+        StdDuration::from_secs(60 * 60),
+    );
 
     pub async fn process(environment: &mut Environment) -> Result<usize, OrmError> {
         let domain = Domain::equal("state", json!(Self::OUTGOING))
@@ -118,16 +124,16 @@ impl SmsQueue {
                     .with("failure_type", Value::Null)
                     .with("failure_reason", Value::Null),
             ),
-            Err(failure) if failure.delivery.temporary && retries + 1 < Self::MAX_RETRIES => {
-                let wait = Self::FIRST_RETRY_MINUTES * (1 << retries);
+            Err(failure)
+                if let Some(wait) = Self::RETRY
+                    .retry_after(retries + 1)
+                    .filter(|_| failure.delivery.temporary) =>
+            {
                 (
                     FieldValues::new()
                         .with("retry_count", retries + 1)
                         .with("failure_reason", failure.delivery.reason.as_str())
-                        .with(
-                            "scheduled_date",
-                            Value::DateTime(Utc::now() + Duration::minutes(wait)),
-                        ),
+                        .with("scheduled_date", Value::DateTime(Utc::now() + wait)),
                     FieldValues::new().with("notification_status", "ready"),
                 )
             }

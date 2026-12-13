@@ -175,9 +175,9 @@ async fn temporary_failures_are_retried_and_permanent_ones_fail() {
         ("exception".to_owned(), 0)
     );
     catcher.set_failing(true);
-    for attempt in 2..=MailQueue::MAX_RETRIES {
+    for attempt in 2..=MailQueue::RETRY.attempts() {
         MailQueue::send(&mut environment, &[retried]).await.unwrap();
-        let expected = if attempt < MailQueue::MAX_RETRIES {
+        let expected = if attempt < MailQueue::RETRY.attempts() {
             "outgoing"
         } else {
             "exception"
