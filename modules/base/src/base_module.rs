@@ -10,7 +10,8 @@ use crisol_loader::{
 use crisol_macros::module;
 use crisol_orm::{Attachment, ExternalIdentifierRecord, Module, ModuleMigration, RegistryBuilder};
 use crisol_security::{
-    FieldPermission, Grant, Identities, PermissionState, Session, SessionObservers,
+    FieldPermission, Grant, Identities, PermissionGeneration, PermissionState, Session,
+    SessionObservers,
 };
 use crisol_transport::ImageProcessor;
 
@@ -33,7 +34,7 @@ use crate::models::{
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, BaseUrlRecorder, DecimalPrecisions, DefaultValues,
     DeviceTracker, FieldAccessLink, IdentityCheck, LanguageActivation, NewUserGroups,
-    PermissionGeneration, ReportRenderer, UserIdentity, UserSettingsCreator, VatLabelProcessor,
+    ReportRenderer, UserIdentity, UserSettingsCreator, VatLabelProcessor,
 };
 
 pub struct BaseModule;
@@ -127,7 +128,7 @@ impl Module for BaseModule {
         MailServer::register_methods(registry);
         PaperFormat::register_methods(registry);
         ReportAction::register_methods(registry);
-        registry.change_observer(Arc::new(PermissionGeneration));
+        PermissionGeneration::register(registry, &[Group::NAME, User::NAME]);
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
         registry.defaults_provider(Arc::new(DefaultValues));

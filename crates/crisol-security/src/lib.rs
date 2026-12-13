@@ -31,8 +31,8 @@ pub(crate) use permissions::FieldAccessLoader;
 pub(crate) use permissions::RelatedTarget;
 pub use permissions::{
     AccessDecision, AccessExplanation, AccessReason, DomainPlaceholders, ModelPermissions,
-    PermissionCache, PermissionCacheKey, PermissionEngine, PermissionExplainer, PermissionPolicy,
-    PredicateAlgebra,
+    PermissionCache, PermissionCacheKey, PermissionEngine, PermissionExplainer,
+    PermissionGeneration, PermissionPolicy, PredicateAlgebra,
 };
 pub use security_error::SecurityError;
 pub use security_schema::SecuritySchema;

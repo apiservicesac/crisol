@@ -16,8 +16,6 @@
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.model.access
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.rule
 1 crates/crisol-macros/src/model_delegation.rs res.partner
-1 crates/crisol-security/src/permissions/permission_policy.rs res.groups
-1 crates/crisol-security/src/permissions/permission_policy.rs res.users
 1 crates/crisol-server/src/endpoints/menu_endpoints.rs ir.ui.menu
 1 crates/crisol-server/src/endpoints/permission_endpoints.rs res.groups
 1 crates/crisol-server/src/endpoints/permission_endpoints.rs res.groups.privilege

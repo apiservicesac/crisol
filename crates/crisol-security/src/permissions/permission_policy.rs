@@ -10,8 +10,8 @@ use crisol_orm::{
 use crate::{
     AttachmentRule, DocumentRule, FieldAccessLoader, FieldPermission, Grant, GrantCompiler,
     GrantEffect, GrantLoader, GrantRow, GrantScope, GrantValidator, ModelPermissions,
-    PermissionCacheKey, PermissionEngine, PermissionSubject, PredicateAlgebra, RelatedTarget,
-    SecurityError,
+    PermissionCacheKey, PermissionEngine, PermissionGeneration, PermissionSubject,
+    PredicateAlgebra, RelatedTarget, SecurityError,
 };
 
 pub struct PermissionPolicy {
@@ -21,12 +21,6 @@ pub struct PermissionPolicy {
 }
 
 impl PermissionPolicy {
-    pub const WATCHED_MODELS: [&'static str; 4] = [
-        "res.groups",
-        "res.users",
-        Grant::NAME,
-        FieldPermission::NAME,
-    ];
     pub(crate) const VALIDATED_MODELS: [&'static str; 2] = [Grant::NAME, FieldPermission::NAME];
     pub const MAX_DEPTH: usize = 4;
 
@@ -220,7 +214,7 @@ impl PermissionPolicy {
         environment: &mut Environment,
         model: &str,
     ) -> Result<(), SecurityError> {
-        if !Self::WATCHED_MODELS.contains(&model) {
+        if !PermissionGeneration::watches(environment, model) {
             return Ok(());
         }
         *self.changed.lock().unwrap_or_else(PoisonError::into_inner) = Some(HashMap::new());
