@@ -8,12 +8,16 @@ use crate::{Environment, OrmError};
 pub(crate) struct SchemaCatalog;
 
 impl SchemaCatalog {
+    const CONSTRAINTS_SQL: &'static str = "SELECT conname::text FROM pg_constraint WHERE contype IN ('f', 'c') AND connamespace = current_schema()::regnamespace";
+    const NOT_NULL_COLUMNS_SQL: &'static str = "SELECT table_name::text, column_name::text FROM information_schema.columns WHERE table_schema = current_schema() AND is_nullable = 'NO'";
+    const COLUMNS_SQL: &'static str = "SELECT table_name::text, column_name::text, data_type::text FROM information_schema.columns WHERE table_schema = current_schema()";
+
     pub(crate) async fn existing_columns(
         environment: &mut Environment,
     ) -> Result<HashMap<(String, String), String>, OrmError> {
         let rows = environment
             .fetch_all(SqlStatement::without_parameters(
-                "SELECT table_name::text, column_name::text, data_type::text FROM information_schema.columns WHERE table_schema = current_schema()".to_owned(),
+                Self::COLUMNS_SQL.to_owned(),
             ))
             .await?;
         rows.iter()
@@ -31,7 +35,7 @@ impl SchemaCatalog {
     ) -> Result<HashSet<(String, String)>, OrmError> {
         let rows = environment
             .fetch_all(SqlStatement::without_parameters(
-                "SELECT table_name::text, column_name::text FROM information_schema.columns WHERE table_schema = current_schema() AND is_nullable = 'NO'".to_owned(),
+                Self::NOT_NULL_COLUMNS_SQL.to_owned(),
             ))
             .await?;
         rows.iter()
@@ -44,7 +48,7 @@ impl SchemaCatalog {
     ) -> Result<HashSet<String>, OrmError> {
         let rows = environment
             .fetch_all(SqlStatement::without_parameters(
-                "SELECT conname::text FROM pg_constraint WHERE contype IN ('f', 'c') AND connamespace = current_schema()::regnamespace".to_owned(),
+                Self::CONSTRAINTS_SQL.to_owned(),
             ))
             .await?;
         rows.iter()

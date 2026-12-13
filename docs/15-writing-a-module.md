@@ -850,7 +850,7 @@ impl ModuleMigration for RenamePages {
                 "ALTER TABLE {} RENAME COLUMN {} TO {}",
                 SqlIdentifier::quote(Book::TABLE)?,
                 SqlIdentifier::quote("pages")?,
-                SqlIdentifier::quote("page_count")?
+                SqlIdentifier::quote(Book::FIELD_PAGE_COUNT)?
             );
             environment
                 .execute(SqlStatement::without_parameters(sql))

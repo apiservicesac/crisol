@@ -377,7 +377,7 @@ Odoo's `tracking=`: the field's changes are logged in the chatter of models inhe
 
 Searches take the same order typed: `SearchOptions::new().order(Order::by("name").then_by_descending("id"))`. `Order::parse` is for text that comes from outside, such as a request.
 
-A `#[model]` type also carries `NAME` (the model, `"sale.order"`) and `TABLE` (`"sale_order"`): code names models through `SaleOrder::NAME` instead of spelling them, and the few SQL statements a crate writes on its own tables quote `SaleOrder::TABLE` with `SqlIdentifier`.
+A `#[model]` type also carries `NAME` (the model, `"sale.order"`) and `TABLE` (`"sale_order"`): code names models through `SaleOrder::NAME` instead of spelling them, and the few SQL statements a crate writes on its own tables quote `SaleOrder::TABLE` with `SqlIdentifier`. `#[model]` and `#[extend]` also give every field a `FIELD_<NAME>` constant (`SaleOrder::FIELD_PARTNER_ID` is `"partner_id"`), so SQL names its columns through constants and `SqlIdentifier::quote` (or `quote_all` for several) and never spells an identifier inside the SQL text; the magic columns are `ModelSchema::ID`, `CREATE_DATE`, `WRITE_DATE`, `CREATE_UID` and `WRITE_UID`, and a column a module adds to a kernel model the kernel's SQL reads is a constant of that model (`Job::USER_ID`, `Grant::GROUP_ID`). The only SQL with fixed identifiers reads PostgreSQL's own catalogs (`information_schema`, `pg_constraint`), as complete statements kept in named constants.
 
 ## Environment
 
