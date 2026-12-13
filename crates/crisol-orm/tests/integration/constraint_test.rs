@@ -70,7 +70,7 @@ impl Module for ProductModule {
                 .check(
                     "positive_price",
                     "price >= 0",
-                    "The price cannot be negative.",
+                    CodeTerm::new("product", "The price cannot be negative.", file!()),
                 ),
         );
     }
@@ -90,7 +90,7 @@ impl Module for ProductCodeModule {
                 .check(
                     "stock_not_negative",
                     "stock >= 0",
-                    "Stock cannot go below zero.",
+                    CodeTerm::new("product_code", "Stock cannot go below zero.", file!()),
                 ),
         );
         registry.constraint(

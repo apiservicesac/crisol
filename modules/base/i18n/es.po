@@ -4283,6 +4283,12 @@ msgid "Contacts for users"
 msgstr "Contactos para usuarios"
 
 #. module: base
+#. crisol-python
+#: code:modules/base/src/models/partners/partner.rs:0
+msgid "Contacts require a name"
+msgstr "Los contactos requieren un nombre"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_partner_category__partner_ids
 msgid "Contacts with this tag"
 msgstr "Contactos con esta etiqueta"
@@ -18040,6 +18046,12 @@ msgid "The first time the cron failed. It is automatically reset on success."
 msgstr ""
 "La primera vez que el cron falló. Se restablece automáticamente en caso de "
 "éxito."
+
+#. module: base
+#. crisol-python
+#: code:crates/crisol-jobs/src/models/cron.rs:0
+msgid "The interval number must be a strictly positive number."
+msgstr "El número de intervalo debe ser un número estrictamente positivo."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_job__handler

@@ -30,7 +30,7 @@ pub struct Country {
     check(
         name = "email_has_at",
         sql = "email IS NULL OR email LIKE '%@%'",
-        message = "Invalid email."
+        message = Partner::INVALID_EMAIL
     )
 )]
 pub struct Partner {
@@ -125,6 +125,7 @@ pub struct PartnerPeru {
 #[methods]
 impl Partner {
     const UPPERCASE: CodeTerm = CodeTerm::new("test", "`%s` is all uppercase", file!());
+    const INVALID_EMAIL: CodeTerm = CodeTerm::new("test", "Invalid email.", file!());
 
     #[constraint(fields = ["name"])]
     fn check_name_not_uppercase(records: &[FieldValues]) -> Result<(), UserMessage> {
@@ -204,7 +205,7 @@ fn model_options_become_definition_calls() {
     assert!(!Country::definition().transient);
     let partner = Partner::definition();
     assert_eq!(partner.checks[0].name, "email_has_at");
-    assert_eq!(partner.checks[0].message, "Invalid email.");
+    assert_eq!(partner.checks[0].message.source, "Invalid email.");
 }
 
 #[test]

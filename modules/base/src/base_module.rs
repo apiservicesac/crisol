@@ -76,6 +76,8 @@ impl Module for BaseModule {
         terms.extend(User::MESSAGES);
         terms.extend(CronScheduler::MESSAGES);
         terms.extend(OrmMessages::ALL);
+        terms.push(Cron::POSITIVE_INTERVAL);
+        terms.push(Partner::NAME_REQUIRED);
         terms.extend(PaperFormat::MESSAGES);
         terms.extend(ReportRenderer::MESSAGES);
         terms.push(MailServer::SUCCESSFUL_TEST);

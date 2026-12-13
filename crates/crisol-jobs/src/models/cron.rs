@@ -1,4 +1,5 @@
 use chrono::{DateTime, Utc};
+use crisol_core::CodeTerm;
 use crisol_hooks::JobHandlers;
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
@@ -13,7 +14,7 @@ use crate::{CronScheduler, IntervalUnit};
     check(
         name = "check_strictly_positive_interval",
         sql = "interval_number > 0",
-        message = "The interval number must be a strictly positive number."
+        message = Cron::POSITIVE_INTERVAL
     )
 )]
 pub struct Cron {
@@ -80,6 +81,11 @@ pub struct Cron {
 #[methods]
 impl Cron {
     pub const USER_ID: &'static str = "user_id";
+    pub const POSITIVE_INTERVAL: CodeTerm = CodeTerm::new(
+        "base",
+        "The interval number must be a strictly positive number.",
+        file!(),
+    );
 
     #[api(write)]
     async fn method_direct_trigger(

@@ -319,14 +319,14 @@ Searches and counts skip archived records (`active` false) unless the domain men
 ```rust
 ModelDefinition::new("product.item", "Product")
     .constraint("discount_below_price", &["price", "discount"], Arc::new(DiscountBelowPrice))
-    .check("positive_price", "price >= 0", "The price cannot be negative.")
+    .check("positive_price", "price >= 0", Product::NEGATIVE_PRICE)
 ```
 
 - Rust constraints implement `ModelConstraint::check(&[FieldValues])`. After a create or a write touching one of the declared fields, one read loads `id` and those fields for the affected records and every triggered constraint runs in the same transaction; an error rolls everything back as a validation error. Extensions add constraints with `ModelExtension::constraint` or `RegistryBuilder::constraint`.
-- SQL checks become `CHECK` constraints at schema sync; a violation is reported as a validation error with the declared message.
+- SQL checks become `CHECK` constraints at schema sync; a violation is reported as a user error with the check's message, a `CodeTerm` translated into the user's language (the module lists it in `code_terms()`).
 
 ```rust
-#[model(name = "res.partner", check(name = "email_has_at", sql = "email LIKE '%@%'", message = "Invalid email."))]
+#[model(name = "res.partner", check(name = "email_has_at", sql = "email LIKE '%@%'", message = Partner::INVALID_EMAIL))]
 pub struct Partner { .. }
 
 #[methods]

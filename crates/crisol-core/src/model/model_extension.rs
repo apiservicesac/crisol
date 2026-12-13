@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use crate::{
-    CheckConstraint, ConstraintDefinition, FieldDefinition, ModelConstraint, OnchangeMethod,
+    CheckConstraint, CodeTerm, ConstraintDefinition, FieldDefinition, ModelConstraint,
+    OnchangeMethod,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -73,7 +74,7 @@ impl ModelExtension {
         self
     }
 
-    pub fn check(mut self, name: &str, expression: &str, message: &str) -> Self {
+    pub fn check(mut self, name: &str, expression: &str, message: CodeTerm) -> Self {
         self.checks
             .push(CheckConstraint::new(name, expression, message));
         self

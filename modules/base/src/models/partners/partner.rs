@@ -1,9 +1,10 @@
 use crisol_core::typed::{Html, Image, Many2many, Many2one, One2many};
-use crisol_core::{Domain, FieldValues, Order, Value};
+use crisol_core::{CodeTerm, Domain, FieldValues, Order, Value};
 use crisol_loader::Language;
 use crisol_macros::{methods, model};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 
+use crate::BaseModule;
 use crate::models::{
     CommercialCompanyName, CommercialPartner, Company, CompanyType, Country, CountryState,
     PartnerBank, PartnerCategory, PartnerCompleteName, PartnerIndustry, PartnerLanguage, User,
@@ -19,7 +20,7 @@ use crate::services::{PartnerAddress, PartnerDuplicates, TimezoneOffset, Timezon
     check(
         name = "check_name",
         sql = "(type = 'contact' AND name IS NOT NULL) OR type <> 'contact'",
-        message = "Contacts require a name"
+        message = Partner::NAME_REQUIRED
     )
 )]
 pub struct Partner {
@@ -293,6 +294,9 @@ pub struct Partner {
 
 #[methods]
 impl Partner {
+    pub const NAME_REQUIRED: CodeTerm =
+        CodeTerm::new(BaseModule::NAME, "Contacts require a name", file!());
+
     #[api(write)]
     async fn archive(
         environment: &mut Environment,

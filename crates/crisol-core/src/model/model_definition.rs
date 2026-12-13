@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use crate::{
-    CheckConstraint, ConstraintDefinition, Delegation, FieldDefinition, ModelConstraint,
+    CheckConstraint, CodeTerm, ConstraintDefinition, Delegation, FieldDefinition, ModelConstraint,
     OnchangeMethod, Order,
 };
 
@@ -130,7 +130,7 @@ impl ModelDefinition {
         self
     }
 
-    pub fn check(mut self, name: &str, expression: &str, message: &str) -> Self {
+    pub fn check(mut self, name: &str, expression: &str, message: CodeTerm) -> Self {
         self.checks
             .push(CheckConstraint::new(name, expression, message));
         self

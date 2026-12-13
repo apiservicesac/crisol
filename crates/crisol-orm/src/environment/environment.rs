@@ -359,7 +359,7 @@ impl Environment {
                 database_error
                     .constraint()
                     .and_then(|constraint| self.registry.check_message(constraint))
-                    .map(str::to_owned)
+                    .map(|term| self.translate(term))
             }
             _ => None,
         };

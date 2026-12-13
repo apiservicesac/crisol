@@ -4,14 +4,14 @@ use syn::meta::ParseNestedMeta;
 pub(crate) struct ModelCheck {
     pub name: LitStr,
     pub sql: LitStr,
-    pub message: LitStr,
+    pub message: syn::Expr,
 }
 
 impl ModelCheck {
     pub(crate) fn parse(meta: &ParseNestedMeta) -> syn::Result<Self> {
         let mut name: Option<LitStr> = None;
         let mut sql: Option<LitStr> = None;
-        let mut message: Option<LitStr> = None;
+        let mut message: Option<syn::Expr> = None;
         meta.parse_nested_meta(|option| {
             if option.path.is_ident("name") {
                 name = Some(option.value()?.parse()?);
@@ -28,7 +28,7 @@ impl ModelCheck {
         })?;
         let missing = |option: &str| {
             meta.error(format!(
-                "`check` needs `{option}`: check(name = \"positive_price\", sql = \"price >= 0\", message = \"..\")"
+                "`check` needs `{option}`: check(name = \"positive_price\", sql = \"price >= 0\", message = Product::NEGATIVE_PRICE)"
             ))
         };
         let name = name.ok_or_else(|| missing("name"))?;

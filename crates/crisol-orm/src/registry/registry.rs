@@ -2,7 +2,7 @@ use std::any::Any;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
-use crisol_core::{CrisolError, ModuleManifest};
+use crisol_core::{CodeTerm, CrisolError, ModuleManifest};
 
 use super::{
     AggregateTrigger, ChangeObserver, DefaultsProvider, ModelSchema, ModuleServices,
@@ -16,7 +16,7 @@ pub struct Registry {
     pub(crate) methods: HashMap<String, HashMap<String, Arc<MethodChain>>>,
     pub(crate) aggregate_triggers: HashMap<String, Vec<AggregateTrigger>>,
     pub(crate) related_triggers: HashMap<String, Vec<RelatedTrigger>>,
-    pub(crate) check_messages: HashMap<String, String>,
+    pub(crate) check_messages: HashMap<String, CodeTerm>,
     pub(crate) defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
     pub(crate) change_observers: HashMap<String, Vec<Arc<dyn ChangeObserver>>>,
     pub(crate) record_observers: HashMap<String, Vec<Arc<dyn RecordObserver>>>,
@@ -88,8 +88,8 @@ impl Registry {
             .unwrap_or(&[])
     }
 
-    pub(crate) fn check_message(&self, constraint_name: &str) -> Option<&str> {
-        self.check_messages.get(constraint_name).map(String::as_str)
+    pub(crate) fn check_message(&self, constraint_name: &str) -> Option<&CodeTerm> {
+        self.check_messages.get(constraint_name)
     }
 
     pub(crate) fn change_observers(&self, model: &str) -> &[Arc<dyn ChangeObserver>] {
