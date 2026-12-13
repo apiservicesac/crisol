@@ -1,4 +1,5 @@
 use crisol_macros::{extend, methods};
+use crisol_module_auth_totp::services::TotpSecondFactor;
 use crisol_orm::{Environment, NextMethod, OrmError, RecordSet};
 use serde_json::Value as Json;
 
@@ -78,7 +79,11 @@ impl UserTotpMail {
         records: &RecordSet,
     ) -> Result<bool, OrmError> {
         let kind = records
-            .call(environment, "mfa_type", serde_json::json!({}))
+            .call(
+                environment,
+                TotpSecondFactor::TYPE_METHOD,
+                serde_json::json!({}),
+            )
             .await?;
         Ok(kind.as_str() == Some(TotpMailPolicy::KIND))
     }

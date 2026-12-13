@@ -38,7 +38,7 @@ When an installed module asks for a second factor (`auth_totp`, `docs/12-phone-s
 - `POST /api/v1/session/mfa` `{ "code": "123456", "remember": true }` → 200 + session info: the session opens (and the login is logged); with `remember`, a `td_id` cookie trusts the browser for `auth_totp.trusted_device_age` days. A wrong code → 422 with the reason; the session stays pending. Without a pending session → 401.
 - `POST /api/v1/session/mfa/resend` → 204: sends the code again (by email for `totp_mail`); 422 with the reason when it cannot (the hourly limit, the mail server).
 
-The login only calls private methods modules declare on `res.users` (`mfa_type`, `mfa_trusted_device` with the browser's cookies, `mfa_prepare`, described on `SecondFactor`), so without such a module login is one step. The two endpoints above are routes of the modules (`auth_totp`'s `SecondFactorRoute`, `auth_totp_mail`'s `SecondFactorResendRoute`, see "Module routes" below): 404 without them.
+The login asks the second factor provider a module registers (`SecondFactors::register`, a `SecondFactorProvider`: whether a second factor is due for this browser's cookies, and to prepare it), so without such a module login is one step; `auth_totp` registers `TotpSecondFactor`. The two endpoints above are routes of the modules (`auth_totp`'s `SecondFactorRoute`, `auth_totp_mail`'s `SecondFactorResendRoute`, see "Module routes" below): 404 without them.
 
 `POST /api/v1/session/logout` → 204, cookie cleared.
 

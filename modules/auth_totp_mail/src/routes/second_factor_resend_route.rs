@@ -1,4 +1,5 @@
 use crisol_core::BoxFuture;
+use crisol_module_auth_totp::services::TotpSecondFactor;
 use crisol_module_base::models::User;
 use crisol_orm::{
     Environment, ModuleRoute, OrmError, RouteAccess, RouteAnswer, RouteContract, RouteMethod,
@@ -43,7 +44,7 @@ impl ModuleRoute for SecondFactorResendRoute {
                 .browse(User::NAME, vec![request.user_id.unwrap_or_default()])
                 .call(
                     environment,
-                    "mfa_prepare",
+                    TotpSecondFactor::PREPARE_METHOD,
                     json!({
                         "ip": request.client_address,
                         "device": request.client_platform,

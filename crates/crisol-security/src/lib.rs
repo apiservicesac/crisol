@@ -12,7 +12,8 @@ mod users;
 pub(crate) use authentication::PasswordDigest;
 pub use authentication::{
     ApiKeyAuthenticator, AttemptKind, AttemptLimiter, Authenticator, ClientDescription, DeviceType,
-    SessionLoader, SessionObserver, SessionObservers, SessionOpening, SessionQuery, SessionToken,
+    SecondFactorProvider, SecondFactors, SessionLoader, SessionObserver, SessionObservers,
+    SessionOpening, SessionQuery, SessionToken,
 };
 pub(crate) use grants::GrantCompiler;
 pub(crate) use grants::GrantOperationFlag;

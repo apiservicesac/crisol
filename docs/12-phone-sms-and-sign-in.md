@@ -79,7 +79,7 @@ Administrators manage SMS and templates; internal users read templates and send 
 - **Login**: once enabled, the password opens a pending session and the login page asks for the code (`docs/03-api.md`, "Session"): "To login, enter below the six-digit authentication code provided by your Authenticator app.", with "Don't ask again on this device", which trusts the browser for `auth_totp.trusted_device_age` days (90 by default, Odoo 19's `TRUSTED_DEVICE_AGE_DAYS`). A wrong code, a code already used ("please use the latest 6-digit code") and the sixth try within an hour are refused; the session stays pending for 15 minutes. Cancel logs it out.
 - A new password forgets the user's trusted browsers (Odoo's `change_password` override).
 
-The methods the login calls are private methods of `res.users` (`mfa_type`, `mfa_trusted_device`, `mfa_prepare`, `mfa_check`, `mfa_trust_device`), overridable like any method: `auth_totp_mail` adds its email code through them.
+The login reaches `auth_totp` through its `TotpSecondFactor` (the module's `SecondFactorProvider`), which calls private methods of `res.users` (`mfa_type`, `mfa_trusted_device`, `mfa_prepare`; the route calls `mfa_check` and `mfa_trust_device`), overridable like any method: `auth_totp_mail` adds its email code through them.
 
 ### By email and enforced (`auth_totp_mail`)
 

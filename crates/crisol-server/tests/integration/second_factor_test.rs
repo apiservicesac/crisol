@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::Router;
@@ -8,32 +9,40 @@ use crisol_core::{BoxFuture, Domain, ExternalIdentifier, FieldValues};
 use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
 use crisol_module_base::BaseModule;
 use crisol_orm::{
-    DiskAttachmentStore, Environment, MethodDefinition, MethodExposure, MethodHandler, Module,
-    ModuleRoute, NextMethod, OrmError, RecordSet, RegistryBuilder, RegistryHandle, RouteAccess,
-    RouteAnswer, RouteAttemptKey, RouteAttemptLimit, RouteContract, RouteCookie, RouteMethod,
-    RouteRequest, RouteResponse, SearchOptions,
+    DiskAttachmentStore, Environment, Module, ModuleRoute, OrmError, RegistryBuilder,
+    RegistryHandle, RouteAccess, RouteAnswer, RouteAttemptKey, RouteAttemptLimit, RouteContract,
+    RouteCookie, RouteMethod, RouteRequest, RouteResponse, SearchOptions,
 };
-use crisol_security::{AttemptLimiter, Authenticator, PermissionEngine};
+use crisol_security::{
+    AttemptLimiter, Authenticator, ClientDescription, PermissionEngine, SecondFactorProvider,
+    SecondFactors,
+};
 use crisol_server::{CrisolServer, FieldLabelCache, RequestStatistics, ServerState};
 use crisol_testkit::{DatabaseTemplate, TestDatabase};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-struct FakeSecondFactor {
-    answer: fn(&Value) -> Value,
-}
+struct FakeSecondFactor;
 
-impl MethodHandler for FakeSecondFactor {
-    fn call<'a>(
+impl SecondFactorProvider for FakeSecondFactor {
+    fn due<'a>(
         &'a self,
         _environment: &'a mut Environment,
-        _records: RecordSet,
-        arguments: Value,
-        _next: NextMethod,
-    ) -> BoxFuture<'a, Result<serde_json::Value, OrmError>> {
-        let answer = (self.answer)(&arguments);
-        Box::pin(async move { Ok(answer) })
+        _user_id: i64,
+        cookies: &'a HashMap<String, String>,
+    ) -> BoxFuture<'a, Result<Option<String>, OrmError>> {
+        let trusted = cookies.get("td_id").map(String::as_str) == Some("trusted-key");
+        Box::pin(async move { Ok((!trusted).then(|| "totp".to_owned())) })
+    }
+
+    fn prepare<'a>(
+        &'a self,
+        _environment: &'a mut Environment,
+        _user_id: i64,
+        _client: &'a ClientDescription,
+    ) -> BoxFuture<'a, Result<Option<String>, OrmError>> {
+        Box::pin(async { Ok(Some("No outgoing mail server is configured.".to_owned())) })
     }
 }
 
@@ -136,18 +145,6 @@ struct FakeSecondFactorModule;
 impl FakeSecondFactorModule {
     const NAME: &'static str = "fake_second_factor";
 
-    fn method(registry: &mut RegistryBuilder, name: &str, answer: fn(&Value) -> Value) {
-        registry.method(
-            "res.users",
-            name,
-            MethodDefinition::new(
-                Arc::new(FakeSecondFactor { answer }),
-                MethodExposure::Private,
-                name,
-            ),
-        );
-    }
-
     fn route(
         registry: &mut RegistryBuilder,
         path: &'static str,
@@ -169,15 +166,7 @@ impl Module for FakeSecondFactorModule {
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
-        Self::method(registry, "mfa_type", |_| json!("totp"));
-        Self::method(registry, "mfa_trusted_device", |arguments| {
-            json!(arguments["cookies"]["td_id"] == "trusted-key")
-        });
-        Self::method(
-            registry,
-            "mfa_prepare",
-            |_| json!({"error": "No outgoing mail server is configured."}),
-        );
+        SecondFactors::register(registry, FakeSecondFactor);
         Self::route(
             registry,
             "/session/mfa",

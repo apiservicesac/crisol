@@ -3,10 +3,13 @@ use std::sync::Arc;
 use crisol_core::CodeTerm;
 use crisol_macros::module;
 use crisol_orm::{Module, RegistryBuilder};
+use crisol_security::SecondFactors;
 
 use crate::models::{RateLimitLog, TotpWizard, TrustedDevice, UserTotp};
 use crate::routes::SecondFactorRoute;
-use crate::services::{TotpActivation, TotpLogin, TotpRateLimit, TrustedDeviceRevoker};
+use crate::services::{
+    TotpActivation, TotpLogin, TotpRateLimit, TotpSecondFactor, TrustedDeviceRevoker,
+};
 
 pub struct AuthTotpModule;
 
@@ -21,6 +24,7 @@ impl Module for AuthTotpModule {
         TotpWizard::register_methods(registry);
         registry.record_observer(Arc::new(TrustedDeviceRevoker));
         registry.route(SecondFactorRoute);
+        SecondFactors::register(registry, TotpSecondFactor);
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {
