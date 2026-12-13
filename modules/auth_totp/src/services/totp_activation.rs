@@ -10,7 +10,7 @@ use serde_json::{Value as Json, json};
 
 use super::{Base32, Totp, TotpLogin, TotpProvisioning, TotpSecret, TrustedDevices};
 use crate::AuthTotpModule;
-use crate::models::TotpWizard;
+use crate::models::{TotpWizard, UserTotp};
 
 pub struct TotpActivation;
 
@@ -154,22 +154,7 @@ impl TotpActivation {
         let Some(code) = TotpLogin::parse_code(code) else {
             return Err(environment.user_error(Self::NUMBERS_ONLY));
         };
-        let wizards = environment
-            .as_superuser(async |environment| {
-                records.read(environment, &["user_id", "secret"]).await
-            })
-            .await;
-        let wizard = wizards?.into_iter().next().unwrap_or_default();
-        let user_id = wizard
-            .get("user_id")
-            .and_then(Value::as_integer)
-            .unwrap_or_default();
-        let secret = TotpSecret::compact(
-            wizard
-                .get("secret")
-                .and_then(Value::as_text)
-                .unwrap_or_default(),
-        );
+        let (user_id, secret) = Self::wizard_secret(environment, records).await?;
         if environment.context().user_id() != Some(user_id)
             || TotpLogin::secret(environment, user_id).await?.0.is_some()
         {
@@ -181,28 +166,62 @@ impl TotpActivation {
         let Some(counter) = counter else {
             return Err(environment.user_error(TotpLogin::WRONG_CODE));
         };
-        let written = environment
-            .as_superuser(async |environment| {
-                environment
-                    .browse(User::NAME, vec![user_id])
-                    .write(
-                        environment,
-                        FieldValues::new()
-                            .with("totp_secret", secret.as_str())
-                            .with(
-                                "totp_last_counter",
-                                i64::try_from(counter).unwrap_or(i64::MAX),
-                            ),
-                    )
-                    .await
-            })
-            .await;
-        written?;
+        Self::store_secret(environment, user_id, &secret, counter).await?;
         records.unlink(environment).await?;
         Ok(ActionResponse::Notification(DisplayNotification::success(
             environment.translate(&Self::ENABLED),
         ))
         .into())
+    }
+
+    async fn wizard_secret(
+        environment: &mut Environment,
+        records: &RecordSet,
+    ) -> Result<(i64, String), OrmError> {
+        let wizards = environment
+            .as_superuser(async |environment| {
+                records
+                    .read(
+                        environment,
+                        &[TotpWizard::FIELD_USER_ID, TotpWizard::FIELD_SECRET],
+                    )
+                    .await
+            })
+            .await;
+        let wizard = wizards?.into_iter().next().unwrap_or_default();
+        let user_id = wizard
+            .get(TotpWizard::FIELD_USER_ID)
+            .and_then(Value::as_integer)
+            .unwrap_or_default();
+        let secret = TotpSecret::compact(
+            wizard
+                .get(TotpWizard::FIELD_SECRET)
+                .and_then(Value::as_text)
+                .unwrap_or_default(),
+        );
+        Ok((user_id, secret))
+    }
+
+    async fn store_secret(
+        environment: &mut Environment,
+        user_id: i64,
+        secret: &str,
+        counter: u64,
+    ) -> Result<(), OrmError> {
+        let values = FieldValues::new()
+            .with(UserTotp::FIELD_TOTP_SECRET, secret)
+            .with(
+                UserTotp::FIELD_TOTP_LAST_COUNTER,
+                i64::try_from(counter).unwrap_or(i64::MAX),
+            );
+        environment
+            .as_superuser(async |environment| {
+                environment
+                    .browse(User::NAME, vec![user_id])
+                    .write(environment, values)
+                    .await
+            })
+            .await
     }
 
     pub async fn disable(
