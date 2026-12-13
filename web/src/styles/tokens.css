@@ -44,7 +44,7 @@
   --color-portrait-5: #9b1c3c;
   --color-portrait-6: #5a5fa8;
   --color-portrait-7: #6b6b2e;
-  /* Odoo's twelve tag colors (color index 0 to 11 of tags and other colored records). */
+  /* The twelve tag colors (color index 0 to 11 of tags and other colored records). */
   --color-tag-0: #e2e6ea;
   --color-tag-1: #f06050;
   --color-tag-2: #f4a460;

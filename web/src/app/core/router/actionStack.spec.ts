@@ -7,7 +7,7 @@ const actionStack = new ActionStack();
 describe('ActionStack', () => {
   const contacts = actionStack.of('contacts');
 
-  it('opens, switches and leaves records with the URLs of Odoo', () => {
+  it('opens, switches and leaves records with readable URLs', () => {
     const opened = actionStack.withRecord(contacts, 5);
     expect(crisolUrl.serialize(opened)).toBe('/crisol/contacts/5');
     expect(crisolUrl.serialize(actionStack.withRecordReplaced(opened, 6))).toBe('/crisol/contacts/6');

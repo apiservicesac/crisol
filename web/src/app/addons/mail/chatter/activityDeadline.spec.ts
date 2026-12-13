@@ -9,7 +9,7 @@ describe('activity deadlines', () => {
     expect(ActivityDeadline.daysUntil('2026-12-01', today)).toBe(-5);
   });
 
-  it('names the deadline as Odoo does', () => {
+  it('names the deadline in words', () => {
     expect(ActivityDeadline.deadlineLabel(0)).toEqual({ key: 'mail.dueToday', count: 0 });
     expect(ActivityDeadline.deadlineLabel(1)).toEqual({ key: 'mail.dueTomorrow', count: 1 });
     expect(ActivityDeadline.deadlineLabel(-1)).toEqual({ key: 'mail.dueYesterday', count: 1 });

@@ -15,7 +15,7 @@ describe('ArchCapabilities', () => {
     expect(ArchCapabilities.of(null).create).toBe(true);
   });
 
-  it('reads create, edit, delete, editable and can_open as Odoo writes them', () => {
+  it('reads create, edit, delete, editable and can_open as views write them', () => {
     expect(
       ArchCapabilities.of(root({ create: '0', edit: 'false', delete: 'False', editable: 'bottom', can_open: '0' })),
     ).toMatchObject({ create: false, edit: false, delete: false, editable: 'bottom', open: false });

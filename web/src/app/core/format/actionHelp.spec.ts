@@ -1,7 +1,7 @@
 import { ActionHelpParser } from './actionHelpParser';
 
 describe('parseActionHelp', () => {
-  it('takes the first paragraph of Odoo help as the title', () => {
+  it('takes the first paragraph of the help as the title', () => {
     expect(
       ActionHelpParser.parseActionHelp(
         '<p class="o_view_nocontent_smiling_face">Create a Contact</p><p>Track your <b>clients</b>.</p>',

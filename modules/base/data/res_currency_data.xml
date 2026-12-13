@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Codes, names, symbols, formats and external identifiers as in Odoo 19.0 base data, for compatibility. -->
+<!-- Codes, names, symbols, formats and external identifiers kept compatible with existing base data. -->
 <crisol>
     <record id="AED" model="res.currency">
         <field name="name">AED</field>

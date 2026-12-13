@@ -5,7 +5,7 @@ describe('ArchElementReader', () => {
   const reader = (attrs: Record<string, string>, children: ArchElement['children'] = []): ArchElementReader =>
     new ArchElementReader({ tag: 'field', attrs, children });
 
-  it('reads booleans as Odoo writes them', () => {
+  it('reads booleans as views write them', () => {
     expect(reader({ nolabel: '1' }).isTrue('nolabel')).toBe(true);
     expect(reader({ password: 'True' }).isTrue('password')).toBe(true);
     expect(reader({ nolabel: '0' }).isTrue('nolabel')).toBe(false);
@@ -32,7 +32,7 @@ describe('ArchElementReader', () => {
     expect(reader({}).optionText('mode')).toBeNull();
   });
 
-  it("reads the decimals of Odoo's digits", () => {
+  it('reads the decimals of the digits attribute', () => {
     expect(reader({ digits: '[12,6]' }).digits()).toBe(6);
     expect(reader({ digits: '[12, 12]' }).digits()).toBe(12);
     expect(reader({}).digits()).toBeNull();
