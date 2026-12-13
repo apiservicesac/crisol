@@ -11,6 +11,7 @@ pub struct RouteRequest {
     pub client_platform: Option<String>,
     pub client_browser: Option<String>,
     pub user_id: Option<i64>,
+    pub group_ids: Vec<i64>,
 }
 
 impl RouteRequest {

@@ -13,6 +13,8 @@ use serde_json::Value as JsonValue;
 
 use super::SessionEndpoints;
 use crate::http::{RequestClient, RequestCookies, ResponseCookie, SessionCookie};
+use crate::interface_groups::InterfaceGroups;
+use crate::request_scope::RequestScope;
 use crate::second_factor::SecondFactor;
 use crate::{ApiError, ServerState};
 
@@ -56,9 +58,12 @@ impl ModuleRouteEndpoints {
         mut request: RouteRequest,
         headers: HeaderMap,
     ) -> Result<Response, ApiError> {
+        if route.access() == RouteAccess::User {
+            return Self::run_as_user(state, route, request, headers).await;
+        }
         let mut environment = state.begin_environment().await?;
         let pending = match route.access() {
-            RouteAccess::Public => None,
+            RouteAccess::Public | RouteAccess::User => None,
             RouteAccess::PendingSession => {
                 let token =
                     SessionCookie::read(&headers).ok_or_else(ApiError::not_authenticated)?;
@@ -111,6 +116,30 @@ impl ModuleRouteEndpoints {
         }
     }
 
+    async fn run_as_user(
+        state: ServerState,
+        route: &dyn ModuleRoute,
+        mut request: RouteRequest,
+        headers: HeaderMap,
+    ) -> Result<Response, ApiError> {
+        let mut scope = RequestScope::open(&state, &headers).await?;
+        request.user_id = Some(scope.user.user_id);
+        request.group_ids = InterfaceGroups::ids(&mut scope).await?;
+        let response = match route.handle(&mut scope.environment, &request).await? {
+            RouteResponse::Json(body) => Json(body).into_response(),
+            RouteResponse::NoContent => StatusCode::NO_CONTENT.into_response(),
+            RouteResponse::NotFound(message) => return Err(ApiError::not_found(message)),
+            RouteResponse::Refused(message) => return Err(ApiError::validation(message)),
+            RouteResponse::SignIn { .. } | RouteResponse::SessionCompleted { .. } => {
+                return Err(ApiError::internal(
+                    "a route for signed-in users cannot open a session",
+                ));
+            }
+        };
+        scope.commit().await?;
+        Ok(response)
+    }
+
     async fn run_after_answer(
         state: &ServerState,
         route: &dyn ModuleRoute,
@@ -161,6 +190,7 @@ impl ModuleRouteEndpoints {
             client_browser: client.browser().map(str::to_owned),
             client_address: client.ip_address,
             user_id: None,
+            group_ids: Vec::new(),
         })
     }
 

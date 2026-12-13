@@ -2,4 +2,5 @@
 pub enum RouteAccess {
     Public,
     PendingSession,
+    User,
 }

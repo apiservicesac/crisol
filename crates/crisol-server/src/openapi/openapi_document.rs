@@ -61,6 +61,10 @@ impl OpenApiDocument {
         json!({ "name": "model", "in": "path", "required": true, "schema": { "type": "string", "enum": models } })
     }
 
+    fn developer_mode_parameter() -> Json {
+        json!({ "name": "X-Crisol-Debug", "in": "header", "required": false, "description": "1 in developer mode: menus and view elements of the developer mode group show to internal users", "schema": { "type": "string", "enum": ["1"] } })
+    }
+
     fn id_schema() -> Json {
         json!({ "type": "integer" })
     }
@@ -96,7 +100,7 @@ impl OpenApiDocument {
     }
 
     fn metadata_paths(paths: &mut Map<String, Json>, registry: &Registry) {
-        let developer_mode = json!({ "name": "X-Crisol-Debug", "in": "header", "required": false, "description": "1 in developer mode: menus and view elements of the developer mode group show to internal users", "schema": { "type": "string", "enum": ["1"] } });
+        let developer_mode = Self::developer_mode_parameter();
         Self::insert(
             paths,
             "/api/v1/menus",
@@ -454,6 +458,9 @@ impl OpenApiDocument {
         operation = match route.access() {
             RouteAccess::Public => operation.public(),
             RouteAccess::PendingSession => operation.pending_session().refusing(&[429]),
+            RouteAccess::User => operation
+                .parameter(Self::developer_mode_parameter())
+                .refusing(&[401]),
         };
         if let Some(request) = &contract.request {
             operation = match route.method() {
