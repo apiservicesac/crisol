@@ -8,7 +8,7 @@ import { ActionContext } from '../../core/actions/actionContext';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
 import { Dialog, type DialogSize } from '../../design/dialog/dialog';

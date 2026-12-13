@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../../core/api/recordApi';
-import type { NameSearchResult } from '../../../core/api/types/recordValues';
+import type { NameSearchResult } from '../../../core/api/types/nameSearchResult';
 import { Button } from '../../../design/button/button';
 import { Dialog } from '../../../design/dialog/dialog';
 import { IconButton } from '../../../design/iconButton/iconButton';

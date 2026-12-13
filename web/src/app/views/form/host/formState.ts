@@ -1,7 +1,9 @@
 import { computed, signal } from '@angular/core';
 import type { FieldDescriptions } from '../../../core/api/types/fieldDescription';
-import type { FieldValue, RecordValues, ServerRecord } from '../../../core/api/types/recordValues';
-import type { ArchElement } from '../../../core/api/types/viewArch';
+import type { FieldValue } from '../../../core/api/types/fieldValue';
+import type { RecordValues } from '../../../core/api/types/recordValues';
+import type { ServerRecord } from '../../../core/api/types/serverRecord';
+import type { ArchElement } from '../../../core/api/types/archElement';
 import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
 

@@ -8,7 +8,7 @@ import { DialogService } from '../../../../design/dialog/dialogService';
 import { IconButton } from '../../../../design/iconButton/iconButton';
 import { RecordAutocomplete } from './recordAutocomplete';
 import { FieldWidget } from '../fieldWidget';
-import type { Many2oneValue } from '../../../../core/api/types/recordValues';
+import type { Many2oneValue } from '../../../../core/api/types/many2oneValue';
 import type { SelectRecordRequest } from '../../../dialogs/selectRecordRequest';
 
 @Component({

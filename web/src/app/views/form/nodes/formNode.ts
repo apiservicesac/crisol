@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { ArchElement } from '../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../core/api/types/archElement';
 import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
 import { RibbonNode } from './ribbonNode';

@@ -6,7 +6,7 @@ import { ContentUrls } from '../../../core/api/contentUrls';
 import { ErrorReporter } from '../../../core/feedback/errorReporter';
 import { MailApi } from '../api/mailApi';
 import { RecordApi } from '../../../core/api/recordApi';
-import type { NameSearchResult } from '../../../core/api/types/recordValues';
+import type { NameSearchResult } from '../../../core/api/types/nameSearchResult';
 import type { UploadedAttachment } from '../../../core/api/types/uploadedAttachment';
 import { PluralKey } from '../../../core/i18n/pluralKey';
 import { Avatar } from '../../../design/avatar/avatar';

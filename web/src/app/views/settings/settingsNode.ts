@@ -5,7 +5,7 @@ import { InstalledAddons } from '../../core/registry/installedAddons';
 import { ArchButtonRunner } from '../../core/actions/archButtonRunner';
 import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { FieldPresentation } from '../../core/format/fieldPresentation';
-import type { ArchNode } from '../../core/api/types/viewArch';
+import type { ArchNode } from '../../core/api/types/archNode';
 import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Button } from '../../design/button/button';

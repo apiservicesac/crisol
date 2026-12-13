@@ -1,5 +1,5 @@
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import { SearchText } from '../../core/format/searchText';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import type { SettingsApp } from './settingsArch';

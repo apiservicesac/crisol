@@ -1,6 +1,6 @@
 import type { FieldType } from '../../../core/api/types/fieldDescription';
-import type { FieldValue } from '../../../core/api/types/recordValues';
-import type { TrackingChange } from '../api/threadData';
+import type { FieldValue } from '../../../core/api/types/fieldValue';
+import type { TrackingChange } from '../api/trackingChange';
 
 export class TrackingValue {
   static trackedFieldValue(value: TrackingChange['old_value'], fieldType: string): FieldValue {

@@ -1,5 +1,5 @@
 import type { Domain, DomainTerm } from '../../../core/api/types/domain';
-import type { ServerRecord } from '../../../core/api/types/recordValues';
+import type { ServerRecord } from '../../../core/api/types/serverRecord';
 
 export class SampleDomainFilter {
   private position = 0;

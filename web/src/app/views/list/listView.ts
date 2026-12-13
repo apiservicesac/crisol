@@ -12,9 +12,9 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { Domain } from '../../core/api/types/domain';
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import type { ReadGroupResult } from '../../core/api/types/readGroup';
-import type { ServerRecord } from '../../core/api/types/recordValues';
+import type { ServerRecord } from '../../core/api/types/serverRecord';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Checkbox } from '../../design/checkbox/checkbox';
 import { SortHeader, type SortDirection } from '../../design/table/sortHeader';

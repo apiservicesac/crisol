@@ -1,30 +1,3 @@
-import type { SearchContext } from './searchContext';
-import type { Domain } from './domain';
-
-export type Many2oneValue = [number, string];
-
-export type FieldValue = string | number | boolean | null | number[] | Many2oneValue;
+import type { FieldValue } from './fieldValue';
 
 export type RecordValues = Record<string, FieldValue | undefined>;
-
-export interface ServerRecord extends RecordValues {
-  id: number;
-}
-
-export interface SearchReadRequest {
-  domain: Domain;
-  fields: string[];
-  order?: string;
-  limit: number;
-  offset: number;
-  count_limit?: number;
-  context?: SearchContext;
-}
-
-export interface SearchReadResult {
-  records: ServerRecord[];
-  total: number;
-  total_limited: boolean;
-}
-
-export type NameSearchResult = Many2oneValue;

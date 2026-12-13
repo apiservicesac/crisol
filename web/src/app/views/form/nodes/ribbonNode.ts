@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import type { ArchElement } from '../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../core/api/types/archElement';
 import { Ribbon, type RibbonTone } from '../../../design/ribbon/ribbon';
 
 @Component({

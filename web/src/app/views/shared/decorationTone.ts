@@ -1,5 +1,5 @@
 import type { RecordValues } from '../../core/api/types/recordValues';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import type { BadgeTone } from '../../design/badge/badge';
 

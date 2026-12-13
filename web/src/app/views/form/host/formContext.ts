@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { ActionContext } from '../../../core/actions/actionContext';
 import { RecordApi } from '../../../core/api/recordApi';
 import type { FieldDescriptions } from '../../../core/api/types/fieldDescription';
-import type { ArchElement } from '../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../core/api/types/archElement';
 import { FormLayoutReader } from '../formLayoutReader';
 import { FormState } from './formState';
 import { FieldPath } from '../../../core/arch/fieldPath';

@@ -3,7 +3,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ContentUrls } from '../../../core/api/contentUrls';
 import { ErrorReporter } from '../../../core/feedback/errorReporter';
 import { MailApi } from '../api/mailApi';
-import type { ThreadFollower } from '../api/threadData';
+import type { ThreadFollower } from '../api/threadFollower';
 import { Avatar } from '../../../design/avatar/avatar';
 import { DialogService } from '../../../design/dialog/dialogService';
 import { Icon } from '../../../design/icon/icon';

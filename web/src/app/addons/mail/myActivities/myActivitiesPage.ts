@@ -4,7 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { ErrorReporter } from '../../../core/feedback/errorReporter';
 import { MailApi } from '../api/mailApi';
-import type { ActivityState } from '../api/threadData';
+import type { ActivityState } from '../api/activityState';
 import { Button } from '../../../design/button/button';
 import { EmptyState } from '../../../design/emptyState/emptyState';
 import { Icon } from '../../../design/icon/icon';

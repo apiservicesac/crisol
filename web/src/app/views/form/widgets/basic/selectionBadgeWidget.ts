@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { Skeleton } from '../../../../design/skeleton/skeleton';
 import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../../../core/api/recordApi';
-import type { FieldValue } from '../../../../core/api/types/recordValues';
+import type { FieldValue } from '../../../../core/api/types/fieldValue';
 import { FieldWidget } from '../fieldWidget';
 import { ScreenLoads } from '../../../shared/screenLoads';
 

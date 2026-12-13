@@ -4,13 +4,11 @@ import { ApiClient } from './apiClient';
 import { QueryKeys } from './queryKeys';
 import type { Domain } from './types/domain';
 import type { ReadGroupRequest, ReadGroupResult } from './types/readGroup';
-import type {
-  NameSearchResult,
-  RecordValues,
-  SearchReadRequest,
-  SearchReadResult,
-  ServerRecord,
-} from './types/recordValues';
+import type { NameSearchResult } from './types/nameSearchResult';
+import type { RecordValues } from './types/recordValues';
+import type { SearchReadRequest } from './types/searchReadRequest';
+import type { SearchReadResult } from './types/searchReadResult';
+import type { ServerRecord } from './types/serverRecord';
 
 @Injectable({ providedIn: 'root' })
 export class RecordApi {

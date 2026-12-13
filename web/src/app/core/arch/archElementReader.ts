@@ -1,5 +1,6 @@
 import { ServerJson } from '../api/serverJson';
-import type { ArchElement, ArchNode } from '../api/types/viewArch';
+import type { ArchElement } from '../api/types/archElement';
+import type { ArchNode } from '../api/types/archNode';
 import { BooleanText } from '../format/booleanText';
 import { PythonLiteralParser } from './pythonLiteralParser';
 

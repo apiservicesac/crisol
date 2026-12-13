@@ -1,4 +1,4 @@
-import type { Many2oneValue } from '../../../core/api/types/recordValues';
+import type { Many2oneValue } from '../../../core/api/types/many2oneValue';
 
 export interface InboxNotification {
   id: number;

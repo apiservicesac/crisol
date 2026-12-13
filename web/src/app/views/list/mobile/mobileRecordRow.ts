@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
-import type { ServerRecord } from '../../../core/api/types/recordValues';
+import type { ServerRecord } from '../../../core/api/types/serverRecord';
 import { ContentUrls } from '../../../core/api/contentUrls';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { Avatar } from '../../../design/avatar/avatar';

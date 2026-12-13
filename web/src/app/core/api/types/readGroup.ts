@@ -1,5 +1,5 @@
 import type { Domain } from './domain';
-import type { FieldValue } from './recordValues';
+import type { FieldValue } from './fieldValue';
 import type { SearchContext } from './searchContext';
 
 export interface ReadGroupRequest {

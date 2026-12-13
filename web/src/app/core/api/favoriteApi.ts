@@ -5,7 +5,7 @@ import type { Favorite } from './types/favorite';
 import { ApiClient } from './apiClient';
 import { ServerJson } from './serverJson';
 import type { Domain } from './types/domain';
-import type { SearchReadResult } from './types/recordValues';
+import type { SearchReadResult } from './types/searchReadResult';
 
 export interface FavoriteDraft {
   name: string;

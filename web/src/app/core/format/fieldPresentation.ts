@@ -1,5 +1,5 @@
 import type { FieldDescription } from '../api/types/fieldDescription';
-import type { ArchElement } from '../api/types/viewArch';
+import type { ArchElement } from '../api/types/archElement';
 import { ArchElementReader } from '../arch/archElementReader';
 
 export class FieldPresentation {

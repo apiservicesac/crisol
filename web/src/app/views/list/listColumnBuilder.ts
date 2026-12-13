@@ -1,6 +1,6 @@
 import type { FieldDescription, FieldDescriptions } from '../../core/api/types/fieldDescription';
 import { FieldPresentation } from '../../core/format/fieldPresentation';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import { FieldTypes } from '../../core/format/fieldTypes';
 import { ArchCapabilities } from '../../core/arch/archCapabilities';

@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, type TemplateRef } from '@angular/core';
 import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
-import type { ServerRecord } from '../../core/api/types/recordValues';
+import type { ServerRecord } from '../../core/api/types/serverRecord';
 import { Checkbox } from '../../design/checkbox/checkbox';
 import type { ListColumn } from './listColumn';
 import { ListCell } from './cells/listCell';

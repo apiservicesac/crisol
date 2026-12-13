@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { ArchElement } from '../../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../../core/api/types/archElement';
 import { FormContext } from '../../host/formContext';
 import { ImageUrlWidget } from './imageUrlWidget';
 

@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { MailApi } from '../api/mailApi';
-import type { ThreadFollower } from '../api/threadData';
+import type { ThreadFollower } from '../api/threadFollower';
 import { Button } from '../../../design/button/button';
 import { Checkbox } from '../../../design/checkbox/checkbox';
 import { Dialog } from '../../../design/dialog/dialog';

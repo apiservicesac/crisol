@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal, type Signal } from '@angular/core
 import { injectQuery } from '@tanstack/angular-query';
 import { ModelApi } from '../../core/api/modelApi';
 import { RecordApi } from '../../core/api/recordApi';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import { CardFields } from '../kanban/cardFields';
 import type { CardField } from '../kanban/kanbanCard';

@@ -2,7 +2,7 @@ import { NgComponentOutlet } from '@angular/common';
 import { HelpTip } from '../../../design/helpTip/helpTip';
 import { FieldPresentation } from '../../../core/format/fieldPresentation';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { ArchElement } from '../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../core/api/types/archElement';
 import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { DeveloperModeStore } from '../../../core/preferences/developerModeStore';

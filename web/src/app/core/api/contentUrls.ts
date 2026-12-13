@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import type { ServerRecord } from './types/recordValues';
+import type { ServerRecord } from './types/serverRecord';
 
 export type ImageSize = 128 | 256 | 512 | 1024 | 1920;
 

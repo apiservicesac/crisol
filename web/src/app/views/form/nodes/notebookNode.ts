@@ -9,7 +9,7 @@ import {
   type TemplateRef,
 } from '@angular/core';
 import { TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
-import type { ArchElement } from '../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../core/api/types/archElement';
 import { ExpressionEvaluator } from '../../../core/arch/expressions/expressionEvaluator';
 import { Tab } from '../../../design/tabs/tab';
 import { ArchElementReader } from '../../../core/arch/archElementReader';

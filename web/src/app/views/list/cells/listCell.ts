@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { FieldWidgetName } from '../../../core/registry/fieldWidgetName';
 import { ContentUrls } from '../../../core/api/contentUrls';
 import { ServerJson } from '../../../core/api/serverJson';
-import type { ServerRecord } from '../../../core/api/types/recordValues';
+import type { ServerRecord } from '../../../core/api/types/serverRecord';
 import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { Avatar } from '../../../design/avatar/avatar';
 import { Badge } from '../../../design/badge/badge';

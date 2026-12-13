@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { ErrorReporter } from '../../../core/feedback/errorReporter';
 import { RecordMutations } from '../../../core/data/recordMutations';
-import type { ServerRecord } from '../../../core/api/types/recordValues';
+import type { ServerRecord } from '../../../core/api/types/serverRecord';
 import { Checkbox } from '../../../design/checkbox/checkbox';
 import { Toggle } from '../../../design/toggle/toggle';
 import type { ListColumn } from '../listColumn';

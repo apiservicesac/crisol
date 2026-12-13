@@ -4,7 +4,8 @@ import { ApiClient } from '../../../core/api/apiClient';
 import { ServerJson } from '../../../core/api/serverJson';
 import type { ActivityGroup } from './activityGroup';
 import type { InboxFeed } from './inboxFeed';
-import type { FollowerSubtype, ThreadData } from './threadData';
+import type { FollowerSubtype } from './followerSubtype';
+import type { ThreadData } from './threadData';
 import { QueryKeys } from '../../../core/api/queryKeys';
 
 export interface MessageDraft {

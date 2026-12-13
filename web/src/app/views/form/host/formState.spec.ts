@@ -1,5 +1,5 @@
 import type { FieldDescriptions } from '../../../core/api/types/fieldDescription';
-import type { ArchElement } from '../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../core/api/types/archElement';
 import { FormState } from './formState';
 
 describe('FormState', () => {

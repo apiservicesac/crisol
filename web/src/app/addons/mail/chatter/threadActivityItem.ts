@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ErrorReporter } from '../../../core/feedback/errorReporter';
 import { MailApi } from '../api/mailApi';
-import type { ActivityState, ThreadActivity } from '../api/threadData';
+import type { ActivityState } from '../api/activityState';
+import type { ThreadActivity } from '../api/threadActivity';
 import { Button } from '../../../design/button/button';
 import { Icon } from '../../../design/icon/icon';
 import type { IconName } from '../../../design/icon/iconSet';

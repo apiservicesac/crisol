@@ -1,6 +1,6 @@
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
 import { FieldPresentation } from '../../core/format/fieldPresentation';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import type { CardField } from './kanbanCard';
 

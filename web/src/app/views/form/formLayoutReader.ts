@@ -1,6 +1,6 @@
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
 import { FieldWidgetName } from '../../core/registry/fieldWidgetName';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import type { FormLayout } from './formLayout';

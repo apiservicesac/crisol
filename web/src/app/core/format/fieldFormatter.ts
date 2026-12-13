@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import type { FieldValue, RecordValues } from '../api/types/recordValues';
+import type { FieldValue } from '../api/types/fieldValue';
+import type { RecordValues } from '../api/types/recordValues';
 import { CurrencyStore } from '../data/currencyStore';
 import { PluralKey } from '../i18n/pluralKey';
 import { FieldWidgetName } from '../registry/fieldWidgetName';

@@ -3,7 +3,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ApiError } from '../../../../core/api/apiError';
 import { RecordApi } from '../../../../core/api/recordApi';
 import type { RecordValues } from '../../../../core/api/types/recordValues';
-import type { ArchElement } from '../../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../../core/api/types/archElement';
 import { ToastStore } from '../../../../core/feedback/toastStore';
 import { FormContext } from '../../host/formContext';
 import { CharLookupWidget } from './charLookupWidget';

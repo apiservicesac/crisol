@@ -5,7 +5,7 @@ import { ServerJson } from '../../../../core/api/serverJson';
 import { RecordApi } from '../../../../core/api/recordApi';
 import { DialogService } from '../../../../design/dialog/dialogService';
 import type { SelectRecordRequest } from '../../../dialogs/selectRecordRequest';
-import type { Many2oneValue } from '../../../../core/api/types/recordValues';
+import type { Many2oneValue } from '../../../../core/api/types/many2oneValue';
 import { Tag } from '../../../../design/tag/tag';
 import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import type { RelatedTag } from '../../../../core/data/relatedTag';

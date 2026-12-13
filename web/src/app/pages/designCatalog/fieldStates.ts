@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, untracked } from '@angular/core';
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
-import type { ServerRecord } from '../../core/api/types/recordValues';
+import type { ServerRecord } from '../../core/api/types/serverRecord';
 import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { ScreenTrail } from '../../core/router/screenTrail';
 import { FormButtonHost } from '../../views/form/host/formButtonHost';

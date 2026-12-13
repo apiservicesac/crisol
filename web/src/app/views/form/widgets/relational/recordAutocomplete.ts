@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, si
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { RecordApi } from '../../../../core/api/recordApi';
-import type { Many2oneValue } from '../../../../core/api/types/recordValues';
+import type { Many2oneValue } from '../../../../core/api/types/many2oneValue';
 import { Combobox } from '../../../../design/combobox/combobox';
 import type { ComboboxCommand, ComboboxCommandChoice, ComboboxOption } from '../../../../design/combobox/comboboxItems';
 import { SearchText } from '../../../../core/format/searchText';

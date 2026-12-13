@@ -5,7 +5,8 @@ import { injectQuery, queryOptions } from '@tanstack/angular-query';
 import { DeveloperModeStore } from '../preferences/developerModeStore';
 import { ApiClient } from './apiClient';
 import type { FieldDescriptions } from './types/fieldDescription';
-import type { ViewDescription, ViewType } from './types/viewArch';
+import type { ViewDescription } from './types/viewDescription';
+import type { ViewType } from './types/viewType';
 
 @Injectable({ providedIn: 'root' })
 export class ModelApi {

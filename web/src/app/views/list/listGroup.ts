@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
-import type { ServerRecord } from '../../core/api/types/recordValues';
+import type { ServerRecord } from '../../core/api/types/serverRecord';
 import type { Domain } from '../../core/api/types/domain';
 import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import type { RecordGroup } from '../../core/api/types/readGroup';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Checkbox } from '../../design/checkbox/checkbox';

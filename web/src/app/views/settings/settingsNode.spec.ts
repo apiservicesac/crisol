@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ComponentTesting } from '../../../testing/componentTesting';
 import { FakeServer } from '../../../testing/fakeServer';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import { FormContext } from '../form/host/formContext';
 import { SettingsContext } from './settingsContext';
 import { ArchButtonHost } from '../../core/actions/archButtonHost';

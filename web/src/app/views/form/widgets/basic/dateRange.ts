@@ -1,5 +1,6 @@
-import type { ArchElement } from '../../../../core/api/types/viewArch';
-import type { FieldValue, RecordValues } from '../../../../core/api/types/recordValues';
+import type { ArchElement } from '../../../../core/api/types/archElement';
+import type { FieldValue } from '../../../../core/api/types/fieldValue';
+import type { RecordValues } from '../../../../core/api/types/recordValues';
 import { ArchElementReader } from '../../../../core/arch/archElementReader';
 import type { RangeRole } from '../../../../design/datePicker/datePicker';
 

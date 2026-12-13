@@ -1,4 +1,4 @@
-import type { ArchElement } from '../api/types/viewArch';
+import type { ArchElement } from '../api/types/archElement';
 
 export interface FormDialogRequest {
   model: string;

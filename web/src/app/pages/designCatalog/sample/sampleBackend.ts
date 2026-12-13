@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import type { Domain } from '../../../core/api/types/domain';
 import type { WindowAction } from '../../../core/api/types/menuItem';
-import type { FieldValue, RecordValues, ServerRecord } from '../../../core/api/types/recordValues';
+import type { FieldValue } from '../../../core/api/types/fieldValue';
+import type { RecordValues } from '../../../core/api/types/recordValues';
+import type { ServerRecord } from '../../../core/api/types/serverRecord';
 import type { RecordGroup } from '../../../core/api/types/readGroup';
 import { ServerJson } from '../../../core/api/serverJson';
 import { SampleActions } from './data/sampleActions';

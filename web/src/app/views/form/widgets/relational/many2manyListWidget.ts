@@ -3,7 +3,7 @@ import { SubViewLoader } from '../../../shared/subViewLoader';
 import { RecordMutations } from '../../../../core/data/recordMutations';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ServerJson } from '../../../../core/api/serverJson';
-import type { Many2oneValue } from '../../../../core/api/types/recordValues';
+import type { Many2oneValue } from '../../../../core/api/types/many2oneValue';
 import { IconButton } from '../../../../design/iconButton/iconButton';
 import { Skeleton } from '../../../../design/skeleton/skeleton';
 import { ActionService } from '../../../../core/actions/actionService';

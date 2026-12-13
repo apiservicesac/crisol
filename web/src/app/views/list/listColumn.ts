@@ -1,6 +1,6 @@
 import type { FieldDescription } from '../../core/api/types/fieldDescription';
 import { FieldPresentation } from '../../core/format/fieldPresentation';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 
 export interface ListColumn {
   name: string;

@@ -4,7 +4,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ActionService } from '../../core/actions/actionService';
 import { RecordApi } from '../../core/api/recordApi';
 import type { WindowAction } from '../../core/api/types/menuItem';
-import type { Many2oneValue } from '../../core/api/types/recordValues';
+import type { Many2oneValue } from '../../core/api/types/many2oneValue';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { Button } from '../../design/button/button';
 import { Dialog } from '../../design/dialog/dialog';

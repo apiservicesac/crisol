@@ -1,5 +1,5 @@
-import type { Many2oneValue } from '../../../core/api/types/recordValues';
-import type { ActivityState } from './threadData';
+import type { Many2oneValue } from '../../../core/api/types/many2oneValue';
+import type { ActivityState } from './activityState';
 
 export interface ActivitySummaryItem {
   id: number;

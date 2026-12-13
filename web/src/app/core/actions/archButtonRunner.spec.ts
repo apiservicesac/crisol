@@ -4,7 +4,7 @@ import { QueryClient } from '@tanstack/angular-query';
 import { ComponentTesting } from '../../../testing/componentTesting';
 import { ContactsBackend } from '../../../testing/contactsBackend';
 import { MenuApi } from '../api/menuApi';
-import type { ArchElement } from '../api/types/viewArch';
+import type { ArchElement } from '../api/types/archElement';
 import { RecordMutations } from '../data/recordMutations';
 import { ArchButtonRunner } from './archButtonRunner';
 import { RecordButtonHost } from './recordButtonHost';

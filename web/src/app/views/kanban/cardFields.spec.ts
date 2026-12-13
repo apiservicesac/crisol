@@ -1,4 +1,4 @@
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import { CardFields } from './cardFields';
 
 describe('buildCardFields', () => {

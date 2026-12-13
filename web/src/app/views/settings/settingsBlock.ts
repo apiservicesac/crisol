@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, computed, inject, input } from '@angular/core';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import { SearchText } from '../../core/format/searchText';
 import { FormContext } from '../form/host/formContext';
 import { ArchElementReader } from '../../core/arch/archElementReader';

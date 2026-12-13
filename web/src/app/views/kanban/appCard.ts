@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { MenuTrigger } from '@angular/aria/menu';
 import { FieldWidgetName } from '../../core/registry/fieldWidgetName';
 import { StableColor } from '../../core/format/stableColor';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import { AppTile } from '../../design/appTile/appTile';
 import { Badge } from '../../design/badge/badge';

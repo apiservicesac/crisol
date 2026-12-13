@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { Domain } from '../../core/api/types/domain';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import type { ReadGroupResult } from '../../core/api/types/readGroup';
-import type { ServerRecord } from '../../core/api/types/recordValues';
+import type { ServerRecord } from '../../core/api/types/serverRecord';
 import type { RecordOpening } from '../list/listView';
 import { AppCard } from './appCard';
 import { KanbanCard, type CardField } from './kanbanCard';

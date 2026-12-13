@@ -1,7 +1,7 @@
 import { Directive, computed, inject, input } from '@angular/core';
 import type { FieldDescription } from '../../../core/api/types/fieldDescription';
-import type { FieldValue } from '../../../core/api/types/recordValues';
-import type { ArchElement } from '../../../core/api/types/viewArch';
+import type { FieldValue } from '../../../core/api/types/fieldValue';
+import type { ArchElement } from '../../../core/api/types/archElement';
 import type { WidgetDisplay } from '../../../core/registry/widgetDisplay';
 import { FormContext } from '../host/formContext';
 

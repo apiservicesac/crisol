@@ -1,4 +1,4 @@
-import type { ServerRecord } from '../../../../core/api/types/recordValues';
+import type { ServerRecord } from '../../../../core/api/types/serverRecord';
 import type { SampleModel } from '../sampleModel';
 
 export class SampleOrderModel {

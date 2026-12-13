@@ -3,7 +3,7 @@ import { injectQuery } from '@tanstack/angular-query';
 import { ApiError } from '../../../core/api/apiError';
 import { ModelApi } from '../../../core/api/modelApi';
 import { RecordApi } from '../../../core/api/recordApi';
-import type { ArchElement } from '../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../core/api/types/archElement';
 import { FormLayoutReader } from '../formLayoutReader';
 
 export interface FormRequest {

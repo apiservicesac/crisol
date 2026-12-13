@@ -1,4 +1,4 @@
-import type { ArchElement } from '../api/types/viewArch';
+import type { ArchElement } from '../api/types/archElement';
 import { ArchElementReader } from './archElementReader';
 import type { EditablePosition } from './editablePosition';
 

@@ -9,7 +9,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ErrorReporter } from '../../../../core/feedback/errorReporter';
 import { ServerJson } from '../../../../core/api/serverJson';
 import type { RecordValues } from '../../../../core/api/types/recordValues';
-import type { ArchElement } from '../../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../../core/api/types/archElement';
 import { ExpressionEvaluator } from '../../../../core/arch/expressions/expressionEvaluator';
 import { isIconName, type IconName } from '../../../../design/icon/iconSet';
 import { Icon } from '../../../../design/icon/icon';

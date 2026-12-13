@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { ArchButtonRunner } from '../../../core/actions/archButtonRunner';
 import { ArchButtonHost } from '../../../core/actions/archButtonHost';
 import { ArchElementReader } from '../../../core/arch/archElementReader';
-import type { ArchElement } from '../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../core/api/types/archElement';
 import { Button } from '../../../design/button/button';
 import type { IconName } from '../../../design/icon/iconSet';
 import { FontAwesomeIcon } from '../../../design/icon/fontAwesomeIcon';

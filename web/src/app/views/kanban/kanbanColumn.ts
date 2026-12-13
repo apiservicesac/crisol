@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import type { KanbanProgress, ProgressTone } from './kanbanProgress';
 import type { Domain } from '../../core/api/types/domain';
-import type { ArchElement } from '../../core/api/types/viewArch';
+import type { ArchElement } from '../../core/api/types/archElement';
 import type { RecordGroup } from '../../core/api/types/readGroup';
 import { Skeleton } from '../../design/skeleton/skeleton';
 import { injectGroupRecords } from '../list/groupedRecords';

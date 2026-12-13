@@ -1,4 +1,5 @@
-import type { ArchElement, ArchNode } from '../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../core/api/types/archElement';
+import type { ArchNode } from '../../../core/api/types/archNode';
 
 export class SampleArchParser {
   static parse(xml: string): ArchElement {

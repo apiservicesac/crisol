@@ -5,7 +5,7 @@ import { ArchButtonHost } from '../../../../core/actions/archButtonHost';
 import { ArchButtonRunner } from '../../../../core/actions/archButtonRunner';
 import { RecordApi } from '../../../../core/api/recordApi';
 import type { RecordValues } from '../../../../core/api/types/recordValues';
-import type { ArchElement } from '../../../../core/api/types/viewArch';
+import type { ArchElement } from '../../../../core/api/types/archElement';
 import { FormContext } from '../../host/formContext';
 import { LinkWidget } from './linkWidget';
 

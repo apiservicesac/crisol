@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import type { RecordValues } from '../api/types/recordValues';
-import type { ArchElement } from '../api/types/viewArch';
+import type { ArchElement } from '../api/types/archElement';
 import { ArchElementReader } from '../arch/archElementReader';
 import { ExpressionEvaluator } from '../arch/expressions/expressionEvaluator';
 import { ErrorReporter } from '../feedback/errorReporter';
