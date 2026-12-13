@@ -34,7 +34,10 @@ use crate::models::{
     PartnerCategory, PartnerIndustry, ReflectedFieldAccess, ReportAction, Sequence,
     SequenceDateRange, SessionUser, User, UserLog, UserSettings, WindowAction,
 };
-use crate::routes::{NavigationRoute, PrivilegesRoute};
+use crate::routes::{
+    NavigationRoute, PrintJobContentRoute, PrintJobRoute, PrivilegesRoute, ReportPrintRoute,
+    ReportsRoute,
+};
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, AttachmentDetailsExtension, AttachmentRule,
     BaseUrlRecorder, DecimalPrecisions, DefaultValues, DeviceTracker, FieldAccessLink,
@@ -132,7 +135,6 @@ impl Module for BaseModule {
         Job::register_methods(registry);
         MailServer::register_methods(registry);
         PaperFormat::register_methods(registry);
-        ReportAction::register_methods(registry);
         PermissionGeneration::register(registry, &[Group::NAME, User::NAME]);
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
@@ -156,6 +158,10 @@ impl Module for BaseModule {
         registry.view_processor(Arc::new(VatLabelProcessor));
         registry.route(NavigationRoute);
         registry.route(PrivilegesRoute);
+        registry.route(ReportsRoute);
+        registry.route(ReportPrintRoute);
+        registry.route(PrintJobRoute);
+        registry.route(PrintJobContentRoute);
         registry.job(Autovacuum);
         registry.job(TransientRecordsCleanup);
         registry.job(AttachmentFilesCleanup);

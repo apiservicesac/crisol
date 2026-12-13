@@ -5,6 +5,6 @@
       "message": "No hay ningún motor PDF configurado: instale Paper Muncher o indique su ruta con --paper-muncher-path (o imprima en HTML)."
     }
   },
-  "request": "GET /api/v1/report/pdf/base.snapshot_contact_card?ids=5",
+  "request": "POST /api/v1/reports/print {\"converter\":\"pdf\",\"ids\":[5],\"report\":\"base.snapshot_contact_card\"}",
   "status": 422
 }

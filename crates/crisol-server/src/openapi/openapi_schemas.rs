@@ -378,18 +378,6 @@ impl OpenApiSchemas {
                 "type": "object", "required": ["checksum", "name", "mimetype", "file_size"],
                 "properties": { "checksum": { "type": "string", "description": "SHA-256, to write on a binary or image field" }, "name": { "type": "string" }, "mimetype": { "type": "string" }, "file_size": { "type": "integer" } }
             }));
-        schemas.insert("Report".to_owned(), json!({
-                "type": "object", "required": ["id", "xml_id", "name", "report_name", "report_type", "multi"],
-                "properties": {
-                    "id": { "type": "integer" }, "xml_id": text_or_false, "name": { "type": "string" },
-                    "report_name": { "type": "string" }, "report_type": { "type": "string", "example": "qweb-pdf" }, "multi": { "type": "boolean" }
-                }
-            }));
-        schemas.insert("PrintJob".to_owned(), json!({ "type": "object", "required": ["job_id"], "properties": { "job_id": { "type": "integer" } } }));
-        schemas.insert("PrintJobState".to_owned(), json!({
-                "type": "object", "required": ["state", "error", "ready"],
-                "properties": { "state": { "type": "string", "enum": ["pending", "running", "done", "failed", "cancelled"] }, "error": text_or_false, "ready": { "type": "boolean" } }
-            }));
         Json::Object(schemas)
     }
 }

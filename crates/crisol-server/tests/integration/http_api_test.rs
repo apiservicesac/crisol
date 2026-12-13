@@ -72,8 +72,8 @@ async fn changes_from_another_site_are_refused() {
         .router
         .clone()
         .oneshot(send(
-            "GET",
-            "/api/v1/report/pdf/base.anything/1",
+            "POST",
+            "/api/v1/reports/print",
             "sec-fetch-site",
             "cross-site",
         ))

@@ -1,9 +1,12 @@
 use std::sync::Arc;
 
+use base64::Engine;
+
 use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_loader::{DataFileLoader, LoadedIdentifiers};
 use crisol_module_base::BaseModule;
 use crisol_module_base::jobs::ReportBatch;
+use crisol_module_base::services::{PrintedReport, ReportPrinting};
 use crisol_orm::{
     DiskAttachmentStore, Environment, JobHandler, JobRun, ModuleDataFile, SearchOptions,
 };
@@ -17,15 +20,17 @@ async fn print(
     converter: &str,
     ids: &[i64],
 ) -> Result<Json, String> {
-    environment
-        .browse("ir.actions.report", Vec::new())
-        .call(
-            environment,
-            "render_report",
-            json!({"report": "base.test_contact_card", "converter": converter, "ids": ids}),
-        )
+    let printed = ReportPrinting::print(environment, "base.test_contact_card", converter, ids)
         .await
-        .map_err(|error| error.to_string())
+        .map_err(|error| error.to_string())?;
+    Ok(match printed {
+        PrintedReport::Queued { job_id } => json!({ "job_id": job_id }),
+        PrintedReport::File(output) => json!({
+            "content": base64::engine::general_purpose::STANDARD.encode(&output.content),
+            "mimetype": output.mimetype,
+            "filename": output.filename,
+        }),
+    })
 }
 
 #[tokio::test]

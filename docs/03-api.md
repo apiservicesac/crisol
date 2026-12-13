@@ -29,7 +29,7 @@ Constraint messages that modules declare as code terms come in the user's langua
 
 The session cookie (`crisol_session`, like the trusted browser's `td_id`) is `HttpOnly`, `SameSite=Lax` and `Secure`: `crisol serve` expects HTTPS in front of it, and only `--insecure-cookie` (what `make serve` passes for local development) drops `Secure`. Every answer carries `Content-Security-Policy` (the web client's own scripts, inline styles, `data:`/`blob:` images, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` and `Permissions-Policy`, plus `Strict-Transport-Security` without `--insecure-cookie` (`SecurityHeaders`); files and reports keep their own sandbox policy.
 
-Requests that change something (every method but `GET`, `HEAD` and `OPTIONS`, and the `GET`s of `/api/v1/report/…`, which create print jobs) must come from the web client's origin (`CrossSiteGuard`): a `Sec-Fetch-Site` of `cross-site` or `same-site`, or without it an `Origin` naming another host than `Host` (or `X-Forwarded-Host`), answers 403 `cross_site_request`. Programs, which send neither header, are not affected.
+Requests that change something (every method but `GET`, `HEAD` and `OPTIONS`) must come from the web client's origin (`CrossSiteGuard`): a `Sec-Fetch-Site` of `cross-site` or `same-site`, or without it an `Origin` naming another host than `Host` (or `X-Forwarded-Host`), answers 403 `cross_site_request`. Programs, which send neither header, are not affected.
 
 The client's address (devices, login logs, attempt limits, the second factor's email) and the host and scheme of `web.base.url` come from `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto` only when the connection comes from a trusted reverse proxy (`--trusted-proxies`, `CRISOL_TRUSTED_PROXIES`: addresses or CIDR networks, loopback by default); `X-Forwarded-For` then gives the rightmost address that is not a trusted proxy. From any other peer those headers and `X-Real-IP` are dropped and the peer's address is the client's (`ForwardedHeaders`). In production, also set `web.base.url.freeze`.
 
@@ -266,9 +266,11 @@ Contents live in the attachment store; `ir.attachment` rows link them to records
 
 The Print menu and its files (`docs/13-reports.md`):
 
+The Print menu and printing are routes of base (`ReportsRoute`, `ReportPrintRoute`, `PrintJobRoute`, `PrintJobContentRoute`):
+
 - `GET /api/v1/reports?model=res.partner&ids=5` → the reports bound to the model (`binding_model_id`) that the user may print: none without `print` on the model, only those of the user's groups when the report has some, and only those whose `domain` the records match: `[{ "id": 3, "xml_id": "sale.action_report_saleorder", "name": "Quotation / Order", "report_name": "sale.report_saleorder", "report_type": "qweb-pdf", "multi": false }]`.
-- `GET /api/v1/report/{pdf|html}/{report}?ids=5,6[&download=true]` — prints the records with the report (its external identifier or its `report_name`): the file, `inline` unless `download`, named after the report's `print_report_name`, with `Cache-Control: no-store` and the sandboxing policy of files. More than 20 records as PDF answer `202 { "job_id": 41 }`: a job prints them. Without a PDF engine (`crisol serve --pdf-engine none`, or no `paper-muncher` program), PDFs answer `422`.
-- `GET /api/v1/report/jobs/{id}` → `{ "state": "done", "error": false, "ready": true }` and `GET /api/v1/report/jobs/{id}/content` → the file, only to the user the job prints for.
+- `POST /api/v1/reports/print` `{ "report": "base.report_partner", "converter": "pdf", "ids": [5, 6], "download": false }` — prints the records with the report (its external identifier or its `report_name`; `converter` is `pdf` or `html`): the file, `inline` unless `download`, named after the report's `print_report_name`, with `Cache-Control: no-store` and the sandboxing policy of files. More than 20 records as PDF answer `202 { "job_id": 41 }`: a job prints them. Without a PDF engine (`crisol serve --pdf-engine none`, or no `paper-muncher` program), PDFs answer `422`.
+- `GET /api/v1/reports/jobs/{id}` → `{ "state": "done", "error": false, "ready": true }` and `GET /api/v1/reports/jobs/{id}/content` → the file, only to the user the job prints for.
 
 ## Access
 

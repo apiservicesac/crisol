@@ -3,7 +3,7 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use crisol_core::FieldValues;
 use http_body_util::BodyExt;
-use serde_json::Value;
+use serde_json::{Value, json};
 use tower::ServiceExt;
 
 #[tokio::test]
@@ -69,11 +69,14 @@ async fn reports_list_for_their_model_and_print_records() {
     assert_eq!(reports[0]["report_type"], "qweb-html");
 
     let request = Request::builder()
-        .uri(format!(
-            "/api/v1/report/html/base.test_contact_card?ids={partner}"
-        ))
+        .method("POST")
+        .uri("/api/v1/reports/print")
         .header(header::COOKIE, &cookie)
-        .body(Body::empty())
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(
+            json!({ "report": "base.test_contact_card", "converter": "html", "ids": [partner] })
+                .to_string(),
+        ))
         .unwrap();
     let response = server.router.clone().oneshot(request).await.unwrap();
     assert_eq!(response.status(), StatusCode::OK);
@@ -89,10 +92,10 @@ async fn reports_list_for_their_model_and_print_records() {
 
     let (status, error, _) = server
         .call(
-            "GET",
-            &format!("/api/v1/report/pdf/base.test_company_card?ids={partner}"),
+            "POST",
+            "/api/v1/reports/print",
             Some(&cookie),
-            Value::Null,
+            json!({ "report": "base.test_company_card", "converter": "pdf", "ids": [partner] }),
         )
         .await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
@@ -117,16 +120,12 @@ async fn reports_list_for_their_model_and_print_records() {
         environment.commit().await.unwrap();
         ids
     };
-    let ids: Vec<String> = many.iter().map(i64::to_string).collect();
     let (status, queued, _) = server
         .call(
-            "GET",
-            &format!(
-                "/api/v1/report/pdf/base.test_contact_card?ids={}",
-                ids.join(",")
-            ),
+            "POST",
+            "/api/v1/reports/print",
             Some(&cookie),
-            Value::Null,
+            json!({ "report": "base.test_contact_card", "converter": "pdf", "ids": many }),
         )
         .await;
     assert_eq!(status, StatusCode::ACCEPTED);
@@ -134,7 +133,7 @@ async fn reports_list_for_their_model_and_print_records() {
     let (status, job, _) = server
         .call(
             "GET",
-            &format!("/api/v1/report/jobs/{job_id}"),
+            &format!("/api/v1/reports/jobs/{job_id}"),
             Some(&cookie),
             Value::Null,
         )
@@ -145,7 +144,7 @@ async fn reports_list_for_their_model_and_print_records() {
     let (status, _, _) = server
         .call(
             "GET",
-            &format!("/api/v1/report/jobs/{job_id}/content"),
+            &format!("/api/v1/reports/jobs/{job_id}/content"),
             Some(&cookie),
             Value::Null,
         )

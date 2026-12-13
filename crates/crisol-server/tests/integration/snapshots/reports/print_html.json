@@ -1,5 +1,5 @@
 {
   "body": "<h1>Ana &lt;Lima&gt;</h1>",
-  "request": "GET /api/v1/report/html/base.snapshot_contact_card?ids=5",
+  "request": "POST /api/v1/reports/print {\"converter\":\"html\",\"ids\":[5],\"report\":\"base.snapshot_contact_card\"}",
   "status": 200
 }

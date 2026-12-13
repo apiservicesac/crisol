@@ -434,18 +434,18 @@ async fn report_snapshots() {
         .snapshot(
             "reports",
             "print_html",
-            "GET",
-            &format!("/api/v1/report/html/base.snapshot_contact_card?ids={person}"),
-            Value::Null,
+            "POST",
+            "/api/v1/reports/print",
+            json!({ "report": "base.snapshot_contact_card", "converter": "html", "ids": [person] }),
         )
         .await;
     admin
         .snapshot(
             "reports",
             "print_pdf_without_engine",
-            "GET",
-            &format!("/api/v1/report/pdf/base.snapshot_contact_card?ids={person}"),
-            Value::Null,
+            "POST",
+            "/api/v1/reports/print",
+            json!({ "report": "base.snapshot_contact_card", "converter": "pdf", "ids": [person] }),
         )
         .await;
 }

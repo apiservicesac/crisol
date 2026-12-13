@@ -111,8 +111,8 @@ Paper Muncher's releases (`github.com/odoo/paper-muncher/releases`) have package
 ## API
 
 - `GET /api/v1/reports?model=res.partner&ids=5` → the reports of the Print menu: `[{ "id", "xml_id", "name", "report_name", "report_type", "multi" }]`.
-- `GET /api/v1/report/{pdf|html}/{report}?ids=5,6[&download=true]` → the file (the report by external identifier or `report_name`), named after `print_report_name`; `202 { "job_id" }` when a job prints the records.
-- `GET /api/v1/report/jobs/{id}` → `{ "state", "error", "ready" }`, `GET /api/v1/report/jobs/{id}/content` → the file, for the user who printed.
+- `POST /api/v1/reports/print` `{ "report", "converter": "pdf" | "html", "ids": [5, 6], "download" }` → the file (the report by external identifier or `report_name`), named after `print_report_name`; `202 { "job_id" }` when a job prints the records.
+- `GET /api/v1/reports/jobs/{id}` → `{ "state", "error", "ready" }`, `GET /api/v1/reports/jobs/{id}/content` → the file, for the user who printed.
 
 ## Web client
 

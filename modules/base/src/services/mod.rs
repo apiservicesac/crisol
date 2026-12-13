@@ -26,7 +26,8 @@ pub use qweb::{
     QwebValueConverter, RecordQwebContext,
 };
 pub use reports::{
-    ReportAttachments, ReportDefinition, ReportHtmlParts, ReportOutput, ReportPaper, ReportRenderer,
+    PrintJobs, PrintedReport, ReportAttachments, ReportDefinition, ReportHtmlParts, ReportOutput,
+    ReportPaper, ReportPrinting, ReportRenderer,
 };
 use sequences::SequenceSettings;
 pub use sequences::{SequenceAffix, SequenceNumber};

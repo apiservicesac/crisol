@@ -28,8 +28,18 @@ export class ApiClient {
   }
 
   getFile(path: string, fallbackName: string): Promise<FileResponse> {
+    return this.readFile(fallbackName, () => this.perform('GET', path, {}));
+  }
+
+  postFile(path: string, body: unknown, fallbackName: string): Promise<FileResponse> {
+    return this.readFile(fallbackName, () =>
+      this.perform('POST', path, { 'Content-Type': 'application/json' }, JSON.stringify(body)),
+    );
+  }
+
+  private readFile(fallbackName: string, send: () => Promise<Response>): Promise<FileResponse> {
     return this.pendingRequests.track(async () => {
-      const response = await this.perform('GET', path, {});
+      const response = await send();
       if (response.status === 202) {
         const body: unknown = await response.json();
         const jobId = ServerJson.isRecordObject(body) ? body['job_id'] : null;

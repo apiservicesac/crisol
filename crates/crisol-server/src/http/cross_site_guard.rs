@@ -12,12 +12,9 @@ pub(crate) struct CrossSiteGuard;
 impl CrossSiteGuard {
     pub(crate) const FETCH_SITE: &'static str = "sec-fetch-site";
     pub(crate) const ALLOWED_SITES: [&'static str; 2] = ["same-origin", "none"];
-    pub(crate) const GUARDED_GET_PREFIX: &'static str = "/report/";
 
     pub(crate) async fn check(request: Request, next: Next) -> Response {
-        if Self::guarded(request.method(), request.uri().path())
-            && !Self::same_origin(request.headers())
-        {
+        if Self::guarded(request.method()) && !Self::same_origin(request.headers()) {
             return ApiError::new(
                 StatusCode::FORBIDDEN,
                 "cross_site_request",
@@ -28,12 +25,8 @@ impl CrossSiteGuard {
         next.run(request).await
     }
 
-    fn guarded(method: &Method, path: &str) -> bool {
-        match *method {
-            Method::GET => path.starts_with(Self::GUARDED_GET_PREFIX),
-            Method::HEAD | Method::OPTIONS => false,
-            _ => true,
-        }
+    fn guarded(method: &Method) -> bool {
+        !matches!(*method, Method::GET | Method::HEAD | Method::OPTIONS)
     }
 
     fn same_origin(headers: &HeaderMap) -> bool {

@@ -26,6 +26,10 @@ export class SampleApiClient extends ApiClient {
     return Promise.resolve({ kind: 'accepted', jobId: null });
   }
 
+  override postFile(): Promise<FileResponse> {
+    return Promise.resolve({ kind: 'accepted', jobId: null });
+  }
+
   private respond<Result>(method: string, path: string, body: unknown): Promise<Result> {
     const answer = this.translator.translate(this.backend.answer(method, path, body));
     return Promise.resolve(ServerJson.trustServerJson<Result>(structuredClone(answer)));

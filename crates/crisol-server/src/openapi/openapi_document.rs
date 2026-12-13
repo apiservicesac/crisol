@@ -14,7 +14,6 @@ impl OpenApiDocument {
         Self::record_paths(&mut paths, registry);
         Self::permission_paths(&mut paths, registry);
         Self::content_paths(&mut paths, registry);
-        Self::report_paths(&mut paths);
         for route in registry.routes() {
             Self::insert(
                 &mut paths,
@@ -28,7 +27,7 @@ impl OpenApiDocument {
             "info": {
                 "title": "Crisol API",
                 "version": env!("CARGO_PKG_VERSION"),
-                "description": "JSON over HTTP (docs/03-api.md). Every answer that fails carries {\"error\": {\"code\", \"message\"}}. Changes (every method but GET, and the report GETs) must come from the web client's origin or from a program that sends neither Origin nor Sec-Fetch-Site."
+                "description": "JSON over HTTP (docs/03-api.md). Every answer that fails carries {\"error\": {\"code\", \"message\"}}. Changes (every method but GET) must come from the web client's origin or from a program that sends neither Origin nor Sec-Fetch-Site."
             },
             "security": [{ OpenApiSchemas::SESSION: [] }, { OpenApiSchemas::API_KEY: [] }],
             "paths": paths,
@@ -346,80 +345,6 @@ impl OpenApiDocument {
                     json!({ "type": "integer", "enum": ImageEndpoints::SIZES }),
                 ),
             ),
-        );
-    }
-
-    fn report_paths(paths: &mut Map<String, Json>) {
-        let ids = json!({ "type": "string", "example": "1,2,3" });
-        Self::insert(
-            paths,
-            "/api/v1/reports",
-            "get",
-            OpenApiOperation::new(
-                "The reports of a model's Print menu the user may print, for some records",
-            )
-            .query(
-                "model",
-                true,
-                json!({ "type": "string" }),
-                "The model of the records",
-            )
-            .query(
-                "ids",
-                false,
-                ids.clone(),
-                "Record ids, comma separated: only reports whose domain they match",
-            )
-            .answer_schema(
-                200,
-                "The reports",
-                json!({ "type": "array", "items": OpenApiSchemas::reference("Report") }),
-            ),
-        );
-        Self::insert(
-            paths,
-            "/api/v1/report/{converter}/{report}",
-            "get",
-            OpenApiOperation::new(
-                "Print records with a report (its external identifier or report_name)",
-            )
-            .path(
-                "converter",
-                json!({ "type": "string", "enum": ["pdf", "html"] }),
-            )
-            .path("report", json!({ "type": "string" }))
-            .query("ids", true, ids, "Record ids, comma separated")
-            .query(
-                "download",
-                false,
-                json!({ "type": "boolean" }),
-                "Content-Disposition: attachment",
-            )
-            .answer_file("The PDF or HTML file")
-            .answer_schema(
-                202,
-                "More than 20 records as PDF: a job prints them",
-                OpenApiSchemas::reference("PrintJob"),
-            )
-            .refusing(&[400, 403, 404, 422]),
-        );
-        Self::insert(
-            paths,
-            "/api/v1/report/jobs/{id}",
-            "get",
-            OpenApiOperation::new("The state of a print job of the user")
-                .path("id", Self::id_schema())
-                .answer("The job", "PrintJobState")
-                .refusing(&[404]),
-        );
-        Self::insert(
-            paths,
-            "/api/v1/report/jobs/{id}/content",
-            "get",
-            OpenApiOperation::new("The file a print job made")
-                .path("id", Self::id_schema())
-                .answer_file("The file")
-                .refusing(&[404]),
         );
     }
 

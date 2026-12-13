@@ -20,15 +20,18 @@ export class ReportApi {
   }
 
   print(report: ReportAction, converter: string, ids: readonly number[]): Promise<FileResponse> {
-    const reference = encodeURIComponent(report.xml_id || report.report_name);
-    return this.client.getFile(`/report/${converter}/${reference}?ids=${ids.join(',')}`, report.name);
+    return this.client.postFile(
+      '/reports/print',
+      { report: report.xml_id || report.report_name, converter, ids },
+      report.name,
+    );
   }
 
   job(jobId: number): Promise<PrintJob> {
-    return this.client.get<PrintJob>(`/report/jobs/${jobId}`);
+    return this.client.get<PrintJob>(`/reports/jobs/${jobId}`);
   }
 
   jobFile(jobId: number, fallbackName: string): Promise<FileResponse> {
-    return this.client.getFile(`/report/jobs/${jobId}/content`, fallbackName);
+    return this.client.getFile(`/reports/jobs/${jobId}/content`, fallbackName);
   }
 }

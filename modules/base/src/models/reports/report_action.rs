@@ -1,14 +1,8 @@
-use base64::Engine;
-use base64::engine::general_purpose::STANDARD;
 use crisol_core::typed::{Many2many, Many2one};
 use crisol_loader::ReflectedModel;
-use crisol_macros::{methods, model};
-use crisol_orm::{Environment, OrmError, RecordSet};
-use serde_json::{Value as Json, json};
+use crisol_macros::model;
 
-use crate::jobs::ReportBatch;
 use crate::models::{Group, PaperFormat};
-use crate::services::ReportRenderer;
 
 #[model(
     name = "ir.actions.report",
@@ -97,34 +91,4 @@ pub struct ReportAction {
         required
     )]
     pub binding_type: String,
-}
-
-#[methods]
-impl ReportAction {
-    #[api(private)]
-    async fn render_report(
-        environment: &mut Environment,
-        records: RecordSet,
-        arguments: Json,
-    ) -> Result<Json, OrmError> {
-        let _ = records;
-        let report = arguments["report"].as_str().unwrap_or_default();
-        let converter = arguments["converter"].as_str().unwrap_or_default();
-        let ids: Vec<i64> = arguments["ids"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Json::as_i64)
-            .collect();
-        if ReportBatch::is_batch(converter, &ids) {
-            let job_id = ReportBatch::queue(environment, report, converter, &ids).await?;
-            return Ok(json!({"job_id": job_id}));
-        }
-        let output = ReportRenderer::render(environment, report, &ids, converter).await?;
-        Ok(json!({
-            "content": STANDARD.encode(&output.content),
-            "mimetype": output.mimetype,
-            "filename": output.filename,
-        }))
-    }
 }

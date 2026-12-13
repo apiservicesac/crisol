@@ -110,7 +110,7 @@ QWeb templates live in each module (`report/*.xml` or `views/*.xml`), as `ir.ui.
 
 ```mermaid
 flowchart LR
-    print["Print (GET /api/v1/report/pdf/...)"] --> renderer["ReportRenderer (base):<br/>the print operation, QWeb to HTML"]
+    print["Print (POST /api/v1/reports/print)"] --> renderer["ReportRenderer (base):<br/>the print operation, QWeb to HTML"]
     renderer -- "20 records or fewer" --> engine["PdfEngine (crisol-orm)"]
     renderer -- "more: base.report_render_batch job" --> job["worker"] --> engine
     engine --> paper["PaperMuncherPdfEngine (crisol-pdf):<br/>paper-muncher --sandboxed, one process per document,<br/>body, header and footer over its pipe"]

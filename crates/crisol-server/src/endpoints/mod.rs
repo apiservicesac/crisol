@@ -7,7 +7,6 @@ mod module_route_endpoints;
 mod openapi_endpoints;
 mod permission_endpoints;
 mod record_endpoints;
-mod report_endpoints;
 mod session_endpoints;
 
 pub(crate) use attachment_endpoints::AttachmentEndpoints;
@@ -19,5 +18,4 @@ pub(crate) use module_route_endpoints::ModuleRouteEndpoints;
 pub(crate) use openapi_endpoints::OpenApiEndpoints;
 pub(crate) use permission_endpoints::PermissionEndpoints;
 pub(crate) use record_endpoints::RecordEndpoints;
-pub(crate) use report_endpoints::ReportEndpoints;
 pub(crate) use session_endpoints::SessionEndpoints;

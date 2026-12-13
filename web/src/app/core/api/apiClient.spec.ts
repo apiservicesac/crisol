@@ -19,8 +19,8 @@ describe('ApiClient', () => {
       '/models/res.partner/unlink': () => new FakeAnswer(500, 'not json'),
       '/models/res.partner/search_read': () => FakeAnswer.error(401, 'not_authenticated', 'Log in.'),
       '/session': () => FakeAnswer.error(401, 'not_authenticated', 'Log in.'),
-      '/report/pdf/base.report_partner': (_body, request) =>
-        request.query.get('ids') === '1,2'
+      '/reports/print': (body) =>
+        JSON.stringify(body) === JSON.stringify({ report: 'base.report_partner', converter: 'pdf', ids: [1, 2] })
           ? new FakeAnswer(202, { job_id: 9 })
           : new FakeAnswer(200, 'pdf', { 'Content-Disposition': "attachment; filename*=UTF-8''Contacto%20Ana.pdf" }),
     }).install();
@@ -50,7 +50,11 @@ describe('ApiClient', () => {
     const client = TestBed.inject(ApiClient);
     const read = client.post('/models/res.partner/read', { ids: [5], fields: ['name'] });
     const failing = client.post('/models/res.partner/write', {}).catch(() => null);
-    const file = client.getFile('/report/pdf/base.report_partner?ids=1', 'report.pdf');
+    const file = client.postFile(
+      '/reports/print',
+      { report: 'base.report_partner', converter: 'pdf', ids: [1] },
+      'report.pdf',
+    );
     expect(pending.active()).toBe(true);
     await Promise.all([read, failing, file]);
     expect(pending.active()).toBe(false);
@@ -100,9 +104,17 @@ describe('ApiClient', () => {
 
   it('reads a file with its name, or the print job a 202 names', async () => {
     const client = TestBed.inject(ApiClient);
-    const file = await client.getFile('/report/pdf/base.report_partner?ids=1', 'Contact');
+    const file = await client.postFile(
+      '/reports/print',
+      { report: 'base.report_partner', converter: 'pdf', ids: [1] },
+      'Contact',
+    );
     expect(file).toMatchObject({ kind: 'file', filename: 'Contacto Ana.pdf' });
-    const job = await client.getFile('/report/pdf/base.report_partner?ids=1,2', 'Contact');
+    const job = await client.postFile(
+      '/reports/print',
+      { report: 'base.report_partner', converter: 'pdf', ids: [1, 2] },
+      'Contact',
+    );
     expect(job).toEqual({ kind: 'accepted', jobId: 9 });
   });
 });

@@ -9,8 +9,7 @@ use tower_http::compression::CompressionLayer;
 
 use crate::endpoints::{
     AttachmentEndpoints, ContentEndpoints, GroupEndpoints, ImageEndpoints, MetadataEndpoints,
-    ModuleRouteEndpoints, OpenApiEndpoints, PermissionEndpoints, RecordEndpoints, ReportEndpoints,
-    SessionEndpoints,
+    ModuleRouteEndpoints, OpenApiEndpoints, PermissionEndpoints, RecordEndpoints, SessionEndpoints,
 };
 use crate::{CrossSiteGuard, ForwardedHeaders, SecurityHeaders, ServerState, WebClient};
 
@@ -75,13 +74,6 @@ impl CrisolServer {
             .route(
                 "/content/{model}/{id}/{field}",
                 get(ContentEndpoints::download),
-            )
-            .route("/reports", get(ReportEndpoints::list))
-            .route("/report/{converter}/{report}", get(ReportEndpoints::print))
-            .route("/report/jobs/{id}", get(ReportEndpoints::job))
-            .route(
-                "/report/jobs/{id}/content",
-                get(ReportEndpoints::job_content),
             )
             .route("/image/{model}/{id}/{field}", get(ImageEndpoints::original))
             .route(
