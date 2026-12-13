@@ -569,3 +569,50 @@ async fn favorites_are_private_or_shared() {
         "private favorites stay private"
     );
 }
+
+#[tokio::test]
+async fn copy_answers_the_new_records_in_order() {
+    let server = TestServer::start("api_copy").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let models = "/api/v1/models";
+    let mut ids = Vec::new();
+    for name in ["Andina Textiles", "Café Altura"] {
+        let (_, created, _) = server
+            .call(
+                "POST",
+                &format!("{models}/res.partner/create"),
+                Some(&cookie),
+                json!({ "values": { "name": name, "city": "Lima" } }),
+            )
+            .await;
+        ids.push(created["id"].as_i64().unwrap());
+    }
+    let (status, copied, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/copy"),
+            Some(&cookie),
+            json!({ "ids": ids, "default": { "city": "Cusco" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{copied}");
+    let copies: Vec<i64> = copied["ids"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(Value::as_i64)
+        .collect();
+    assert_eq!(copies.len(), 2);
+    assert!(copies.iter().all(|copy| !ids.contains(copy)));
+    let (_, read, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/read"),
+            Some(&cookie),
+            json!({ "ids": copies, "fields": ["name", "city"] }),
+        )
+        .await;
+    assert_eq!(read["records"][0]["name"], "Andina Textiles");
+    assert_eq!(read["records"][1]["name"], "Café Altura");
+    assert_eq!(read["records"][0]["city"], "Cusco");
+}

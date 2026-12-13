@@ -179,6 +179,8 @@ Value encoding in responses: empty values are `false`; many2one is `[id, "displa
 
 `/api/v1/models/{model}/unlink` `{ "ids": [8] }` → `{ "ok": true }`
 
+`/api/v1/models/{model}/copy` `{ "ids": [8, 9], "default": { "city": "Cusco" } }` → `{ "ids": [12, 13] }`: one copy per record, in order, with the copied fields of each and then `default` (`RecordSet::copy`, `docs/06-orm-reference.md`); it needs the read and create operations.
+
 `/api/v1/models/{model}/onchange` `{ "values": { "name": "Ann", "is_company": false, "company_type": "company" }, "field": "company_type" }` → `{ "values": { "is_company": true } }`: what changes in a form when one field changes, nothing written. `values` are the form's values in request encoding; only the fields whose value changes come back, in response encoding. Without `field`, the values are those of a new record: the answer adds the defaults of the fields it lacks and every computed field it lacks. The web client calls it when it opens a new record (with the `default_<field>` values of the action's context) and when the user changes a field another field depends on, a computed field with an inverse or a field an onchange method watches.
 
 Value encoding in requests: computed fields are written only when they have an inverse or are declared writable; `false` clears a field; many2one takes an id; many2many takes the full list of ids; monetary accepts a number or a decimal string.

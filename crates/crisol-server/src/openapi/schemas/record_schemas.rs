@@ -62,6 +62,14 @@ impl RecordSchemas {
             "IdsRequest".to_owned(),
             json!({ "type": "object", "required": ["ids"], "properties": { "ids": OpenApiSchemas::ids() } }),
         );
+        schemas.insert(
+            "CopyRequest".to_owned(),
+            json!({
+                "type": "object", "required": ["ids"],
+                "properties": { "ids": OpenApiSchemas::ids(), "default": OpenApiSchemas::values() }
+            }),
+        );
+        schemas.insert("CopyAnswer".to_owned(), json!({ "type": "object", "required": ["ids"], "properties": { "ids": OpenApiSchemas::ids() } }));
         schemas.insert("Done".to_owned(), json!({ "type": "object", "required": ["ok"], "properties": { "ok": { "const": true } } }));
         schemas.insert("OnchangeRequest".to_owned(), json!({
                 "type": "object", "required": ["values"],

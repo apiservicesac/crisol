@@ -1,5 +1,6 @@
 mod call_request;
 mod content_query;
+mod copy_request;
 mod create_request;
 mod explain_request;
 mod export_request;
@@ -19,6 +20,7 @@ mod write_request;
 
 pub(crate) use call_request::CallRequest;
 pub(crate) use content_query::ContentQuery;
+pub(crate) use copy_request::CopyRequest;
 pub(crate) use create_request::CreateRequest;
 pub(crate) use explain_request::ExplainRequest;
 pub(crate) use export_request::ExportRequest;

@@ -8,8 +8,8 @@ use serde_json::{Value as JsonValue, json};
 use crate::request_scope::RequestScope;
 use crate::requests::ValuesReader;
 use crate::requests::{
-    CallRequest, CreateRequest, ExportRequest, IdsRequest, ImportRequest, NameSearchRequest,
-    OnchangeRequest, ReadRequest, SearchReadRequest, WriteRequest,
+    CallRequest, CopyRequest, CreateRequest, ExportRequest, IdsRequest, ImportRequest,
+    NameSearchRequest, OnchangeRequest, ReadRequest, SearchReadRequest, WriteRequest,
 };
 use crate::responses::RecordSerializer;
 use crate::{ApiError, ApiResult, FieldLabelCache, ModuleOperations, ServerState};
@@ -103,6 +103,20 @@ impl RecordEndpoints {
         let created = scope.environment.create(&model, vec![values]).await?;
         scope.commit().await?;
         Ok(Json(json!({ "id": created.ids()[0] })))
+    }
+
+    pub(crate) async fn copy(
+        State(state): State<ServerState>,
+        mut scope: RequestScope,
+        Path(model): Path<String>,
+        Json(request): Json<CopyRequest>,
+    ) -> ApiResult {
+        let registry = state.registry.current();
+        let default = ValuesReader::read(registry.model(&model)?, &request.default)?;
+        let records = scope.environment.browse(&model, request.ids);
+        let copies = records.copy(&mut scope.environment, &default).await?;
+        scope.commit().await?;
+        Ok(Json(json!({ "ids": copies.ids() })))
     }
 
     pub(crate) async fn write(

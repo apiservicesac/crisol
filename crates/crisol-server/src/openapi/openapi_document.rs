@@ -143,6 +143,12 @@ impl OpenApiDocument {
             ("write", "Update records", "WriteRequest", "Done"),
             ("unlink", "Delete records", "IdsRequest", "Done"),
             (
+                "copy",
+                "Copy records (the create operation)",
+                "CopyRequest",
+                "CopyAnswer",
+            ),
+            (
                 "onchange",
                 "What changing a field of a form changes, nothing written",
                 "OnchangeRequest",
