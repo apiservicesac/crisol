@@ -19,7 +19,7 @@ async fn templates_render_records_with_their_formats_and_extensions() {
     let mut environment = database.company_environment().await;
     load(
         &mut environment,
-        r#"<odoo>
+        r#"<crisol>
             <template id="test_partner_card">
                 <div class="card">
                     <h1 t-field="doc.name"/>
@@ -35,7 +35,7 @@ async fn templates_render_records_with_their_formats_and_extensions() {
             <template id="test_partner_card_extra" inherit_id="base.test_partner_card">
                 <xpath expr="//h1" position="after"><small t-out="doc.parent_id.name or 'no parent'"/></xpath>
             </template>
-        </odoo>"#,
+        </crisol>"#,
     )
     .await;
     let parent = environment
@@ -94,7 +94,7 @@ async fn errors_name_the_template_and_unknown_templates_are_refused() {
     let mut environment = database.environment().await;
     load(
         &mut environment,
-        r#"<odoo><template id="test_broken"><p t-out="doc.missing_field"/></template></odoo>"#,
+        r#"<crisol><template id="test_broken"><p t-out="doc.missing_field"/></template></crisol>"#,
     )
     .await;
     let scope = QwebScope::new().with(
@@ -164,7 +164,7 @@ async fn binary_fields_give_their_content_to_templates() {
         .unwrap();
     load(
         &mut environment,
-        r#"<odoo><template id="test_logo"><img t-if="company.logo" t-att-src="image_data_uri(company.logo)"/></template></odoo>"#,
+        r#"<crisol><template id="test_logo"><img t-if="company.logo" t-att-src="image_data_uri(company.logo)"/></template></crisol>"#,
     )
     .await;
     let scope = QwebScope::new().with(

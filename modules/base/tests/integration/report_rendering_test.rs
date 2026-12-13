@@ -48,7 +48,7 @@ async fn reports_print_html_and_pdf_with_attachments() {
         });
     let file = ModuleDataFile::new(
         "views/test_report.xml",
-        r#"<odoo>
+        r#"<crisol>
             <template id="test_contact_card_template">
                 <html><head><style>h1 { color: red; }</style></head><body>
                 <t t-foreach="docs" t-as="doc">
@@ -66,7 +66,7 @@ async fn reports_print_html_and_pdf_with_attachments() {
                 <field name="attachment">'Card-' + object.name + '.pdf'</field>
                 <field name="attachment_use" type="bool">True</field>
             </record>
-        </odoo>"#,
+        </crisol>"#,
     );
     DataFileLoader::load(
         &mut environment,
@@ -157,14 +157,14 @@ async fn pdf_reports_need_an_engine() {
     let mut environment = database.environment().await;
     let file = ModuleDataFile::new(
         "views/test_report.xml",
-        r#"<odoo>
+        r#"<crisol>
             <template id="test_contact_card_template"><p>Card</p></template>
             <record id="test_contact_card" model="ir.actions.report">
                 <field name="name">Contact Card</field>
                 <field name="model">res.partner</field>
                 <field name="report_name">base.test_contact_card_template</field>
             </record>
-        </odoo>"#,
+        </crisol>"#,
     );
     DataFileLoader::load(
         &mut environment,
@@ -207,14 +207,14 @@ async fn many_records_print_through_a_job() {
         });
     let file = ModuleDataFile::new(
         "views/test_report.xml",
-        r#"<odoo>
+        r#"<crisol>
             <template id="test_contact_card_template"><p t-foreach="docs" t-as="doc" t-out="doc.name"/></template>
             <record id="test_contact_card" model="ir.actions.report">
                 <field name="name">Contact Card</field>
                 <field name="model">res.partner</field>
                 <field name="report_name">base.test_contact_card_template</field>
             </record>
-        </odoo>"#,
+        </crisol>"#,
     );
     DataFileLoader::load(
         &mut environment,

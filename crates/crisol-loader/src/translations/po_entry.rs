@@ -12,7 +12,9 @@ pub struct PoEntry {
 }
 
 impl PoEntry {
-    pub const SERVER_CODE_COMMENT: &'static str = "odoo-python";
+    pub const SERVER_CODE_COMMENT: &'static str = "crisol-python";
+    // Translation files written by other tools mark server code this way.
+    pub const IMPORTED_SERVER_CODE_COMMENT: &'static str = "odoo-python";
 
     pub fn new(source: &str, translation: &str) -> Self {
         Self {
@@ -28,6 +30,11 @@ impl PoEntry {
 
     pub fn is_translated(&self) -> bool {
         !self.translation.is_empty()
+    }
+
+    pub fn is_server_code(&self) -> bool {
+        self.has_comment(Self::SERVER_CODE_COMMENT)
+            || self.has_comment(Self::IMPORTED_SERVER_CODE_COMMENT)
     }
 
     pub fn has_comment(&self, comment: &str) -> bool {

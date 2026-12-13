@@ -15,19 +15,19 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid "'action-' is a reserved prefix."
 msgstr "'action-' es un prefijo reservado."
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid "'m-' is a reserved prefix."
 msgstr "'m-' es un prefijo reservado."
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid "'new' is reserved, and can not be used as path."
 msgstr "'new' está reservado y no se puede usar como ruta."
@@ -48,37 +48,37 @@ msgid ") and"
 msgstr "es igual) y"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "1 Day"
 msgstr "1 día"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "1 Month"
 msgstr "1 mes"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "1 Week"
 msgstr "1 semana"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "1 Year"
 msgstr "1 año"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "3 Months"
 msgstr "3 meses"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "6 Months"
 msgstr "6 meses"
@@ -4192,7 +4192,7 @@ msgid "Connection Encryption"
 msgstr "Encriptación de la conexión"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/mail_servers/mail_server.rs:0
 msgid "Connection Test Successful!"
 msgstr "¡Prueba de conexión exitosa!"
@@ -4886,7 +4886,7 @@ msgid "Custom"
 msgstr "Personalizado"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "Custom Date"
 msgstr "Fecha personalizada"
@@ -6577,7 +6577,7 @@ msgid "Fiji dollar"
 msgstr "dólar fiyiano"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-server/src/responses/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__ir_attachment__type__binary
 msgid "File"
@@ -8344,7 +8344,7 @@ msgid "Inactive currencies are hidden"
 msgstr "Las monedas inactivas se ocultan"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/identity_check.rs:0
 msgid ""
 "Incorrect Password, try again or click on Forgot Password to reset your "
@@ -8521,7 +8521,7 @@ msgid "Interval Unit"
 msgstr "Unidad de intervalo"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/sequences/sequence.rs:0
 msgid "Invalid prefix or suffix for the sequence"
 msgstr "Prefijo o sufijo no válido para la secuencia"
@@ -12553,7 +12553,7 @@ msgid "Niğde"
 msgstr "Provincia de Niğde"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-server/src/responses/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_line__matches__no
 msgid "No"
@@ -12565,7 +12565,7 @@ msgid "No Outgoing Servers yet"
 msgstr "Todavía no hay servidores salientes"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/reports/report_renderer.rs:0
 msgid ""
 "No PDF engine is configured: install Paper Muncher or give its path with "
@@ -12595,7 +12595,7 @@ msgid "Non Updatable"
 msgstr "No actualizable"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-server/src/responses/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__none
 msgid "None"
@@ -13041,7 +13041,7 @@ msgstr ""
 " el resultado se usa como la arquitectura real de esta vista."
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/users/api_key_description.rs:0
 msgid "Only internal users can create API keys"
 msgstr "Solo usuarios internos pueden crear claves API"
@@ -13866,7 +13866,7 @@ msgid "Pernambuco"
 msgstr "Pernambuco"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "Persistent Key"
 msgstr "Clave persistente"
@@ -16426,7 +16426,7 @@ msgstr ""
 "lateral del modelo."
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/users/own_password_change.rs:0
 msgid "Setting empty passwords is not allowed for security reasons!"
 msgstr ""
@@ -17943,13 +17943,13 @@ msgid "Tharaka-Nithi"
 msgstr "Condado de Tharaka-Nithi"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "The API key duration exceeds the maximum your groups allow."
 msgstr "La duración de la clave API supera el máximo que permiten sus grupos."
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "The API key must have an expiration date"
 msgstr "La clave API debe tener una fecha de vencimiento"
@@ -17964,7 +17964,7 @@ msgstr ""
 "agrupación india lo representa como 12,34,56,789.00"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/modules/module_buttons.rs:0
 msgid "The `base` module cannot be uninstalled"
 msgstr "El módulo `base` no puede ser desinstalado"
@@ -17985,7 +17985,7 @@ msgid "The binary or image field whose content this is"
 msgstr "El campo binario o de imagen al que pertenece este contenido"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/users/user.rs:0
 msgid "The chosen company is not in the allowed companies for this user"
 msgstr ""
@@ -18129,7 +18129,7 @@ msgid "The new password again"
 msgstr "La nueva contraseña otra vez"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/users/own_password_change.rs:0
 msgid "The new password and its confirmation must be identical."
 msgstr "La nueva contraseña y su confirmación deben ser idénticas."
@@ -18163,7 +18163,7 @@ msgstr ""
 " hasta entonces"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid ""
 "The path should contain only lowercase alphanumeric characters, underscore, "
@@ -18256,7 +18256,7 @@ msgstr ""
 "país"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/reports/report_renderer.rs:0
 msgid "The report needs the %s PDF engine, but the server runs %s."
 msgstr "El informe necesita el motor PDF %s, pero el servidor usa %s."
@@ -18338,7 +18338,7 @@ msgstr ""
 "Este campo se usa para fijar u obtener la configuración regional del usuario"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-transport/src/files/image_processor.rs:0
 msgid ""
 "This file is not an image Crisol accepts: use a PNG, JPEG, GIF or WebP "
@@ -18348,7 +18348,7 @@ msgstr ""
 "GIF o WebP."
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-transport/src/files/image_processor.rs:0
 msgid "This image is too large (above 50 megapixels): reduce its size."
 msgstr ""
@@ -18382,7 +18382,7 @@ msgid "This is your company's currency."
 msgstr "Esta es la moneda de su empresa."
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/identity_check.rs:0
 msgid "This method can only be accessed over HTTP"
 msgstr "Solo se puede acceder a este método mediante HTTP"
@@ -18393,7 +18393,7 @@ msgid "This permission makes the decision"
 msgstr "Este permiso toma la decisión"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-jobs/src/cron/cron_scheduler.rs:0
 msgid "This scheduled action is already running."
 msgstr "Esta acción planificada ya se está ejecutando."
@@ -20426,7 +20426,7 @@ msgid "Yen"
 msgstr "Yenes japoneses"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-server/src/responses/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_line__matches__yes
 msgid "Yes"
@@ -20462,7 +20462,7 @@ msgstr ""
 "internet a su archivo."
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/reports/paper_format.rs:0
 msgid ""
 "You can select either a format or a specific page width/height, but not "

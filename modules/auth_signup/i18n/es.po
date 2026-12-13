@@ -51,7 +51,7 @@ msgstr ""
 "</div>"
 
 #. module: auth_signup
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_signup/src/services/signup_invitations.rs:0
 msgid "A reset password link was sent by email"
 msgstr ""
@@ -59,13 +59,13 @@ msgstr ""
 "electrónico"
 
 #. module: auth_signup
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_signup/src/services/signup_invitations.rs:0
 msgid "A signup link was sent by email"
 msgstr "Se ha enviado un enlace de registro por correo electrónico"
 
 #. module: auth_signup
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_signup/src/services/signup_invitations.rs:0
 msgid "Cannot send email: user %s has no email address."
 msgstr ""
@@ -152,7 +152,7 @@ msgid "Signup Token Type"
 msgstr "Tipo de token de registro"
 
 #. module: auth_signup
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_signup/src/services/signup_accounts.rs:0
 msgid "Signup token '%s' is not valid or expired"
 msgstr "El token de inicio de sesión \"%s\" no es válido o ya caducó"
@@ -163,7 +163,7 @@ msgid "Status"
 msgstr "Estado"
 
 #. module: auth_signup
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_signup/src/services/signup_invitations.rs:0
 msgid ""
 "There was an error when trying to deliver your Email, please check your "
@@ -178,7 +178,7 @@ msgid "User"
 msgstr "Usuario"
 
 #. module: auth_signup
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_signup/src/services/signup_invitations.rs:0
 msgid "You cannot perform this action on an archived user."
 msgstr "Un usuario archivado no puede realizar esta acción."

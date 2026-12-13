@@ -169,7 +169,7 @@ msgid "Name of the industry in the classification"
 msgstr "Nombre de la industria en la clasificación"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/reports/report_renderer.rs:0
 msgid ""
 "No PDF engine is configured: install Paper Muncher or give its path with "
@@ -314,7 +314,7 @@ msgid "The rate of the currency to the currency of rate 1."
 msgstr "La tasa de la divisa a la divisa de la tasa 1."
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/reports/report_renderer.rs:0
 msgid "The report needs the %s PDF engine, but the server runs %s."
 msgstr "El reporte necesita el motor PDF %s, pero el servidor usa %s."

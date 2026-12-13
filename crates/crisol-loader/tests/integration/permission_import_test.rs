@@ -16,7 +16,7 @@ access_unknown,unknown,model_no_such_model,base.group_user,1,0,0,0
 ";
 
 const RULES_XML: &str = r#"<?xml version="1.0"?>
-<odoo>
+<crisol>
     <record id="rule_partner_own" model="ir.rule">
         <field name="name">Own or company partners</field>
         <field name="model_id" ref="base.model_res_partner"/>
@@ -46,7 +46,7 @@ const RULES_XML: &str = r#"<?xml version="1.0"?>
         <field name="name">Kept</field>
         <field name="code">kept</field>
     </record>
-</odoo>
+</crisol>
 "#;
 
 #[test]

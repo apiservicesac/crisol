@@ -4,7 +4,7 @@ use crisol_views::{DataFileParser, DataValue, SelectionOption, ViewError, XmlDoc
 fn view_record_with_inherit_ref_and_arch() {
     let data_file = DataFileParser::parse(
         r#"<?xml version="1.0" encoding="utf-8"?>
-        <odoo>
+        <crisol>
             <record id="view_order_form_inherit_pe" model="ir.ui.view">
                 <field name="name">sale.order.form.inherit.pe</field>
                 <field name="model">sale.order</field>
@@ -16,7 +16,7 @@ fn view_record_with_inherit_ref_and_arch() {
                     </xpath>
                 </field>
             </record>
-        </odoo>"#,
+        </crisol>"#,
     )
     .expect("valid data file");
     assert!(data_file.models.is_empty());
@@ -61,14 +61,14 @@ fn several_arch_children_are_wrapped_in_data() {
 #[test]
 fn scalar_types_and_nested_data_blocks() {
     let data_file = DataFileParser::parse(
-        r#"<odoo><data noupdate="1">
+        r#"<crisol><data noupdate="1">
             <record id="tax_igv" model="account.tax">
                 <field name="amount" type="float">18.0</field>
                 <field name="active" type="bool">True</field>
                 <field name="sequence" type="int">-1</field>
                 <field name="description">IGV &amp; ISC</field>
             </record>
-        </data></odoo>"#,
+        </data></crisol>"#,
     )
     .expect("valid data file");
     let fields = &data_file.records[0].fields;
@@ -192,14 +192,14 @@ fn invalid_model_fields_are_rejected() {
 fn invalid_files_are_rejected() {
     for source in [
         "<data/>",
-        r#"<odoo><menuitem id="m"/></odoo>"#,
-        r#"<odoo><record model="x"/></odoo>"#,
-        r#"<odoo><record id="r" model="x"><field name="a" eval="True"/></record></odoo>"#,
-        r#"<odoo><record id="r" model="x"><field name="a" type="int">abc</field></record></odoo>"#,
-        r#"<odoo><record id="r" model="x"><field name="a"><b/></field></record></odoo>"#,
-        r#"<odoo><record id="r" model="x"><field name="a" type="xml"/></record></odoo>"#,
-        r#"<odoo><model name="a" inherit="b"/></odoo>"#,
-        r#"<odoo><model/></odoo>"#,
+        r#"<crisol><menuitem id="m"/></crisol>"#,
+        r#"<crisol><record model="x"/></crisol>"#,
+        r#"<crisol><record id="r" model="x"><field name="a" eval="True"/></record></crisol>"#,
+        r#"<crisol><record id="r" model="x"><field name="a" type="int">abc</field></record></crisol>"#,
+        r#"<crisol><record id="r" model="x"><field name="a"><b/></field></record></crisol>"#,
+        r#"<crisol><record id="r" model="x"><field name="a" type="xml"/></record></crisol>"#,
+        r#"<crisol><model name="a" inherit="b"/></crisol>"#,
+        r#"<crisol><model/></crisol>"#,
     ] {
         assert!(
             DataFileParser::parse(source).is_err(),
@@ -228,13 +228,13 @@ fn refs_lists_many2many_identifiers() {
 #[test]
 fn noupdate_comes_from_the_root_or_a_data_element() {
     let data_file = DataFileParser::parse(
-        r#"<odoo>
+        r#"<crisol>
             <record id="a" model="m"/>
             <data noupdate="1">
                 <record id="b" model="m"/>
                 <data><record id="c" model="m"/></data>
             </data>
-        </odoo>"#,
+        </crisol>"#,
     )
     .expect("valid data file");
     let flags: Vec<bool> = data_file
@@ -252,7 +252,7 @@ fn noupdate_comes_from_the_root_or_a_data_element() {
 #[test]
 fn templates_become_qweb_views_keeping_their_whitespace() {
     let data_file = DataFileParser::parse(
-        r#"<odoo>
+        r#"<crisol>
             <template id="report_partner" name="Partner Report" priority="20">
                 <div class="page">
                     <span t-field="doc.name"/> <span t-field="doc.city"/>
@@ -264,7 +264,7 @@ fn templates_become_qweb_views_keeping_their_whitespace() {
                     <t t-name="report_partner_record"><b>a</b> <i>b</i></t>
                 </field>
             </record>
-        </odoo>"#,
+        </crisol>"#,
     )
     .expect("valid data file");
     let template = &data_file.records[0];
@@ -298,13 +298,13 @@ fn templates_become_qweb_views_keeping_their_whitespace() {
 #[test]
 fn template_extensions_keep_their_specs_in_data() {
     let data_file = DataFileParser::parse(
-        r#"<odoo>
+        r#"<crisol>
             <template id="report_partner_extra" inherit_id="base.report_partner" active="False">
                 <xpath expr="//div[hasclass('page')]" position="inside">
                     <p>Extra</p>
                 </xpath>
             </template>
-        </odoo>"#,
+        </crisol>"#,
     )
     .expect("valid data file");
     let template = &data_file.records[0];
@@ -323,8 +323,19 @@ fn template_extensions_keep_their_specs_in_data() {
 #[test]
 fn unknown_template_attributes_are_refused() {
     let error = DataFileParser::parse(
-        r#"<odoo><template id="t" customize_show="True"><div/></template></odoo>"#,
+        r#"<crisol><template id="t" customize_show="True"><div/></template></crisol>"#,
     )
     .unwrap_err();
     assert!(matches!(error, ViewError::InvalidDataFile(_)), "{error}");
+}
+
+#[test]
+fn an_imported_root_is_read_like_the_crisol_root() {
+    let imported = DataFileParser::parse(
+        r#"<odoo><record id="r" model="test.tag"><field name="name">A</field></record></odoo>"#,
+    )
+    .expect("an imported data file");
+    assert_eq!(imported.records.len(), 1);
+    let error = DataFileParser::parse(r#"<data><record id="r" model="x"/></data>"#).unwrap_err();
+    assert!(error.to_string().contains("<crisol>"), "{error}");
 }

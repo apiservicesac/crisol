@@ -19,7 +19,7 @@ msgid "2-Factor Setup Wizard"
 msgstr ""
 
 #. module: auth_totp
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_totp/src/services/totp_activation.rs:0
 msgid "2-Factor authentication is now enabled."
 msgstr ""
@@ -108,7 +108,7 @@ msgid "IP"
 msgstr ""
 
 #. module: auth_totp
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_totp/src/services/totp_login.rs:0
 msgid "Invalid authentication code format."
 msgstr ""
@@ -138,7 +138,7 @@ msgid "Limit Type"
 msgstr ""
 
 #. module: auth_totp
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_totp/src/services/totp_activation.rs:0
 msgid ""
 "Only administrators may disable two-factor authentication for other users."
@@ -207,7 +207,7 @@ msgid ""
 msgstr ""
 
 #. module: auth_totp
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_totp/src/services/totp_activation.rs:0
 msgid "The verification code should only contain numbers"
 msgstr ""
@@ -223,7 +223,7 @@ msgid "Trusted devices for administrators"
 msgstr ""
 
 #. module: auth_totp
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_totp/src/services/totp_activation.rs:0
 msgid "Two-Factor Authentication Activation"
 msgstr ""
@@ -250,19 +250,19 @@ msgid "Two-factor authentication Enabled"
 msgstr ""
 
 #. module: auth_totp
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_totp/src/services/totp_activation.rs:0
 msgid "Two-factor authentication already enabled"
 msgstr ""
 
 #. module: auth_totp
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_totp/src/services/totp_activation.rs:0
 msgid "Two-factor authentication can only be enabled for yourself"
 msgstr ""
 
 #. module: auth_totp
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_totp/src/services/totp_activation.rs:0
 msgid "Two-factor authentication disabled for the following user(s): %s"
 msgstr ""
@@ -296,13 +296,13 @@ msgid "Verification code"
 msgstr ""
 
 #. module: auth_totp
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_totp/src/services/totp_login.rs:0
 msgid "Verification failed, please double-check the 6-digit code"
 msgstr ""
 
 #. module: auth_totp
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_totp/src/services/totp_login.rs:0
 msgid "Verification failed, please use the latest 6-digit code"
 msgstr ""
@@ -313,7 +313,7 @@ msgid "Write the code given by your app"
 msgstr ""
 
 #. module: auth_totp
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_totp/src/services/totp_rate_limit.rs:0
 msgid ""
 "You reached the limit of authentication mails sent for your account, please "
@@ -321,7 +321,7 @@ msgid ""
 msgstr ""
 
 #. module: auth_totp
-#. odoo-python
+#. crisol-python
 #: code:modules/auth_totp/src/services/totp_rate_limit.rs:0
 msgid ""
 "You reached the limit of code verifications for your account, please try "

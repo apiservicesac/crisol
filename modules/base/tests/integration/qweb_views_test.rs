@@ -10,14 +10,14 @@ async fn templates_are_qweb_views_without_model() {
     let mut environment = database.environment().await;
     let file = ModuleDataFile::new(
         "views/report_templates.xml",
-        r#"<odoo>
+        r#"<crisol>
             <template id="report_greeting" name="Greeting">
                 <p>Hello <t t-out="name"/> !</p>
             </template>
             <template id="report_greeting_extra" inherit_id="base.report_greeting">
                 <xpath expr="//p" position="after"><p>Bye</p></xpath>
             </template>
-        </odoo>"#,
+        </crisol>"#,
     );
     DataFileLoader::load(
         &mut environment,

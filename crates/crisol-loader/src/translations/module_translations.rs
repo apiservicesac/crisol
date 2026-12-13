@@ -73,7 +73,7 @@ impl ModuleTranslations {
 
     fn is_server_code(entry: &PoEntry) -> bool {
         entry.is_translated()
-            && entry.has_comment(PoEntry::SERVER_CODE_COMMENT)
+            && entry.is_server_code()
             && entry
                 .references
                 .iter()

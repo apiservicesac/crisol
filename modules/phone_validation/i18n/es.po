@@ -31,25 +31,25 @@ msgstr ""
 "acelerar las búsquedas y las comparaciones."
 
 #. module: phone_validation
-#. odoo-python
+#. crisol-python
 #: code:modules/phone_validation/src/services/phone_number_error.rs:0
 msgid "Impossible number %s: not a valid country prefix."
 msgstr "Número imposible %s: no es un prefijo de país válido."
 
 #. module: phone_validation
-#. odoo-python
+#. crisol-python
 #: code:modules/phone_validation/src/services/phone_number_error.rs:0
 msgid "Impossible number %s: not enough digits."
 msgstr "Número imposible %s: no hay suficientes dígitos."
 
 #. module: phone_validation
-#. odoo-python
+#. crisol-python
 #: code:modules/phone_validation/src/services/phone_number_error.rs:0
 msgid "Impossible number %s: too many digits."
 msgstr "Número imposible %s: hay demasiados dígitos."
 
 #. module: phone_validation
-#. odoo-python
+#. crisol-python
 #: code:modules/phone_validation/src/services/phone_number_error.rs:0
 msgid "Invalid number %s: probably incorrect prefix."
 msgstr "Número no válido %s: prefijo probablemente incorrecto."
@@ -67,7 +67,7 @@ msgid "Phone Number"
 msgstr "Número de teléfono"
 
 #. module: phone_validation
-#. odoo-python
+#. crisol-python
 #: code:modules/phone_validation/src/services/phone_search.rs:0
 msgid "Please enter at least 3 characters when searching a Phone number."
 msgstr "Introduzca al menos 3 caracteres cuando busque un número de teléfono."
@@ -80,7 +80,7 @@ msgid "Sanitized Number"
 msgstr "Número depurado"
 
 #. module: phone_validation
-#. odoo-python
+#. crisol-python
 #: code:modules/phone_validation/src/services/phone_number_error.rs:0
 msgid "Unable to parse %(phone)s: %(error)s"
 msgstr "No se puede analizar %(phone)s: %(error)s"

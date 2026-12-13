@@ -174,7 +174,7 @@ msgid "Moquegua"
 msgstr ""
 
 #. module: l10n_pe
-#. odoo-python
+#. crisol-python
 #: code:modules/l10n_pe/src/services/taxpayer_lookup.rs:0
 msgid "No taxpayer was found for %s."
 msgstr "No se encontró ningún contribuyente para %s."
@@ -234,7 +234,7 @@ msgid "San Martín"
 msgstr ""
 
 #. module: l10n_pe
-#. odoo-python
+#. crisol-python
 #: code:modules/l10n_pe/src/services/taxpayer_lookup.rs:0
 msgid "Set the RUC/DNI lookup service in Settings > General Settings > Peru."
 msgstr ""
@@ -263,7 +263,7 @@ msgstr ""
 "completado por la consulta de RUC"
 
 #. module: l10n_pe
-#. odoo-python
+#. crisol-python
 #: code:modules/l10n_pe/src/services/taxpayer_lookup.rs:0
 msgid "The RUC/DNI lookup service could not answer: %s"
 msgstr "El servicio de consulta de RUC/DNI no pudo responder: %s"
@@ -274,7 +274,7 @@ msgid "Tumbes"
 msgstr ""
 
 #. module: l10n_pe
-#. odoo-python
+#. crisol-python
 #: code:modules/l10n_pe/src/services/taxpayer_lookup.rs:0
 msgid "Type a RUC of 11 digits or a DNI of 8 digits."
 msgstr "Escriba un RUC de 11 dígitos o un DNI de 8 dígitos."

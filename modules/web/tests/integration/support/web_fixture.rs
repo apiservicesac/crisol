@@ -12,7 +12,7 @@ pub(crate) struct WebFixture {
 }
 
 impl WebFixture {
-    pub(crate) const DOCUMENT: &'static str = r#"<odoo>
+    pub(crate) const DOCUMENT: &'static str = r#"<crisol>
         <template id="test_partner_document">
             <t t-call="web.html_container">
                 <t t-foreach="docs" t-as="o">
@@ -68,7 +68,7 @@ impl WebFixture {
             <field name="report_type">qweb-pdf</field>
             <field name="report_name">web.test_invoice_document</field>
         </record>
-    </odoo>"#;
+    </crisol>"#;
     pub(crate) const INVOICE_LINES: u32 = 60;
 
     pub(crate) async fn create(label: &str) -> Self {

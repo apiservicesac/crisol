@@ -5,7 +5,9 @@ use crate::{
 pub struct DataFileParser;
 
 impl DataFileParser {
-    const ROOT_ELEMENTS: [&'static str; 2] = ["crisol", "odoo"];
+    const ROOT: &'static str = "crisol";
+    // Data files written for other tools have this root; they are read the same way.
+    const IMPORTED_ROOT: &'static str = "odoo";
     const NOUPDATE_ATTRIBUTE: &'static str = "noupdate";
     const TRUE_VALUES: [&'static str; 3] = ["1", "True", "true"];
 
@@ -18,9 +20,10 @@ impl DataFileParser {
 
     pub fn from_element(mut root: XmlElement) -> Result<DataFile, ViewError> {
         Self::strip_outside_templates(&mut root);
-        if !Self::ROOT_ELEMENTS.contains(&root.name.as_str()) {
+        if root.name != Self::ROOT && root.name != Self::IMPORTED_ROOT {
             return Err(ViewError::InvalidDataFile(format!(
-                "the root element must be <crisol> or <odoo>, not <{}>",
+                "the root element must be <{}>, not <{}>",
+                Self::ROOT,
                 root.name
             )));
         }

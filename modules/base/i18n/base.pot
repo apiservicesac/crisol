@@ -14,19 +14,19 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid "'action-' is a reserved prefix."
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid "'m-' is a reserved prefix."
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid "'new' is reserved, and can not be used as path."
 msgstr ""
@@ -47,37 +47,37 @@ msgid ") and"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "1 Day"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "1 Month"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "1 Week"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "1 Year"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "3 Months"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "6 Months"
 msgstr ""
@@ -4101,7 +4101,7 @@ msgid "Connection Encryption"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/mail_servers/mail_server.rs:0
 msgid "Connection Test Successful!"
 msgstr ""
@@ -4784,7 +4784,7 @@ msgid "Custom"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "Custom Date"
 msgstr ""
@@ -6308,7 +6308,7 @@ msgid "Fiji dollar"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-server/src/responses/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__ir_attachment__type__binary
 msgid "File"
@@ -7995,7 +7995,7 @@ msgid "Inactive currencies are hidden"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/identity_check.rs:0
 msgid ""
 "Incorrect Password, try again or click on Forgot Password to reset your "
@@ -8170,7 +8170,7 @@ msgid "Interval Unit"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/sequences/sequence.rs:0
 msgid "Invalid prefix or suffix for the sequence"
 msgstr ""
@@ -12147,7 +12147,7 @@ msgid "Niğde"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-server/src/responses/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_line__matches__no
 msgid "No"
@@ -12159,7 +12159,7 @@ msgid "No Outgoing Servers yet"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/reports/report_renderer.rs:0
 msgid ""
 "No PDF engine is configured: install Paper Muncher or give its path with "
@@ -12187,7 +12187,7 @@ msgid "Non Updatable"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-server/src/responses/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__ir_mail_server__smtp_encryption__none
 msgid "None"
@@ -12626,7 +12626,7 @@ msgid ""
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/users/api_key_description.rs:0
 msgid "Only internal users can create API keys"
 msgstr ""
@@ -13444,7 +13444,7 @@ msgid "Pernambuco"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "Persistent Key"
 msgstr ""
@@ -15880,7 +15880,7 @@ msgid ""
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/users/own_password_change.rs:0
 msgid "Setting empty passwords is not allowed for security reasons!"
 msgstr ""
@@ -17365,13 +17365,13 @@ msgid "Tharaka-Nithi"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "The API key duration exceeds the maximum your groups allow."
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/api_key_duration.rs:0
 msgid "The API key must have an expiration date"
 msgstr ""
@@ -17384,7 +17384,7 @@ msgid ""
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/modules/module_buttons.rs:0
 msgid "The `base` module cannot be uninstalled"
 msgstr ""
@@ -17405,7 +17405,7 @@ msgid "The binary or image field whose content this is"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/users/user.rs:0
 msgid "The chosen company is not in the allowed companies for this user"
 msgstr ""
@@ -17533,7 +17533,7 @@ msgid "The new password again"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/users/own_password_change.rs:0
 msgid "The new password and its confirmation must be identical."
 msgstr ""
@@ -17563,7 +17563,7 @@ msgid ""
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/ir_ui/window_action.rs:0
 msgid ""
 "The path should contain only lowercase alphanumeric characters, underscore, "
@@ -17648,7 +17648,7 @@ msgid ""
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/reports/report_renderer.rs:0
 msgid "The report needs the %s PDF engine, but the server runs %s."
 msgstr ""
@@ -17720,7 +17720,7 @@ msgid "This field is used to set/get locales for user"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-transport/src/files/image_processor.rs:0
 msgid ""
 "This file is not an image Crisol accepts: use a PNG, JPEG, GIF or WebP "
@@ -17728,7 +17728,7 @@ msgid ""
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-transport/src/files/image_processor.rs:0
 msgid "This image is too large (above 50 megapixels): reduce its size."
 msgstr ""
@@ -17755,7 +17755,7 @@ msgid "This is your company's currency."
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/services/users/identity_check.rs:0
 msgid "This method can only be accessed over HTTP"
 msgstr ""
@@ -17766,7 +17766,7 @@ msgid "This permission makes the decision"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-jobs/src/cron/cron_scheduler.rs:0
 msgid "This scheduled action is already running."
 msgstr ""
@@ -19764,7 +19764,7 @@ msgid "Yen"
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-server/src/responses/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__crisol_access_explain_line__matches__yes
 msgid "Yes"
@@ -19798,7 +19798,7 @@ msgid ""
 msgstr ""
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:modules/base/src/models/reports/paper_format.rs:0
 msgid ""
 "You can select either a format or a specific page width/height, but not "

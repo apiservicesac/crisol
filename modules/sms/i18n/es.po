@@ -454,7 +454,7 @@ msgid "SMS Templates"
 msgstr "Plantillas de SMS"
 
 #. module: sms
-#. odoo-python
+#. crisol-python
 #: code:modules/sms/src/services/sms_composition.rs:0
 msgid "SMS queued for sending."
 msgstr "SMS en cola para su envío."
@@ -497,7 +497,7 @@ msgid "Send Now"
 msgstr "Enviar ahora"
 
 #. module: sms
-#. odoo-python
+#. crisol-python
 #: code:modules/sms/src/services/sms_composition.rs:0
 #: model:ir.actions.act_window,name:sms.sms_composer_action_form
 msgid "Send SMS"
@@ -550,7 +550,7 @@ msgstr ""
 "tarde hasta alcanzar el límite."
 
 #. module: sms
-#. odoo-python
+#. crisol-python
 #: code:modules/sms/src/services/sms_composition.rs:0
 msgid "The message is empty."
 msgstr "El mensaje está vacío."
@@ -561,7 +561,7 @@ msgid "The type of document this template can be used with"
 msgstr "El tipo de plantilla de este documento puede ser usado con"
 
 #. module: sms
-#. odoo-python
+#. crisol-python
 #: code:modules/sms/src/services/sms_composition.rs:0
 msgid "There is no number to send the SMS to."
 msgstr "No hay ningún número al que enviar el SMS."
@@ -641,7 +641,7 @@ msgid "Wrong Number Format"
 msgstr "Formato de número incorrecto"
 
 #. module: sms
-#. odoo-python
+#. crisol-python
 #: code:modules/sms/src/services/sms_sending_limit.rs:0
 msgid ""
 "You reached the limit of SMS you can send in an hour, please try again "

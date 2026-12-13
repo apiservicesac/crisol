@@ -26,7 +26,7 @@ msgid "City"
 msgstr "Ciudad"
 
 #. module: base
-#. odoo-python
+#. crisol-python
 #: code:crates/crisol-server/src/serialization/value_labeler.rs:0
 msgid "Archived contacts "
 "are hidden"
@@ -92,6 +92,13 @@ fn reads_odoo_entries_with_comments_references_and_escapes() {
     assert_eq!(archived.source, "Archived contacts are hidden");
     assert_eq!(archived.translation, "Los contactos archivados se ocultan");
     assert!(archived.has_comment(PoEntry::SERVER_CODE_COMMENT));
+    assert!(archived.is_server_code());
+    let mut imported = archived.clone();
+    imported.comments = vec![PoEntry::IMPORTED_SERVER_CODE_COMMENT.to_owned()];
+    assert!(
+        imported.is_server_code(),
+        "files written by other tools keep their marker"
+    );
     assert_eq!(
         archived.references,
         [PoReference::code(

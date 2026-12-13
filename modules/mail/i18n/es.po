@@ -15,19 +15,19 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: mail
-#. odoo-python
+#. crisol-python
 #: code:modules/mail/src/services/activity_observer.rs:0
 msgid "%(user)s has just assigned you the following activity:"
 msgstr "%(user)s le acaba de asignar la siguiente actividad:"
 
 #. module: mail
-#. odoo-python
+#. crisol-python
 #: code:modules/mail/src/services/thread_observer.rs:0
 msgid "%s created"
 msgstr "%s creado"
 
 #. module: mail
-#. odoo-python
+#. crisol-python
 #: code:modules/mail/src/services/activity_completion.rs:0
 msgid "%s done"
 msgstr "%s hecho"
@@ -349,6 +349,11 @@ msgid "Contents"
 msgstr "Contenidos"
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__sms_country_not_supported
+msgid "Country Not Supported"
+msgstr "País no admitido"
+
+#. module: mail
 #: model:ir.actions.act_window,help:mail.mail_activity_type_action
 msgid "Create a new activity type"
 msgstr "Crear un nuevo tipo de actividad"
@@ -666,7 +671,7 @@ msgid "Feedback"
 msgstr "Comentarios"
 
 #. module: mail
-#. odoo-python
+#. crisol-python
 #: code:modules/mail/src/services/activity_completion.rs:0
 msgid "Feedback:"
 msgstr "Comentarios:"
@@ -1058,6 +1063,11 @@ msgstr ""
 "es decir, los miembros del grupo base_user"
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__sms_number_missing
+msgid "Missing Number"
+msgstr "Número faltante"
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_mail__failure_type__mail_email_missing
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__mail_email_missing
 msgid "Missing email address"
@@ -1272,7 +1282,7 @@ msgstr ""
 "el idioma apropiado, por ejemplo, {{ object.partner_id.lang }}."
 
 #. module: mail
-#. odoo-python
+#. crisol-python
 #: code:modules/mail/src/services/activity_completion.rs:0
 msgid "Original note:"
 msgstr "Nota original:"
@@ -1500,6 +1510,13 @@ msgid "Rich-text/HTML message"
 msgstr "Mensaje de texto enriquecido/HTML"
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_mail__message_type__sms
+#: model:ir.model.fields.selection,name:mail.selection__mail_message__message_type__sms
+#: model:ir.model.fields.selection,name:mail.selection__mail_notification__notification_type__sms
+msgid "SMS"
+msgstr "SMS"
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 msgid "Save"
 msgstr "Guardar"
@@ -1549,6 +1566,11 @@ msgstr "Enviado"
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__sequence
 msgid "Sequence"
 msgstr "Secuencia"
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__sms_server
+msgid "Server Error"
+msgstr "Error de servidor"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
@@ -1774,6 +1796,11 @@ msgid "Unknown error"
 msgstr "Error desconocido"
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__sms_acc
+msgid "Unregistered Account"
+msgstr "Cuenta no registrada"
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity__activity_category__upload_file
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__category__upload_file
 msgid "Upload Document"
@@ -1822,6 +1849,11 @@ msgstr "Usuario"
 #: model:ir.model.fields.selection,name:mail.selection__mail_message__message_type__user_notification
 msgid "User Specific Notification"
 msgstr "Notificación específica del usuario"
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__sms_number_format
+msgid "Wrong Number Format"
+msgstr "Formato de número incorrecto"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__delay_from__current_date

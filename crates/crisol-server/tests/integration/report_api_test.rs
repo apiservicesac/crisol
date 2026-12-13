@@ -12,7 +12,7 @@ async fn reports_list_for_their_model_and_print_records() {
     let mut environment = server.database.environment().await;
     let file = crisol_orm::ModuleDataFile::new(
         "views/test_report.xml",
-        r#"<odoo>
+        r#"<crisol>
             <template id="test_contact_card_template"><t t-foreach="docs" t-as="doc"><h1 t-field="doc.name"/></t></template>
             <record id="test_contact_card" model="ir.actions.report">
                 <field name="name">Contact Card</field>
@@ -28,7 +28,7 @@ async fn reports_list_for_their_model_and_print_records() {
                 <field name="binding_model_id" ref="base.model_res_partner"/>
                 <field name="domain">[["is_company", "=", true]]</field>
             </record>
-        </odoo>"#,
+        </crisol>"#,
     );
     crisol_loader::DataFileLoader::load(
         &mut environment,

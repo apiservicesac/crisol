@@ -91,7 +91,7 @@ fn a_content_change_in_the_build_sources_changes_every_fingerprint() {
     for (file, content) in [
         ("Cargo.lock", "version = 5"),
         ("crates/crisol-orm/src/lib.rs", "pub struct Registry(u8);"),
-        ("modules/base/data/res_partner.xml", "<odoo></odoo>"),
+        ("modules/base/data/res_partner.xml", "<crisol></crisol>"),
         ("modules/base/data/res_bank.xml", "<odoo/>"),
     ] {
         let root = workspace("build-source");
