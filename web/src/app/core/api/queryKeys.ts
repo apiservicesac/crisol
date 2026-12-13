@@ -19,6 +19,10 @@ export class QueryKeys {
     return ['reports', model, [...ids]] as const;
   }
 
+  static serverActions(model: string, viewType: string) {
+    return ['serverActions', model, viewType] as const;
+  }
+
   static privileges() {
     return ['permissions', 'privileges'] as const;
   }

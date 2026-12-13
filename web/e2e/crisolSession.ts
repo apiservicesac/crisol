@@ -69,20 +69,37 @@ export class CrisolSession {
 
   /** An HTML report of contacts in their Print menu: the company letterhead, a template every database has. */
   async createLetterheadReport(): Promise<void> {
-    const found = await this.post('/models/ir.model/search_read', {
-      domain: [['model', '=', 'res.partner']],
-      fields: ['id'],
-      limit: 1,
-      offset: 0,
-    });
-    const records: unknown = typeof found === 'object' && found !== null ? Reflect.get(found, 'records') : [];
-    const model: unknown = Array.isArray(records) ? records[0] : null;
     await this.create('ir.actions.report', {
       name: 'Letterhead',
       model: 'res.partner',
       report_name: 'web.external_layout',
       report_type: 'qweb-html',
-      binding_model_id: typeof model === 'object' && model !== null ? Reflect.get(model, 'id') : false,
+      binding_model_id: await this.firstId('ir.model', [['model', '=', 'res.partner']]),
     });
+  }
+
+  /** A server action in the Actions menu of contacts that writes `city`. */
+  async createCityAction(name: string, city: string): Promise<void> {
+    const model = await this.firstId('ir.model', [['model', '=', 'res.partner']]);
+    await this.create('ir.actions.server', {
+      name,
+      model_id: model,
+      binding_model_id: model,
+      state: 'object_write',
+      update_field_id: await this.firstId('ir.model.fields', [
+        ['model', '=', 'res.partner'],
+        ['name', '=', 'city'],
+      ]),
+      value: city,
+    });
+  }
+
+  /** The id of the first record matching a domain, or false. */
+  async firstId(model: string, domain: unknown[]): Promise<number | false> {
+    const found = await this.post(`/models/${model}/search_read`, { domain, fields: ['id'], limit: 1, offset: 0 });
+    const records: unknown = typeof found === 'object' && found !== null ? Reflect.get(found, 'records') : [];
+    const record: unknown = Array.isArray(records) ? records[0] : null;
+    const id: unknown = typeof record === 'object' && record !== null ? Reflect.get(record, 'id') : false;
+    return typeof id === 'number' ? id : false;
   }
 }

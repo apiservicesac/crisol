@@ -12,7 +12,14 @@
       @if (collection.selection.count() > 0) {
         <crisol-print-menu [model]="collection.action().model" [ids]="selectedIds()" />
       }
-      <crisol-gear-menu [actions]="bulkActions.actions()" [boxed]="true" (selected)="bulkActions.run($event)" />
+      <crisol-gear-menu
+        [actions]="bulkActions.actions()"
+        [boxed]="true"
+        [actionModel]="collection.action().model"
+        [actionIds]="selectedIds()"
+        viewType="list"
+        (selected)="bulkActions.run($event)"
+      />
     } @else {
       <crisol-breadcrumbs [crumbs]="breadcrumbs.crumbs()">
         @if (collection.selection.count() === 0) {
@@ -29,7 +36,14 @@
       <div class="flex items-center justify-center gap-2">
         <ng-container *ngTemplateOutlet="selectionPill" />
         <crisol-print-menu [model]="collection.action().model" [ids]="selectedIds()" />
-        <crisol-gear-menu [actions]="bulkActions.actions()" [labeled]="true" (selected)="bulkActions.run($event)" />
+        <crisol-gear-menu
+          [actions]="bulkActions.actions()"
+          [labeled]="true"
+          [actionModel]="collection.action().model"
+          [actionIds]="selectedIds()"
+          viewType="list"
+          (selected)="bulkActions.run($event)"
+        />
       </div>
     } @else if (!viewport.isPhone()) {
       <crisol-search-bar

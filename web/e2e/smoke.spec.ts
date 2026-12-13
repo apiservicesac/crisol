@@ -86,6 +86,25 @@ test.describe('smoke', () => {
     await expect(report.locator('body')).toContainText('My Company');
   });
 
+  test('runs a server action from the Actions menu of the list', async ({ page }) => {
+    const stamp = Date.now().toString();
+    await session.createCityAction(`Move to Cusco ${stamp}`, 'Cusco');
+    const id = await session.createContact(`Server Action ${stamp}`);
+    await page.goto('/crisol/contacts');
+    await page.getByRole('combobox', { name: 'Search' }).fill(stamp);
+    await page.keyboard.press('Enter');
+    await page
+      .getByRole('row', { name: new RegExp(stamp) })
+      .getByRole('checkbox')
+      .check();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    const ran = page.waitForResponse((response) => response.url().endsWith('/call/run'));
+    await page.getByRole('menuitem', { name: `Move to Cusco ${stamp}` }).click();
+    expect((await ran).ok()).toBe(true);
+    await page.goto(`/crisol/contacts/${id.toString()}`);
+    await expect(page.locator('#field-city')).toHaveValue('Cusco');
+  });
+
   test('shows the mail addon: the chatter of a contact and the inbox', async ({ page }) => {
     const id = await session.createContact('Chatter Contact');
     await page.goto(`/crisol/contacts/${id.toString()}`);

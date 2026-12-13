@@ -14,6 +14,8 @@
             [actions]="gearActions()"
             [printModel]="current.model"
             [printIds]="printedIds()"
+            [actionModel]="current.model"
+            [actionIds]="printedIds()"
             (selected)="runGearAction($event)"
           />
         }
@@ -52,6 +54,8 @@
           [actions]="gearActions()"
           [printModel]="current.model"
           [printIds]="printedIds()"
+          [actionModel]="current.model"
+          [actionIds]="printedIds()"
           [boxed]="true"
           (selected)="runGearAction($event)"
         />
