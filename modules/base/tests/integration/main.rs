@@ -25,6 +25,7 @@ pub mod qweb_views_test;
 pub mod report_rendering_test;
 pub mod security_schema_test;
 pub mod sequence_test;
+pub mod server_actions_test;
 pub mod settings_test;
 mod support;
 pub mod technical_test;

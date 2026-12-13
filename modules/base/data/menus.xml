@@ -190,6 +190,11 @@
         <field name="path">reports</field>
         <field name="res_model">ir.actions.report</field>
     </record>
+    <record id="action_server_action" model="ir.actions.act_window">
+        <field name="name">Server Actions</field>
+        <field name="path">server-actions</field>
+        <field name="res_model">ir.actions.server</field>
+    </record>
     <record id="ir_action_window" model="ir.actions.act_window">
         <field name="name">Window Actions</field>
         <field name="path">window-actions</field>
@@ -469,6 +474,11 @@
         <field name="name">Window Actions</field>
         <field name="parent_id" ref="next_id_6"/>
         <field name="action_id" ref="ir_action_window"/>
+    </record>
+    <record id="menu_server_action" model="ir.ui.menu">
+        <field name="name">Server Actions</field>
+        <field name="parent_id" ref="next_id_6"/>
+        <field name="action_id" ref="action_server_action"/>
     </record>
     <record id="menu_ir_action_report" model="ir.ui.menu">
         <field name="name">Reports</field>

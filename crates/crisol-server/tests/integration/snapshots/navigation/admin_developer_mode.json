@@ -529,6 +529,22 @@
         "domain": [],
         "help": false,
         "id": 31,
+        "model": "ir.actions.server",
+        "name": "Acciones de servidor",
+        "path": "server-actions",
+        "target": "current",
+        "view_modes": [
+          "list",
+          "form"
+        ],
+        "xml_id": "base.action_server_action"
+      },
+      {
+        "binding_model": false,
+        "context": {},
+        "domain": [],
+        "help": false,
+        "id": 32,
         "model": "ir.actions.act_window",
         "name": "Acciones de ventana",
         "path": "window-actions",
@@ -544,7 +560,7 @@
         "context": {},
         "domain": [],
         "help": "Las vistas le permiten personalizar cada pantalla de Crisol. Puede añadir campos nuevos, moverlos, renombrarlos o eliminar los que no necesite.",
-        "id": 32,
+        "id": 33,
         "model": "ir.ui.view",
         "name": "Vistas",
         "path": "views",
@@ -560,7 +576,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 33,
+        "id": 34,
         "model": "ir.model",
         "name": "Modelos",
         "path": "models",
@@ -576,7 +592,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 34,
+        "id": 35,
         "model": "ir.model.fields",
         "name": "Campos",
         "path": "fields",
@@ -592,7 +608,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 35,
+        "id": 36,
         "model": "ir.model.fields.selection",
         "name": "Opciones de campos de selección",
         "path": "fields-selection",
@@ -608,7 +624,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 36,
+        "id": 37,
         "model": "decimal.precision",
         "name": "Precisión decimal",
         "path": "decimal-accuracy",
@@ -624,7 +640,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 37,
+        "id": 38,
         "model": "ir.model.data",
         "name": "Identificadores externos",
         "path": "external-identifiers",
@@ -640,7 +656,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 38,
+        "id": 39,
         "model": "res.device",
         "name": "Dispositivos de usuarios",
         "path": "user-device",
@@ -659,7 +675,7 @@
         },
         "domain": [],
         "help": false,
-        "id": 39,
+        "id": 40,
         "model": "ir.cron",
         "name": "Acciones planificadas",
         "path": "crons",
@@ -675,7 +691,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 40,
+        "id": 41,
         "model": "ir.cron.trigger",
         "name": "Activadores de tareas programadas",
         "path": "cron-triggers",
@@ -691,7 +707,7 @@
         "context": {},
         "domain": [],
         "help": "Aquí aparece el trabajo que las acciones planificadas o los módulos ponen en cola para los procesos en segundo plano.",
-        "id": 41,
+        "id": 42,
         "model": "crisol.job",
         "name": "Trabajos",
         "path": "jobs",
@@ -707,7 +723,7 @@
         "context": {},
         "domain": [],
         "help": "Todavía no hay servidores salientes",
-        "id": 42,
+        "id": 43,
         "model": "ir.mail_server",
         "name": "Servidores de correo de salida",
         "path": "mail-servers",
@@ -723,7 +739,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 43,
+        "id": 44,
         "model": "ir.filters",
         "name": "Filtros definidos por el usuario",
         "path": "user-filters",
@@ -741,7 +757,7 @@
         },
         "domain": [],
         "help": false,
-        "id": 44,
+        "id": 45,
         "model": "base.document.layout",
         "name": "Configure el diseño de sus documentos",
         "path": "document-layout",
@@ -996,18 +1012,18 @@
                 "action_id": null,
                 "children": [
                   {
-                    "action_id": 42,
+                    "action_id": 43,
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 49,
+                    "id": 50,
                     "name": "Servidores de correo de salida",
                     "sequence": 5
                   }
                 ],
                 "color": null,
                 "icon": null,
-                "id": 48,
+                "id": 49,
                 "name": "Correo electrónico",
                 "sequence": 1
               },
@@ -1015,7 +1031,7 @@
                 "action_id": null,
                 "children": [
                   {
-                    "action_id": 31,
+                    "action_id": 32,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1024,11 +1040,20 @@
                     "sequence": 10
                   },
                   {
-                    "action_id": 30,
+                    "action_id": 31,
                     "children": [],
                     "color": null,
                     "icon": null,
                     "id": 34,
+                    "name": "Acciones de servidor",
+                    "sequence": 10
+                  },
+                  {
+                    "action_id": 30,
+                    "children": [],
+                    "color": null,
+                    "icon": null,
+                    "id": 35,
                     "name": "Reportes",
                     "sequence": 10
                   },
@@ -1037,7 +1062,7 @@
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 35,
+                    "id": 36,
                     "name": "Valores por defecto del usuario",
                     "sequence": 10
                   }
@@ -1061,7 +1086,7 @@
                     "sequence": 1
                   },
                   {
-                    "action_id": 32,
+                    "action_id": 33,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1070,7 +1095,7 @@
                     "sequence": 2
                   },
                   {
-                    "action_id": 43,
+                    "action_id": 44,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1089,21 +1114,12 @@
                 "action_id": null,
                 "children": [
                   {
-                    "action_id": 33,
-                    "children": [],
-                    "color": null,
-                    "icon": null,
-                    "id": 37,
-                    "name": "Modelos",
-                    "sequence": 10
-                  },
-                  {
                     "action_id": 34,
                     "children": [],
                     "color": null,
                     "icon": null,
                     "id": 38,
-                    "name": "Campos",
+                    "name": "Modelos",
                     "sequence": 10
                   },
                   {
@@ -1112,7 +1128,7 @@
                     "color": null,
                     "icon": null,
                     "id": 39,
-                    "name": "Opciones de campos de selección",
+                    "name": "Campos",
                     "sequence": 10
                   },
                   {
@@ -1121,6 +1137,15 @@
                     "color": null,
                     "icon": null,
                     "id": 40,
+                    "name": "Opciones de campos de selección",
+                    "sequence": 10
+                  },
+                  {
+                    "action_id": 37,
+                    "children": [],
+                    "color": null,
+                    "icon": null,
+                    "id": 41,
                     "name": "Precisión decimal",
                     "sequence": 10
                   },
@@ -1129,14 +1154,14 @@
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 41,
+                    "id": 42,
                     "name": "Archivos adjuntos",
                     "sequence": 10
                   }
                 ],
                 "color": null,
                 "icon": null,
-                "id": 36,
+                "id": 37,
                 "name": "Estructura de la base de datos",
                 "sequence": 10
               },
@@ -1144,22 +1169,13 @@
                 "action_id": null,
                 "children": [
                   {
-                    "action_id": 39,
-                    "children": [],
-                    "color": null,
-                    "icon": null,
-                    "id": 51,
-                    "name": "Acciones planificadas",
-                    "sequence": 2
-                  },
-                  {
                     "action_id": 40,
                     "children": [],
                     "color": null,
                     "icon": null,
                     "id": 52,
-                    "name": "Activadores de tareas programadas",
-                    "sequence": 3
+                    "name": "Acciones planificadas",
+                    "sequence": 2
                   },
                   {
                     "action_id": 41,
@@ -1167,13 +1183,22 @@
                     "color": null,
                     "icon": null,
                     "id": 53,
+                    "name": "Activadores de tareas programadas",
+                    "sequence": 3
+                  },
+                  {
+                    "action_id": 42,
+                    "children": [],
+                    "color": null,
+                    "icon": null,
+                    "id": 54,
                     "name": "Trabajos",
                     "sequence": 4
                   }
                 ],
                 "color": null,
                 "icon": null,
-                "id": 50,
+                "id": 51,
                 "name": "Automatización",
                 "sequence": 10
               },
@@ -1185,7 +1210,7 @@
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 46,
+                    "id": 47,
                     "name": "Formato de papel",
                     "sequence": 2
                   },
@@ -1194,14 +1219,14 @@
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 47,
+                    "id": 48,
                     "name": "Reportes",
                     "sequence": 3
                   }
                 ],
                 "color": null,
                 "icon": null,
-                "id": 45,
+                "id": 46,
                 "name": "Reportes",
                 "sequence": 15
               },
@@ -1213,23 +1238,23 @@
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 43,
+                    "id": 44,
                     "name": "Secuencias",
                     "sequence": 10
                   },
                   {
-                    "action_id": 37,
+                    "action_id": 38,
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 44,
+                    "id": 45,
                     "name": "Identificadores externos",
                     "sequence": 10
                   }
                 ],
                 "color": null,
                 "icon": null,
-                "id": 42,
+                "id": 43,
                 "name": "Secuencias e identificadores",
                 "sequence": 21
               },
@@ -1241,14 +1266,14 @@
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 55,
+                    "id": 56,
                     "name": "Parámetros del sistema",
                     "sequence": 10
                   }
                 ],
                 "color": null,
                 "icon": null,
-                "id": 54,
+                "id": 55,
                 "name": "Parámetros",
                 "sequence": 24
               },
@@ -1260,7 +1285,7 @@
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 57,
+                    "id": 58,
                     "name": "Restricciones",
                     "sequence": 3
                   },
@@ -1269,16 +1294,16 @@
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 58,
+                    "id": 59,
                     "name": "Permisos de acceso",
                     "sequence": 10
                   },
                   {
-                    "action_id": 38,
+                    "action_id": 39,
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 59,
+                    "id": 60,
                     "name": "Dispositivos de usuarios",
                     "sequence": 10
                   },
@@ -1287,7 +1312,7 @@
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 60,
+                    "id": 61,
                     "name": "Acceso a campos",
                     "sequence": 15
                   },
@@ -1296,14 +1321,14 @@
                     "children": [],
                     "color": null,
                     "icon": null,
-                    "id": 61,
+                    "id": 62,
                     "name": "Explicar acceso",
                     "sequence": 20
                   }
                 ],
                 "color": null,
                 "icon": null,
-                "id": 56,
+                "id": 57,
                 "name": "Seguridad",
                 "sequence": 25
               }

@@ -32,7 +32,7 @@ use crate::models::{
     Group, GroupPrivilege, IdentityCheckWizard, JobUser, LanguageFormatFields, MailServer, Menu,
     ModuleButtons, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner, PartnerBank,
     PartnerCategory, PartnerIndustry, ReflectedFieldAccess, ReportAction, Sequence,
-    SequenceDateRange, SessionUser, User, UserLog, UserSettings, WindowAction,
+    SequenceDateRange, ServerAction, SessionUser, User, UserLog, UserSettings, WindowAction,
 };
 use crate::routes::{
     NavigationRoute, PrintJobContentRoute, PrintJobRoute, PrivilegesRoute, ReportPrintRoute,
@@ -41,8 +41,9 @@ use crate::routes::{
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, AttachmentDetailsExtension, AttachmentRule,
     BaseUrlRecorder, DecimalPrecisions, DefaultValues, DeviceTracker, FieldAccessLink,
-    IdentityCheck, LanguageActivation, NewUserGroups, ReportRenderer, SessionDetails, UserIdentity,
-    UserSettingsCreator, VatLabelProcessor,
+    IdentityCheck, LanguageActivation, NewUserGroups, RecordCreateHandler, RecordDuplicateHandler,
+    RecordUpdateHandler, ReportRenderer, ServerActionHandlers, ServerActionRunner, SessionDetails,
+    UserIdentity, UserSettingsCreator, VatLabelProcessor, WebhookHandler,
 };
 
 pub struct BaseModule;
@@ -75,6 +76,7 @@ impl Module for BaseModule {
         terms.extend(OwnPasswordChange::MESSAGES);
         terms.extend(User::MESSAGES);
         terms.extend(CronScheduler::MESSAGES);
+        terms.extend(ServerActionRunner::MESSAGES);
         terms.extend(OrmMessages::ALL);
         terms.push(Cron::POSITIVE_INTERVAL);
         terms.push(Partner::NAME_REQUIRED);
@@ -162,6 +164,7 @@ impl BaseModule {
         registry.model(MailServer::definition());
         registry.model(PaperFormat::definition());
         registry.model(ReportAction::definition());
+        registry.model(ServerAction::definition());
     }
 
     fn register_methods(registry: &mut RegistryBuilder) {
@@ -184,6 +187,7 @@ impl BaseModule {
         Job::register_methods(registry);
         MailServer::register_methods(registry);
         PaperFormat::register_methods(registry);
+        ServerAction::register_methods(registry);
     }
 
     fn register_services(registry: &mut RegistryBuilder) {
@@ -194,6 +198,10 @@ impl BaseModule {
         registry.record_observer(Arc::new(LanguageActivation));
         registry.record_observer(Arc::new(UserSettingsCreator));
         Identities::register(registry, UserIdentity);
+        ServerActionHandlers::register(registry, RecordUpdateHandler);
+        ServerActionHandlers::register(registry, RecordCreateHandler);
+        ServerActionHandlers::register(registry, RecordDuplicateHandler);
+        ServerActionHandlers::register(registry, WebhookHandler);
         Capabilities::register(
             registry,
             &[

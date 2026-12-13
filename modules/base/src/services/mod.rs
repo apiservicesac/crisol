@@ -10,6 +10,7 @@ mod precisions;
 mod qweb;
 mod reports;
 mod sequences;
+mod server_actions;
 mod settings;
 mod users;
 mod views;
@@ -33,6 +34,10 @@ pub use reports::{
 };
 use sequences::SequenceSettings;
 pub use sequences::{SequenceAffix, SequenceNumber};
+pub use server_actions::{
+    RecordCreateHandler, RecordDuplicateHandler, RecordUpdateHandler, ServerActionHandler,
+    ServerActionHandlers, ServerActionRunner, WebhookHandler,
+};
 pub use settings::{
     BaseUrlRecorder, ConfigParameters, DefaultValues, GeneralSettings, SettingKind, SettingsField,
     SettingsValues,

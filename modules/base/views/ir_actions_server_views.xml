@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="view_server_action_form" model="ir.ui.view">
+        <field name="name">Server Action</field>
+        <field name="model">ir.actions.server</field>
+        <field name="arch" type="xml">
+            <form string="Server Action">
+                <header>
+                    <button name="create_action" string="Create Contextual Action" type="object" class="btn-primary" invisible="binding_model_id"/>
+                    <button name="unlink_action" string="Remove Contextual Action" type="object" invisible="not binding_model_id"/>
+                </header>
+                <sheet>
+                    <h1><field name="name" placeholder="Set an explicit name"/></h1>
+                    <group>
+                        <group name="model">
+                            <field name="model_id"/>
+                        </group>
+                        <group name="groups">
+                            <field name="group_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <div name="action_type" invisible="not model_id">
+                        <label for="state"/>
+                        <field name="state" widget="selection_badge"/>
+                    </div>
+                    <group name="update" invisible="state != 'object_write'">
+                        <group>
+                            <field name="update_field_id" domain="[('model_id', '=', model_id)]" required="state == 'object_write'"/>
+                            <field name="value"/>
+                        </group>
+                    </group>
+                    <group name="create" invisible="state not in ['object_create', 'object_copy']">
+                        <group>
+                            <field name="crud_model_id" required="state in ['object_create', 'object_copy']"/>
+                            <field name="value" string="Name" invisible="state != 'object_create'" placeholder="e.g. Follow-up"/>
+                            <field name="resource_id" invisible="state != 'object_copy'"/>
+                            <field name="link_field_id" domain="[('model_id', '=', model_id), ('ttype', 'in', ['many2one', 'one2many', 'many2many'])]" placeholder="Select a field to link the record to"/>
+                        </group>
+                    </group>
+                    <group name="webhook" invisible="state != 'webhook'">
+                        <group>
+                            <field name="webhook_url" string="URL" placeholder="e.g. https://hooks.example.com/orders" required="state == 'webhook'"/>
+                            <field name="webhook_field_ids" string="Fields" widget="many2many_tags" domain="[('model_id', '=', model_id)]"/>
+                        </group>
+                    </group>
+                    <group name="multi" invisible="state != 'multi'">
+                        <field name="child_ids" widget="many2many_tags" domain="[('model_id', '=', model_id), ('id', '!=', id)]"/>
+                    </group>
+                    <notebook>
+                        <page string="Usage" name="usage">
+                            <group>
+                                <group>
+                                    <field name="binding_model_id" readonly="1"/>
+                                    <field name="binding_view_types"/>
+                                </group>
+                                <group>
+                                    <field name="usage"/>
+                                    <field name="sequence"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_server_action_tree" model="ir.ui.view">
+        <field name="name">ir.actions.server.list</field>
+        <field name="model">ir.actions.server</field>
+        <field name="arch" type="xml">
+            <list string="Server Actions">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="model_id"/>
+                <field name="state"/>
+                <field name="binding_model_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_server_action_search" model="ir.ui.view">
+        <field name="name">ir.actions.server.search</field>
+        <field name="model">ir.actions.server</field>
+        <field name="arch" type="xml">
+            <search string="Server Actions">
+                <field name="name" string="Server Action"/>
+                <field name="model_id"/>
+                <field name="state"/>
+                <filter string="Contextual" name="contextual" domain="[('binding_model_id', '!=', False)]"/>
+                <group>
+                    <filter string="Model" name="group_model" group_by="model_id"/>
+                    <filter string="Type" name="group_state" group_by="state"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</crisol>

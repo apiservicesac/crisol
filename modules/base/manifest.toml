@@ -36,6 +36,7 @@ data = [
     "views/default_value_views.xml",
     "views/decimal_precision_views.xml",
     "views/ir_actions_report_views.xml",
+    "views/ir_actions_server_views.xml",
     "views/report_paperformat_views.xml",
     "views/res_config_settings_views.xml",
     "data/menus.xml",

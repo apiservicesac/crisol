@@ -12,6 +12,7 @@ mod permissions;
 mod precisions;
 mod reports;
 mod sequences;
+mod server_actions;
 mod settings;
 mod users;
 
@@ -37,6 +38,7 @@ pub use reports::{
     PaperFormat, PaperPageSize, PaperPrintHeight, PaperPrintWidth, PaperSize, ReportAction,
 };
 pub use sequences::{Sequence, SequenceDateRange};
+pub use server_actions::ServerAction;
 pub use settings::{ConfigParameter, ConfigSettings, DefaultValue};
 pub use users::{
     ApiKey, ApiKeyDescription, ApiKeyExpiration, ApiKeyShow, BaseGroups, Device, DeviceLog,

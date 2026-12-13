@@ -71,6 +71,7 @@ How to contribute, commit and propose a dependency is in [CONTRIBUTING.md](CONTR
 | [13 Reports](docs/13-reports.md) | QWeb, report actions, layouts and the PDF engine |
 | [14 Migrations](docs/14-migrations.md) | Versioned migrations of a module's data |
 | [15 Writing a module](docs/15-writing-a-module.md) | A module from zero to installed, step by step |
+| [16 Server actions](docs/16-server-actions.md) | Actions set up in the database and run from the Actions menu |
 | [Benchmarks](docs/benchmarks.md) | Measurements, with method and hardware |
 | [Web client](web/README.md) | The Angular client: layers, registries, URLs and conventions |
 

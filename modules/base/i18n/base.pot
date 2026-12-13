@@ -425,6 +425,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_filters__action_id
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__action_id
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_report__binding_type__action
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_server__binding_type__action
 #: model_terms:ir.ui.view,arch_db:base.view_window_action_search
 msgid "Action"
 msgstr ""
@@ -436,6 +437,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__name
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__name
 #: model:ir.model.fields,field_description:base.field_ir_cron__name
 msgid "Action Name"
 msgstr ""
@@ -463,6 +465,11 @@ msgstr ""
 #. module: base
 #: model:crisol.grant,name:base.grant_action_user
 msgid "Actions for users"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__child_ids
+msgid "Actions run in sequence by a Multi Actions action."
 msgstr ""
 
 #. module: base
@@ -968,6 +975,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:base.selection__crisol_access_explain__decision__allowed
 #: model:res.groups,name:base.group_allow_export
 msgid "Allowed"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__group_ids
+msgid "Allowed Groups"
 msgstr ""
 
 #. module: base
@@ -2528,12 +2540,19 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__binding_model_id
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__binding_model_id
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__binding_model_id
 msgid "Binding Model"
 msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__binding_type
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__binding_type
 msgid "Binding Type"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__binding_view_types
+msgid "Binding View Types"
 msgstr ""
 
 #. module: base
@@ -3536,6 +3555,11 @@ msgid "Chihuahua"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__child_ids
+msgid "Child Actions"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_category__child_ids
 msgid "Child Applications"
 msgstr ""
@@ -4209,6 +4233,11 @@ msgid "Context"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_search
+msgid "Contextual"
+msgstr ""
+
+#. module: base
 #: model:res.country,name:base.ck
 msgid "Cook Islands"
 msgstr ""
@@ -4424,6 +4453,16 @@ msgid "Create"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_form
+msgid "Create Contextual Action"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__object_create
+msgid "Create Record"
+msgstr ""
+
+#. module: base
 #: model:ir.actions.act_window,help:base.action_partners
 msgid "Create a Contact in your address book."
 msgstr ""
@@ -4465,6 +4504,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_decimal_precision__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_cron__create_uid
@@ -4525,6 +4565,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_decimal_precision__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__create_date
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__create_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_date
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__create_date
 #: model:ir.model.fields,field_description:base.field_ir_cron__create_date
@@ -5590,6 +5631,16 @@ msgid "Dundagas novads"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__object_copy
+msgid "Duplicate Record"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__resource_id
+msgid "Duplicate from"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_mx_dgo
 msgid "Durango"
 msgstr ""
@@ -6245,6 +6296,13 @@ msgid "Field access for access right managers"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__link_field_id
+msgid ""
+"Field of the model on which the action runs that receives the created "
+"record."
+msgstr ""
+
+#. module: base
 #: model:crisol.grant,name:base.grant_ir_model_fields_selection_access_rights
 msgid "Field options for access right managers"
 msgstr ""
@@ -6252,6 +6310,16 @@ msgstr ""
 #. module: base
 #: model:crisol.grant,name:base.grant_ir_model_fields_selection_user
 msgid "Field options for users"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__update_field_id
+msgid "Field the action writes."
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__update_field_id
+msgid "Field to Update"
 msgstr ""
 
 #. module: base
@@ -6263,6 +6331,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_tree
 #: model_terms:ir.ui.view,arch_db:base.view_model_form
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "Fields"
 msgstr ""
 
@@ -6301,6 +6370,12 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_access_explain__field_ids
 msgid "Fields of the model hidden from or read-only for the user"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__webhook_field_ids
+msgid ""
+"Fields of the record sent with the request; id and model are always sent."
 msgstr ""
 
 #. module: base
@@ -6505,6 +6580,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__form
 #: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "Form"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_server__binding_view_types__form
+msgid "Form only"
 msgstr ""
 
 #. module: base
@@ -7060,6 +7140,11 @@ msgstr ""
 #. module: base
 #: model:crisol.grant,name:base.grant_groups_user
 msgid "Groups for users"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__group_ids
+msgid "Groups that may run the action; empty: everyone who may read it."
 msgstr ""
 
 #. module: base
@@ -7644,6 +7729,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_decimal_precision__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__id
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__id
 #: model:ir.model.fields,field_description:base.field_ir_attachment__id
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:base.field_ir_cron__id
@@ -7769,6 +7855,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_data__res_id
 msgid "Id of the record"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__resource_id
+msgid "Id of the record of the target model the action duplicates."
 msgstr ""
 
 #. module: base
@@ -9724,6 +9815,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_decimal_precision__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_cron__write_uid
@@ -9784,6 +9876,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_decimal_precision__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__write_date
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__write_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_date
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__write_date
 #: model:ir.model.fields,field_description:base.field_ir_cron__write_date
@@ -10119,6 +10212,11 @@ msgid "Lines of own access explanations"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__link_field_id
+msgid "Link Field"
+msgstr ""
+
+#. module: base
 #: model:res.currency,currency_subunit_label:base.HRK
 msgid "Lipa"
 msgstr ""
@@ -10145,6 +10243,11 @@ msgid "List"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_server__binding_view_types__list,form
+msgid "List and form"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__modules
 msgid "List of modules in which the field is defined"
 msgstr ""
@@ -10152,6 +10255,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model__modules
 msgid "List of modules in which the object is defined or inherited"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_server__binding_view_types__list
+msgid "List only"
 msgstr ""
 
 #. module: base
@@ -11178,6 +11286,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__model
 #: model:ir.model.fields,field_description:base.field_crisol_grant__model
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__res_model
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__model_id
 #: model:ir.model.fields,field_description:base.field_ir_cron__model_id
 #: model:ir.model.fields,field_description:base.field_ir_filters__model_id
 #: model:ir.model.fields,field_description:base.field_ir_model__model
@@ -11190,6 +11299,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_data_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_search
 #: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "Model"
 msgstr ""
@@ -11204,6 +11314,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__model
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__model_name
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__model
 msgid "Model Name"
 msgstr ""
@@ -11216,6 +11327,16 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_data__model
 msgid "Model of the record"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__crud_model_id
+msgid "Model of the record the action creates or duplicates."
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__model_id
+msgid "Model on which the server action runs."
 msgstr ""
 
 #. module: base
@@ -11508,6 +11629,17 @@ msgid "Muhayil"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__multi
+msgid "Multi Actions"
+msgstr ""
+
+#. module: base
+#. crisol-python
+#: code:modules/base/src/services/server_actions/server_action_runner.rs:0
+msgid "Multi actions are nested too deeply."
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_ke_29
 msgid "Murang'a"
 msgstr ""
@@ -11686,6 +11818,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:base.view_currency_list
 #: model_terms:ir.ui.view,arch_db:base.view_partner_list
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "Name"
 msgstr ""
 
@@ -11754,6 +11887,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency__currency_unit_label
 msgid "Name of the unit, used to write amounts in words"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__name
+msgid "Name shown in the Actions menu"
 msgstr ""
 
 #. module: base
@@ -14383,6 +14521,11 @@ msgid "Record rule"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__crud_model_id
+msgid "Record to Create"
+msgstr ""
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_grant_form
 msgid "Records"
 msgstr ""
@@ -14457,6 +14600,11 @@ msgid "Reload from Attachment"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_form
+msgid "Remove Contextual Action"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_uk90
 msgid "Renfrewshire"
 msgstr ""
@@ -14468,6 +14616,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_report__binding_type__report
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_server__binding_type__report
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_search_view
 #: model_terms:ir.ui.view,arch_db:base.act_report_xml_view
 msgid "Report"
@@ -15508,6 +15657,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_job__cron_id
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_server__usage__ir_cron
 #: model_terms:ir.ui.view,arch_db:base.crisol_job_view_search
 #: model_terms:ir.ui.view,arch_db:base.ir_cron_view_search
 msgid "Scheduled Action"
@@ -15679,6 +15829,11 @@ msgid "Select Proper Paper size"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_form
+msgid "Select a field to link the record to"
+msgstr ""
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_selection_form
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_selection_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_selection_tree
@@ -15715,6 +15870,11 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Send SMS"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__webhook
+msgid "Send Webhook Notification"
 msgstr ""
 
 #. module: base
@@ -15756,6 +15916,7 @@ msgstr ""
 #. module: base
 #: model:ir.model,name:base.model_ir_sequence
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__sequence
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__sequence
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__sequence
 #: model:ir.model.fields,field_description:base.field_ir_module_category__sequence
 #: model:ir.model.fields,field_description:base.field_ir_module_module__sequence
@@ -15842,6 +16003,32 @@ msgid "Sergipe"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_server__usage__ir_actions_server
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_form
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_search
+msgid "Server Action"
+msgstr ""
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_server_action
+#: model:ir.model,name:base.model_ir_actions_server
+#: model:ir.ui.menu,name:base.menu_server_action
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_search
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_tree
+msgid "Server Actions"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_server_action_system
+msgid "Server actions for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_server_action_user
+msgid "Server actions for users"
+msgstr ""
+
+#. module: base
 #: model:ir.model,name:base.model_auth_session
 msgid "Session"
 msgstr ""
@@ -15859,12 +16046,20 @@ msgstr ""
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_cron_view_form
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "Set an explicit name"
 msgstr ""
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Set custom access rights for new users"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__binding_model_id
+msgid ""
+"Setting a value makes this action available in the Actions menu of the "
+"model."
 msgstr ""
 
 #. module: base
@@ -17151,6 +17346,11 @@ msgid "Tarapacá"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__crud_model_name
+msgid "Target Model Name"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__target
 msgid "Target Window"
 msgstr ""
@@ -17729,6 +17929,12 @@ msgid "This account can be used for outgoing payments"
 msgstr ""
 
 #. module: base
+#. crisol-python
+#: code:modules/base/src/services/server_actions/server_action_runner.rs:0
+msgid "This action runs on records of another model."
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_lang__code
 msgid "This field is used to set/get locales for user"
 msgstr ""
@@ -17783,6 +17989,13 @@ msgstr ""
 #. crisol-python
 #: code:crates/crisol-jobs/src/cron/cron_scheduler.rs:0
 msgid "This scheduled action is already running."
+msgstr ""
+
+#. module: base
+#. crisol-python
+#: code:modules/base/src/services/server_actions/server_action_runner.rs:0
+msgid ""
+"This type of action is not available: install the module that provides it."
 msgstr ""
 
 #. module: base
@@ -18226,10 +18439,12 @@ msgid "Tyne and Wear"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__state
 #: model:ir.model.fields,field_description:base.field_ir_attachment__type
 #: model:ir.model.fields,field_description:base.field_ir_model__state
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__state
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_search
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_search
 #: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "Type"
 msgstr ""
@@ -18282,7 +18497,13 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_attachment__type__url
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_search
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "URL"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__webhook_url
+msgid "URL that receives a POST request with the record."
 msgstr ""
 
 #. module: base
@@ -18454,6 +18675,11 @@ msgid "Update Preferences"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__object_write
+msgid "Update Record"
+msgstr ""
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Update if compromised."
 msgstr ""
@@ -18496,6 +18722,8 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_decimal_precision__name
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__usage
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "Usage"
 msgstr ""
 
@@ -18814,9 +19042,15 @@ msgid "Valparaíso"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__value
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__value
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__value
 msgid "Value"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__value
+msgid "Value written to the field, or name of the record to create."
 msgstr ""
 
 #. module: base
@@ -19078,6 +19312,11 @@ msgid "Views which inherit from this one"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__binding_view_types
+msgid "Views whose Actions menu offers the action: list, form or both."
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_ke_45
 msgid "Vihiga"
 msgstr ""
@@ -19299,6 +19538,16 @@ msgid "Waterford"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__webhook_field_ids
+msgid "Webhook Fields"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_server__webhook_url
+msgid "Webhook URL"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_module__website
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -19425,6 +19674,11 @@ msgid "Wexford"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__state
+msgid "What the action does on each record it runs on."
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_category__description
 msgid "What the application covers"
 msgstr ""
@@ -19473,6 +19727,13 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
 msgid "What's this key for?"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_server__sequence
+msgid ""
+"When dealing with multiple actions, the execution order is based on the "
+"sequence."
 msgstr ""
 
 #. module: base
@@ -19827,6 +20088,12 @@ msgid "You can use '/' to indicate that the customer has no Tax ID."
 msgstr ""
 
 #. module: base
+#. crisol-python
+#: code:modules/base/src/services/server_actions/server_action_runner.rs:0
+msgid "You don't have enough access rights to run this action."
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_tr_66
 msgid "Yozgat"
 msgstr ""
@@ -20125,6 +20392,11 @@ msgid "e.g. Europe"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_form
+msgid "e.g. Follow-up"
+msgstr ""
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 msgid "e.g. John Doe"
 msgstr ""
@@ -20152,6 +20424,11 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_mail_server_form
 msgid "e.g. email@domain.com, domain.com"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_server_action_form
+msgid "e.g. https://hooks.example.com/orders"
 msgstr ""
 
 #. module: base
