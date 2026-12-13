@@ -29,7 +29,6 @@ import type { RecordValues, ServerRecord } from '../../core/api/types/recordValu
 import { Viewport } from '../../core/layout/viewport';
 import { AppTile } from '../../design/appTile/appTile';
 import { Button } from '../../design/button/button';
-import { DialogService } from '../../design/dialog/dialogService';
 import { EmptyState } from '../../design/emptyState/emptyState';
 import { ToastStore } from '../../core/feedback/toastStore';
 import { MenuStore } from '../../core/menus/menuStore';
@@ -39,16 +38,13 @@ import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
 import { ControlPanel } from '../controlPanel/controlPanel';
 import { FormContext } from '../form/host/formContext';
 import type { LeaveConfirmation } from '../form/host/unsavedChangesGuard';
-import type { ModuleChanges } from './moduleChanges';
-import { ModuleChangesDialog } from './moduleChangesDialog';
-import { type SettingsApp } from './settingsArch';
 import { SettingsArchReader } from './settingsArchReader';
-import { SearchText } from '../../core/format/searchText';
 import { SettingsContext } from './settingsContext';
 import { SettingsNode } from './settingsNode';
+import { SettingsModuleChanges } from './settingsModuleChanges';
+import { SettingsSearch } from './settingsSearch';
 import { ScreenReadiness } from '../shared/screenReadiness';
 import { ScreenLoads } from '../shared/screenLoads';
-import { BooleanText } from '../../core/format/booleanText';
 import { ActionService } from '../../core/actions/actionService';
 
 @Component({
@@ -68,6 +64,7 @@ import { ActionService } from '../../core/actions/actionService';
     FormContext,
     FormSync,
     SettingsContext,
+    SettingsModuleChanges,
     UnsavedChanges,
     { provide: UnsavedChanges.messageKey, useValue: 'settings.unsavedMessage' },
     ScreenLoads,
@@ -81,8 +78,6 @@ import { ActionService } from '../../core/actions/actionService';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsFormView implements LeaveConfirmation {
-  static readonly modulePrefix = 'module_';
-
   protected readonly form = inject(FormContext);
   protected readonly context = inject(SettingsContext);
   protected readonly viewport = inject(Viewport);
@@ -93,7 +88,7 @@ export class SettingsFormView implements LeaveConfirmation {
   private readonly unsavedChanges = inject(UnsavedChanges);
   private readonly screenTrail = inject(ScreenTrail);
   private readonly queryClient = inject(QueryClient);
-  private readonly dialogs = inject(DialogService);
+  private readonly moduleChanges = inject(SettingsModuleChanges);
   private readonly toastStore = inject(ToastStore);
   private readonly transloco = inject(TranslocoService);
   private readonly errorReporter = inject(ErrorReporter);
@@ -136,25 +131,15 @@ export class SettingsFormView implements LeaveConfirmation {
     const selected = this.selectedApp();
     const query = this.context.query();
     if (query.trim() !== '') {
-      return this.apps().filter((app) => this.appMatches(app, query));
+      return this.apps().filter((app) => this.search().appMatches(app));
     }
     return selected ? [selected] : [];
   });
-  protected readonly noMatches = computed(() => {
-    const query = this.context.query();
-    if (query.trim() === '') {
-      return false;
-    }
-    const developerTools = this.transloco.translate('settings.developerTools');
-    return (
-      !SearchText.matchesSearch(developerTools, query) &&
-      !this.apps().some((app) =>
-        SettingsArchReader.blocks(app.element).some((block) =>
-          SettingsArchReader.blockMatches(block, this.form.fields(), query),
-        ),
-      )
-    );
-  });
+  private readonly search = computed(
+    () =>
+      new SettingsSearch(this.form.fields(), this.context.query(), this.transloco.translate('settings.developerTools')),
+  );
+  protected readonly noMatches = computed(() => this.search().noMatches(this.apps()));
   protected readonly loading = computed(
     () => this.fieldsQuery.isPending() || this.viewQuery.isPending() || this.form.recordId() === null,
   );
@@ -194,16 +179,6 @@ export class SettingsFormView implements LeaveConfirmation {
     });
   }
 
-  private appMatches(app: SettingsApp, query: string): boolean {
-    const developerTools = this.transloco.translate('settings.developerTools');
-    return (
-      SettingsArchReader.blocks(app.element).some((block) =>
-        SettingsArchReader.blockMatches(block, this.form.fields(), query),
-      ) ||
-      (SettingsArchReader.hasDeveloperTools(app.element) && SearchText.matchesSearch(developerTools, query))
-    );
-  }
-
   protected appColor(logo: string | null): string | null {
     return this.menuStore.apps().find((app) => app.icon === logo)?.color ?? null;
   }
@@ -232,7 +207,7 @@ export class SettingsFormView implements LeaveConfirmation {
     if (recordId === null || this.form.busy() || !this.form.state.dirty()) {
       return;
     }
-    const changes = await this.moduleChanges();
+    const changes = await this.moduleChanges.confirm(this.model(), this.form.state.changes());
     if (changes === null) {
       return;
     }
@@ -270,31 +245,6 @@ export class SettingsFormView implements LeaveConfirmation {
     } catch (error) {
       this.loadError.set(this.errorReporter.describe(error));
     }
-  }
-
-  private async moduleChanges(): Promise<ModuleChanges | null> {
-    const install: string[] = [];
-    const uninstall: string[] = [];
-    for (const [name, value] of Object.entries(this.form.state.changes())) {
-      if (name.startsWith(SettingsFormView.modulePrefix)) {
-        const module = name.slice(SettingsFormView.modulePrefix.length);
-        (BooleanText.isTrue(value) ? install : uninstall).push(module);
-      }
-    }
-    if (install.length === 0 && uninstall.length === 0) {
-      return { install: [], uninstall: [] };
-    }
-    const changes = ServerJson.trustServerJson<ModuleChanges>(
-      await this.recordApi.call(this.model(), 'module_changes', [], { install, uninstall }),
-    );
-    if (changes.install.length === 0 && changes.uninstall.length === 0) {
-      return changes;
-    }
-    const confirmed = await this.dialogs.open<boolean, ModuleChanges>(ModuleChangesDialog, {
-      label: this.transloco.translate('settings.modulesTitle'),
-      data: changes,
-    });
-    return confirmed === true ? changes : null;
   }
 
   private currentFragment(): string | null {
