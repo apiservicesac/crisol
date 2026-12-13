@@ -1,9 +1,10 @@
 use crisol_core::{Domain, ExternalIdentifier};
-use crisol_module_base::models::{Country, CountryState};
+use crisol_module_base::models::{Country, CountryState, Partner};
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::{Map, Value as Json, json};
 
 use super::{TaxpayerLookup, TaxpayerRecord};
+use crate::models::{CountryStateUbigeo, PartnerTaxpayer};
 
 pub struct PartnerEnrichment;
 
@@ -14,38 +15,38 @@ impl PartnerEnrichment {
         let record = TaxpayerLookup::find(environment, text).await?;
         let (number, is_ruc) = TaxpayerLookup::number(text).unwrap_or_default();
         let mut values = Map::new();
-        values.insert("vat".to_owned(), Json::String(number));
+        values.insert(Partner::FIELD_VAT.into(), Json::String(number));
         values.insert(
-            "company_type".to_owned(),
+            Partner::FIELD_COMPANY_TYPE.into(),
             Json::from(if is_ruc { "company" } else { "person" }),
         );
-        values.insert("is_company".to_owned(), Json::Bool(is_ruc));
+        values.insert(Partner::FIELD_IS_COMPANY.into(), Json::Bool(is_ruc));
         if let Some(name) = &record.name {
-            values.insert("name".to_owned(), Json::String(name.clone()));
+            values.insert(Partner::FIELD_NAME.into(), Json::String(name.clone()));
         }
         if let Some(address) = &record.address {
-            values.insert("street".to_owned(), Json::String(address.clone()));
+            values.insert(Partner::FIELD_STREET.into(), Json::String(address.clone()));
         }
         if let Some(ubigeo) = &record.ubigeo {
-            values.insert("zip".to_owned(), Json::String(ubigeo.clone()));
+            values.insert(Partner::FIELD_ZIP.into(), Json::String(ubigeo.clone()));
         }
         if is_ruc {
             values.insert(
-                "l10n_pe_taxpayer_state".to_owned(),
+                PartnerTaxpayer::FIELD_L10N_PE_TAXPAYER_STATE.into(),
                 Self::optional(&record.status),
             );
             values.insert(
-                "l10n_pe_domicile_condition".to_owned(),
+                PartnerTaxpayer::FIELD_L10N_PE_DOMICILE_CONDITION.into(),
                 Self::optional(&record.condition),
             );
         }
         let peru = environment.reference(&Self::PERU).await?;
         values.insert(
-            "country_id".to_owned(),
+            Partner::FIELD_COUNTRY_ID.into(),
             Self::link(environment, Country::NAME, peru).await?,
         );
         if let Some(state) = Self::state(environment, &record, peru).await? {
-            values.insert("state_id".to_owned(), state);
+            values.insert(Partner::FIELD_STATE_ID.into(), state);
         }
         Ok(json!({ "values": values }))
     }
@@ -58,8 +59,10 @@ impl PartnerEnrichment {
         let Some(department) = record.department() else {
             return Ok(None);
         };
-        let domain = Domain::equal("country_id", json!(peru))
-            .and(Domain::equal("l10n_pe_ubigeo", json!(department)));
+        let domain = Domain::equal(CountryState::FIELD_COUNTRY_ID, json!(peru)).and(Domain::equal(
+            CountryStateUbigeo::FIELD_L10N_PE_UBIGEO,
+            json!(department),
+        ));
         let found = environment
             .as_superuser(async |environment| {
                 environment
