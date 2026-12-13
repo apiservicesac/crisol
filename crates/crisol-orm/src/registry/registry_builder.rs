@@ -1,3 +1,4 @@
+use std::any::Any;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
@@ -8,8 +9,8 @@ use crisol_core::{
 use super::{
     ChangeObserver, CheckMessages, ConstraintRegistration, DefaultsProvider, DelegationResolver,
     ExtensionRegistration, JobHandler, MethodChainBuilder, MethodOverride, MethodRegistration,
-    ModelResolver, ModelSchema, PrecisionProvider, RecordObserver, Registry, RegistryValidator,
-    RelatedResolver, SignInObserver, TriggerIndex, ViewProcessor,
+    ModelResolver, ModelSchema, ModuleServices, PrecisionProvider, RecordObserver, Registry,
+    RegistryValidator, RelatedResolver, SignInObserver, TriggerIndex, ViewProcessor,
 };
 use crate::{MethodDefinition, MethodHandler, Module, ModuleRoute};
 
@@ -30,6 +31,7 @@ pub struct RegistryBuilder {
     precision_provider: Option<Arc<dyn PrecisionProvider>>,
     routes: Vec<Arc<dyn ModuleRoute>>,
     job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
+    services: ModuleServices,
     errors: Vec<CrisolError>,
 }
 
@@ -141,6 +143,14 @@ impl RegistryBuilder {
         self.precision_provider = Some(provider);
     }
 
+    pub fn provide<T: Any + Send + Sync>(&mut self, service: T) {
+        self.services.provide(service);
+    }
+
+    pub fn contribute<T: Any + Send + Sync>(&mut self, item: T) {
+        self.services.contribute(item);
+    }
+
     pub fn defaults_provider(&mut self, provider: Arc<dyn DefaultsProvider>) {
         self.defaults_providers.push(provider);
     }
@@ -241,6 +251,7 @@ impl RegistryBuilder {
             precision_provider: self.precision_provider,
             routes: self.routes,
             job_handlers: self.job_handlers,
+            services: self.services,
             module_order: order,
             available_modules: Vec::new(),
         })

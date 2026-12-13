@@ -1,11 +1,12 @@
+use std::any::Any;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
 use crisol_core::{CrisolError, ModuleManifest};
 
 use super::{
-    AggregateTrigger, ChangeObserver, DefaultsProvider, JobHandler, ModelSchema, PrecisionProvider,
-    RecordObserver, RelatedTrigger, SignInObserver, ViewProcessor,
+    AggregateTrigger, ChangeObserver, DefaultsProvider, JobHandler, ModelSchema, ModuleServices,
+    PrecisionProvider, RecordObserver, RelatedTrigger, SignInObserver, ViewProcessor,
 };
 use crate::access::Operation;
 use crate::{MethodChain, ModuleRoute, RouteMethod};
@@ -24,6 +25,7 @@ pub struct Registry {
     pub(crate) precision_provider: Option<Arc<dyn PrecisionProvider>>,
     pub(crate) routes: Vec<Arc<dyn ModuleRoute>>,
     pub(crate) job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
+    pub(crate) services: ModuleServices,
     pub(crate) module_order: Vec<String>,
     pub(crate) available_modules: Vec<ModuleManifest>,
 }
@@ -33,6 +35,14 @@ impl Registry {
         self.models
             .get(name)
             .ok_or_else(|| CrisolError::UnknownModel(name.to_owned()))
+    }
+
+    pub fn service<T: Any>(&self) -> Option<&T> {
+        self.services.get::<T>()
+    }
+
+    pub fn contributions<T: Any>(&self) -> &[T] {
+        self.services.all::<T>()
     }
 
     pub fn models(&self) -> impl Iterator<Item = &ModelSchema> {
