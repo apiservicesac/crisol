@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use crisol_core::{FieldValues, Value};
+use crisol_module_base::models::{Company, Country};
 use crisol_orm::{Environment, OrmError};
 use serde_json::Value as Json;
 
@@ -9,9 +10,6 @@ use super::PhoneCountry;
 pub struct PhoneCountries;
 
 impl PhoneCountries {
-    pub const COUNTRY_MODEL: &'static str = "res.country";
-    pub const COMPANY_MODEL: &'static str = "res.company";
-
     pub async fn of_ids(
         environment: &mut Environment,
         country_ids: &[i64],
@@ -22,7 +20,7 @@ impl PhoneCountries {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::COUNTRY_MODEL, country_ids.to_vec())
+                    .browse(Country::NAME, country_ids.to_vec())
                     .read(environment, &["id", "code", "phone_code"])
                     .await
             })
@@ -39,7 +37,7 @@ impl PhoneCountries {
         let rows = environment
             .as_superuser(async |environment| {
                 environment
-                    .browse(Self::COMPANY_MODEL, vec![company_id])
+                    .browse(Company::NAME, vec![company_id])
                     .read(environment, &["country_id"])
                     .await
             })

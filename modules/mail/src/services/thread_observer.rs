@@ -10,12 +10,12 @@ use super::{
     PostedMessage, TrackingValues,
 };
 use crate::MailModule;
+use crate::models::MailThread;
 use crate::models::{Activity, Follower, Message};
 
 pub struct ThreadObserver;
 
 impl ThreadObserver {
-    pub const MIXIN: &'static str = "mail.thread";
     pub const CREATED: CodeTerm = CodeTerm::new(MailModule::NAME, "%s created", file!());
 
     async fn ready(environment: &mut Environment) -> bool {
@@ -216,7 +216,7 @@ impl ThreadObserver {
 
 impl RecordObserver for ThreadObserver {
     fn observes(&self, schema: &ModelSchema) -> bool {
-        schema.inherits_from(Self::MIXIN)
+        schema.inherits_from(MailThread::NAME)
     }
 
     fn previous_fields(&self, schema: &ModelSchema) -> Vec<String> {

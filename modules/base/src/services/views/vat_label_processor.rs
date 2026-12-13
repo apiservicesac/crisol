@@ -3,11 +3,12 @@ use crisol_orm::{Environment, OrmError, ViewProcessor, ViewType};
 use crisol_views::{XmlElement, XmlNode};
 
 use super::CompanyCountry;
+use crate::models::{Company, Partner};
 
 pub struct VatLabelProcessor;
 
 impl VatLabelProcessor {
-    pub const MODELS: [&'static str; 2] = ["res.partner", "res.company"];
+    pub const MODELS: [&'static str; 2] = [Partner::NAME, Company::NAME];
     pub const VAT_FIELD: &'static str = "vat";
     pub const LABEL_FIELD: &'static str = "vat_label";
 
