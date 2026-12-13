@@ -12,7 +12,8 @@ use crisol_security::{
 };
 use serde_json::{Value as Json, json};
 
-use crate::models::{AccessExplanationField, AccessExplanationLine, User, WindowAction};
+use crate::models::{AccessExplanationField, AccessExplanationLine, User};
+use crate::services::{ActionResponse, WindowResponse};
 
 #[model(
     name = "crisol.access.explain",
@@ -147,13 +148,7 @@ impl AccessExplanationWizard {
         )
         .await?;
         Self::store(environment, wizard_id, &model, &explanation).await?;
-        Ok(json!({
-            "type": WindowAction::NAME,
-            "res_model": Self::NAME,
-            "res_id": wizard_id,
-            "target": "new",
-            "views": [[false, "form"]],
-        }))
+        Ok(ActionResponse::from(WindowResponse::dialog(Self::NAME).record(Some(wizard_id))).into())
     }
 }
 

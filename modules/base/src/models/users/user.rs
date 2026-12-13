@@ -8,9 +8,10 @@ use serde_json::{Value as Json, json};
 
 use crate::models::{
     ApiKey, ApiKeyDescription, Company, Device, Group, OwnPasswordChange, Partner, UserSettings,
-    WindowAction,
 };
-use crate::services::{DeviceRevocation, IdentityCheck, UserInvitations};
+use crate::services::{
+    ActionResponse, DeviceRevocation, IdentityCheck, UserInvitations, WindowResponse,
+};
 
 #[model(
     name = "res.users",
@@ -126,13 +127,12 @@ impl User {
         arguments: Json,
     ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
-        Ok(json!({
-            "type": WindowAction::NAME,
-            "res_model": Self::NAME,
-            "res_id": environment.context().user_id(),
-            "target": "new",
-            "views": [[Self::PREFERENCES_VIEW, "form"]],
-        }))
+        Ok(ActionResponse::from(
+            WindowResponse::dialog(Self::NAME)
+                .record(environment.context().user_id())
+                .view(Self::PREFERENCES_VIEW),
+        )
+        .into())
     }
 
     #[api(read)]
@@ -156,14 +156,14 @@ impl User {
             .into_iter()
             .next()
             .unwrap_or_default();
-        Ok(json!({
-            "type": "ir.actions.client",
-            "tag": Self::SEE_AS_TAG,
-            "params": {
+        Ok(ActionResponse::Client {
+            tag: Self::SEE_AS_TAG,
+            params: json!({
                 "user_id": records.ids().first().copied().unwrap_or_default(),
                 "name": user.get("name").and_then(Value::as_text).unwrap_or_default(),
-            },
-        }))
+            }),
+        }
+        .into())
     }
 
     #[api(write)]
@@ -173,7 +173,7 @@ impl User {
         arguments: Json,
     ) -> Result<Json, OrmError> {
         let _ = (environment, records, arguments);
-        Ok(json!({ "type": "ir.actions.client", "tag": "reload" }))
+        Ok(ActionResponse::Reload.into())
     }
 
     #[api(write)]
@@ -192,12 +192,7 @@ impl User {
         {
             return Ok(check);
         }
-        Ok(json!({
-            "type": WindowAction::NAME,
-            "res_model": OwnPasswordChange::NAME,
-            "target": "new",
-            "views": [[false, "form"]],
-        }))
+        Ok(ActionResponse::from(WindowResponse::dialog(OwnPasswordChange::NAME)).into())
     }
 
     #[api(write)]
@@ -233,7 +228,7 @@ impl User {
             })
             .await;
         revoked?;
-        Ok(json!({ "type": "ir.actions.client", "tag": "reload" }))
+        Ok(ActionResponse::Reload.into())
     }
 
     #[api(write)]
@@ -247,11 +242,6 @@ impl User {
         {
             return Ok(check);
         }
-        Ok(json!({
-            "type": WindowAction::NAME,
-            "res_model": ApiKeyDescription::NAME,
-            "target": "new",
-            "views": [[false, "form"]],
-        }))
+        Ok(ActionResponse::from(WindowResponse::dialog(ApiKeyDescription::NAME)).into())
     }
 }

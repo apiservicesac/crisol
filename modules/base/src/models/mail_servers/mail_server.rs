@@ -1,8 +1,8 @@
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
-use serde_json::{Value as Json, json};
+use serde_json::Value as Json;
 
-use crate::services::MailServerSettings;
+use crate::services::{ActionResponse, DisplayNotification, MailServerSettings};
 use crisol_core::{CodeTerm, CrisolError};
 use crisol_transport::SmtpDelivery;
 
@@ -90,14 +90,9 @@ impl MailServer {
                 .await
                 .map_err(|failure| CrisolError::UserError(failure.reason))?;
         }
-        Ok(json!({
-            "type": "ir.actions.client",
-            "tag": "display_notification",
-            "params": {
-                "message": environment.translate(&Self::SUCCESSFUL_TEST),
-                "type": "success",
-                "sticky": false
-            }
-        }))
+        Ok(ActionResponse::Notification(DisplayNotification::success(
+            environment.translate(&Self::SUCCESSFUL_TEST),
+        ))
+        .into())
     }
 }

@@ -1,7 +1,9 @@
 use chrono::Utc;
 use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
 use crisol_module_base::models::{Company, User, WindowAction};
-use crisol_module_base::services::{ConfigParameters, IdentityCheck};
+use crisol_module_base::services::{
+    ActionResponse, ConfigParameters, DisplayNotification, IdentityCheck,
+};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::UserContextLoader;
 use serde_json::{Value as Json, json};
@@ -194,11 +196,10 @@ impl TotpActivation {
             .await;
         written?;
         records.unlink(environment).await?;
-        Ok(json!({
-            "type": "ir.actions.client",
-            "tag": "display_notification",
-            "params": {"type": "success", "message": environment.translate(&Self::ENABLED), "sticky": false},
-        }))
+        Ok(ActionResponse::Notification(DisplayNotification::success(
+            environment.translate(&Self::ENABLED),
+        ))
+        .into())
     }
 
     pub async fn disable(
@@ -230,15 +231,12 @@ impl TotpActivation {
             })
             .await?;
         let names: Vec<String> = names.into_values().collect();
-        Ok(json!({
-            "type": "ir.actions.client",
-            "tag": "display_notification",
-            "params": {
-                "type": "warning",
-                "message": environment.translate(&Self::DISABLED).replace("%s", &names.join(", ")),
-                "sticky": false,
-            },
-        }))
+        Ok(ActionResponse::Notification(DisplayNotification::warning(
+            environment
+                .translate(&Self::DISABLED)
+                .replace("%s", &names.join(", ")),
+        ))
+        .into())
     }
 
     async fn is_admin(environment: &mut Environment, user_id: i64) -> Result<bool, OrmError> {

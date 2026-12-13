@@ -1,11 +1,10 @@
+use crate::services::{ActionResponse, WindowResponse};
 use crisol_core::typed::Many2many;
 use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_loader::{InstalledModule, ModuleChanges};
 use crisol_macros::{methods, model};
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
-
-use crate::models::{ModuleButtons, WindowAction};
 
 #[model(
     name = "base.module.uninstall",
@@ -57,7 +56,7 @@ impl ModuleUninstall {
             names.extend(InstalledModule::names(environment, ids).await?);
         }
         ModuleChanges::mark(environment, &[], &names).await?;
-        Ok(json!({ "type": "ir.actions.client", "tag": ModuleButtons::RELOAD }))
+        Ok(ActionResponse::Reload.into())
     }
 
     #[api(private)]
@@ -103,13 +102,10 @@ impl ModuleUninstall {
                 ],
             )
             .await?;
-        Ok(json!({
-            "type": WindowAction::NAME,
-            "res_model": Self::NAME,
-            "res_id": wizard.ids()[0],
-            "target": "new",
-            "views": [[false, "form"]],
-        }))
+        Ok(
+            ActionResponse::from(WindowResponse::dialog(Self::NAME).record(Some(wizard.ids()[0])))
+                .into(),
+        )
     }
 
     async fn impacted(

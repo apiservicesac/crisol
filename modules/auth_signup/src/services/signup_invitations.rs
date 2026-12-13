@@ -1,5 +1,6 @@
 use crisol_core::{CodeTerm, ExternalIdentifier, UserMessage, Value};
 use crisol_module_base::models::User;
+use crisol_module_base::services::{ActionResponse, DisplayNotification};
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
@@ -103,10 +104,9 @@ impl SignupInvitations {
                     .user_error(UserMessage::new(Self::DELIVERY_FAILED).argument(reason)));
             }
         }
-        Ok(json!({
-            "type": "ir.actions.client",
-            "tag": "display_notification",
-            "params": {"message": environment.translate(&message), "type": "success", "sticky": false}
-        }))
+        Ok(ActionResponse::Notification(DisplayNotification::success(
+            environment.translate(&message),
+        ))
+        .into())
     }
 }

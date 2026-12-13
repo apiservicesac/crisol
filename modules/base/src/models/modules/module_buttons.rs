@@ -2,16 +2,16 @@ use crisol_core::CodeTerm;
 use crisol_loader::{InstalledModule, ModuleChanges};
 use crisol_macros::{extend, methods};
 use crisol_orm::{Environment, OrmError, RecordSet};
-use serde_json::{Value as Json, json};
+use serde_json::Value as Json;
 
 use crate::models::ModuleUninstall;
+use crate::services::ActionResponse;
 
 #[extend(model = "ir.module.module")]
 pub struct ModuleButtons {}
 
 #[methods]
 impl ModuleButtons {
-    pub const RELOAD: &'static str = "reload";
     pub const BASE: &'static str = "base";
     pub const BASE_UNINSTALL: CodeTerm =
         CodeTerm::new("base", "The `base` module cannot be uninstalled", file!());
@@ -57,6 +57,6 @@ impl ModuleButtons {
 
 impl ModuleButtons {
     fn reload() -> Json {
-        json!({ "type": "ir.actions.client", "tag": Self::RELOAD })
+        ActionResponse::Reload.to_json()
     }
 }

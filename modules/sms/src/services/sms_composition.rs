@@ -1,4 +1,5 @@
 use crisol_core::{CodeTerm, Value};
+use crisol_module_base::services::{ActionResponse, DisplayNotification};
 use crisol_module_mail::services::QwebTemplateRenderer;
 use crisol_module_phone_validation::services::PhoneCountries;
 use crisol_orm::{Environment, Operation, OrmError};
@@ -85,11 +86,10 @@ impl SmsComposition {
                 _ => Self::send_to_numbers(environment, &composer, &text).await?,
             }
         }
-        Ok(json!({
-            "type": "ir.actions.client",
-            "tag": "display_notification",
-            "params": {"message": environment.translate(&Self::QUEUED), "type": "success", "sticky": false}
-        }))
+        Ok(ActionResponse::Notification(DisplayNotification::success(
+            environment.translate(&Self::QUEUED),
+        ))
+        .into())
     }
 
     async fn send_on_record(

@@ -1,4 +1,5 @@
 pub mod access_explain_test;
+pub mod action_response_test;
 pub mod api_keys_test;
 pub mod apps_test;
 pub mod autovacuum_test;

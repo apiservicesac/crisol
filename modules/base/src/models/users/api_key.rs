@@ -4,7 +4,7 @@ use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 
 use crate::models::User;
-use crate::services::IdentityCheck;
+use crate::services::{ActionResponse, IdentityCheck};
 
 #[model(
     name = "res.users.apikeys",
@@ -80,6 +80,6 @@ impl ApiKey {
             return Ok(check);
         }
         records.unlink(environment).await?;
-        Ok(serde_json::json!({ "type": "ir.actions.act_window_close" }))
+        Ok(ActionResponse::CloseWindow.into())
     }
 }

@@ -3,6 +3,7 @@ use crisol_core::{Domain, FieldValues, Order, Value};
 use crisol_loader::View;
 use crisol_macros::{methods, model};
 use crisol_module_base::models::{Company, DocumentBackground, DocumentFont, PaperFormat};
+use crisol_module_base::services::ActionResponse;
 use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
 
@@ -172,6 +173,6 @@ impl DocumentLayout {
         arguments: Json,
     ) -> Result<Json, OrmError> {
         let _ = (environment, records, arguments);
-        Ok(json!({"type": "ir.actions.act_window_close"}))
+        Ok(ActionResponse::CloseWindow.into())
     }
 }

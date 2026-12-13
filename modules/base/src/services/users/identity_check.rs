@@ -4,7 +4,8 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::{Authenticator, Session};
 use serde_json::{Value as Json, json};
 
-use crate::models::{IdentityCheckWizard, WindowAction};
+use crate::models::IdentityCheckWizard;
+use crate::services::{ActionResponse, WindowResponse};
 
 // Interactive sessions only: never with an API key.
 pub struct IdentityCheck;
@@ -52,14 +53,14 @@ impl IdentityCheck {
                     .await
             })
             .await;
-        Ok(Some(json!({
-            "type": WindowAction::NAME,
-            "res_model": IdentityCheckWizard::NAME,
-            "res_id": wizard?.ids()[0],
-            "target": "new",
-            "views": [[false, "form"]],
-            "context": { "dialog_size": "medium" },
-        })))
+        Ok(Some(
+            ActionResponse::from(
+                WindowResponse::dialog(IdentityCheckWizard::NAME)
+                    .record(Some(wizard?.ids()[0]))
+                    .context(json!({ "dialog_size": "medium" })),
+            )
+            .into(),
+        ))
     }
 
     pub async fn confirm(environment: &mut Environment, password: &str) -> Result<(), OrmError> {

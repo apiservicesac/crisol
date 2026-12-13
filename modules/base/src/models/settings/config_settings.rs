@@ -5,8 +5,10 @@ use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
-use crate::models::{Company, Group, WindowAction};
-use crate::services::{GeneralSettings, NewUserGroups, SettingsValues};
+use crate::models::{Company, Group};
+use crate::services::{
+    ActionResponse, GeneralSettings, NewUserGroups, SettingsValues, WindowResponse,
+};
 
 #[model(
     name = "res.config.settings",
@@ -34,8 +36,6 @@ pub struct ConfigSettings {
 
 #[methods]
 impl ConfigSettings {
-    pub const RELOAD: &'static str = "reload";
-
     #[api(read)]
     async fn default_get(
         environment: &mut Environment,
@@ -67,14 +67,12 @@ impl ConfigSettings {
         arguments: Json,
     ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
-        Ok(json!({
-            "type": WindowAction::NAME,
-            "name": "My Company",
-            "view_mode": "form",
-            "res_model": Company::NAME,
-            "res_id": environment.context().company_id(),
-            "target": "current",
-        }))
+        Ok(ActionResponse::from(
+            WindowResponse::current(Company::NAME)
+                .name("My Company")
+                .record(environment.context().company_id()),
+        )
+        .into())
     }
 
     #[api(read)]
@@ -85,14 +83,12 @@ impl ConfigSettings {
     ) -> Result<Json, OrmError> {
         let _ = (records, arguments);
         let group_id = environment.reference(&NewUserGroups::DEFAULT_GROUP).await?;
-        Ok(json!({
-            "type": WindowAction::NAME,
-            "name": "Edit new user default group",
-            "view_mode": "form",
-            "res_model": Group::NAME,
-            "res_id": group_id,
-            "target": "new",
-        }))
+        Ok(ActionResponse::from(
+            WindowResponse::dialog(Group::NAME)
+                .name("Edit new user default group")
+                .record(Some(group_id)),
+        )
+        .into())
     }
 
     #[api(private)]
@@ -131,7 +127,7 @@ impl ConfigSettings {
                 SettingsValues::module_switches(environment, &record).await?;
             ModuleChanges::mark(environment, &install, &uninstall).await?;
         }
-        Ok(json!({ "type": "ir.actions.client", "tag": Self::RELOAD }))
+        Ok(ActionResponse::Reload.into())
     }
 
     #[api(read)]

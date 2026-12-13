@@ -1,6 +1,6 @@
 use crisol_core::{CodeTerm, ExternalIdentifier, Value};
 use crisol_module_base::models::User;
-use crisol_module_base::services::ConfigParameters;
+use crisol_module_base::services::{ActionResponse, ConfigParameters, DisplayNotification};
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
@@ -61,14 +61,11 @@ impl TotpInvitations {
             })
             .await;
         let names = invited?;
-        Ok(json!({
-            "type": "ir.actions.client",
-            "tag": "display_notification",
-            "params": {
-                "type": "info",
-                "sticky": false,
-                "message": environment.translate(&Self::SENT).replace("%s", &names.join(", ")),
-            },
-        }))
+        Ok(ActionResponse::Notification(DisplayNotification::info(
+            environment
+                .translate(&Self::SENT)
+                .replace("%s", &names.join(", ")),
+        ))
+        .into())
     }
 }

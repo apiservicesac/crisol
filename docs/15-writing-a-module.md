@@ -266,7 +266,7 @@ What the fields show:
 - **digits** (`rating`): one decimal; `digits = "Product Price"` names a `decimal.precision` instead.
 - **monetary with its currency** (`replacement_cost`): `currency_field` names the many2one of its currency (`currency_id` is the default). `GET /fields` gives both, so views need no `digits` or `options`.
 - **defaults**: `company()` is the environment's company; `default = "available"` a constant (`user()`, `today()`, `now()`, `lang()`, `tz()` are the others).
-- **methods**: `#[api(write)]` exposes a method to `POST /api/v1/models/library.book/call/action_borrow` and to `<button type="object">`; `#[api(read)]` for methods that change nothing, `#[api(private)]` for those only code calls. A message for the user is a `CodeTerm` raised with `environment.user_error(..)`, translated for the user from the module's `.po` files and listed in `code_terms()`.
+- **methods**: `#[api(write)]` exposes a method to `POST /api/v1/models/library.book/call/action_borrow` and to `<button type="object">`; `#[api(read)]` for methods that change nothing, `#[api(private)]` for those only code calls. A message for the user is a `CodeTerm` raised with `environment.user_error(..)`, translated for the user from the module's `.po` files and listed in `code_terms()`. What the client does afterwards is an `ActionResponse` (base) turned into the answer with `.into()`: `CloseWindow`, `Reload`, `DisplayNotification(DisplayNotification::success(message))`, a form through `WindowResponse::dialog(Model::NAME).record(Some(id))` (or `current`), or `Client { tag, params }` for a client action of an addon.
 
 ```rust
 use crisol_core::{CrisolError, FieldComputer, FieldValues, Value};

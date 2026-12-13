@@ -6,8 +6,10 @@ use crisol_security::UserContextLoader;
 use serde_json::{Value as Json, json};
 
 use crate::models::BaseGroups;
-use crate::models::{ApiKeyExpiration, ApiKeyShow, WindowAction};
-use crate::services::{ApiKeyDuration, ApiKeyIssuer, IdentityCheck};
+use crate::models::{ApiKeyExpiration, ApiKeyShow};
+use crate::services::{
+    ActionResponse, ApiKeyDuration, ApiKeyIssuer, IdentityCheck, WindowResponse,
+};
 
 #[model(
     name = "res.users.apikeys.description",
@@ -83,13 +85,10 @@ impl ApiKeyDescription {
             .unwrap_or_default();
         let key = ApiKeyIssuer::issue(environment, user_id, name, None, expiration).await?;
         records.unlink(environment).await?;
-        Ok(json!({
-            "type": WindowAction::NAME,
-            "res_model": ApiKeyShow::NAME,
-            "target": "new",
-            "views": [[false, "form"]],
-            "context": { "default_key": key },
-        }))
+        Ok(ActionResponse::from(
+            WindowResponse::dialog(ApiKeyShow::NAME).context(json!({ "default_key": key })),
+        )
+        .into())
     }
 }
 

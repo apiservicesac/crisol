@@ -3,6 +3,7 @@ use crisol_core::typed::{Html, Many2one};
 use crisol_loader::ReflectedModel;
 use crisol_macros::{methods, model};
 use crisol_module_base::models::User;
+use crisol_module_base::services::ActionResponse;
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
 
@@ -142,7 +143,7 @@ impl Activity {
         arguments: Json,
     ) -> Result<Json, OrmError> {
         let _ = (environment, records, arguments);
-        Ok(serde_json::json!({"type": "ir.actions.act_window_close"}))
+        Ok(ActionResponse::CloseWindow.into())
     }
 
     #[api(private)]

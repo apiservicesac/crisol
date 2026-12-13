@@ -2,10 +2,10 @@ use crisol_core::{CodeTerm, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::Authenticator;
-use serde_json::{Value as Json, json};
+use serde_json::Value as Json;
 
-use crate::models::{FormOnlyValue, ModuleButtons, User};
-use crate::services::IdentityCheck;
+use crate::models::{FormOnlyValue, User};
+use crate::services::{ActionResponse, IdentityCheck};
 
 #[model(
     name = "change.password.own",
@@ -78,7 +78,7 @@ impl OwnPasswordChange {
             .await;
         changed?;
         records.unlink(environment).await?;
-        Ok(json!({ "type": "ir.actions.client", "tag": ModuleButtons::RELOAD }))
+        Ok(ActionResponse::Reload.into())
     }
 }
 
