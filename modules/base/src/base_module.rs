@@ -36,7 +36,7 @@ use crate::models::{
 };
 use crate::routes::{
     NavigationRoute, PrintJobContentRoute, PrintJobRoute, PrivilegesRoute, ReportPrintRoute,
-    ReportsRoute,
+    ReportsRoute, ServerActionsRoute,
 };
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, AttachmentDetailsExtension, AttachmentRule,
@@ -222,6 +222,7 @@ impl BaseModule {
         Routes::register(registry, NavigationRoute);
         Routes::register(registry, PrivilegesRoute);
         Routes::register(registry, ReportsRoute);
+        Routes::register(registry, ServerActionsRoute);
         Routes::register(registry, ReportPrintRoute);
         Routes::register(registry, PrintJobRoute);
         Routes::register(registry, PrintJobContentRoute);

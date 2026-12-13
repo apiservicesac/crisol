@@ -7,6 +7,7 @@ pub mod query_budget_test;
 pub mod record_api_test;
 pub mod report_api_test;
 pub mod second_factor_test;
+pub mod server_action_api_test;
 pub mod session_api_test;
 mod support;
 pub mod view_api_test;

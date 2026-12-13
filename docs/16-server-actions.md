@@ -33,6 +33,11 @@ Contextual Action** and **Remove Contextual Action** buttons set and clear it.
 `binding_view_types` limits the menu to lists, forms or both, and `group_ids`
 to members of the groups.
 
+`GET /api/v1/server-actions?model=res.partner&view_type=list` lists what the
+menu of a view shows, in sequence: `[{ "id": 7, "xml_id": "base.my_action",
+"name": "Move to Cusco" }]`. Without `view_type` it lists every bound action;
+a user who may not read the model gets none.
+
 ## Running
 
 `call/run` on the action runs it, with `active_model` and `active_ids`:
