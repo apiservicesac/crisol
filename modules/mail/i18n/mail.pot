@@ -121,6 +121,7 @@ msgstr ""
 
 #. module: mail
 #: model:ir.model,name:mail.model_mail_activity_type
+#: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_type_id
 #: model:ir.model.fields,field_description:mail.field_mail_activity__activity_type_id
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
 msgid "Activity Type"
@@ -140,6 +141,11 @@ msgstr ""
 #. module: mail
 #: model:crisol.grant,name:mail.grant_activity_type_user
 msgid "Activity types for users"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__followers
+msgid "Add Followers"
 msgstr ""
 
 #. module: mail
@@ -329,6 +335,11 @@ msgid "Contact"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,help:mail.field_ir_actions_server__partner_ids
+msgid "Contacts the action adds to, or removes from, the followers."
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 #: model_terms:ir.ui.view,arch_db:mail.view_message_search
 msgid "Content"
@@ -343,6 +354,16 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__sms_country_not_supported
 msgid "Country Not Supported"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__next_activity
+msgid "Create Activity"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__object_create
+msgid "Create Record"
 msgstr ""
 
 #. module: mail
@@ -390,6 +411,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_mail__date
 #: model:ir.model.fields,field_description:mail.field_mail_message__date
 msgid "Date"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__activity_date_deadline_range_type__days
+msgid "Days"
 msgstr ""
 
 #. module: mail
@@ -525,7 +551,28 @@ msgid "Due Date"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_date_deadline_range
+msgid "Due Date In"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_date_deadline_range_type
+msgid "Due type"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__object_copy
+msgid "Duplicate Record"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__activity_user_type__generic
+msgid "Dynamic User (based on record)"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_followers__email
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__mail_post_method__email
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__notification_type__email
 #: model:ir.ui.menu,name:base.menu_email
 #: model:mail.activity.type,name:mail.mail_activity_data_email
@@ -541,6 +588,11 @@ msgstr ""
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_search
 msgid "Email Search"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_actions_server__template_id
+msgid "Email Template"
 msgstr ""
 
 #. module: mail
@@ -586,6 +638,13 @@ msgstr ""
 #. module: mail
 #: model:crisol.grant,name:mail.grant_template_user
 msgid "Email templates for users"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_ir_actions_server__mail_post_method
+msgid ""
+"Email: sent to the recipients of the template. Message: posted on the record"
+" and sent to its followers. Note: posted on the record, internal only."
 msgstr ""
 
 #. module: mail
@@ -659,6 +718,11 @@ msgid "Field"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,help:mail.field_ir_actions_server__activity_user_field_name
+msgid "Field of the record holding the user who gets the activity."
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_mail_message_subtype__relation_field
 msgid ""
 "Field used to link the related model to the subtype model when using "
@@ -668,6 +732,7 @@ msgstr ""
 
 #. module: mail
 #: model:ir.actions.act_window,name:mail.action_view_followers
+#: model:ir.model.fields,field_description:mail.field_ir_actions_server__partner_ids
 #: model:ir.ui.menu,name:mail.menu_email_followers
 #: model_terms:ir.ui.view,arch_db:mail.view_followers_search
 #: model_terms:ir.ui.view,arch_db:mail.view_followers_tree
@@ -849,6 +914,7 @@ msgstr ""
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
+#: model_terms:ir.ui.view,arch_db:mail.view_server_action_form_mail
 msgid "Log a note..."
 msgstr ""
 
@@ -899,6 +965,7 @@ msgstr ""
 #: model:ir.model,name:mail.model_mail_message
 #: model:ir.model.fields,field_description:mail.field_mail_mail__mail_message_id
 #: model:ir.model.fields,field_description:mail.field_mail_notification__mail_message_id
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__mail_post_method__comment
 #: model_terms:ir.ui.view,arch_db:mail.mail_message_view_form
 msgid "Message"
 msgstr ""
@@ -1045,6 +1112,16 @@ msgid ""
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__activity_date_deadline_range_type__months
+msgid "Months"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__multi
+msgid "Multi Actions"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__name
 #: model:ir.model.fields,field_description:mail.field_mail_followers__name
 #: model:ir.model.fields,field_description:mail.field_mail_template__name
@@ -1125,7 +1202,9 @@ msgid "None"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_note
 #: model:ir.model.fields,field_description:mail.field_mail_activity__note
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__mail_post_method__note
 #: model:mail.message.subtype,name:mail.mt_note
 msgid "Note"
 msgstr ""
@@ -1398,6 +1477,11 @@ msgid "Relation field"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__remove_followers
+msgid "Remove Followers"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_value__field_info
 msgid "Removed field information"
 msgstr ""
@@ -1419,6 +1503,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_mail__reply_to
 #: model:ir.model.fields,field_description:mail.field_mail_message__reply_to
 msgid "Reply-To"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_user_id
+msgid "Responsible"
 msgstr ""
 
 #. module: mail
@@ -1469,6 +1558,11 @@ msgid "Scheduled Send Date"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__mail_post
+msgid "Send Email"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__email_from
 msgid "Send From"
 msgstr ""
@@ -1477,6 +1571,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_form
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_tree
 msgid "Send Now"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__webhook
+msgid "Send Webhook Notification"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_actions_server__mail_post_method
+msgid "Send as"
 msgstr ""
 
 #. module: mail
@@ -1500,6 +1604,11 @@ msgid "Sequence"
 msgstr ""
 
 #. module: mail
+#: model:ir.model,name:mail.model_ir_actions_server
+msgid "Server Actions"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__sms_server
 msgid "Server Error"
 msgstr ""
@@ -1507,6 +1616,18 @@ msgstr ""
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Settings"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__activity_user_type__specific
+msgid "Specific User"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_ir_actions_server__activity_user_type
+msgid ""
+"Specific user: the activity goes to that user. Dynamic user: to the user in "
+"a field of the record."
 msgstr ""
 
 #. module: mail
@@ -1586,6 +1707,11 @@ msgid "Template description"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,help:mail.field_ir_actions_server__template_id
+msgid "Template rendered for each record."
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 #: model_terms:ir.ui.view,arch_db:mail.email_template_tree
 #: model_terms:ir.ui.view,arch_db:mail.view_email_template_search
@@ -1622,6 +1748,11 @@ msgid ""
 "This option permanently removes any track of email after it's been sent, "
 "including from the Technical menu in the Settings, in order to preserve "
 "storage space of your Crisol database."
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_summary
+msgid "Title"
 msgstr ""
 
 #. module: mail
@@ -1688,6 +1819,7 @@ msgid "Tracking values"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_actions_server__state
 #: model:ir.model.fields,field_description:mail.field_mail_mail__message_type
 #: model:ir.model.fields,field_description:mail.field_mail_message__message_type
 #: model_terms:ir.ui.view,arch_db:mail.view_message_search
@@ -1718,6 +1850,11 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__sms_acc
 msgid "Unregistered Account"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__object_write
+msgid "Update Record"
 msgstr ""
 
 #. module: mail
@@ -1756,9 +1893,29 @@ msgid "User"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_user_field_name
+msgid "User Field"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_mail__message_type__user_notification
 #: model:ir.model.fields.selection,name:mail.selection__mail_message__message_type__user_notification
 msgid "User Specific Notification"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_user_type
+msgid "User Type"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__activity_date_deadline_range_type__weeks
+msgid "Weeks"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_ir_actions_server__state
+msgid "What the action does on each record it runs on."
 msgstr ""
 
 #. module: mail
@@ -1800,6 +1957,11 @@ msgstr ""
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 msgid "e.g. Discuss Proposal"
+msgstr ""
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.view_server_action_form_mail
+msgid "e.g. Discuss proposal"
 msgstr ""
 
 #. module: mail

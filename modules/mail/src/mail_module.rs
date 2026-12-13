@@ -9,9 +9,13 @@ use crisol_orm::{Module, RegistryBuilder};
 use crate::jobs::MailQueueJob;
 use crate::models::{
     Activity, ActivityMixin, ActivityType, Follower, Mail, MailTemplate, MailThread, Message,
-    MessageSubtype, Notification, TrackingValue, UserNotificationPreference,
+    MessageSubtype, Notification, ServerActionMail, TrackingValue, UserNotificationPreference,
 };
-use crate::services::{ActivityCompletion, ActivityObserver, MailQueueTrigger, ThreadObserver};
+use crate::services::{
+    ActivityCompletion, ActivityObserver, ActivityScheduleHandler, FollowersAddHandler,
+    FollowersRemoveHandler, MailPostHandler, MailQueueTrigger, ThreadObserver,
+};
+use crisol_module_base::services::ServerActionHandlers;
 
 pub struct MailModule;
 
@@ -44,6 +48,7 @@ impl Module for MailModule {
         registry.model(ActivityMixin::definition());
         registry.extend(Self::partner_extension());
         registry.extend(UserNotificationPreference::extension());
+        registry.extend(ServerActionMail::extension());
         MailThread::register_methods(registry);
         ActivityMixin::register_methods(registry);
         Activity::register_methods(registry);
@@ -54,6 +59,10 @@ impl Module for MailModule {
         registry.record_observer(Arc::new(ActivityObserver));
         registry.record_observer(Arc::new(MailQueueTrigger));
         JobHandlers::register(registry, MailQueueJob);
+        ServerActionHandlers::register(registry, MailPostHandler);
+        ServerActionHandlers::register(registry, FollowersAddHandler);
+        ServerActionHandlers::register(registry, FollowersRemoveHandler);
+        ServerActionHandlers::register(registry, ActivityScheduleHandler);
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {

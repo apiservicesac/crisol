@@ -13,6 +13,10 @@ no code: a type and a few fields describe what happens.
 | Duplicate Record (`object_copy`) | base | Copies the `resource_id` record of `crud_model_id` |
 | Send Webhook Notification (`webhook`) | base | POSTs the record as JSON to `webhook_url` |
 | Multi Actions (`multi`) | base | Runs `child_ids` in sequence |
+| Create Activity (`next_activity`) | mail | Schedules an activity due in `activity_date_deadline_range` days, weeks or months, for `activity_user_id` or the user in `activity_user_field_name` |
+| Send Email (`mail_post`) | mail | Renders `template_id`: queues an email, or posts a message or a note on the record (`mail_post_method`) |
+| Add Followers (`followers`) | mail | Adds `partner_ids` to the followers |
+| Remove Followers (`remove_followers`) | mail | Removes `partner_ids` from the followers |
 
 The value of an update is read for the field type: text fields take the text
 as it is, the others read it as JSON (`42`, `true`, `[1, 2]`), and a blank value

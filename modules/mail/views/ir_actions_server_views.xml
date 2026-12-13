@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="view_server_action_form_mail" model="ir.ui.view">
+        <field name="name">ir.actions.server.form.mail</field>
+        <field name="model">ir.actions.server</field>
+        <field name="inherit_id" ref="base.view_server_action_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='webhook']" position="before">
+                <group name="mail_post" invisible="state != 'mail_post'">
+                    <group>
+                        <field name="template_id" domain="[('model_id', '=', model_id)]" required="state == 'mail_post'"/>
+                        <field name="mail_post_method" widget="radio"/>
+                    </group>
+                </group>
+                <group name="followers" invisible="state not in ['followers', 'remove_followers']">
+                    <group>
+                        <field name="partner_ids" widget="many2many_tags" required="state in ['followers', 'remove_followers']"/>
+                    </group>
+                </group>
+                <group name="next_activity" invisible="state != 'next_activity'">
+                    <group>
+                        <field name="activity_type_id" required="state == 'next_activity'"/>
+                        <field name="activity_summary" placeholder="e.g. Discuss proposal"/>
+                        <label for="activity_date_deadline_range"/>
+                        <div class="o_row">
+                            <field name="activity_date_deadline_range" class="oe_inline"/>
+                            <field name="activity_date_deadline_range_type" class="oe_inline"/>
+                        </div>
+                    </group>
+                    <group>
+                        <field name="activity_user_type" widget="radio"/>
+                        <field name="activity_user_id" invisible="activity_user_type != 'specific'"/>
+                        <field name="activity_user_field_name" invisible="activity_user_type != 'generic'"/>
+                    </group>
+                    <field name="activity_note" colspan="2" placeholder="Log a note..."/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</crisol>

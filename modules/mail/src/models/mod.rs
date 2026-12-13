@@ -11,6 +11,7 @@ mod message_preview;
 mod message_subtype;
 mod notification;
 mod notification_status;
+mod server_action_mail;
 mod tracking_value;
 mod user_notification_preference;
 
@@ -27,5 +28,6 @@ pub use message_preview::MessagePreview;
 pub use message_subtype::MessageSubtype;
 pub use notification::Notification;
 pub use notification_status::NotificationStatus;
+pub use server_action_mail::ServerActionMail;
 pub use tracking_value::TrackingValue;
 pub use user_notification_preference::UserNotificationPreference;

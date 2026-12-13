@@ -21,6 +21,7 @@ mod next_activity_field;
 mod posted_message;
 mod qweb_template_renderer;
 mod recipient_notifier;
+mod server_actions;
 mod template_mailer;
 mod thread_counters;
 mod thread_observer;
@@ -49,6 +50,9 @@ pub use next_activity_field::NextActivityField;
 pub use posted_message::PostedMessage;
 pub use qweb_template_renderer::QwebTemplateRenderer;
 pub use recipient_notifier::RecipientNotifier;
+pub use server_actions::{
+    ActivityScheduleHandler, FollowersAddHandler, FollowersRemoveHandler, MailPostHandler,
+};
 pub use template_mailer::TemplateMailer;
 pub use thread_counters::ThreadCounters;
 pub use thread_observer::ThreadObserver;
