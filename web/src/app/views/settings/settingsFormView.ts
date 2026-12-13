@@ -49,6 +49,7 @@ import { SettingsNode } from './settingsNode';
 import { ScreenReadiness } from '../shared/screenReadiness';
 import { ScreenLoads } from '../shared/screenLoads';
 import { BooleanText } from '../../core/format/booleanText';
+import { ActionService } from '../../core/actions/actionService';
 
 @Component({
   selector: 'crisol-settings-form-view',
@@ -81,7 +82,6 @@ import { BooleanText } from '../../core/format/booleanText';
 })
 export class SettingsFormView implements LeaveConfirmation {
   static readonly modulePrefix = 'module_';
-  static readonly reloadTag = 'reload';
 
   protected readonly form = inject(FormContext);
   protected readonly context = inject(SettingsContext);
@@ -241,7 +241,7 @@ export class SettingsFormView implements LeaveConfirmation {
     try {
       await this.recordApi.write(this.model(), [recordId], this.form.state.serializedChanges(this.form.fields()));
       const result = await this.recordApi.call(this.model(), 'execute', [recordId]);
-      if (changesModules && ServerJson.isRecordObject(result) && result['tag'] === SettingsFormView.reloadTag) {
+      if (changesModules && ServerJson.isRecordObject(result) && result['tag'] === ActionService.reloadTag) {
         window.location.reload();
         return;
       }

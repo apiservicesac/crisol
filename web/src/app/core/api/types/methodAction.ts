@@ -1,5 +1,7 @@
+import type { MethodActionType } from './methodActionType';
+
 export interface WindowActionResult {
-  type: 'ir.actions.act_window';
+  type: typeof MethodActionType.window;
   res_model: string;
   res_id?: number | false | null;
   name?: string;
@@ -9,13 +11,13 @@ export interface WindowActionResult {
 }
 
 export interface ClientActionResult {
-  type: 'ir.actions.client';
+  type: typeof MethodActionType.client;
   tag: string;
   params?: Record<string, unknown>;
 }
 
 export interface CloseActionResult {
-  type: 'ir.actions.act_window_close';
+  type: typeof MethodActionType.close;
 }
 
 export type MethodAction = WindowActionResult | ClientActionResult | CloseActionResult;

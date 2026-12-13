@@ -11,6 +11,7 @@ import { KanbanCard } from '../../../kanban/kanbanCard';
 import { ListView, type RecordOpening } from '../../../list/listView';
 import { FieldWidget } from '../fieldWidget';
 import { RecordAutocomplete } from './recordAutocomplete';
+import { MethodActionType } from '../../../../core/api/types/methodActionType';
 
 @Component({
   selector: 'crisol-many2many-list-widget',
@@ -48,7 +49,7 @@ export class Many2manyListWidget extends FieldWidget {
 
   protected async open(opening: RecordOpening): Promise<void> {
     await this.actionService.run({
-      type: 'ir.actions.act_window',
+      type: MethodActionType.window,
       res_model: this.relation(),
       res_id: opening.recordId,
       name: this.field().string,

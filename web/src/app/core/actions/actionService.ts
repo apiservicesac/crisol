@@ -5,6 +5,7 @@ import { QueryClient } from '@tanstack/angular-query';
 import { ServerJson } from '../api/serverJson';
 import type { WindowAction } from '../api/types/menuItem';
 import type { ClientActionResult, MethodAction, WindowActionResult } from '../api/types/methodAction';
+import { MethodActionType } from '../api/types/methodActionType';
 import { SimulationStore } from '../session/simulationStore';
 import { ToastStore } from '../feedback/toastStore';
 import { FormDialogOpener } from './formDialogOpener';
@@ -35,9 +36,9 @@ export class ActionService {
       return;
     }
     const action = ServerJson.trustServerJson<MethodAction>(result);
-    if (action.type === 'ir.actions.client') {
+    if (action.type === MethodActionType.client) {
       await this.runClientAction(action);
-    } else if (action.type === 'ir.actions.act_window') {
+    } else if (action.type === MethodActionType.window) {
       const resId = typeof action.res_id === 'number' ? action.res_id : null;
       if (action.target === ActionService.dialogTarget) {
         await this.run(await this.openDialog(action, resId, keepOnNavigation), host, keepOnNavigation);
@@ -63,7 +64,7 @@ export class ActionService {
     const context = new ActionContext(action.context).withActiveId(activeId).values;
     await this.run(
       {
-        type: 'ir.actions.act_window',
+        type: MethodActionType.window,
         res_model: action.model,
         name: action.name,
         target: ActionService.dialogTarget,
