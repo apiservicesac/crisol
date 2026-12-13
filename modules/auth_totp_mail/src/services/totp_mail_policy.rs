@@ -1,4 +1,4 @@
-use crisol_core::BaseGroups;
+use crisol_module_base::models::BaseGroups;
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{Environment, OrmError};
 use crisol_security::UserContextLoader;

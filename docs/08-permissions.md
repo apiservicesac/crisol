@@ -56,7 +56,7 @@ The ORM checks an `AccessPolicy` (`crisol-orm`), implemented by `PermissionPolic
 
 An environment without policy is the superuser (installation, command line, tests). `environment.as_superuser(async |environment| …)` runs code as the superuser (the depth goes back down whatever the code answers); the ORM uses it for its own work (delegated parents, one2many children, recomputations).
 
-The server builds the policy of every request; views lose hidden fields, mark read-only ones, and lose buttons whose method the user may not run and elements whose `groups="module.group"` they lack. Menus show the actions whose model the user may read, and only when they have no groups or the user has one of them; Technical Features (`base.group_no_one`), which every internal user has through Internal User, only counts in developer mode (`X-Crisol-Debug: 1`, `docs/03-api.md`), as in Odoo 19. Settings ▸ Technical, Settings ▸ Translations and Users & Companies ▸ Groups and Privileges are reserved to it.
+The server builds the policy of every request; views lose hidden fields, mark read-only ones, and lose buttons whose method the user may not run and elements whose `groups="module.group"` they lack. Menus show the actions whose model the user may read, and only when they have no groups or the user has one of them; Technical Features (`base.group_no_one`), which every internal user has through Internal User, only counts in developer mode (`X-Crisol-Debug: 1`, `docs/03-api.md`), as in Odoo 19: base maps it to `Capability::DeveloperMode`. Settings ▸ Technical, Settings ▸ Translations and Users & Companies ▸ Groups and Privileges are reserved to it.
 
 ## Cache
 

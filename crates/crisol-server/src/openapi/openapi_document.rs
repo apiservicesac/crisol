@@ -96,7 +96,7 @@ impl OpenApiDocument {
     }
 
     fn metadata_paths(paths: &mut Map<String, Json>, registry: &Registry) {
-        let developer_mode = json!({ "name": "X-Crisol-Debug", "in": "header", "required": false, "description": "1 in developer mode: menus and view elements of Technical Features (base.group_no_one) show to internal users", "schema": { "type": "string", "enum": ["1"] } });
+        let developer_mode = json!({ "name": "X-Crisol-Debug", "in": "header", "required": false, "description": "1 in developer mode: menus and view elements of the developer mode group show to internal users", "schema": { "type": "string", "enum": ["1"] } });
         Self::insert(
             paths,
             "/api/v1/menus",

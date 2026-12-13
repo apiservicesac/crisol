@@ -1,6 +1,7 @@
-use crisol_core::{BaseGroups, BoxFuture, ExternalIdentifier, FieldValues, Value};
+use crisol_core::{BoxFuture, ExternalIdentifier, FieldValues, Value};
 use crisol_orm::{DefaultsProvider, Environment, OrmError};
 
+use crate::models::BaseGroups;
 use crate::models::User;
 use crate::services::GroupImplication;
 

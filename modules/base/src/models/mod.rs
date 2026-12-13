@@ -39,7 +39,7 @@ pub use reports::{
 pub use sequences::{Sequence, SequenceDateRange};
 pub use settings::{ConfigParameter, ConfigSettings, DefaultValue};
 pub use users::{
-    ApiKey, ApiKeyDescription, ApiKeyExpiration, ApiKeyShow, Device, DeviceLog, FormOnlyValue,
-    Group, GroupPrivilege, IdentityCheckWizard, OwnPasswordChange, SessionUser, User, UserLog,
-    UserSettings,
+    ApiKey, ApiKeyDescription, ApiKeyExpiration, ApiKeyShow, BaseGroups, Device, DeviceLog,
+    FormOnlyValue, Group, GroupPrivilege, IdentityCheckWizard, OwnPasswordChange, SessionUser,
+    User, UserLog, UserSettings,
 };

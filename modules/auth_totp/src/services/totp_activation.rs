@@ -1,5 +1,5 @@
 use chrono::Utc;
-use crisol_core::{BaseGroups, CodeTerm, CrisolError, FieldValues, Value};
+use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
 use crisol_module_base::models::{Company, User, WindowAction};
 use crisol_module_base::services::{ConfigParameters, IdentityCheck};
 use crisol_orm::{Environment, OrmError, RecordSet};
@@ -8,6 +8,7 @@ use serde_json::{Value as Json, json};
 
 use super::{Base32, Totp, TotpLogin, TotpProvisioning, TotpSecret, TrustedDevices};
 use crate::models::TotpWizard;
+use crisol_module_base::models::BaseGroups;
 
 pub struct TotpActivation;
 

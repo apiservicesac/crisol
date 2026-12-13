@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
 use crisol_core::{ExternalIdentifier, GroupExpression};
-use crisol_orm::Environment;
+use crisol_orm::{Environment, Registry};
 use serde::Serialize;
 
-use crate::PermissionPolicy;
+use crate::{Capabilities, Capability, PermissionPolicy};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct UserContext {
@@ -58,6 +58,10 @@ impl UserContext {
 
     pub fn has_group(&self, group: &ExternalIdentifier) -> bool {
         self.group_xml_ids.contains(group)
+    }
+
+    pub fn has_capability(&self, registry: &Registry, capability: Capability) -> bool {
+        Capabilities::group(registry, capability).is_some_and(|group| self.has_group(group))
     }
 
     pub fn matches_groups(&self, expression: &str) -> bool {

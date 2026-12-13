@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use crisol_core::{BaseGroups, Domain, FieldValues, Value};
+use crisol_core::{Domain, FieldValues, Value};
 use crisol_module_base::models::{Partner, User};
 use crisol_module_base::services::GroupImplication;
 use crisol_orm::{Environment, OrmError, SearchOptions};
@@ -8,6 +8,7 @@ use serde_json::json;
 
 use super::{EmailLayout, PostedMessage};
 use crate::models::{Follower, Mail, MessageSubtype, Notification};
+use crisol_module_base::models::BaseGroups;
 
 pub struct RecipientNotifier;
 

@@ -10,8 +10,8 @@ use crisol_loader::{
 use crisol_macros::module;
 use crisol_orm::{Attachment, ExternalIdentifierRecord, Module, ModuleMigration, RegistryBuilder};
 use crisol_security::{
-    FieldPermission, Grant, Identities, PermissionGeneration, PermissionState, RuleExtensions,
-    Session, SessionObservers,
+    Capabilities, Capability, FieldPermission, Grant, Identities, PermissionGeneration,
+    PermissionState, RuleExtensions, Session, SessionObservers,
 };
 use crisol_transport::ImageProcessor;
 
@@ -23,7 +23,7 @@ use crate::jobs::{
 use crate::migrations::{CreateUserSettings, MarkImportedGrants};
 use crate::models::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
-    ApiKeyDescription, ApiKeyShow, AttachmentDetails, Bank, Company, ConfigParameter,
+    ApiKeyDescription, ApiKeyShow, AttachmentDetails, Bank, BaseGroups, Company, ConfigParameter,
     ConfigSettings, Country, CountryGroup, CountryState, CronUser, Currency, CurrencyRate,
     DecimalPrecision, DefaultValue, Device, DeviceLog, FieldPermissionHolder, Filter, GrantHolder,
     Group, GroupPrivilege, IdentityCheckWizard, JobUser, LanguageFormatFields, MailServer, Menu,
@@ -135,6 +135,13 @@ impl Module for BaseModule {
         registry.record_observer(Arc::new(LanguageActivation));
         registry.record_observer(Arc::new(UserSettingsCreator));
         Identities::register(registry, UserIdentity);
+        Capabilities::register(
+            registry,
+            &[
+                (Capability::SettingsAdmin, BaseGroups::SYSTEM),
+                (Capability::DeveloperMode, BaseGroups::TECHNICAL_FEATURES),
+            ],
+        );
         RuleExtensions::register(registry, AttachmentRule);
         SessionObservers::register(registry, DeviceTracker);
         SessionObservers::register(registry, BaseUrlRecorder);

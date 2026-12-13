@@ -2,8 +2,9 @@ use axum::Json;
 use axum::extract::{Multipart, Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Redirect, Response};
-use crisol_core::{BaseGroups, FieldValues, Value};
+use crisol_core::{FieldValues, Value};
 use crisol_orm::{Attachment, AttachmentKind, Environment, ModelSchema, Operation};
+use crisol_security::Capability;
 use crisol_transport::MimeSniffer;
 use serde_json::json;
 use subtle::ConstantTimeEq;
@@ -52,7 +53,9 @@ impl AttachmentEndpoints {
             }
             None => None,
         };
-        let may_serve_active = scope.user.has_group(&BaseGroups::SYSTEM);
+        let may_serve_active = scope
+            .user
+            .has_capability(scope.environment.registry(), Capability::SettingsAdmin);
         let mut rows = Vec::with_capacity(form.files.len());
         for file in &form.files {
             let checksum = state.attachment_store.store(&file.content).await?;

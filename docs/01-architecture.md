@@ -145,7 +145,7 @@ crisol/
 ├── crates/
 │   ├── crisol-core/              # metadata, no database: values (Value::from_json), fields, models,
 │   │                             # domains, ModuleManifest (manifest.toml), ExternalIdentifier, BoxFuture,
-│   │                             # LanguageChain, GroupExpression, BaseGroups, ServerDateFormat
+│   │                             # LanguageChain, GroupExpression, ServerDateFormat
 │   ├── crisol-transport/         # the outside world, no database: HttpClient and its egress policy,
 │   │                             # SmtpDelivery, PdfMerger, ImageProcessor, MimeSniffer, DeliveryFailure
 │   ├── crisol-expression/        # the Python subset of views, QWeb and Odoo domains: lexer, parser,
@@ -221,6 +221,7 @@ flowchart BT
 
 
 - **The kernel does not know `base`.** No crate under `crates/` depends on a module (`crisol-testkit` included); tests that need `base` list it as their own dev-dependency. Where kernel SQL must touch a table `base` declares, the crate owns the model (the table below); the columns `base` adds to those models and kernel SQL reads are listed in `SecuritySchema`, which base's tests check against its registry.
+- **The kernel asks for capabilities, not groups.** Where the server needs a kind of user (who may upload files the browser runs, which group only counts in developer mode), it asks for a `Capability` (`SettingsAdmin`, `DeveloperMode`) and the group a module mapped to it (`Capabilities::register`; base maps its administrators and Technical Features groups, which stay in `BaseGroups` inside base).
 - **Users come from a provider.** `crisol-security` knows no user model: it asks the `IdentityProvider` a module registers (`Identities::register`; base registers `UserIdentity`) for credentials, the password hash, the context of a user (name, language, companies, groups), their groups with the permission generation, the live user of a session and the holder of an API key. The kernel keeps hashing, session tokens, attempt limits, the second factor's pending sessions and the checks on an API key's expiry and scope. What happens when a session opens or is used (devices, `web.base.url`) are `SessionObserver`s modules register (`SessionObservers::register`).
 - **The kernel declares the models it cannot work without**, each in the crate that reads and writes it. `base` registers them, so their records and translations belong to `base`, and adds with `#[extend]` the fields that point at its own models or that the kernel never reads.
 

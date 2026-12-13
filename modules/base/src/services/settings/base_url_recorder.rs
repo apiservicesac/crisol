@@ -1,8 +1,9 @@
-use crisol_core::{BaseGroups, BoxFuture};
+use crisol_core::BoxFuture;
 use crisol_orm::{Environment, OrmError};
 use crisol_security::{SessionObserver, SessionOpening, UserContextLoader};
 
 use super::ConfigParameters;
+use crate::models::BaseGroups;
 
 pub struct BaseUrlRecorder;
 

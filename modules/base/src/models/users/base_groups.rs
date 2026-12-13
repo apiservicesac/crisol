@@ -1,4 +1,4 @@
-use crate::ExternalIdentifier;
+use crisol_core::ExternalIdentifier;
 
 pub struct BaseGroups;
 
