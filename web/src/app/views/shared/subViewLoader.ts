@@ -9,6 +9,7 @@ import type { CardField } from '../kanban/kanbanCard';
 import { type ListColumn } from '../list/listColumn';
 import { ListColumnBuilder } from '../list/listColumnBuilder';
 import { ScreenLoads } from './screenLoads';
+import { FieldPath } from '../../core/arch/fieldPath';
 
 export interface SubViewSource {
   relation: Signal<string>;
@@ -68,7 +69,7 @@ export class SubViewLoader {
       : this.columns().flatMap((column) => [
           column.name,
           ...(column.presentation.currencyField ? [column.presentation.currencyField] : []),
-          ...(column.field.depends ?? []).map((dependency) => dependency.split('.')[0] ?? dependency),
+          ...(column.field.depends ?? []).map((dependency) => FieldPath.root(dependency)),
         ]);
     return [...new Set(names)].filter((name) => this.fields()[name] !== undefined);
   });

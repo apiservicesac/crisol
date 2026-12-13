@@ -97,7 +97,7 @@ export function provideSale(): Provider[] {
 }
 ```
 
-A view type component injects `CollectionController` (records, groups, columns, `openRecord`, `createRecord`) and
+A view type component injects `CollectionController` (records, groups, columns, `openRecord`, `createRecord`; its queries come from `CollectionQueries`, the shown optional columns from `OptionalColumnChoice` and the pager label from `CollectionPager`) and
 shows its own skeleton while `loading()` (the first grouping of its records); a field widget extends `FieldWidget`.
 
 ## URLs

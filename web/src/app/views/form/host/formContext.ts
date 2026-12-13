@@ -5,6 +5,7 @@ import type { FieldDescriptions } from '../../../core/api/types/fieldDescription
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { FormLayoutReader } from '../formLayoutReader';
 import { FormState } from './formState';
+import { FieldPath } from '../../../core/arch/fieldPath';
 
 @Injectable()
 export class FormContext {
@@ -57,7 +58,7 @@ export class FormContext {
       return true;
     }
     return FormLayoutReader.formFieldNames(this.arch(), fields).some((shown) =>
-      (fields[shown]?.depends ?? []).some((dependency) => dependency.split('.')[0] === fieldName),
+      (fields[shown]?.depends ?? []).some((dependency) => FieldPath.root(dependency) === fieldName),
     );
   }
 }

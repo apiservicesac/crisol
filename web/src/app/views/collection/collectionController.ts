@@ -26,12 +26,13 @@ import { CardFields } from '../kanban/cardFields';
 import { KanbanProgress } from '../kanban/kanbanProgress';
 import type { CardField } from '../kanban/kanbanCard';
 import { ListEditing } from '../list/editing/listEditing';
-import type { ListColumn } from '../list/listColumn';
-import { ListColumnBuilder } from '../list/listColumnBuilder';
+import { OptionalColumnChoice } from '../list/optionalColumnChoice';
 import { ActionSearchContext } from '../search/actionSearchContext';
 import { CollectionState } from '../search/collectionState';
 import { CollectionStateStore } from '../search/collectionStateStore';
 import { SearchArchParser } from '../search/searchArchParser';
+import { CollectionPager } from './collectionPager';
+import { CollectionQueries } from './collectionQueries';
 
 @Injectable()
 export class CollectionController {
@@ -84,6 +85,14 @@ export class CollectionController {
     return definitions[(index + 1) % definitions.length] ?? null;
   });
   readonly selection = new ListSelection();
+  private readonly columnChoice = new OptionalColumnChoice(computed(() => this.state().shownOptionalColumns));
+  private readonly queries = new CollectionQueries(this.recordApi, this.searchContext, {
+    model: this.model,
+    fields: computed(() => this.fields()),
+    domain: computed(() => this.domain()),
+    state: this.state,
+    columnChoice: this.columnChoice,
+  });
 
   private readonly fieldsQuery = injectQuery(() => ({
     ...this.modelApi.fieldsQuery(this.model()),
@@ -115,17 +124,15 @@ export class CollectionController {
 
   private readonly allColumns = computed(() => {
     const arch = this.viewQuery.data()?.arch;
-    return arch && this.viewType() === 'list' && this.fieldsQuery.data() ? this.allColumnsOf(arch) : [];
+    return arch && this.viewType() === 'list' && this.fieldsQuery.data() ? this.queries.allColumns(arch) : [];
   });
   readonly optionalColumns = computed(() => this.allColumns().filter((column) => column.optional !== null));
   readonly shownOptional = computed(() =>
     this.optionalColumns()
-      .filter((column) => this.optionalColumnShown(column))
+      .filter((column) => this.columnChoice.isShown(column))
       .map((column) => column.name),
   );
-  readonly columns = computed(() =>
-    this.allColumns().filter((column) => column.optional === null || this.optionalColumnShown(column)),
-  );
+  readonly columns = computed(() => this.columnChoice.shownOf(this.allColumns()));
   readonly skeletonColumnCount = computed(() => Math.max(this.columns().length, 3));
   readonly cardFields = computed<CardField[]>(() => {
     const arch = this.viewQuery.data()?.arch;
@@ -160,7 +167,7 @@ export class CollectionController {
   });
   private readonly fieldNames = computed(() => {
     const arch = this.viewQuery.data()?.arch;
-    return arch ? this.fieldNamesOf(this.viewType(), arch) : [];
+    return arch ? this.queries.fieldNames(this.viewType(), arch) : [];
   });
   private readonly defaultSearchAwaited = signal(false);
   private readonly ready = computed(
@@ -185,7 +192,7 @@ export class CollectionController {
     DomainAlgebra.domainAnd([this.action().domain, this.activeDomain(), this.state().searchDomain(this.searchArch())]),
   );
   private readonly groupsQuery = injectQuery(() => ({
-    ...this.groupsQueryOf(this.columns()),
+    ...this.queries.groups(this.columns()),
     enabled: this.state().groupBy() !== null && this.ready(),
     meta: { errorDisplay: 'inline' },
   }));
@@ -195,7 +202,7 @@ export class CollectionController {
   private readonly ungrouped = computed(() => this.state().groupBy() === null || this.groupsQuery.isError());
 
   readonly recordsQuery = injectQuery(() => ({
-    ...this.recordsQueryOf(this.fieldNames()),
+    ...this.queries.records(this.fieldNames()),
     enabled: this.ready() && this.ungrouped(),
     meta: { errorDisplay: 'inline' },
   }));
@@ -223,16 +230,9 @@ export class CollectionController {
     return grouping ? grouping.groups.length === 0 : this.records().length === 0;
   });
 
-  readonly pagerLabel = computed(() => {
-    const grouping = this.grouping();
-    if (grouping) {
-      return `1-${grouping.groups.length} / ${grouping.groups.length}`;
-    }
-    const total = this.total();
-    const first = total === 0 ? 0 : this.state().offset() + 1;
-    const last = this.state().offset() + CollectionState.pageSize;
-    return this.totalLimited() ? `${first}-${last} / ${total}+` : `${first}-${Math.min(last, total)} / ${total}`;
-  });
+  readonly pagerLabel = computed(() =>
+    CollectionPager.label(this.grouping(), this.total(), this.state().offset(), this.totalLimited()),
+  );
 
   constructor() {
     this.searchContext.follow(computed(() => this.action().context));
@@ -266,11 +266,11 @@ export class CollectionController {
       if (this.ready()) {
         await (this.state().groupBy() === null
           ? this.queryClient.query({
-              ...this.recordsQueryOf(this.fieldNamesOf(viewType, view.arch)),
+              ...this.queries.records(this.queries.fieldNames(viewType, view.arch)),
               staleTime: 'static',
             })
           : this.queryClient.query({
-              ...this.groupsQueryOf(viewType === 'list' ? this.shownColumnsOf(view.arch) : []),
+              ...this.queries.groups(viewType === 'list' ? this.queries.shownColumns(view.arch) : []),
               staleTime: 'static',
             }));
       }
@@ -285,60 +285,6 @@ export class CollectionController {
     void this.viewQuery.refetch();
   }
 
-  private allColumnsOf(arch: ArchElement): ListColumn[] {
-    return ListColumnBuilder.buildListColumns(arch, this.fields(), this.model());
-  }
-
-  private shownColumnsOf(arch: ArchElement): ListColumn[] {
-    return this.allColumnsOf(arch).filter((column) => column.optional === null || this.optionalColumnShown(column));
-  }
-
-  private optionalColumnShown(column: ListColumn): boolean {
-    return (column.optional === 'show') !== this.state().shownOptionalColumns().includes(column.name);
-  }
-
-  private fieldNamesOf(viewType: string, arch: ArchElement): string[] {
-    if (viewType !== 'list') {
-      return CardFields.buildCardFields(arch, this.fields()).map((entry) => entry.name);
-    }
-    const names = new Set<string>();
-    for (const column of this.shownColumnsOf(arch)) {
-      names.add(column.name);
-      if (column.imageField) {
-        names.add(column.imageField);
-      }
-      if (column.presentation.currencyField) {
-        names.add(column.presentation.currencyField);
-      }
-      for (const dependency of column.field.depends ?? []) {
-        names.add(dependency.split('.')[0] ?? dependency);
-      }
-    }
-    return [...names].filter((name) => this.fields()[name] !== undefined);
-  }
-
-  private recordsQueryOf(fieldNames: string[]) {
-    const order = this.state().order();
-    return this.recordApi.searchReadQuery(this.model(), {
-      domain: this.domain(),
-      fields: fieldNames,
-      ...(order ? { order } : {}),
-      limit: CollectionState.pageSize,
-      offset: this.state().offset(),
-      count_limit: CollectionState.countLimit,
-      context: this.searchContext.context(),
-    });
-  }
-
-  private groupsQueryOf(columns: readonly ListColumn[]) {
-    return this.recordApi.readGroupQuery(this.model(), {
-      domain: this.domain(),
-      groupby: this.state().groupBy()?.groupBy ?? '',
-      aggregates: columns.filter((column) => column.aggregate !== null).map((column) => column.name),
-      context: this.searchContext.context(),
-    });
-  }
-
   movePage(step: number): void {
     const offset = this.state().offset() + step * CollectionState.pageSize;
     this.state().offset.set(Math.max(0, offset));
@@ -350,9 +296,7 @@ export class CollectionController {
   }
 
   toggleOptionalColumn(columnName: string): void {
-    this.state().shownOptionalColumns.update((names) =>
-      names.includes(columnName) ? names.filter((name) => name !== columnName) : [...names, columnName],
-    );
+    this.columnChoice.toggle(columnName);
   }
 
   openRecord(opening: RecordOpening): void {
