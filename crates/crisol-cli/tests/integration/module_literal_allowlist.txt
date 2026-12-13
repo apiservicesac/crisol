@@ -6,11 +6,8 @@
 # add a line. `make snapshots` lowers or removes the entries that shrank.
 #
 # <count> <file> <word>
-1 crates/crisol-jobs/src/models/cron.rs base.autovacuum
-1 crates/crisol-jobs/src/models/job.rs base.autovacuum
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.access
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.model.access
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.rule
-1 crates/crisol-macros/src/model_delegation.rs res.partner
 1 crates/crisol-test-fixtures/src/sales/company.rs res.company
 1 crates/crisol-test-fixtures/src/sales/partner.rs res.partner

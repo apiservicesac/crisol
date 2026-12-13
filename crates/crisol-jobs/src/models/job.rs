@@ -13,7 +13,7 @@ pub struct Job {
     pub name: String,
     #[field(
         string = "Handler",
-        help = "The job handler that runs the job, registered by a module (base.autovacuum).",
+        help = "The job handler that runs the job, registered by a module under <module>.<name>.",
         required,
         index
     )]

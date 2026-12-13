@@ -22,7 +22,7 @@ pub struct Cron {
     pub name: String,
     #[field(
         string = "Handler",
-        help = "The job handler the action runs, registered by a module (base.autovacuum).",
+        help = "The job handler the action runs, registered by a module under <module>.<name>.",
         selection = "handler_get",
         required
     )]

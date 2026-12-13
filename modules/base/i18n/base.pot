@@ -17457,13 +17457,15 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_job__handler
 msgid ""
-"The job handler that runs the job, registered by a module (base.autovacuum)."
+"The job handler that runs the job, registered by a module under "
+"<module>.<name>."
 msgstr ""
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_cron__handler
 msgid ""
-"The job handler the action runs, registered by a module (base.autovacuum)."
+"The job handler the action runs, registered by a module under "
+"<module>.<name>."
 msgstr ""
 
 #. module: base

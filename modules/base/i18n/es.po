@@ -18042,18 +18042,20 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_job__handler
 msgid ""
-"The job handler that runs the job, registered by a module (base.autovacuum)."
+"The job handler that runs the job, registered by a module under "
+"<module>.<name>."
 msgstr ""
-"El controlador que ejecuta el trabajo, registrado por un módulo "
-"(base.autovacuum)."
+"El controlador que ejecuta el trabajo, registrado por un módulo como "
+"<módulo>.<nombre>."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_cron__handler
 msgid ""
-"The job handler the action runs, registered by a module (base.autovacuum)."
+"The job handler the action runs, registered by a module under "
+"<module>.<name>."
 msgstr ""
-"El controlador que ejecuta la acción, registrado por un módulo "
-"(base.autovacuum)."
+"El controlador que ejecuta la acción, registrado por un módulo como "
+"<módulo>.<nombre>."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_job__user_id

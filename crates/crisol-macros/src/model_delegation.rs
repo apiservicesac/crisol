@@ -9,12 +9,8 @@ pub(crate) struct ModelDelegation {
 impl ModelDelegation {
     pub(crate) fn parse(literal: LitStr) -> syn::Result<Self> {
         let value = literal.value();
-        let invalid = || {
-            syn::Error::new_spanned(
-                &literal,
-                "`inherits` takes \"parent.model:link_field\", e.g. \"res.partner:partner_id\"",
-            )
-        };
+        let invalid =
+            || syn::Error::new_spanned(&literal, "`inherits` takes \"parent.model:link_field\"");
         let (parent_model, link_field) = value.split_once(':').ok_or_else(invalid)?;
         let (parent_model, link_field) = (parent_model.trim(), link_field.trim());
         if parent_model.is_empty() || link_field.is_empty() || link_field.contains('.') {
