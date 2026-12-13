@@ -1,12 +1,12 @@
 use sqlx::Row;
 
+use crate::sql::TableAlias;
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, OrmError, RelatedTrigger};
 
 pub(crate) struct RelatedRefresher;
 
 impl RelatedRefresher {
-    pub(crate) const SOURCE_ALIAS: &'static str = "c";
     pub(crate) const JOIN_ALIAS_PREFIX: &'static str = "j";
 
     pub(crate) async fn refresh(
@@ -25,7 +25,7 @@ impl RelatedRefresher {
         };
         let mut joins = Vec::new();
         let mut current = schema;
-        let mut current_alias = Self::SOURCE_ALIAS.to_owned();
+        let mut current_alias = TableAlias::SOURCE.to_owned();
         let mut filter_alias = current_alias.clone();
         for (depth, hop) in related.path.links().enumerate() {
             let link = current.field(hop)?;
@@ -53,7 +53,7 @@ impl RelatedRefresher {
              FROM {table} {source} {joins} WHERE {filter} = ANY({placeholder})) v \
              WHERE t.\"id\" = v.\"id\" AND t.{column} IS DISTINCT FROM v.value RETURNING t.\"id\"",
             table = SqlIdentifier::quote(&schema.table)?,
-            source = Self::SOURCE_ALIAS,
+            source = TableAlias::SOURCE,
             value = SqlIdentifier::qualified(&current_alias, related.path.last())?,
             joins = joins.join(" "),
             filter = SqlIdentifier::qualified(&filter_alias, "id")?,

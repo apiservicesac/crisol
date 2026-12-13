@@ -1,3 +1,4 @@
+use crisol_orm::sql::TableAlias;
 use crisol_orm::sql::{SqlFragment, SqlParameters};
 
 pub struct PredicateAlgebra;
@@ -25,7 +26,7 @@ impl PredicateAlgebra {
             return SqlFragment::constant(true);
         }
         let mut parameters = SqlParameters::new();
-        let sql = parameters.append(part, SqlFragment::ALIAS);
+        let sql = parameters.append(part, TableAlias::RULE_TARGET);
         SqlFragment::new(format!("NOT COALESCE(({sql}), FALSE)"), parameters)
     }
 
@@ -39,7 +40,7 @@ impl PredicateAlgebra {
             .map(|part| {
                 format!(
                     "COALESCE(({}), FALSE)",
-                    parameters.append(part, SqlFragment::ALIAS)
+                    parameters.append(part, TableAlias::RULE_TARGET)
                 )
             })
             .collect();

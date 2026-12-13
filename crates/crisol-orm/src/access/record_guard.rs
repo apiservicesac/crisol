@@ -4,14 +4,13 @@ use sqlx::Row;
 
 use super::{AccessRule, Operation};
 use crate::records::CompanyRule;
+use crate::sql::TableAlias;
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
 pub(crate) struct RecordGuard;
 
 impl RecordGuard {
-    pub(crate) const ALIAS: &'static str = "r0";
-
     pub(crate) async fn rules(
         environment: &mut Environment,
         model: &str,
@@ -76,7 +75,7 @@ impl RecordGuard {
         let sql = format!(
             "SELECT {alias}.\"id\" FROM {} {alias} WHERE {alias}.\"id\" = ANY({placeholder}) AND NOT ({condition})",
             SqlIdentifier::quote(&schema.table)?,
-            alias = Self::ALIAS
+            alias = TableAlias::GUARD
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
@@ -95,7 +94,7 @@ impl RecordGuard {
         let mut conditions = Vec::new();
         if let Some(company) = CompanyRule::condition(
             schema,
-            Self::ALIAS,
+            TableAlias::GUARD,
             environment.context().company_ids(),
             parameters,
         )? {
@@ -105,7 +104,7 @@ impl RecordGuard {
             if let Some(predicate) = rule.record_predicate() {
                 conditions.push(format!(
                     "COALESCE(({}), FALSE)",
-                    parameters.append(predicate, Self::ALIAS)
+                    parameters.append(predicate, TableAlias::GUARD)
                 ));
             }
         }

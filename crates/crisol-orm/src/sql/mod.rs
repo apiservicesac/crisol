@@ -9,6 +9,7 @@ mod sql_identifier;
 mod sql_parameters;
 mod sql_piece;
 mod sql_statement;
+mod table_alias;
 mod translated_text;
 
 pub(crate) use column_type::ColumnType;
@@ -22,4 +23,5 @@ pub use sql_identifier::SqlIdentifier;
 pub use sql_parameters::SqlParameters;
 use sql_piece::SqlPiece;
 pub use sql_statement::SqlStatement;
+pub use table_alias::TableAlias;
 pub use translated_text::TranslatedText;

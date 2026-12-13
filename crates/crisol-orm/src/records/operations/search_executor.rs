@@ -5,6 +5,7 @@ use sqlx::Row;
 
 use crate::access::{Operation, ReadAccess, RecordGuard, SearchPaths};
 use crate::records::{CompanyRule, HierarchyResolver};
+use crate::sql::TableAlias;
 use crate::sql::{
     DomainCompiler, OrderClause, SqlFragment, SqlIdentifier, SqlParameters, SqlStatement,
 };
@@ -13,8 +14,6 @@ use crate::{Environment, ModelSchema, OrmError, SearchOptions};
 pub(crate) struct SearchExecutor;
 
 impl SearchExecutor {
-    pub(crate) const ALIAS: &'static str = "t0";
-
     pub(crate) async fn search(
         environment: &mut Environment,
         model: &str,
@@ -37,7 +36,7 @@ impl SearchExecutor {
         let mut order_clause = OrderClause::new(&registry, &mut parameters, &language);
         let order = order_clause.compile(
             schema,
-            Self::ALIAS,
+            TableAlias::SEARCH,
             options.order.as_ref().unwrap_or(&schema.order),
         )?;
         let joins = order_clause.joins();
@@ -49,9 +48,9 @@ impl SearchExecutor {
         });
         let sql = format!(
             "SELECT {}.\"id\" FROM {} {}{joins} WHERE {condition} ORDER BY {order}{limit}{offset}",
-            Self::ALIAS,
+            TableAlias::SEARCH,
             SqlIdentifier::quote(&schema.table)?,
-            Self::ALIAS
+            TableAlias::SEARCH
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
@@ -85,12 +84,12 @@ impl SearchExecutor {
                 let limit = parameters.push_integer(limit);
                 format!(
                     "SELECT count(*) FROM (SELECT 1 FROM {table} {} WHERE {condition} LIMIT {limit}) counted",
-                    Self::ALIAS
+                    TableAlias::SEARCH
                 )
             }
             None => format!(
                 "SELECT count(*) FROM {table} {} WHERE {condition}",
-                Self::ALIAS
+                TableAlias::SEARCH
             ),
         };
         let rows = environment
@@ -187,10 +186,10 @@ impl SearchExecutor {
         let mut condition =
             DomainCompiler::new(registry, parameters, environment.context().language())
                 .with_read_access(access)
-                .compile(schema, Self::ALIAS, &domain)?;
+                .compile(schema, TableAlias::SEARCH, &domain)?;
         if let Some(rule) = CompanyRule::condition(
             schema,
-            Self::ALIAS,
+            TableAlias::SEARCH,
             environment.context().company_ids(),
             parameters,
         )? {
@@ -199,7 +198,7 @@ impl SearchExecutor {
         if let Some(predicate) = access.record_predicate() {
             condition = format!(
                 "{condition} AND COALESCE(({}), FALSE)",
-                parameters.append(predicate, Self::ALIAS)
+                parameters.append(predicate, TableAlias::SEARCH)
             );
         }
         Ok(condition)

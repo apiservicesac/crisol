@@ -1,7 +1,8 @@
 use crisol_orm::sql::{ColumnValues, SqlFragment, SqlIdentifier, SqlParameters};
 use crisol_orm::{Environment, Operation};
 
-use crate::{GrantCompiler, PermissionPolicy, PredicateAlgebra, SecurityError};
+use crate::{PermissionPolicy, PredicateAlgebra, SecurityError};
+use crisol_orm::sql::TableAlias;
 
 pub struct DocumentRule;
 
@@ -24,8 +25,8 @@ impl DocumentRule {
     ) -> Result<SqlFragment, SecurityError> {
         let registry = environment.registry().clone();
         let record_operation = Self::record_operation(operation);
-        let res_model = SqlIdentifier::qualified(SqlFragment::ALIAS, model_field)?;
-        let res_id = SqlIdentifier::qualified(SqlFragment::ALIAS, id_field)?;
+        let res_model = SqlIdentifier::qualified(TableAlias::RULE_TARGET, model_field)?;
+        let res_id = SqlIdentifier::qualified(TableAlias::RULE_TARGET, id_field)?;
         let mut unrestricted = Vec::new();
         let mut parts = Vec::new();
         for schema in registry.models() {
@@ -48,11 +49,11 @@ impl DocumentRule {
             };
             let mut parameters = SqlParameters::new();
             let model = parameters.push_text(schema.name());
-            let condition = parameters.append(record_predicate, GrantCompiler::RELATED_ALIAS);
+            let condition = parameters.append(record_predicate, TableAlias::RELATED);
             parts.push(SqlFragment::new(
                 format!(
                     "({res_model} = {model} AND {res_id} IN (SELECT {alias}.\"id\" FROM {table} {alias} WHERE COALESCE(({condition}), FALSE)))",
-                    alias = GrantCompiler::RELATED_ALIAS,
+                    alias = TableAlias::RELATED,
                     table = SqlIdentifier::quote(schema.table())?,
                 ),
                 parameters,

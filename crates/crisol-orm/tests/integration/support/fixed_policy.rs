@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use crisol_core::BoxFuture;
+use crisol_orm::sql::TableAlias;
 use crisol_orm::sql::{SqlFragment, SqlParameters};
 use crisol_orm::{
     AccessPolicy, AccessRule, Environment, FieldAccess, FieldAccessLevel, Operation, OrmError,
@@ -16,7 +17,7 @@ impl FixedPolicy {
         let mut parameters = SqlParameters::new();
         let placeholder = parameters.push_text(&self.city);
         SqlFragment::new(
-            format!("{}.\"city\" = {placeholder}", SqlFragment::ALIAS),
+            format!("{}.\"city\" = {placeholder}", TableAlias::RULE_TARGET),
             parameters,
         )
     }

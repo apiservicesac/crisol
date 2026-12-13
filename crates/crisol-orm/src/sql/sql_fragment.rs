@@ -1,4 +1,5 @@
 use super::{SqlParameters, SqlPiece};
+use crate::sql::TableAlias;
 
 #[derive(Debug, Clone)]
 pub struct SqlFragment {
@@ -7,7 +8,6 @@ pub struct SqlFragment {
 }
 
 impl SqlFragment {
-    pub const ALIAS: &'static str = "crisol_rule_target";
     const TRUE: &'static str = "TRUE";
     const FALSE: &'static str = "FALSE";
 
@@ -34,7 +34,7 @@ impl SqlFragment {
     }
 
     pub fn sql(&self) -> String {
-        self.render(0, Self::ALIAS)
+        self.render(0, TableAlias::RULE_TARGET)
     }
 
     pub(crate) fn parameters(&self) -> &SqlParameters {
@@ -61,7 +61,7 @@ impl SqlFragment {
         let mut text = String::new();
         let mut rest = sql;
         while let Some(character) = rest.chars().next() {
-            if let Some(after) = rest.strip_prefix(Self::ALIAS) {
+            if let Some(after) = rest.strip_prefix(TableAlias::RULE_TARGET) {
                 Self::flush(&mut pieces, &mut text);
                 pieces.push(SqlPiece::Alias);
                 rest = after;

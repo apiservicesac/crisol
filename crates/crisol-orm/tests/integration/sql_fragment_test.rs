@@ -1,3 +1,4 @@
+use crisol_orm::sql::TableAlias;
 use crisol_orm::sql::{SqlFragment, SqlParameters};
 
 #[test]
@@ -8,7 +9,7 @@ fn a_fragment_renumbers_its_parameters_and_names_its_alias_where_it_is_embedded(
     let fragment = SqlFragment::new(
         format!(
             "{alias}.\"id\" = {first} AND {alias}.\"city\" = {second}",
-            alias = SqlFragment::ALIAS
+            alias = TableAlias::RULE_TARGET
         ),
         own,
     );
@@ -21,7 +22,7 @@ fn a_fragment_renumbers_its_parameters_and_names_its_alias_where_it_is_embedded(
         fragment.sql(),
         format!(
             "{alias}.\"id\" = $1 AND {alias}.\"city\" = $2",
-            alias = SqlFragment::ALIAS
+            alias = TableAlias::RULE_TARGET
         )
     );
 }

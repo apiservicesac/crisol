@@ -1,5 +1,6 @@
 use crate::models::BaseGroups;
 use crisol_core::{BoxFuture, FieldKind, Value};
+use crisol_orm::sql::TableAlias;
 use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters};
 use crisol_orm::{Attachment, Environment, ModelSchema, Operation};
 use crisol_security::{
@@ -49,7 +50,7 @@ impl AttachmentRule {
         environment: &mut Environment,
         subject: &PermissionSubject,
     ) -> Result<SqlFragment, SecurityError> {
-        let res_id = SqlIdentifier::qualified(SqlFragment::ALIAS, Self::RES_ID)?;
+        let res_id = SqlIdentifier::qualified(TableAlias::RULE_TARGET, Self::RES_ID)?;
         let unattached = SqlFragment::new(
             format!("({res_id} IS NULL OR {res_id} = 0)"),
             SqlParameters::new(),
@@ -75,7 +76,7 @@ impl AttachmentRule {
         Ok(SqlFragment::new(
             format!(
                 "{} = {placeholder}",
-                SqlIdentifier::qualified(SqlFragment::ALIAS, column)?
+                SqlIdentifier::qualified(TableAlias::RULE_TARGET, column)?
             ),
             parameters,
         ))

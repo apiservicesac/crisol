@@ -3,12 +3,11 @@ use crisol_orm::sql::{DomainCompiler, SqlFragment, SqlIdentifier, SqlParameters}
 use crisol_orm::{AccessRule, Environment, ModelSchema};
 
 use crate::{DomainPlaceholders, GrantRow, PermissionSubject, RelatedTarget, SecurityError};
+use crisol_orm::sql::TableAlias;
 
 pub(crate) struct GrantCompiler;
 
 impl GrantCompiler {
-    pub(crate) const RELATED_ALIAS: &'static str = "related_record";
-
     pub(crate) fn company(
         schema: &ModelSchema,
         subject: &PermissionSubject,
@@ -17,7 +16,7 @@ impl GrantCompiler {
             return Ok(SqlFragment::constant(true));
         };
         let mut parameters = SqlParameters::new();
-        let column = SqlIdentifier::qualified(SqlFragment::ALIAS, company_field)?;
+        let column = SqlIdentifier::qualified(TableAlias::RULE_TARGET, company_field)?;
         let company = parameters.push_value(
             &FieldKind::Integer,
             &Value::Integer(subject.user.company_id),
@@ -33,7 +32,7 @@ impl GrantCompiler {
         subject: &PermissionSubject,
     ) -> Result<SqlFragment, SecurityError> {
         let mut parameters = SqlParameters::new();
-        let column = SqlIdentifier::qualified(SqlFragment::ALIAS, schema.owner_field())?;
+        let column = SqlIdentifier::qualified(TableAlias::RULE_TARGET, schema.owner_field())?;
         let user =
             parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user.user_id))?;
         Ok(SqlFragment::new(format!("{column} = {user}"), parameters))
@@ -49,16 +48,16 @@ impl GrantCompiler {
             return Ok(SqlFragment::constant(false));
         }
         let mut parameters = SqlParameters::new();
-        let column = SqlIdentifier::qualified(SqlFragment::ALIAS, &schema.field(field)?.name)?;
+        let column = SqlIdentifier::qualified(TableAlias::RULE_TARGET, &schema.field(field)?.name)?;
         let sql = match parent_rule.record_predicate() {
             None => format!("{column} IS NOT NULL"),
             Some(predicate) => {
-                let condition = parameters.append(predicate, Self::RELATED_ALIAS);
+                let condition = parameters.append(predicate, TableAlias::RELATED);
                 format!(
                     "{column} IN (SELECT {}.\"id\" FROM {} {} WHERE COALESCE(({condition}), FALSE))",
-                    Self::RELATED_ALIAS,
+                    TableAlias::RELATED,
                     SqlIdentifier::quote(parent_schema.table())?,
-                    Self::RELATED_ALIAS
+                    TableAlias::RELATED
                 )
             }
         };
@@ -83,7 +82,7 @@ impl GrantCompiler {
         let mut parameters = SqlParameters::new();
         let sql = DomainCompiler::new(&registry, &mut parameters, &subject.user.language).compile(
             schema,
-            SqlFragment::ALIAS,
+            TableAlias::RULE_TARGET,
             &domain,
         )?;
         Ok(SqlFragment::new(sql, parameters))

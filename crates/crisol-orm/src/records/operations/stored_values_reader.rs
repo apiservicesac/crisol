@@ -5,6 +5,7 @@ use crisol_core::{FieldDefinition, FieldKind, FieldValues, Value};
 use sqlx::Row;
 
 use crate::access::{AccessRule, RecordGuard};
+use crate::sql::TableAlias;
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, FieldAttachments, ModelSchema, OrmError};
 
@@ -36,7 +37,7 @@ impl StoredValuesReader {
             "SELECT {} FROM {} {alias} WHERE {alias}.\"id\" = ANY({placeholder})",
             selected.join(", "),
             SqlIdentifier::quote(&schema.table)?,
-            alias = RecordGuard::ALIAS
+            alias = TableAlias::GUARD
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))

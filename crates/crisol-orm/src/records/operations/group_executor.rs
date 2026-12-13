@@ -6,6 +6,7 @@ use crisol_core::{
 use sqlx::Row;
 
 use crate::records::{GroupRow, HierarchyResolver, SearchExecutor};
+use crate::sql::TableAlias;
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, OrmError};
 
@@ -36,7 +37,7 @@ impl GroupExecutor {
         }
         let granularity = group_by.granularity_for(&field.kind)?;
         let mut parameters = SqlParameters::new();
-        let mut column = SqlIdentifier::qualified(SearchExecutor::ALIAS, field_name)?;
+        let mut column = SqlIdentifier::qualified(TableAlias::SEARCH, field_name)?;
         if field.translation.is_translated() {
             column = TranslatedText::expression(
                 &column,
@@ -63,7 +64,7 @@ impl GroupExecutor {
             "SELECT {} FROM {} {} WHERE {condition} GROUP BY 1 ORDER BY 1 NULLS LAST",
             selected.join(", "),
             SqlIdentifier::quote(&schema.table)?,
-            SearchExecutor::ALIAS
+            TableAlias::SEARCH
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
@@ -124,7 +125,7 @@ impl GroupExecutor {
     }
 
     fn sum_expression(field: &FieldDefinition) -> Result<String, CrisolError> {
-        let column = SqlIdentifier::qualified(SearchExecutor::ALIAS, &field.name)?;
+        let column = SqlIdentifier::qualified(TableAlias::SEARCH, &field.name)?;
         match field.kind {
             FieldKind::Integer => Ok(format!("COALESCE(sum({column}), 0)::bigint")),
             FieldKind::Float => Ok(format!("COALESCE(sum({column}), 0)::double precision")),

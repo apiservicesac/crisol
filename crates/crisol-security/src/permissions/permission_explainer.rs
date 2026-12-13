@@ -10,6 +10,7 @@ use crate::{
     GrantVerdict, PermissionEngine, PermissionPolicy, PermissionSubject, SecurityError,
     UserContextLoader,
 };
+use crisol_orm::sql::TableAlias;
 
 pub struct PermissionExplainer;
 
@@ -163,7 +164,7 @@ impl PermissionExplainer {
             "SELECT {} FROM {} {alias} WHERE {alias}.\"id\" = {id}",
             columns.join(", "),
             SqlIdentifier::quote(schema.table())?,
-            alias = SqlFragment::ALIAS
+            alias = TableAlias::RULE_TARGET
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
@@ -184,7 +185,7 @@ impl PermissionExplainer {
     fn column(fragment: &SqlFragment, parameters: &mut SqlParameters) -> String {
         format!(
             "COALESCE(({}), FALSE)",
-            parameters.append(fragment, SqlFragment::ALIAS)
+            parameters.append(fragment, TableAlias::RULE_TARGET)
         )
     }
 
@@ -196,7 +197,7 @@ impl PermissionExplainer {
         let Some(company_field) = schema.company_field() else {
             return Ok("TRUE".to_owned());
         };
-        let column = SqlIdentifier::qualified(SqlFragment::ALIAS, company_field)?;
+        let column = SqlIdentifier::qualified(TableAlias::RULE_TARGET, company_field)?;
         let companies = parameters.push_ids(&subject.user.company_ids);
         Ok(format!("({column} IS NULL OR {column} = ANY({companies}))"))
     }

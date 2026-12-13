@@ -1,7 +1,7 @@
 use axum::Json;
 use axum::extract::{Path, State};
 use crisol_orm::Operation;
-use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters, SqlStatement};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_security::{Grant, GrantLoader, PermissionExplainer, UserContextLoader};
 use serde_json::{Value as JsonValue, json};
 use sqlx::Row;
@@ -9,6 +9,7 @@ use sqlx::Row;
 use crate::request_scope::RequestScope;
 use crate::requests::{ExplainRequest, SimulateRequest};
 use crate::{ApiError, ApiResult, ServerState};
+use crisol_orm::sql::TableAlias;
 
 pub(crate) struct PermissionEndpoints;
 
@@ -145,11 +146,11 @@ impl PermissionEndpoints {
             .grant_records(&mut scope.environment, &grant.model, &operation, &grant)
             .await?;
         let mut parameters = SqlParameters::new();
-        let condition = parameters.append(&fragment, SqlFragment::ALIAS);
+        let condition = parameters.append(&fragment, TableAlias::RULE_TARGET);
         let sql = format!(
             "EXPLAIN (FORMAT JSON) SELECT {alias}.\"id\" FROM {} {alias} WHERE COALESCE(({condition}), FALSE)",
             SqlIdentifier::quote(schema.table())?,
-            alias = SqlFragment::ALIAS
+            alias = TableAlias::RULE_TARGET
         );
         let rows = scope
             .environment
