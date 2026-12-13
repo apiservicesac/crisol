@@ -1,4 +1,6 @@
-use crisol_module_base::services::{ActionResponse, DisplayNotification, WindowResponse};
+use crisol_module_base::services::{
+    ActionResponse, DisplayNotification, UrlResponse, UrlTarget, WindowResponse,
+};
 use serde_json::json;
 
 #[test]
@@ -49,4 +51,18 @@ fn a_window_names_only_what_it_was_given() {
             "context": { "dialog_size": "medium" },
         })
     );
+}
+
+#[test]
+fn url_actions_carry_the_link_and_how_to_open_it() {
+    assert_eq!(
+        ActionResponse::Url(UrlResponse::new(
+            "/reports/jobs/7/content",
+            UrlTarget::Download
+        ))
+        .to_json(),
+        json!({ "type": "ir.actions.act_url", "url": "/reports/jobs/7/content", "target": "download" })
+    );
+    assert_eq!(UrlTarget::parse("self"), UrlTarget::ThisWindow);
+    assert_eq!(UrlTarget::parse("anything"), UrlTarget::NewWindow);
 }

@@ -436,10 +436,22 @@ msgid "Action Description"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_act_url__name
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__name
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__name
 #: model:ir.model.fields,field_description:base.field_ir_cron__name
 msgid "Action Name"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_act_url__target
+msgid "Action Target"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_ir_actions_act_url
+#: model:ir.model.fields,field_description:base.field_ir_actions_act_url__url
+msgid "Action URL"
 msgstr ""
 
 #. module: base
@@ -4502,6 +4514,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_job__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
 #: model:ir.model.fields,field_description:base.field_decimal_precision__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_actions_act_url__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__create_uid
@@ -4563,6 +4576,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_job__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
 #: model:ir.model.fields,field_description:base.field_decimal_precision__create_date
+#: model:ir.model.fields,field_description:base.field_ir_actions_act_url__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__create_date
@@ -5583,6 +5597,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ie_29
 msgid "Down"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_act_url__target__download
+msgid "Download"
 msgstr ""
 
 #. module: base
@@ -7727,6 +7746,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_job__id
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
 #: model:ir.model.fields,field_description:base.field_decimal_precision__id
+#: model:ir.model.fields,field_description:base.field_ir_actions_act_url__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__id
@@ -9813,6 +9833,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_job__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
 #: model:ir.model.fields,field_description:base.field_decimal_precision__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_actions_act_url__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__write_uid
@@ -9874,6 +9895,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_job__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
 #: model:ir.model.fields,field_description:base.field_decimal_precision__write_date
+#: model:ir.model.fields,field_description:base.field_ir_actions_act_url__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_report__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__write_date
@@ -10214,6 +10236,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__link_field_id
 msgid "Link Field"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_act_url__url
+msgid "Link the action opens: an https address or a path of this server"
 msgstr ""
 
 #. module: base
@@ -12152,6 +12179,7 @@ msgid "New Valley"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_act_url__target__new
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_act_window__target__new
 msgid "New Window"
 msgstr ""
@@ -12159,6 +12187,13 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_act_window__target
 msgid "New Window opens the action in a dialog, as wizards"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_act_url__target
+msgid ""
+"New Window opens the link in a new tab, This Window replaces the page, "
+"Download saves the file"
 msgstr ""
 
 #. module: base
@@ -17924,6 +17959,11 @@ msgid "This ISO code is the name of po files to use for translations"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_actions_act_url__target__self
+msgid "This Window"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_partner_bank__allow_out_payment
 msgid "This account can be used for outgoing payments"
 msgstr ""
@@ -18499,6 +18539,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_search
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "URL"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_url_action_system
+msgid "URL actions for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_url_action_user
+msgid "URL actions for users"
 msgstr ""
 
 #. module: base

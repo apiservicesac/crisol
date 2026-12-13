@@ -32,7 +32,8 @@ use crate::models::{
     Group, GroupPrivilege, IdentityCheckWizard, JobUser, LanguageFormatFields, MailServer, Menu,
     ModuleButtons, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner, PartnerBank,
     PartnerCategory, PartnerIndustry, ReflectedFieldAccess, ReportAction, Sequence,
-    SequenceDateRange, ServerAction, SessionUser, User, UserLog, UserSettings, WindowAction,
+    SequenceDateRange, ServerAction, SessionUser, UrlAction, User, UserLog, UserSettings,
+    WindowAction,
 };
 use crate::routes::{
     NavigationRoute, PrintJobContentRoute, PrintJobRoute, PrivilegesRoute, ReportPrintRoute,
@@ -165,6 +166,7 @@ impl BaseModule {
         registry.model(PaperFormat::definition());
         registry.model(ReportAction::definition());
         registry.model(ServerAction::definition());
+        registry.model(UrlAction::definition());
     }
 
     fn register_methods(registry: &mut RegistryBuilder) {

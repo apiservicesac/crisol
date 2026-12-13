@@ -1,6 +1,6 @@
 use serde_json::{Value as Json, json};
 
-use super::{DisplayNotification, WindowResponse};
+use super::{DisplayNotification, UrlResponse, WindowResponse};
 use crate::models::WindowAction;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -9,6 +9,7 @@ pub enum ActionResponse {
     Reload,
     Notification(DisplayNotification),
     Window(WindowResponse),
+    Url(UrlResponse),
     Client { tag: &'static str, params: Json },
 }
 
@@ -29,6 +30,7 @@ impl ActionResponse {
                 "params": notification.to_json(),
             }),
             Self::Window(window) => window.to_json(),
+            Self::Url(url) => url.to_json(),
             Self::Client { tag, params } => {
                 json!({ "type": Self::CLIENT_TYPE, "tag": tag, "params": params })
             }

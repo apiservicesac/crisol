@@ -87,7 +87,7 @@
         "domain": null,
         "effect": "allow",
         "group_id": 6,
-        "id": 87,
+        "id": 89,
         "matches": null,
         "name": "Exportar para usuarios autorizados",
         "operations": [
@@ -102,7 +102,7 @@
         "domain": null,
         "effect": "allow",
         "group_id": 2,
-        "id": 88,
+        "id": 90,
         "matches": null,
         "name": "Imprimir para usuarios",
         "operations": [
