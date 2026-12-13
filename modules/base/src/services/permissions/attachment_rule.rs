@@ -1,28 +1,28 @@
-use crisol_core::{BaseGroups, FieldKind, Value};
+use crisol_core::{BaseGroups, BoxFuture, FieldKind, Value};
 use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters};
 use crisol_orm::{Attachment, Environment, ModelSchema, Operation};
-
-use crate::{
-    DocumentRule, GrantCompiler, PermissionPolicy, PermissionSubject, PredicateAlgebra,
+use crisol_security::{
+    DocumentRule, PermissionPolicy, PermissionSubject, PredicateAlgebra, RuleExtension,
     SecurityError,
 };
 
-pub(crate) struct AttachmentRule;
+pub struct AttachmentRule;
 
 impl AttachmentRule {
-    pub(crate) const RES_MODEL: &'static str = "res_model";
-    pub(crate) const RES_ID: &'static str = "res_id";
+    const RES_MODEL: &'static str = "res_model";
+    const RES_ID: &'static str = "res_id";
+    const PUBLIC: &'static str = "public";
 
-    pub(crate) async fn predicate(
+    async fn predicate(
         policy: &PermissionPolicy,
         environment: &mut Environment,
         operation: &Operation,
         depth: usize,
     ) -> Result<SqlFragment, SecurityError> {
         let mut parts = vec![Self::own(environment, policy.subject()).await?];
-        if GrantCompiler::parent_operation(operation) == Operation::Read {
+        if DocumentRule::record_operation(operation) == Operation::Read {
             parts.push(Self::column_is(
-                "public",
+                Self::PUBLIC,
                 &FieldKind::Boolean,
                 &Value::Boolean(true),
             )?);
@@ -86,5 +86,21 @@ impl AttachmentRule {
     ) -> Result<bool, SecurityError> {
         let system = environment.reference_optional(&BaseGroups::SYSTEM).await?;
         Ok(system.is_some_and(|group_id| subject.user.group_ids.contains(&group_id)))
+    }
+}
+
+impl RuleExtension for AttachmentRule {
+    fn model(&self) -> &str {
+        Attachment::NAME
+    }
+
+    fn predicate<'a>(
+        &'a self,
+        policy: &'a PermissionPolicy,
+        environment: &'a mut Environment,
+        operation: &'a Operation,
+        depth: usize,
+    ) -> BoxFuture<'a, Result<SqlFragment, SecurityError>> {
+        Box::pin(Self::predicate(policy, environment, operation, depth))
     }
 }

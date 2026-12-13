@@ -1,6 +1,6 @@
 use crisol_core::{DomainParser, FieldKind, Value};
 use crisol_orm::sql::{DomainCompiler, SqlFragment, SqlIdentifier, SqlParameters};
-use crisol_orm::{AccessRule, Environment, ModelSchema, Operation};
+use crisol_orm::{AccessRule, Environment, ModelSchema};
 
 use crate::{DomainPlaceholders, GrantRow, PermissionSubject, RelatedTarget, SecurityError};
 
@@ -108,13 +108,6 @@ impl GrantCompiler {
                 "permission `{}`: `{field_name}` is not a stored many2one nor a record reference of `{}`",
                 grant.name, schema.name
             ))),
-        }
-    }
-
-    pub(crate) fn parent_operation(operation: &Operation) -> Operation {
-        match operation {
-            Operation::Read | Operation::Export | Operation::Print => Operation::Read,
-            _ => Operation::Write,
         }
     }
 }

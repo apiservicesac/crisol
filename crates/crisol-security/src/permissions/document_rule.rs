@@ -3,10 +3,17 @@ use crisol_orm::{Environment, Operation};
 
 use crate::{GrantCompiler, PermissionPolicy, PredicateAlgebra, SecurityError};
 
-pub(crate) struct DocumentRule;
+pub struct DocumentRule;
 
 impl DocumentRule {
-    pub(crate) async fn predicate(
+    pub fn record_operation(operation: &Operation) -> Operation {
+        match operation {
+            Operation::Read | Operation::Export | Operation::Print => Operation::Read,
+            _ => Operation::Write,
+        }
+    }
+
+    pub async fn predicate(
         policy: &PermissionPolicy,
         environment: &mut Environment,
         own_model: &str,
@@ -16,7 +23,7 @@ impl DocumentRule {
         depth: usize,
     ) -> Result<SqlFragment, SecurityError> {
         let registry = environment.registry().clone();
-        let record_operation = GrantCompiler::parent_operation(operation);
+        let record_operation = Self::record_operation(operation);
         let res_model = SqlIdentifier::qualified(SqlFragment::ALIAS, model_field)?;
         let res_id = SqlIdentifier::qualified(SqlFragment::ALIAS, id_field)?;
         let mut unrestricted = Vec::new();

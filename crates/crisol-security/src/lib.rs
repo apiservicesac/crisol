@@ -25,14 +25,12 @@ pub use identity::{
     ApiKeyHolder, Identities, IdentityProvider, Membership, SessionIdentity, StoredCredentials,
 };
 pub use models::{FieldPermission, Grant, PermissionState, Session};
-pub(crate) use permissions::AttachmentRule;
-pub(crate) use permissions::DocumentRule;
 pub(crate) use permissions::FieldAccessLoader;
 pub(crate) use permissions::RelatedTarget;
 pub use permissions::{
-    AccessDecision, AccessExplanation, AccessReason, DomainPlaceholders, ModelPermissions,
-    PermissionCache, PermissionCacheKey, PermissionEngine, PermissionExplainer,
-    PermissionGeneration, PermissionPolicy, PredicateAlgebra,
+    AccessDecision, AccessExplanation, AccessReason, DocumentRule, DomainPlaceholders,
+    ModelPermissions, PermissionCache, PermissionCacheKey, PermissionEngine, PermissionExplainer,
+    PermissionGeneration, PermissionPolicy, PredicateAlgebra, RuleExtension, RuleExtensions,
 };
 pub use security_error::SecurityError;
 pub use security_schema::SecuritySchema;

@@ -15,7 +15,7 @@ pub use currencies::{CompanyRates, CurrencyFormat};
 pub use languages::{LanguageActivation, LanguageFormats, TimezoneOffset, Timezones};
 pub use mail_servers::MailServerSettings;
 pub use partners::{AddressLayout, PartnerAddress, PartnerDuplicates};
-pub use permissions::FieldAccessLink;
+pub use permissions::{AttachmentRule, FieldAccessLink};
 pub use precisions::DecimalPrecisions;
 pub use qweb::{
     HtmlFragment, QwebFieldFormatter, QwebRendering, QwebTemplateCache, QwebTemplateStore,

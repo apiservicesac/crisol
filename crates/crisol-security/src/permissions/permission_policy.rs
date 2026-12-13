@@ -3,15 +3,13 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use crisol_core::BoxFuture;
 use crisol_orm::sql::SqlFragment;
-use crisol_orm::{
-    AccessPolicy, AccessRule, Attachment, Environment, FieldAccess, Operation, OrmError,
-};
+use crisol_orm::{AccessPolicy, AccessRule, Environment, FieldAccess, Operation, OrmError};
 
 use crate::{
-    AttachmentRule, DocumentRule, FieldAccessLoader, FieldPermission, Grant, GrantCompiler,
-    GrantEffect, GrantLoader, GrantRow, GrantScope, GrantValidator, ModelPermissions,
-    PermissionCacheKey, PermissionEngine, PermissionGeneration, PermissionSubject,
-    PredicateAlgebra, RelatedTarget, SecurityError,
+    DocumentRule, FieldAccessLoader, FieldPermission, Grant, GrantCompiler, GrantEffect,
+    GrantLoader, GrantRow, GrantScope, GrantValidator, ModelPermissions, PermissionCacheKey,
+    PermissionEngine, PermissionGeneration, PermissionSubject, PredicateAlgebra, RelatedTarget,
+    RuleExtensions, SecurityError,
 };
 
 pub struct PermissionPolicy {
@@ -93,13 +91,14 @@ impl PermissionPolicy {
             let mut rule = self
                 .compile(environment, model, operation, &permissions.grants, depth)
                 .await?;
-            if model == Attachment::NAME && rule.allowed {
-                let attachments =
-                    AttachmentRule::predicate(self, environment, operation, depth).await?;
-                rule.predicate = Some(match rule.predicate.take() {
-                    Some(predicate) => PredicateAlgebra::all(&[predicate, attachments]),
-                    None => attachments,
-                });
+            if rule.allowed {
+                let extensions =
+                    RuleExtensions::predicates(self, environment, model, operation, depth).await?;
+                if !extensions.is_empty() {
+                    let mut parts: Vec<SqlFragment> = rule.predicate.take().into_iter().collect();
+                    parts.extend(extensions);
+                    rule.predicate = Some(PredicateAlgebra::all(&parts));
+                }
             }
             let rule = Arc::new(rule);
             permissions.store_rule(operation, rule.clone());
@@ -173,7 +172,7 @@ impl PermissionPolicy {
                             .rule_at(
                                 environment,
                                 &comodel,
-                                &GrantCompiler::parent_operation(operation),
+                                &DocumentRule::record_operation(operation),
                                 depth + 1,
                             )
                             .await?;
