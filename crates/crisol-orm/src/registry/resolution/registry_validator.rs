@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use crisol_core::{ComputeSource, CrisolError, FieldComputation, FieldKind, InverseSource};
 
-use super::{DependencyPath, ModelSchema};
+use crate::registry::{DependencyPath, ModelSchema};
 use crate::{FieldAttachments, MethodChain};
 
 pub(crate) struct RegistryValidator;

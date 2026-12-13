@@ -4,7 +4,7 @@ use crisol_core::{
     FieldComputation, FieldDefinition, FieldPath, FieldValues, InverseSource, Value,
 };
 
-use super::{ComputeRunner, DefaultResolver, ReadExecutor};
+use crate::records::{ComputeRunner, DefaultResolver, ReadExecutor};
 use crate::{Environment, ModelSchema, OrmError};
 
 pub(crate) struct OnchangeExecutor;

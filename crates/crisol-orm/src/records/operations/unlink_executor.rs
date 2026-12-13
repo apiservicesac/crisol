@@ -1,7 +1,7 @@
 use std::collections::{BTreeSet, HashMap};
 
-use super::{ChangeOrigin, ChangePropagator};
 use crate::access::{Operation, RecordGuard};
+use crate::records::{ChangeOrigin, ChangePropagator};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, FieldAttachments, OrmError};
 

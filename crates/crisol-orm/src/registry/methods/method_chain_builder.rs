@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use crisol_core::CrisolError;
 
-use super::{MethodOverride, MethodRegistration, ModelSchema};
+use crate::registry::{MethodOverride, MethodRegistration, ModelSchema};
 use crate::{MethodChain, MethodDefinition, MethodLink};
 
 pub(crate) struct MethodChainBuilder<'registry> {

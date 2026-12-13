@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use crisol_core::CrisolError;
 
-use super::ModelSchema;
+use crate::registry::ModelSchema;
 use crate::sql::{ConstraintName, SqlIdentifier};
 
 pub(crate) struct CheckMessages;

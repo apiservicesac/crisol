@@ -4,7 +4,7 @@ use std::sync::Arc;
 use crisol_core::{ContentHash, CrisolError, FieldDefinition, FieldKind, FieldValues, Value};
 use crisol_transport::{ImageProcessor, MimeSniffer, TransportError};
 
-use super::HtmlSanitizer;
+use crate::records::HtmlSanitizer;
 use crate::{AttachmentStore, Environment, ModelSchema, OrmError, StoredContent};
 
 pub(crate) struct ValuesNormalizer {

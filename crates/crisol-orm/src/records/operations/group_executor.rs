@@ -5,7 +5,7 @@ use crisol_core::{
 };
 use sqlx::Row;
 
-use super::{GroupRow, HierarchyResolver, SearchExecutor};
+use crate::records::{GroupRow, HierarchyResolver, SearchExecutor};
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, OrmError};
 

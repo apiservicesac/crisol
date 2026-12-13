@@ -6,12 +6,12 @@ use crisol_core::{
 };
 use sqlx::Row;
 
-use super::{
+use crate::access::{NestedWriteGuard, Operation, RecordGuard};
+use crate::records::{
     ChangePropagator, ComputeRunner, ConstraintChecker, DefaultResolver, InverseApplier,
     ParentPathMaintainer, ReadExecutor, RelatedValues, RelationalValues, SelectionResolver,
     TransientVacuum, ValuesNormalizer, ValuesValidator, WriteExecutor,
 };
-use crate::access::{NestedWriteGuard, Operation, RecordGuard};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError, StoredContent};
 

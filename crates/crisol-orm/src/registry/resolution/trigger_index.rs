@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use crisol_core::{CrisolError, FieldComputation, FieldKind};
 
-use super::{AggregateTrigger, ModelSchema, RelatedTrigger};
+use crate::registry::{AggregateTrigger, ModelSchema, RelatedTrigger};
 
 pub(crate) struct TriggerIndex {
     pub(crate) aggregate_triggers: HashMap<String, Vec<AggregateTrigger>>,

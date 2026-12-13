@@ -4,7 +4,7 @@ use crisol_core::{CrisolError, Domain, DomainCondition, DomainOperator, FieldKin
 use serde_json::{Value as Json, json};
 use sqlx::Row;
 
-use super::ParentPathMaintainer;
+use crate::records::ParentPathMaintainer;
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 

@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use crisol_core::{CrisolError, FieldKind};
 
-use super::{ConstraintRegistration, ExtensionRegistration, ModelSchema};
+use crate::registry::{ConstraintRegistration, ExtensionRegistration, ModelSchema};
 
 pub(crate) struct ModelResolver {
     pub(crate) models: BTreeMap<String, ModelSchema>,

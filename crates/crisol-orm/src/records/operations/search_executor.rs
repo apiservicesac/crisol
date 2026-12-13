@@ -3,8 +3,8 @@ use std::borrow::Cow;
 use crisol_core::{CrisolError, Domain, FieldKind, Order};
 use sqlx::Row;
 
-use super::{CompanyRule, HierarchyResolver};
 use crate::access::{Operation, ReadAccess, RecordGuard, SearchPaths};
+use crate::records::{CompanyRule, HierarchyResolver};
 use crate::sql::{
     DomainCompiler, OrderClause, SqlFragment, SqlIdentifier, SqlParameters, SqlStatement,
 };

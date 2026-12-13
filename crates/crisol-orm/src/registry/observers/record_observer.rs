@@ -1,6 +1,6 @@
 use crisol_core::{BoxFuture, FieldValues};
 
-use super::ModelSchema;
+use crate::registry::ModelSchema;
 use crate::{Environment, OrmError};
 
 pub trait RecordObserver: Send + Sync {

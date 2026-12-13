@@ -8,8 +8,8 @@ use crisol_core::{
 };
 use sqlx::Row;
 
-use super::ComputeRunner;
 use crate::access::{AccessRule, Operation, RecordGuard};
+use crate::records::ComputeRunner;
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError, Registry};
 

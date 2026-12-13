@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use crisol_core::ConstraintDefinition;
 
-use super::ReadExecutor;
+use crate::records::ReadExecutor;
 use crate::{Environment, ModelSchema, OrmError};
 
 pub(crate) struct ConstraintChecker;

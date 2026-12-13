@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use crisol_core::{FieldComputation, FieldDefinition, FieldPath};
 
-use super::{ComputeRunner, ReadExecutor};
+use crate::records::{ComputeRunner, ReadExecutor};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 

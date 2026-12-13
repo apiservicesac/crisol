@@ -3,12 +3,12 @@ use std::sync::Arc;
 
 use crisol_core::{BoxFuture, FieldKind, FieldPath, FieldValues, Value};
 
-use super::{
+use crate::access::{NestedWriteGuard, Operation, RecordGuard};
+use crate::records::{
     ChangeOrigin, ChangePropagator, ConstraintChecker, CreateExecutor, InverseApplier,
     ParentPathMaintainer, ReadExecutor, RelatedValues, SelectionResolver, ValuesNormalizer,
     ValuesValidator,
 };
-use crate::access::{NestedWriteGuard, Operation, RecordGuard};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, FieldAttachments, ModelSchema, OrmError, RecordObserver};
 

@@ -2,7 +2,7 @@ use std::collections::VecDeque;
 
 use crisol_core::{FieldComputation, FieldDefinition, FieldValues, InverseSource};
 
-use super::{ComputeRunner, ValuesValidator};
+use crate::records::{ComputeRunner, ValuesValidator};
 use crate::{Environment, ModelSchema, OrmError};
 
 pub(crate) struct InverseApplier;

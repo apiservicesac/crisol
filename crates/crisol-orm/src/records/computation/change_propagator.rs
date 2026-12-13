@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use crisol_core::BoxFuture;
 use sqlx::Row;
 
-use super::{AggregateRefresher, ChangeOrigin, RelatedRefresher, SameRecordRecomputer};
+use crate::records::{AggregateRefresher, ChangeOrigin, RelatedRefresher, SameRecordRecomputer};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{AggregateTrigger, Environment, ModelSchema, OrmError};
 

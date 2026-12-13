@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crisol_core::{CrisolError, FieldDefinition, FieldIndex, FieldKind, RelatedField};
 
-use super::ModelSchema;
+use crate::registry::ModelSchema;
 
 pub(crate) struct DelegationResolver;
 
