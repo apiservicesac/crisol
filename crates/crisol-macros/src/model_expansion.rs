@@ -70,6 +70,7 @@ impl ModelExpansion {
         let model = ModelStruct::parse(item)?;
         Self::validate(&arguments, &model)?;
         let fields = model.field_definitions()?;
+        let field_constants = model.field_constants();
         let typed_model = model.typed_model_tokens(&arguments.name);
         let item = &model.item;
         let ident = &item.ident;
@@ -119,6 +120,7 @@ impl ModelExpansion {
             impl #ident {
                 pub const NAME: &'static str = #name;
                 pub const TABLE: &'static str = #table;
+                #field_constants
 
                 pub fn definition() -> ::crisol_core::ModelDefinition {
                     ::crisol_core::ModelDefinition::new(#name, #description)

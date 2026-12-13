@@ -19,6 +19,7 @@ impl ExtendExpansion {
         let arguments = ExtendArguments::parse(arguments)?;
         let extension = ModelStruct::parse(item)?;
         let fields = extension.field_definitions()?;
+        let field_constants = extension.field_constants();
         let typed_model = extension.typed_model_tokens(&arguments.model);
         let item = &extension.item;
         let ident = &item.ident;
@@ -37,6 +38,7 @@ impl ExtendExpansion {
 
             impl #ident {
                 pub const NAME: &'static str = #model;
+                #field_constants
 
                 pub fn extension() -> ::crisol_core::ModelExtension {
                     ::crisol_core::ModelExtension::new(#model)

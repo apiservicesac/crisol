@@ -69,6 +69,22 @@ impl ModelStruct {
             .collect()
     }
 
+    pub(crate) fn field_constants(&self) -> TokenStream {
+        let constants = self
+            .fields
+            .iter()
+            .filter(|field| !field.is_id())
+            .map(|field| {
+                let name = field.name();
+                let constant = syn::Ident::new(
+                    &format!("FIELD_{}", name.to_uppercase()),
+                    field.ident.span(),
+                );
+                quote!(pub const #constant: &'static str = #name;)
+            });
+        quote!(#(#constants)*)
+    }
+
     pub(crate) fn typed_model_tokens(&self, model: &LitStr) -> TokenStream {
         let ident = &self.item.ident;
         let names: Vec<String> = self.fields.iter().map(ModelField::name).collect();

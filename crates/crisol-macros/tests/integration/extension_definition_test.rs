@@ -70,3 +70,9 @@ fn extension_declares_the_owner_and_company_fields() {
     assert_eq!(extension.owner.as_deref(), Some("salesperson_id"));
     assert_eq!(extension.company.as_deref(), Some("branch_id"));
 }
+
+#[test]
+fn models_and_extensions_name_their_fields_with_constants() {
+    assert_eq!(Currency::FIELD_NAME, "name");
+    assert_eq!(PartnerOwnership::FIELD_SALESPERSON_ID, "salesperson_id");
+}

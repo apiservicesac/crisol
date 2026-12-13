@@ -24,6 +24,14 @@ impl SqlIdentifier {
         }
     }
 
+    pub fn quote_all<const N: usize>(names: [&str; N]) -> Result<[String; N], CrisolError> {
+        let mut quoted: [String; N] = std::array::from_fn(|_| String::new());
+        for (slot, name) in quoted.iter_mut().zip(names) {
+            *slot = Self::quote(name)?;
+        }
+        Ok(quoted)
+    }
+
     pub fn qualified(alias: &str, name: &str) -> Result<String, CrisolError> {
         Ok(format!("{alias}.{}", Self::quote(name)?))
     }
