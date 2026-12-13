@@ -160,7 +160,7 @@ crisol/
 │   ├── crisol-macros/            # #[model], #[extend], #[methods], #[module(manifest = "manifest.toml")]
 │   ├── crisol-security/          # models/ (auth.session, crisol.grant, crisol.field.access,
 │   │                             # crisol.permission.state), authentication/, permissions/, grants/,
-│   │                             # users/; SecuritySchema
+│   │                             # users/, identity/ (IdentityProvider); SecuritySchema
 │   ├── crisol-jobs/              # models/ (crisol.job, ir.cron, ir.cron.trigger), queue/, cron/, workers/
 │   ├── crisol-loader/            # models/ (ir.model*, ir.module.*, ir.ui.view, res.lang), install/
 │   │                             # (migrations, reflection, pending modules), data/, identifiers/,
@@ -220,7 +220,8 @@ flowchart BT
 ```
 
 
-- **The kernel does not know `base`.** No crate under `crates/` depends on a module (`crisol-testkit` included); tests that need `base` list it as their own dev-dependency. Where kernel SQL must touch a table `base` declares, the crate owns the model (the table below) or names the table through a checked contract (`SecuritySchema`, tested against base's registry).
+- **The kernel does not know `base`.** No crate under `crates/` depends on a module (`crisol-testkit` included); tests that need `base` list it as their own dev-dependency. Where kernel SQL must touch a table `base` declares, the crate owns the model (the table below); the columns `base` adds to those models and kernel SQL reads are listed in `SecuritySchema`, which base's tests check against its registry.
+- **Users come from a provider.** `crisol-security` knows no user model: it asks the `IdentityProvider` a module registers (`Identities::register`; base registers `UserIdentity`) for credentials, the password hash, the context of a user (name, language, companies, groups), their groups with the permission generation, the live user of a session and the holder of an API key. The kernel keeps hashing, session tokens, attempt limits, the second factor's pending sessions and the checks on an API key's expiry and scope. What happens when a session opens or is used (devices, `web.base.url`) are `SessionObserver`s modules register (`SessionObservers::register`).
 - **The kernel declares the models it cannot work without**, each in the crate that reads and writes it. `base` registers them, so their records and translations belong to `base`, and adds with `#[extend]` the fields that point at its own models or that the kernel never reads.
 
   | Crate | Models | What `base` adds |
@@ -232,7 +233,7 @@ flowchart BT
 
 - **A guard keeps module names out of the kernel.** `crates/crisol-cli/tests/integration/module_literal_guard_test.rs` reads every string literal of `crates/*/src` and fails on a word that belongs to a module: a model a module declares (`res.partner`), its table (`res_partner`, `res_groups_users_rel`) or anything under a module's namespace (`base.group_user`, `web.base.url`). The models the kernel crates declare are exempt; the same test lists them, so a new one is a decision. The words the kernel still spells are listed in `module_literal_allowlist.txt` next to the test; the list only shrinks, and an entry the code no longer needs fails until it is removed (`make snapshots` lowers it).
 - **`base` holds no infrastructure.** HTTP, SMTP, PDF merging, images and MIME live in `crisol-transport`; `base` reads its settings (`MailServerSettings`) and calls it.
-- **The server only transports.** Business rules of modules reach requests through registry extension points: record observers (language activation, the chatter), view processors (tax ID label, address format), session observers (`SessionObserver` in `crisol-security`: devices, `web.base.url`) and module routes (`ModuleRoute`: signup links, the second factor; `docs/03-api.md`). The server keeps authentication, sessions and cookies, attempt limits, (de)serialization and the generic endpoints.
+- **The server only transports.** Business rules of modules reach requests through registry extension points: record observers (language activation, the chatter), view processors (tax ID label, address format), session observers (devices, `web.base.url`) and module routes (`ModuleRoute`: signup links, the second factor; `docs/03-api.md`). The server keeps authentication, sessions and cookies, attempt limits, (de)serialization and the generic endpoints.
 - **Modules depend on modules through their crates** (`crisol-module-mail` depends on `crisol-module-base`) and name each other's models with `Model::NAME`.
 
 ### Folder conventions

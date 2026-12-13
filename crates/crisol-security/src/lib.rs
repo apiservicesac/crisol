@@ -2,6 +2,7 @@
 
 mod authentication;
 mod grants;
+mod identity;
 mod models;
 mod permissions;
 mod security_error;
@@ -11,7 +12,7 @@ mod users;
 pub(crate) use authentication::PasswordDigest;
 pub use authentication::{
     ApiKeyAuthenticator, AttemptKind, AttemptLimiter, Authenticator, ClientDescription, DeviceType,
-    SessionLoader, SessionObserver, SessionObservers, SessionOpening, SessionToken,
+    SessionLoader, SessionObserver, SessionObservers, SessionOpening, SessionQuery, SessionToken,
 };
 pub(crate) use grants::GrantCompiler;
 pub(crate) use grants::GrantOperationFlag;
@@ -19,6 +20,9 @@ pub(crate) use grants::GrantValidator;
 pub use grants::{
     GrantEffect, GrantLoader, GrantOrigin, GrantRow, GrantScope, GrantScopeKind, GrantVerdict,
     GrantedOperations,
+};
+pub use identity::{
+    ApiKeyHolder, Identities, IdentityProvider, Membership, SessionIdentity, StoredCredentials,
 };
 pub use models::{FieldPermission, Grant, PermissionState, Session};
 pub(crate) use permissions::AttachmentRule;
@@ -32,5 +36,5 @@ pub use permissions::{
 };
 pub use security_error::SecurityError;
 pub use security_schema::SecuritySchema;
-pub(crate) use users::{GroupClosure, SubjectLoader};
-pub use users::{PermissionSubject, UserContext, UserContextLoader};
+pub(crate) use users::SubjectLoader;
+pub use users::{Identity, PermissionSubject, UserContext, UserContextLoader};

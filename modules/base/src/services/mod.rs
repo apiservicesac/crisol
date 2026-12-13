@@ -31,7 +31,7 @@ pub use settings::{
     SettingsValues,
 };
 pub use users::{
-    ApiKeyDuration, DeviceRevocation, DeviceTracker, GroupImplication, IdentityCheck,
-    NewUserGroups, UserInvitations, UserSettingsCreator,
+    ApiKeyDuration, ApiKeyIssuer, DeviceRevocation, DeviceTracker, GroupImplication, IdentityCheck,
+    NewUserGroups, UserIdentity, UserInvitations, UserSettingsCreator,
 };
 pub use views::{AddressFormatProcessor, CompanyCountry, VatLabelProcessor};

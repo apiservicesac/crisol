@@ -1,17 +1,25 @@
 mod api_key_duration;
+mod api_key_issuer;
 mod device_revocation;
 mod device_tracker;
+mod group_closure;
 mod group_implication;
 mod identity_check;
 mod new_user_groups;
+mod relation_table;
+mod user_identity;
 mod user_invitations;
 mod user_settings_creator;
 
 pub use api_key_duration::ApiKeyDuration;
+pub use api_key_issuer::ApiKeyIssuer;
 pub use device_revocation::DeviceRevocation;
 pub use device_tracker::DeviceTracker;
+pub(crate) use group_closure::GroupClosure;
 pub use group_implication::GroupImplication;
 pub use identity_check::IdentityCheck;
 pub use new_user_groups::NewUserGroups;
+pub(crate) use relation_table::RelationTable;
+pub use user_identity::UserIdentity;
 pub use user_invitations::UserInvitations;
 pub use user_settings_creator::UserSettingsCreator;

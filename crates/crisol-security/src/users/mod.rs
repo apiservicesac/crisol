@@ -1,10 +1,10 @@
-mod group_closure;
+mod identity;
 mod permission_subject;
 mod subject_loader;
 mod user_context;
 mod user_context_loader;
 
-pub(crate) use group_closure::GroupClosure;
+pub use identity::Identity;
 pub use permission_subject::PermissionSubject;
 pub(crate) use subject_loader::SubjectLoader;
 pub use user_context::UserContext;

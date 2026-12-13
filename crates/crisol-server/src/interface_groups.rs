@@ -1,5 +1,4 @@
 use crisol_core::{BaseGroups, ExternalIdentifier};
-use crisol_security::UserContextLoader;
 
 use crate::ApiError;
 use crate::request_scope::RequestScope;
@@ -28,10 +27,7 @@ impl InterfaceGroups {
     async fn technical_features_id(scope: &mut RequestScope) -> Result<Option<i64>, ApiError> {
         Ok(scope
             .environment
-            .reference_in(
-                UserContextLoader::GROUP_MODEL,
-                &BaseGroups::TECHNICAL_FEATURES,
-            )
+            .reference_optional(&BaseGroups::TECHNICAL_FEATURES)
             .await?)
     }
 }

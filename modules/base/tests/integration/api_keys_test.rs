@@ -1,6 +1,7 @@
 use chrono::{Duration, Utc};
 use crisol_core::{Domain, Value};
 use crisol_module_base::BaseModule;
+use crisol_module_base::services::ApiKeyIssuer;
 use crisol_orm::SearchOptions;
 use crisol_security::ApiKeyAuthenticator;
 use crisol_testkit::TestDatabase;
@@ -19,7 +20,7 @@ async fn api_keys_are_shown_once_and_log_their_user_in() {
         .await
         .unwrap()
         .ids()[0];
-    let key = ApiKeyAuthenticator::generate(&mut environment, admin, "Reports", None, None)
+    let key = ApiKeyIssuer::issue(&mut environment, admin, "Reports", None, None)
         .await
         .unwrap();
     let user = ApiKeyAuthenticator::resolve(&mut environment, &key)
@@ -47,7 +48,7 @@ async fn api_keys_are_shown_once_and_log_their_user_in() {
             .is_err()
     );
 
-    let expired = ApiKeyAuthenticator::generate(
+    let expired = ApiKeyIssuer::issue(
         &mut environment,
         admin,
         "Old",
@@ -61,7 +62,7 @@ async fn api_keys_are_shown_once_and_log_their_user_in() {
             .await
             .is_err()
     );
-    let scoped = ApiKeyAuthenticator::generate(&mut environment, admin, "Mail", Some("mail"), None)
+    let scoped = ApiKeyIssuer::issue(&mut environment, admin, "Mail", Some("mail"), None)
         .await
         .unwrap();
     assert!(

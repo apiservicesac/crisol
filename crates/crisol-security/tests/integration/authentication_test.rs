@@ -1,5 +1,6 @@
 use crate::support::PermissionFixture;
 use crisol_core::FieldValues;
+use crisol_module_base::services::ApiKeyIssuer;
 use crisol_orm::Environment;
 use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_security::{
@@ -159,7 +160,7 @@ async fn archived_users_lose_their_sessions_and_keys() {
     let bob = internal_user(&fixture, "bob").await;
     let session = log_in(&fixture, "bob", "bob-password").await;
     let mut environment = fixture.superuser().await;
-    let key = ApiKeyAuthenticator::generate(&mut environment, bob, "Script", None, None)
+    let key = ApiKeyIssuer::issue(&mut environment, bob, "Script", None, None)
         .await
         .unwrap();
     environment.commit().await.unwrap();

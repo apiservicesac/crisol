@@ -5,8 +5,9 @@ use axum::body::Body;
 use axum::extract::ConnectInfo;
 use axum::http::{Request, StatusCode, header};
 use crisol_core::Domain;
+use crisol_module_base::services::ApiKeyIssuer;
 use crisol_orm::SearchOptions;
-use crisol_security::{ApiKeyAuthenticator, AttemptKind};
+use crisol_security::AttemptKind;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -81,7 +82,7 @@ async fn api_keys_authenticate_as_bearer_tokens() {
     );
     let admin = server.reference("base.user_admin").await;
     let mut environment = server.database.environment().await;
-    let key = ApiKeyAuthenticator::generate(&mut environment, admin, "Integration", None, None)
+    let key = ApiKeyIssuer::issue(&mut environment, admin, "Integration", None, None)
         .await
         .unwrap();
     environment.commit().await.unwrap();

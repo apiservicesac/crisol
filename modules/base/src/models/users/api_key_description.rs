@@ -2,11 +2,11 @@ use chrono::{DateTime, Utc};
 use crisol_core::{BaseGroups, CodeTerm, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
-use crisol_security::{ApiKeyAuthenticator, UserContextLoader};
+use crisol_security::UserContextLoader;
 use serde_json::{Value as Json, json};
 
 use crate::models::{ApiKeyExpiration, ApiKeyShow, WindowAction};
-use crate::services::{ApiKeyDuration, IdentityCheck};
+use crate::services::{ApiKeyDuration, ApiKeyIssuer, IdentityCheck};
 
 #[model(
     name = "res.users.apikeys.description",
@@ -80,8 +80,7 @@ impl ApiKeyDescription {
             .get("name")
             .and_then(Value::as_text)
             .unwrap_or_default();
-        let key =
-            ApiKeyAuthenticator::generate(environment, user_id, name, None, expiration).await?;
+        let key = ApiKeyIssuer::issue(environment, user_id, name, None, expiration).await?;
         records.unlink(environment).await?;
         Ok(json!({
             "type": WindowAction::NAME,

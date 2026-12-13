@@ -9,6 +9,7 @@ mod session_loader;
 mod session_observer;
 mod session_observers;
 mod session_opening;
+mod session_query;
 mod session_token;
 
 pub use api_key_authenticator::ApiKeyAuthenticator;
@@ -22,4 +23,5 @@ pub use session_loader::SessionLoader;
 pub use session_observer::SessionObserver;
 pub use session_observers::SessionObservers;
 pub use session_opening::SessionOpening;
+pub use session_query::SessionQuery;
 pub use session_token::SessionToken;

@@ -9,7 +9,9 @@ use crisol_loader::{
 };
 use crisol_macros::module;
 use crisol_orm::{Attachment, ExternalIdentifierRecord, Module, ModuleMigration, RegistryBuilder};
-use crisol_security::{FieldPermission, Grant, PermissionState, Session, SessionObservers};
+use crisol_security::{
+    FieldPermission, Grant, Identities, PermissionState, Session, SessionObservers,
+};
 use crisol_transport::ImageProcessor;
 
 use crate::jobs::{
@@ -31,7 +33,7 @@ use crate::models::{
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, BaseUrlRecorder, DecimalPrecisions, DefaultValues,
     DeviceTracker, FieldAccessLink, IdentityCheck, LanguageActivation, NewUserGroups,
-    PermissionGeneration, ReportRenderer, UserSettingsCreator, VatLabelProcessor,
+    PermissionGeneration, ReportRenderer, UserIdentity, UserSettingsCreator, VatLabelProcessor,
 };
 
 pub struct BaseModule;
@@ -131,6 +133,7 @@ impl Module for BaseModule {
         registry.defaults_provider(Arc::new(DefaultValues));
         registry.record_observer(Arc::new(LanguageActivation));
         registry.record_observer(Arc::new(UserSettingsCreator));
+        Identities::register(registry, UserIdentity);
         SessionObservers::register(registry, DeviceTracker);
         SessionObservers::register(registry, BaseUrlRecorder);
         registry.view_processor(Arc::new(AddressFormatProcessor));

@@ -23,7 +23,9 @@ pub struct UserContext {
 }
 
 impl UserContext {
-    pub(crate) fn settled_companies(company_id: i64, mut company_ids: Vec<i64>) -> (i64, Vec<i64>) {
+    pub const DEFAULT_LANGUAGE: &'static str = "en_US";
+
+    pub fn settled_companies(company_id: i64, mut company_ids: Vec<i64>) -> (i64, Vec<i64>) {
         match company_ids.first() {
             None => {
                 company_ids.push(company_id);

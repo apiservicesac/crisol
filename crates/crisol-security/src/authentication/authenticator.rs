@@ -1,11 +1,10 @@
 use chrono::{Duration, Utc};
-use crisol_core::{Domain, DomainOperator, FieldKind, FieldValues, Value};
-use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{Environment, ModelSchema, SearchOptions};
+use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
 use crate::{
-    PasswordDigest, SecurityError, SecuritySchema, Session, SessionToken, UserContext,
+    Identities, PasswordDigest, SecurityError, Session, SessionToken, UserContext,
     UserContextLoader,
 };
 
@@ -14,36 +13,26 @@ pub struct Authenticator;
 impl Authenticator {
     pub const SESSION_DAYS: i64 = 14;
     pub(crate) const PENDING_MINUTES: i64 = 15;
-    const PASSWORD_HASH: &'static str = "password_hash";
 
     pub async fn verify_credentials(
         environment: &mut Environment,
         login: &str,
         password: &str,
     ) -> Result<i64, SecurityError> {
-        let domain = Domain::equal("login", json!(login))
-            .and(Domain::equal(ModelSchema::ACTIVE, json!(true)));
-        let users = environment
-            .search_read(
-                UserContextLoader::USER_MODEL,
-                &domain,
-                &[Self::PASSWORD_HASH],
-                &SearchOptions::new().limit(1),
-            )
-            .await?;
-        let user = users.first();
-        let stored_hash = user.map(Self::stored_hash).unwrap_or_default();
-        if stored_hash.is_empty() {
+        let provider = Identities::provider(environment)?;
+        let credentials = provider
+            .credentials(environment, login)
+            .await?
+            .filter(|credentials| !credentials.password_hash.is_empty());
+        let Some(credentials) = credentials else {
             // Unknown logins cost one hash too, so timing does not reveal which exist.
             PasswordDigest::verify_decoy(password).await;
             return Err(SecurityError::InvalidCredentials);
-        }
-        if !PasswordDigest::verify(password, stored_hash).await {
+        };
+        if !PasswordDigest::verify(password, &credentials.password_hash).await {
             return Err(SecurityError::InvalidCredentials);
         }
-        user.and_then(|user| user.get(ModelSchema::ID))
-            .and_then(Value::as_integer)
-            .ok_or(SecurityError::InvalidCredentials)
+        Ok(credentials.user_id)
     }
 
     pub async fn open_session(
@@ -136,19 +125,9 @@ impl Authenticator {
         environment: &mut Environment,
         user_id: i64,
     ) -> Result<(), SecurityError> {
-        let mut parameters = SqlParameters::new();
-        let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(user_id))?;
-        let users_log = SqlIdentifier::quote(SecuritySchema::USERS_LOG)?;
-        let users = SqlIdentifier::quote(SecuritySchema::USERS)?;
-        let sql = format!(
-            "WITH logged AS (INSERT INTO {users_log} (create_uid, create_date, write_uid, write_date) \
-                 VALUES ({user}, now(), {user}, now()) RETURNING create_date) \
-             UPDATE {users} SET login_date = (SELECT create_date FROM logged) WHERE id = {user}"
-        );
-        environment
-            .execute(SqlStatement::new(sql, parameters))
-            .await?;
-        Ok(())
+        Identities::provider(environment)?
+            .record_login(environment, user_id)
+            .await
     }
 
     pub async fn verify_password(
@@ -156,26 +135,15 @@ impl Authenticator {
         user_id: i64,
         password: &str,
     ) -> Result<(), SecurityError> {
-        let users = environment
-            .as_superuser(async |environment| {
-                environment
-                    .browse(UserContextLoader::USER_MODEL, vec![user_id])
-                    .read(environment, &[Self::PASSWORD_HASH])
-                    .await
-            })
-            .await;
-        let users = users?;
-        let stored_hash = users.first().map(Self::stored_hash).unwrap_or_default();
-        if stored_hash.is_empty() || !PasswordDigest::verify(password, stored_hash).await {
+        let provider = Identities::provider(environment)?;
+        let stored_hash = environment
+            .as_superuser(async |environment| provider.password_hash(environment, user_id).await)
+            .await?
+            .unwrap_or_default();
+        if stored_hash.is_empty() || !PasswordDigest::verify(password, &stored_hash).await {
             return Err(SecurityError::InvalidCredentials);
         }
         Ok(())
-    }
-
-    fn stored_hash(user: &FieldValues) -> &str {
-        user.get(Self::PASSWORD_HASH)
-            .and_then(Value::as_text)
-            .unwrap_or_default()
     }
 
     pub async fn logout(
@@ -195,24 +163,15 @@ impl Authenticator {
         login: &str,
         password: &str,
     ) -> Result<(), SecurityError> {
-        let domain = Domain::equal("login", json!(login));
-        let users = environment
-            .search(
-                UserContextLoader::USER_MODEL,
-                &domain,
-                &SearchOptions::new(),
-            )
+        let provider = Identities::provider(environment)?;
+        let password_hash = PasswordDigest::hash(password).await?;
+        let user_ids = provider
+            .store_password(environment, login, &password_hash)
             .await?;
-        if users.is_empty() {
+        if user_ids.is_empty() {
             return Err(SecurityError::InvalidCredentials);
         }
-        users
-            .write(
-                environment,
-                FieldValues::new().with(Self::PASSWORD_HASH, PasswordDigest::hash(password).await?),
-            )
-            .await?;
-        Self::close_other_sessions(environment, users.ids()).await
+        Self::close_other_sessions(environment, &user_ids).await
     }
 
     async fn close_other_sessions(
