@@ -349,30 +349,6 @@ impl OpenApiSchemas {
                     "scans": { "type": "array", "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 } }
                 }
             }));
-        schemas.insert("Group".to_owned(), json!({
-                "type": "object", "required": ["id", "name", "comment", "share", "implied_ids"],
-                "properties": { "id": { "type": "integer" }, "name": text_or_false, "comment": text_or_false, "share": { "type": "boolean" }, "implied_ids": ids }
-            }));
-        schemas.insert("Privileges".to_owned(), json!({
-                "type": "object", "required": ["categories", "other_groups"],
-                "properties": {
-                    "categories": { "type": "array", "items": {
-                        "type": "object", "required": ["id", "name", "privileges"],
-                        "properties": {
-                            "id": { "type": "integer" },
-                            "name": text_or_false,
-                            "privileges": { "type": "array", "items": {
-                                "type": "object", "required": ["id", "name", "description", "placeholder", "groups"],
-                                "properties": {
-                                    "id": { "type": "integer" }, "name": text_or_false, "description": text_or_false, "placeholder": text_or_false,
-                                    "groups": { "type": "array", "items": Self::reference("Group") }
-                                }
-                            } }
-                        }
-                    } },
-                    "other_groups": { "type": "array", "items": Self::reference("Group") }
-                }
-            }));
         schemas.insert(
             "Upload".to_owned(),
             json!({

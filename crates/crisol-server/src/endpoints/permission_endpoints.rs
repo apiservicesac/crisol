@@ -1,9 +1,7 @@
 use axum::Json;
 use axum::extract::{Path, State};
-use crisol_core::{Domain, FieldValues, Order, Value};
-use crisol_loader::ModuleCategory;
+use crisol_orm::Operation;
 use crisol_orm::sql::{SqlFragment, SqlIdentifier, SqlParameters, SqlStatement};
-use crisol_orm::{Operation, SearchOptions};
 use crisol_security::{Grant, GrantLoader, PermissionExplainer, UserContextLoader};
 use serde_json::{Value as JsonValue, json};
 use sqlx::Row;
@@ -191,102 +189,5 @@ impl PermissionEndpoints {
             }
             _ => {}
         }
-    }
-
-    pub(crate) async fn privileges(mut scope: RequestScope) -> ApiResult {
-        let environment = &mut scope.environment;
-        let loaded = environment
-            .as_superuser(async |environment| Self::load_privileges(environment).await)
-            .await;
-        let body = loaded?;
-        scope.commit().await?;
-        Ok(Json(body))
-    }
-
-    async fn load_privileges(
-        environment: &mut crisol_orm::Environment,
-    ) -> Result<JsonValue, ApiError> {
-        let options = SearchOptions::new();
-        let categories = environment
-            .search_read(
-                ModuleCategory::NAME,
-                &Domain::all(),
-                &["name", "sequence"],
-                &options,
-            )
-            .await?;
-        let privileges = environment
-            .search_read(
-                "res.groups.privilege",
-                &Domain::all(),
-                &[
-                    "name",
-                    "description",
-                    "placeholder",
-                    "sequence",
-                    "category_id",
-                ],
-                &options,
-            )
-            .await?;
-        let groups = environment
-            .search_read(
-                "res.groups",
-                &Domain::all(),
-                &[
-                    "name",
-                    "comment",
-                    "sequence",
-                    "privilege_id",
-                    "implied_ids",
-                    "share",
-                ],
-                &SearchOptions::new().order(Order::by("sequence").then_by("id")),
-            )
-            .await?;
-        let id = |record: &FieldValues, field: &str| record.get(field).and_then(Value::as_integer);
-        let text = |record: &FieldValues, field: &str| {
-            record
-                .get(field)
-                .and_then(Value::as_text)
-                .map_or(JsonValue::Bool(false), |text| json!(text))
-        };
-        let group_json = |group: &FieldValues| {
-            json!({
-                "id": id(group, "id"),
-                "name": text(group, "name"),
-                "comment": text(group, "comment"),
-                "share": group.get("share") == Some(&Value::Boolean(true)),
-                "implied_ids": match group.get("implied_ids") { Some(Value::Ids(ids)) => json!(ids), _ => json!([]) },
-            })
-        };
-        let privilege_json = |privilege: &FieldValues| {
-            let privilege_id = id(privilege, "id");
-            json!({
-                "id": privilege_id,
-                "name": text(privilege, "name"),
-                "description": text(privilege, "description"),
-                "placeholder": text(privilege, "placeholder"),
-                "groups": groups.iter().filter(|group| id(group, "privilege_id") == privilege_id).map(group_json).collect::<Vec<_>>(),
-            })
-        };
-        let categories_json: Vec<JsonValue> = categories
-            .iter()
-            .map(|category| {
-                let category_id = id(category, "id");
-                json!({
-                    "id": category_id,
-                    "name": text(category, "name"),
-                    "privileges": privileges.iter().filter(|privilege| id(privilege, "category_id") == category_id).map(privilege_json).collect::<Vec<_>>(),
-                })
-            })
-            .filter(|category| category["privileges"].as_array().is_some_and(|items| !items.is_empty()))
-            .collect();
-        let others: Vec<JsonValue> = groups
-            .iter()
-            .filter(|group| id(group, "privilege_id").is_none())
-            .map(group_json)
-            .collect();
-        Ok(json!({ "categories": categories_json, "other_groups": others }))
     }
 }

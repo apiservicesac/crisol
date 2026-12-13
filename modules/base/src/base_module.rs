@@ -31,7 +31,7 @@ use crate::models::{
     PartnerCategory, PartnerIndustry, ReflectedFieldAccess, ReportAction, Sequence,
     SequenceDateRange, SessionUser, User, UserLog, UserSettings, WindowAction,
 };
-use crate::routes::NavigationRoute;
+use crate::routes::{NavigationRoute, PrivilegesRoute};
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, AttachmentRule, BaseUrlRecorder, DecimalPrecisions,
     DefaultValues, DeviceTracker, FieldAccessLink, IdentityCheck, LanguageActivation,
@@ -151,6 +151,7 @@ impl Module for BaseModule {
         registry.view_processor(Arc::new(AddressFormatProcessor));
         registry.view_processor(Arc::new(VatLabelProcessor));
         registry.route(NavigationRoute);
+        registry.route(PrivilegesRoute);
         registry.job(Autovacuum);
         registry.job(TransientRecordsCleanup);
         registry.job(AttachmentFilesCleanup);

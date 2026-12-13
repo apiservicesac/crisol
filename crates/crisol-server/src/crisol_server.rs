@@ -59,10 +59,6 @@ impl CrisolServer {
                 "/permissions/grants/{id}/review",
                 get(PermissionEndpoints::review),
             )
-            .route(
-                "/permissions/privileges",
-                get(PermissionEndpoints::privileges),
-            )
             .route("/models/{model}/call/{method}", post(RecordEndpoints::call))
             .route(
                 "/attachments",

@@ -242,13 +242,6 @@ impl OpenApiDocument {
             .answer("The review", "GrantReview")
             .refusing(&[403, 404]),
         );
-        Self::insert(
-            paths,
-            "/api/v1/permissions/privileges",
-            "get",
-            OpenApiOperation::new("Applications, privileges and groups of the user form")
-                .answer("The privileges", "Privileges"),
-        );
     }
 
     fn content_paths(paths: &mut Map<String, Json>, registry: &Registry) {

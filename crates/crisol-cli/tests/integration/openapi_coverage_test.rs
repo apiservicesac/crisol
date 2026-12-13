@@ -104,7 +104,7 @@ fn the_openapi_document_describes_every_route() {
 
     let mut expected = router_routes();
     expected.retain(|(_, path)| path != "/api/openapi.json");
-    assert!(expected.len() > 30, "the router was read: {expected:?}");
+    assert!(expected.len() > 20, "the router was read: {expected:?}");
     let module_routes: Vec<(String, String)> = registry
         .routes()
         .iter()
