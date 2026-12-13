@@ -35,7 +35,58 @@ impl RecipientNotifier {
         author_id: Option<i64>,
     ) -> Result<(), OrmError> {
         let followers = Self::subscribed_followers(environment, model, messages).await?;
-        let mut recipients: Vec<BTreeSet<i64>> = messages
+        let mut recipients = Self::recipients(messages, &followers, author_id);
+        let everyone: BTreeSet<i64> = recipients.iter().flatten().copied().collect();
+        if everyone.is_empty() {
+            return Ok(());
+        }
+        let users = Self::user_preferences(environment, &everyone).await?;
+        let subtypes: BTreeSet<i64> = messages.iter().map(|message| message.2).collect();
+        let internal_subtypes = Self::internal_subtypes(environment, &subtypes).await?;
+        for (partners, message) in recipients.iter_mut().zip(messages) {
+            if internal_subtypes.contains(&message.2) {
+                partners.retain(|partner_id| users.get(partner_id).is_some_and(|user| !user.1));
+            }
+        }
+        let with_email =
+            Self::with_email(environment, &Self::email_candidates(&recipients, &users)).await?;
+        let mut notifications = Vec::new();
+        for (partners, message) in recipients.iter().zip(messages) {
+            let (message_id, res_id, _, posted) = *message;
+            let (inbox, emailed): (Vec<i64>, Vec<i64>) = partners
+                .iter()
+                .copied()
+                .filter(|partner_id| {
+                    Self::prefers_inbox(&users, *partner_id) || with_email.contains(partner_id)
+                })
+                .partition(|partner_id| Self::prefers_inbox(&users, *partner_id));
+            notifications.extend(inbox.iter().map(|partner_id| {
+                Self::notification(message_id, *partner_id, author_id, Self::INBOX)
+            }));
+            if emailed.is_empty() {
+                continue;
+            }
+            let mail_id =
+                Self::queue_email(environment, message_id, model, res_id, posted, &emailed).await?;
+            notifications.extend(emailed.iter().map(|partner_id| {
+                Self::notification(message_id, *partner_id, author_id, Self::EMAIL)
+                    .with(Notification::FIELD_MAIL_MAIL_ID, mail_id)
+            }));
+        }
+        if !notifications.is_empty() {
+            environment
+                .create(Notification::NAME, notifications)
+                .await?;
+        }
+        Ok(())
+    }
+
+    fn recipients(
+        messages: &[(i64, i64, i64, &PostedMessage)],
+        followers: &BTreeMap<(i64, i64), Vec<i64>>,
+        author_id: Option<i64>,
+    ) -> Vec<BTreeSet<i64>> {
+        messages
             .iter()
             .map(|(_, res_id, subtype_id, posted)| {
                 let mut partners: BTreeSet<i64> = posted.partner_ids.iter().copied().collect();
@@ -53,59 +104,25 @@ impl RecipientNotifier {
                 }
                 partners
             })
-            .collect();
-        let everyone: BTreeSet<i64> = recipients.iter().flatten().copied().collect();
-        if everyone.is_empty() {
-            return Ok(());
-        }
-        let users = Self::user_preferences(environment, &everyone).await?;
-        let subtypes: BTreeSet<i64> = messages.iter().map(|message| message.2).collect();
-        let internal_subtypes = Self::internal_subtypes(environment, &subtypes).await?;
-        for (partners, message) in recipients.iter_mut().zip(messages) {
-            if internal_subtypes.contains(&message.2) {
-                partners.retain(|partner_id| users.get(partner_id).is_some_and(|user| !user.1));
-            }
-        }
-        let by_email: Vec<i64> = recipients
+            .collect()
+    }
+
+    fn email_candidates(
+        recipients: &[BTreeSet<i64>],
+        users: &BTreeMap<i64, (String, bool)>,
+    ) -> Vec<i64> {
+        recipients
             .iter()
             .flatten()
-            .filter(|partner_id| {
-                !matches!(users.get(partner_id), Some((preference, _)) if preference == Self::INBOX)
-            })
+            .filter(|partner_id| !Self::prefers_inbox(users, **partner_id))
             .copied()
             .collect::<BTreeSet<i64>>()
             .into_iter()
-            .collect();
-        let with_email = Self::with_email(environment, &by_email).await?;
-        let mut notifications = Vec::new();
-        for (partners, (message_id, res_id, _, posted)) in recipients.iter().zip(messages) {
-            let mut emailed = Vec::new();
-            for partner_id in partners {
-                match users.get(partner_id) {
-                    Some((preference, _)) if preference == Self::INBOX => notifications.push(
-                        Self::notification(*message_id, *partner_id, author_id, Self::INBOX),
-                    ),
-                    _ if with_email.contains(partner_id) => emailed.push(*partner_id),
-                    _ => {}
-                }
-            }
-            if emailed.is_empty() {
-                continue;
-            }
-            let mail_id =
-                Self::queue_email(environment, *message_id, model, *res_id, posted, &emailed)
-                    .await?;
-            notifications.extend(emailed.iter().map(|partner_id| {
-                Self::notification(*message_id, *partner_id, author_id, Self::EMAIL)
-                    .with("mail_mail_id", mail_id)
-            }));
-        }
-        if !notifications.is_empty() {
-            environment
-                .create(Notification::NAME, notifications)
-                .await?;
-        }
-        Ok(())
+            .collect()
+    }
+
+    fn prefers_inbox(users: &BTreeMap<i64, (String, bool)>, partner_id: i64) -> bool {
+        matches!(users.get(&partner_id), Some((preference, _)) if preference == Self::INBOX)
     }
 
     fn notification(
