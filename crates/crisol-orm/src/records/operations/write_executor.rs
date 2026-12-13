@@ -122,20 +122,34 @@ impl WriteExecutor {
             return Self::write_unguarded(environment, model, ids, values).await;
         }
         let paths: Vec<FieldPath> = inputs.iter().map(|name| FieldPath::new(name)).collect();
+        let current: HashMap<i64, FieldValues> =
+            ReadExecutor::read_dependencies(environment, model, ids, &paths)
+                .await?
+                .into_iter()
+                .filter_map(|row| Some((row.get(ModelSchema::ID)?.as_integer()?, row)))
+                .collect();
+        let mut groups: Vec<(Vec<Value>, Vec<i64>)> = Vec::new();
         for id in ids {
-            let current =
-                ReadExecutor::read_dependencies(environment, model, &[*id], &paths).await?;
-            let mut record_values = values.clone();
-            for name in &inputs {
-                let value = current
-                    .first()
-                    .and_then(|row| row.get(name))
-                    .cloned()
-                    .unwrap_or(Value::Null);
-                record_values.insert(name, value);
+            let row = current.get(id);
+            let key: Vec<Value> = inputs
+                .iter()
+                .map(|name| {
+                    row.and_then(|row| row.get(name))
+                        .cloned()
+                        .unwrap_or(Value::Null)
+                })
+                .collect();
+            match groups.iter_mut().find(|(known, _)| *known == key) {
+                Some((_, members)) => members.push(*id),
+                None => groups.push((key, vec![*id])),
             }
-            Self::write_unguarded(environment, model, std::slice::from_ref(id), record_values)
-                .await?;
+        }
+        for (key, members) in groups {
+            let mut group_values = values.clone();
+            for (name, value) in inputs.iter().zip(key) {
+                group_values.insert(name, value);
+            }
+            Self::write_unguarded(environment, model, &members, group_values).await?;
         }
         Ok(())
     }
