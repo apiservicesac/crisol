@@ -1,13 +1,10 @@
-use std::collections::HashMap;
-
-use crisol_core::{Domain, DomainOperator, FieldValues, Order, Value};
-use crisol_loader::ReflectedField;
-use crisol_module_base::models::{Partner, User};
-use crisol_orm::{Attachment, Environment, Operation, OrmError, RecordSet, SearchOptions};
+use crisol_core::{Domain, Order};
+use crisol_module_base::models::User;
+use crisol_orm::{Environment, Operation, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
 
-use super::CurrentPartner;
-use crate::models::{Activity, ActivityType, Follower, Message, MessageSubtype, TrackingValue};
+use super::{ChatterMessages, ChatterValues, CurrentPartner};
+use crate::models::{Activity, ActivityType, Follower};
 
 pub struct ChatterData;
 
@@ -35,7 +32,7 @@ impl ChatterData {
 
         environment
             .as_superuser(async |environment| {
-                let messages = Self::messages(environment, &model, res_id, limit).await?;
+                let messages = ChatterMessages::read(environment, &model, res_id, limit).await?;
                 let followers = Self::followers(environment, &model, res_id).await?;
                 let activities = Self::activities(environment, &model, res_id).await?;
                 let is_follower = followers
@@ -51,211 +48,6 @@ impl ChatterData {
                 }))
             })
             .await
-    }
-
-    async fn messages(
-        environment: &mut Environment,
-        model: &str,
-        res_id: i64,
-        limit: i64,
-    ) -> Result<Vec<Json>, OrmError> {
-        let domain = Domain::equal("model", json!(model))
-            .and(Domain::equal("res_id", json!(res_id)))
-            .and(Domain::condition(
-                "message_type",
-                DomainOperator::NotEqual,
-                json!("user_notification"),
-            ));
-        let rows = environment
-            .search_read(
-                Message::NAME,
-                &domain,
-                &[
-                    "id",
-                    "date",
-                    "body",
-                    "subject",
-                    "message_type",
-                    "subtype_id",
-                    "author_id",
-                    "email_from",
-                    "attachment_ids",
-                    "tracking_value_ids",
-                    "is_internal",
-                    "mail_activity_type_id",
-                ],
-                &SearchOptions::new()
-                    .order(Order::by_descending("id"))
-                    .limit(limit),
-            )
-            .await?;
-        let authors = Self::names(environment, Partner::NAME, &rows, "author_id").await?;
-        let activity_types = Self::names(
-            environment,
-            ActivityType::NAME,
-            &rows,
-            "mail_activity_type_id",
-        )
-        .await?;
-        let subtypes = Self::subtypes(environment, &rows).await?;
-        let attachments = Self::attachments(environment, &rows).await?;
-        let tracking = Self::tracking(environment, &rows).await?;
-        Ok(rows
-            .iter()
-            .map(|row| {
-                let id = row
-                    .get("id")
-                    .and_then(Value::as_integer)
-                    .unwrap_or_default();
-                let subtype = row
-                    .get("subtype_id")
-                    .and_then(Value::as_integer)
-                    .and_then(|subtype_id| subtypes.get(&subtype_id).cloned())
-                    .unwrap_or(Json::Bool(false));
-                json!({
-                    "id": id,
-                    "date": Self::json(row.get("date")),
-                    "body": Self::json(row.get("body")),
-                    "subject": Self::json(row.get("subject")),
-                    "message_type": Self::json(row.get("message_type")),
-                    "subtype": subtype,
-                    "is_note": Self::json(row.get("is_internal")),
-                    "author": Self::pair(&authors, row.get("author_id")),
-                    "email_from": Self::json(row.get("email_from")),
-                    "activity_type": Self::pair(&activity_types, row.get("mail_activity_type_id")),
-                    "attachments": Self::ids(row.get("attachment_ids"))
-                        .iter()
-                        .filter_map(|attachment_id| attachments.get(attachment_id).cloned())
-                        .collect::<Vec<_>>(),
-                    "tracking": tracking.get(&id).cloned().unwrap_or_default(),
-                })
-            })
-            .collect())
-    }
-
-    async fn subtypes(
-        environment: &mut Environment,
-        rows: &[FieldValues],
-    ) -> Result<HashMap<i64, Json>, OrmError> {
-        let ids = Self::linked_ids(rows, "subtype_id");
-        let subtypes = environment
-            .browse(MessageSubtype::NAME, ids)
-            .read(environment, &["id", "name", "internal"])
-            .await?;
-        Ok(subtypes
-            .iter()
-            .filter_map(|row| {
-                let id = row.get("id").and_then(Value::as_integer)?;
-                Some((
-                    id,
-                    json!({
-                        "id": id,
-                        "name": Self::json(row.get("name")),
-                        "internal": Self::json(row.get("internal")),
-                    }),
-                ))
-            })
-            .collect())
-    }
-
-    async fn attachments(
-        environment: &mut Environment,
-        rows: &[FieldValues],
-    ) -> Result<HashMap<i64, Json>, OrmError> {
-        let ids: Vec<i64> = rows
-            .iter()
-            .flat_map(|row| Self::ids(row.get("attachment_ids")))
-            .collect();
-        if ids.is_empty() {
-            return Ok(HashMap::new());
-        }
-        let attachments = environment
-            .browse(Attachment::NAME, ids)
-            .read(
-                environment,
-                &["id", "name", "mimetype", "file_size", "checksum"],
-            )
-            .await?;
-        Ok(attachments
-            .iter()
-            .filter_map(|row| {
-                let id = row.get("id").and_then(Value::as_integer)?;
-                Some((
-                    id,
-                    json!({
-                        "id": id,
-                        "name": Self::json(row.get("name")),
-                        "mimetype": Self::json(row.get("mimetype")),
-                        "file_size": Self::json(row.get("file_size")),
-                        "checksum": Self::json(row.get("checksum")),
-                    }),
-                ))
-            })
-            .collect())
-    }
-
-    async fn tracking(
-        environment: &mut Environment,
-        rows: &[FieldValues],
-    ) -> Result<HashMap<i64, Vec<Json>>, OrmError> {
-        let ids: Vec<i64> = rows
-            .iter()
-            .flat_map(|row| Self::ids(row.get("tracking_value_ids")))
-            .collect();
-        if ids.is_empty() {
-            return Ok(HashMap::new());
-        }
-        let values = environment
-            .browse(TrackingValue::NAME, ids)
-            .read(environment, &[])
-            .await?;
-        let field_ids = Self::linked_ids(&values, "field_id");
-        let fields = environment
-            .browse(ReflectedField::NAME, field_ids)
-            .read(environment, &["id", "field_description", "ttype"])
-            .await?;
-        let fields: HashMap<i64, (Json, String)> = fields
-            .iter()
-            .filter_map(|row| {
-                Some((
-                    row.get("id").and_then(Value::as_integer)?,
-                    (
-                        Self::json(row.get("field_description")),
-                        row.get("ttype").and_then(Value::as_text)?.to_owned(),
-                    ),
-                ))
-            })
-            .collect();
-        let mut tracking: HashMap<i64, Vec<Json>> = HashMap::new();
-        for value in &values {
-            let Some(message_id) = value.get("mail_message_id").and_then(Value::as_integer) else {
-                continue;
-            };
-            let (label, field_type) = value
-                .get("field_id")
-                .and_then(Value::as_integer)
-                .and_then(|field_id| fields.get(&field_id).cloned())
-                .unwrap_or((Json::Bool(false), "char".to_owned()));
-            tracking.entry(message_id).or_default().push(json!({
-                "id": Self::json(value.get("id")),
-                "field_label": label,
-                "field_type": field_type,
-                "old_value": Self::side(value, "old", &field_type),
-                "new_value": Self::side(value, "new", &field_type),
-            }));
-        }
-        Ok(tracking)
-    }
-
-    fn side(value: &FieldValues, side: &str, field_type: &str) -> Json {
-        let column = match field_type {
-            "boolean" | "integer" => "integer",
-            "float" | "monetary" => "float",
-            "date" | "datetime" => "datetime",
-            "text" | "html" => "text",
-            _ => "char",
-        };
-        Self::json(value.get(&format!("{side}_value_{column}")))
     }
 
     async fn followers(
@@ -277,11 +69,11 @@ impl ChatterData {
             .iter()
             .map(|row| {
                 json!({
-                    "id": Self::json(row.get("id")),
-                    "partner_id": Self::json(row.get("partner_id")),
-                    "name": Self::json(row.get("name")),
-                    "email": Self::json(row.get("email")),
-                    "is_active": Self::json(row.get("is_active")),
+                    "id": ChatterValues::json(row.get("id")),
+                    "partner_id": ChatterValues::json(row.get("partner_id")),
+                    "name": ChatterValues::json(row.get("name")),
+                    "email": ChatterValues::json(row.get("email")),
+                    "is_active": ChatterValues::json(row.get("is_active")),
                 })
             })
             .collect())
@@ -314,70 +106,28 @@ impl ChatterData {
                 &SearchOptions::new().order(Order::by("date_deadline").then_by("id")),
             )
             .await?;
-        let types = Self::names(environment, ActivityType::NAME, &rows, "activity_type_id").await?;
-        let users = Self::names(environment, User::NAME, &rows, "user_id").await?;
-        let creators = Self::names(environment, User::NAME, &rows, "create_uid").await?;
+        let types =
+            ChatterValues::names(environment, ActivityType::NAME, &rows, "activity_type_id")
+                .await?;
+        let users = ChatterValues::names(environment, User::NAME, &rows, "user_id").await?;
+        let creators = ChatterValues::names(environment, User::NAME, &rows, "create_uid").await?;
         Ok(rows
             .iter()
             .map(|row| {
                 json!({
-                    "id": Self::json(row.get("id")),
-                    "activity_type": Self::pair(&types, row.get("activity_type_id")),
-                    "activity_category": Self::json(row.get("activity_category")),
-                    "icon": Self::json(row.get("icon")),
-                    "summary": Self::json(row.get("summary")),
-                    "note": Self::json(row.get("note")),
-                    "date_deadline": Self::json(row.get("date_deadline")),
-                    "state": Self::json(row.get("state")),
-                    "user": Self::pair(&users, row.get("user_id")),
-                    "create_user": Self::pair(&creators, row.get("create_uid")),
-                    "create_date": Self::json(row.get("create_date")),
+                    "id": ChatterValues::json(row.get("id")),
+                    "activity_type": ChatterValues::pair(&types, row.get("activity_type_id")),
+                    "activity_category": ChatterValues::json(row.get("activity_category")),
+                    "icon": ChatterValues::json(row.get("icon")),
+                    "summary": ChatterValues::json(row.get("summary")),
+                    "note": ChatterValues::json(row.get("note")),
+                    "date_deadline": ChatterValues::json(row.get("date_deadline")),
+                    "state": ChatterValues::json(row.get("state")),
+                    "user": ChatterValues::pair(&users, row.get("user_id")),
+                    "create_user": ChatterValues::pair(&creators, row.get("create_uid")),
+                    "create_date": ChatterValues::json(row.get("create_date")),
                 })
             })
             .collect())
-    }
-
-    async fn names(
-        environment: &mut Environment,
-        model: &str,
-        rows: &[FieldValues],
-        field: &str,
-    ) -> Result<HashMap<i64, String>, OrmError> {
-        let ids = Self::linked_ids(rows, field);
-        if ids.is_empty() {
-            return Ok(HashMap::new());
-        }
-        environment.display_names(model, &ids).await
-    }
-
-    fn linked_ids(rows: &[FieldValues], field: &str) -> Vec<i64> {
-        let mut ids: Vec<i64> = rows
-            .iter()
-            .filter_map(|row| row.get(field).and_then(Value::as_integer))
-            .collect();
-        ids.sort_unstable();
-        ids.dedup();
-        ids
-    }
-
-    fn ids(value: Option<&Value>) -> Vec<i64> {
-        match value {
-            Some(Value::Ids(ids)) => ids.clone(),
-            _ => Vec::new(),
-        }
-    }
-
-    fn pair(names: &HashMap<i64, String>, value: Option<&Value>) -> Json {
-        match value.and_then(Value::as_integer) {
-            Some(id) => json!([id, names.get(&id).cloned().unwrap_or_default()]),
-            None => Json::Bool(false),
-        }
-    }
-
-    fn json(value: Option<&Value>) -> Json {
-        match value {
-            None | Some(Value::Null) => Json::Bool(false),
-            Some(value) => value.to_json(),
-        }
     }
 }
