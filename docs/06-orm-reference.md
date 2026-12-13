@@ -338,11 +338,12 @@ impl Partner {
 ### Owner and permissions
 
 ```rust
-ModelDefinition::new("sale.order", "Sales Order").owner("salesperson_id")
-#[model(name = "sale.order", owner = "salesperson_id")]
+ModelDefinition::new("sale.order", "Sales Order").owner("user_id").company("company_id")
+#[model(name = "sale.order", owner = "user_id", company = "company_id")]
+#[extend(model = "crisol.job", owner = "user_id")]
 ```
 
-The field naming the user who owns a record, for the `own` permission scope: `user_id` (a many2one to `res.users`) or `create_uid` when unset; `res.users` uses `id`. Model methods take a named permission with `#[api(write, permission = "sale.order.confirm", description = "Confirm the quotation")]` (`MethodDefinition::permission`); the description is what the permission screens show for that operation, and comments are never read as data; see `docs/08-permissions.md` for how environments enforce permissions (`with_access_policy`, `as_superuser`, `ensure_operation`, `field_access`) and how modules observe changes (`RegistryBuilder::change_observer`).
+`owner` names the stored field holding the user who owns a record, for the `own` permission scope (`create_uid` when unset; `res.users` declares `id`). `company` names the stored many2one holding the record's company: the multi-company rule and the `company` scope use it, and a model without one belongs to no company, whatever its fields are called. The registry refuses an owner that is not stored and a company that is not a stored many2one; an extension may declare either for the model it extends. Model methods take a named permission with `#[api(write, permission = "sale.order.confirm", description = "Confirm the quotation")]` (`MethodDefinition::permission`); the description is what the permission screens show for that operation, and comments are never read as data; see `docs/08-permissions.md` for how environments enforce permissions (`with_access_policy`, `as_superuser`, `ensure_operation`, `field_access`) and how modules observe changes (`RegistryBuilder::change_observer`).
 
 ### Transient models
 

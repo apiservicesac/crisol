@@ -193,10 +193,10 @@ impl PermissionExplainer {
         subject: &PermissionSubject,
         parameters: &mut SqlParameters,
     ) -> Result<String, SecurityError> {
-        if !schema.has_field(ModelSchema::COMPANY_ID) {
+        let Some(company_field) = schema.company_field() else {
             return Ok("TRUE".to_owned());
-        }
-        let column = SqlIdentifier::qualified(SqlFragment::ALIAS, ModelSchema::COMPANY_ID)?;
+        };
+        let column = SqlIdentifier::qualified(SqlFragment::ALIAS, company_field)?;
         let companies = parameters.push_ids(&subject.user.company_ids);
         Ok(format!("({column} IS NULL OR {column} = ANY({companies}))"))
     }

@@ -165,6 +165,7 @@ use super::LongBook;
     name = "library.book",
     description = "Book",
     order = "name",
+    company = "company_id",
     inherit = "mail.thread"
 )]
 pub struct Book {

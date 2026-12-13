@@ -98,6 +98,10 @@ impl ModelExpansion {
             .as_ref()
             .map(|rec_name| quote!(.rec_name(#rec_name)));
         let owner = arguments.owner.as_ref().map(|owner| quote!(.owner(#owner)));
+        let company = arguments
+            .company
+            .as_ref()
+            .map(|company| quote!(.company(#company)));
         let transient = arguments.transient.map(|_| quote!(.transient()));
         let abstract_model = arguments.abstract_model.map(|_| quote!(.abstract_model()));
         let inherit = arguments
@@ -125,6 +129,7 @@ impl ModelExpansion {
                         #parent_name
                         #rec_name
                         #owner
+                        #company
                         #transient
                         #abstract_model
                         #(#inherit)*

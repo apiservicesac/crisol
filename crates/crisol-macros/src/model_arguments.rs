@@ -16,6 +16,7 @@ pub(crate) struct ModelArguments {
     pub parent_name: Option<LitStr>,
     pub rec_name: Option<LitStr>,
     pub owner: Option<LitStr>,
+    pub company: Option<LitStr>,
     pub transient: Option<Span>,
     pub abstract_model: Option<Span>,
     pub inherit: Vec<LitStr>,
@@ -24,7 +25,7 @@ pub(crate) struct ModelArguments {
 
 impl ModelArguments {
     const KNOWN_OPTIONS: &'static str = "`name`, `description`, `order`, `unique`, `inherits`, \
-        `parent_store`, `parent_name`, `rec_name`, `owner`, `transient`, \
+        `parent_store`, `parent_name`, `rec_name`, `owner`, `company`, `transient`, \
         `abstract_model`, `inherit` or `check`";
 
     pub(crate) fn parse(arguments: TokenStream) -> syn::Result<Self> {
@@ -37,6 +38,7 @@ impl ModelArguments {
         let mut parent_name: Option<LitStr> = None;
         let mut rec_name: Option<LitStr> = None;
         let mut owner: Option<LitStr> = None;
+        let mut company: Option<LitStr> = None;
         let mut transient: Option<Span> = None;
         let mut abstract_model: Option<Span> = None;
         let mut inherit: Vec<LitStr> = Vec::new();
@@ -60,6 +62,8 @@ impl ModelArguments {
                 rec_name = Some(meta.value()?.parse()?);
             } else if meta.path.is_ident("owner") {
                 owner = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("company") {
+                company = Some(meta.value()?.parse()?);
             } else if meta.path.is_ident("transient") {
                 transient = meta.path.get_ident().map(syn::Ident::span);
             } else if meta.path.is_ident("abstract_model") {
@@ -100,6 +104,7 @@ impl ModelArguments {
             parent_name,
             rec_name,
             owner,
+            company,
             transient,
             abstract_model,
             inherit,

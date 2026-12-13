@@ -3,7 +3,7 @@ use crisol_macros::extend;
 
 use crate::models::{Group, User};
 
-#[extend(model = "crisol.grant")]
+#[extend(model = "crisol.grant", owner = "user_id")]
 pub struct GrantHolder {
     #[field(
         string = "Group",

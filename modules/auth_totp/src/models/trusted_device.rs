@@ -6,6 +6,7 @@ use crisol_module_base::models::User;
 #[model(
     name = "auth_totp.device",
     description = "Authentication Device",
+    owner = "user_id",
     order = "id desc"
 )]
 pub struct TrustedDevice {

@@ -7,6 +7,8 @@ use crate::models::{Company, User};
 #[model(
     name = "ir.default",
     description = "Default Values",
+    company = "company_id",
+    owner = "user_id",
     rec_name = "field_id"
 )]
 pub struct DefaultValue {

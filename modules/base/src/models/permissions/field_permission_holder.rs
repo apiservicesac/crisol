@@ -4,7 +4,7 @@ use crisol_macros::extend;
 
 use crate::models::{Group, User};
 
-#[extend(model = "crisol.field.access")]
+#[extend(model = "crisol.field.access", owner = "user_id")]
 pub struct FieldPermissionHolder {
     #[field(
         string = "Field",

@@ -3,7 +3,12 @@ use crisol_macros::model;
 
 use super::Company;
 
-#[model(name = "res.partner", description = "Contact", order = "name")]
+#[model(
+    name = "res.partner",
+    description = "Contact",
+    order = "name",
+    company = "company_id"
+)]
 pub struct Partner {
     #[field(required)]
     pub name: String,

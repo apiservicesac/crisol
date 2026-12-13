@@ -3,7 +3,7 @@ use crisol_macros::extend;
 
 use crate::models::User;
 
-#[extend(model = "crisol.job")]
+#[extend(model = "crisol.job", owner = "user_id")]
 pub struct JobUser {
     #[field(
         string = "User",

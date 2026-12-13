@@ -4,7 +4,7 @@ use crisol_macros::extend;
 
 use crate::models::User;
 
-#[extend(model = "ir.cron")]
+#[extend(model = "ir.cron", owner = "user_id")]
 pub struct CronUser {
     #[field(
         string = "Model",

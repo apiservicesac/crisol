@@ -10,6 +10,7 @@ use crate::services::DeviceRevocation;
 #[model(
     name = "res.device",
     description = "Devices",
+    owner = "user_id",
     order = "last_activity desc, id desc",
     unique = "session_identifier"
 )]

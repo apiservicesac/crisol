@@ -44,6 +44,8 @@ impl Module for ProjectModule {
         );
         registry.model(
             ModelDefinition::new("project.task", "Task")
+                .owner("user_id")
+                .company("company_id")
                 .field(FieldDefinition::char("name").required())
                 .field(FieldDefinition::many2one("user_id", "res.users").default_user())
                 .field(FieldDefinition::many2one("company_id", "res.company").default_company())

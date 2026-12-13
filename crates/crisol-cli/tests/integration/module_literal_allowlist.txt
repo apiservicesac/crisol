@@ -16,7 +16,6 @@
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.model.access
 1 crates/crisol-loader/src/permission_import/access_file_kind.rs ir.rule
 1 crates/crisol-macros/src/model_delegation.rs res.partner
-1 crates/crisol-orm/src/registry/model_schema.rs res.users
 1 crates/crisol-security/src/authentication/api_key_authenticator.rs res.users.apikeys
 1 crates/crisol-security/src/authentication/device_tracker.rs res.device
 1 crates/crisol-security/src/authentication/device_tracker.rs res.device.log

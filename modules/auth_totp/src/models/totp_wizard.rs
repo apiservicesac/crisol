@@ -9,6 +9,7 @@ use crate::services::TotpActivation;
 #[model(
     name = "auth_totp.wizard",
     description = "2-Factor Setup Wizard",
+    owner = "user_id",
     transient
 )]
 pub struct TotpWizard {

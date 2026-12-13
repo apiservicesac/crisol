@@ -1,5 +1,3 @@
-use crisol_core::FieldKind;
-
 use crate::sql::{SqlIdentifier, SqlParameters};
 use crate::{ModelSchema, OrmError};
 
@@ -12,14 +10,13 @@ impl CompanyRule {
         company_ids: &[i64],
         parameters: &mut SqlParameters,
     ) -> Result<Option<String>, OrmError> {
-        let applies = !company_ids.is_empty()
-            && schema.field(ModelSchema::COMPANY_ID).is_ok_and(|field| {
-                matches!(field.kind, FieldKind::Many2one { .. }) && field.has_column()
-            });
-        if !applies {
+        let Some(company_field) = schema.company_field() else {
+            return Ok(None);
+        };
+        if company_ids.is_empty() {
             return Ok(None);
         }
-        let column = SqlIdentifier::qualified(alias, ModelSchema::COMPANY_ID)?;
+        let column = SqlIdentifier::qualified(alias, company_field)?;
         let placeholder = parameters.push_ids(company_ids);
         Ok(Some(format!(
             "({column} IS NULL OR {column} = ANY({placeholder}))"

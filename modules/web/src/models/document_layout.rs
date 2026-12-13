@@ -12,6 +12,7 @@ use crate::services::DocumentLayoutPreview;
 #[model(
     name = "base.document.layout",
     description = "Company Document Layout",
+    company = "company_id",
     transient
 )]
 pub struct DocumentLayout {

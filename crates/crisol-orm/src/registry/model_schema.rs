@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use crisol_core::{
     CheckConstraint, ConstraintDefinition, CrisolError, Delegation, FieldComputation,
-    FieldDefinition, FieldIndex, FieldKind, ModelDefinition, OnDelete, OnchangeMethod, Order,
+    FieldDefinition, FieldIndex, ModelDefinition, OnDelete, OnchangeMethod, Order,
 };
 
 #[derive(Debug, Clone)]
@@ -17,6 +17,7 @@ pub struct ModelSchema {
     pub delegations: Vec<Delegation>,
     pub rec_name: Option<String>,
     pub owner: Option<String>,
+    pub company: Option<String>,
     pub constraints: Vec<ConstraintDefinition>,
     pub checks: Vec<CheckConstraint>,
     pub transient: bool,
@@ -34,9 +35,6 @@ impl ModelSchema {
     pub const WRITE_DATE: &'static str = "write_date";
     pub const CREATE_UID: &'static str = "create_uid";
     pub const WRITE_UID: &'static str = "write_uid";
-    pub const COMPANY_ID: &'static str = "company_id";
-    pub(crate) const USER_ID: &'static str = "user_id";
-    pub const USER_MODEL: &'static str = "res.users";
     pub(crate) const PARENT_PATH: &'static str = "parent_path";
     pub const NAME: &'static str = "name";
     pub const ACTIVE: &'static str = "active";
@@ -56,6 +54,7 @@ impl ModelSchema {
             delegations: definition.inherits,
             rec_name: definition.rec_name,
             owner: definition.owner,
+            company: definition.company,
             constraints: definition.constraints,
             checks: definition.checks,
             transient: definition.transient,
@@ -215,18 +214,11 @@ impl ModelSchema {
     }
 
     pub fn owner_field(&self) -> &str {
-        if let Some(owner) = &self.owner {
-            return owner;
-        }
-        let user_link = self.field(Self::USER_ID).is_ok_and(|field| {
-            matches!(&field.kind, FieldKind::Many2one { comodel, .. } if comodel == Self::USER_MODEL)
-                && field.has_column()
-        });
-        if user_link {
-            Self::USER_ID
-        } else {
-            Self::CREATE_UID
-        }
+        self.owner.as_deref().unwrap_or(Self::CREATE_UID)
+    }
+
+    pub fn company_field(&self) -> Option<&str> {
+        self.company.as_deref()
     }
 
     pub(crate) const MAGIC_FIELDS: [&'static str; 5] = [

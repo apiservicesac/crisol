@@ -17,6 +17,7 @@ pub struct ModelDefinition {
     pub parent_name: String,
     pub rec_name: Option<String>,
     pub owner: Option<String>,
+    pub company: Option<String>,
     pub constraints: Vec<ConstraintDefinition>,
     pub checks: Vec<CheckConstraint>,
     pub transient: bool,
@@ -41,6 +42,7 @@ impl ModelDefinition {
             parent_name: Self::DEFAULT_PARENT_NAME.to_owned(),
             rec_name: None,
             owner: None,
+            company: None,
             constraints: Vec::new(),
             checks: Vec::new(),
             transient: false,
@@ -93,6 +95,11 @@ impl ModelDefinition {
 
     pub fn owner(mut self, field_name: &str) -> Self {
         self.owner = Some(field_name.to_owned());
+        self
+    }
+
+    pub fn company(mut self, field_name: &str) -> Self {
+        self.company = Some(field_name.to_owned());
         self
     }
 

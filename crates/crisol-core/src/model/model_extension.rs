@@ -13,6 +13,8 @@ pub struct ModelExtension {
     pub inherit: Vec<String>,
     pub tracking: Vec<(String, u32)>,
     pub onchanges: Vec<OnchangeMethod>,
+    pub owner: Option<String>,
+    pub company: Option<String>,
 }
 
 impl ModelExtension {
@@ -25,6 +27,8 @@ impl ModelExtension {
             inherit: Vec::new(),
             tracking: Vec::new(),
             onchanges: Vec::new(),
+            owner: None,
+            company: None,
         }
     }
 
@@ -35,6 +39,16 @@ impl ModelExtension {
 
     pub fn inherit(mut self, abstract_model: &str) -> Self {
         self.inherit.push(abstract_model.to_owned());
+        self
+    }
+
+    pub fn owner(mut self, field_name: &str) -> Self {
+        self.owner = Some(field_name.to_owned());
+        self
+    }
+
+    pub fn company(mut self, field_name: &str) -> Self {
+        self.company = Some(field_name.to_owned());
         self
     }
 

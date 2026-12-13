@@ -6,6 +6,7 @@ use crate::models::{Bank, Company, Currency, Partner, SanitizedAccountNumber};
 #[model(
     name = "res.partner.bank",
     description = "Bank Accounts",
+    company = "company_id",
     order = "sequence, id",
     rec_name = "acc_number",
     unique = "sanitized_acc_number, partner_id"

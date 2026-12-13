@@ -3,7 +3,7 @@ use crisol_macros::extend;
 
 use crate::models::Company;
 
-#[extend(model = "ir.attachment")]
+#[extend(model = "ir.attachment", company = "company_id")]
 pub struct AttachmentDetails {
     #[field(text)]
     pub description: Option<String>,

@@ -5,7 +5,12 @@ use crisol_security::DeviceType;
 
 use crate::models::User;
 
-#[model(name = "res.device.log", description = "Device Log", order = "id desc")]
+#[model(
+    name = "res.device.log",
+    description = "Device Log",
+    order = "id desc",
+    owner = "user_id"
+)]
 pub struct DeviceLog {
     pub id: i64,
     #[field(

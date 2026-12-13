@@ -6,7 +6,12 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use crate::models::{Company, SequenceDateRange};
 use crate::services::SequenceNumber;
 
-#[model(name = "ir.sequence", description = "Sequence", order = "name, id")]
+#[model(
+    name = "ir.sequence",
+    description = "Sequence",
+    order = "name, id",
+    company = "company_id"
+)]
 pub struct Sequence {
     pub id: i64,
     #[field(string = "Name", help = "Name of the sequence", required)]

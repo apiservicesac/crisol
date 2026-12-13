@@ -11,6 +11,7 @@ use crate::services::{GeneralSettings, NewUserGroups, SettingsValues};
 #[model(
     name = "res.config.settings",
     description = "Config Settings",
+    company = "company_id",
     transient
 )]
 pub struct ConfigSettings {

@@ -6,6 +6,8 @@ use crisol_core::{FieldDefinition, FieldKind, Value};
 use crisol_orm::ModelSchema;
 use crisol_qweb::{QwebRecords, QwebValue};
 
+use crate::models::User;
+
 pub struct QwebValueConverter;
 
 impl QwebValueConverter {
@@ -75,7 +77,7 @@ impl QwebValueConverter {
                 ModelSchema::CREATE_UID | ModelSchema::WRITE_UID
             ) =>
             {
-                Some(ModelSchema::USER_MODEL)
+                Some(User::NAME)
             }
             _ => None,
         }

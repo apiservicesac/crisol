@@ -57,3 +57,16 @@ fn extension_names_and_reads_the_extended_model() {
         ["credit_limit", "vat", "currency_id", "credit_state"]
     );
 }
+
+#[extend(model = "res.partner", owner = "salesperson_id", company = "branch_id")]
+pub struct PartnerOwnership {
+    pub salesperson_id: Option<i64>,
+    pub branch_id: Option<i64>,
+}
+
+#[test]
+fn extension_declares_the_owner_and_company_fields() {
+    let extension = PartnerOwnership::extension();
+    assert_eq!(extension.owner.as_deref(), Some("salesperson_id"));
+    assert_eq!(extension.company.as_deref(), Some("branch_id"));
+}

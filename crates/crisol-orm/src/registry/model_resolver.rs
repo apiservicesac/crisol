@@ -26,6 +26,12 @@ impl ModelResolver {
                 schema.add_inherit(abstract_model);
             }
             schema.add_module(&module);
+            if let Some(owner) = extension.owner {
+                schema.owner = Some(owner);
+            }
+            if let Some(company) = extension.company {
+                schema.company = Some(company);
+            }
             for field in extension.fields {
                 schema.add_field_module(&field.name, &module);
                 schema.put_field(field);

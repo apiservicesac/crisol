@@ -15,6 +15,7 @@ use crate::services::{DeviceRevocation, IdentityCheck, UserInvitations};
 #[model(
     name = "res.users",
     description = "User",
+    company = "company_id",
     order = "name, login",
     unique = "login",
     unique = "partner_id",

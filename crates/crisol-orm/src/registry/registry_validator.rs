@@ -15,6 +15,7 @@ impl RegistryValidator {
         Self::validate_orders(models)?;
         Self::validate_constraints(models)?;
         Self::validate_hierarchies(models)?;
+        Self::validate_ownership(models)?;
         Self::validate_model_references(models)?;
         Self::validate_resized_images(models)?;
         Self::validate_settings_parameters(models)?;
@@ -198,6 +199,32 @@ impl RegistryValidator {
                 return Err(CrisolError::InvalidDefinition(format!(
                     "{}: parent_store needs `{parent_name}` to be a stored many2one to `{}`",
                     schema.name, schema.name
+                )));
+            }
+        }
+        Ok(())
+    }
+
+    fn validate_ownership(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            if let Some(owner) = &schema.owner
+                && !schema.field(owner).is_ok_and(|field| field.has_column())
+            {
+                return Err(CrisolError::InvalidDefinition(format!(
+                    "{}: the owner `{owner}` must be a stored field",
+                    schema.name
+                )));
+            }
+            let Some(company) = &schema.company else {
+                continue;
+            };
+            let stored_link = schema.field(company).is_ok_and(|field| {
+                matches!(field.kind, FieldKind::Many2one { .. }) && field.has_column()
+            });
+            if !stored_link {
+                return Err(CrisolError::InvalidDefinition(format!(
+                    "{}: the company `{company}` must be a stored many2one",
+                    schema.name
                 )));
             }
         }

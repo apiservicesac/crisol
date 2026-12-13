@@ -12,6 +12,7 @@ use crate::services::{ActivityCompletion, ActivityGroups, ActivityStates, Docume
 #[model(
     name = "mail.activity",
     description = "Activity",
+    owner = "user_id",
     order = "date_deadline, id",
     rec_name = "summary"
 )]

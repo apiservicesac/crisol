@@ -5,12 +5,16 @@ use syn::parse::Parser;
 pub(crate) struct ExtendArguments {
     pub model: LitStr,
     pub inherit: Vec<LitStr>,
+    pub owner: Option<LitStr>,
+    pub company: Option<LitStr>,
 }
 
 impl ExtendArguments {
     pub(crate) fn parse(arguments: TokenStream) -> syn::Result<Self> {
         let mut model: Option<LitStr> = None;
         let mut inherit: Vec<LitStr> = Vec::new();
+        let mut owner: Option<LitStr> = None;
+        let mut company: Option<LitStr> = None;
         let parser = syn::meta::parser(|meta| {
             if meta.path.is_ident("model") {
                 model = Some(meta.value()?.parse()?);
@@ -18,8 +22,16 @@ impl ExtendArguments {
             } else if meta.path.is_ident("inherit") {
                 inherit.push(meta.value()?.parse()?);
                 Ok(())
+            } else if meta.path.is_ident("owner") {
+                owner = Some(meta.value()?.parse()?);
+                Ok(())
+            } else if meta.path.is_ident("company") {
+                company = Some(meta.value()?.parse()?);
+                Ok(())
             } else {
-                Err(meta.error("unknown extend option; expected `model` or `inherit`"))
+                Err(meta.error(
+                    "unknown extend option; expected `model`, `inherit`, `owner` or `company`",
+                ))
             }
         });
         parser.parse2(arguments)?;
@@ -29,6 +41,11 @@ impl ExtendArguments {
                 "missing extended model: `#[extend(model = \"sale.order\")]`",
             )
         })?;
-        Ok(Self { model, inherit })
+        Ok(Self {
+            model,
+            inherit,
+            owner,
+            company,
+        })
     }
 }

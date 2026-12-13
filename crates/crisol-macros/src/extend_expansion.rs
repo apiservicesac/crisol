@@ -27,6 +27,11 @@ impl ExtendExpansion {
             .inherit
             .iter()
             .map(|abstract_model| quote!(.inherit(#abstract_model)));
+        let owner = arguments.owner.as_ref().map(|owner| quote!(.owner(#owner)));
+        let company = arguments
+            .company
+            .as_ref()
+            .map(|company| quote!(.company(#company)));
         Ok(quote! {
             #item
 
@@ -36,6 +41,8 @@ impl ExtendExpansion {
                 pub fn extension() -> ::crisol_core::ModelExtension {
                     ::crisol_core::ModelExtension::new(#model)
                         #(#inherit)*
+                        #owner
+                        #company
                         #(.field(#fields))*
                 }
             }

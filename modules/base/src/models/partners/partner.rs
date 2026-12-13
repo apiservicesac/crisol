@@ -13,6 +13,7 @@ use crate::services::{PartnerAddress, PartnerDuplicates, TimezoneOffset, Timezon
 #[model(
     name = "res.partner",
     description = "Contact",
+    company = "company_id",
     order = "complete_name, id desc",
     rec_name = "complete_name",
     check(

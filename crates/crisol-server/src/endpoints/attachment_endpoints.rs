@@ -184,21 +184,21 @@ impl AttachmentEndpoints {
         id: i64,
     ) -> Result<Option<i64>, ApiError> {
         let registry = environment.registry().clone();
-        if !registry.model(model)?.has_field(ModelSchema::COMPANY_ID) {
+        let Some(company_field) = registry.model(model)?.company_field().map(str::to_owned) else {
             return Ok(None);
-        }
+        };
         let rows = environment
             .as_superuser(async |environment| {
                 environment
                     .browse(model, vec![id])
-                    .read(environment, &[ModelSchema::COMPANY_ID])
+                    .read(environment, &[company_field.as_str()])
                     .await
             })
             .await;
         let rows = rows?;
         Ok(rows
             .first()
-            .and_then(|row| row.get(ModelSchema::COMPANY_ID))
+            .and_then(|row| row.get(&company_field))
             .and_then(Value::as_integer))
     }
 

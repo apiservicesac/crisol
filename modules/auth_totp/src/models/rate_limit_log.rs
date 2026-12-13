@@ -5,6 +5,7 @@ use crisol_module_base::models::User;
 #[model(
     name = "auth.totp.rate.limit.log",
     description = "TOTP rate limit logs",
+    owner = "user_id",
     order = "id desc"
 )]
 pub struct RateLimitLog {

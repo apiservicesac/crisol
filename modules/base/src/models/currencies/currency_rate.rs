@@ -10,6 +10,7 @@ use crate::services::CompanyRates;
 #[model(
     name = "res.currency.rate",
     description = "Currency Rate",
+    company = "company_id",
     order = "name desc, id",
     unique = "name, currency_id, company_id"
 )]

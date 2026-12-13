@@ -13,11 +13,11 @@ impl GrantCompiler {
         schema: &ModelSchema,
         subject: &PermissionSubject,
     ) -> Result<SqlFragment, SecurityError> {
-        if !schema.has_field(ModelSchema::COMPANY_ID) {
+        let Some(company_field) = schema.company_field() else {
             return Ok(SqlFragment::constant(true));
-        }
+        };
         let mut parameters = SqlParameters::new();
-        let column = SqlIdentifier::qualified(SqlFragment::ALIAS, ModelSchema::COMPANY_ID)?;
+        let column = SqlIdentifier::qualified(SqlFragment::ALIAS, company_field)?;
         let company = parameters.push_value(
             &FieldKind::Integer,
             &Value::Integer(subject.user.company_id),

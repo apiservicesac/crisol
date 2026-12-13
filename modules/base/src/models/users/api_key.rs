@@ -9,6 +9,7 @@ use crate::services::IdentityCheck;
 #[model(
     name = "res.users.apikeys",
     description = "Users API Keys",
+    owner = "user_id",
     order = "id desc",
     rec_name = "name"
 )]
