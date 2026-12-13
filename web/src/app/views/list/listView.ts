@@ -26,6 +26,7 @@ import type { ListEditing } from './editing/listEditing';
 import { ListRow, type RowActionsContext } from './listRow';
 import type { ListSelection } from './listSelection';
 import { OptionalColumns } from './optionalColumns';
+import { DecimalSum } from '../../core/format/decimalSum';
 
 export interface RecordOpening {
   recordId: number;
@@ -85,7 +86,7 @@ export class ListView {
     const count = grouped ? grouped.totals.count : this.records().length;
     const sum = grouped
       ? grouped.totals.aggregates[column.name]
-      : this.records().reduce((total, record) => total + Number(record[column.name] || 0), 0);
+      : DecimalSum.of(this.records().map((record) => record[column.name]));
     const records = grouped ? [...this.groupRecords().values()].flat() : this.records();
     return this.formatter.formatAggregate(
       ListColumnBuilder.aggregatedValue(column, sum, count),

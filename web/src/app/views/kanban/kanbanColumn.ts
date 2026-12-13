@@ -8,6 +8,7 @@ import { Skeleton } from '../../design/skeleton/skeleton';
 import { injectGroupRecords } from '../list/groupedRecords';
 import type { RecordOpening } from '../list/listView';
 import { KanbanCard, type CardField } from './kanbanCard';
+import { DecimalSum } from '../../core/format/decimalSum';
 
 @Component({
   selector: 'crisol-kanban-column',
@@ -106,7 +107,7 @@ export class KanbanColumn {
     }
     const sumField = progress.sumField;
     const records = this.groupRecords.records();
-    const total = records.reduce((sum, record) => sum + Number(record[sumField] || 0), 0);
+    const total = Number(DecimalSum.of(records.map((record) => record[sumField])));
     return this.formatter.formatAggregate(total, progress.sum, records);
   });
 }
