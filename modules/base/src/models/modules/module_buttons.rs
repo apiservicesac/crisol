@@ -1,3 +1,4 @@
+use crate::BaseModule;
 use crisol_core::CodeTerm;
 use crisol_loader::{InstalledModule, ModuleChanges};
 use crisol_macros::{extend, methods};
@@ -13,8 +14,11 @@ pub struct ModuleButtons {}
 #[methods]
 impl ModuleButtons {
     pub const BASE: &'static str = "base";
-    pub const BASE_UNINSTALL: CodeTerm =
-        CodeTerm::new("base", "The `base` module cannot be uninstalled", file!());
+    pub const BASE_UNINSTALL: CodeTerm = CodeTerm::new(
+        BaseModule::NAME,
+        "The `base` module cannot be uninstalled",
+        file!(),
+    );
     pub const MESSAGES: [CodeTerm; 1] = [Self::BASE_UNINSTALL];
 
     #[api(write)]

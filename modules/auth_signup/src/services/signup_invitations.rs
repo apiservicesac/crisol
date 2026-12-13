@@ -1,3 +1,4 @@
+use crate::AuthSignupModule;
 use crisol_core::{CodeTerm, ExternalIdentifier, UserMessage, Value};
 use crisol_module_base::models::User;
 use crisol_module_base::services::{ActionResponse, DisplayNotification};
@@ -15,29 +16,29 @@ impl SignupInvitations {
     pub const RESET_TEMPLATE: ExternalIdentifier =
         ExternalIdentifier::from_static("auth_signup.reset_password_email");
     pub const RESET_SENT: CodeTerm = CodeTerm::new(
-        "auth_signup",
+        AuthSignupModule::NAME,
         "A reset password link was sent by email",
-        "modules/auth_signup/src/services/signup_invitations.rs",
+        file!(),
     );
     pub const SIGNUP_SENT: CodeTerm = CodeTerm::new(
-        "auth_signup",
+        AuthSignupModule::NAME,
         "A signup link was sent by email",
-        "modules/auth_signup/src/services/signup_invitations.rs",
+        file!(),
     );
     pub const NO_EMAIL: CodeTerm = CodeTerm::new(
-        "auth_signup",
+        AuthSignupModule::NAME,
         "Cannot send email: user %s has no email address.",
-        "modules/auth_signup/src/services/signup_invitations.rs",
+        file!(),
     );
     pub const ARCHIVED: CodeTerm = CodeTerm::new(
-        "auth_signup",
+        AuthSignupModule::NAME,
         "You cannot perform this action on an archived user.",
-        "modules/auth_signup/src/services/signup_invitations.rs",
+        file!(),
     );
     pub const DELIVERY_FAILED: CodeTerm = CodeTerm::new(
-        "auth_signup",
+        AuthSignupModule::NAME,
         "There was an error when trying to deliver your Email, please check your configuration: %s",
-        "modules/auth_signup/src/services/signup_invitations.rs",
+        file!(),
     );
     pub const MESSAGES: [CodeTerm; 5] = [
         Self::RESET_SENT,

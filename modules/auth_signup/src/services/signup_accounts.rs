@@ -1,3 +1,4 @@
+use crate::AuthSignupModule;
 use crisol_core::{CodeTerm, Domain, DomainOperator, UserMessage, Value};
 use crisol_module_base::models::User;
 use crisol_orm::{ComputeArguments, Environment, OrmError, SearchOptions};
@@ -12,9 +13,9 @@ impl SignupAccounts {
     pub const NEW: &'static str = "new";
     pub const ACTIVE: &'static str = "active";
     pub const INVALID_TOKEN: CodeTerm = CodeTerm::new(
-        "auth_signup",
+        AuthSignupModule::NAME,
         "Signup token '%s' is not valid or expired",
-        "modules/auth_signup/src/services/signup_accounts.rs",
+        file!(),
     );
 
     pub fn states(arguments: &Json) -> Json {

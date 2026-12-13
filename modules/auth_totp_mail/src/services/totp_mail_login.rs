@@ -1,3 +1,4 @@
+use crate::AuthTotpMailModule;
 use chrono::Utc;
 use crisol_core::{CodeTerm, ExternalIdentifier};
 use crisol_module_auth_totp::services::{Totp, TotpLogin, TotpRateLimit};
@@ -14,9 +15,9 @@ impl TotpMailLogin {
         ExternalIdentifier::from_static("auth_totp_mail.mail_template_totp_mail_code");
     pub const TIMESTEP: i64 = 3600;
     pub const NOT_AVAILABLE: &'static str = "N/A";
-    pub const EXPIRATION: CodeTerm = CodeTerm::new("auth_totp_mail", "1 hour", file!());
+    pub const EXPIRATION: CodeTerm = CodeTerm::new(AuthTotpMailModule::NAME, "1 hour", file!());
     pub const DELIVERY_FAILED: CodeTerm = CodeTerm::new(
-        "auth_totp_mail",
+        AuthTotpMailModule::NAME,
         "The code could not be sent by email: %s",
         file!(),
     );

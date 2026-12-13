@@ -206,8 +206,11 @@ pub struct Book {
 impl Book {
     /// How long a book is lent.
     pub const LENDING_DAYS: u64 = 21;
-    pub const NO_BORROWER: CodeTerm =
-        CodeTerm::new("library", "Choose who borrows the book first.", file!());
+    pub const NO_BORROWER: CodeTerm = CodeTerm::new(
+        LibraryModule::NAME,
+        "Choose who borrows the book first.",
+        file!(),
+    );
 }
 
 #[methods]

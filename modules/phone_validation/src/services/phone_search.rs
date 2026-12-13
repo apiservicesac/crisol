@@ -1,3 +1,4 @@
+use crate::PhoneValidationModule;
 use crisol_core::{CodeTerm, CrisolError, Domain, DomainOperator};
 use serde_json::Value as Json;
 
@@ -8,7 +9,7 @@ impl PhoneSearch {
     pub const SEPARATORS: [char; 7] = [' ', '\\', '.', '/', '(', ')', '-'];
     pub const MIN_LENGTH: usize = 3;
     pub const TOO_SHORT: CodeTerm = CodeTerm::new(
-        "phone_validation",
+        PhoneValidationModule::NAME,
         "Please enter at least 3 characters when searching a Phone number.",
         file!(),
     );

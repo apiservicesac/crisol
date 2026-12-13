@@ -1,3 +1,4 @@
+use crate::PhoneValidationModule;
 use crisol_core::CodeTerm;
 use crisol_orm::Environment;
 
@@ -12,27 +13,27 @@ pub enum PhoneNumberError {
 
 impl PhoneNumberError {
     pub const UNPARSABLE: CodeTerm = CodeTerm::new(
-        "phone_validation",
+        PhoneValidationModule::NAME,
         "Unable to parse %(phone)s: %(error)s",
         file!(),
     );
     pub const INVALID_COUNTRY_PREFIX: CodeTerm = CodeTerm::new(
-        "phone_validation",
+        PhoneValidationModule::NAME,
         "Impossible number %s: not a valid country prefix.",
         file!(),
     );
     pub const TOO_SHORT: CodeTerm = CodeTerm::new(
-        "phone_validation",
+        PhoneValidationModule::NAME,
         "Impossible number %s: not enough digits.",
         file!(),
     );
     pub const TOO_LONG: CodeTerm = CodeTerm::new(
-        "phone_validation",
+        PhoneValidationModule::NAME,
         "Impossible number %s: too many digits.",
         file!(),
     );
     pub const INVALID_PREFIX: CodeTerm = CodeTerm::new(
-        "phone_validation",
+        PhoneValidationModule::NAME,
         "Invalid number %s: probably incorrect prefix.",
         file!(),
     );

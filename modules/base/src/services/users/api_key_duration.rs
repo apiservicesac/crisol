@@ -1,3 +1,4 @@
+use crate::BaseModule;
 use chrono::{DateTime, Duration, Utc};
 use crisol_core::{CodeTerm, Value};
 use crisol_orm::{Environment, OrmError};
@@ -11,22 +12,29 @@ pub struct ApiKeyDuration;
 
 impl ApiKeyDuration {
     pub const DURATIONS: [(&'static str, CodeTerm); 6] = [
-        ("1", CodeTerm::new("base", "1 Day", file!())),
-        ("7", CodeTerm::new("base", "1 Week", file!())),
-        ("30", CodeTerm::new("base", "1 Month", file!())),
-        ("90", CodeTerm::new("base", "3 Months", file!())),
-        ("180", CodeTerm::new("base", "6 Months", file!())),
-        ("365", CodeTerm::new("base", "1 Year", file!())),
+        ("1", CodeTerm::new(BaseModule::NAME, "1 Day", file!())),
+        ("7", CodeTerm::new(BaseModule::NAME, "1 Week", file!())),
+        ("30", CodeTerm::new(BaseModule::NAME, "1 Month", file!())),
+        ("90", CodeTerm::new(BaseModule::NAME, "3 Months", file!())),
+        ("180", CodeTerm::new(BaseModule::NAME, "6 Months", file!())),
+        ("365", CodeTerm::new(BaseModule::NAME, "1 Year", file!())),
     ];
-    pub const PERSISTENT: (&'static str, CodeTerm) =
-        ("0", CodeTerm::new("base", "Persistent Key", file!()));
-    pub const CUSTOM: (&'static str, CodeTerm) =
-        ("-1", CodeTerm::new("base", "Custom Date", file!()));
+    pub const PERSISTENT: (&'static str, CodeTerm) = (
+        "0",
+        CodeTerm::new(BaseModule::NAME, "Persistent Key", file!()),
+    );
+    pub const CUSTOM: (&'static str, CodeTerm) = (
+        "-1",
+        CodeTerm::new(BaseModule::NAME, "Custom Date", file!()),
+    );
     pub const DEFAULT_MAX_DAYS: f64 = 1.0;
-    pub const EXPIRATION_REQUIRED: CodeTerm =
-        CodeTerm::new("base", "The API key must have an expiration date", file!());
+    pub const EXPIRATION_REQUIRED: CodeTerm = CodeTerm::new(
+        BaseModule::NAME,
+        "The API key must have an expiration date",
+        file!(),
+    );
     pub const TOO_LONG: CodeTerm = CodeTerm::new(
-        "base",
+        BaseModule::NAME,
         "The API key duration exceeds the maximum your groups allow.",
         file!(),
     );

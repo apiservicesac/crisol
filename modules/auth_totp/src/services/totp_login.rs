@@ -1,3 +1,4 @@
+use crate::AuthTotpModule;
 use chrono::Utc;
 use crisol_core::{CodeTerm, FieldValues, Value};
 use crisol_module_base::models::User;
@@ -11,17 +12,20 @@ pub struct TotpLogin;
 impl TotpLogin {
     pub const KIND: &'static str = "totp";
     pub const WRONG_CODE: CodeTerm = CodeTerm::new(
-        "auth_totp",
+        AuthTotpModule::NAME,
         "Verification failed, please double-check the 6-digit code",
         file!(),
     );
     pub const REUSED_CODE: CodeTerm = CodeTerm::new(
-        "auth_totp",
+        AuthTotpModule::NAME,
         "Verification failed, please use the latest 6-digit code",
         file!(),
     );
-    pub const INVALID_FORMAT: CodeTerm =
-        CodeTerm::new("auth_totp", "Invalid authentication code format.", file!());
+    pub const INVALID_FORMAT: CodeTerm = CodeTerm::new(
+        AuthTotpModule::NAME,
+        "Invalid authentication code format.",
+        file!(),
+    );
     pub const MESSAGES: [CodeTerm; 3] = [Self::WRONG_CODE, Self::REUSED_CODE, Self::INVALID_FORMAT];
 
     pub async fn secret(

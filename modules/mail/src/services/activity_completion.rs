@@ -1,3 +1,4 @@
+use crate::MailModule;
 use std::fmt::Write;
 
 use crisol_core::{CodeTerm, FieldValues, Value};
@@ -9,21 +10,9 @@ use crate::models::{Activity, ActivityType};
 pub struct ActivityCompletion;
 
 impl ActivityCompletion {
-    pub const DONE: CodeTerm = CodeTerm::new(
-        "mail",
-        "%s done",
-        "modules/mail/src/services/activity_completion.rs",
-    );
-    pub const ORIGINAL_NOTE: CodeTerm = CodeTerm::new(
-        "mail",
-        "Original note:",
-        "modules/mail/src/services/activity_completion.rs",
-    );
-    pub const FEEDBACK: CodeTerm = CodeTerm::new(
-        "mail",
-        "Feedback:",
-        "modules/mail/src/services/activity_completion.rs",
-    );
+    pub const DONE: CodeTerm = CodeTerm::new(MailModule::NAME, "%s done", file!());
+    pub const ORIGINAL_NOTE: CodeTerm = CodeTerm::new(MailModule::NAME, "Original note:", file!());
+    pub const FEEDBACK: CodeTerm = CodeTerm::new(MailModule::NAME, "Feedback:", file!());
     pub const MESSAGES: [CodeTerm; 3] = [Self::DONE, Self::ORIGINAL_NOTE, Self::FEEDBACK];
 
     pub async fn complete(

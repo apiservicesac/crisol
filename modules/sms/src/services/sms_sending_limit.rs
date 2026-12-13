@@ -1,3 +1,4 @@
+use crate::SmsModule;
 use chrono::{Duration, Utc};
 use crisol_core::{CodeTerm, Domain, FieldKind, Value};
 use crisol_module_base::services::ConfigParameters;
@@ -14,7 +15,7 @@ impl SmsSendingLimit {
     pub const PARAMETER: &'static str = "sms.hourly_limit_per_user";
     pub const DEFAULT_PER_HOUR: i64 = 100;
     pub const REACHED: CodeTerm = CodeTerm::new(
-        "sms",
+        SmsModule::NAME,
         "You reached the limit of SMS you can send in an hour, please try again later.",
         file!(),
     );

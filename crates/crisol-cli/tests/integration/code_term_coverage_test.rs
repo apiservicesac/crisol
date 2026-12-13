@@ -14,6 +14,17 @@ use crisol_orm::Module;
 use crisol_server::ServerMessages;
 
 fn declared_terms(root: &Path) -> BTreeMap<String, BTreeSet<String>> {
+    let module_names = BTreeMap::from([
+        ("AuthSignupModule", AuthSignupModule::NAME),
+        ("AuthTotpModule", AuthTotpModule::NAME),
+        ("AuthTotpMailModule", AuthTotpMailModule::NAME),
+        ("BaseModule", BaseModule::NAME),
+        ("L10nPeModule", L10nPeModule::NAME),
+        ("MailModule", MailModule::NAME),
+        ("PhoneValidationModule", PhoneValidationModule::NAME),
+        ("SmsModule", SmsModule::NAME),
+        ("WebModule", WebModule::NAME),
+    ]);
     let mut files = Vec::new();
     for folder in ["crates", "modules"] {
         collect_sources(&root.join(folder), &mut files);
@@ -22,22 +33,28 @@ fn declared_terms(root: &Path) -> BTreeMap<String, BTreeSet<String>> {
     for file in files {
         let content = std::fs::read_to_string(&file).unwrap();
         for declaration in content.split("CodeTerm::new(").skip(1) {
-            let mut literals = declaration.split('"');
-            let (Some(_), Some(module), Some(_), Some(source)) = (
-                literals.next(),
-                literals.next(),
-                literals.next(),
-                literals.next(),
-            ) else {
+            let declaration = declaration.trim_start();
+            let (module, rest) = match declaration.strip_prefix('"') {
+                Some(quoted) => match quoted.split_once('"') {
+                    Some((module, rest)) => (module.to_owned(), rest),
+                    None => continue,
+                },
+                None => match declaration.split_once("::NAME") {
+                    Some((type_name, rest)) => match module_names.get(type_name) {
+                        Some(module) => (module.to_string(), rest),
+                        None => continue,
+                    },
+                    None => continue,
+                },
+            };
+            let mut literals = rest.split('"');
+            let (Some(_), Some(source)) = (literals.next(), literals.next()) else {
                 continue;
             };
             if module.chars().all(|character| {
                 character.is_ascii_lowercase() || character.is_ascii_digit() || character == '_'
             }) {
-                terms
-                    .entry(module.to_owned())
-                    .or_default()
-                    .insert(unescape(source));
+                terms.entry(module).or_default().insert(unescape(source));
             }
         }
     }

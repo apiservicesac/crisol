@@ -1,3 +1,4 @@
+use crate::BaseModule;
 use crisol_core::typed::{Html, Many2one};
 use crisol_core::{CodeTerm, FieldValues, UserMessage, Value};
 use crisol_loader::ReflectedModel;
@@ -72,17 +73,17 @@ pub struct WindowAction {
 #[methods]
 impl WindowAction {
     pub const INVALID_PATH: CodeTerm = CodeTerm::new(
-        "base",
+        BaseModule::NAME,
         "The path should contain only lowercase alphanumeric characters, underscore, \
          and dash, and it should start with a letter.",
         file!(),
     );
     pub const RESERVED_MODEL_PREFIX: CodeTerm =
-        CodeTerm::new("base", "'m-' is a reserved prefix.", file!());
+        CodeTerm::new(BaseModule::NAME, "'m-' is a reserved prefix.", file!());
     pub const RESERVED_ACTION_PREFIX: CodeTerm =
-        CodeTerm::new("base", "'action-' is a reserved prefix.", file!());
+        CodeTerm::new(BaseModule::NAME, "'action-' is a reserved prefix.", file!());
     pub const RESERVED_NEW: CodeTerm = CodeTerm::new(
-        "base",
+        BaseModule::NAME,
         "'new' is reserved, and can not be used as path.",
         file!(),
     );

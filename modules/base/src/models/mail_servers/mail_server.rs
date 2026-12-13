@@ -1,3 +1,4 @@
+use crate::BaseModule;
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::Value as Json;
@@ -72,7 +73,7 @@ pub struct MailServer {
 
 impl MailServer {
     pub const SUCCESSFUL_TEST: CodeTerm =
-        CodeTerm::new("base", "Connection Test Successful!", file!());
+        CodeTerm::new(BaseModule::NAME, "Connection Test Successful!", file!());
 }
 
 #[methods]

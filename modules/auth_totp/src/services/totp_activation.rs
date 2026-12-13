@@ -1,3 +1,4 @@
+use crate::AuthTotpModule;
 use chrono::Utc;
 use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
 use crisol_module_base::models::{Company, User, WindowAction};
@@ -16,34 +17,37 @@ pub struct TotpActivation;
 
 impl TotpActivation {
     pub const ONLY_YOURSELF: CodeTerm = CodeTerm::new(
-        "auth_totp",
+        AuthTotpModule::NAME,
         "Two-factor authentication can only be enabled for yourself",
         file!(),
     );
     pub const ALREADY_ENABLED: CodeTerm = CodeTerm::new(
-        "auth_totp",
+        AuthTotpModule::NAME,
         "Two-factor authentication already enabled",
         file!(),
     );
-    pub const ACTIVATION_TITLE: CodeTerm =
-        CodeTerm::new("auth_totp", "Two-Factor Authentication Activation", file!());
+    pub const ACTIVATION_TITLE: CodeTerm = CodeTerm::new(
+        AuthTotpModule::NAME,
+        "Two-Factor Authentication Activation",
+        file!(),
+    );
     pub const NUMBERS_ONLY: CodeTerm = CodeTerm::new(
-        "auth_totp",
+        AuthTotpModule::NAME,
         "The verification code should only contain numbers",
         file!(),
     );
     pub const ENABLED: CodeTerm = CodeTerm::new(
-        "auth_totp",
+        AuthTotpModule::NAME,
         "2-Factor authentication is now enabled.",
         file!(),
     );
     pub const DISABLED: CodeTerm = CodeTerm::new(
-        "auth_totp",
+        AuthTotpModule::NAME,
         "Two-factor authentication disabled for the following user(s): %s",
         file!(),
     );
     pub const NOT_ALLOWED: CodeTerm = CodeTerm::new(
-        "auth_totp",
+        AuthTotpModule::NAME,
         "Only administrators may disable two-factor authentication for other users.",
         file!(),
     );

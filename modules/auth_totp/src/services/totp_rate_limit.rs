@@ -1,3 +1,4 @@
+use crate::AuthTotpModule;
 use chrono::{Duration, Utc};
 use crisol_core::{CodeTerm, Domain, FieldKind, FieldValues, Value};
 use crisol_orm::sql::{SqlParameters, SqlStatement};
@@ -14,12 +15,12 @@ impl TotpRateLimit {
     pub const LIMIT: i64 = 5;
     pub const INTERVAL_SECONDS: i64 = 3600;
     pub const CODE_CHECK_REACHED: CodeTerm = CodeTerm::new(
-        "auth_totp",
+        AuthTotpModule::NAME,
         "You reached the limit of code verifications for your account, please try again later.",
         file!(),
     );
     pub const SEND_EMAIL_REACHED: CodeTerm = CodeTerm::new(
-        "auth_totp",
+        AuthTotpModule::NAME,
         "You reached the limit of authentication mails sent for your account, please try again later.",
         file!(),
     );

@@ -1,3 +1,4 @@
+use crate::MailModule;
 use crisol_core::{BoxFuture, CodeTerm, FieldValues, Value};
 use crisol_module_base::models::User;
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
@@ -9,9 +10,9 @@ pub struct ActivityObserver;
 
 impl ActivityObserver {
     pub const ASSIGNED: CodeTerm = CodeTerm::new(
-        "mail",
+        MailModule::NAME,
         "%(user)s has just assigned you the following activity:",
-        "modules/mail/src/services/activity_observer.rs",
+        file!(),
     );
 
     async fn assigned(environment: &mut Environment, ids: &[i64]) -> Result<(), OrmError> {

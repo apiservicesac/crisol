@@ -1,3 +1,4 @@
+use crate::BaseModule;
 use chrono::{Duration, Utc};
 use crisol_core::{CodeTerm, FieldValues, Value};
 use crisol_orm::{Environment, OrmError, RecordSet};
@@ -13,12 +14,12 @@ pub struct IdentityCheck;
 impl IdentityCheck {
     pub const VALIDITY_MINUTES: i64 = 10;
     pub const HTTP_ONLY: CodeTerm = CodeTerm::new(
-        "base",
+        BaseModule::NAME,
         "This method can only be accessed over HTTP",
         file!(),
     );
     pub const WRONG_PASSWORD: CodeTerm = CodeTerm::new(
-        "base",
+        BaseModule::NAME,
         "Incorrect Password, try again or click on Forgot Password to reset your password.",
         file!(),
     );

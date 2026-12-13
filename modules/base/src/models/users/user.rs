@@ -1,3 +1,4 @@
+use crate::BaseModule;
 use chrono::{DateTime, Utc};
 use crisol_core::typed::{Html, Many2many, Many2one, One2many};
 use crisol_core::{CodeTerm, FieldValues, UserMessage, Value};
@@ -97,7 +98,7 @@ impl User {
     pub const PREFERENCES_VIEW: &'static str = "base.view_users_form_simple_modif";
     pub const SEE_AS_TAG: &'static str = "see_as_user";
     pub const COMPANY_NOT_ALLOWED: CodeTerm = CodeTerm::new(
-        "base",
+        BaseModule::NAME,
         "The chosen company is not in the allowed companies for this user",
         file!(),
     );

@@ -1,3 +1,4 @@
+use crate::BaseModule;
 use crisol_core::{CodeTerm, CrisolError, UserMessage};
 use crisol_hooks::{PdfDocument, PdfEngines};
 use crisol_orm::{Environment, Operation, OrmError};
@@ -19,13 +20,13 @@ impl ReportRenderer {
     pub const PDF_MIMETYPE: &'static str = "application/pdf";
     pub const DOCTYPE: &'static str = "<!DOCTYPE html>";
     pub const NO_ENGINE: CodeTerm = CodeTerm::new(
-        "base",
+        BaseModule::NAME,
         "No PDF engine is configured: install Paper Muncher or give its path with \
          --paper-muncher-path (or print as HTML).",
         file!(),
     );
     pub const OTHER_ENGINE: CodeTerm = CodeTerm::new(
-        "base",
+        BaseModule::NAME,
         "The report needs the %s PDF engine, but the server runs %s.",
         file!(),
     );

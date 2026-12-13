@@ -1,3 +1,4 @@
+use crate::BaseModule;
 use chrono::{DateTime, Utc};
 use crisol_core::{CodeTerm, Value};
 use crisol_macros::{methods, model};
@@ -41,8 +42,11 @@ pub struct ApiKeyDescription {
 
 #[methods]
 impl ApiKeyDescription {
-    pub const INTERNAL_ONLY: CodeTerm =
-        CodeTerm::new("base", "Only internal users can create API keys", file!());
+    pub const INTERNAL_ONLY: CodeTerm = CodeTerm::new(
+        BaseModule::NAME,
+        "Only internal users can create API keys",
+        file!(),
+    );
     pub const MESSAGES: [CodeTerm; 1] = [Self::INTERNAL_ONLY];
 
     #[api(private)]

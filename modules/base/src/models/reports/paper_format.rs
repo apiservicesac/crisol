@@ -1,3 +1,4 @@
+use crate::BaseModule;
 use crisol_core::typed::One2many;
 use crisol_core::{CodeTerm, FieldValues, UserMessage, Value};
 use crisol_macros::{methods, model};
@@ -105,7 +106,7 @@ pub struct PaperFormat {
 #[methods]
 impl PaperFormat {
     pub const FORMAT_OR_PAGE: CodeTerm = CodeTerm::new(
-        "base",
+        BaseModule::NAME,
         "You can select either a format or a specific page width/height, but not both.",
         file!(),
     );

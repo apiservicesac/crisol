@@ -1,3 +1,4 @@
+use crate::L10nPeModule;
 use crisol_core::{CodeTerm, UserMessage};
 use crisol_module_base::services::ConfigParameters;
 use crisol_orm::{Environment, OrmError};
@@ -17,19 +18,19 @@ impl TaxpayerLookup {
     pub const RUC_LENGTH: usize = 11;
     pub const DNI_LENGTH: usize = 8;
     pub const NOT_CONFIGURED: CodeTerm = CodeTerm::new(
-        "l10n_pe",
+        L10nPeModule::NAME,
         "Set the RUC/DNI lookup service in Settings > General Settings > Peru.",
         file!(),
     );
     pub const INVALID_NUMBER: CodeTerm = CodeTerm::new(
-        "l10n_pe",
+        L10nPeModule::NAME,
         "Type a RUC of 11 digits or a DNI of 8 digits.",
         file!(),
     );
     pub const NOT_FOUND: CodeTerm =
-        CodeTerm::new("l10n_pe", "No taxpayer was found for %s.", file!());
+        CodeTerm::new(L10nPeModule::NAME, "No taxpayer was found for %s.", file!());
     pub const UNREACHABLE: CodeTerm = CodeTerm::new(
-        "l10n_pe",
+        L10nPeModule::NAME,
         "The RUC/DNI lookup service could not answer: %s",
         file!(),
     );

@@ -1,3 +1,4 @@
+use crate::BaseModule;
 use crisol_core::CodeTerm;
 use crisol_core::typed::{Many2one, One2many};
 use crisol_macros::{methods, model};
@@ -88,8 +89,11 @@ pub struct Sequence {
 
 #[methods]
 impl Sequence {
-    pub const INVALID_AFFIX: CodeTerm =
-        CodeTerm::new("base", "Invalid prefix or suffix for the sequence", file!());
+    pub const INVALID_AFFIX: CodeTerm = CodeTerm::new(
+        BaseModule::NAME,
+        "Invalid prefix or suffix for the sequence",
+        file!(),
+    );
     pub const MESSAGES: [CodeTerm; 1] = [Self::INVALID_AFFIX];
 
     #[api(write)]

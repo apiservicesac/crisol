@@ -1,3 +1,4 @@
+use crate::BaseModule;
 use crisol_core::{CodeTerm, Value};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
@@ -35,12 +36,12 @@ pub struct OwnPasswordChange {
 #[methods]
 impl OwnPasswordChange {
     pub const MISMATCH: CodeTerm = CodeTerm::new(
-        "base",
+        BaseModule::NAME,
         "The new password and its confirmation must be identical.",
         file!(),
     );
     pub const EMPTY: CodeTerm = CodeTerm::new(
-        "base",
+        BaseModule::NAME,
         "Setting empty passwords is not allowed for security reasons!",
         file!(),
     );

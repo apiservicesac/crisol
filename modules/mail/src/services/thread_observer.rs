@@ -1,3 +1,4 @@
+use crate::MailModule;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crisol_core::{BoxFuture, CodeTerm, Domain, FieldKind, FieldValues, Value};
@@ -15,11 +16,7 @@ pub struct ThreadObserver;
 
 impl ThreadObserver {
     pub const MIXIN: &'static str = "mail.thread";
-    pub const CREATED: CodeTerm = CodeTerm::new(
-        "mail",
-        "%s created",
-        "modules/mail/src/services/thread_observer.rs",
-    );
+    pub const CREATED: CodeTerm = CodeTerm::new(MailModule::NAME, "%s created", file!());
 
     async fn ready(environment: &mut Environment) -> bool {
         environment

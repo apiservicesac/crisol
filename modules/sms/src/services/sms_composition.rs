@@ -1,3 +1,4 @@
+use crate::SmsModule;
 use crisol_core::{CodeTerm, Value};
 use crisol_module_base::services::{ActionResponse, DisplayNotification};
 use crisol_module_mail::services::QwebTemplateRenderer;
@@ -12,11 +13,15 @@ pub struct SmsComposition;
 
 impl SmsComposition {
     pub const COMMENT: &'static str = "comment";
-    pub const EMPTY_BODY: CodeTerm = CodeTerm::new("sms", "The message is empty.", file!());
-    pub const NO_RECIPIENT: CodeTerm =
-        CodeTerm::new("sms", "There is no number to send the SMS to.", file!());
-    pub const QUEUED: CodeTerm = CodeTerm::new("sms", "SMS queued for sending.", file!());
-    pub const DIALOG_TITLE: CodeTerm = CodeTerm::new("sms", "Send SMS", file!());
+    pub const EMPTY_BODY: CodeTerm =
+        CodeTerm::new(SmsModule::NAME, "The message is empty.", file!());
+    pub const NO_RECIPIENT: CodeTerm = CodeTerm::new(
+        SmsModule::NAME,
+        "There is no number to send the SMS to.",
+        file!(),
+    );
+    pub const QUEUED: CodeTerm = CodeTerm::new(SmsModule::NAME, "SMS queued for sending.", file!());
+    pub const DIALOG_TITLE: CodeTerm = CodeTerm::new(SmsModule::NAME, "Send SMS", file!());
     pub const MESSAGES: [CodeTerm; 4] = [
         Self::EMPTY_BODY,
         Self::NO_RECIPIENT,

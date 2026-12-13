@@ -1,3 +1,4 @@
+use crate::AuthTotpMailModule;
 use crisol_core::{CodeTerm, ExternalIdentifier, Value};
 use crisol_module_base::models::User;
 use crisol_module_base::services::{ActionResponse, ConfigParameters, DisplayNotification};
@@ -12,7 +13,7 @@ impl TotpInvitations {
         ExternalIdentifier::from_static("auth_totp_mail.mail_template_totp_invite");
     pub const PAGE: &'static str = "/crisol";
     pub const SENT: CodeTerm = CodeTerm::new(
-        "auth_totp_mail",
+        AuthTotpMailModule::NAME,
         "Invitation to use two-factor authentication sent for the following user(s): %s",
         file!(),
     );

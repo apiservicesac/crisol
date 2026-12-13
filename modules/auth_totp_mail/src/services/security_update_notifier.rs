@@ -1,3 +1,4 @@
+use crate::AuthTotpMailModule;
 use chrono::Utc;
 use crisol_core::{BoxFuture, CodeTerm, ExternalIdentifier, FieldValues, ServerDateFormat, Value};
 use crisol_module_base::models::User;
@@ -11,20 +12,23 @@ impl SecurityUpdateNotifier {
     pub const SECRET_FIELD: &'static str = "totp_secret";
     pub const TEMPLATE: ExternalIdentifier =
         ExternalIdentifier::from_static("auth_totp_mail.account_security_alert");
-    pub const ACTIVATED_SUBJECT: CodeTerm =
-        CodeTerm::new("auth_totp_mail", "Security Update: 2FA Activated", file!());
+    pub const ACTIVATED_SUBJECT: CodeTerm = CodeTerm::new(
+        AuthTotpMailModule::NAME,
+        "Security Update: 2FA Activated",
+        file!(),
+    );
     pub const ACTIVATED: CodeTerm = CodeTerm::new(
-        "auth_totp_mail",
+        AuthTotpMailModule::NAME,
         "Two-factor authentication has been activated on your account",
         file!(),
     );
     pub const DEACTIVATED_SUBJECT: CodeTerm = CodeTerm::new(
-        "auth_totp_mail",
+        AuthTotpMailModule::NAME,
         "Security Update: 2FA Deactivated",
         file!(),
     );
     pub const DEACTIVATED: CodeTerm = CodeTerm::new(
-        "auth_totp_mail",
+        AuthTotpMailModule::NAME,
         "Two-factor authentication has been deactivated on your account",
         file!(),
     );
