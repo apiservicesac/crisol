@@ -11,17 +11,20 @@ import { SimulationStore } from '../session/simulationStore';
 import { ToastStore } from '../feedback/toastStore';
 import { ActionService } from './actionService';
 import { FormDialogOpener } from './formDialogOpener';
+import { UrlOpener, type UrlTarget } from './urlOpener';
 import type { FormDialogRequest } from './formDialogRequest';
 
 describe('ActionService', () => {
   let opened: FormDialogRequest[];
   let dialogAnswers: unknown[];
   let toasts: string[];
+  let links: [string, UrlTarget][];
 
   beforeEach(() => {
     opened = [];
     dialogAnswers = [];
     toasts = [];
+    links = [];
     const formDialog: FormDialogOpener = {
       open: (request: FormDialogRequest) => {
         opened.push(request);
@@ -36,6 +39,15 @@ describe('ActionService', () => {
     ComponentTesting.configure([
       { provide: FormDialogOpener, useValue: formDialog },
       { provide: ToastStore, useValue: toastStore },
+      {
+        provide: UrlOpener,
+        useValue: {
+          open: (url: string, target: UrlTarget) => {
+            links.push([url, target]);
+            return true;
+          },
+        },
+      },
     ]);
   });
 
@@ -47,6 +59,19 @@ describe('ActionService', () => {
     await TestBed.inject(ActionService).run(true);
     await TestBed.inject(ActionService).run(null);
     expect(opened).toEqual([]);
+  });
+
+  it('opens a URL action in a new window unless it says otherwise', async () => {
+    await TestBed.inject(ActionService).run({ type: 'ir.actions.act_url', url: 'https://example.com/guide' });
+    await TestBed.inject(ActionService).run({
+      type: 'ir.actions.act_url',
+      url: '/reports/jobs/7/content',
+      target: 'download',
+    });
+    expect(links).toEqual([
+      ['https://example.com/guide', 'new'],
+      ['/reports/jobs/7/content', 'download'],
+    ]);
   });
 
   it('shows a notification as a toast', async () => {

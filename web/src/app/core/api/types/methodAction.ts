@@ -20,4 +20,10 @@ export interface CloseActionResult {
   type: typeof MethodActionType.close;
 }
 
-export type MethodAction = WindowActionResult | ClientActionResult | CloseActionResult;
+export interface UrlActionResult {
+  type: typeof MethodActionType.url;
+  url: string;
+  target?: 'new' | 'self' | 'download';
+}
+
+export type MethodAction = WindowActionResult | ClientActionResult | CloseActionResult | UrlActionResult;

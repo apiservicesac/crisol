@@ -14,6 +14,7 @@ import type { ArchButtonHost } from './archButtonHost';
 import { ActionResolver } from '../router/actionResolver';
 import { ActionStack } from '../router/actionStack';
 import { CrisolUrl } from '../router/crisolUrl';
+import { UrlOpener } from './urlOpener';
 
 @Injectable({ providedIn: 'root' })
 export class ActionService {
@@ -30,6 +31,7 @@ export class ActionService {
   private readonly resolver = inject(ActionResolver);
   private readonly actionStack = inject(ActionStack);
   private readonly crisolUrl = inject(CrisolUrl);
+  private readonly urlOpener = inject(UrlOpener);
 
   async run(result: unknown, host: ArchButtonHost | null = null, keepOnNavigation = false): Promise<void> {
     if (!ServerJson.isRecordObject(result)) {
@@ -38,6 +40,8 @@ export class ActionService {
     const action = ServerJson.trustServerJson<MethodAction>(result);
     if (action.type === MethodActionType.client) {
       await this.runClientAction(action);
+    } else if (action.type === MethodActionType.url) {
+      this.urlOpener.open(action.url, action.target ?? 'new');
     } else if (action.type === MethodActionType.window) {
       const resId = typeof action.res_id === 'number' ? action.res_id : null;
       if (action.target === ActionService.dialogTarget) {
