@@ -12912,16 +12912,6 @@ msgid "Odisha"
 msgstr "Orissa"
 
 #. module: base
-#: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__oeel-1
-msgid "Odoo Enterprise Edition License v1.0"
-msgstr "Licencia de Odoo Enterprise Edition v1.0"
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__opl-1
-msgid "Odoo Proprietary License v1.0"
-msgstr "Licencia propietaria de Odoo v1.0"
-
-#. module: base
 #: model:res.country.state,name:base.state_ie_20
 msgid "Offaly"
 msgstr "Condado de Offaly"
