@@ -5,13 +5,11 @@ use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
 use crate::AuthTotpModule;
-use crate::models::RateLimitLog;
+use crate::models::{RateLimitLog, RateLimitType};
 
 pub struct TotpRateLimit;
 
 impl TotpRateLimit {
-    pub const CODE_CHECK: &'static str = "code_check";
-    pub const SEND_EMAIL: &'static str = "send_email";
     pub const LIMIT: i64 = 5;
     pub const INTERVAL_SECONDS: i64 = 3600;
     pub const CODE_CHECK_REACHED: CodeTerm = CodeTerm::new(
@@ -28,12 +26,15 @@ impl TotpRateLimit {
     pub async fn attempt(
         environment: &mut Environment,
         user_id: i64,
-        limit_type: &str,
+        limit_type: RateLimitType,
         ip: Option<&str>,
     ) -> Result<Option<String>, OrmError> {
         let since = Utc::now() - Duration::seconds(Self::INTERVAL_SECONDS);
         let domain = Domain::equal("user_id", json!(user_id))
-            .and(Domain::equal("limit_type", json!(limit_type)))
+            .and(Domain::equal(
+                RateLimitLog::FIELD_LIMIT_TYPE,
+                json!(limit_type.code()),
+            ))
             .and(Domain::since("create_date", since));
         Self::serialize(environment, user_id, limit_type).await?;
 
@@ -44,16 +45,15 @@ impl TotpRateLimit {
                     .await?
                     >= Self::LIMIT
                 {
-                    let term = if limit_type == Self::SEND_EMAIL {
-                        Self::SEND_EMAIL_REACHED
-                    } else {
-                        Self::CODE_CHECK_REACHED
+                    let term = match limit_type {
+                        RateLimitType::SendEmail => Self::SEND_EMAIL_REACHED,
+                        RateLimitType::CodeCheck => Self::CODE_CHECK_REACHED,
                     };
                     return Ok(Some(environment.translate(&term)));
                 }
                 let mut values = FieldValues::new()
                     .with("user_id", user_id)
-                    .with("limit_type", limit_type);
+                    .with(RateLimitLog::FIELD_LIMIT_TYPE, limit_type.code());
                 if let Some(ip) = ip {
                     values.insert("ip", Value::from(ip));
                 }
@@ -66,10 +66,10 @@ impl TotpRateLimit {
     async fn serialize(
         environment: &mut Environment,
         user_id: i64,
-        limit_type: &str,
+        limit_type: RateLimitType,
     ) -> Result<(), OrmError> {
         let mut parameters = SqlParameters::new();
-        let kind = parameters.push_text(&format!("{}:{limit_type}", RateLimitLog::NAME));
+        let kind = parameters.push_text(&format!("{}:{}", RateLimitLog::NAME, limit_type.code()));
         let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(user_id))?;
         environment
             .fetch_all(SqlStatement::new(
@@ -83,10 +83,12 @@ impl TotpRateLimit {
     pub async fn purge(
         environment: &mut Environment,
         user_id: i64,
-        limit_type: &str,
+        limit_type: RateLimitType,
     ) -> Result<(), OrmError> {
-        let domain = Domain::equal("user_id", json!(user_id))
-            .and(Domain::equal("limit_type", json!(limit_type)));
+        let domain = Domain::equal("user_id", json!(user_id)).and(Domain::equal(
+            RateLimitLog::FIELD_LIMIT_TYPE,
+            json!(limit_type.code()),
+        ));
 
         environment
             .as_superuser(async |environment| {

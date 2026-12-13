@@ -6,6 +6,7 @@ use serde_json::{Value as Json, json};
 
 use super::{Base32, Totp, TotpRateLimit};
 use crate::AuthTotpModule;
+use crate::models::RateLimitType;
 
 pub struct TotpLogin;
 
@@ -71,7 +72,7 @@ impl TotpLogin {
             return Ok(Self::error(environment, Self::INVALID_FORMAT));
         };
         if let Some(reached) =
-            TotpRateLimit::attempt(environment, user_id, TotpRateLimit::CODE_CHECK, ip).await?
+            TotpRateLimit::attempt(environment, user_id, RateLimitType::CodeCheck, ip).await?
         {
             return Ok(json!({ "error": reached }));
         }
@@ -102,7 +103,7 @@ impl TotpLogin {
             })
             .await;
         written?;
-        TotpRateLimit::purge(environment, user_id, TotpRateLimit::CODE_CHECK).await?;
+        TotpRateLimit::purge(environment, user_id, RateLimitType::CodeCheck).await?;
         Ok(json!({ "ok": true }))
     }
 

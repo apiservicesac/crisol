@@ -2,6 +2,8 @@ use crisol_core::typed::Many2one;
 use crisol_macros::model;
 use crisol_module_base::models::User;
 
+use super::RateLimitType;
+
 #[model(
     name = "auth.totp.rate.limit.log",
     description = "TOTP rate limit logs",
@@ -14,9 +16,6 @@ pub struct RateLimitLog {
     pub user_id: Many2one<User>,
     #[field(string = "IP")]
     pub ip: Option<String>,
-    #[field(
-        string = "Limit Type",
-        selection = [("send_email", "Send Email"), ("code_check", "Code Checking")]
-    )]
-    pub limit_type: Option<String>,
+    #[field(string = "Limit Type", selection)]
+    pub limit_type: Option<RateLimitType>,
 }

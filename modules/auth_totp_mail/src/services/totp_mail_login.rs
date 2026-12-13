@@ -1,5 +1,6 @@
 use chrono::Utc;
 use crisol_core::{CodeTerm, ExternalIdentifier};
+use crisol_module_auth_totp::models::RateLimitType;
 use crisol_module_auth_totp::services::{Totp, TotpLogin, TotpRateLimit};
 use crisol_module_mail::services::{MailQueue, TemplateMailer};
 use crisol_orm::{Environment, OrmError};
@@ -36,7 +37,7 @@ impl TotpMailLogin {
     ) -> Result<Json, OrmError> {
         let ip = client.get("ip").and_then(Json::as_str);
         if let Some(reached) =
-            TotpRateLimit::attempt(environment, user_id, TotpRateLimit::SEND_EMAIL, ip).await?
+            TotpRateLimit::attempt(environment, user_id, RateLimitType::SendEmail, ip).await?
         {
             return Ok(json!({ "error": reached }));
         }
@@ -84,7 +85,7 @@ impl TotpMailLogin {
             return Ok(json!({ "error": environment.translate(&TotpLogin::INVALID_FORMAT) }));
         };
         if let Some(reached) =
-            TotpRateLimit::attempt(environment, user_id, TotpRateLimit::CODE_CHECK, ip).await?
+            TotpRateLimit::attempt(environment, user_id, RateLimitType::CodeCheck, ip).await?
         {
             return Ok(json!({ "error": reached }));
         }
@@ -94,8 +95,8 @@ impl TotpMailLogin {
         if matched.is_none() {
             return Ok(json!({ "error": environment.translate(&TotpLogin::WRONG_CODE) }));
         }
-        TotpRateLimit::purge(environment, user_id, TotpRateLimit::CODE_CHECK).await?;
-        TotpRateLimit::purge(environment, user_id, TotpRateLimit::SEND_EMAIL).await?;
+        TotpRateLimit::purge(environment, user_id, RateLimitType::CodeCheck).await?;
+        TotpRateLimit::purge(environment, user_id, RateLimitType::SendEmail).await?;
         Ok(json!({ "ok": true }))
     }
 }
