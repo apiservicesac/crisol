@@ -45,25 +45,8 @@ impl SqlParameters {
     pub fn append(&mut self, fragment: &SqlFragment, alias: &str) -> String {
         let offset = self.parameters.len();
         self.parameters
-            .extend(fragment.parameters.parameters.iter().cloned());
-        let sql = fragment.sql.replace(SqlFragment::ALIAS, alias);
-        let mut renumbered = String::with_capacity(sql.len());
-        let mut characters = sql.chars().peekable();
-        while let Some(character) = characters.next() {
-            renumbered.push(character);
-            if character != '$' {
-                continue;
-            }
-            let mut digits = String::new();
-            while let Some(digit) = characters.next_if(char::is_ascii_digit) {
-                digits.push(digit);
-            }
-            match digits.parse::<usize>() {
-                Ok(position) => renumbered.push_str(&(position + offset).to_string()),
-                Err(_) => renumbered.push_str(&digits),
-            }
-        }
-        renumbered
+            .extend(fragment.parameters().parameters.iter().cloned());
+        fragment.render(offset, alias)
     }
 
     pub(crate) fn into_arguments(self) -> Result<PgArguments, OrmError> {

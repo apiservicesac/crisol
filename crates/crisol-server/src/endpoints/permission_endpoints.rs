@@ -169,7 +169,7 @@ impl PermissionEndpoints {
         scope.commit().await?;
         Ok(Json(json!({
             "grant_id": grant_id,
-            "condition": fragment.sql,
+            "condition": fragment.sql(),
             "uses_index": !full_scan,
             "total_cost": total_cost,
             "scans": scans.iter().map(|(node, relation)| json!([node, relation])).collect::<Vec<_>>(),

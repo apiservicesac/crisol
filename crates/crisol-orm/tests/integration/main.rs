@@ -27,6 +27,7 @@ pub mod related_field_test;
 pub mod schema_and_crud_test;
 pub mod selection_method_test;
 pub mod settings_parameters_test;
+pub mod sql_fragment_test;
 pub mod stored_related_test;
 mod support;
 pub mod transient_test;

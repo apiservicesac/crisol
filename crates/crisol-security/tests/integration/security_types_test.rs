@@ -49,12 +49,12 @@ fn predicates_fold_constants_and_treat_unknown_as_false() {
     assert!(PredicateAlgebra::not(&always).is_false());
     let negated = PredicateAlgebra::not(&city);
     assert!(
-        negated.sql.starts_with("NOT COALESCE("),
+        negated.sql().starts_with("NOT COALESCE("),
         "a NULL comparison must not turn into a match: {}",
-        negated.sql
+        negated.sql()
     );
     let both = PredicateAlgebra::all(&[city, always, predicate("r0.\"active\"")]);
-    assert_eq!(both.sql.matches("COALESCE").count(), 2, "{}", both.sql);
+    assert_eq!(both.sql().matches("COALESCE").count(), 2, "{}", both.sql());
 }
 
 #[test]
