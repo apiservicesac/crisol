@@ -9,7 +9,10 @@ use crisol_qweb::{CompiledTemplate, QwebContext, QwebError, QwebRecords, QwebVal
 use crisol_security::{UserContext, UserContextLoader};
 use serde_json::json;
 
-use crate::services::{LanguageFormats, QwebFieldFormatter, QwebTemplateStore, QwebValueConverter};
+use crate::services::{
+    LanguageFormats, QwebFieldFormatter, QwebImage, QwebLocalTime, QwebMonetary, QwebTemplateStore,
+    QwebValueConverter,
+};
 
 pub struct RecordQwebContext<'e> {
     environment: &'e mut Environment,
@@ -250,14 +253,14 @@ impl<'e> RecordQwebContext<'e> {
                     None => formats.date(date),
                 }),
                 QwebValue::DateTime(moment) => {
-                    let local = QwebFieldFormatter::local_time(self.environment, moment).await?;
+                    let local = QwebLocalTime::convert(self.environment, moment).await?;
                     QwebValue::from(formats.date(local.date()))
                 }
                 _ => QwebValue::from(""),
             },
             "format_datetime" => match argument(0) {
                 QwebValue::DateTime(moment) => {
-                    let local = QwebFieldFormatter::local_time(self.environment, moment).await?;
+                    let local = QwebLocalTime::convert(self.environment, moment).await?;
                     QwebValue::from(match argument(2).as_text() {
                         Some(format) => local.format(format).to_string(),
                         None => formats.datetime(local),
@@ -266,13 +269,8 @@ impl<'e> RecordQwebContext<'e> {
                 _ => QwebValue::from(""),
             },
             "format_amount" => QwebValue::from(
-                QwebFieldFormatter::monetary(
-                    self.environment,
-                    &formats,
-                    &argument(0),
-                    &argument(1),
-                )
-                .await?,
+                QwebMonetary::format(self.environment, &formats, &argument(0), &argument(1))
+                    .await?,
             ),
             "is_html_empty" => QwebValue::Boolean(Self::is_html_empty(&argument(0))),
             "image_data_uri" => match argument(0) {
@@ -281,7 +279,7 @@ impl<'e> RecordQwebContext<'e> {
                     let content = ValueDisplay::text(&value);
                     QwebValue::from(format!(
                         "data:{};base64,{content}",
-                        QwebFieldFormatter::image_mime(&content)
+                        QwebImage::mime(&content)
                     ))
                 }
             },

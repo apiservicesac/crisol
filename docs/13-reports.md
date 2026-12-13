@@ -7,7 +7,7 @@ Phase 2.8 prints records: a QWeb template (`ir.ui.view` of type `qweb`) renders 
 | Piece | Where | Usual name |
 |---|---|---|
 | QWeb engine: expressions, directives, escaping, `t-call`, inline templates | `crates/crisol-qweb` | `ir.qweb` |
-| Templates over records: fields, `t-field` formats, caches | `base` (`QwebRendering`, `RecordQwebContext`, `QwebFieldFormatter`, `QwebTemplateStore`) | `ir.qweb`, `ir.qweb.field.*` |
+| Templates over records: fields, `t-field` formats, caches | `base` (`QwebRendering`, `RecordQwebContext`, `QwebFieldFormatter` with `QwebMonetary`, `QwebLocalTime`, `QwebImage` and `QwebContactFormatter`, `QwebTemplateStore`) | `ir.qweb`, `ir.qweb.field.*` |
 | `ir.actions.report`, `report.paperformat`, printing, attachments, the batch job | `base` | `ir.actions.report`, `report.paperformat` |
 | The PDF engine interface | `crisol-hooks` (`PdfEngine`, `PdfDocument`, `PdfPaper`; `PdfEngines::install` puts one in the environment's services) | The `_run_pdf_engine` |
 | Paper Muncher as a sandboxed process | `crates/crisol-pdf` (`PaperMuncherPdfEngine`) | The `base_report_paper_muncher` |

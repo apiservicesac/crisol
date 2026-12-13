@@ -24,8 +24,8 @@ pub use partners::{AddressLayout, PartnerAddress, PartnerDuplicates};
 pub use permissions::{AttachmentRule, FieldAccessLink};
 pub use precisions::DecimalPrecisions;
 pub use qweb::{
-    HtmlFragment, QwebFieldFormatter, QwebRendering, QwebTemplateCache, QwebTemplateStore,
-    QwebValueConverter, RecordQwebContext,
+    HtmlFragment, QwebContactFormatter, QwebFieldFormatter, QwebImage, QwebLocalTime, QwebMonetary,
+    QwebRendering, QwebTemplateCache, QwebTemplateStore, QwebValueConverter, RecordQwebContext,
 };
 pub use reports::{
     PrintJobs, PrintedReport, ReportAttachments, ReportDefinition, ReportHtmlParts, ReportOutput,
