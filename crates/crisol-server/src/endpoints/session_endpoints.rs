@@ -2,11 +2,10 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use crisol_core::{Domain, ServerDateFormat, Value};
-use crisol_loader::Language;
-use crisol_orm::{Environment, SearchOptions};
+use crisol_orm::Environment;
 use crisol_security::{
-    AttemptKind, Authenticator, SecurityError, SessionObservers, SessionOpening, UserContext,
+    AttemptKind, Authenticator, SecurityError, SessionInfoProviders, SessionObservers,
+    SessionOpening, UserContext,
 };
 use serde_json::{Value as JsonValue, json};
 
@@ -14,15 +13,12 @@ use crate::http::SessionCookie;
 use crate::http::{RequestBaseUrl, RequestClient};
 use crate::request_scope::RequestScope;
 use crate::requests::LoginRequest;
-use crate::responses::DisplayNames;
 use crate::second_factor::SecondFactor;
 use crate::{ApiError, ApiResult, ServerState};
 
 pub(crate) struct SessionEndpoints;
 
 impl SessionEndpoints {
-    pub(crate) const COMPANY_MODEL: &'static str = "res.company";
-
     pub(crate) async fn login(
         State(state): State<ServerState>,
         headers: HeaderMap,
@@ -162,47 +158,16 @@ impl SessionEndpoints {
         environment: &mut Environment,
         user: &UserContext,
     ) -> Result<JsonValue, ApiError> {
-        let names =
-            DisplayNames::resolve(environment, Self::COMPANY_MODEL, &user.company_ids).await?;
-        let formats = Self::language_formats(environment, &user.language).await?;
-        let company =
-            |id: i64| json!({ "id": id, "name": names.get(&id).cloned().unwrap_or_default() });
-        Ok(json!({
-            "user": { "id": user.user_id, "name": user.name, "login": user.login, "lang": user.language },
-            "company": company(user.company_id),
-            "companies": user.company_ids.iter().map(|id| company(*id)).collect::<Vec<_>>(),
-            "groups": user.group_xml_ids,
-            "lang_parameters": formats,
-            "modules": environment.registry().module_order(),
-        }))
-    }
-
-    async fn language_formats(
-        environment: &mut Environment,
-        lang: &str,
-    ) -> Result<JsonValue, ApiError> {
-        let rows = environment
-            .as_superuser(async |environment| {
-                environment
-                    .search_read(
-                        Language::NAME,
-                        &Domain::equal("code", json!(lang)),
-                        &["date_format", "time_format"],
-                        &SearchOptions::new().limit(1),
-                    )
-                    .await
-            })
-            .await;
-        let row = rows?.into_iter().next().unwrap_or_default();
-        let format = |field_name: &str, fallback: &str| {
-            row.get(field_name)
-                .and_then(Value::as_text)
-                .unwrap_or(fallback)
-                .to_owned()
-        };
-        Ok(json!({
-            "date_format": format("date_format", ServerDateFormat::LANGUAGE_DATE),
-            "time_format": format("time_format", ServerDateFormat::LANGUAGE_TIME),
-        }))
+        let mut info = SessionInfoProviders::describe(environment, user).await?;
+        info.insert(
+            "user".to_owned(),
+            json!({ "id": user.user_id, "name": user.name, "login": user.login, "lang": user.language }),
+        );
+        info.insert("groups".to_owned(), json!(user.group_xml_ids));
+        info.insert(
+            "modules".to_owned(),
+            json!(environment.registry().module_order()),
+        );
+        Ok(JsonValue::Object(info))
     }
 }

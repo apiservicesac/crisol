@@ -36,5 +36,6 @@ pub use security_error::SecurityError;
 pub use security_schema::SecuritySchema;
 pub(crate) use users::SubjectLoader;
 pub use users::{
-    Capabilities, Capability, Identity, PermissionSubject, UserContext, UserContextLoader,
+    Capabilities, Capability, Identity, PermissionSubject, SessionInfoProvider,
+    SessionInfoProviders, UserContext, UserContextLoader,
 };

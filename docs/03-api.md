@@ -77,7 +77,7 @@ Routes of `auth_signup` (`SignupInfoRoute`, `SignupRoute`, `PasswordResetRoute`)
 }
 ```
 
-`lang_parameters` are the strftime formats of the user's language (`res.lang`), which the web client formats dates and times with, as Odoo. `modules` are the installed modules in load order: the web client turns on the addons of those it has one for (`mail`'s chatter, inbox and activity menu) instead of probing for them.
+The server writes `user`, `groups` and `modules`; the other keys come from the session info providers modules register (`SessionInfoProviders::register`): base adds `company`, `companies` and `lang_parameters`. `lang_parameters` are the strftime formats of the user's language (`res.lang`), which the web client formats dates and times with, as Odoo. `modules` are the installed modules in load order: the web client turns on the addons of those it has one for (`mail`'s chatter, inbox and activity menu) instead of probing for them.
 
 
 ### Module routes
