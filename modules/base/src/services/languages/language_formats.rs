@@ -5,6 +5,8 @@ use crisol_orm::{Environment, OrmError, SearchOptions};
 use rust_decimal::Decimal;
 use serde_json::json;
 
+use crate::models::LanguageFormatFields;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LanguageFormats {
     pub date_format: String,
@@ -16,7 +18,7 @@ pub struct LanguageFormats {
 
 impl LanguageFormats {
     pub async fn load(environment: &mut Environment, code: &str) -> Result<Self, OrmError> {
-        let domain = Domain::equal("code", json!(code));
+        let domain = Domain::equal(Language::FIELD_CODE, json!(code));
         let rows = environment
             .as_superuser(async |environment| {
                 let active_test = environment.context().active_test();
@@ -26,11 +28,11 @@ impl LanguageFormats {
                         Language::NAME,
                         &domain,
                         &[
-                            "date_format",
-                            "time_format",
-                            "decimal_point",
-                            "thousands_sep",
-                            "grouping",
+                            LanguageFormatFields::FIELD_DATE_FORMAT,
+                            LanguageFormatFields::FIELD_TIME_FORMAT,
+                            LanguageFormatFields::FIELD_DECIMAL_POINT,
+                            LanguageFormatFields::FIELD_THOUSANDS_SEP,
+                            LanguageFormatFields::FIELD_GROUPING,
                         ],
                         &SearchOptions::new().limit(1),
                     )
@@ -49,11 +51,17 @@ impl LanguageFormats {
                 .to_owned()
         };
         Ok(Self {
-            date_format: text("date_format", ServerDateFormat::LANGUAGE_DATE),
-            time_format: text("time_format", ServerDateFormat::LANGUAGE_TIME),
-            decimal_point: text("decimal_point", "."),
-            thousands_separator: text("thousands_sep", ""),
-            grouping: Self::parse_grouping(&text("grouping", "[]")),
+            date_format: text(
+                LanguageFormatFields::FIELD_DATE_FORMAT,
+                ServerDateFormat::LANGUAGE_DATE,
+            ),
+            time_format: text(
+                LanguageFormatFields::FIELD_TIME_FORMAT,
+                ServerDateFormat::LANGUAGE_TIME,
+            ),
+            decimal_point: text(LanguageFormatFields::FIELD_DECIMAL_POINT, "."),
+            thousands_separator: text(LanguageFormatFields::FIELD_THOUSANDS_SEP, ""),
+            grouping: Self::parse_grouping(&text(LanguageFormatFields::FIELD_GROUPING, "[]")),
         })
     }
 
