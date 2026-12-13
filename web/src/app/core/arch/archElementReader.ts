@@ -1,10 +1,9 @@
 import { ServerJson } from '../api/serverJson';
 import type { ArchElement, ArchNode } from '../api/types/viewArch';
+import { BooleanText } from '../format/booleanText';
 import { PythonLiteralParser } from './pythonLiteralParser';
 
 export class ArchElementReader {
-  private static readonly trueValues = new Set(['1', 'True', 'true']);
-  private static readonly falseValues = new Set(['0', 'False', 'false']);
   private static readonly highlightClasses = ['oe_highlight', 'btn-primary'];
 
   constructor(readonly element: ArchElement) {}
@@ -35,11 +34,11 @@ export class ArchElementReader {
   }
 
   isTrue(name: string): boolean {
-    return ArchElementReader.trueValues.has(this.attribute(name) ?? '');
+    return BooleanText.isTrue(this.attribute(name));
   }
 
   isFalse(name: string): boolean {
-    return ArchElementReader.falseValues.has(this.attribute(name) ?? '');
+    return BooleanText.isFalse(this.attribute(name));
   }
 
   classes(): string[] {

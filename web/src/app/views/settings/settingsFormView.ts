@@ -48,6 +48,7 @@ import { SettingsContext } from './settingsContext';
 import { SettingsNode } from './settingsNode';
 import { ScreenReadiness } from '../shared/screenReadiness';
 import { ScreenLoads } from '../shared/screenLoads';
+import { BooleanText } from '../../core/format/booleanText';
 
 @Component({
   selector: 'crisol-settings-form-view',
@@ -277,7 +278,7 @@ export class SettingsFormView implements LeaveConfirmation {
     for (const [name, value] of Object.entries(this.form.state.changes())) {
       if (name.startsWith(SettingsFormView.modulePrefix)) {
         const module = name.slice(SettingsFormView.modulePrefix.length);
-        (value === true || value === '1' ? install : uninstall).push(module);
+        (BooleanText.isTrue(value) ? install : uninstall).push(module);
       }
     }
     if (install.length === 0 && uninstall.length === 0) {
