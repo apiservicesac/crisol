@@ -28,25 +28,25 @@ describe('DeveloperModeStore', () => {
 
   it('marks every request while enabled', async () => {
     const client = TestBed.inject(ApiClient);
-    await client.get('/menus');
+    await client.get('/navigation');
     TestBed.inject(DeveloperModeStore).set(true);
-    await client.get('/menus');
+    await client.get('/navigation');
     expect(sent.map((headers) => headers.get(DeveloperModeStore.header))).toEqual([null, '1']);
     expect(localStorage.getItem(DeveloperModeStore.storageKey)).toBe('true');
   });
 
-  it('keys the menus and views on it, so switching it fetches them again', () => {
+  it('keys the navigation and views on it, so switching it fetches them again', () => {
     const menuApi = TestBed.inject(MenuApi);
     const modelApi = TestBed.inject(ModelApi);
-    const before = [menuApi.menusQuery().queryKey, modelApi.viewQuery('res.users', 'form').queryKey];
+    const before = [menuApi.navigationQuery().queryKey, modelApi.viewQuery('res.users', 'form').queryKey];
     TestBed.inject(DeveloperModeStore).set(true);
-    const after = [menuApi.menusQuery().queryKey, modelApi.viewQuery('res.users', 'form').queryKey];
+    const after = [menuApi.navigationQuery().queryKey, modelApi.viewQuery('res.users', 'form').queryKey];
     expect(before).toEqual([
-      ['menus', false],
+      ['navigation', false],
       ['view', 'res.users', 'form', null, false, ''],
     ]);
     expect(after).toEqual([
-      ['menus', true],
+      ['navigation', true],
       ['view', 'res.users', 'form', null, true, ''],
     ]);
   });

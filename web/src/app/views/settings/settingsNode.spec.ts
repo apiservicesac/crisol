@@ -9,7 +9,7 @@ import { SettingsNode } from './settingsNode';
 
 describe('SettingsNode', () => {
   it('labels a setting row with the string of the field it is for', async () => {
-    new FakeServer({ '/actions': () => [] }).install();
+    new FakeServer({ '/navigation': () => ({ actions: [], menus: [] }) }).install();
     ComponentTesting.configure([FormContext, SettingsContext, { provide: ArchButtonHost, useValue: {} }]);
     const form = TestBed.inject(FormContext);
     form.fields.set({ sms_provider: { type: 'char', string: 'SMS Provider' } });

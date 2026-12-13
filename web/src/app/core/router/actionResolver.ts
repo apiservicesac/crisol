@@ -8,27 +8,28 @@ import type { ResolvedStackEntry } from './resolvedStackEntry';
 @Injectable({ providedIn: 'root' })
 export class ActionResolver {
   private readonly menuApi = inject(MenuApi);
-  private readonly actions = injectQuery(() => this.menuApi.actionsQuery());
+  private readonly navigation = injectQuery(() => this.menuApi.navigationQuery());
+  private readonly actions = computed(() => this.navigation.data()?.actions ?? []);
   private readonly byPath = computed(
-    () => new Map((this.actions.data() ?? []).map((action): [string, WindowAction] => [action.path, action])),
+    () => new Map(this.actions().map((action): [string, WindowAction] => [action.path, action])),
   );
 
-  readonly isPending = computed(() => this.actions.isPending());
+  readonly isPending = computed(() => this.navigation.isPending());
 
   byId(actionId: number): WindowAction | null {
-    return (this.actions.data() ?? []).find((action) => action.id === actionId) ?? null;
+    return this.actions().find((action) => action.id === actionId) ?? null;
   }
 
   byXmlId(xmlId: string): WindowAction | null {
-    return (this.actions.data() ?? []).find((action) => action.xml_id === xmlId) ?? null;
+    return this.actions().find((action) => action.xml_id === xmlId) ?? null;
   }
 
   byModel(model: string): WindowAction | null {
-    return (this.actions.data() ?? []).find((action) => action.model === model) ?? null;
+    return this.actions().find((action) => action.model === model) ?? null;
   }
 
   boundTo(model: string): WindowAction[] {
-    return (this.actions.data() ?? []).filter((action) => action.binding_model === model);
+    return this.actions().filter((action) => action.binding_model === model);
   }
 
   resolve(stack: readonly ActionStackEntry[]): ResolvedStackEntry[] | null {

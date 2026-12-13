@@ -20,7 +20,7 @@ describe('LinkWidget', () => {
         return Promise.resolve({ phone: '+51 987 654 321' });
       },
     };
-    new FakeServer({ '/actions': () => [] }).install();
+    new FakeServer({ '/navigation': () => ({ actions: [], menus: [] }) }).install();
     ComponentTesting.configure([
       FormContext,
       { provide: RecordApi, useValue: recordApi },

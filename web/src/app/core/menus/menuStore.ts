@@ -11,11 +11,11 @@ export class MenuStore {
   private readonly menuApi = inject(MenuApi);
   private readonly crisolUrl = inject(CrisolUrl);
   private readonly actionStack = inject(ActionStack);
-  private readonly menus = injectQuery(() => this.menuApi.menusQuery());
+  private readonly navigationData = injectQuery(() => this.menuApi.navigationQuery());
 
-  readonly isPending = computed(() => this.menus.isPending());
-  readonly error = computed(() => this.menus.error());
-  readonly apps = computed(() => this.menus.data() ?? []);
+  readonly isPending = computed(() => this.navigationData.isPending());
+  readonly error = computed(() => this.navigationData.error());
+  readonly apps = computed(() => this.navigationData.data()?.menus ?? []);
 
   readonly destinations = computed<MenuDestination[]>(() =>
     this.apps().flatMap((app) => [

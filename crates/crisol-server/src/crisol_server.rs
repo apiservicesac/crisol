@@ -8,9 +8,9 @@ use axum::routing::{get, post};
 use tower_http::compression::CompressionLayer;
 
 use crate::endpoints::{
-    ActionEndpoints, AttachmentEndpoints, ContentEndpoints, GroupEndpoints, ImageEndpoints,
-    MenuEndpoints, MetadataEndpoints, ModuleRouteEndpoints, OpenApiEndpoints, PermissionEndpoints,
-    RecordEndpoints, ReportEndpoints, SessionEndpoints,
+    AttachmentEndpoints, ContentEndpoints, GroupEndpoints, ImageEndpoints, MetadataEndpoints,
+    ModuleRouteEndpoints, OpenApiEndpoints, PermissionEndpoints, RecordEndpoints, ReportEndpoints,
+    SessionEndpoints,
 };
 use crate::{CrossSiteGuard, ForwardedHeaders, SecurityHeaders, ServerState, WebClient};
 
@@ -25,8 +25,6 @@ impl CrisolServer {
             .route("/session/login", post(SessionEndpoints::login))
             .route("/session/logout", post(SessionEndpoints::logout))
             .route("/session", get(SessionEndpoints::current))
-            .route("/menus", get(MenuEndpoints::list))
-            .route("/actions", get(ActionEndpoints::list))
             .route("/models/{model}/fields", get(MetadataEndpoints::fields))
             .route(
                 "/models/{model}/views/{view_type}",

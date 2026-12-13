@@ -34,10 +34,10 @@ async fn internal_users_get_no_settings_and_no_writes_on_admin_models() {
         environment.commit().await.unwrap();
     }
     let ana = server.login("ana", "ana-password").await;
-    let (_, menus, _) = server
-        .call("GET", "/api/v1/menus", Some(&ana), json!(null))
+    let (_, navigation, _) = server
+        .call("GET", "/api/v1/navigation", Some(&ana), json!(null))
         .await;
-    let names: Vec<&str> = menus
+    let names: Vec<&str> = navigation["menus"]
         .as_array()
         .unwrap()
         .iter()

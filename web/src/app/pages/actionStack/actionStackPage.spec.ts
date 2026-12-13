@@ -63,11 +63,11 @@ describe('ActionStackPage', () => {
   it('draws one skeleton until the first screen has loaded', async () => {
     let answerActions: () => void = () => undefined;
     backend.server.route(
-      '/actions',
+      '/navigation',
       () =>
         new Promise((resolve) => {
           answerActions = () => {
-            resolve([backend.action]);
+            resolve({ actions: [backend.action], menus: [] });
           };
         }),
     );

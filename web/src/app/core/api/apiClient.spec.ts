@@ -73,7 +73,7 @@ describe('ApiClient', () => {
   it('reports a network failure as such', async () => {
     vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
     const error = await TestBed.inject(ApiClient)
-      .get('/menus')
+      .get('/navigation')
       .catch((failure: unknown) => failure);
     expect(error).toBeInstanceOf(ApiError);
     expect(error instanceof ApiError && error.isNetwork).toBe(true);

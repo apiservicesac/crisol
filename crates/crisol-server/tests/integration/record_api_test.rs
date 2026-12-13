@@ -155,9 +155,10 @@ async fn read_group_counts_labels_and_domains() {
         .await;
     assert_eq!(by_country["groups"][0]["value"], json!([peru, "Perú"]));
 
-    let (_, menus, _) = server
-        .call("GET", "/api/v1/menus", Some(&cookie), json!(null))
+    let (_, navigation, _) = server
+        .call("GET", "/api/v1/navigation", Some(&cookie), json!(null))
         .await;
+    let menus = &navigation["menus"];
     assert_eq!(menus[0]["icon"], "users");
     assert_eq!(menus[0]["children"][0]["icon"], Value::Null);
 }

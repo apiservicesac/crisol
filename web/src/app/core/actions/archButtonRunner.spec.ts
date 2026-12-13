@@ -24,7 +24,7 @@ describe('ArchButtonRunner', () => {
       navigated.push(String(url));
       return Promise.resolve(true);
     });
-    await TestBed.inject(QueryClient).query(TestBed.inject(MenuApi).actionsQuery());
+    await TestBed.inject(QueryClient).query(TestBed.inject(MenuApi).navigationQuery());
   });
 
   afterEach(() => {

@@ -4,25 +4,32 @@ import { queryOptions } from '@tanstack/angular-query';
 import { DeveloperModeStore } from '../preferences/developerModeStore';
 import { ApiClient } from './apiClient';
 import type { MenuItem, WindowAction } from './types/menuItem';
+import type { Navigation, NavigationMenu, ResolvedNavigation } from './types/navigation';
 
 @Injectable({ providedIn: 'root' })
 export class MenuApi {
   private readonly client = inject(ApiClient);
   private readonly developerMode = inject(DeveloperModeStore);
 
-  menusQuery() {
+  navigationQuery() {
     return queryOptions({
-      queryKey: QueryKeys.menus(this.developerMode.enabled()),
-      queryFn: () => this.client.get<MenuItem[]>('/menus'),
+      queryKey: QueryKeys.navigation(this.developerMode.enabled()),
+      queryFn: async () => MenuApi.resolve(await this.client.get<Navigation>('/navigation')),
       staleTime: Infinity,
     });
   }
 
-  actionsQuery() {
-    return queryOptions({
-      queryKey: QueryKeys.actions(),
-      queryFn: () => this.client.get<WindowAction[]>('/actions'),
-      staleTime: Infinity,
+  private static resolve(navigation: Navigation): ResolvedNavigation {
+    const actions = new Map(navigation.actions.map((action): [number, WindowAction] => [action.id, action]));
+    const resolveMenu = (menu: NavigationMenu): MenuItem => ({
+      id: menu.id,
+      name: menu.name,
+      sequence: menu.sequence,
+      icon: menu.icon ?? null,
+      color: menu.color ?? null,
+      action: menu.action_id === null ? null : (actions.get(menu.action_id) ?? null),
+      children: menu.children.map(resolveMenu),
     });
+    return { actions: navigation.actions, menus: navigation.menus.map(resolveMenu) };
   }
 }

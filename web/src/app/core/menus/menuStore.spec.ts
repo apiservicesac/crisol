@@ -27,7 +27,7 @@ function menu(id: number, name: string, children: MenuItem[], opens: WindowActio
 
 describe('MenuStore', () => {
   beforeEach(() => {
-    vi.stubGlobal('fetch', () => Promise.resolve(new Response('[]', { status: 200 })));
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response('{"actions":[],"menus":[]}', { status: 200 })));
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),

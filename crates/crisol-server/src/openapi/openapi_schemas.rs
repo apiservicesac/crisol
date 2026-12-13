@@ -122,35 +122,6 @@ impl OpenApiSchemas {
                 }
             }));
         schemas.insert("SessionAnswer".to_owned(), json!({ "oneOf": [Self::reference("SessionInfo"), Self::reference("SecondFactorDue")] }));
-        schemas.insert("WindowAction".to_owned(), json!({
-                "type": "object",
-                "required": ["id", "xml_id", "path", "name", "model", "view_modes", "domain", "context", "target", "help", "binding_model"],
-                "properties": {
-                    "id": { "type": "integer" },
-                    "xml_id": text_or_false,
-                    "path": { "type": "string", "description": "The segment of the web client's URL" },
-                    "name": { "type": "string" },
-                    "model": { "type": "string" },
-                    "view_modes": strings,
-                    "domain": Self::reference("Domain"),
-                    "context": { "type": "object" },
-                    "target": { "type": "string", "enum": ["current", "new"] },
-                    "help": text_or_false,
-                    "binding_model": text_or_false
-                }
-            }));
-        schemas.insert("Menu".to_owned(), json!({
-                "type": "object", "required": ["id", "name", "sequence", "icon", "color", "action", "children"],
-                "properties": {
-                    "id": { "type": "integer" },
-                    "name": { "type": "string" },
-                    "sequence": { "type": "integer" },
-                    "icon": { "type": ["string", "null"], "description": "A Lucide icon name, root menus only" },
-                    "color": { "type": ["string", "null"], "description": "Hex color, root menus only" },
-                    "action": { "oneOf": [Self::reference("WindowAction"), { "type": "null" }] },
-                    "children": { "type": "array", "items": Self::reference("Menu") }
-                }
-            }));
         schemas.insert("FieldMetadata".to_owned(), json!({
                 "type": "object", "required": ["type", "string"],
                 "additionalProperties": true,

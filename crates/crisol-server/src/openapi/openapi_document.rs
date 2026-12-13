@@ -103,28 +103,6 @@ impl OpenApiDocument {
         let developer_mode = Self::developer_mode_parameter();
         Self::insert(
             paths,
-            "/api/v1/menus",
-            "get",
-            OpenApiOperation::new("The menu tree the user may see")
-                .parameter(developer_mode.clone())
-                .answer_schema(
-                    200,
-                    "Root menus (apps) with their children",
-                    json!({ "type": "array", "items": OpenApiSchemas::reference("Menu") }),
-                ),
-        );
-        Self::insert(
-            paths,
-            "/api/v1/actions",
-            "get",
-            OpenApiOperation::new("Window actions the user may open").answer_schema(
-                200,
-                "The actions, by id",
-                json!({ "type": "array", "items": OpenApiSchemas::reference("WindowAction") }),
-            ),
-        );
-        Self::insert(
-            paths,
             "/api/v1/models/{model}/fields",
             "get",
             OpenApiOperation::new("The fields the user may read, by name")

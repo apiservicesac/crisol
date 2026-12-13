@@ -84,24 +84,30 @@ Routes of `auth_signup` (`SignupInfoRoute`, `SignupRoute`, `PasswordResetRoute`)
 
 A module adds HTTP endpoints under `/api/v1` with `registry.route(..)` and a type implementing `ModuleRoute` (Odoo's `@http.route` in a module's controllers), kept in its `src/routes/` folder: a method, an exact path, a summary for `GET /api/openapi.json`, who may call it (`RouteAccess::Public`; `PendingSession` for a session waiting for its second factor, whose calls count against the address's second factor attempts; or `User` for a signed-in user or an API key, whose route runs in the user's environment with their permissions, inside the request's transaction, and gets in `RouteRequest::group_ids` the groups that count for the interface, Technical Features only in developer mode) and its attempt limits (`RouteAttemptLimit`, per address or per a text of the body). The server reaches them through the API's fallback, so a module installed while it runs answers at once, and keeps what every route shares: the limits, one transaction (as the superuser for public and pending-session routes), and the sessions and cookies. Its `contract()` (`RouteContract`) describes it for the OpenAPI document: the JSON schema of the body it reads (of the query for a `GET`), what it answers (`RouteAnswer::Json(schema)`, `NoContent` or `Session`) and the refusals it gives (404, 422). A route answers `RouteResponse`: JSON, 204, 404, a refusal (422, the transaction still commits), `SignIn { user_id }` (the server asks for the second factor or opens the session) or `SessionCompleted { cookies }` (the pending session opens, with the route's cookies set `HttpOnly`, `SameSite=Lax`, `Secure` behind HTTPS). A route that `runs_after_answer` gets 204 at once and runs afterwards, its failures going to the log.
 
-## Menus and actions
+## Navigation
 
-`GET /api/v1/menus` → the menu tree the user may see, with menu and action names in the user's language (translatable fields). Root menus are the apps of the home screen and carry `icon` (a Lucide icon name, e.g. `users`) and `color` (hex); children have both `null`:
+`GET /api/v1/navigation` (base's `NavigationRoute`) → the window actions the user may open and the menu tree that leads to them, in one answer, with menu and action names in the user's language (translatable fields):
 
 ```json
-[
-  { "id": 1, "name": "Contacts", "sequence": 10, "icon": "users", "color": "#0d7680", "action": null, "children": [
-      { "id": 2, "name": "Contacts", "sequence": 10, "children": [],
-        "action": { "id": 5, "xml_id": "base.action_partners", "path": "contacts", "name": "Contacts", "model": "res.partner",
-                    "view_modes": ["kanban", "list", "form"], "domain": [], "context": {},
-                    "target": "current", "binding_model": false, "help": "Create a Contact in your address book." } }
-  ]}
-]
+{
+  "actions": [
+    { "id": 5, "xml_id": "base.action_partners", "path": "contacts", "name": "Contacts", "model": "res.partner",
+      "view_modes": ["kanban", "list", "form"], "domain": [], "context": {},
+      "target": "current", "binding_model": false, "help": "Create a Contact in your address book." }
+  ],
+  "menus": [
+    { "id": 1, "name": "Contacts", "sequence": 10, "icon": "users", "color": "#0d7680", "action_id": null, "children": [
+        { "id": 2, "name": "Contacts", "sequence": 10, "icon": null, "color": null, "action_id": 5, "children": [] }
+    ]}
+  ]
+}
 ```
+
+`actions` holds every window action whose model the user may read, in a menu or not, ordered by id; the web client resolves the paths of its URLs with it. Each menu names its action by `action_id`, one of `actions`, or `null` for a menu that only groups others. Root menus are the apps of the home screen and carry `icon` (a Lucide icon name, e.g. `users`) and `color` (hex); children have both `null`.
 
 A menu shows when it has no `group_ids` or the user has one of them, and its action's model is readable; a menu without action shows when one of its children does. Technical Features (`base.group_no_one`) only counts in developer mode, as in Odoo 19: every internal user has the group through Internal User, and a request carrying `X-Crisol-Debug: 1` (the web client sends it on every request while developer mode is on) lets it count. The same holds for `groups="..."` on view elements (`GET /views/{type}`). Portal and public users lack the group, so the header changes nothing for them.
 
-`GET /api/v1/actions` → every window action the user may open (its model is readable), in a menu or not, with the same fields as the menu's `action`, ordered by id. The web client resolves the paths of its URLs with it.
+Fields of an action:
 
 - `path` is the readable segment of the web client URL (`/crisol/contacts`), Odoo's `ir.actions.act_window.path`. Every window action has one: it is required and unique, matches `[a-z][a-z0-9_-]*`, may not be `new` and may not start with `m-` or `action-` (Odoo's reserved prefixes). The shipped ones follow Odoo 19's names: `contacts`, `companies`, `users`, `groups`, `privileges`, `access-rights`, `restrictions`, `field-access`, `access-explain`, `currencies`, `currency-rates`, `countries`, `country-states`, `country-groups`, `languages`, `add-languages`, `sequences`, `apps`, `user-device`, `settings`, `api-keys`, `crons`, `email-templates`; where Odoo 19 has none they are readable names: `contact-tags`, `industries`, `banks`, `bank-accounts`, `menu-items`, `window-actions`, `views`, `user-filters`, `models`, `fields`, `fields-selection`, `external-identifiers`, `system-parameters`, `user-defined-defaults`, `cron-triggers`, `jobs`, `mail-servers`, `emails`, `messages`, `message-subtypes`, `tracking-values`, `notifications`, `followers`, `activity-overview`, `activity-types`, `sms`, `sms-templates`, `send-sms`.
 - An action whose `view_modes` is only `form` is a settings action (Odoo's `res.config.settings` actions, `settings` among them): the web client draws the settings form of its model (`docs/09-settings.md`).

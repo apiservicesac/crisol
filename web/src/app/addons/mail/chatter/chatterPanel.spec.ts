@@ -10,7 +10,7 @@ describe('ChatterPanel', () => {
   it('shows the messages, tracked changes, followers and activities of a thread', async () => {
     configureChatter({
       '/models/res.partner/call/mail_thread_data': () => ({ result: sampleThread() }),
-      '/actions': () => [],
+      '/navigation': () => ({ actions: [], menus: [] }),
     });
     const fixture = TestBed.createComponent(ChatterPanel);
     fixture.componentRef.setInput('trail', []);

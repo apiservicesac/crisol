@@ -19,10 +19,10 @@ export class SampleBackend {
 
   answer(method: string, path: string, body: unknown): unknown {
     const route = path.split('?')[0] ?? path;
-    if (route === '/actions') {
-      return SampleActions.all();
+    if (route === '/navigation') {
+      return { actions: SampleActions.all(), menus: [] };
     }
-    if (route === '/menus' || route === '/reports') {
+    if (route === '/reports') {
       return [];
     }
     const matched = SampleBackend.modelPath.exec(route);

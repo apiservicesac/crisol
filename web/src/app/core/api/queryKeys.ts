@@ -3,12 +3,8 @@ export class QueryKeys {
     return ['session'] as const;
   }
 
-  static menus(developerMode: boolean) {
-    return ['menus', developerMode] as const;
-  }
-
-  static actions() {
-    return ['actions'] as const;
+  static navigation(developerMode: boolean) {
+    return ['navigation', developerMode] as const;
   }
 
   static fields(model: string, language: string) {

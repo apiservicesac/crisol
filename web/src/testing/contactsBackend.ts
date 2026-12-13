@@ -73,8 +73,7 @@ export class ContactsBackend {
   writeError: FakeAnswer | null = null;
 
   readonly server = new FakeServer({
-    '/actions': () => [this.action],
-    '/menus': () => [],
+    '/navigation': () => ({ actions: [this.action], menus: [] }),
     [`/models/${ContactsBackend.model}/fields`]: () => this.fields,
     [`/models/${ContactsBackend.model}/views/form`]: () => ({ xml_id: null, arch: this.formArch }),
     [`/models/${ContactsBackend.model}/views/list`]: () => ({ xml_id: null, arch: this.listArch }),

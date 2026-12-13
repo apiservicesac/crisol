@@ -108,7 +108,7 @@ impl TestServer {
     pub(crate) async fn menu_names(&self, cookie: &str, developer_mode: bool) -> Vec<String> {
         let mut request = Request::builder()
             .method("GET")
-            .uri("/api/v1/menus")
+            .uri("/api/v1/navigation")
             .header(header::COOKIE, cookie);
         if developer_mode {
             request = request.header("x-crisol-debug", "1");
@@ -121,9 +121,9 @@ impl TestServer {
             .unwrap();
         assert_eq!(response.status(), StatusCode::OK);
         let bytes = response.into_body().collect().await.unwrap().to_bytes();
-        let menus: Value = serde_json::from_slice(&bytes).unwrap();
+        let navigation: Value = serde_json::from_slice(&bytes).unwrap();
         let mut names = Vec::new();
-        Self::collect_names(&menus, &mut names);
+        Self::collect_names(&navigation["menus"], &mut names);
         names
     }
 

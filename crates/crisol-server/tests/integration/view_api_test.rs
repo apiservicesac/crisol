@@ -129,10 +129,10 @@ async fn general_settings_view_extends_the_settings_form() {
         !text.contains("Manage Languages") && !text.contains("Administrar idiomas"),
         "developer mode only: {text}"
     );
-    let (_, actions, _) = server
-        .call("GET", "/api/v1/actions", Some(&cookie), json!(null))
+    let (_, navigation, _) = server
+        .call("GET", "/api/v1/navigation", Some(&cookie), json!(null))
         .await;
-    let settings = actions
+    let settings = navigation["actions"]
         .as_array()
         .unwrap()
         .iter()
@@ -146,10 +146,16 @@ async fn general_settings_view_extends_the_settings_form() {
 async fn actions_expose_their_path_and_external_identifier() {
     let server = TestServer::start("api_action_paths").await;
     let cookie = server.login("admin", "admin-password").await;
-    let (_, menus, _) = server
-        .call("GET", "/api/v1/menus", Some(&cookie), json!(null))
+    let (status, navigation, _) = server
+        .call("GET", "/api/v1/navigation", Some(&cookie), json!(null))
         .await;
-    let contacts = &menus[0]["children"][0]["action"];
+    assert_eq!(status, StatusCode::OK);
+    let actions = navigation["actions"].as_array().unwrap();
+    let contacts_id = &navigation["menus"][0]["children"][0]["action_id"];
+    let contacts = actions
+        .iter()
+        .find(|action| &action["id"] == contacts_id)
+        .expect("the contacts menu opens a listed action");
     assert_eq!(contacts["path"], "contacts");
     assert_eq!(contacts["xml_id"], "base.action_partners");
     assert_eq!(
@@ -157,13 +163,7 @@ async fn actions_expose_their_path_and_external_identifier() {
         "the help of the empty view is translated"
     );
 
-    let (status, actions, _) = server
-        .call("GET", "/api/v1/actions", Some(&cookie), json!(null))
-        .await;
-    assert_eq!(status, StatusCode::OK);
     let sequences = actions
-        .as_array()
-        .unwrap()
         .iter()
         .find(|action| action["xml_id"] == "base.action_sequences")
         .expect("sequences action");

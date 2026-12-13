@@ -61,7 +61,7 @@ describe('ActionService', () => {
   it('opens a window action above the screen of the button that answered it', async () => {
     const backend = new ContactsBackend();
     backend.server.install();
-    await TestBed.inject(QueryClient).query(TestBed.inject(MenuApi).actionsQuery());
+    await TestBed.inject(QueryClient).query(TestBed.inject(MenuApi).navigationQuery());
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const host = new RecordButtonHost(
       TestBed.inject(RecordMutations),

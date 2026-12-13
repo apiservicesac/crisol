@@ -147,22 +147,29 @@ async fn session_snapshots() {
 }
 
 #[tokio::test]
-async fn menu_and_action_snapshots() {
-    let admin = SnapshotSession::admin("api_snapshot_menus").await;
+async fn navigation_snapshots() {
+    let admin = SnapshotSession::admin("api_snapshot_navigation").await;
     admin
-        .snapshot("menus", "admin", "GET", "/api/v1/menus", Value::Null)
+        .snapshot(
+            "navigation",
+            "admin",
+            "GET",
+            "/api/v1/navigation",
+            Value::Null,
+        )
         .await;
     admin
-        .snapshot_in_developer_mode("menus", "admin_developer_mode", "/api/v1/menus")
-        .await;
-    admin
-        .snapshot("actions", "admin", "GET", "/api/v1/actions", Value::Null)
+        .snapshot_in_developer_mode("navigation", "admin_developer_mode", "/api/v1/navigation")
         .await;
     let demo = SnapshotSession::of(admin.server, "demo", SnapshotServer::DEMO_PASSWORD).await;
-    demo.snapshot("menus", "demo", "GET", "/api/v1/menus", Value::Null)
-        .await;
-    demo.snapshot("actions", "demo", "GET", "/api/v1/actions", Value::Null)
-        .await;
+    demo.snapshot(
+        "navigation",
+        "demo",
+        "GET",
+        "/api/v1/navigation",
+        Value::Null,
+    )
+    .await;
 }
 
 #[tokio::test]

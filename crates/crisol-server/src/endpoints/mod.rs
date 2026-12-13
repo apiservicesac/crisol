@@ -1,9 +1,7 @@
-mod action_endpoints;
 mod attachment_endpoints;
 mod content_endpoints;
 mod group_endpoints;
 mod image_endpoints;
-mod menu_endpoints;
 mod metadata_endpoints;
 mod module_route_endpoints;
 mod openapi_endpoints;
@@ -12,12 +10,10 @@ mod record_endpoints;
 mod report_endpoints;
 mod session_endpoints;
 
-pub(crate) use action_endpoints::ActionEndpoints;
 pub(crate) use attachment_endpoints::AttachmentEndpoints;
 pub(crate) use content_endpoints::ContentEndpoints;
 pub(crate) use group_endpoints::GroupEndpoints;
 pub(crate) use image_endpoints::ImageEndpoints;
-pub(crate) use menu_endpoints::MenuEndpoints;
 pub(crate) use metadata_endpoints::MetadataEndpoints;
 pub(crate) use module_route_endpoints::ModuleRouteEndpoints;
 pub(crate) use openapi_endpoints::OpenApiEndpoints;

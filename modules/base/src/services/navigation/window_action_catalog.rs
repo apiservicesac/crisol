@@ -2,37 +2,33 @@ use std::collections::{BTreeMap, HashMap};
 
 use crisol_core::{Domain, ExternalIdentifier, FieldValues, StoredDomain, Value};
 use crisol_loader::ReflectedModel;
-use crisol_orm::{Environment, ExternalIdentifierStore, Operation, SearchOptions};
+use crisol_orm::{Environment, ExternalIdentifierStore, Operation, OrmError, SearchOptions};
 use serde_json::{Value as Json, json};
 
-use crate::ApiError;
-use crate::request_scope::RequestScope;
+use crate::models::WindowAction;
 
-pub(crate) struct WindowActionReader;
+pub struct WindowActionCatalog;
 
-impl WindowActionReader {
-    pub(crate) const ACTION_MODEL: &'static str = "ir.actions.act_window";
-    pub(crate) const CURRENT_TARGET: &'static str = "current";
+impl WindowActionCatalog {
+    const CURRENT_TARGET: &'static str = "current";
+    const DEFAULT_VIEW_MODES: &'static str = "list,form";
 
-    pub(crate) async fn readable(
-        scope: &mut RequestScope,
-    ) -> Result<BTreeMap<i64, Json>, ApiError> {
-        let loaded = scope
-            .environment
+    pub async fn readable(environment: &mut Environment) -> Result<BTreeMap<i64, Json>, OrmError> {
+        let loaded = environment
             .as_superuser(async |environment| Self::load(environment).await)
             .await;
         let (rows, xml_ids, binding_models) = loaded?;
         let mut actions = BTreeMap::new();
         for row in rows {
             let model = Self::text(&row, "res_model", "");
-            if !scope.may(&model, &Operation::Read).await? {
+            if !Self::may_read(environment, &model).await? {
                 continue;
             }
             let id = row
                 .get("id")
                 .and_then(Value::as_integer)
                 .unwrap_or_default();
-            let view_modes: Vec<String> = Self::text(&row, "view_mode", "list,form")
+            let view_modes: Vec<String> = Self::text(&row, "view_mode", Self::DEFAULT_VIEW_MODES)
                 .split(',')
                 .map(|mode| mode.trim().to_owned())
                 .collect();
@@ -60,6 +56,16 @@ impl WindowActionReader {
         Ok(actions)
     }
 
+    async fn may_read(environment: &mut Environment, model: &str) -> Result<bool, OrmError> {
+        if environment.registry().model(model).is_err() {
+            return Ok(false);
+        }
+        Ok(environment
+            .access_rule(model, &Operation::Read)
+            .await?
+            .is_none_or(|rule| rule.allowed))
+    }
+
     #[allow(clippy::type_complexity)]
     async fn load(
         environment: &mut Environment,
@@ -69,11 +75,11 @@ impl WindowActionReader {
             HashMap<i64, ExternalIdentifier>,
             HashMap<i64, String>,
         ),
-        ApiError,
+        OrmError,
     > {
         let rows = environment
             .search_read(
-                Self::ACTION_MODEL,
+                WindowAction::NAME,
                 &Domain::all(),
                 &[
                     "name",
@@ -94,7 +100,7 @@ impl WindowActionReader {
             .filter_map(|row| row.get("id").and_then(Value::as_integer))
             .collect();
         let xml_ids =
-            ExternalIdentifierStore::identifiers_of(environment, Self::ACTION_MODEL, &action_ids)
+            ExternalIdentifierStore::identifiers_of(environment, WindowAction::NAME, &action_ids)
                 .await?;
         let binding_models = Self::binding_models(environment, &rows).await?;
         Ok((rows, xml_ids, binding_models))
@@ -103,7 +109,7 @@ impl WindowActionReader {
     async fn binding_models(
         environment: &mut Environment,
         rows: &[FieldValues],
-    ) -> Result<HashMap<i64, String>, ApiError> {
+    ) -> Result<HashMap<i64, String>, OrmError> {
         let model_ids: Vec<i64> = rows
             .iter()
             .filter_map(|row| row.get("binding_model_id").and_then(Value::as_integer))
