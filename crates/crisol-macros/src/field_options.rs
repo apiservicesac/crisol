@@ -84,112 +84,121 @@ impl FieldOptions {
                             FieldOption::names()
                         ))
                     })?;
-                match option {
-                    FieldOption::String => options.string = Some(meta.value()?.parse()?),
-                    FieldOption::Help => options.help = Some(meta.value()?.parse()?),
-                    FieldOption::Required => options.required = true,
-                    FieldOption::Readonly => {
-                        if meta.input.peek(syn::Token![=]) {
-                            let flag: syn::LitBool = meta.value()?.parse()?;
-                            options.readonly = flag.value;
-                            if !flag.value {
-                                options.writable = Some(span);
-                            }
-                        } else {
-                            options.readonly = true;
-                        }
-                    }
-                    FieldOption::Sensitive => options.sensitive = true,
-                    FieldOption::Secret => options.secret = true,
-                    FieldOption::ModelField => options.model_field = Some(meta.value()?.parse()?),
-                    FieldOption::Tracking => {
-                        options.tracking = Some(if meta.input.peek(syn::Token![=]) {
-                            meta.value()?.parse()?
-                        } else {
-                            LitInt::new(Self::DEFAULT_TRACKING, span)
-                        });
-                    }
-                    FieldOption::Text => options.text = Some(span),
-                    FieldOption::Index => options.index = Some(Self::parse_index(&meta)?),
-                    FieldOption::Selection => {
-                        options.selection = Some((span, SelectionSource::parse(&meta)?));
-                    }
-                    FieldOption::Default => {
-                        options.default =
-                            Some(FieldDefault::parse(meta.value()?.parse::<Expr>()?)?);
-                    }
-                    FieldOption::OnDelete => {
-                        let policy: LitStr = meta.value()?.parse()?;
-                        options.on_delete = Some((span, Self::on_delete_tokens(&policy)?));
-                    }
-                    FieldOption::Inverse => {
-                        let value = meta.value()?;
-                        if value.peek(LitStr) {
-                            options.inverse = Some(value.parse()?);
-                        } else {
-                            options.inverter = Some(value.parse()?);
-                        }
-                    }
-                    FieldOption::Search => options.searcher = Some(meta.value()?.parse()?),
-                    FieldOption::Relation => options.relation = Some(meta.value()?.parse()?),
-                    FieldOption::Column => options.column = Some(meta.value()?.parse()?),
-                    FieldOption::ComodelColumn => {
-                        options.comodel_column = Some(meta.value()?.parse()?)
-                    }
-                    FieldOption::Compute => {
-                        let value = meta.value()?;
-                        if value.peek(LitStr) {
-                            options.compute_method = Some(value.parse()?);
-                        } else {
-                            options.compute = Some(value.parse()?);
-                        }
-                    }
-                    FieldOption::Depends => {
-                        options.depends = Some((span, StringList::parse_strings(meta.value()?)?));
-                    }
-                    FieldOption::Aggregate => {
-                        let expression: LitStr = meta.value()?.parse()?;
-                        options.aggregate = Some((span, AggregateExpression::parse(&expression)?));
-                    }
-                    FieldOption::Related => options.related = Some(meta.value()?.parse()?),
-                    FieldOption::Store => options.store = Some(span),
-                    FieldOption::Translate => {
-                        options.translate = Some(span);
-                        if meta.input.peek(syn::Token![=]) {
-                            let mode: LitStr = meta.value()?.parse()?;
-                            if mode.value() != Self::TERMS_TRANSLATION {
-                                return Err(syn::Error::new(
-                                    mode.span(),
-                                    "`translate` takes no value or `\"terms\"`",
-                                ));
-                            }
-                            options.translate_terms = true;
-                        }
-                    }
-                    FieldOption::MaxBytes => options.max_bytes = Some(meta.value()?.parse()?),
-                    FieldOption::MaxWidth => options.max_width = Some(meta.value()?.parse()?),
-                    FieldOption::MaxHeight => options.max_height = Some(meta.value()?.parse()?),
-                    FieldOption::ConfigParameter => {
-                        options.config_parameter = Some(meta.value()?.parse()?);
-                    }
-                    FieldOption::ImpliedGroup => {
-                        options.implied_group = Some(meta.value()?.parse()?)
-                    }
-                    FieldOption::Group => options.group = Some(meta.value()?.parse()?),
-                    FieldOption::DefaultModel => {
-                        options.default_model = Some(meta.value()?.parse()?)
-                    }
-                    FieldOption::Digits => {
-                        options.digits = Some((span, Self::parse_digits(&meta)?))
-                    }
-                    FieldOption::CurrencyField => {
-                        options.currency_field = Some(meta.value()?.parse()?)
-                    }
-                }
+                options.apply(option, &meta, span)?;
                 Ok(())
             })?;
         }
         Ok(options)
+    }
+
+    fn apply(
+        &mut self,
+        option: FieldOption,
+        meta: &syn::meta::ParseNestedMeta,
+        span: Span,
+    ) -> syn::Result<()> {
+        match option {
+            FieldOption::String => self.string = Some(meta.value()?.parse()?),
+            FieldOption::Help => self.help = Some(meta.value()?.parse()?),
+            FieldOption::Required => self.required = true,
+            FieldOption::Readonly => self.apply_readonly(meta, span)?,
+            FieldOption::Sensitive => self.sensitive = true,
+            FieldOption::Secret => self.secret = true,
+            FieldOption::ModelField => self.model_field = Some(meta.value()?.parse()?),
+            FieldOption::Tracking => {
+                self.tracking = Some(if meta.input.peek(syn::Token![=]) {
+                    meta.value()?.parse()?
+                } else {
+                    LitInt::new(Self::DEFAULT_TRACKING, span)
+                });
+            }
+            FieldOption::Text => self.text = Some(span),
+            FieldOption::Index => self.index = Some(Self::parse_index(meta)?),
+            FieldOption::Selection => {
+                self.selection = Some((span, SelectionSource::parse(meta)?));
+            }
+            FieldOption::Default => {
+                self.default = Some(FieldDefault::parse(meta.value()?.parse::<Expr>()?)?);
+            }
+            FieldOption::OnDelete => {
+                let policy: LitStr = meta.value()?.parse()?;
+                self.on_delete = Some((span, Self::on_delete_tokens(&policy)?));
+            }
+            FieldOption::Inverse => {
+                let value = meta.value()?;
+                if value.peek(LitStr) {
+                    self.inverse = Some(value.parse()?);
+                } else {
+                    self.inverter = Some(value.parse()?);
+                }
+            }
+            FieldOption::Search => self.searcher = Some(meta.value()?.parse()?),
+            FieldOption::Relation => self.relation = Some(meta.value()?.parse()?),
+            FieldOption::Column => self.column = Some(meta.value()?.parse()?),
+            FieldOption::ComodelColumn => self.comodel_column = Some(meta.value()?.parse()?),
+            FieldOption::Compute => {
+                let value = meta.value()?;
+                if value.peek(LitStr) {
+                    self.compute_method = Some(value.parse()?);
+                } else {
+                    self.compute = Some(value.parse()?);
+                }
+            }
+            FieldOption::Depends => {
+                self.depends = Some((span, StringList::parse_strings(meta.value()?)?));
+            }
+            FieldOption::Aggregate => {
+                let expression: LitStr = meta.value()?.parse()?;
+                self.aggregate = Some((span, AggregateExpression::parse(&expression)?));
+            }
+            FieldOption::Related => self.related = Some(meta.value()?.parse()?),
+            FieldOption::Store => self.store = Some(span),
+            FieldOption::Translate => self.apply_translate(meta, span)?,
+            FieldOption::MaxBytes => self.max_bytes = Some(meta.value()?.parse()?),
+            FieldOption::MaxWidth => self.max_width = Some(meta.value()?.parse()?),
+            FieldOption::MaxHeight => self.max_height = Some(meta.value()?.parse()?),
+            FieldOption::ConfigParameter => {
+                self.config_parameter = Some(meta.value()?.parse()?);
+            }
+            FieldOption::ImpliedGroup => self.implied_group = Some(meta.value()?.parse()?),
+            FieldOption::Group => self.group = Some(meta.value()?.parse()?),
+            FieldOption::DefaultModel => self.default_model = Some(meta.value()?.parse()?),
+            FieldOption::Digits => self.digits = Some((span, Self::parse_digits(meta)?)),
+            FieldOption::CurrencyField => self.currency_field = Some(meta.value()?.parse()?),
+        }
+        Ok(())
+    }
+
+    fn apply_readonly(&mut self, meta: &syn::meta::ParseNestedMeta, span: Span) -> syn::Result<()> {
+        if !meta.input.peek(syn::Token![=]) {
+            self.readonly = true;
+            return Ok(());
+        }
+        let flag: syn::LitBool = meta.value()?.parse()?;
+        self.readonly = flag.value;
+        if !flag.value {
+            self.writable = Some(span);
+        }
+        Ok(())
+    }
+
+    fn apply_translate(
+        &mut self,
+        meta: &syn::meta::ParseNestedMeta,
+        span: Span,
+    ) -> syn::Result<()> {
+        self.translate = Some(span);
+        if meta.input.peek(syn::Token![=]) {
+            let mode: LitStr = meta.value()?.parse()?;
+            if mode.value() != Self::TERMS_TRANSLATION {
+                return Err(syn::Error::new(
+                    mode.span(),
+                    "`translate` takes no value or `\"terms\"`",
+                ));
+            }
+            self.translate_terms = true;
+        }
+        Ok(())
     }
 
     fn parse_digits(meta: &syn::meta::ParseNestedMeta) -> syn::Result<TokenStream> {
