@@ -5,7 +5,7 @@ use axum::http::request::Parts;
 use axum::http::{HeaderMap, StatusCode, header};
 use crisol_orm::{Environment, Operation, OrmError};
 use crisol_security::{
-    ApiKeyAuthenticator, DeviceTracker, Grant, PermissionPolicy, SessionLoader, UserContext,
+    ApiKeyAuthenticator, Grant, PermissionPolicy, SessionLoader, SessionObservers, UserContext,
     UserContextLoader,
 };
 
@@ -39,7 +39,7 @@ impl RequestScope {
             None => {
                 let token = SessionCookie::read(headers).ok_or_else(ApiError::not_authenticated)?;
                 let subject = SessionLoader::load(&mut environment, &token).await?;
-                DeviceTracker::touch(&mut environment, &token, &RequestClient::describe(headers))
+                SessionObservers::used(&mut environment, &token, &RequestClient::describe(headers))
                     .await?;
                 state.permissions.policy_of(subject)
             }

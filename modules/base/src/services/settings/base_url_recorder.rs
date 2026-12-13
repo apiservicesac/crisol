@@ -1,7 +1,6 @@
 use crisol_core::{BaseGroups, BoxFuture};
-use crisol_orm::{Environment, OrmError, SignInObserver};
-
-use crisol_security::UserContextLoader;
+use crisol_orm::{Environment, OrmError};
+use crisol_security::{SessionObserver, SessionOpening, UserContextLoader};
 
 use super::ConfigParameters;
 
@@ -37,13 +36,12 @@ impl BaseUrlRecorder {
     }
 }
 
-impl SignInObserver for BaseUrlRecorder {
-    fn signed_in<'a>(
+impl SessionObserver for BaseUrlRecorder {
+    fn opened<'a>(
         &'a self,
         environment: &'a mut Environment,
-        user_id: i64,
-        base_url: Option<&'a str>,
+        opening: &'a SessionOpening<'a>,
     ) -> BoxFuture<'a, Result<(), OrmError>> {
-        Box::pin(Self::record(environment, user_id, base_url))
+        Box::pin(Self::record(environment, opening.user_id, opening.base_url))
     }
 }

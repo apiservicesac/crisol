@@ -6,7 +6,7 @@ use crisol_core::{CrisolError, ModuleManifest};
 
 use super::{
     AggregateTrigger, ChangeObserver, DefaultsProvider, JobHandler, ModelSchema, ModuleServices,
-    PrecisionProvider, RecordObserver, RelatedTrigger, SignInObserver, ViewProcessor,
+    PrecisionProvider, RecordObserver, RelatedTrigger, ViewProcessor,
 };
 use crate::access::Operation;
 use crate::{MethodChain, ModuleRoute, RouteMethod};
@@ -21,7 +21,6 @@ pub struct Registry {
     pub(crate) change_observers: HashMap<String, Vec<Arc<dyn ChangeObserver>>>,
     pub(crate) record_observers: HashMap<String, Vec<Arc<dyn RecordObserver>>>,
     pub(crate) view_processors: Vec<Arc<dyn ViewProcessor>>,
-    pub(crate) sign_in_observers: Vec<Arc<dyn SignInObserver>>,
     pub(crate) precision_provider: Option<Arc<dyn PrecisionProvider>>,
     pub(crate) routes: Vec<Arc<dyn ModuleRoute>>,
     pub(crate) job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
@@ -112,10 +111,6 @@ impl Registry {
             .get(model)
             .map(Vec::as_slice)
             .unwrap_or(&[]))
-    }
-
-    pub fn sign_in_observers(&self) -> &[Arc<dyn SignInObserver>] {
-        &self.sign_in_observers
     }
 
     pub fn route(&self, method: RouteMethod, path: &str) -> Option<&Arc<dyn ModuleRoute>> {

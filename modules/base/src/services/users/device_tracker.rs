@@ -1,17 +1,16 @@
 use chrono::Utc;
-use crisol_core::{FieldKind, FieldValues, Value};
-use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_core::{BoxFuture, FieldKind, FieldValues, Value};
+use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError};
+use crisol_security::{ClientDescription, SessionObserver, SessionOpening, SessionToken};
 
-use crate::{ClientDescription, SessionToken};
+use crate::models::{Device, DeviceLog};
 
 pub struct DeviceTracker;
 
 impl DeviceTracker {
-    pub(crate) const DEVICE_MODEL: &'static str = "res.device";
-    pub(crate) const DEVICE_LOG_MODEL: &'static str = "res.device.log";
     pub const IDENTIFIER_LENGTH: usize = 32;
-    pub(crate) const REFRESH_INTERVAL: &'static str = "1 hour";
+    const REFRESH_INTERVAL: &'static str = "1 hour";
 
     pub fn identifier(token: &SessionToken) -> String {
         token.digest()[..Self::IDENTIFIER_LENGTH].to_owned()
@@ -36,11 +35,9 @@ impl DeviceTracker {
         environment
             .as_superuser(async |environment| {
                 environment
-                    .create(Self::DEVICE_MODEL, vec![values.clone()])
+                    .create(Device::NAME, vec![values.clone()])
                     .await?;
-                environment
-                    .create(Self::DEVICE_LOG_MODEL, vec![values])
-                    .await?;
+                environment.create(DeviceLog::NAME, vec![values]).await?;
                 Ok(())
             })
             .await
@@ -58,16 +55,18 @@ impl DeviceTracker {
             &Self::optional(client.ip_address.as_deref()),
         )?;
         let interval = parameters.push_text(Self::REFRESH_INTERVAL);
+        let devices = SqlIdentifier::quote(Device::TABLE)?;
+        let device_log = SqlIdentifier::quote(DeviceLog::TABLE)?;
         let sql = format!(
             "WITH refreshed AS ( \
-                 UPDATE res_device SET last_activity = now(), write_date = now(), \
+                 UPDATE {devices} SET last_activity = now(), write_date = now(), \
                         ip_address = COALESCE({address}, ip_address) \
                  WHERE session_identifier = {identifier} AND NOT revoked \
                    AND (last_activity < now() - {interval}::interval \
                         OR ip_address IS DISTINCT FROM COALESCE({address}, ip_address)) \
                  RETURNING session_identifier, platform, browser, ip_address, device_type, \
                            user_id, first_activity, last_activity) \
-             INSERT INTO res_device_log (session_identifier, platform, browser, ip_address, \
+             INSERT INTO {device_log} (session_identifier, platform, browser, ip_address, \
                     device_type, user_id, first_activity, last_activity, revoked, \
                     create_date, write_date) \
              SELECT session_identifier, platform, browser, ip_address, device_type, user_id, \
@@ -82,5 +81,29 @@ impl DeviceTracker {
     fn optional(text: Option<&str>) -> Value {
         text.filter(|text| !text.is_empty())
             .map_or(Value::Null, Value::from)
+    }
+}
+
+impl SessionObserver for DeviceTracker {
+    fn opened<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        opening: &'a SessionOpening<'a>,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
+        Box::pin(Self::register(
+            environment,
+            opening.user_id,
+            opening.token,
+            opening.client,
+        ))
+    }
+
+    fn used<'a>(
+        &'a self,
+        environment: &'a mut Environment,
+        token: &'a SessionToken,
+        client: &'a ClientDescription,
+    ) -> BoxFuture<'a, Result<(), OrmError>> {
+        Box::pin(Self::touch(environment, token, client))
     }
 }

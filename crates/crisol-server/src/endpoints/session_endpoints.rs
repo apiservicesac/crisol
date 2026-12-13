@@ -5,7 +5,9 @@ use axum::response::{IntoResponse, Response};
 use crisol_core::{Domain, ServerDateFormat, Value};
 use crisol_loader::Language;
 use crisol_orm::{Environment, SearchOptions};
-use crisol_security::{AttemptKind, Authenticator, DeviceTracker, SecurityError, UserContext};
+use crisol_security::{
+    AttemptKind, Authenticator, SecurityError, SessionObservers, SessionOpening, UserContext,
+};
 use serde_json::{Value as JsonValue, json};
 
 use crate::http::SessionCookie;
@@ -111,20 +113,15 @@ impl SessionEndpoints {
         user: UserContext,
         cookies: Vec<HeaderValue>,
     ) -> Result<Response, ApiError> {
-        DeviceTracker::register(
-            &mut environment,
-            user.user_id,
-            &token,
-            &RequestClient::describe(&headers),
-        )
-        .await?;
+        let client = RequestClient::describe(&headers);
         let base_url = RequestBaseUrl::of(&headers);
-        let registry = environment.registry().clone();
-        for observer in registry.sign_in_observers() {
-            observer
-                .signed_in(&mut environment, user.user_id, base_url.as_deref())
-                .await?;
-        }
+        let opening = SessionOpening {
+            user_id: user.user_id,
+            token: &token,
+            client: &client,
+            base_url: base_url.as_deref(),
+        };
+        SessionObservers::opened(&mut environment, &opening).await?;
         let body = Self::describe(&mut environment, &user).await?;
         state.statistics.record(environment.query_count());
         environment.commit().await?;

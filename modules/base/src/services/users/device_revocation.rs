@@ -3,13 +3,12 @@ use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use sqlx::Row;
 
+use super::DeviceTracker;
 use crate::models::Device;
 
 pub struct DeviceRevocation;
 
 impl DeviceRevocation {
-    pub const IDENTIFIER_LENGTH: i64 = 32;
-
     pub async fn revoke(
         environment: &mut Environment,
         devices: &RecordSet,
@@ -21,7 +20,7 @@ impl DeviceRevocation {
         let ids = parameters.push_ids(devices.ids());
         let length = parameters.push_value(
             &FieldKind::Integer,
-            &Value::Integer(Self::IDENTIFIER_LENGTH),
+            &Value::Integer(DeviceTracker::IDENTIFIER_LENGTH as i64),
         )?;
         let sql = format!(
             "WITH chosen AS (SELECT session_identifier FROM res_device WHERE id = ANY({ids})), \
@@ -53,7 +52,7 @@ impl DeviceRevocation {
         )?;
         let length = parameters.push_value(
             &FieldKind::Integer,
-            &Value::Integer(Self::IDENTIFIER_LENGTH),
+            &Value::Integer(DeviceTracker::IDENTIFIER_LENGTH as i64),
         )?;
         let sql = format!(
             "SELECT id FROM res_device WHERE user_id = ANY({users}) AND NOT revoked \

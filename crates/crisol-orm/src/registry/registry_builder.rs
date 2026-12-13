@@ -10,7 +10,7 @@ use super::{
     ChangeObserver, CheckMessages, ConstraintRegistration, DefaultsProvider, DelegationResolver,
     ExtensionRegistration, JobHandler, MethodChainBuilder, MethodOverride, MethodRegistration,
     ModelResolver, ModelSchema, ModuleServices, PrecisionProvider, RecordObserver, Registry,
-    RegistryValidator, RelatedResolver, SignInObserver, TriggerIndex, ViewProcessor,
+    RegistryValidator, RelatedResolver, TriggerIndex, ViewProcessor,
 };
 use crate::{MethodDefinition, MethodHandler, Module, ModuleRoute};
 
@@ -27,7 +27,6 @@ pub struct RegistryBuilder {
     change_observers: Vec<Arc<dyn ChangeObserver>>,
     record_observers: Vec<Arc<dyn RecordObserver>>,
     view_processors: Vec<Arc<dyn ViewProcessor>>,
-    sign_in_observers: Vec<Arc<dyn SignInObserver>>,
     precision_provider: Option<Arc<dyn PrecisionProvider>>,
     routes: Vec<Arc<dyn ModuleRoute>>,
     job_handlers: BTreeMap<String, Arc<dyn JobHandler>>,
@@ -113,10 +112,6 @@ impl RegistryBuilder {
 
     pub fn record_observer(&mut self, observer: Arc<dyn RecordObserver>) {
         self.record_observers.push(observer);
-    }
-
-    pub fn sign_in_observer(&mut self, observer: Arc<dyn SignInObserver>) {
-        self.sign_in_observers.push(observer);
     }
 
     pub fn view_processor(&mut self, processor: Arc<dyn ViewProcessor>) {
@@ -247,7 +242,6 @@ impl RegistryBuilder {
             change_observers,
             record_observers,
             view_processors: self.view_processors,
-            sign_in_observers: self.sign_in_observers,
             precision_provider: self.precision_provider,
             routes: self.routes,
             job_handlers: self.job_handlers,

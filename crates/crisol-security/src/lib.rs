@@ -10,8 +10,8 @@ mod users;
 
 pub(crate) use authentication::PasswordDigest;
 pub use authentication::{
-    ApiKeyAuthenticator, AttemptKind, AttemptLimiter, Authenticator, ClientDescription,
-    DeviceTracker, DeviceType, SessionLoader, SessionToken,
+    ApiKeyAuthenticator, AttemptKind, AttemptLimiter, Authenticator, ClientDescription, DeviceType,
+    SessionLoader, SessionObserver, SessionObservers, SessionOpening, SessionToken,
 };
 pub(crate) use grants::GrantCompiler;
 pub(crate) use grants::GrantOperationFlag;

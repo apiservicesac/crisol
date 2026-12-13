@@ -4,7 +4,7 @@ use crisol_orm::{Environment, JobHandler, JobRun, OrmError};
 use crisol_security::Session;
 
 use crate::models::{Device, DeviceLog};
-use crate::services::DeviceRevocation;
+use crate::services::DeviceTracker;
 
 pub struct ExpiredSessionsCleanup;
 
@@ -15,7 +15,7 @@ impl ExpiredSessionsCleanup {
         let mut parameters = SqlParameters::new();
         let length = parameters.push_value(
             &FieldKind::Integer,
-            &Value::Integer(DeviceRevocation::IDENTIFIER_LENGTH),
+            &Value::Integer(DeviceTracker::IDENTIFIER_LENGTH as i64),
         )?;
         let device_log_table = SqlIdentifier::quote(DeviceLog::TABLE)?;
         let session_table = SqlIdentifier::quote(Session::TABLE)?;

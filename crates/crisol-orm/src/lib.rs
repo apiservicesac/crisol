@@ -40,8 +40,7 @@ pub use pdf::{PdfDocument, PdfEngine, PdfPaper};
 pub use records::{GroupRow, HtmlSanitizer, RecordSet, SelectionResolver, TransientVacuum};
 pub use registry::{
     ChangeObserver, DefaultsProvider, JobHandler, JobRun, ModelSchema, PrecisionProvider,
-    RecordObserver, Registry, RegistryBuilder, RegistryHandle, SignInObserver, ViewProcessor,
-    ViewType,
+    RecordObserver, Registry, RegistryBuilder, RegistryHandle, ViewProcessor, ViewType,
 };
 pub use route::{
     ModuleRoute, RouteAccess, RouteAnswer, RouteAttemptKey, RouteAttemptLimit, RouteContract,

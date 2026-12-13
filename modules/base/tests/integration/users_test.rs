@@ -1,7 +1,8 @@
 use crisol_core::{Domain, FieldValues, Value};
 use crisol_module_base::BaseModule;
+use crisol_module_base::services::DeviceTracker;
 use crisol_orm::SearchOptions;
-use crisol_security::{Authenticator, ClientDescription, DeviceTracker, SessionLoader};
+use crisol_security::{Authenticator, ClientDescription, SessionLoader};
 use crisol_testkit::TestDatabase;
 use serde_json::json;
 
