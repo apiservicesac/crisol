@@ -101,7 +101,10 @@ impl PermissionPolicy {
                 }
             }
             let rule = Arc::new(rule);
-            permissions.store_rule(operation, rule.clone());
+            // Deeper rules may have cut a related scope at MAX_DEPTH, so only complete ones are kept.
+            if depth == 0 {
+                permissions.store_rule(operation, rule.clone());
+            }
             Ok(rule)
         })
     }
