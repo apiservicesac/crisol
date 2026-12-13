@@ -1,6 +1,6 @@
 use crisol_hooks::JobHandlers;
-use crisol_orm::Environment;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
+use crisol_orm::{Environment, ModelSchema};
 
 use crate::{Job, JobState, JobsError, NewJob};
 
@@ -15,7 +15,7 @@ impl JobQueue {
         if job.user_id.is_none()
             && let Some(user_id) = environment.context().user_id()
         {
-            values = values.with("user_id", user_id);
+            values = values.with(Job::USER_ID, user_id);
         }
         let created = environment
             .as_superuser(async |environment| environment.create(Job::NAME, vec![values]).await)
@@ -33,10 +33,17 @@ impl JobQueue {
         let pending = parameters.push_text(JobState::Pending.code());
         let ids = parameters.push_ids(ids);
         let job_table = SqlIdentifier::quote(Job::TABLE)?;
+        let [state_column, date_done_column, write_date_column, id_column] =
+            SqlIdentifier::quote_all([
+                Job::FIELD_STATE,
+                Job::FIELD_DATE_DONE,
+                ModelSchema::WRITE_DATE,
+                ModelSchema::ID,
+            ])?;
         let sql = format!(
-            "UPDATE {job_table} SET \"state\" = {cancelled}, \"date_done\" = clock_timestamp(), \
-                 \"write_date\" = now() \
-             WHERE \"id\" = ANY({ids}) AND \"state\" = {pending}"
+            "UPDATE {job_table} SET {state_column} = {cancelled}, {date_done_column} = clock_timestamp(), \
+                 {write_date_column} = now() \
+             WHERE {id_column} = ANY({ids}) AND {state_column} = {pending}"
         );
         Ok(environment
             .execute(SqlStatement::new(sql, parameters))
@@ -50,11 +57,30 @@ impl JobQueue {
         let cancelled = parameters.push_text(JobState::Cancelled.code());
         let ids = parameters.push_ids(ids);
         let job_table = SqlIdentifier::quote(Job::TABLE)?;
+        let [
+            state_column,
+            attempts_column,
+            date_scheduled_column,
+            date_started_column,
+            date_done_column,
+            error_column,
+            write_date_column,
+            id_column,
+        ] = SqlIdentifier::quote_all([
+            Job::FIELD_STATE,
+            Job::FIELD_ATTEMPTS,
+            Job::FIELD_DATE_SCHEDULED,
+            Job::FIELD_DATE_STARTED,
+            Job::FIELD_DATE_DONE,
+            Job::FIELD_ERROR,
+            ModelSchema::WRITE_DATE,
+            ModelSchema::ID,
+        ])?;
         let sql = format!(
-            "UPDATE {job_table} SET \"state\" = {pending}, \"attempts\" = 0, \
-                 \"date_scheduled\" = clock_timestamp(), \"date_started\" = NULL, \
-                 \"date_done\" = NULL, \"error\" = NULL, \"write_date\" = now() \
-             WHERE \"id\" = ANY({ids}) AND \"state\" IN ({failed}, {cancelled})"
+            "UPDATE {job_table} SET {state_column} = {pending}, {attempts_column} = 0, \
+                 {date_scheduled_column} = clock_timestamp(), {date_started_column} = NULL, \
+                 {date_done_column} = NULL, {error_column} = NULL, {write_date_column} = now() \
+             WHERE {id_column} = ANY({ids}) AND {state_column} IN ({failed}, {cancelled})"
         );
         Ok(environment
             .execute(SqlStatement::new(sql, parameters))

@@ -74,6 +74,8 @@ pub struct Job {
 
 #[methods]
 impl Job {
+    pub const USER_ID: &'static str = "user_id";
+
     #[api(write)]
     async fn action_cancel(
         environment: &mut Environment,

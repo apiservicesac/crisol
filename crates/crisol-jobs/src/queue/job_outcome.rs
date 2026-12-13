@@ -1,6 +1,6 @@
 use crisol_core::{FieldKind, Value};
-use crisol_orm::Environment;
 use crisol_orm::sql::{SqlIdentifier, SqlParameters, SqlStatement};
+use crisol_orm::{Environment, ModelSchema};
 use sqlx::Row;
 
 use crate::{ClaimedJob, CronOutcome, Job, JobFailure, JobState, JobsError, RetryBackoff};
@@ -28,9 +28,22 @@ impl JobOutcome {
         let done = parameters.push_text(JobState::Done.code());
         let fence = Self::fence(&mut parameters, job)?;
         let job_table = SqlIdentifier::quote(Job::TABLE)?;
+        let [
+            state_column,
+            date_done_column,
+            error_column,
+            lease_expiration_date_column,
+            write_date_column,
+        ] = SqlIdentifier::quote_all([
+            Job::FIELD_STATE,
+            Job::FIELD_DATE_DONE,
+            Job::FIELD_ERROR,
+            Job::FIELD_LEASE_EXPIRATION_DATE,
+            ModelSchema::WRITE_DATE,
+        ])?;
         let sql = format!(
-            "UPDATE {job_table} SET \"state\" = {done}, \"date_done\" = clock_timestamp(), \
-                 \"error\" = NULL, \"lease_expiration_date\" = NULL, \"write_date\" = now() \
+            "UPDATE {job_table} SET {state_column} = {done}, {date_done_column} = clock_timestamp(), \
+                 {error_column} = NULL, {lease_expiration_date_column} = NULL, {write_date_column} = now() \
              WHERE {fence}"
         );
         environment
@@ -57,15 +70,34 @@ impl JobOutcome {
         )?;
         let fence = Self::fence(&mut parameters, job)?;
         let job_table = SqlIdentifier::quote(Job::TABLE)?;
+        let [
+            state_column,
+            attempts_column,
+            max_attempts_column,
+            date_scheduled_column,
+            date_done_column,
+            error_column,
+            lease_expiration_date_column,
+            write_date_column,
+        ] = SqlIdentifier::quote_all([
+            Job::FIELD_STATE,
+            Job::FIELD_ATTEMPTS,
+            Job::FIELD_MAX_ATTEMPTS,
+            Job::FIELD_DATE_SCHEDULED,
+            Job::FIELD_DATE_DONE,
+            Job::FIELD_ERROR,
+            Job::FIELD_LEASE_EXPIRATION_DATE,
+            ModelSchema::WRITE_DATE,
+        ])?;
         let sql = format!(
             "UPDATE {job_table} SET \
-                 \"state\" = CASE WHEN \"attempts\" >= \"max_attempts\" THEN {failed} ELSE {pending} END, \
-                 \"date_scheduled\" = CASE WHEN \"attempts\" >= \"max_attempts\" THEN \"date_scheduled\" \
+                 {state_column} = CASE WHEN {attempts_column} >= {max_attempts_column} THEN {failed} ELSE {pending} END, \
+                 {date_scheduled_column} = CASE WHEN {attempts_column} >= {max_attempts_column} THEN {date_scheduled_column} \
                      ELSE clock_timestamp() + make_interval(secs => {delay}) END, \
-                 \"date_done\" = CASE WHEN \"attempts\" >= \"max_attempts\" THEN clock_timestamp() END, \
-                 \"error\" = {error}, \"lease_expiration_date\" = NULL, \"write_date\" = now() \
+                 {date_done_column} = CASE WHEN {attempts_column} >= {max_attempts_column} THEN clock_timestamp() END, \
+                 {error_column} = {error}, {lease_expiration_date_column} = NULL, {write_date_column} = now() \
              WHERE {fence} \
-             RETURNING \"state\""
+             RETURNING {state_column}"
         );
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
@@ -90,8 +122,10 @@ impl JobOutcome {
         let id = parameters.push_value(&FieldKind::Integer, &Value::Integer(job.id))?;
         let running = parameters.push_text(JobState::Running.code());
         let attempt = parameters.push_value(&FieldKind::Integer, &Value::Integer(job.attempt))?;
+        let [id_column, state_column, attempts_column] =
+            SqlIdentifier::quote_all([ModelSchema::ID, Job::FIELD_STATE, Job::FIELD_ATTEMPTS])?;
         Ok(format!(
-            "\"id\" = {id} AND \"state\" = {running} AND \"attempts\" = {attempt}"
+            "{id_column} = {id} AND {state_column} = {running} AND {attempts_column} = {attempt}"
         ))
     }
 }

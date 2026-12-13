@@ -79,6 +79,8 @@ pub struct Cron {
 
 #[methods]
 impl Cron {
+    pub const USER_ID: &'static str = "user_id";
+
     #[api(write)]
     async fn method_direct_trigger(
         environment: &mut Environment,

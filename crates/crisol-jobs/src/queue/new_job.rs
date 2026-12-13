@@ -1,6 +1,8 @@
 use chrono::{DateTime, Utc};
 use crisol_core::{FieldValues, Value};
 
+use crate::Job;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct NewJob {
     pub handler: String,
@@ -79,7 +81,7 @@ impl NewJob {
             values = values.with("cron_id", cron_id);
         }
         if let Some(user_id) = self.user_id {
-            values = values.with("user_id", user_id);
+            values = values.with(Job::USER_ID, user_id);
         }
         values
     }
