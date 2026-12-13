@@ -14,7 +14,7 @@ impl ViewLocator {
         view_type: ViewType,
         xml_id: &str,
     ) -> Result<Option<ExternalIdentifier>, ApiError> {
-        let identifier = ExternalIdentifier::parse_in(xml_id, "base")
+        let identifier = ExternalIdentifier::parse(xml_id)
             .map_err(|_| ApiError::not_found(format!("unknown view `{xml_id}`")))?;
         let Some(found) = ExternalIdentifierStore::lookup(environment, &identifier).await? else {
             return Ok(None);

@@ -139,7 +139,7 @@ In form views, the zip, city and state fields of each address block (`<div class
 
 In contact and company forms, `<field name="vat">` and `<label for="vat">` take the `vat_label` of the current company's country as their `string` (RUC in Peru), as Odoo's `format.vat.label.mixin`.
 
-`?view=<external identifier>` asks for the view an action names instead of the primary one (Odoo's `views: [[view, "form"]]`, which methods answer with the identifier); it must be a primary view of that model and type, otherwise 404.
+`?view=<external identifier>` asks for the view an action names instead of the primary one (Odoo's `views: [[view, "form"]]`, which methods answer with the identifier); it must be a full external identifier (`module.name`) of a primary view of that model and type, otherwise 404.
 
 Text nodes appear as `{ "text": "..." }`. `<button type="action" name="%(module.xml_id)d">` is served with the window action's id as `name`, as Odoo resolves it; a button naming an action that does not exist is left out. Attributes `invisible`, `readonly`, `required`, `column_invisible` and the decorations (`decoration-muted`: a list row the expression holds for reads muted) hold a compiled expression as a JSON string:
 
