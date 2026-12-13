@@ -3,6 +3,7 @@ use axum::extract::{Path, Query, State};
 use crisol_loader::ViewArchService;
 use std::collections::HashMap;
 
+use crisol_core::typed::Selection;
 use crisol_core::{ExternalIdentifier, SelectionOption};
 use crisol_orm::{Environment, ModelSchema, Operation, SelectionResolver, ViewType};
 use crisol_views::XmlElement;
@@ -62,6 +63,13 @@ impl MetadataEndpoints {
         Ok(options)
     }
 
+    pub(crate) fn served_view_types() -> impl Iterator<Item = ViewType> {
+        ViewType::VARIANTS
+            .iter()
+            .copied()
+            .filter(|view_type| *view_type != ViewType::Qweb)
+    }
+
     pub(crate) async fn view(
         State(state): State<ServerState>,
         mut scope: RequestScope,
@@ -70,7 +78,7 @@ impl MetadataEndpoints {
     ) -> ApiResult {
         scope.ensure(&model, &Operation::Read).await?;
         let view_type = ViewType::parse(&view_type)
-            .filter(|view_type| *view_type != ViewType::Qweb)
+            .filter(|view_type| Self::served_view_types().any(|served| served == *view_type))
             .ok_or_else(|| ApiError::not_found(format!("unknown view type `{view_type}`")))?;
         let registry = state.registry.current();
         let schema = registry.model(&model)?;

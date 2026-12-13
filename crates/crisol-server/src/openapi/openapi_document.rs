@@ -1,8 +1,9 @@
+use crisol_core::typed::Selection;
 use crisol_orm::{ModuleRoute, Registry, RouteAccess, RouteAnswer, RouteMethod, RoutePath};
 use serde_json::{Map, Value as Json, json};
 
 use super::{OpenApiOperation, OpenApiSchemas};
-use crate::endpoints::ImageEndpoints;
+use crate::endpoints::{ImageEndpoints, MetadataEndpoints};
 
 pub struct OpenApiDocument;
 
@@ -117,7 +118,7 @@ impl OpenApiDocument {
                 .parameter(Self::model_parameter(registry))
                 .path(
                     "type",
-                    json!({ "type": "string", "enum": ["list", "form", "kanban", "search"] }),
+                    json!({ "type": "string", "enum": MetadataEndpoints::served_view_types().map(Selection::code).collect::<Vec<_>>() }),
                 )
                 .query(
                     "view",
