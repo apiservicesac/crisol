@@ -797,5 +797,13 @@
     "type": "Tipo de identificador",
     "add": "Agregar identificador",
     "remove": "Quitar identificador"
+  },
+  "merge": {
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "city": "Ciudad",
+    "vat": "Identificación fiscal",
+    "documents": "Documentos",
+    "destinationOf": "Fusionar en {{name}}"
   }
 }

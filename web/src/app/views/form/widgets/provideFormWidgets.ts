@@ -51,6 +51,7 @@ export function provideFormWidgets(): Provider {
     priority: () => import('./basic/priorityWidget').then((module) => module.PriorityWidget),
     additional_identifiers: () =>
       import('./identifiers/additionalIdentifiersWidget').then((module) => module.AdditionalIdentifiersWidget),
+    partner_merge: () => import('./partners/partnerMergeWidget').then((module) => module.PartnerMergeWidget),
     change_password_users: () =>
       import('./users/changePasswordUsersWidget').then((module) => module.ChangePasswordUsersWidget),
     selection_badge: () => import('./basic/selectionBadgeWidget').then((module) => module.SelectionBadgeWidget),

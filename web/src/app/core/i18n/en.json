@@ -797,5 +797,13 @@
     "type": "Identifier type",
     "add": "Add identifier",
     "remove": "Remove identifier"
+  },
+  "merge": {
+    "name": "Name",
+    "email": "Email",
+    "city": "City",
+    "vat": "Tax ID",
+    "documents": "Documents",
+    "destinationOf": "Merge into {{name}}"
   }
 }
