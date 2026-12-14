@@ -38,7 +38,7 @@ import { CollectionQueries } from './collectionQueries';
 
 @Injectable()
 export class CollectionController {
-  static readonly aggregatedViewTypes: readonly string[] = ['pivot', 'graph'];
+  static readonly aggregatedViewTypes: readonly string[] = ['pivot', 'graph', 'calendar'];
   private readonly stateStore = inject(CollectionStateStore);
   private readonly modelApi = inject(ModelApi);
   private readonly recordApi = inject(RecordApi);

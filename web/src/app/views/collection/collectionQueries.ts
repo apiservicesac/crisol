@@ -37,7 +37,7 @@ export class CollectionQueries {
 
   fieldNames(viewType: ViewType, arch: ArchElement): string[] {
     const fields = this.source.fields();
-    if (viewType === 'pivot' || viewType === 'graph') {
+    if (viewType === 'pivot' || viewType === 'graph' || viewType === 'calendar') {
       return ['id'];
     }
     if (viewType !== 'list') {

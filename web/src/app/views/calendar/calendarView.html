@@ -1,0 +1,156 @@
+<div class="flex min-w-0 flex-col px-4 pt-2.5 pb-6">
+  <div class="mb-2.5 flex flex-wrap items-center gap-2.5">
+    <button crisol-button type="button" variant="secondary" size="sm" (click)="goToday()">
+      {{ 'calendar.today' | transloco }}
+    </button>
+    <crisol-button-group class="h-7!">
+      <button type="button" [attr.aria-label]="'calendar.previous' | transloco" (click)="step(-1)">
+        <crisol-icon name="chevronLeft" />
+      </button>
+      <button type="button" [attr.aria-label]="'calendar.next' | transloco" (click)="step(1)">
+        <crisol-icon name="chevronRight" />
+      </button>
+    </crisol-button-group>
+    <h2 class="m-0 mr-auto ml-1 text-xl font-medium tracking-tight">{{ title() }}</h2>
+    <crisol-segmented-control
+      [options]="scales()"
+      [value]="scale()"
+      [label]="'calendar.scale' | transloco"
+      (changed)="chooseScale($event)"
+    />
+  </div>
+  @if (layout() === null) {
+    <crisol-empty-state icon="calendar" [title]="'calendar.noDate' | transloco" />
+  } @else if (scale() === 'month') {
+    <div class="transition-opacity duration-150" [class.opacity-60]="stale()">
+      <div class="grid grid-cols-7 text-xs tracking-wide text-subtle uppercase">
+        @for (name of weekdayNames(); track $index) {
+          <span class="px-2 py-1">{{ name }}</span>
+        }
+      </div>
+      <div class="grid grid-cols-7 border-t border-l border-line">
+        @for (day of cells(); track day.getTime()) {
+          <div
+            class="flex min-h-26 min-w-0 flex-col gap-0.5 border-r border-b border-line px-1 pt-1 pb-1.5"
+            [class.bg-canvas]="!inMonth(day)"
+          >
+            <button
+              type="button"
+              class="grid size-6 place-items-center self-end rounded-full text-sm hover:bg-hover"
+              [class]="
+                iso(day) === today()
+                  ? 'bg-accent font-semibold text-on-accent hover:bg-accent'
+                  : inMonth(day)
+                    ? 'text-ink'
+                    : 'text-subtle'
+              "
+              [attr.aria-label]="iso(day)"
+              (click)="showWeek(day)"
+            >
+              {{ day.getDate() }}
+            </button>
+            @for (event of eventsOn(day).slice(0, shownPerDay); track event.id) {
+              <button
+                type="button"
+                class="flex h-5.5 w-full items-center gap-1.5 overflow-hidden rounded-xs px-1.5 text-left text-xs whitespace-nowrap"
+                [class]="event.allDay ? 'font-medium' : 'text-ink hover:bg-hover'"
+                [style.background]="
+                  event.allDay ? 'color-mix(in srgb, ' + color(event) + ' 22%, var(--color-surface))' : null
+                "
+                [attr.title]="event.title"
+                (click)="open(event)"
+              >
+                @if (!event.allDay) {
+                  <i class="size-1.75 shrink-0 rounded-full" [style.background]="color(event)"></i>
+                  <time class="text-muted tabular-nums">{{ time(event) }}</time>
+                }
+                <span class="truncate">{{ event.title }}</span>
+              </button>
+            }
+            @if (eventsOn(day).length > shownPerDay) {
+              <button type="button" class="h-5.5 px-1.5 text-left text-xs text-accent" (click)="showWeek(day)">
+                {{ 'calendar.more' | transloco: { count: eventsOn(day).length - shownPerDay } }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div
+      class="flex flex-col overflow-hidden rounded-md border border-line transition-opacity duration-150"
+      [class.opacity-60]="stale()"
+    >
+      <div class="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-line text-sm">
+        <span></span>
+        @for (day of weekDays(); track day.getTime(); let index = $index) {
+          <span class="p-2 text-center text-muted">
+            {{ weekdayNames()[index] }}
+            <b class="ml-0.5 text-base font-medium" [class]="iso(day) === today() ? 'text-accent' : 'text-ink'">{{
+              day.getDate()
+            }}</b>
+          </span>
+        }
+      </div>
+      <div class="grid min-h-7.5 grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-line">
+        <span class="px-1 py-1.5 text-right text-[11px] leading-tight text-subtle">{{
+          'calendar.allDay' | transloco
+        }}</span>
+        @for (day of weekDays(); track day.getTime()) {
+          <div class="grid gap-0.5 border-l border-line p-0.75">
+            @for (event of allDayOn(day); track event.id) {
+              <button
+                type="button"
+                class="h-5.5 truncate rounded-xs px-1.5 text-left text-xs font-medium"
+                [style.background]="'color-mix(in srgb, ' + color(event) + ' 22%, var(--color-surface))'"
+                (click)="open(event)"
+              >
+                {{ event.title }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div class="grid max-h-[calc(100vh-290px)] grid-cols-[56px_repeat(7,minmax(0,1fr))] overflow-auto">
+        <div>
+          @for (hour of hours; track hour; let first = $first) {
+            <span
+              class="block px-1.5 text-right text-[11px] text-subtle"
+              [style.height.px]="hourHeight"
+              [class.-translate-y-1.75]="!first"
+              >{{ hour.toString().padStart(2, '0') }}:00</span
+            >
+          }
+        </div>
+        @for (day of weekDays(); track day.getTime()) {
+          <div
+            class="relative border-l border-line"
+            [class.bg-[color-mix(in_srgb,var(--color-accent)_4%,transparent)]]="iso(day) === today()"
+            [style.height.px]="hourHeight * hours.length"
+          >
+            @for (hour of hours; track hour) {
+              <span class="block border-b border-line" [style.height.px]="hourHeight"></span>
+            }
+            @for (event of timedOn(day); track event.id) {
+              <button
+                type="button"
+                class="absolute right-0.75 left-0.75 overflow-hidden rounded-xs border-l-3 px-1.5 py-0.75 text-left text-xs leading-tight text-ink"
+                [style.top.px]="top(event)"
+                [style.height.px]="height(event)"
+                [style.border-color]="color(event)"
+                [style.background]="'color-mix(in srgb, ' + color(event) + ' 18%, var(--color-surface))'"
+                (click)="open(event)"
+              >
+                <b class="block truncate font-medium">{{ event.title }}</b>
+                <time class="text-[11px] text-muted">{{ time(event) }}</time>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+<aside class="border-l border-line px-3.5 pt-3.5 pb-6 max-lg:hidden">
+  <crisol-calendar-mini-month [month]="day()" [busy]="busyDays()" (picked)="day.set($event)" />
+</aside>

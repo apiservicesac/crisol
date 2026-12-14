@@ -129,7 +129,8 @@
     "list": "List",
     "kanban": "Kanban",
     "pivot": "Pivot",
-    "graph": "Graph"
+    "graph": "Graph",
+    "calendar": "Calendar"
   },
   "search": {
     "label": "Search",
@@ -768,5 +769,16 @@
     "chartType": "Chart type",
     "order": "Order",
     "caption": "{{measure}} by {{groupBy}}"
+  },
+  "calendar": {
+    "today": "Today",
+    "previous": "Previous",
+    "next": "Next",
+    "week": "Week",
+    "month": "Month",
+    "scale": "Scale",
+    "allDay": "All day",
+    "more": "+{{count}} more",
+    "noDate": "This calendar has no date to place the records on."
   }
 }

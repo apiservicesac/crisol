@@ -25,6 +25,12 @@ export function provideViews(): Provider[] {
         load: () => import('./kanban/kanbanCollectionView').then((loaded) => loaded.KanbanCollectionView),
       },
       {
+        viewType: 'calendar',
+        icon: 'calendar',
+        label: 'views.calendar',
+        load: () => import('./calendar/calendarCollectionView').then((loaded) => loaded.CalendarCollectionView),
+      },
+      {
         viewType: 'pivot',
         icon: 'pivot',
         label: 'views.pivot',
