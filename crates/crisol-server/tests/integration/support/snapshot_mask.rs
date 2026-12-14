@@ -4,12 +4,17 @@ pub(crate) struct SnapshotMask;
 
 impl SnapshotMask {
     const DATETIME: &'static str = "<datetime>";
+    const METADATA_VERSION_KEY: &'static str = "metadata_version";
+    const METADATA_VERSION: &'static str = "<metadata version>";
 
     pub(crate) fn apply(value: Value) -> Value {
         match value {
             Value::Object(map) => Value::Object(
                 map.into_iter()
-                    .map(|(key, item)| (key, Self::apply(item)))
+                    .map(|(key, item)| match key.as_str() {
+                        Self::METADATA_VERSION_KEY => (key, Value::from(Self::METADATA_VERSION)),
+                        _ => (key, Self::apply(item)),
+                    })
                     .collect(),
             ),
             Value::Array(items) => Value::Array(items.into_iter().map(Self::apply).collect()),

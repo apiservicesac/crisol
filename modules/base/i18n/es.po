@@ -4703,6 +4703,7 @@ msgstr "Crear, modificar y eliminar contactos"
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_job__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_metadata_state__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
 #: model:ir.model.fields,field_description:base.field_decimal_precision__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_url__create_uid
@@ -4767,6 +4768,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_job__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_metadata_state__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
 #: model:ir.model.fields,field_description:base.field_decimal_precision__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_url__create_date
@@ -7302,6 +7304,7 @@ msgid "Generate key"
 msgstr "Generar clave"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_metadata_state__generation
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__generation
 msgid "Generation"
 msgstr "Generación"
@@ -7623,6 +7626,15 @@ msgstr "Grupos a los que pertenece el país"
 #: model:ir.model.fields,help:base.field_crisol_permission_state__generation
 msgid "Grows with every change of permissions"
 msgstr "Crece con cada cambio de permisos"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_metadata_state__generation
+msgid ""
+"Grows with every change of the views, fields, menus, actions, languages or "
+"favorites"
+msgstr ""
+"Crece con cada cambio de las vistas, campos, menús, acciones, idiomas o "
+"favoritos"
 
 #. module: base
 #: model:res.country.state,name:base.state_es_gu
@@ -8219,6 +8231,7 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__id
 #: model:ir.model.fields,field_description:base.field_crisol_job__id
+#: model:ir.model.fields,field_description:base.field_crisol_metadata_state__id
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
 #: model:ir.model.fields,field_description:base.field_decimal_precision__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_url__id
@@ -10349,6 +10362,7 @@ msgstr "Último día del rango"
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_job__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_metadata_state__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
 #: model:ir.model.fields,field_description:base.field_decimal_precision__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_url__write_uid
@@ -10413,6 +10427,7 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_job__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_metadata_state__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
 #: model:ir.model.fields,field_description:base.field_decimal_precision__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_url__write_date
@@ -11711,6 +11726,11 @@ msgstr "Mesina"
 #: model:res.country.state,name:base.state_co_16
 msgid "Meta"
 msgstr "Meta"
+
+#. module: base
+#: model:ir.model,name:base.model_crisol_metadata_state
+msgid "Metadata state"
+msgstr "Estado de los metadatos"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.MZN

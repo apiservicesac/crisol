@@ -4,6 +4,7 @@ mod companies;
 mod currencies;
 mod languages;
 mod mail_servers;
+mod metadata;
 mod navigation;
 mod partners;
 mod permissions;
@@ -24,6 +25,7 @@ pub use companies::BranchSharedData;
 pub use currencies::{CompanyRates, CurrencyFormat};
 pub use languages::{LanguageActivation, LanguageFormats, TimezoneOffset, Timezones};
 pub use mail_servers::MailServerSettings;
+pub use metadata::{MetadataGeneration, MetadataVersion};
 pub use navigation::{MenuTree, WindowActionCatalog};
 pub use partners::{
     AdditionalIdentifiers, AdditionalIdentifiersCheck, AddressLayout, PartnerAddress,

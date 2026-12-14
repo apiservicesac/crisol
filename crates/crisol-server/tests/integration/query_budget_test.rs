@@ -58,13 +58,13 @@ async fn logging_in_and_reading_the_session_cost_a_few_statements() {
             json!({ "login": "admin", "password": "admin-password" }),
         )
         .await;
-    QueryBudget::constant(22).assert_within("login", 1, login);
+    QueryBudget::constant(23).assert_within("login", 1, login);
     let admin = server.login("admin", "admin-password").await;
     let ana = server.internal_user(&admin).await;
     let session = server
         .measured("GET", "/api/v1/session", Some(&ana), json!(null))
         .await;
-    QueryBudget::constant(7).assert_within("GET /session", 1, session);
+    QueryBudget::constant(8).assert_within("GET /session", 1, session);
 }
 
 #[tokio::test]

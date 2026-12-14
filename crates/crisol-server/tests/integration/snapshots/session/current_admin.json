@@ -27,6 +27,7 @@
       "date_format": "%d/%m/%Y",
       "time_format": "%H:%M:%S"
     },
+    "metadata_version": "<metadata version>",
     "modules": [
       "base",
       "auth_totp",

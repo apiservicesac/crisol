@@ -4601,6 +4601,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_job__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_metadata_state__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
 #: model:ir.model.fields,field_description:base.field_decimal_precision__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_url__create_uid
@@ -4665,6 +4666,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_job__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_metadata_state__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
 #: model:ir.model.fields,field_description:base.field_decimal_precision__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_url__create_date
@@ -6970,6 +6972,7 @@ msgid "Generate key"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_metadata_state__generation
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__generation
 msgid "Generation"
 msgstr ""
@@ -7289,6 +7292,13 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_permission_state__generation
 msgid "Grows with every change of permissions"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_metadata_state__generation
+msgid ""
+"Grows with every change of the views, fields, menus, actions, languages or "
+"favorites"
 msgstr ""
 
 #. module: base
@@ -7871,6 +7881,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__id
 #: model:ir.model.fields,field_description:base.field_crisol_job__id
+#: model:ir.model.fields,field_description:base.field_crisol_metadata_state__id
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
 #: model:ir.model.fields,field_description:base.field_decimal_precision__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_url__id
@@ -9966,6 +9977,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_job__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_metadata_state__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
 #: model:ir.model.fields,field_description:base.field_decimal_precision__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_url__write_uid
@@ -10030,6 +10042,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_job__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_metadata_state__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
 #: model:ir.model.fields,field_description:base.field_decimal_precision__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_url__write_date
@@ -11298,6 +11311,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_co_16
 msgid "Meta"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_crisol_metadata_state
+msgid "Metadata state"
 msgstr ""
 
 #. module: base

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <crisol>
+    <record id="metadata_state" model="crisol.metadata.state">
+        <field name="generation" type="int">0</field>
+    </record>
+
     <record id="main_company" model="res.company">
         <field name="name">My Company</field>
         <field name="is_company">True</field>

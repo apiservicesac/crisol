@@ -495,3 +495,40 @@ async fn users_work_in_the_companies_they_choose_among_their_own() {
         "unknown companies are ignored"
     );
 }
+
+#[tokio::test]
+async fn metadata_version_follows_what_the_client_keeps() {
+    let server = TestServer::start("api_metadata_version").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let version = async || {
+        let (status, body, _) = server
+            .call("GET", "/api/v1/session", Some(&cookie), json!(null))
+            .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        body["metadata_version"].as_str().unwrap().to_owned()
+    };
+    let first = version().await;
+    assert_eq!(first, version().await, "the version is stable");
+
+    let (status, body, _) = server
+        .call(
+            "POST",
+            "/api/v1/models/res.partner/create",
+            Some(&cookie),
+            json!({ "values": { "name": "Not metadata" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(first, version().await, "records keep the version");
+
+    let (status, body, _) = server
+        .call(
+            "POST",
+            "/api/v1/models/ir.filters/create",
+            Some(&cookie),
+            json!({ "values": { "name": "Companies", "model_id": "res.partner", "domain": "[]" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_ne!(first, version().await, "a new favorite changes the version");
+}

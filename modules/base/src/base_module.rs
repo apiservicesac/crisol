@@ -30,7 +30,7 @@ use crate::models::{
     Company, ConfigParameter, ConfigSettings, Country, CountryGroup, CountryState, CronUser,
     Currency, CurrencyRate, DecimalPrecision, DefaultValue, Device, DeviceLog,
     FieldPermissionHolder, Filter, GrantHolder, Group, GroupPrivilege, IdentityCheckWizard,
-    JobUser, LanguageFormatFields, MailServer, Menu, ModuleButtons, ModuleUninstall,
+    JobUser, LanguageFormatFields, MailServer, Menu, MetadataState, ModuleButtons, ModuleUninstall,
     OwnPasswordChange, PaperFormat, Partner, PartnerBank, PartnerCategory, PartnerIndustry,
     PartnerMergeWizard, ReflectedFieldAccess, ReportAction, Sequence, SequenceDateRange,
     ServerAction, SessionUser, UrlAction, User, UserLog, UserSettings, WindowAction,
@@ -43,10 +43,10 @@ use crate::services::{
     AdditionalIdentifiers, AdditionalIdentifiersCheck, AddressFormatProcessor, ApiKeyDuration,
     AttachmentDetailsExtension, AttachmentRule, BaseUrlRecorder, BranchSharedData,
     DecimalPrecisions, DefaultValues, DeviceTracker, FieldAccessLink, IdentityCheck,
-    LanguageActivation, NewUserGroups, PartnerMerge, PasswordReset, RecordCreateHandler,
-    RecordDuplicateHandler, RecordUpdateHandler, ReportRenderer, ServerActionHandlers,
-    ServerActionRunner, SessionDetails, UserIdentity, UserSettingsCreator, VatLabelProcessor,
-    WebhookHandler,
+    LanguageActivation, MetadataGeneration, MetadataVersion, NewUserGroups, PartnerMerge,
+    PasswordReset, RecordCreateHandler, RecordDuplicateHandler, RecordUpdateHandler,
+    ReportRenderer, ServerActionHandlers, ServerActionRunner, SessionDetails, UserIdentity,
+    UserSettingsCreator, VatLabelProcessor, WebhookHandler,
 };
 
 pub struct BaseModule;
@@ -139,6 +139,7 @@ impl BaseModule {
         registry.model(DeviceLog::definition());
         registry.model(ApiKey::definition());
         registry.model(Filter::definition());
+        registry.model(MetadataState::definition());
         registry.model(Grant::definition());
         registry.extend(GrantHolder::extension());
         registry.model(FieldPermission::definition());
@@ -203,6 +204,7 @@ impl BaseModule {
 
     fn register_services(registry: &mut RegistryBuilder) {
         PermissionGeneration::register(registry, &[Group::NAME, User::NAME]);
+        registry.change_observer(Arc::new(MetadataGeneration));
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
         registry.defaults_provider(Arc::new(DefaultValues));
@@ -227,6 +229,7 @@ impl BaseModule {
         SessionObservers::register(registry, DeviceTracker);
         SessionObservers::register(registry, BaseUrlRecorder);
         SessionInfoProviders::register(registry, SessionDetails);
+        SessionInfoProviders::register(registry, MetadataVersion);
         registry.view_processor(Arc::new(AddressFormatProcessor));
         registry.view_processor(Arc::new(VatLabelProcessor));
     }
