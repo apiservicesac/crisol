@@ -1,0 +1,14 @@
+name = "bus"
+version = "0.1.0"
+summary = "Real-time notifications between the server and the browser"
+shortdesc = "IM Bus"
+description = "A channel from the server to the open browsers: what changes on a document or for a user reaches the screens at once, without polling."
+author = "Crisol"
+category = "Hidden"
+license = "Other OSI approved licence"
+icon = "radio"
+depends = ["base"]
+auto_install = true
+data = [
+    "data/ir_cron_data.xml",
+]

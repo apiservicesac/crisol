@@ -9,7 +9,7 @@ workspace = true
 
 [dependencies]
 crisol-hooks.workspace = true
-axum = { workspace = true, features = ["multipart"] }
+axum = { workspace = true, features = ["multipart", "ws"] }
 base64.workspace = true
 chrono.workspace = true
 crisol-core.workspace = true
@@ -28,6 +28,9 @@ tower-http = { workspace = true, features = ["compression-gzip", "fs", "set-head
 tracing.workspace = true
 
 [dev-dependencies]
+crisol-module-bus.workspace = true
+futures-util = { workspace = true, features = ["std", "sink"] }
+tokio-tungstenite.workspace = true
 crisol-module-auth-totp.workspace = true
 crisol-module-base.workspace = true
 crisol-module-web.workspace = true

@@ -316,6 +316,10 @@ Explain, simulate and review need read access to `crisol.grant`. Those users may
 
 Attachments follow the `ir.attachment` access, added by the permission engine to every rule of `ir.attachment` (`AttachmentRule`, `docs/08-permissions.md`) and so enforced by the ORM on every endpoint: a public attachment is readable by anyone; an attachment of a record follows the user's rule on that record, `read` to read it and `write` for any change; an attachment of no record belongs to its creator and administrators. `checksum`, `file_size`, `mimetype`, `res_field` and `access_token` are read-only for everyone (`crisol.field.access`): the server sets them.
 
+## Real time
+
+`GET /api/v1/websocket` upgrades to a WebSocket for a signed-in session (same-site only). The client sends `{"event": "subscribe", "channels": ["record:res.partner:12"], "last": 42}`; the server answers `{"type": "bus/subscribed", "channels": [...]}` with the channels it accepted (always the user's own `res.users:<id>` and `res.partner:<id>`, plus the record channels the user can read), first sends the notifications of those channels after `last`, and then each new one as `{"id", "channel", "type", "payload"}`.
+
 ## OpenAPI
 
 `GET /api/openapi.json` (OpenAPI 3.1, no session needed) describes every endpoint above and every route of the installed modules: the request body or query of each, its answers with their JSON schemas (`components.schemas`: `SearchReadRequest`, `SessionInfo`, `Error`…), the error answers it may give, the two ways in (`securitySchemes`: the `crisol_session` cookie and the `Bearer` API key) and the `X-Crisol-Simulate-User` and `X-Crisol-Debug` headers; path parameters naming a model list the installed models. It is built by `OpenApiDocument::of(registry)`, and `crates/crisol-cli/tests/integration/openapi_coverage_test.rs` checks it against the server's router and the routes of every module of the binary.

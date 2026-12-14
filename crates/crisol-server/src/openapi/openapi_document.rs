@@ -95,6 +95,16 @@ impl OpenApiDocument {
             "get",
             OpenApiOperation::new("The current session").answer("The session", "SessionInfo"),
         );
+        Self::insert(
+            paths,
+            "/api/v1/websocket",
+            "get",
+            OpenApiOperation::new(
+                "Real-time notifications: upgrades to a WebSocket (see docs/03-api.md)",
+            )
+            .answer_empty(101, "Switched to the WebSocket protocol")
+            .refusing(&[401, 403]),
+        );
     }
 
     fn metadata_paths(paths: &mut Map<String, Json>, registry: &Registry) {

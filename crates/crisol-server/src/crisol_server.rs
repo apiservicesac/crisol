@@ -1,15 +1,18 @@
 use std::net::SocketAddr;
 use std::path::Path;
 
+use axum::Extension;
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::middleware;
 use axum::routing::{get, post};
 use tower_http::compression::CompressionLayer;
 
+use crate::bus::BusHub;
 use crate::endpoints::{
-    AttachmentEndpoints, ContentEndpoints, GroupEndpoints, ImageEndpoints, MetadataEndpoints,
-    ModuleRouteEndpoints, OpenApiEndpoints, PermissionEndpoints, RecordEndpoints, SessionEndpoints,
+    AttachmentEndpoints, BusEndpoints, ContentEndpoints, GroupEndpoints, ImageEndpoints,
+    MetadataEndpoints, ModuleRouteEndpoints, OpenApiEndpoints, PermissionEndpoints,
+    RecordEndpoints, SessionEndpoints,
 };
 use crate::http::RequestTiming;
 use crate::{CrossSiteGuard, ForwardedHeaders, SecurityHeaders, ServerState, WebClient};
@@ -21,7 +24,9 @@ impl CrisolServer {
 
     pub fn router(state: ServerState, web_directory: Option<&Path>) -> Router {
         let upload_limit = state.max_upload_bytes + Self::MULTIPART_OVERHEAD;
+        let hub = BusHub::new(state.clone());
         let api = Router::new()
+            .route("/websocket", get(BusEndpoints::websocket))
             .route("/session/login", post(SessionEndpoints::login))
             .route("/session/logout", post(SessionEndpoints::logout))
             .route("/session", get(SessionEndpoints::current))
@@ -94,7 +99,8 @@ impl CrisolServer {
                 state.clone(),
                 ForwardedHeaders::normalize,
             ))
-            .layer(middleware::from_fn(RequestTiming::measure));
+            .layer(middleware::from_fn(RequestTiming::measure))
+            .layer(Extension(hub));
         let router = Router::new()
             .nest("/api/v1", api)
             .route("/api/openapi.json", get(OpenApiEndpoints::document))

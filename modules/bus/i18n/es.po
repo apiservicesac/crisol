@@ -1,0 +1,65 @@
+# Translation of Crisol.
+# This file contains the translation of the following modules:
+# 	* bus
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Crisol\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bus
+#: model:ir.cron,name:bus.ir_cron_bus_cleanup
+msgid "Bus: Clean up old notifications"
+msgstr "Bus: limpiar notificaciones antiguas"
+
+#. module: bus
+#: model:ir.model.fields,field_description:bus.field_bus_bus__channel
+msgid "Channel"
+msgstr "Canal"
+
+#. module: bus
+#: model:ir.model,name:bus.model_bus_bus
+msgid "Communication Bus"
+msgstr "Bus de comunicación"
+
+#. module: bus
+#: model:ir.model.fields,field_description:bus.field_bus_bus__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: bus
+#: model:ir.model.fields,field_description:bus.field_bus_bus__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: bus
+#: model:ir.model.fields,field_description:bus.field_bus_bus__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bus
+#: model:ir.model.fields,help:bus.field_bus_bus__message
+msgid "JSON of the notification: its type and payload"
+msgstr "JSON de la notificación: su tipo y contenido"
+
+#. module: bus
+#: model:ir.model.fields,field_description:bus.field_bus_bus__write_uid
+msgid "Last updated by"
+msgstr "Última actualización por"
+
+#. module: bus
+#: model:ir.model.fields,field_description:bus.field_bus_bus__write_date
+msgid "Last updated on"
+msgstr "Última actualización el"
+
+#. module: bus
+#: model:ir.model.fields,field_description:bus.field_bus_bus__message
+msgid "Message"
+msgstr "Mensaje"

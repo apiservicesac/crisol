@@ -97,7 +97,7 @@ flowchart TD
 
 ## Real time
 
-PostgreSQL `LISTEN/NOTIFY` → the HTTP process → Server-Sent Events to the browser. It is used for notifications and to refresh open views. Redis is not needed. Not built yet: until then the web client polls the chatter, the inbox and the activity menu (`docs/11-messaging.md`).
+PostgreSQL `LISTEN/NOTIFY` → the HTTP process → a WebSocket to the browser (`GET /api/v1/websocket`). Redis is not needed. The `bus` module stores each notification in `bus.bus` and calls `pg_notify('crisol_bus', …)` in the same statement and transaction (`BusNotifier`), so a notification exists only if its change is committed. The server knows no model: it reads through the `BusBackend` contract the module registers (`crisol-hooks`), with one `PgListener` per process that also checks for new rows every two seconds, and fans them out to the open sockets. A socket listens to the user's own channels (`res.users:<id>`, `res.partner:<id>`, given by the backend) and to the record channels it asks for (`record:<model>:<id>`), each checked by reading the record as that user; on (re)subscribing it gets what it missed after the last id it saw. WebSocket rather than Server-Sent Events because the client changes its subscriptions as the user moves between records. The handshake goes through the same cross-site guard as the writes, so another site cannot open a socket with the user's cookie. The web client (`core/bus/busService.ts`) reconnects with a growing delay; the chatter, the inbox and the activity menu refresh on its events and only poll every five minutes as a fallback (`docs/11-messaging.md`). The `bus.cleanup` job drops notifications older than an hour.
 
 ## Attachments
 

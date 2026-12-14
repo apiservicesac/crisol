@@ -1,4 +1,5 @@
 mod attachment_endpoints;
+mod bus_endpoints;
 mod content_endpoints;
 mod group_endpoints;
 mod image_endpoints;
@@ -10,6 +11,7 @@ mod record_endpoints;
 mod session_endpoints;
 
 pub(crate) use attachment_endpoints::AttachmentEndpoints;
+pub(crate) use bus_endpoints::BusEndpoints;
 pub(crate) use content_endpoints::ContentEndpoints;
 pub(crate) use group_endpoints::GroupEndpoints;
 pub(crate) use image_endpoints::ImageEndpoints;

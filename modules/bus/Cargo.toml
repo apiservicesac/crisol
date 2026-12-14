@@ -1,0 +1,20 @@
+[package]
+name = "crisol-module-bus"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono.workspace = true
+crisol-core.workspace = true
+crisol-hooks.workspace = true
+crisol-macros.workspace = true
+crisol-orm.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+crisol-testkit.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

@@ -1,5 +1,6 @@
 pub mod api_snapshot_test;
 pub mod attachment_api_test;
+pub mod bus_socket_test;
 pub mod http_api_test;
 pub mod module_settings_test;
 pub mod permission_api_test;

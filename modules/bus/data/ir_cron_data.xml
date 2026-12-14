@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="ir_cron_bus_cleanup" model="ir.cron">
+        <field name="name">Bus: Clean up old notifications</field>
+        <field name="model_id" ref="model_bus_bus"/>
+        <field name="handler">bus.cleanup</field>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</crisol>

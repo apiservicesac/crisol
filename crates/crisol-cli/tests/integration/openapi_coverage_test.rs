@@ -5,6 +5,7 @@ use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
 use crisol_module_base::BaseModule;
+use crisol_module_bus::BusModule;
 use crisol_module_l10n_pe::L10nPeModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
@@ -78,10 +79,11 @@ fn references(value: &Value, found: &mut Vec<String>) {
 
 #[test]
 fn the_openapi_document_describes_every_route() {
-    let modules: [&dyn Module; 9] = [
+    let modules: [&dyn Module; 10] = [
         &BaseModule,
         &WebModule,
         &L10nPeModule,
+        &BusModule,
         &MailModule,
         &AuthSignupModule,
         &PhoneValidationModule,
@@ -139,10 +141,14 @@ fn the_openapi_document_describes_every_route() {
             problems.push(format!("{method} {path} has no summary"));
         }
         let responses = operation["responses"].as_object().unwrap();
-        let success = responses.iter().find(|(status, _)| status.starts_with('2'));
+        let success = responses
+            .iter()
+            .find(|(status, _)| status.starts_with('2') || status.as_str() == "101");
         match success {
             None => problems.push(format!("{method} {path} answers no success")),
-            Some((status, answer)) if status != "204" && answer.get("content").is_none() => {
+            Some((status, answer))
+                if !matches!(status.as_str(), "204" | "101") && answer.get("content").is_none() =>
+            {
                 problems.push(format!("{method} {path} answers {status} without a schema"))
             }
             Some(_) => {}

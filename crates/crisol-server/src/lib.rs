@@ -2,6 +2,7 @@
 
 mod api_error;
 mod api_result;
+mod bus;
 mod content;
 mod crisol_server;
 mod endpoints;
