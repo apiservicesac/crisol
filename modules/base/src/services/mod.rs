@@ -25,7 +25,7 @@ pub use mail_servers::MailServerSettings;
 pub use navigation::{MenuTree, WindowActionCatalog};
 pub use partners::{
     AdditionalIdentifiers, AdditionalIdentifiersCheck, AddressLayout, PartnerAddress,
-    PartnerDuplicates,
+    PartnerDuplicates, PartnerMerge,
 };
 pub use permissions::{AttachmentRule, FieldAccessLink};
 pub use precisions::DecimalPrecisions;

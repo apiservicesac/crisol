@@ -97,6 +97,15 @@
         <field name="binding_model_id" ref="model_res_users"/>
         <field name="context">{"active_ids_field": "user_ids"}</field>
     </record>
+    <record id="action_partner_merge" model="ir.actions.act_window">
+        <field name="name">Merge Contacts</field>
+        <field name="path">merge-contacts</field>
+        <field name="res_model">base.partner.merge.automatic.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_res_partner"/>
+        <field name="context">{"active_ids_field": "partner_ids", "dialog_size": "large"}</field>
+    </record>
     <record id="action_currencies" model="ir.actions.act_window">
         <field name="name">Currencies</field>
         <field name="path">currencies</field>

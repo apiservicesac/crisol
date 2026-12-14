@@ -201,7 +201,7 @@
                                     "aria-label": "Agregar un idioma",
                                     "class": "oe_edit_only btn-sm btn-link mb4 fa fa-globe",
                                     "groups": "base.group_system",
-                                    "name": "26",
+                                    "name": "27",
                                     "title": "Agregar un idioma",
                                     "type": "action"
                                   },

@@ -618,3 +618,159 @@ async fn contacts_keep_a_unique_barcode_and_valid_additional_identifiers() {
         .collect();
     assert_eq!(keys, ["GLN", "DUNS", "LEI", "OTHER"]);
 }
+
+#[tokio::test]
+async fn merging_contacts_moves_what_points_at_them_and_archives_them() {
+    let database = TestDatabase::with_modules("base_partner_merge", &[&BaseModule]).await;
+    let mut environment = database.environment().await;
+    let tag = environment
+        .create(
+            "res.partner.category",
+            vec![FieldValues::new().with("name", "Textiles")],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let partners = environment
+        .create(
+            "res.partner",
+            vec![
+                FieldValues::new()
+                    .with("name", "Andina Textiles S.A.C.")
+                    .with("is_company", true),
+                FieldValues::new()
+                    .with("name", "Andina Textiles SAC")
+                    .with("email", "andina@example.com")
+                    .with("category_id", Value::Ids(vec![tag])),
+                FieldValues::new()
+                    .with("name", "ANDINA TEXTILES")
+                    .with("city", "Arequipa"),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()
+        .to_vec();
+    let (destination, second, third) = (partners[0], partners[1], partners[2]);
+    let child = environment
+        .create(
+            "res.partner",
+            vec![
+                FieldValues::new()
+                    .with("name", "María Quispe")
+                    .with("parent_id", second),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let account = environment
+        .create(
+            "res.partner.bank",
+            vec![
+                FieldValues::new()
+                    .with("acc_number", "193-1234567")
+                    .with("partner_id", third),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let wizard = environment
+        .create(
+            "base.partner.merge.automatic.wizard",
+            vec![
+                FieldValues::new()
+                    .with("partner_ids", Value::Ids(partners.clone()))
+                    .with("dst_partner_id", destination),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let counts = environment
+        .browse("base.partner.merge.automatic.wizard", Vec::new())
+        .call(
+            &mut environment,
+            "partner_reference_counts",
+            json!({ "partner_ids": partners }),
+        )
+        .await
+        .unwrap();
+    assert!(
+        counts[second.to_string()].as_i64().unwrap() >= 1,
+        "{counts}"
+    );
+    environment
+        .browse("base.partner.merge.automatic.wizard", vec![wizard])
+        .call(&mut environment, "action_merge", json!({}))
+        .await
+        .unwrap();
+    assert_eq!(
+        field_of(&mut environment, "res.partner", child, "parent_id")
+            .await
+            .and_then(|v| v.as_integer()),
+        Some(destination)
+    );
+    assert_eq!(
+        field_of(&mut environment, "res.partner.bank", account, "partner_id")
+            .await
+            .and_then(|v| v.as_integer()),
+        Some(destination)
+    );
+    assert_eq!(
+        field_of(&mut environment, "res.partner", destination, "category_id").await,
+        Some(Value::Ids(vec![tag]))
+    );
+    assert_eq!(
+        field_of(&mut environment, "res.partner", destination, "email").await,
+        Some(Value::from("andina@example.com"))
+    );
+    assert_eq!(
+        field_of(&mut environment, "res.partner", destination, "city").await,
+        Some(Value::from("Arequipa"))
+    );
+    let archived = environment
+        .search_count(
+            "res.partner",
+            &Domain::is_in("id", json!([second, third])).and(Domain::equal("active", json!(false))),
+            &SearchOptions::new(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(archived, 2);
+
+    let refused = environment
+        .create(
+            "base.partner.merge.automatic.wizard",
+            vec![
+                FieldValues::new()
+                    .with("partner_ids", Value::Ids(vec![destination, child]))
+                    .with("dst_partner_id", child),
+            ],
+        )
+        .await
+        .unwrap();
+    assert!(
+        refused
+            .call(&mut environment, "action_merge", json!({}))
+            .await
+            .is_err(),
+        "a contact is not merged into its own child"
+    );
+}
+
+async fn field_of(
+    environment: &mut Environment,
+    model: &str,
+    id: i64,
+    field: &str,
+) -> Option<Value> {
+    environment
+        .browse(model, vec![id])
+        .read(environment, &[field])
+        .await
+        .unwrap()[0]
+        .get(field)
+        .cloned()
+}

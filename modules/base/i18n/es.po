@@ -173,6 +173,20 @@ msgid "A LEI has 20 letters and digits and a valid check code."
 msgstr "Un LEI tiene 20 letras y dígitos y un código de control válido."
 
 #. module: base
+#. crisol-python
+#: code:modules/base/src/services/partners/partner_merge.rs:0
+msgid "A contact cannot be merged into one of its own child contacts."
+msgstr ""
+"Un contacto no puede fusionarse en uno de sus propios contactos hijos."
+
+#. module: base
+#. crisol-python
+#: code:modules/base/src/services/partners/partner_merge.rs:0
+msgid "A contact linked to a user can only be the destination of a merge."
+msgstr ""
+"Un contacto vinculado a un usuario solo puede ser el destino de una fusión."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_module__application
 msgid "A full application rather than a technical module"
 msgstr "Una aplicación completa y no un módulo técnico"
@@ -4341,6 +4355,11 @@ msgid "Contact holding the company's data"
 msgstr "Contacto que guarda los datos de la compañía"
 
 #. module: base
+#: model:crisol.grant,name:base.grant_partner_merge_manager
+msgid "Contact merges for contact managers"
+msgstr "Fusiones de contactos para gestores de contactos"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_partner_bank__partner_id
 msgid "Contact or company owning the account"
 msgstr "Contacto o compañía dueña de la cuenta"
@@ -4357,6 +4376,7 @@ msgstr "Etiquetas de contacto para usuarios"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_partners
+#: model:ir.model.fields,field_description:base.field_base_partner_merge_automatic_wizard__partner_ids
 #: model:ir.ui.menu,name:base.menu_contacts
 #: model:ir.ui.menu,name:base.res_partner_menu_contacts
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
@@ -4659,6 +4679,7 @@ msgstr "Crear, modificar y eliminar contactos"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_auth_session__create_uid
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__create_uid
+#: model:ir.model.fields,field_description:base.field_base_partner_merge_automatic_wizard__create_uid
 #: model:ir.model.fields,field_description:base.field_change_password_own__create_uid
 #: model:ir.model.fields,field_description:base.field_change_password_wizard__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__create_uid
@@ -4722,6 +4743,7 @@ msgstr "Creado por"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_auth_session__create_date
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__create_date
+#: model:ir.model.fields,field_description:base.field_base_partner_merge_automatic_wizard__create_date
 #: model:ir.model.fields,field_description:base.field_change_password_own__create_date
 #: model:ir.model.fields,field_description:base.field_change_password_wizard__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__create_date
@@ -5491,6 +5513,11 @@ msgid "Descriptive name"
 msgstr "Nombre descriptivo"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_base_partner_merge_automatic_wizard__dst_partner_id
+msgid "Destination Contact"
+msgstr "Contacto destino"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_groups__api_key_duration
 msgid ""
 "Determines the maximum duration of an api key created by a user belonging to"
@@ -5660,6 +5687,7 @@ msgid "Disable smart shrinking"
 msgstr "Desactivar la reducción inteligente"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.base_partner_merge_automatic_wizard_form
 #: model_terms:ir.ui.view,arch_db:base.change_password_wizard_view
 #: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
@@ -8167,6 +8195,7 @@ msgstr "I - HOSTELERÍA"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_auth_session__id
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__id
+#: model:ir.model.fields,field_description:base.field_base_partner_merge_automatic_wizard__id
 #: model:ir.model.fields,field_description:base.field_change_password_own__id
 #: model:ir.model.fields,field_description:base.field_change_password_wizard__id
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__id
@@ -10296,6 +10325,7 @@ msgstr "Último día del rango"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_auth_session__write_uid
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__write_uid
+#: model:ir.model.fields,field_description:base.field_base_partner_merge_automatic_wizard__write_uid
 #: model:ir.model.fields,field_description:base.field_change_password_own__write_uid
 #: model:ir.model.fields,field_description:base.field_change_password_wizard__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__write_uid
@@ -10359,6 +10389,7 @@ msgstr "Actualizado por"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_auth_session__write_date
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__write_date
+#: model:ir.model.fields,field_description:base.field_base_partner_merge_automatic_wizard__write_date
 #: model:ir.model.fields,field_description:base.field_change_password_own__write_date
 #: model:ir.model.fields,field_description:base.field_change_password_wizard__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__write_date
@@ -11629,6 +11660,17 @@ msgstr "Menús dentro de este"
 #: model:res.country.group,name:base.mercosur
 msgid "Mercosur"
 msgstr "Mercosur"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_partner_merge
+#: model_terms:ir.ui.view,arch_db:base.base_partner_merge_automatic_wizard_form
+msgid "Merge Contacts"
+msgstr "Fusionar contactos"
+
+#. module: base
+#: model:ir.model,name:base.model_base_partner_merge_automatic_wizard
+msgid "Merge Partner Wizard"
+msgstr "Asistente para fusionar contactos"
 
 #. module: base
 #: model:res.country.state,name:base.state_uk76
@@ -16542,6 +16584,12 @@ msgid "Select a field to link the record to"
 msgstr "Seleccione un campo para enlazar el registro"
 
 #. module: base
+#. crisol-python
+#: code:modules/base/src/services/partners/partner_merge.rs:0
+msgid "Select at least two contacts to merge."
+msgstr "Seleccione al menos dos contactos para fusionar."
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_selection_form
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_selection_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_selection_tree
@@ -18389,6 +18437,22 @@ msgid "The client cannot change it"
 msgstr "El cliente no puede cambiarlo"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_base_partner_merge_automatic_wizard__dst_partner_id
+msgid "The contact the others are merged into"
+msgstr "El contacto en el que se fusionan los demás"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.base_partner_merge_automatic_wizard_form
+msgid ""
+"The contacts are merged into the destination contact: their documents, "
+"messages, followers and tags move to it, and the others are archived. The "
+"fields the destination lacks are completed with those of the others."
+msgstr ""
+"Los contactos se unen en el contacto destino: sus documentos, mensajes, "
+"seguidores y etiquetas pasan a él, y los demás se archivan. Los datos que "
+"falten en el destino se completan con los de los otros."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__related
 msgid ""
 "The corresponding related field, if any. This must be a dot-separated list "
@@ -18412,6 +18476,12 @@ msgstr "El objeto de la base de datos al que se adjuntará este archivo."
 #: model:ir.model.fields,help:base.field_res_users__company_id
 msgid "The default company for this user."
 msgstr "La compañía predeterminada de este usuario."
+
+#. module: base
+#. crisol-python
+#: code:modules/base/src/services/partners/partner_merge.rs:0
+msgid "The destination contact must be one of the contacts to merge."
+msgstr "El contacto destino debe ser uno de los contactos a fusionar."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_access_explain_field__explain_id

@@ -32,8 +32,8 @@ use crate::models::{
     FieldPermissionHolder, Filter, GrantHolder, Group, GroupPrivilege, IdentityCheckWizard,
     JobUser, LanguageFormatFields, MailServer, Menu, ModuleButtons, ModuleUninstall,
     OwnPasswordChange, PaperFormat, Partner, PartnerBank, PartnerCategory, PartnerIndustry,
-    ReflectedFieldAccess, ReportAction, Sequence, SequenceDateRange, ServerAction, SessionUser,
-    UrlAction, User, UserLog, UserSettings, WindowAction,
+    PartnerMergeWizard, ReflectedFieldAccess, ReportAction, Sequence, SequenceDateRange,
+    ServerAction, SessionUser, UrlAction, User, UserLog, UserSettings, WindowAction,
 };
 use crate::routes::{
     NavigationRoute, PrintJobContentRoute, PrintJobRoute, PrivilegesRoute, ReportPrintRoute,
@@ -42,7 +42,7 @@ use crate::routes::{
 use crate::services::{
     AdditionalIdentifiers, AdditionalIdentifiersCheck, AddressFormatProcessor, ApiKeyDuration,
     AttachmentDetailsExtension, AttachmentRule, BaseUrlRecorder, DecimalPrecisions, DefaultValues,
-    DeviceTracker, FieldAccessLink, IdentityCheck, LanguageActivation, NewUserGroups,
+    DeviceTracker, FieldAccessLink, IdentityCheck, LanguageActivation, NewUserGroups, PartnerMerge,
     PasswordReset, RecordCreateHandler, RecordDuplicateHandler, RecordUpdateHandler,
     ReportRenderer, ServerActionHandlers, ServerActionRunner, SessionDetails, UserIdentity,
     UserSettingsCreator, VatLabelProcessor, WebhookHandler,
@@ -78,6 +78,7 @@ impl Module for BaseModule {
         terms.extend(OwnPasswordChange::MESSAGES);
         terms.push(PasswordReset::NOTHING);
         terms.extend(AdditionalIdentifiers::MESSAGES);
+        terms.extend(PartnerMerge::MESSAGES);
         terms.extend(User::MESSAGES);
         terms.extend(CronScheduler::MESSAGES);
         terms.extend(ServerActionRunner::MESSAGES);
@@ -158,6 +159,7 @@ impl BaseModule {
         registry.model(ApiKeyShow::definition());
         registry.model(OwnPasswordChange::definition());
         registry.model(ChangePasswordWizard::definition());
+        registry.model(PartnerMergeWizard::definition());
         registry.model(AccessExplanationWizard::definition());
         registry.model(AccessExplanationLine::definition());
         registry.model(AccessExplanationField::definition());
@@ -190,6 +192,7 @@ impl BaseModule {
         AccessExplanationWizard::register_methods(registry);
         OwnPasswordChange::register_methods(registry);
         ChangePasswordWizard::register_methods(registry);
+        PartnerMergeWizard::register_methods(registry);
         Cron::register_methods(registry);
         Job::register_methods(registry);
         MailServer::register_methods(registry);

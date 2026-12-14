@@ -28,7 +28,7 @@ pub use modules::{ModuleButtons, ModuleUninstall};
 pub use partners::{
     Bank, BankAccountType, CommercialCompanyName, CommercialPartner, CompanyType, Partner,
     PartnerBank, PartnerCategory, PartnerCompleteName, PartnerIndustry, PartnerLanguage,
-    SanitizedAccountNumber,
+    PartnerMergeWizard, SanitizedAccountNumber,
 };
 pub use permissions::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, FieldPermissionHolder,

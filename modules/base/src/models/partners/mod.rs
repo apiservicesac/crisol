@@ -9,6 +9,7 @@ mod partner_category;
 mod partner_complete_name;
 mod partner_industry;
 mod partner_language;
+mod partner_merge_wizard;
 mod sanitized_account_number;
 
 pub use bank::Bank;
@@ -22,4 +23,5 @@ pub use partner_category::PartnerCategory;
 pub use partner_complete_name::PartnerCompleteName;
 pub use partner_industry::PartnerIndustry;
 pub use partner_language::PartnerLanguage;
+pub use partner_merge_wizard::PartnerMergeWizard;
 pub use sanitized_account_number::SanitizedAccountNumber;
