@@ -161,7 +161,8 @@ export class SampleBackend {
 
   private create(model: SampleModel, values: RecordValues): number {
     const id = Math.max(0, ...model.records.map((record) => record.id)) + 1;
-    model.records.push({ ...values, id });
+    const defaults = model.methods?.['default_get'];
+    model.records.push({ ...(ServerJson.isRecordObject(defaults) ? defaults : {}), ...values, id });
     return id;
   }
 

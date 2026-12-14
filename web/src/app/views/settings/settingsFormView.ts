@@ -25,7 +25,6 @@ import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { ModelApi } from '../../core/api/modelApi';
 import { ServerJson } from '../../core/api/serverJson';
 import { RecordApi } from '../../core/api/recordApi';
-import type { RecordValues } from '../../core/api/types/recordValues';
 import type { ServerRecord } from '../../core/api/types/serverRecord';
 import { Viewport } from '../../core/layout/viewport';
 import { AppTile } from '../../design/appTile/appTile';
@@ -239,12 +238,8 @@ export class SettingsFormView implements LeaveConfirmation {
     this.loadError.set(null);
     try {
       const model = this.model();
-      const [current, fields] = await Promise.all([
-        this.recordApi.call(model, 'default_get', []),
-        this.queryClient.query(this.modelApi.fieldsQuery(model)),
-      ]);
-      const values = ServerJson.isRecordObject(current) ? ServerJson.trustServerJson<RecordValues>(current) : {};
-      const record = await this.recordApi.createAndRead(model, values, Object.keys(fields));
+      const fields = await this.queryClient.query(this.modelApi.fieldsQuery(model));
+      const record = await this.recordApi.createAndRead(model, {}, Object.keys(fields));
       this.settingsRecord.set(record);
       this.settingsRecordId.set(record.id);
     } catch (error) {
