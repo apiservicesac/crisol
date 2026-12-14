@@ -18,6 +18,13 @@
       "string": "Número de idiomas activos",
       "type": "integer"
     },
+    "additional_identifiers": {
+      "help": "Otros identificadores del contacto (GLN, DUNS, LEI…), por tipo",
+      "readonly": false,
+      "required": false,
+      "string": "Identificadores adicionales",
+      "type": "json"
+    },
     "bank_ids": {
       "help": "Cuentas bancarias del contacto",
       "readonly": false,
@@ -26,6 +33,13 @@
       "required": false,
       "string": "Bancos",
       "type": "one2many"
+    },
+    "barcode": {
+      "help": "Use un código de barras para identificar a este contacto.",
+      "readonly": false,
+      "required": false,
+      "string": "Código de barras",
+      "type": "char"
     },
     "category_id": {
       "help": "Etiquetas para clasificar el contacto",

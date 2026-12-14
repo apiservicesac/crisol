@@ -9,7 +9,9 @@ use crate::models::{
     CommercialCompanyName, CommercialPartner, Company, CompanyType, Country, CountryState,
     PartnerBank, PartnerCategory, PartnerCompleteName, PartnerIndustry, PartnerLanguage, User,
 };
-use crate::services::{PartnerAddress, PartnerDuplicates, TimezoneOffset, Timezones};
+use crate::services::{
+    AdditionalIdentifiers, PartnerAddress, PartnerDuplicates, TimezoneOffset, Timezones,
+};
 
 #[model(
     name = "res.partner",
@@ -17,6 +19,7 @@ use crate::services::{PartnerAddress, PartnerDuplicates, TimezoneOffset, Timezon
     company = "company_id",
     order = "complete_name, id desc",
     rec_name = "complete_name",
+    unique = "barcode",
     check(
         name = "check_name",
         sql = "(type = 'contact' AND name IS NOT NULL) OR type <> 'contact'",
@@ -121,6 +124,18 @@ pub struct Partner {
         index
     )]
     pub company_registry: Option<String>,
+    #[field(
+        string = "Barcode",
+        help = "Use a barcode to identify this contact.",
+        copy = false
+    )]
+    pub barcode: Option<String>,
+    #[field(
+        string = "Additional Identifiers",
+        help = "Other identifiers of the contact (GLN, DUNS, LEI…), by type",
+        copy = false
+    )]
+    pub additional_identifiers: Option<serde_json::Value>,
     #[field(
         string = "Partner with same Tax ID",
         compute = "compute_same_vat_partner_id",
@@ -294,6 +309,18 @@ pub struct Partner {
 
 #[methods]
 impl Partner {
+    #[api(
+        read,
+        description = "The types of additional identifiers a contact may have"
+    )]
+    async fn additional_identifier_types(
+        environment: &mut Environment,
+        _records: RecordSet,
+        _arguments: serde_json::Value,
+    ) -> Result<serde_json::Value, OrmError> {
+        Ok(AdditionalIdentifiers::types(environment))
+    }
+
     pub const NAME_REQUIRED: CodeTerm =
         CodeTerm::new(BaseModule::NAME, "Contacts require a name", file!());
 

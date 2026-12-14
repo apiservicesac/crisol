@@ -125,8 +125,12 @@
                                 <group name="misc" string="Misc">
                                     <field name="company_registry" invisible="parent_id or not is_company"/>
                                     <field name="ref" string="Reference"/>
+                                    <field name="barcode"/>
                                     <field name="company_id" readonly="parent_id" placeholder="Visible to all"/>
                                     <field name="industry_id" invisible="not is_company"/>
+                                </group>
+                                <group name="identifiers" string="Additional Identifiers">
+                                    <field name="additional_identifiers" widget="additional_identifiers" nolabel="1" colspan="2"/>
                                 </group>
                             </group>
                         </page>

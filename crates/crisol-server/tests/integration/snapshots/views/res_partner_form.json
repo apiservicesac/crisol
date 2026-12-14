@@ -827,6 +827,13 @@
                             },
                             {
                               "attrs": {
+                                "name": "barcode"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            },
+                            {
+                              "attrs": {
                                 "name": "company_id",
                                 "placeholder": "Visible para todos",
                                 "readonly": "{\"field\":\"parent_id\"}"
@@ -838,6 +845,25 @@
                               "attrs": {
                                 "invisible": "{\"op\":\"not\",\"operand\":{\"field\":\"is_company\"}}",
                                 "name": "industry_id"
+                              },
+                              "children": [],
+                              "tag": "field"
+                            }
+                          ],
+                          "tag": "group"
+                        },
+                        {
+                          "attrs": {
+                            "name": "identifiers",
+                            "string": "Identificadores adicionales"
+                          },
+                          "children": [
+                            {
+                              "attrs": {
+                                "colspan": "2",
+                                "name": "additional_identifiers",
+                                "nolabel": "1",
+                                "widget": "additional_identifiers"
                               },
                               "children": [],
                               "tag": "field"

@@ -4,7 +4,9 @@
       {
         "active": true,
         "active_lang_count": 2,
+        "additional_identifiers": false,
         "bank_ids": [],
+        "barcode": false,
         "category_id": [],
         "child_ids": [
           5

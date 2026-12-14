@@ -558,3 +558,63 @@ async fn the_contact_list_is_ordered_from_an_index_and_searched_by_trigrams() {
         report.unindexed_orders
     );
 }
+
+#[tokio::test]
+async fn contacts_keep_a_unique_barcode_and_valid_additional_identifiers() {
+    let database = TestDatabase::with_modules("base_partner_identifiers", &[&BaseModule]).await;
+    let mut environment = database.environment().await;
+    let andina = environment
+        .create(
+            "res.partner",
+            vec![
+                FieldValues::new()
+                    .with("name", "Andina Textiles")
+                    .with("barcode", "7750123000014")
+                    .with(
+                        "additional_identifiers",
+                        Value::Json(json!({ "GLN": "7750123000014", "DUNS": "91-234-5678", "LEI": "5493001KJTIIGC8Y1R12" })),
+                    ),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let duplicate = environment
+        .create(
+            "res.partner",
+            vec![
+                FieldValues::new()
+                    .with("name", "Copy")
+                    .with("barcode", "7750123000014"),
+            ],
+        )
+        .await;
+    assert!(duplicate.is_err(), "barcodes are unique");
+    for wrong in [
+        json!({ "GLN": "7750123000018" }),
+        json!({ "DUNS": "1234" }),
+        json!({ "LEI": "5493001KJTIIGC8Y1R13" }),
+        json!({ "VAT": "x" }),
+    ] {
+        let refused = environment
+            .browse("res.partner", vec![andina])
+            .write(
+                &mut environment,
+                FieldValues::new().with("additional_identifiers", Value::Json(wrong.clone())),
+            )
+            .await;
+        assert!(refused.is_err(), "{wrong} is refused");
+    }
+    let types = environment
+        .browse("res.partner", Vec::new())
+        .call(&mut environment, "additional_identifier_types", json!({}))
+        .await
+        .unwrap();
+    let keys: Vec<&str> = types
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|kind| kind["key"].as_str())
+        .collect();
+    assert_eq!(keys, ["GLN", "DUNS", "LEI", "OTHER"]);
+}

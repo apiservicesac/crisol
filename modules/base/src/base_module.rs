@@ -40,12 +40,12 @@ use crate::routes::{
     ReportsRoute, ServerActionsRoute,
 };
 use crate::services::{
-    AddressFormatProcessor, ApiKeyDuration, AttachmentDetailsExtension, AttachmentRule,
-    BaseUrlRecorder, DecimalPrecisions, DefaultValues, DeviceTracker, FieldAccessLink,
-    IdentityCheck, LanguageActivation, NewUserGroups, PasswordReset, RecordCreateHandler,
-    RecordDuplicateHandler, RecordUpdateHandler, ReportRenderer, ServerActionHandlers,
-    ServerActionRunner, SessionDetails, UserIdentity, UserSettingsCreator, VatLabelProcessor,
-    WebhookHandler,
+    AdditionalIdentifiers, AdditionalIdentifiersCheck, AddressFormatProcessor, ApiKeyDuration,
+    AttachmentDetailsExtension, AttachmentRule, BaseUrlRecorder, DecimalPrecisions, DefaultValues,
+    DeviceTracker, FieldAccessLink, IdentityCheck, LanguageActivation, NewUserGroups,
+    PasswordReset, RecordCreateHandler, RecordDuplicateHandler, RecordUpdateHandler,
+    ReportRenderer, ServerActionHandlers, ServerActionRunner, SessionDetails, UserIdentity,
+    UserSettingsCreator, VatLabelProcessor, WebhookHandler,
 };
 
 pub struct BaseModule;
@@ -77,6 +77,7 @@ impl Module for BaseModule {
         terms.extend(ApiKeyDescription::MESSAGES);
         terms.extend(OwnPasswordChange::MESSAGES);
         terms.push(PasswordReset::NOTHING);
+        terms.extend(AdditionalIdentifiers::MESSAGES);
         terms.extend(User::MESSAGES);
         terms.extend(CronScheduler::MESSAGES);
         terms.extend(ServerActionRunner::MESSAGES);
@@ -203,6 +204,7 @@ impl BaseModule {
         registry.defaults_provider(Arc::new(DefaultValues));
         registry.record_observer(Arc::new(LanguageActivation));
         registry.record_observer(Arc::new(UserSettingsCreator));
+        registry.record_observer(Arc::new(AdditionalIdentifiersCheck));
         Identities::register(registry, UserIdentity);
         ServerActionHandlers::register(registry, RecordUpdateHandler);
         ServerActionHandlers::register(registry, RecordCreateHandler);
