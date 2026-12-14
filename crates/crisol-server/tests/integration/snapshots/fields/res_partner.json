@@ -164,6 +164,7 @@
       ],
       "help": "Nombre con su compañía, p. ej., Acme, Juan Pérez",
       "readonly": true,
+      "rec_name": true,
       "required": false,
       "store": true,
       "string": "Nombre completo",

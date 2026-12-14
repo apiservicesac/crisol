@@ -1,7 +1,7 @@
 import { computed, inject, type Signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { injectQueries } from '@tanstack/angular-query';
-import { RecordApi } from '../../core/api/recordApi';
+import { RecordNames } from '../../core/data/recordNames';
 import { ActionStack } from '../../core/router/actionStack';
 import { CrisolUrl } from '../../core/router/crisolUrl';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
@@ -16,7 +16,7 @@ export function injectTrailBreadcrumbs(
   trail: Signal<readonly ResolvedStackEntry[]>,
   currentLabel: Signal<string>,
 ): TrailBreadcrumbs {
-  const recordApi = inject(RecordApi);
+  const recordNames = inject(RecordNames);
   const transloco = inject(TranslocoService);
   const crisolUrl = inject(CrisolUrl);
   const actionStack = inject(ActionStack);
@@ -26,7 +26,7 @@ export function injectTrailBreadcrumbs(
       .flatMap((entry) => (typeof entry.resId === 'number' ? [{ model: entry.action.model, id: entry.resId }] : [])),
   );
   const names = injectQueries(() => ({
-    queries: parentRecords().map((record) => recordApi.recordNameQuery(record.model, record.id)),
+    queries: parentRecords().map((record) => recordNames.nameQuery(record.model, record.id)),
   }));
   const crumbs = computed(() => {
     const recordNames = names().map((query) => query.data());

@@ -39,6 +39,9 @@ impl FieldMetadata {
                 if let Some(currency_field) = &field.currency_field {
                     object.insert("currency_field".into(), json!(currency_field));
                 }
+                if schema.rec_name() == Some(field.name.as_str()) {
+                    object.insert("rec_name".into(), Json::Bool(true));
+                }
             }
             fields.insert(field.name.clone(), description);
         }

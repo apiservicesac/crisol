@@ -27,6 +27,7 @@ import { CrisolUrl } from '../../core/router/crisolUrl';
 import type { RecordReference } from '../../core/router/actionStackEntry';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { Breadcrumbs } from '../controlPanel/breadcrumbs';
+import { RecordNameField } from '../../core/api/recordNameField';
 import { ActionService } from '../../core/actions/actionService';
 import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
 import { CollectionStateStore } from '../search/collectionStateStore';
@@ -150,7 +151,9 @@ export class FormView implements LeaveConfirmation {
   protected readonly loading = computed(() => this.loader.loading());
 
   protected readonly recordName = computed(() => {
-    const name = this.form.state.values()['name'];
+    const values = this.form.state.values();
+    const shown = values[RecordNameField.of(this.form.fields())];
+    const name = typeof shown === 'string' && shown !== '' ? shown : values[RecordNameField.fallback];
     if (this.isNew()) {
       return typeof name === 'string' && name !== '' ? name : this.transloco.translate('form.newRecord');
     }

@@ -59,15 +59,11 @@ export class RecordApi {
     });
   }
 
-  recordNameQuery(model: string, id: number) {
-    return queryOptions({
-      queryKey: QueryKeys.recordQuery(model, 'name', id),
-      queryFn: async () => {
-        const records = await this.read(model, [id], ['name']).catch(() => []);
-        const name = records[0]?.['name'];
-        return typeof name === 'string' && name !== '' ? name : `#${id}`;
-      },
-    });
+  /** The name a record shows by, read from `nameField`, or `#id` when it has none. */
+  async recordName(model: string, id: number, nameField: string): Promise<string> {
+    const records = await this.read(model, [id], [nameField]).catch(() => []);
+    const name = records[0]?.[nameField];
+    return typeof name === 'string' && name !== '' ? name : `#${String(id)}`;
   }
 
   nameSearchQuery(model: string, query: string, limit = 8) {

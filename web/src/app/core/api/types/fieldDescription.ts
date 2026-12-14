@@ -32,6 +32,8 @@ export interface FieldDescription {
   onchange?: boolean;
   digits?: [number, number];
   currency_field?: string;
+  /** True on the field the model shows records by. */
+  rec_name?: boolean;
 }
 
 export type FieldDescriptions = Record<string, FieldDescription | undefined>;
