@@ -289,4 +289,16 @@ test.describe('smoke', () => {
     await expect(scheduled).toBeHidden();
     await expect(page.getByText(`Later ${stamp}`)).toBeVisible();
   });
+
+  test('shows a message posted elsewhere without reloading the chatter', async ({ page }) => {
+    const stamp = Date.now().toString();
+    const id = await session.createContact(`Live ${stamp}`);
+    await page.goto(`/crisol/contacts/${id.toString()}`);
+    await expect(page.getByRole('button', { name: 'Log note' })).toBeVisible();
+    await session.post(`/models/res.partner/call/message_post`, {
+      ids: [id],
+      arguments: { body: `<p>Live note ${stamp}</p>`, subtype_xmlid: 'mail.mt_note' },
+    });
+    await expect(page.getByText(`Live note ${stamp}`)).toBeVisible({ timeout: 10_000 });
+  });
 });
