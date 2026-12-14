@@ -7386,6 +7386,11 @@ msgid "Granada"
 msgstr "Provincia de Granada"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__graph
+msgid "Graph"
+msgstr "Gráfico"
+
+#. module: base
 #: model:res.country.state,name:base.state_ch_gr
 msgid "Graubünden"
 msgstr "Grisones"
@@ -14259,6 +14264,11 @@ msgstr "Islas Pitcairn"
 #: model:res.country.state,name:base.state_pe_20
 msgid "Piura"
 msgstr "Departamento de Piura"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__pivot
+msgid "Pivot"
+msgstr "Pivote"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__placeholder

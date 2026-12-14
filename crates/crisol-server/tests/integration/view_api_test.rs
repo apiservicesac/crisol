@@ -32,6 +32,18 @@ async fn views_are_resolved_or_generated() {
         .await;
     assert_eq!(generated["xml_id"], Value::Null);
     assert_eq!(generated["arch"]["children"][0]["tag"], "sheet");
+    for (view_type, tag) in [("pivot", "pivot"), ("graph", "graph")] {
+        let (status, view, _) = server
+            .call(
+                "GET",
+                &format!("/api/v1/models/ir.sequence.date_range/views/{view_type}"),
+                Some(&cookie),
+                json!(null),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(view["arch"]["tag"], tag);
+    }
     let (status, _, _) = server
         .call(
             "GET",

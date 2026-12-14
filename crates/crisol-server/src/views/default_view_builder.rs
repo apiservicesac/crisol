@@ -23,6 +23,8 @@ impl DefaultViewBuilder {
             ViewType::Kanban => {
                 Self::element("kanban", Self::simple_fields(&fields).take(3).collect())
             }
+            ViewType::Pivot => Self::element("pivot", Vec::new()),
+            ViewType::Graph => Self::element("graph", Vec::new()),
             ViewType::Search => {
                 Self::element("search", Self::simple_fields(&fields).take(1).collect())
             }
