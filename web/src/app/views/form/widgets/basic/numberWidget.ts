@@ -15,6 +15,7 @@ import { FieldWidget } from '../fieldWidget';
       type="text"
       inputmode="decimal"
       class="tabular-nums"
+      [class.text-right]="display() === 'cell'"
       [id]="inputId()"
       [value]="text()"
       [readOnly]="readonly()"

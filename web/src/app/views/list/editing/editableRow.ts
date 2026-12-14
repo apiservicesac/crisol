@@ -19,14 +19,14 @@ import type { ListEditing } from './listEditing';
   providers: [FormContext, FormSync, RecordEditor],
   template: `
     @if (leadingCell()) {
-      <td class="h-10 w-11 border-b border-line pl-3.5">
+      <td class="h-row w-11 border-b border-line pl-4">
         @if (record() !== null) {
           <crisol-checkbox [checked]="selected()" (checkedChange)="toggled.emit($event)" />
         }
       </td>
     }
     @for (column of columns(); track column.name) {
-      <td class="border-b border-line align-middle" [class]="column.handle ? '' : 'px-2.5 py-0.5'">
+      <td class="border-b border-line align-middle" [class]="column.handle ? '' : fieldCellClasses">
         @if (column.handle) {
           <crisol-row-handle />
         } @else {
@@ -44,6 +44,9 @@ import type { ListEditing } from './listEditing';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditableRow {
+  /** Inline inputs keep 1px of padding for their underline: pulled back by it, their text sits where the read row's does. */
+  protected readonly fieldCellClasses =
+    'px-2.5 py-0.5 [&_input[crisolInput]]:-mx-px [&_input[crisolInput]]:w-[calc(100%+2px)]';
   protected readonly form = inject(FormContext);
   private readonly editor = inject(RecordEditor);
   private readonly toastStore = inject(ToastStore);

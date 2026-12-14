@@ -13,6 +13,7 @@ import { FieldWidget } from '../fieldWidget';
       type="text"
       inputmode="decimal"
       class="tabular-nums"
+      [class.text-right]="display() === 'cell'"
       placeholder="00:00"
       [id]="inputId()"
       [value]="text()"

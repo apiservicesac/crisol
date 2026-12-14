@@ -16,7 +16,7 @@ import { FieldWidget } from '../fieldWidget';
         type="button"
         cdkOverlayOrigin
         #origin="cdkOverlayOrigin"
-        class="grid size-7 place-items-center rounded-sm hover:bg-hover"
+        class="-mr-[7px] grid size-7 place-items-center rounded-sm hover:bg-hover"
         data-color-picker-toggle
         [attr.aria-label]="field().string"
         [attr.aria-expanded]="open()"
