@@ -25,6 +25,8 @@ import { SettingsBlock } from './settingsBlock';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsNode {
+  private static readonly rowClasses = 'mt-2 grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-center gap-3';
+
   protected readonly form = inject(FormContext);
   private readonly runner = inject(ArchButtonRunner);
   private readonly addons = inject(InstalledAddons);
@@ -67,6 +69,13 @@ export class SettingsNode {
     return [reader?.hasClass('fw-bold') ? 'font-semibold' : '', reader?.hasClass('text-muted') ? 'text-muted' : '']
       .filter(Boolean)
       .join(' ');
+  });
+  protected readonly containerClasses = computed(() => {
+    const element = this.element();
+    if (element?.tag !== 'div') {
+      return 'contents';
+    }
+    return new ArchElementReader(element).hasClass('row') ? SettingsNode.rowClasses : 'block';
   });
   protected readonly settingsWidget = computed(() => {
     const name = this.element()?.attrs['name'];

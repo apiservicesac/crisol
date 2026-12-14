@@ -51,7 +51,7 @@
         </span>
       }
       @default {
-        <div [class]="current.tag === 'div' ? 'block' : 'contents'">
+        <div [class]="containerClasses()">
           @for (child of current.children; track $index) {
             <crisol-settings-node [node]="child" [revealed]="revealed()" />
           }

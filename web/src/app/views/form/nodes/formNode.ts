@@ -36,8 +36,12 @@ export class FormNode {
 
   private static readonly classStyles: Readonly<Record<string, string>> = {
     'alert-warning': 'mb-3 block rounded-md bg-warning-soft px-3 py-2 text-ink',
-    alert: 'mb-3 block rounded-md bg-accent-soft px-3 py-2 text-ink',
+    'alert-danger': 'mb-3 block rounded-md bg-danger-soft px-3 py-2 text-ink',
+    'alert-success': 'mb-3 block rounded-md bg-success-soft px-3 py-2 text-ink',
+    alert: 'mb-3 block rounded-md bg-info-soft px-3 py-2 text-ink',
     'text-muted': 'mb-2 block text-sm text-muted',
+    row: 'mt-2 grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)] items-center gap-3 [&>label]:text-muted',
+    'd-inline-flex': 'mr-5 inline-flex items-center gap-1.5 [&_label]:text-ink',
     oe_title:
       'mb-3 flow-root [&_[role=radiogroup]]:mt-0.5 [&_[role=radiogroup]]:mb-1.5 [&_[role=radiogroup]]:min-h-0 [&_[role=radiogroup]]:text-sm [&_[role=radiogroup]]:text-muted',
     o_setting_row:
