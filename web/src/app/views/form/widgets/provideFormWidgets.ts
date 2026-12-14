@@ -8,6 +8,7 @@ type WidgetLoader = () => Promise<Type<unknown>>;
 export function provideFormWidgets(): Provider {
   const char: WidgetLoader = () => import('./basic/charWidget').then((module) => module.CharWidget);
   const text: WidgetLoader = () => import('./basic/textWidget').then((module) => module.TextWidget);
+  const html: WidgetLoader = () => import('./basic/htmlWidget').then((module) => module.HtmlWidget);
   const number: WidgetLoader = () => import('./basic/numberWidget').then((module) => module.NumberWidget);
   const binary: WidgetLoader = () => import('./binary/binaryWidget').then((module) => module.BinaryWidget);
   const image: WidgetLoader = () => import('./binary/imageWidget').then((module) => module.ImageWidget);
@@ -17,7 +18,7 @@ export function provideFormWidgets(): Provider {
   const typeEditors = {
     char,
     text,
-    html: text,
+    html,
     boolean: () => import('./basic/booleanWidget').then((module) => module.BooleanWidget),
     integer: number,
     float: number,
@@ -44,6 +45,7 @@ export function provideFormWidgets(): Provider {
     color_picker: () => import('./basic/colorPickerWidget').then((module) => module.ColorPickerWidget),
     CopyClipboardChar: () => import('./basic/copyClipboardWidget').then((module) => module.CopyClipboardWidget),
     email: link,
+    html,
     iframe_wrapper: () => import('./basic/iframeWrapperWidget').then((module) => module.IframeWrapperWidget),
     image,
     image_url: () => import('./basic/imageUrlWidget').then((module) => module.ImageUrlWidget),

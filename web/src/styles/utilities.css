@@ -92,3 +92,24 @@
     transform: translateX(12px);
   }
 }
+
+/* Rendered and edited HTML fields keep paragraphs and lists readable. */
+@utility html-content {
+  & p {
+    margin: 0 0 6px;
+  }
+  & p:last-child {
+    margin-bottom: 0;
+  }
+  & ul,
+  & ol {
+    margin: 0 0 6px;
+    padding-left: 20px;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+}
