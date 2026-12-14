@@ -5,7 +5,7 @@ import { FormButtonHost } from '../form/host/formButtonHost';
 import { ArchButtonRunner } from '../../core/actions/archButtonRunner';
 import { ArchButtonHost } from '../../core/actions/archButtonHost';
 import { ActionContext } from '../../core/actions/actionContext';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import type { ArchElement } from '../../core/api/types/archElement';
@@ -44,6 +44,7 @@ export class FormDialog {
   private readonly runner = inject(ArchButtonRunner);
   private readonly host = inject(ArchButtonHost);
   private readonly errorReporter = inject(ErrorReporter);
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly arch = computed(() => this.loader.arch());
 
@@ -60,6 +61,13 @@ export class FormDialog {
   protected readonly setupError = computed(() => this.loader.setupError());
 
   constructor() {
+    effect(() => {
+      const title = this.title();
+      const container = this.element.nativeElement.closest('[role="dialog"]');
+      if (title !== '' && container !== null && !container.getAttribute('aria-label')) {
+        container.setAttribute('aria-label', title);
+      }
+    });
     const model = signal(this.request.model);
     const recordId = signal(this.request.resId);
     this.loader.load({
