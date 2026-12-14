@@ -96,7 +96,7 @@ describe('ListView editable rows', () => {
     await testing.click(testing.button('Add a line'));
     expect(editing.row()).toBe('new');
     await testing.type(cellInput(testing, 'new', 'name'), 'Globex');
-    await testing.click(testing.button('list.saveLine'));
+    await editing.leave();
     expect(backend.server.bodies('/models/res.partner/create')).toEqual([
       { values: { is_company: true, name: 'Globex' } },
     ]);

@@ -2,6 +2,7 @@
   "common": {
     "loading": "Cargando…",
     "cancel": "Cancelar",
+    "discard": "Descartar",
     "comingSoon": "Próximamente",
     "dismiss": "Cerrar aviso",
     "new": "Nuevo",
@@ -174,8 +175,6 @@
     "clearSelection": "Quitar selección",
     "optionalColumns": "Columnas opcionales",
     "total": "Total",
-    "saveLine": "Guardar la línea",
-    "discardLine": "Descartar los cambios",
     "addLine": "Agregar una línea",
     "saveRecordFirst": "Guarde el registro primero",
     "selectAllCount": "Seleccionar todo ({{count}})"

@@ -1,12 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, untracked } from '@angular/core';
 import { FormSync } from '../../form/host/formSync';
 import { ActionContext } from '../../../core/actions/actionContext';
-import { TranslocoPipe } from '@jsverse/transloco';
 import type { FieldDescriptions } from '../../../core/api/types/fieldDescription';
 import type { ServerRecord } from '../../../core/api/types/serverRecord';
 import type { ArchElement } from '../../../core/api/types/archElement';
 import { Checkbox } from '../../../design/checkbox/checkbox';
-import { IconButton } from '../../../design/iconButton/iconButton';
 import { ToastStore } from '../../../core/feedback/toastStore';
 import { FormContext } from '../../form/host/formContext';
 import { RowHandle } from '../cells/rowHandle';
@@ -17,7 +15,7 @@ import type { ListEditing } from './listEditing';
 
 @Component({
   selector: 'tr[crisol-editable-row]',
-  imports: [Checkbox, FieldNode, IconButton, RowHandle, TranslocoPipe],
+  imports: [Checkbox, FieldNode, RowHandle],
   providers: [FormContext, FormSync, RecordEditor],
   template: `
     @if (leadingCell()) {
@@ -36,28 +34,7 @@ import type { ListEditing } from './listEditing';
         }
       </td>
     }
-    <td class="border-b border-line px-1 text-right whitespace-nowrap">
-      <button
-        crisol-icon-button
-        type="button"
-        icon="check"
-        variant="accent"
-        size="sm"
-        [label]="'list.saveLine' | transloco"
-        [disabled]="form.busy()"
-        (click)="save()"
-      ></button>
-      <button
-        crisol-icon-button
-        type="button"
-        icon="close"
-        variant="muted"
-        size="sm"
-        [label]="'list.discardLine' | transloco"
-        [disabled]="form.busy()"
-        (click)="editing().close()"
-      ></button>
-    </td>
+    <td class="border-b border-line"></td>
   `,
   host: {
     class: 'bg-accent-soft/40',
@@ -114,15 +91,9 @@ export class EditableRow {
     });
   }
 
-  protected async save(): Promise<void> {
-    if (await this.persist()) {
-      this.editing().close();
-    }
-  }
-
   protected saveOnEnter(event: Event): void {
     event.preventDefault();
-    void this.save();
+    void this.editing().leave();
   }
 
   private async persist(): Promise<boolean> {

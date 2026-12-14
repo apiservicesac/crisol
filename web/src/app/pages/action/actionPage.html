@@ -1,6 +1,13 @@
 <crisol-control-panel>
   <div panelStart class="flex min-w-0 items-center gap-2.5">
-    @if (collection.canCreate()) {
+    @if (lineEditing()) {
+      <button crisol-button type="button" variant="primary" (click)="saveLine()">
+        {{ 'common.save' | transloco }}
+      </button>
+      <button crisol-button type="button" (click)="discardLine()">
+        {{ 'common.discard' | transloco }}
+      </button>
+    } @else if (collection.canCreate()) {
       <button crisol-button type="button" variant="primary" (click)="collection.createRecord()">
         {{ 'common.new' | transloco }}
       </button>

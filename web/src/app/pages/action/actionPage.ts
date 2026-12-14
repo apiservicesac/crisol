@@ -56,6 +56,10 @@ import { ScreenLoads } from '../../views/shared/screenLoads';
 export class ActionPage {
   protected readonly viewport = inject(Viewport);
   protected readonly collection = inject(CollectionController);
+  protected readonly lineEditing = computed(() => {
+    const editing = this.collection.editing();
+    return editing !== null && editing.row() !== null;
+  });
   protected readonly favorites = inject(FavoritesController);
   private readonly transloco = inject(TranslocoService);
 
@@ -110,5 +114,13 @@ export class ActionPage {
 
   protected iconOf(name: string): IconName {
     return isIconName(name) ? name : 'list';
+  }
+
+  protected saveLine(): void {
+    void this.collection.editing()?.leave();
+  }
+
+  protected discardLine(): void {
+    this.collection.editing()?.close();
   }
 }
