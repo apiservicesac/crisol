@@ -2,6 +2,7 @@
 
 pub mod jobs;
 pub mod models;
+pub mod routes;
 pub mod services;
 
 mod sms_module;

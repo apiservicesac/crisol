@@ -26,7 +26,11 @@
                         </div>
                         <div class="row" invisible="sms_http_method == 'GET'">
                             <label for="sms_http_body" class="col-lg-3 o_light_label"/>
-                            <field name="sms_http_body" placeholder='e.g. {"to": "{{to}}", "text": "{{text}}"}'/>
+                            <field name="sms_http_body" placeholder='e.g. {"to": "{{to}}", "text": "{{text}}", "reference": "{{id}}"}'/>
+                        </div>
+                        <div class="row">
+                            <label for="sms_status_token" class="col-lg-3 o_light_label"/>
+                            <field name="sms_status_token" password="True"/>
                         </div>
                     </div>
                 </div>

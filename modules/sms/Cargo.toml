@@ -19,7 +19,9 @@ crisol-module-mail.workspace = true
 crisol-module-phone-validation.workspace = true
 crisol-orm.workspace = true
 crisol-transport.workspace = true
+getrandom.workspace = true
 serde_json.workspace = true
+subtle.workspace = true
 tracing.workspace = true
 url.workspace = true
 

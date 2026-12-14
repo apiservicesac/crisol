@@ -5,7 +5,7 @@ use crisol_module_mail::services::{EmailLayout, MessagePoster, PostedMessage};
 use crisol_module_phone_validation::services::{PhoneCountry, PhoneNumbers};
 use crisol_orm::{Environment, OrmError};
 
-use super::{SmsFailure, SmsRecipient};
+use super::{SmsFailure, SmsRecipient, SmsUuid};
 
 pub struct SmsPoster;
 
@@ -123,7 +123,9 @@ impl SmsPoster {
         message_id: Option<i64>,
     ) -> FieldValues {
         let number = number.map(str::trim).filter(|number| !number.is_empty());
-        let mut values = FieldValues::new().with("body", text);
+        let mut values = FieldValues::new()
+            .with("body", text)
+            .with("uuid", SmsUuid::generate());
         match number {
             Some(number) => {
                 let formatted =

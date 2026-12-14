@@ -1,6 +1,7 @@
 use crisol_macros::extend;
 use crisol_module_base::models::ConfigSettings;
 
+use crate::routes::SmsStatusRoute;
 use crate::services::SmsGateways;
 
 #[extend(model = ConfigSettings::NAME)]
@@ -13,7 +14,7 @@ pub struct SmsSettings {
     pub sms_provider: Option<String>,
     #[field(
         string = "Gateway URL",
-        help = "Address the messages are sent to; {{to}} and {{text}} may appear in it.",
+        help = "Address the messages are sent to; {{to}}, {{text}} and {{id}} may appear in it.",
         config_parameter = SmsGateways::URL_PARAMETER
     )]
     pub sms_http_url: Option<String>,
@@ -32,8 +33,15 @@ pub struct SmsSettings {
     pub sms_http_auth_header: Option<String>,
     #[field(
         string = "Body Template",
-        help = "JSON body of a POST, where {{to}} is the number and {{text}} the message, e.g. {\"to\": \"{{to}}\", \"message\": \"{{text}}\"}.",
+        help = "JSON body of a POST, where {{to}} is the number, {{text}} the message and {{id}} the reference its delivery reports give back, e.g. {\"to\": \"{{to}}\", \"message\": \"{{text}}\"}.",
         config_parameter = SmsGateways::BODY_PARAMETER
     )]
     pub sms_http_body: Option<String>,
+    #[field(
+        string = "Delivery Report Token",
+        help = "The gateway reports deliveries to /api/v1/sms/status?token=<this token>; leave it empty to refuse every report.",
+        config_parameter = SmsStatusRoute::TOKEN_PARAMETER,
+        secret
+    )]
+    pub sms_status_token: Option<String>,
 }

@@ -5,9 +5,14 @@ use super::{SmsFailure, SmsGateway};
 pub struct LogSmsGateway;
 
 impl SmsGateway for LogSmsGateway {
-    fn send<'a>(&'a self, number: &'a str, text: &'a str) -> BoxFuture<'a, Result<(), SmsFailure>> {
+    fn send<'a>(
+        &'a self,
+        number: &'a str,
+        text: &'a str,
+        uuid: &'a str,
+    ) -> BoxFuture<'a, Result<(), SmsFailure>> {
         Box::pin(async move {
-            tracing::info!(number, text, "SMS (log only provider)");
+            tracing::info!(number, text, uuid, "SMS (log only provider)");
             Ok(())
         })
     }

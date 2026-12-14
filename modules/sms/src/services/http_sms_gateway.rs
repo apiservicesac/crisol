@@ -13,6 +13,7 @@ pub struct HttpSmsGateway {
 impl HttpSmsGateway {
     pub const TO: &'static str = "{{to}}";
     pub const TEXT: &'static str = "{{text}}";
+    pub const ID: &'static str = "{{id}}";
     pub const GET: &'static str = "GET";
     pub const DEFAULT_BODY: &'static str = r#"{"to": "{{to}}", "text": "{{text}}"}"#;
     pub const REASON_LENGTH: usize = 300;
@@ -23,11 +24,12 @@ impl HttpSmsGateway {
         (!name.is_empty()).then(|| (name.to_owned(), value.trim().to_owned()))
     }
 
-    pub fn request(&self, number: &str, text: &str) -> HttpRequest {
+    pub fn request(&self, number: &str, text: &str, uuid: &str) -> HttpRequest {
         let url = self
             .url
             .replace(Self::TO, &Self::url_encoded(number))
-            .replace(Self::TEXT, &Self::url_encoded(text));
+            .replace(Self::TEXT, &Self::url_encoded(text))
+            .replace(Self::ID, &Self::url_encoded(uuid));
         let mut request = HttpRequest::new(&self.method, &url);
         if let Some((name, value)) = &self.auth_header {
             request = request.header(name, value);
@@ -38,7 +40,8 @@ impl HttpSmsGateway {
         let body = self
             .body_template
             .replace(Self::TO, &Self::json_escaped(number))
-            .replace(Self::TEXT, &Self::json_escaped(text));
+            .replace(Self::TEXT, &Self::json_escaped(text))
+            .replace(Self::ID, &Self::json_escaped(uuid));
         request.body("application/json", body.into_bytes())
     }
 
@@ -53,9 +56,14 @@ impl HttpSmsGateway {
 }
 
 impl SmsGateway for HttpSmsGateway {
-    fn send<'a>(&'a self, number: &'a str, text: &'a str) -> BoxFuture<'a, Result<(), SmsFailure>> {
+    fn send<'a>(
+        &'a self,
+        number: &'a str,
+        text: &'a str,
+        uuid: &'a str,
+    ) -> BoxFuture<'a, Result<(), SmsFailure>> {
         Box::pin(async move {
-            let response = HttpClient::send(&self.request(number, text))
+            let response = HttpClient::send(&self.request(number, text, uuid))
                 .await
                 .map_err(SmsFailure::server)?;
             if response.is_success() {

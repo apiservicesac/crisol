@@ -63,6 +63,10 @@ Send SMS (phone field, contact form) ──▶ sms.composer ──▶ SMS note i
 
 Administrators manage SMS and templates; internal users read templates and send SMS from their own dialogs.
 
+### Delivery reports
+
+Each `sms.sms` gets a random `uuid`, which the HTTP gateway's URL or body may carry as `{{id}}`. When the gateway accepts a message, `sms.tracker` links that uuid to its notification, so the report still finds it after the sent SMS is deleted. The gateway reports to `POST /api/v1/sms/status?token=<token>` with `{"statuses": [{"uuid": "…", "state": "delivered"}]}` (`SmsStatusRoute`): delivered (or sent) marks the notification Delivered; failed, undelivered, rejected, expired or error mark it Bounced with the state as its reason. The token is the settings' Delivery Report Token (`sms.status_token`), compared in constant time; without one every report is refused.
+
 ## Two-factor authentication (`auth_totp`)
 
 `auth_totp` adds a code from an authenticator app (Google Authenticator, Authy, Microsoft Authenticator, FreeOTP…) after the password: TOTP (RFC 6238), HMAC-SHA1, 6 digits, a new code every 30 seconds, the codes of the 30 seconds before and after accepted. `Totp`, `Base32` (RFC 4648) and `TotpSecret` (160 random bits) are Crisol's own code over the `hmac` and `sha1` crates; the QR code is drawn as SVG by the `qrcode` crate.

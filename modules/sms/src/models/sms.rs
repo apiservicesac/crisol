@@ -63,6 +63,14 @@ pub struct Sms {
         help = "Not sent before this moment (set when a temporary failure is retried later)."
     )]
     pub scheduled_date: Option<DateTime<Utc>>,
+    #[field(
+        string = "UUID",
+        help = "Identifier sent to the gateway, which its delivery reports give back",
+        index,
+        copy = false,
+        readonly
+    )]
+    pub uuid: Option<String>,
 }
 
 #[methods]

@@ -32,9 +32,11 @@ msgstr "Añadir seguidores"
 #. module: sms
 #: model:ir.model.fields,help:sms.field_res_config_settings__sms_http_url
 msgid ""
-"Address the messages are sent to; {{to}} and {{text}} may appear in it."
+"Address the messages are sent to; {{to}}, {{text}} and {{id}} may appear in "
+"it."
 msgstr ""
-"Dirección a la que se envían los mensajes; puede contener {{to}} y {{text}}."
+"Dirección a la que se envían los mensajes; puede contener {{to}}, {{text}} y"
+" {{id}}."
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template__model_id
@@ -126,6 +128,7 @@ msgstr "Crear registro"
 #: model:ir.model.fields,field_description:sms.field_sms_composer__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_sms__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_template__create_uid
+#: model:ir.model.fields,field_description:sms.field_sms_tracker__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -133,6 +136,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:sms.field_sms_composer__create_date
 #: model:ir.model.fields,field_description:sms.field_sms_sms__create_date
 #: model:ir.model.fields,field_description:sms.field_sms_template__create_date
+#: model:ir.model.fields,field_description:sms.field_sms_tracker__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -145,6 +149,11 @@ msgstr "Cliente"
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__state__sent
 msgid "Delivered"
 msgstr "Entregado"
+
+#. module: sms
+#: model:ir.model.fields,field_description:sms.field_res_config_settings__sms_status_token
+msgid "Delivery Report Token"
+msgstr "Token de los reportes de entrega"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
@@ -211,8 +220,15 @@ msgstr "Pasarela HTTP"
 #: model:ir.model.fields,field_description:sms.field_sms_composer__id
 #: model:ir.model.fields,field_description:sms.field_sms_sms__id
 #: model:ir.model.fields,field_description:sms.field_sms_template__id
+#: model:ir.model.fields,field_description:sms.field_sms_tracker__id
 msgid "ID"
 msgstr "ID"
+
+#. module: sms
+#: model:ir.model.fields,help:sms.field_sms_sms__uuid
+msgid "Identifier sent to the gateway, which its delivery reports give back"
+msgstr ""
+"Identificador enviado a la pasarela, que sus reportes de entrega devuelven"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_sms__state__outgoing
@@ -244,11 +260,13 @@ msgstr "Es válido"
 #. module: sms
 #: model:ir.model.fields,help:sms.field_res_config_settings__sms_http_body
 msgid ""
-"JSON body of a POST, where {{to}} is the number and {{text}} the message, "
-"e.g. {\"to\": \"{{to}}\", \"message\": \"{{text}}\"}."
+"JSON body of a POST, where {{to}} is the number, {{text}} the message and "
+"{{id}} the reference its delivery reports give back, e.g. {\"to\": "
+"\"{{to}}\", \"message\": \"{{text}}\"}."
 msgstr ""
-"Cuerpo JSON de un POST, donde {{to}} es el número y {{text}} el mensaje, p. "
-"ej. {\"to\": \"{{to}}\", \"message\": \"{{text}}\"}."
+"Cuerpo JSON de un POST, donde {{to}} es el número, {{text}} el mensaje y "
+"{{id}} la referencia que devuelven sus reportes de entrega, p. ej. {\"to\": "
+"\"{{to}}\", \"message\": \"{{text}}\"}."
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_template__lang
@@ -259,6 +277,7 @@ msgstr "Idioma"
 #: model:ir.model.fields,field_description:sms.field_sms_composer__write_uid
 #: model:ir.model.fields,field_description:sms.field_sms_sms__write_uid
 #: model:ir.model.fields,field_description:sms.field_sms_template__write_uid
+#: model:ir.model.fields,field_description:sms.field_sms_tracker__write_uid
 msgid "Last updated by"
 msgstr "Última actualización por"
 
@@ -266,8 +285,14 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:sms.field_sms_composer__write_date
 #: model:ir.model.fields,field_description:sms.field_sms_sms__write_date
 #: model:ir.model.fields,field_description:sms.field_sms_template__write_date
+#: model:ir.model.fields,field_description:sms.field_sms_tracker__write_date
 msgid "Last updated on"
 msgstr "Última actualización el"
+
+#. module: sms
+#: model:ir.model,name:sms.model_sms_tracker
+msgid "Link SMS to mailing/sms tracking models"
+msgstr "Vincula los SMS con su seguimiento"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__res_config_settings__sms_provider__log
@@ -275,9 +300,19 @@ msgid "Log only (testing)"
 msgstr "Solo registro (pruebas)"
 
 #. module: sms
+#: model:ir.model,name:sms.model_mail_blacklist
+msgid "Mail Blacklist"
+msgstr "Lista negra de correos"
+
+#. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_sms__mail_message_id
 msgid "Mail Message"
 msgstr "Mensaje de correo"
+
+#. module: sms
+#: model:ir.model.fields,field_description:sms.field_sms_tracker__mail_notification_id
+msgid "Mail Notification"
+msgstr "Notificación de correo"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_sms__to_delete
@@ -516,6 +551,11 @@ msgid "SMS templates for users"
 msgstr "Plantillas de SMS para usuarios"
 
 #. module: sms
+#: model:ir.model.fields,field_description:sms.field_sms_tracker__sms_uuid
+msgid "SMS uuid"
+msgstr "UUID del SMS"
+
+#. module: sms
 #: model:ir.cron,name:sms.ir_cron_sms_scheduler_action
 msgid "SMS: SMS Queue Manager"
 msgstr "SMS: administrador de la cola de SMS"
@@ -631,6 +671,15 @@ msgstr ""
 "tarde hasta alcanzar el límite."
 
 #. module: sms
+#: model:ir.model.fields,help:sms.field_res_config_settings__sms_status_token
+msgid ""
+"The gateway reports deliveries to /api/v1/sms/status?token=<this token>; "
+"leave it empty to refuse every report."
+msgstr ""
+"La pasarela reporta las entregas en /api/v1/sms/status?token=<este token>; "
+"déjelo vacío para rechazar todos los reportes."
+
+#. module: sms
 #. crisol-python
 #: code:modules/sms/src/services/sms_composition.rs:0
 msgid "The message is empty."
@@ -658,6 +707,11 @@ msgstr "A"
 #: model:ir.model.fields,field_description:sms.field_mail_message__message_type
 msgid "Type"
 msgstr "Tipo"
+
+#. module: sms
+#: model:ir.model.fields,field_description:sms.field_sms_sms__uuid
+msgid "UUID"
+msgstr "UUID"
 
 #. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__mail_notification__failure_type__unknown
@@ -779,5 +833,8 @@ msgstr "p. ej. https://sms.example.com/v1/messages"
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.res_config_settings_view_form
-msgid "e.g. {\"to\": \"{{to}}\", \"text\": \"{{text}}\"}"
-msgstr "p. ej. {\"to\": \"{{to}}\", \"text\": \"{{text}}\"}"
+msgid ""
+"e.g. {\"to\": \"{{to}}\", \"text\": \"{{text}}\", \"reference\": \"{{id}}\"}"
+msgstr ""
+"p. ej. {\"to\": \"{{to}}\", \"text\": \"{{text}}\", \"reference\": "
+"\"{{id}}\"}"

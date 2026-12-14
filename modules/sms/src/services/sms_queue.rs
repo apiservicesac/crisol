@@ -8,7 +8,7 @@ use crisol_jobs::RetryPolicy;
 use crisol_orm::{Environment, OrmError, SearchOptions};
 use serde_json::json;
 
-use super::{SmsFailure, SmsGateway, SmsGateways};
+use super::{SmsDeliveryStatus, SmsFailure, SmsGateway, SmsGateways};
 
 pub struct SmsQueue;
 
@@ -56,7 +56,15 @@ impl SmsQueue {
             .browse(Sms::NAME, ids.to_vec())
             .read(
                 environment,
-                &["id", "state", "to_delete", "number", "body", "retry_count"],
+                &[
+                    "id",
+                    "state",
+                    "to_delete",
+                    "number",
+                    "body",
+                    "retry_count",
+                    "uuid",
+                ],
             )
             .await?;
         let queued: Vec<FieldValues> = messages
@@ -92,7 +100,7 @@ impl SmsQueue {
         if number.trim().is_empty() {
             return Err(SmsFailure::number_missing());
         }
-        gateway.send(&number, &text("body")).await
+        gateway.send(&number, &text("body"), &text("uuid")).await
     }
 
     async fn record(
@@ -150,6 +158,14 @@ impl SmsQueue {
             ),
         };
         Self::write_notifications(environment, &[sms_id], notification_values).await?;
+        if outcome.is_ok()
+            && let Some(uuid) = message
+                .get("uuid")
+                .and_then(Value::as_text)
+                .filter(|uuid| !uuid.is_empty())
+        {
+            SmsDeliveryStatus::track(environment, sms_id, uuid).await?;
+        }
         environment
             .browse(Sms::NAME, vec![sms_id])
             .write(environment, sms_values)
