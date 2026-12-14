@@ -9,6 +9,8 @@ workspace = true
 
 [dependencies]
 crisol-core.workspace = true
+chrono.workspace = true
+mail-parser.workspace = true
 image = { workspace = true, features = ["png", "jpeg", "gif", "webp"] }
 lettre = { workspace = true, features = ["builder", "smtp-transport", "tokio1-rustls-tls"] }
 lopdf.workspace = true
@@ -16,6 +18,7 @@ reqwest = { workspace = true, features = ["rustls-no-provider"] }
 rustls = { workspace = true, features = ["ring", "std", "tls12"] }
 serde_json.workspace = true
 thiserror.workspace = true
+tokio-rustls = { workspace = true, features = ["ring", "tls12"] }
 tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "rt"] }
 url.workspace = true
 webpki-roots.workspace = true
