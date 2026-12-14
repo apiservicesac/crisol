@@ -54,6 +54,8 @@ impl LanguageInstaller {
             .iter()
             .filter_map(|row| row.get("id").and_then(Value::as_integer))
             .collect();
+        let modules = environment.registry().module_order().to_vec();
+        Self::load_terms(environment, catalog, &modules, codes, overwrite).await?;
         environment
             .browse(Language::NAME, ids)
             .write(
@@ -61,8 +63,7 @@ impl LanguageInstaller {
                 FieldValues::new().with(ModelSchema::ACTIVE, true),
             )
             .await?;
-        let modules = environment.registry().module_order().to_vec();
-        Self::load_terms(environment, catalog, &modules, codes, overwrite).await
+        Ok(())
     }
 
     pub(crate) async fn load_terms(
