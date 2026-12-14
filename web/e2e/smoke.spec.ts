@@ -324,4 +324,36 @@ test.describe('smoke', () => {
       session.remember('res.partner', id);
     }
   });
+
+  test('splits an analytic distribution between two accounts', async ({ page }) => {
+    const stamp = Date.now().toString();
+    const plan = await session.create('account.analytic.plan', { name: `Plan ${stamp}` });
+    await session.create('account.analytic.account', { name: `North ${stamp}`, plan_id: plan });
+    await session.create('account.analytic.account', { name: `South ${stamp}`, plan_id: plan });
+    await page.goto('/crisol/analytic-distribution-models');
+    await page.getByRole('button', { name: 'New', exact: true }).click();
+    const pickAccount = async (position: number, name: string): Promise<void> => {
+      await page.getByRole('button', { name: 'Add a line' }).click();
+      const account = page.getByRole('combobox', { name: 'Analytic account' }).nth(position);
+      await account.fill(name);
+      await page.getByRole('option', { name }).click();
+    };
+    await pickAccount(0, `North ${stamp}`);
+    const firstShare = page.getByRole('spinbutton', { name: 'Percentage' }).first();
+    await firstShare.fill('60');
+    await firstShare.blur();
+    await pickAccount(1, `South ${stamp}`);
+    await expect(page.getByRole('spinbutton', { name: 'Percentage' }).nth(1)).toHaveValue('40');
+    await expect(page.getByText('Total: 100%')).toBeVisible();
+    await page.keyboard.press('Control+s');
+    await expect(page).toHaveURL(/\/crisol\/analytic-distribution-models\/\d+$/);
+    const id = session.shownRecordId();
+    session.remember('account.analytic.distribution.model', id);
+    await page.goto('/crisol/analytic-distribution-models');
+    await page.goto(`/crisol/analytic-distribution-models/${id.toString()}`);
+    const accounts = page.getByRole('combobox', { name: 'Analytic account' });
+    await expect(accounts.first()).toHaveValue(`North ${stamp}`);
+    await expect(accounts.nth(1)).toHaveValue(`South ${stamp}`);
+    await expect(page.getByRole('spinbutton', { name: 'Percentage' }).first()).toHaveValue('60');
+  });
 });

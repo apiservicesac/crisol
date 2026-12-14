@@ -22,7 +22,7 @@ WEB_DEV_PORT ?= 5190
 # The e2e smoke suite: a throwaway database per checkout, served on E2E_PORT, driven by Playwright's image.
 E2E_PORT ?= 8091
 E2E_DATABASE ?= $(subst -,_,$(notdir $(CURDIR)))_e2e
-E2E_MODULES ?= base,mail
+E2E_MODULES ?= base,mail,analytic
 E2E_PASSWORD ?= crisol-e2e
 PLAYWRIGHT_IMAGE ?= mcr.microsoft.com/playwright:v1.65.2-noble
 
