@@ -394,7 +394,18 @@
     "overdueCount": "{{count}} late",
     "todayCount": "{{count}} today",
     "plannedCount": "{{count}} future",
-    "openInbox": "Open Inbox"
+    "openInbox": "Open Inbox",
+    "composeEmail": "Compose email",
+    "to": "To",
+    "subject": "Subject",
+    "body": "Message",
+    "addRecipients": "Add recipients…",
+    "removeRecipient": "Remove recipient",
+    "attach": "Attach",
+    "template": "Template",
+    "noTemplate": "No template",
+    "saveAsTemplate": "Save as new template",
+    "templateSaved": "The template was saved."
   },
   "signup": {
     "setPasswordTitle": "Create your password",

@@ -18,6 +18,9 @@ import { MimetypeIcon } from '../../../design/icon/mimetypeIcon';
 import { Input } from '../../../design/input/input';
 import { SessionStore } from '../../../core/session/sessionStore';
 import { MessageBody } from './messageBody';
+import { MailComposerDialog, type MailComposerRequest } from './mailComposerDialog';
+import { DialogService } from '../../../design/dialog/dialogService';
+import { TranslocoService } from '@jsverse/transloco';
 import { type MentionQuery } from './mentionQuery';
 import { MentionFinder } from './mentionFinder';
 
@@ -36,6 +39,8 @@ export class ChatterComposer {
   private readonly contentApi = inject(ContentApi);
   private readonly contentUrls = inject(ContentUrls);
   private readonly errorReporter = inject(ErrorReporter);
+  private readonly dialogs = inject(DialogService);
+  private readonly transloco = inject(TranslocoService);
   protected readonly sessionStore = inject(SessionStore);
 
   readonly model = input.required<string>();
@@ -148,6 +153,27 @@ export class ChatterComposer {
       this.errorReporter.report(error);
     } finally {
       this.sending.set(false);
+    }
+  }
+
+  protected async expand(): Promise<void> {
+    const recipients = [...this.mentions].filter(([, name]) => this.text().includes(`@${name}`));
+    const request: MailComposerRequest = {
+      model: this.model(),
+      recordId: this.recordId(),
+      text: this.text(),
+      attachments: this.attachments(),
+      recipients,
+    };
+    const sent = await this.dialogs.open<boolean, MailComposerRequest>(MailComposerDialog, {
+      label: this.transloco.translate('mail.composeEmail'),
+      data: request,
+    });
+    if (sent) {
+      this.text.set('');
+      this.attachments.set([]);
+      this.mentions.clear();
+      this.posted.emit();
     }
   }
 

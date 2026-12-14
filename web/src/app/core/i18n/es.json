@@ -394,7 +394,18 @@
     "overdueCount": "{{count}} atrasadas",
     "todayCount": "{{count}} hoy",
     "plannedCount": "{{count}} futuras",
-    "openInbox": "Abrir bandeja de entrada"
+    "openInbox": "Abrir bandeja de entrada",
+    "composeEmail": "Redactar correo",
+    "to": "Para",
+    "subject": "Asunto",
+    "body": "Mensaje",
+    "addRecipients": "Agregar destinatarios…",
+    "removeRecipient": "Quitar destinatario",
+    "attach": "Adjuntar",
+    "template": "Plantilla",
+    "noTemplate": "Sin plantilla",
+    "saveAsTemplate": "Guardar como nueva plantilla",
+    "templateSaved": "Se guardó la plantilla."
   },
   "signup": {
     "setPasswordTitle": "Crea tu contraseña",

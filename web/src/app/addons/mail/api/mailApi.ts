@@ -3,6 +3,7 @@ import { QueryClient, queryOptions } from '@tanstack/angular-query';
 import { ApiClient } from '../../../core/api/apiClient';
 import { ServerJson } from '../../../core/api/serverJson';
 import type { ActivityGroup } from './activityGroup';
+import type { Composition, CompositionTemplate, RenderedComposition } from './composition';
 import type { InboxFeed } from './inboxFeed';
 import type { FollowerSubtype } from './followerSubtype';
 import type { ThreadData } from './threadData';
@@ -21,6 +22,8 @@ export class MailApi {
   static readonly notificationModel = 'mail.notification';
   static readonly activityModel = 'mail.activity';
   static readonly threadKey = 'mail_thread';
+  static readonly composerModel = 'mail.compose.message';
+  static readonly templateModel = 'mail.template';
 
   private readonly client = inject(ApiClient);
   private readonly queryClient = inject(QueryClient);
@@ -101,6 +104,54 @@ export class MailApi {
   async markRead(notificationIds: number[]): Promise<void> {
     await this.call(MailApi.notificationModel, 'mark_as_read', notificationIds);
     await this.refresh();
+  }
+
+  templatesQuery(model: string) {
+    return queryOptions({
+      queryKey: QueryKeys.recordQuery(MailApi.templateModel, 'composer', model),
+      queryFn: async () => {
+        const answer = await this.client.post<{ records: CompositionTemplate[] }>(
+          `/models/${MailApi.templateModel}/search_read`,
+          { domain: [['model', '=', model]], fields: ['id', 'name'], limit: 80, offset: 0 },
+        );
+        return answer.records;
+      },
+    });
+  }
+
+  async renderTemplate(templateId: number, recordId: number): Promise<RenderedComposition> {
+    return ServerJson.trustServerJson<RenderedComposition>(
+      await this.call(MailApi.composerModel, 'render_template', [], { template_id: templateId, res_id: recordId }),
+    );
+  }
+
+  async sendComposition(composition: Composition): Promise<void> {
+    const wizardId = await this.createComposition(composition);
+    await this.call(MailApi.composerModel, 'action_send_mail', [wizardId]);
+    await this.refresh();
+  }
+
+  async saveCompositionAsTemplate(composition: Composition): Promise<number> {
+    const wizardId = await this.createComposition(composition);
+    const answer = await this.call(MailApi.composerModel, 'action_save_as_template', [wizardId]);
+    await this.queryClient.invalidateQueries({ queryKey: QueryKeys.records(MailApi.templateModel) });
+    const templateId: unknown = ServerJson.isRecordObject(answer) ? answer['template_id'] : null;
+    return typeof templateId === 'number' ? templateId : 0;
+  }
+
+  private async createComposition(composition: Composition): Promise<number> {
+    const created = await this.client.post<{ id: number }>(`/models/${MailApi.composerModel}/create`, {
+      values: {
+        model: composition.model,
+        res_ids: JSON.stringify([composition.recordId]),
+        subject: composition.subject,
+        body: composition.body,
+        partner_ids: composition.partnerIds,
+        attachment_ids: composition.attachmentIds,
+        template_id: composition.templateId ?? false,
+      },
+    });
+    return created.id;
   }
 
   async refresh(): Promise<void> {

@@ -1,0 +1,121 @@
+<crisol-dialog size="lg" [title]="'mail.composeEmail' | transloco">
+  <div class="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-3 gap-y-3">
+    <label class="pt-1.5 font-medium text-ink" for="composer-recipients">{{ 'mail.to' | transloco }}</label>
+    <div class="relative">
+      <div class="flex flex-wrap items-center gap-1.5 border-b border-line pb-1 focus-within:border-accent">
+        @for (partner of recipients(); track partner[0]) {
+          <span class="inline-flex items-center gap-1 rounded-sm bg-accent-soft py-0.5 pr-0.5 pl-2 text-sm text-ink">
+            {{ partner[1] }}
+            <button
+              crisol-icon-button
+              type="button"
+              icon="close"
+              variant="muted"
+              size="sm"
+              [iconSize]="12"
+              [label]="'mail.removeRecipient' | transloco"
+              (click)="removeRecipient(partner[0])"
+            ></button>
+          </span>
+        }
+        <input
+          #search
+          id="composer-recipients"
+          crisolInput
+          appearance="bare"
+          type="search"
+          class="min-w-40 flex-1"
+          [placeholder]="'mail.addRecipients' | transloco"
+          [value]="query()"
+          (input)="query.set(search.value)"
+        />
+      </div>
+      @if (query() !== '' && (results.data() ?? []).length > 0) {
+        <ul
+          class="absolute top-full left-0 z-30 mt-1 max-h-56 w-72 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-overlay"
+          [attr.aria-label]="'mail.searchContacts' | transloco"
+        >
+          @for (partner of results.data() ?? []; track partner[0]) {
+            <li>
+              <button
+                type="button"
+                class="w-full rounded-sm px-2 py-1.5 text-left text-base text-ink hover:bg-hover"
+                (click)="addRecipient(partner)"
+              >
+                {{ partner[1] }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+    <label class="pt-1.5 font-medium text-ink" for="composer-subject">{{ 'mail.subject' | transloco }}</label>
+    <input
+      #subjectInput
+      id="composer-subject"
+      crisolInput
+      [value]="subject()"
+      (input)="subject.set(subjectInput.value)"
+    />
+  </div>
+  <div
+    class="mt-4 rounded-lg border border-line-strong bg-surface transition-[border-color,box-shadow] duration-120 focus-within:border-accent focus-within:shadow-focus"
+  >
+    <textarea
+      #editor
+      crisolInput
+      appearance="bare"
+      rows="10"
+      cdkFocusInitial
+      class="block min-h-48! resize-y! px-3! py-2.5!"
+      [placeholder]="'mail.messagePlaceholder' | transloco"
+      [attr.aria-label]="'mail.body' | transloco"
+      [value]="text()"
+      (input)="text.set(editor.value)"
+    ></textarea>
+    @if (attachments().length > 0) {
+      <ul class="flex flex-wrap gap-1.5 px-3 pb-2" [attr.aria-label]="'files.attachments' | transloco">
+        @for (attachment of attachments(); track attachment.id) {
+          <li class="inline-flex items-center gap-1 rounded-sm bg-sunken py-1 pr-1 pl-2 text-sm">
+            <crisol-icon [name]="fileIcon(attachment.mimetype)" [size]="14" />
+            <span class="max-w-56 truncate">{{ attachment.name }}</span>
+            <button
+              crisol-icon-button
+              type="button"
+              icon="close"
+              variant="muted"
+              size="sm"
+              [iconSize]="14"
+              [label]="'mail.removeAttachment' | transloco"
+              (click)="removeAttachment(attachment.id)"
+            ></button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+  <ng-container dialogActions>
+    <button crisol-button type="button" variant="primary" [disabled]="!canSend() || busy()" (click)="send()">
+      {{ 'mail.send' | transloco }}
+    </button>
+    <button crisol-button type="button" (click)="dialogRef.close(false)">{{ 'mail.discard' | transloco }}</button>
+    <input #picker type="file" multiple class="hidden" (change)="attach(picker)" />
+    <button crisol-button type="button" icon="paperclip" [disabled]="uploading()" (click)="picker.click()">
+      {{ 'mail.attach' | transloco }}
+    </button>
+    <select
+      #templatePicker
+      class="ml-auto h-control w-56 rounded-md border border-line-strong bg-surface px-2 text-base text-ink focus:border-accent focus:shadow-focus focus:outline-none"
+      [attr.aria-label]="'mail.template' | transloco"
+      (change)="chooseTemplate(templatePicker.value)"
+    >
+      <option value="" [selected]="templateId() === null">{{ 'mail.noTemplate' | transloco }}</option>
+      @for (template of templates.data() ?? []; track template.id) {
+        <option [value]="template.id" [selected]="templateId() === template.id">{{ template.name }}</option>
+      }
+    </select>
+    <button crisol-button type="button" variant="link" [disabled]="busy()" (click)="saveAsTemplate()">
+      {{ 'mail.saveAsTemplate' | transloco }}
+    </button>
+  </ng-container>
+</crisol-dialog>

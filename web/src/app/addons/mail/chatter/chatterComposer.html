@@ -87,6 +87,16 @@
       ></button>
       @if (note()) {
         <span class="ml-1 truncate text-xs text-subtle">{{ 'mail.noteHint' | transloco }}</span>
+      } @else {
+        <button
+          crisol-icon-button
+          type="button"
+          icon="expand"
+          variant="muted"
+          size="sm"
+          [label]="'mail.composeEmail' | transloco"
+          (click)="expand()"
+        ></button>
       }
       <button
         crisol-button

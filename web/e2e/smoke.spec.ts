@@ -120,6 +120,20 @@ test.describe('smoke', () => {
     await expect(page.getByRole('row', { name: new RegExp(`Pivot ${stamp}`) })).toBeVisible();
   });
 
+  test('composes an email from the chatter', async ({ page }) => {
+    const stamp = Date.now().toString();
+    const id = await session.createContact(`Composer ${stamp}`, { email: 'composer@example.com' });
+    await page.goto(`/crisol/contacts/${id.toString()}`);
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await page.getByRole('button', { name: 'Compose email' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Compose email' });
+    await dialog.getByLabel('Subject').fill(`Proposal ${stamp}`);
+    await dialog.getByLabel('Message').fill(`Hello from the composer ${stamp}`);
+    await dialog.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText(`Hello from the composer ${stamp}`)).toBeVisible();
+  });
+
   test('shows the mail addon: the chatter of a contact and the inbox', async ({ page }) => {
     const id = await session.createContact('Chatter Contact');
     await page.goto(`/crisol/contacts/${id.toString()}`);

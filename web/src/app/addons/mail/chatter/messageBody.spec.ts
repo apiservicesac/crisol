@@ -18,3 +18,14 @@ describe('mentionedPartners', () => {
     expect(MessageBody.mentionedPartners('Thanks @Ana Torres', mentions)).toEqual([7]);
   });
 });
+
+describe('editableText', () => {
+  it('turns a template body into paragraphs and line breaks the editor can show', () => {
+    expect(
+      MessageBody.editableText('<div><p>Hola <b>María</b>,</p><p>Le enviamos<br>la propuesta.</p></div><p>Saludos</p>'),
+    ).toBe('Hola María,\n\nLe enviamos\nla propuesta.\n\nSaludos');
+    expect(MessageBody.composeMessageBody(MessageBody.editableText('<p>A</p><p>B<br>C</p>'))).toBe(
+      '<p>A</p><p>B<br>C</p>',
+    );
+  });
+});

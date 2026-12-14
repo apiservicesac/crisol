@@ -1,4 +1,5 @@
 import {
+  Maximize2,
   ArrowDownWideNarrow,
   ArrowLeftRight,
   ArrowUpNarrowWide,
@@ -167,6 +168,7 @@ export const uiIcons = {
   receipt: Receipt,
   creditCard: CreditCard,
   success: CircleCheck,
+  expand: Maximize2,
   pivot: Grid3x3,
   graph: ChartColumn,
   chartBar: ChartColumn,
