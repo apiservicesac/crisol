@@ -27,7 +27,8 @@ export class FavoriteApi {
     return QueryKeys.recordQuery(FavoriteApi.model, 'favorites', model, actionId);
   }
 
-  favoritesQuery(model: string, actionId: number, groupLabel: (fieldName: string) => string) {
+  /** The favorites of an action; a grouping is labelled with its field's name until the caller knows its label. */
+  favoritesQuery(model: string, actionId: number) {
     return queryOptions({
       queryKey: FavoriteApi.queryKey(model, actionId),
       queryFn: async (): Promise<Favorite[]> => {
@@ -43,7 +44,7 @@ export class FavoriteApi {
             id: record.id,
             name: typeof record['name'] === 'string' ? record['name'] : `#${record.id}`,
             domain: FavoriteApi.domain(record['domain']),
-            groupBy: groupBy ? { groupBy, label: groupLabel(groupBy) } : null,
+            groupBy: groupBy ? { groupBy, label: groupBy } : null,
             isDefault: record['is_default'] === true,
             shared: !Array.isArray(users) || users.length === 0,
           };

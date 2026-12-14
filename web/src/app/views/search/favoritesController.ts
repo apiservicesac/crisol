@@ -2,6 +2,7 @@ import { Injectable, computed, effect, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
 import { FavoriteApi } from '../../core/api/favoriteApi';
+import type { Favorite } from '../../core/api/types/favorite';
 import type { FavoriteChoice } from '../../core/api/types/favoriteChoice';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { ToastStore } from '../../core/feedback/toastStore';
@@ -19,21 +20,18 @@ export class FavoritesController {
   private readonly errorReporter = inject(ErrorReporter);
 
   private readonly query = injectQuery(() => ({
-    ...this.favoriteApi.favoritesQuery(
-      this.collection.model(),
-      this.collection.action().id,
-      (fieldName) => this.collection.fields()[fieldName]?.string ?? fieldName,
-    ),
-    enabled: this.collection.model() !== '' && Object.keys(this.collection.fields()).length > 0,
+    ...this.favoriteApi.favoritesQuery(this.collection.model(), this.collection.action().id),
+    enabled: this.collection.model() !== '',
   }));
-  readonly favorites = computed(() => this.query.data() ?? []);
+  private readonly fieldsKnown = computed(() => Object.keys(this.collection.fields()).length > 0);
+  readonly favorites = computed(() => this.labelled(this.query.data() ?? []));
 
   constructor() {
     this.collection.awaitDefaultSearch();
     effect(() => {
       const state = this.collection.state();
       const favorites = this.query.isError() ? [] : this.query.data();
-      if (!favorites || !this.collection.searchReady() || state.defaultFavoriteHandled()) {
+      if (!favorites || !this.collection.searchReady() || !this.fieldsKnown() || state.defaultFavoriteHandled()) {
         return;
       }
       state.defaultFavoriteHandled.set(true);
@@ -41,8 +39,9 @@ export class FavoritesController {
       if (state.facets(searchArch).length > 0) {
         return;
       }
-      const preferred = favorites.find((favorite) => favorite.isDefault && !favorite.shared);
-      const chosen = preferred ?? favorites.find((favorite) => favorite.isDefault);
+      const labelled = this.labelled(favorites);
+      const preferred = labelled.find((favorite) => favorite.isDefault && !favorite.shared);
+      const chosen = preferred ?? labelled.find((favorite) => favorite.isDefault);
       if (chosen) {
         state.applyFavorite(chosen);
       } else {
@@ -82,6 +81,21 @@ export class FavoritesController {
       }
       await this.refresh();
     });
+  }
+
+  private labelled(favorites: readonly Favorite[]): Favorite[] {
+    const fields = this.collection.fields();
+    return favorites.map((favorite) =>
+      favorite.groupBy
+        ? {
+            ...favorite,
+            groupBy: {
+              ...favorite.groupBy,
+              label: fields[favorite.groupBy.groupBy]?.string ?? favorite.groupBy.groupBy,
+            },
+          }
+        : favorite,
+    );
   }
 
   private refresh(): Promise<void> {

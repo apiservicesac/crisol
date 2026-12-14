@@ -5,9 +5,9 @@ import { NetworkDelay } from './networkDelay';
 /** Round trips one after the other that each screen may take on a distant connection. */
 const roundTripBudget = {
   signIn: 3,
-  firstVisit: 3,
+  firstVisit: 2,
   revisit: 0,
-  afterReload: 3,
+  afterReload: 2,
   settings: 4,
   record: 4,
 } as const;

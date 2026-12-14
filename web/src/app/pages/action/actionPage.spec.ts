@@ -49,6 +49,17 @@ describe('ActionPage', () => {
     ]);
   });
 
+  it('asks the favorites together with the fields and views, not after them', async () => {
+    backend.server.route('/models/res.partner/fields', () => new Promise(() => undefined));
+    const testing = ComponentTesting.create(ActionPage, { trail: backend.trail() });
+    for (let round = 0; round < 20; round++) {
+      await new Promise((resolve) => setTimeout(resolve));
+      testing.fixture.detectChanges();
+    }
+    expect(backend.server.bodies('/models/ir.filters/search_read')).toHaveLength(1);
+    expect(searches()).toHaveLength(0);
+  });
+
   it('applies the search defaults of its context and filters with the search view', async () => {
     backend.action.context = { search_default_companies: 1 };
     const testing = await open();
