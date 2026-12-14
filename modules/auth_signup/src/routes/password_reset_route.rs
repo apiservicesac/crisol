@@ -9,6 +9,8 @@ use crisol_module_base::models::User;
 use crisol_orm::{Environment, OrmError};
 use serde_json::json;
 
+use crate::services::SignupPolicy;
+
 pub struct PasswordResetRoute;
 
 impl PasswordResetRoute {
@@ -66,6 +68,14 @@ impl ModuleRoute for PasswordResetRoute {
         request: &'a RouteRequest,
     ) -> BoxFuture<'a, Result<RouteResponse, OrmError>> {
         Box::pin(async move {
+            let allowed = environment
+                .as_superuser(async |environment| SignupPolicy::reset_allowed(environment).await)
+                .await?;
+            if !allowed {
+                return Ok(RouteResponse::Refused(
+                    "Password reset is disabled.".to_owned(),
+                ));
+            }
             environment
                 .browse(User::NAME, Vec::new())
                 .call(

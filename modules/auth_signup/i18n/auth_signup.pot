@@ -50,8 +50,19 @@ msgstr ""
 
 #. module: auth_signup
 #. crisol-python
+#: code:modules/auth_signup/src/services/free_signups.rs:0
+msgid "Another user is already registered using this email address."
+msgstr ""
+
+#. module: auth_signup
+#. crisol-python
 #: code:modules/auth_signup/src/services/signup_invitations.rs:0
 msgid "Cannot send email: user %s has no email address."
+msgstr ""
+
+#. module: auth_signup
+#: model:ir.model,name:auth_signup.model_res_config_settings
+msgid "Config Settings"
 msgstr ""
 
 #. module: auth_signup
@@ -65,8 +76,40 @@ msgid "Contact"
 msgstr ""
 
 #. module: auth_signup
+#: model:ir.model.fields,field_description:auth_signup.field_res_config_settings__auth_signup_uninvited
+#: model_terms:ir.ui.view,arch_db:auth_signup.res_config_settings_view_form
+msgid "Customer Account"
+msgstr ""
+
+#. module: auth_signup
+#: model:ir.model.fields,field_description:auth_signup.field_res_config_settings__auth_signup_reset_password
+#: model_terms:ir.ui.view,arch_db:auth_signup.res_config_settings_view_form
+msgid "Enable password reset from Login page"
+msgstr ""
+
+#. module: auth_signup
+#: model:ir.model.fields.selection,name:auth_signup.selection__res_config_settings__auth_signup_uninvited__b2c
+msgid "Free sign up"
+msgstr ""
+
+#. module: auth_signup
+#: model_terms:ir.ui.view,arch_db:auth_signup.res_config_settings_view_form
+msgid "Let your customers log in to see their documents"
+msgstr ""
+
+#. module: auth_signup
 #: model:ir.model.fields.selection,name:auth_signup.selection__res_users__state__new
 msgid "Never Connected"
+msgstr ""
+
+#. module: auth_signup
+#: model:ir.model.fields.selection,name:auth_signup.selection__res_config_settings__auth_signup_uninvited__b2b
+msgid "On invitation"
+msgstr ""
+
+#. module: auth_signup
+#: model_terms:ir.ui.view,arch_db:auth_signup.res_config_settings_view_form
+msgid "Password Reset"
 msgstr ""
 
 #. module: auth_signup
@@ -145,6 +188,12 @@ msgstr ""
 
 #. module: auth_signup
 #. crisol-python
+#: code:modules/auth_signup/src/services/free_signups.rs:0
+msgid "The password needs at least 8 characters."
+msgstr ""
+
+#. module: auth_signup
+#. crisol-python
 #: code:modules/auth_signup/src/services/signup_invitations.rs:0
 msgid ""
 "There was an error when trying to deliver your Email, please check your "
@@ -154,6 +203,18 @@ msgstr ""
 #. module: auth_signup
 #: model:ir.model,name:auth_signup.model_res_users
 msgid "User"
+msgstr ""
+
+#. module: auth_signup
+#. crisol-python
+#: code:modules/auth_signup/src/services/free_signups.rs:0
+msgid "Write a valid email address."
+msgstr ""
+
+#. module: auth_signup
+#. crisol-python
+#: code:modules/auth_signup/src/services/free_signups.rs:0
+msgid "Write your name."
 msgstr ""
 
 #. module: auth_signup

@@ -129,6 +129,8 @@ The composer takes `email_cc` (addresses separated by commas): the message keeps
 
 The portal sign up, unregistered user reminders and the B2C invitation scope are not there.
 
+
+General Settings ▸ Permissions holds the two choices of the sign-in page: Customer Account (`auth_signup.invitation_scope`, On invitation by default or Free sign up) and Password Reset (`auth_signup.reset_password`, on by default). `GET /api/v1/auth/signup_options` tells the sign-in page whether to show the reset link and Create one; with reset off, `/auth/reset_password` refuses. With free sign up, `POST /api/v1/auth/signup_free` (name, email, password of at least eight characters; five attempts an hour per address) creates a portal user of the main company and signs it in; the web client's `/signup` page asks for them.
 ## Screens
 
 | Screen | URL | Menu |

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <data noupdate="1">
+        <record id="reset_password" model="ir.config_parameter">
+            <field name="key">auth_signup.reset_password</field>
+            <field name="value">True</field>
+        </record>
+        <record id="invitation_scope" model="ir.config_parameter">
+            <field name="key">auth_signup.invitation_scope</field>
+            <field name="value">b2b</field>
+        </record>
+    </data>
+</crisol>
