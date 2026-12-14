@@ -1,0 +1,14 @@
+name = "base_import"
+version = "0.1.0"
+summary = "Import records from CSV and Excel files"
+shortdesc = "Base import"
+description = "Import CSV and Excel (.xlsx) files into any list: the columns are matched to fields, a preview shows the first rows, and a test reports the errors of each row before importing."
+author = "Crisol"
+category = "Hidden/Tools"
+license = "Other OSI approved licence"
+icon = "upload"
+depends = ["base"]
+auto_install = true
+data = [
+    "security/base_import_security.xml",
+]

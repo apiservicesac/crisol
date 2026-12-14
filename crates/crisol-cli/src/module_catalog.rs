@@ -6,6 +6,7 @@ use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
 use crisol_module_base::BaseModule;
+use crisol_module_base_import::BaseImportModule;
 use crisol_module_bus::BusModule;
 use crisol_module_l10n_pe::L10nPeModule;
 use crisol_module_mail::MailModule;
@@ -25,6 +26,7 @@ impl ModuleCatalog {
             Arc::new(WebModule),
             Arc::new(L10nPeModule),
             Arc::new(BusModule),
+            Arc::new(BaseImportModule),
             Arc::new(MailModule),
             Arc::new(AuthSignupModule),
             Arc::new(PhoneValidationModule),

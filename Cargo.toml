@@ -18,6 +18,7 @@ members = [
     "crates/crisol-testkit",
     "crates/crisol-transport",
     "modules/base",
+    "modules/base_import",
     "modules/bus",
     "modules/web",
     "modules/l10n_pe",
@@ -44,6 +45,7 @@ crisol-module-auth-signup = { version = "0.1.0", path = "modules/auth_signup" }
 crisol-module-auth-totp = { version = "0.1.0", path = "modules/auth_totp" }
 crisol-module-auth-totp-mail = { version = "0.1.0", path = "modules/auth_totp_mail" }
 crisol-module-base = { version = "0.1.0", path = "modules/base" }
+crisol-module-base-import = { version = "0.1.0", path = "modules/base_import" }
 crisol-module-bus = { version = "0.1.0", path = "modules/bus" }
 crisol-module-l10n-pe = { version = "0.1.0", path = "modules/l10n_pe" }
 crisol-module-mail = { version = "0.1.0", path = "modules/mail" }
@@ -64,6 +66,7 @@ crisol-views = { version = "0.1.0", path = "crates/crisol-views" }
 ammonia = "4.2.6"
 argon2 = "0.6.0"
 axum = "0.8.9"
+calamine = { version = "0.40.0", default-features = false, features = ["chrono"] }
 base64 = "0.23.1"
 chrono = "0.4.45"
 clap = "4.6.10"

@@ -1,0 +1,107 @@
+# Translation of Crisol.
+# This file contains the translation of the following modules:
+# 	* base_import
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Crisol\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: base_import
+#: model:ir.model,name:base_import.model_base_import_import
+msgid "Base Import"
+msgstr "Importación base"
+
+#. module: base_import
+#: model:ir.model.fields,field_description:base_import.field_base_import_import__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: base_import
+#: model:ir.model.fields,field_description:base_import.field_base_import_import__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: base_import
+#: model:crisol.grant,name:base_import.grant_base_import_user
+msgid "File imports for users"
+msgstr "Importación de archivos para usuarios"
+
+#. module: base_import
+#: model:ir.model.fields,field_description:base_import.field_base_import_import__id
+msgid "ID"
+msgstr "ID"
+
+#. module: base_import
+#: model:ir.model.fields,field_description:base_import.field_base_import_import__write_uid
+msgid "Last updated by"
+msgstr "Última actualización por"
+
+#. module: base_import
+#: model:ir.model.fields,field_description:base_import.field_base_import_import__write_date
+msgid "Last updated on"
+msgstr "Última actualización el"
+
+#. module: base_import
+#: model:ir.model.fields,field_description:base_import.field_base_import_import__res_model
+msgid "Model"
+msgstr "Modelo"
+
+#. module: base_import
+#. crisol-python
+#: code:modules/base_import/src/services/import_converter.rs:0
+msgid "No record is named «%s»."
+msgstr "Ningún registro se llama «%s»."
+
+#. module: base_import
+#. crisol-python
+#: code:modules/base_import/src/services/import_converter.rs:0
+msgid "Several records are named «%s»; use its external ID."
+msgstr "Varios registros se llaman «%s»; use su ID externo."
+
+#. module: base_import
+#. crisol-python
+#: code:modules/base_import/src/services/import_file.rs:0
+msgid ""
+"The file could not be read: import a CSV file or an Excel (.xlsx) workbook."
+msgstr ""
+"No se pudo leer el archivo: importe un archivo CSV o un libro de Excel "
+"(.xlsx)."
+
+#. module: base_import
+#. crisol-python
+#: code:modules/base_import/src/services/import_file.rs:0
+msgid "The file has more than 50000 rows: split it into smaller files."
+msgstr ""
+"El archivo tiene más de 50000 filas: divídalo en archivos más pequeños."
+
+#. module: base_import
+#. crisol-python
+#: code:modules/base_import/src/services/import_converter.rs:0
+msgid "«%s» is not a date; write it as 2026-12-31 or 31/12/2026."
+msgstr "«%s» no es una fecha; escríbala como 2026-12-31 o 31/12/2026."
+
+#. module: base_import
+#. crisol-python
+#: code:modules/base_import/src/services/import_converter.rs:0
+msgid "«%s» is not a number."
+msgstr "«%s» no es un número."
+
+#. module: base_import
+#. crisol-python
+#: code:modules/base_import/src/services/import_converter.rs:0
+msgid "«%s» is not one of the options."
+msgstr "«%s» no es una de las opciones."
+
+#. module: base_import
+#. crisol-python
+#: code:modules/base_import/src/services/import_converter.rs:0
+msgid "«%s» is not yes or no."
+msgstr "«%s» no es sí ni no."

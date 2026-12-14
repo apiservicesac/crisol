@@ -5,6 +5,7 @@ use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
 use crisol_module_base::BaseModule;
+use crisol_module_base_import::BaseImportModule;
 use crisol_module_bus::BusModule;
 use crisol_module_l10n_pe::L10nPeModule;
 use crisol_module_mail::MailModule;
@@ -15,11 +16,12 @@ use crisol_orm::Module;
 
 #[test]
 fn compiled_modules_match_their_manifest_files() {
-    let modules: [&dyn Module; 10] = [
+    let modules: [&dyn Module; 11] = [
         &BaseModule,
         &WebModule,
         &L10nPeModule,
         &BusModule,
+        &BaseImportModule,
         &MailModule,
         &AuthSignupModule,
         &PhoneValidationModule,

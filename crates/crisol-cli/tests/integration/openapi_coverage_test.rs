@@ -5,6 +5,7 @@ use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
 use crisol_module_base::BaseModule;
+use crisol_module_base_import::BaseImportModule;
 use crisol_module_bus::BusModule;
 use crisol_module_l10n_pe::L10nPeModule;
 use crisol_module_mail::MailModule;
@@ -79,11 +80,12 @@ fn references(value: &Value, found: &mut Vec<String>) {
 
 #[test]
 fn the_openapi_document_describes_every_route() {
-    let modules: [&dyn Module; 10] = [
+    let modules: [&dyn Module; 11] = [
         &BaseModule,
         &WebModule,
         &L10nPeModule,
         &BusModule,
+        &BaseImportModule,
         &MailModule,
         &AuthSignupModule,
         &PhoneValidationModule,

@@ -1,0 +1,23 @@
+[package]
+name = "crisol-module-base-import"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+calamine = { workspace = true }
+chrono.workspace = true
+crisol-core.workspace = true
+crisol-macros.workspace = true
+crisol-orm.workspace = true
+csv.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+
+[dev-dependencies]
+crisol-module-base.workspace = true
+crisol-testkit.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

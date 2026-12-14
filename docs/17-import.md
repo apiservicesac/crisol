@@ -1,0 +1,8 @@
+# 17 · Importing files (`base_import`)
+
+Any list whose model the user may create and import offers Import records in its gear menu. The dialog uploads the file as an attachment and calls two methods of `base_import.import`, which read it again each time from the attachment store:
+
+- `parse_preview` (`res_model`, `attachment_id`, `options`: `separator`, `quoting`, `has_headers`) answers the headers, the field each column matches (`ImportFields::matched`: the technical name or the label, ignoring case and a trailing `/id`), the first ten rows, the row count and the importable fields — stored, not computed, of a plain type, a selection or a relation.
+- `execute_import` (the same, plus `fields`: one field or null per column, and `dryrun`) converts each cell (`ImportConverter`: numbers with either decimal mark, yes/no in English or Spanish, dates as 2026-12-31 or 31/12/2026, selections by value or label, relations by external ID or exact name, several many2many values separated by commas) and creates each row inside its own savepoint, so one run reports every failing row with its field and message. A test (`dryrun`) rolls everything back; an import with any error imports nothing, and a clean one deletes the uploaded file.
+
+Files are CSV (UTF-8, or Latin-1 when it is not UTF-8; a byte-order mark is ignored) or Excel `.xlsx` (the first sheet, read with `calamine`), up to 50 000 rows, parsed in a blocking task. Older Excel formats (`.xls`, `.xlsb`) and OpenDocument sheets are not accepted: their parsers had the recent advisories of `calamine`. The model's own permissions decide, as for any create: the import operation (`Operation::Import`) and creating each record.
