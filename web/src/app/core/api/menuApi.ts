@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { QueryKeys } from './queryKeys';
 import { queryOptions } from '@tanstack/angular-query';
 import { DeveloperModeStore } from '../preferences/developerModeStore';
+import { MetadataCache } from '../cache/metadataCache';
 import { ApiClient } from './apiClient';
 import type { MenuItem, WindowAction } from './types/menuItem';
 import type { Navigation, NavigationMenu, ResolvedNavigation } from './types/navigation';
@@ -10,11 +11,14 @@ import type { Navigation, NavigationMenu, ResolvedNavigation } from './types/nav
 export class MenuApi {
   private readonly client = inject(ApiClient);
   private readonly developerMode = inject(DeveloperModeStore);
+  private readonly metadataCache = inject(MetadataCache);
 
   navigationQuery() {
+    const queryKey = QueryKeys.navigation(this.developerMode.enabled());
     return queryOptions({
-      queryKey: QueryKeys.navigation(this.developerMode.enabled()),
-      queryFn: async () => MenuApi.resolve(await this.client.get<Navigation>('/navigation')),
+      queryKey,
+      queryFn: async () =>
+        MenuApi.resolve(await this.metadataCache.read(queryKey, () => this.client.get<Navigation>('/navigation'))),
       staleTime: Infinity,
     });
   }

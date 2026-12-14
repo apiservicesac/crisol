@@ -7,7 +7,7 @@ const roundTripBudget = {
   signIn: 3,
   firstVisit: 2,
   revisit: 0,
-  afterReload: 2,
+  afterReload: 1,
   settings: 4,
   record: 4,
 } as const;

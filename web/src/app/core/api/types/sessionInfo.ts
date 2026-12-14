@@ -24,4 +24,6 @@ export interface SessionInfo {
   groups: string[];
   lang_parameters: LanguageParameters;
   modules: string[];
+  /** Changes whenever the fields, views, menus or favorites the user sees change. */
+  metadata_version?: string;
 }
