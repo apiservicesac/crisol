@@ -255,4 +255,38 @@ test.describe('smoke', () => {
     await expect(dialog).toBeHidden();
     await session.write('res.company', [company], { logo: false, primary_color: false, secondary_color: false });
   });
+
+  test('takes a contact off the email blacklist with a reason', async ({ page }) => {
+    const stamp = Date.now().toString();
+    const email = `blocked${stamp}@example.com`;
+    const id = await session.createContact(`Blacklisted ${stamp}`, { email });
+    await session.create('mail.blacklist', { email });
+    await page.goto(`/crisol/contacts/${id.toString()}`);
+    await page.getByRole('button', { name: 'Blacklisted' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Unblacklist Email Address' });
+    await dialog.getByLabel('Reason').fill('Asked to hear from us again');
+    await dialog.getByRole('button', { name: 'Confirm' }).click();
+    await expect(dialog).toBeHidden();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Blacklisted' })).toBeHidden();
+  });
+
+  test('sends a scheduled message from the chatter right away', async ({ page }) => {
+    const stamp = Date.now().toString();
+    const id = await session.createContact(`Scheduled ${stamp}`);
+    const later = new Date(Date.now() + 3 * 3600 * 1000).toISOString();
+    await session.create('mail.scheduled.message', {
+      model: 'res.partner',
+      res_id: id,
+      body: `<p>Later ${stamp}</p>`,
+      is_note: true,
+      scheduled_date: later,
+    });
+    await page.goto(`/crisol/contacts/${id.toString()}`);
+    const scheduled = page.getByRole('region', { name: 'Scheduled messages' });
+    await expect(scheduled).toContainText(`Later ${stamp}`);
+    await scheduled.getByRole('button', { name: 'Send now' }).click();
+    await expect(scheduled).toBeHidden();
+    await expect(page.getByText(`Later ${stamp}`)).toBeVisible();
+  });
 });
