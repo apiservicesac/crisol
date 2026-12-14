@@ -24,14 +24,14 @@ describe('ActionStackPage', () => {
     }
   }
 
-  async function flushUntilListed(testing: ComponentTesting<ActionStackPage>): Promise<void> {
-    for (
-      let round = 0;
-      round < 20 && testing.queryAll('[data-screen="shown"] tr[crisol-list-row]').length === 0;
-      round++
-    ) {
+  async function flushUntil(testing: ComponentTesting<ActionStackPage>, done: () => boolean): Promise<void> {
+    for (let round = 0; round < 20 && !done(); round++) {
       await flush(testing);
     }
+  }
+
+  function listed(testing: ComponentTesting<ActionStackPage>): number {
+    return testing.queryAll('[data-screen="shown"] tr[crisol-list-row]').length;
   }
 
   function shown(testing: ComponentTesting<ActionStackPage>): string {
@@ -43,7 +43,7 @@ describe('ActionStackPage', () => {
 
   it('keeps the list until the record has loaded, then shows the record complete', async () => {
     const testing = ComponentTesting.create(ActionStackPage, { stack: 'contacts' });
-    await flushUntilListed(testing);
+    await flushUntil(testing, () => listed(testing) > 0);
     expect(testing.queryAll('[data-screen="shown"] tr[crisol-list-row]')).toHaveLength(2);
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
@@ -64,8 +64,9 @@ describe('ActionStackPage', () => {
     expect(testing.query('[data-screen="loading"] crisol-form-view')).not.toBeNull();
     expect(shown(testing)).not.toContain('#5');
 
+    vi.useRealTimers();
     answerRead();
-    await flush(testing);
+    await flushUntil(testing, () => testing.queryAll('tr[crisol-list-row]').length === 0);
     expect(testing.queryAll('tr[crisol-list-row]')).toHaveLength(0);
     expect(testing.query('[data-screen="loading"]')).toBeNull();
     expect(shown(testing)).toContain('Contacts');
@@ -109,7 +110,7 @@ describe('ActionStackPage', () => {
 
   it('shows the next screen of the same app with its skeleton once it is late', async () => {
     const testing = ComponentTesting.create(ActionStackPage, { stack: 'contacts' });
-    await flushUntilListed(testing);
+    await flushUntil(testing, () => listed(testing) > 0);
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     backend.server.route(`/models/${ContactsBackend.model}/read`, () => new Promise(() => undefined));
     testing.fixture.componentRef.setInput('stack', 'contacts/5');
