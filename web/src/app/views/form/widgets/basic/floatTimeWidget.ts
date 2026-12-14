@@ -9,8 +9,10 @@ import { FieldWidget } from '../fieldWidget';
   template: `
     <input
       crisolInput
+      appearance="inline"
       type="text"
       inputmode="decimal"
+      class="tabular-nums"
       placeholder="00:00"
       [id]="inputId()"
       [value]="text()"

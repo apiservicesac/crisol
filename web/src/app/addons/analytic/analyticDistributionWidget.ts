@@ -40,8 +40,9 @@ import { AnalyticDistribution, type DistributionShare } from './analyticDistribu
               <input
                 #percentage
                 crisolInput
+                appearance="inline"
                 type="number"
-                class="text-right"
+                class="text-right tabular-nums"
                 [attr.aria-label]="'analytic.percentage' | transloco"
                 [value]="share.percentage"
                 (change)="changePercentage(index, percentage.value)"
