@@ -792,5 +792,10 @@
     "login": "Login",
     "newPassword": "New password",
     "newPasswordOf": "New password of {{name}}"
+  },
+  "identifiers": {
+    "type": "Identifier type",
+    "add": "Add identifier",
+    "remove": "Remove identifier"
   }
 }

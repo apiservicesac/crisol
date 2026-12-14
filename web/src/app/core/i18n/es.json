@@ -792,5 +792,10 @@
     "login": "Inicio de sesión",
     "newPassword": "Nueva contraseña",
     "newPasswordOf": "Nueva contraseña de {{name}}"
+  },
+  "identifiers": {
+    "type": "Tipo de identificador",
+    "add": "Agregar identificador",
+    "remove": "Quitar identificador"
   }
 }
