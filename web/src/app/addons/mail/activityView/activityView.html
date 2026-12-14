@@ -1,0 +1,71 @@
+<table class="w-full table-fixed border-collapse text-sm" [class.opacity-60]="stale()">
+  <thead>
+    <tr>
+      <th class="w-[30%] border-b border-line"></th>
+      @for (column of columns(); track column.id) {
+        <th class="border-b border-line px-2.5 pt-2.5 pb-1.5 text-center font-medium text-muted">
+          <span class="inline-flex items-center gap-1.5"
+            ><crisol-icon [name]="column.icon" [size]="14" />{{ column.name }}</span
+          >
+          <span class="mx-auto mt-1.5 block h-0.75 w-[70%] overflow-hidden rounded-xs bg-line">
+            <i class="block h-full bg-accent" [style.width.%]="share(column)"></i>
+          </span>
+        </th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (record of records(); track record.id) {
+      <tr class="group hover:bg-row-hover">
+        <td class="cursor-pointer border-b border-line px-2.5 py-1.5" (click)="open(record)">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span
+              class="grid size-6 shrink-0 place-items-center rounded-sm bg-accent-soft text-xs font-medium text-accent"
+              aria-hidden="true"
+              >{{ initial(record) }}</span
+            >
+            <span class="flex min-w-0 flex-col leading-tight">
+              <b class="truncate font-medium text-ink">{{ title(record) }}</b>
+              @if (subtitle(record); as text) {
+                <em class="truncate text-xs text-subtle not-italic">{{ text }}</em>
+              }
+            </span>
+          </div>
+        </td>
+        @for (column of columns(); track column.id) {
+          <td class="border-b border-line px-2 py-1.5 text-center">
+            @if (matrix().cell(record.id, column.id); as cell) {
+              <button
+                type="button"
+                class="inline-flex h-5.5 items-center gap-1 rounded-full px-2 text-xs font-medium tabular-nums"
+                [class]="tone(cell)"
+                [attr.title]="cell.summary || null"
+                (click)="open(record)"
+              >
+                @if (cell.days < 0) {
+                  {{ 'activityView.daysLate' | transloco: { count: -cell.days } }}
+                } @else if (cell.days === 0) {
+                  {{ 'activityView.today' | transloco }}
+                } @else {
+                  {{ shortDate(cell) }}
+                }
+                @if (cell.activityIds.length > 1) {
+                  <b class="font-semibold">+{{ cell.activityIds.length - 1 }}</b>
+                }
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="grid size-7 place-items-center justify-self-center rounded-sm text-muted opacity-0 transition-opacity group-hover:opacity-100 hover:bg-hover focus-visible:opacity-100"
+                [attr.aria-label]="'activityView.schedule' | transloco: { type: column.name }"
+                (click)="open(record)"
+              >
+                <crisol-icon name="plus" [size]="14" />
+              </button>
+            }
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>

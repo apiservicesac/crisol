@@ -38,6 +38,15 @@ export function provideMail(): Provider[] {
         load: () => import('./systray/messagesMenu').then((loaded) => loaded.MessagesMenu),
       },
     ]),
+    RegistryTokens.provideViewTypes([
+      {
+        viewType: 'activity',
+        icon: 'activity',
+        label: 'views.activity',
+        module,
+        load: () => import('./activityView/activityCollectionView').then((loaded) => loaded.ActivityCollectionView),
+      },
+    ]),
     RegistryTokens.provideClientActions([
       {
         tag: 'mail_template_preview',

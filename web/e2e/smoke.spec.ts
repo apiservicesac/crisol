@@ -134,6 +134,28 @@ test.describe('smoke', () => {
     await expect(page.getByText(`Hello from the composer ${stamp}`)).toBeVisible();
   });
 
+  test('shows activities on the calendar and in the activity view of contacts', async ({ page }) => {
+    const stamp = Date.now().toString();
+    const id = await session.createContact(`Calendar ${stamp}`);
+    const today = new Date().toISOString().slice(0, 10);
+    await session.create('mail.activity', {
+      res_model: 'res.partner',
+      res_id: id,
+      summary: `Call ${stamp}`,
+      date_deadline: today,
+      activity_type_id: await session.firstId('mail.activity.type', []),
+    });
+    await page.goto('/crisol/activity-overview');
+    await page.getByRole('button', { name: 'Calendar' }).click();
+    await expect(page.getByRole('button', { name: `Call ${stamp}` })).toBeVisible();
+    await page.getByRole('radio', { name: 'Week' }).click();
+    await expect(page.getByRole('button', { name: `Call ${stamp}` })).toBeVisible();
+    await page.goto('/crisol/contacts');
+    await page.getByRole('button', { name: 'Activity' }).click();
+    const row = page.getByRole('row', { name: new RegExp(`Calendar ${stamp}`) });
+    await expect(row.getByRole('button', { name: 'Today' })).toBeVisible();
+  });
+
   test('shows the mail addon: the chatter of a contact and the inbox', async ({ page }) => {
     const id = await session.createContact('Chatter Contact');
     await page.goto(`/crisol/contacts/${id.toString()}`);

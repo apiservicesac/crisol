@@ -130,7 +130,8 @@
     "kanban": "Kanban",
     "pivot": "Pivot",
     "graph": "Graph",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "activity": "Activity"
   },
   "search": {
     "label": "Search",
@@ -780,5 +781,10 @@
     "allDay": "All day",
     "more": "+{{count}} more",
     "noDate": "This calendar has no date to place the records on."
+  },
+  "activityView": {
+    "daysLate": "{{count}} d",
+    "today": "Today",
+    "schedule": "Schedule {{type}}"
   }
 }
