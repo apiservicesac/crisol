@@ -21,6 +21,7 @@ import { AppShell } from '../../shell/appShell';
 import { MenuStore } from '../../core/menus/menuStore';
 import { ActionResolver } from '../../core/router/actionResolver';
 import { AddonPreloader } from '../../core/registry/addonPreloader';
+import { MetadataPrefetcher } from '../../core/cache/metadataPrefetcher';
 import { CrisolUrl } from '../../core/router/crisolUrl';
 import type { ResolvedStackEntry } from '../../core/router/resolvedStackEntry';
 import { ScreenSwitch } from './screenSwitch';
@@ -102,6 +103,7 @@ export class ActionStackPage implements LeaveConfirmation {
 
   constructor() {
     inject(AddonPreloader).preloadWhenIdle();
+    inject(MetadataPrefetcher).prefetchWhenIdle();
     effect(() => {
       const requested = this.requested();
       if (requested) {

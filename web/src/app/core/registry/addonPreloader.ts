@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { BrowserIdle } from '../scheduling/browserIdle';
 import type { AddonDefinition } from './addonDefinition';
 import { InstalledAddons } from './installedAddons';
 import { RegistryTokens } from './registryTokens';
@@ -7,7 +8,6 @@ import { RegistryTokens } from './registryTokens';
 @Injectable({ providedIn: 'root' })
 export class AddonPreloader {
   static readonly parallelLoads = 2;
-  static readonly idleFallbackMilliseconds = 200;
   private readonly addons = inject(InstalledAddons);
   private readonly registries: readonly (readonly (readonly AddonDefinition[])[])[] = [
     inject(RegistryTokens.viewTypes, { optional: true }) ?? [],
@@ -34,20 +34,8 @@ export class AddonPreloader {
 
   private async drain(queue: AddonDefinition[]): Promise<void> {
     for (let definition = queue.shift(); definition; definition = queue.shift()) {
-      await AddonPreloader.idle();
+      await BrowserIdle.wait();
       await this.addons.load(definition).catch(() => undefined);
     }
-  }
-
-  private static idle(): Promise<void> {
-    return new Promise((resolve) => {
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(() => {
-          resolve();
-        });
-      } else {
-        setTimeout(resolve, AddonPreloader.idleFallbackMilliseconds);
-      }
-    });
   }
 }

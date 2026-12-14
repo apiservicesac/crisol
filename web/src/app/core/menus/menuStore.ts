@@ -16,6 +16,7 @@ export class MenuStore {
   readonly isPending = computed(() => this.navigationData.isPending());
   readonly error = computed(() => this.navigationData.error());
   readonly apps = computed(() => this.navigationData.data()?.menus ?? []);
+  readonly appActions = computed(() => this.apps().flatMap((app) => this.leaves(app)[0]?.action ?? []));
 
   readonly destinations = computed<MenuDestination[]>(() =>
     this.apps().flatMap((app) => [
