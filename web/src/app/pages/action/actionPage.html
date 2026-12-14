@@ -82,16 +82,18 @@
     </span>
   </ng-template>
   <div panelEnd class="flex items-center gap-2">
-    <crisol-pager
-      [label]="collection.pagerLabel()"
-      [hasPrevious]="collection.state().offset() > 0"
-      [hasNext]="
-        !collection.grouping() &&
-        (collection.totalLimited() || collection.state().offset() + collection.pageSize < collection.total())
-      "
-      (previous)="collection.movePage(-1)"
-      (next)="collection.movePage(1)"
-    />
+    @if (!collection.aggregatedView()) {
+      <crisol-pager
+        [label]="collection.pagerLabel()"
+        [hasPrevious]="collection.state().offset() > 0"
+        [hasNext]="
+          !collection.grouping() &&
+          (collection.totalLimited() || collection.state().offset() + collection.pageSize < collection.total())
+        "
+        (previous)="collection.movePage(-1)"
+        (next)="collection.movePage(1)"
+      />
+    }
     @if (collection.viewTypes().length > 1) {
       @if (viewport.isPhone()) {
         @if (collection.nextViewDefinition(); as next) {

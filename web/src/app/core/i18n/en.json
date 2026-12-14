@@ -127,7 +127,9 @@
   },
   "views": {
     "list": "List",
-    "kanban": "Kanban"
+    "kanban": "Kanban",
+    "pivot": "Pivot",
+    "graph": "Graph"
   },
   "search": {
     "label": "Search",
@@ -727,5 +729,20 @@
   },
   "combobox": {
     "empty": "No records"
+  },
+  "aggregation": {
+    "measures": "Measures",
+    "count": "Count",
+    "total": "Total",
+    "swapAxes": "Flip axes",
+    "expandAll": "Expand all",
+    "failed": "The data could not be loaded.",
+    "noData": "No data to show",
+    "bar": "Bar chart",
+    "line": "Line chart",
+    "pie": "Pie chart",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "stacked": "Stacked"
   }
 }

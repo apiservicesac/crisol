@@ -1,0 +1,94 @@
+<div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
+  <crisol-measure-menu [choices]="measureChoices()" [selected]="measures()" (chosen)="toggleMeasure($event)" />
+  <div class="flex items-center gap-1">
+    <button
+      crisol-button
+      type="button"
+      variant="light"
+      icon="swapAxes"
+      [attr.aria-label]="'aggregation.swapAxes' | transloco"
+      [attr.title]="'aggregation.swapAxes' | transloco"
+      (click)="swapAxes()"
+    ></button>
+    <button
+      crisol-button
+      type="button"
+      variant="light"
+      icon="expandAll"
+      [attr.aria-label]="'aggregation.expandAll' | transloco"
+      [attr.title]="'aggregation.expandAll' | transloco"
+      (click)="expandAll()"
+    ></button>
+  </div>
+</div>
+@if (failed()) {
+  <crisol-empty-state icon="error" tone="danger" [title]="'aggregation.failed' | transloco" />
+} @else if (table(); as table) {
+  <div class="overflow-auto px-4 pb-6 transition-opacity duration-150" [class.opacity-60]="stale()">
+    <table class="border-collapse bg-surface text-sm">
+      <thead>
+        @for (headerRow of table.headerRows; track $index; let first = $first) {
+          <tr>
+            @if (first) {
+              <th class="min-w-48 border border-line bg-surface" [attr.rowspan]="table.headerRows.length + 1"></th>
+            }
+            @for (cell of headerRow; track cell.header.key + cell.header.total) {
+              <th
+                class="border border-line bg-sunken px-2 py-1.5 text-left align-top font-medium whitespace-nowrap"
+                [attr.colspan]="cell.colspan"
+                [attr.rowspan]="cell.rowspan"
+              >
+                <crisol-pivot-header-button
+                  [header]="cell.header"
+                  [groupByCount]="columnGroupBys().length"
+                  [groupableFields]="groupableFields()"
+                  (toggled)="toggle('columns', cell.header)"
+                  (grouped)="group('columns', cell.header, $event)"
+                />
+              </th>
+            }
+          </tr>
+        }
+        <tr>
+          @for (leaf of table.columnLeaves; track leaf.key + leaf.total) {
+            @for (measure of measures(); track measure) {
+              <th class="border border-line bg-surface px-3 py-1.5 text-right font-normal whitespace-nowrap text-muted">
+                {{ measureLabel(measure) }}
+              </th>
+            }
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of table.rows; track row.header.key) {
+          <tr class="hover:bg-row-hover">
+            <th
+              class="border border-line bg-sunken py-1.5 pr-3 text-left font-medium whitespace-nowrap"
+              [style.padding-left.rem]="0.5 + row.header.depth * 1.25"
+            >
+              <crisol-pivot-header-button
+                [header]="row.header"
+                [groupByCount]="rowGroupBys().length"
+                [groupableFields]="groupableFields()"
+                (toggled)="toggle('rows', row.header)"
+                (grouped)="group('rows', row.header, $event)"
+              />
+            </th>
+            @for (cell of row.cells; track $index; let index = $index) {
+              <td
+                class="border border-line px-3 py-1.5 text-right whitespace-nowrap tabular-nums"
+                [class]="cell.domain ? 'cursor-pointer hover:bg-accent-soft' : ''"
+                [class.font-medium]="row.header.depth === 0"
+                (click)="drill(row.header, cell)"
+              >
+                {{ format(cell, index) }}
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (loading()) {
+  <div class="px-4 pb-6"><div class="h-40 animate-pulse rounded-md bg-sunken"></div></div>
+}

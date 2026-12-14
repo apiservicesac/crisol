@@ -3,6 +3,7 @@ import { keepPreviousData, queryOptions } from '@tanstack/angular-query';
 import { ApiClient } from './apiClient';
 import { QueryKeys } from './queryKeys';
 import type { Domain } from './types/domain';
+import type { GroupCombinationsRequest, GroupCombinationsResult } from './types/groupCombinations';
 import type { ReadGroupRequest, ReadGroupResult } from './types/readGroup';
 import type { NameSearchResult } from './types/nameSearchResult';
 import type { RecordValues } from './types/recordValues';
@@ -41,6 +42,10 @@ export class RecordApi {
       placeholderData: keepPreviousData,
       retry: false,
     });
+  }
+
+  groupCombinations(model: string, request: GroupCombinationsRequest): Promise<GroupCombinationsResult> {
+    return this.client.post<GroupCombinationsResult>(`/models/${model}/read_group_combinations`, request);
   }
 
   countQuery(model: string, domain: Domain) {

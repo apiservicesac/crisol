@@ -1,4 +1,14 @@
 import {
+  ArrowDownWideNarrow,
+  ArrowLeftRight,
+  ArrowUpNarrowWide,
+  ChartColumn,
+  ChartLine,
+  ChartPie,
+  ChevronsUpDown,
+  Grid3x3,
+  SquareMinus,
+  SquarePlus,
   Archive,
   ArchiveArrowUp,
   ArrowDown,
@@ -157,6 +167,17 @@ export const uiIcons = {
   receipt: Receipt,
   creditCard: CreditCard,
   success: CircleCheck,
+  pivot: Grid3x3,
+  graph: ChartColumn,
+  chartBar: ChartColumn,
+  chartLine: ChartLine,
+  chartPie: ChartPie,
+  swapAxes: ArrowLeftRight,
+  expandAll: ChevronsUpDown,
+  expandGroup: SquarePlus,
+  collapseGroup: SquareMinus,
+  sortDescending: ArrowDownWideNarrow,
+  sortAscending: ArrowUpNarrowWide,
 } satisfies Record<string, IconData>;
 
 export type IconName = keyof typeof uiIcons;

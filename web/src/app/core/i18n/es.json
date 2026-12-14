@@ -127,7 +127,9 @@
   },
   "views": {
     "list": "Lista",
-    "kanban": "Kanban"
+    "kanban": "Kanban",
+    "pivot": "Pivote",
+    "graph": "Gráfico"
   },
   "search": {
     "label": "Buscar",
@@ -727,5 +729,20 @@
   },
   "combobox": {
     "empty": "Sin registros"
+  },
+  "aggregation": {
+    "measures": "Medidas",
+    "count": "Cantidad",
+    "total": "Total",
+    "swapAxes": "Intercambiar ejes",
+    "expandAll": "Expandir todo",
+    "failed": "No se pudieron cargar los datos.",
+    "noData": "No hay datos para mostrar",
+    "bar": "Gráfico de barras",
+    "line": "Gráfico de líneas",
+    "pie": "Gráfico circular",
+    "ascending": "Ascendente",
+    "descending": "Descendente",
+    "stacked": "Apilado"
   }
 }

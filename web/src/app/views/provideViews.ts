@@ -21,6 +21,18 @@ export function provideViews(): Provider[] {
         label: 'views.kanban',
         load: () => import('./kanban/kanbanCollectionView').then((loaded) => loaded.KanbanCollectionView),
       },
+      {
+        viewType: 'pivot',
+        icon: 'pivot',
+        label: 'views.pivot',
+        load: () => import('./pivot/pivotCollectionView').then((loaded) => loaded.PivotCollectionView),
+      },
+      {
+        viewType: 'graph',
+        icon: 'graph',
+        label: 'views.graph',
+        load: () => import('./graph/graphCollectionView').then((loaded) => loaded.GraphCollectionView),
+      },
     ]),
   ];
 }

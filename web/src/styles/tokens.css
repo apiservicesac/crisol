@@ -57,6 +57,15 @@
   --color-tag-9: #d6145f;
   --color-tag-10: #30c381;
   --color-tag-11: #9365b8;
+  /* The series of charts, in order. */
+  --color-chart-0: #0d7680;
+  --color-chart-1: #e08a2c;
+  --color-chart-2: #5a5fa8;
+  --color-chart-3: #2f8f5b;
+  --color-chart-4: #c2416b;
+  --color-chart-5: #3f8fc4;
+  --color-chart-6: #8a6d1f;
+  --color-chart-7: #7a4f8f;
   --color-overlay: rgb(21 25 29 / 0.38);
   /* The dot grid of the home and the login: its dots and the veil that fades them. */
   --color-home-dots: #000000;

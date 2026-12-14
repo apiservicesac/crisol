@@ -30,6 +30,7 @@ import { ListEditing } from '../list/editing/listEditing';
 import { OptionalColumnChoice } from '../list/optionalColumnChoice';
 import { ActionSearchContext } from '../search/actionSearchContext';
 import { CollectionState } from '../search/collectionState';
+import type { DrillDown } from '../search/collectionState';
 import { CollectionStateStore } from '../search/collectionStateStore';
 import { SearchArchParser } from '../search/searchArchParser';
 import { CollectionPager } from './collectionPager';
@@ -37,6 +38,7 @@ import { CollectionQueries } from './collectionQueries';
 
 @Injectable()
 export class CollectionController {
+  static readonly aggregatedViewTypes: readonly string[] = ['pivot', 'graph'];
   private readonly stateStore = inject(CollectionStateStore);
   private readonly modelApi = inject(ModelApi);
   private readonly recordApi = inject(RecordApi);
@@ -80,6 +82,7 @@ export class CollectionController {
   readonly viewDefinition = computed(
     () => this.viewDefinitions().find((definition) => definition.viewType === this.viewType()) ?? null,
   );
+  readonly aggregatedView = computed(() => CollectionController.aggregatedViewTypes.includes(this.viewType()));
   readonly nextViewDefinition = computed(() => {
     const definitions = this.viewDefinitions();
     const index = definitions.findIndex((definition) => definition.viewType === this.viewType());
@@ -146,6 +149,7 @@ export class CollectionController {
     const arch = this.viewQuery.data()?.arch;
     return arch && this.viewType() === 'kanban' ? KanbanProgress.of(arch, this.fields()) : null;
   });
+  readonly viewArch = computed(() => this.viewQuery.data()?.arch ?? null);
   readonly capabilities = computed(() => ArchCapabilities.of(this.viewQuery.data()?.arch));
   readonly canCreate = computed(() => this.capabilities().create);
   readonly listArch = computed(() => (this.viewType() === 'list' ? (this.viewQuery.data()?.arch ?? null) : null));
@@ -194,7 +198,7 @@ export class CollectionController {
   );
   private readonly groupsQuery = injectQuery(() => ({
     ...this.queries.groups(this.columns()),
-    enabled: this.state().groupBy() !== null && this.ready(),
+    enabled: this.state().groupBy() !== null && this.ready() && !this.aggregatedView(),
     meta: { errorDisplay: 'inline' },
   }));
   readonly grouping = computed(() =>
@@ -204,7 +208,7 @@ export class CollectionController {
 
   readonly recordsQuery = injectQuery(() => ({
     ...this.queries.records(this.fieldNames()),
-    enabled: this.ready() && this.ungrouped(),
+    enabled: this.ready() && this.ungrouped() && !this.aggregatedView(),
     meta: { errorDisplay: 'inline' },
   }));
 
@@ -219,7 +223,7 @@ export class CollectionController {
     () =>
       this.fieldsQuery.isPending() ||
       this.viewQuery.isPending() ||
-      (this.ungrouped() ? this.recordsQuery.isPending() : this.groupsQuery.isPending()),
+      (!this.aggregatedView() && (this.ungrouped() ? this.recordsQuery.isPending() : this.groupsQuery.isPending())),
   );
   readonly settled = computed(
     () => this.setupError() !== null || (!this.loading() && !this.viewComponentLoad.loading()),
@@ -227,6 +231,9 @@ export class CollectionController {
   readonly help = computed(() => ActionHelpParser.parseActionHelp(this.action().help));
   readonly hasFacets = computed(() => this.state().facets(this.searchArch()).length > 0);
   readonly isEmpty = computed(() => {
+    if (this.aggregatedView()) {
+      return false;
+    }
     const grouping = this.grouping();
     return grouping ? grouping.groups.length === 0 : this.records().length === 0;
   });
@@ -264,7 +271,7 @@ export class CollectionController {
         ...this.modelApi.viewQuery(this.model(), viewType),
         staleTime: 'static',
       });
-      if (this.ready()) {
+      if (this.ready() && !CollectionController.aggregatedViewTypes.includes(viewType)) {
         await (this.state().groupBy() === null
           ? this.queryClient.query({
               ...this.queries.records(this.queries.fieldNames(viewType, view.arch)),
@@ -298,6 +305,15 @@ export class CollectionController {
 
   toggleOptionalColumn(columnName: string): void {
     this.columnChoice.toggle(columnName);
+  }
+
+  openDrillDown(drillDown: DrillDown): void {
+    this.state().drillDown.set(drillDown);
+    this.state().offset.set(0);
+    const listed = this.viewTypes().find((viewType) => !CollectionController.aggregatedViewTypes.includes(viewType));
+    if (listed) {
+      void this.switchView(listed);
+    }
   }
 
   openRecord(opening: RecordOpening): void {

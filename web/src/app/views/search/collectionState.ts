@@ -7,6 +7,11 @@ import type { GroupBySpec } from '../../core/api/types/groupBySpec';
 import type { SearchArch } from './searchArch';
 import type { FieldSearch, SearchFacet } from './searchFacet';
 
+export interface DrillDown {
+  label: string;
+  domain: Domain;
+}
+
 export class CollectionState {
   static readonly pageSize = 80;
   static readonly countLimit = 10000;
@@ -16,6 +21,7 @@ export class CollectionState {
   readonly fieldSearches = signal<FieldSearch[]>([]);
   readonly activeFilters = signal<string[]>([]);
   readonly groupBy = signal<GroupBySpec | null>(null);
+  readonly drillDown = signal<DrillDown | null>(null);
   readonly favorite = signal<Favorite | null>(null);
   readonly defaultFavoriteHandled = signal(false);
   readonly order = signal('');
@@ -80,12 +86,15 @@ export class CollectionState {
       this.groupBy.set(null);
     } else if (kind === 'favorite') {
       this.favorite.set(null);
+    } else if (kind === 'drillDown') {
+      this.drillDown.set(null);
     }
     this.offset.set(0);
   }
 
   clearSearch(): void {
     this.favorite.set(null);
+    this.drillDown.set(null);
     this.fieldSearches.set([]);
     this.activeFilters.set([]);
     this.groupBy.set(null);
@@ -124,6 +133,10 @@ export class CollectionState {
         });
       }
     });
+    const drillDown = this.drillDown();
+    if (drillDown) {
+      facets.push({ key: 'drillDown:', icon: 'filter', label: null, values: [drillDown.label] });
+    }
     const groupBy = this.groupBy();
     if (groupBy) {
       facets.push({ key: 'groupBy:', icon: 'groupBy', label: null, values: [groupBy.label] });
@@ -149,7 +162,12 @@ export class CollectionState {
       .map((group) => group.filter((filter) => this.activeFilters().includes(filter.name)))
       .filter((active) => active.length > 0)
       .map((active) => DomainAlgebra.domainOr(active.map((filter) => filter.domain)));
-    return DomainAlgebra.domainAnd([this.favorite()?.domain ?? [], ...fieldDomains, ...filterDomains]);
+    return DomainAlgebra.domainAnd([
+      this.favorite()?.domain ?? [],
+      this.drillDown()?.domain ?? [],
+      ...fieldDomains,
+      ...filterDomains,
+    ]);
   }
 
   private searchesByField(): Map<string, FieldSearch[]> {

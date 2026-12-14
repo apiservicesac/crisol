@@ -37,6 +37,9 @@ export class CollectionQueries {
 
   fieldNames(viewType: ViewType, arch: ArchElement): string[] {
     const fields = this.source.fields();
+    if (viewType === 'pivot' || viewType === 'graph') {
+      return ['id'];
+    }
     if (viewType !== 'list') {
       return CardFields.buildCardFields(arch, fields).map((entry) => entry.name);
     }

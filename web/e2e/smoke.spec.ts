@@ -105,6 +105,21 @@ test.describe('smoke', () => {
     await expect(page.locator('#field-city')).toHaveValue('Cusco');
   });
 
+  test('pivots and charts the activities, and opens the records behind a cell', async ({ page }) => {
+    const stamp = Date.now().toString();
+    const id = await session.createContact(`Pivot ${stamp}`);
+    await session.create('mail.activity', { res_model: 'res.partner', res_id: id, summary: `Pivot ${stamp}` });
+    await page.goto('/crisol/activity-overview');
+    await page.getByRole('button', { name: 'Pivot' }).click();
+    const table = page.getByRole('table');
+    await expect(table.getByRole('button', { name: 'Total' }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Flip axes' }).click();
+    await page.getByRole('button', { name: 'Graph' }).click();
+    await expect(page.getByRole('img')).toBeVisible();
+    await page.locator('svg[role=img] rect').first().click();
+    await expect(page.getByRole('row', { name: new RegExp(`Pivot ${stamp}`) })).toBeVisible();
+  });
+
   test('shows the mail addon: the chatter of a contact and the inbox', async ({ page }) => {
     const id = await session.createContact('Chatter Contact');
     await page.goto(`/crisol/contacts/${id.toString()}`);
