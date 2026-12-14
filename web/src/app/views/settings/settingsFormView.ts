@@ -163,7 +163,8 @@ export class SettingsFormView implements LeaveConfirmation {
       newRecordContext: signal(null),
     });
     effect(() => {
-      if (this.fieldsQuery.isSuccess() && !this.loadStarted) {
+      this.model();
+      if (!this.loadStarted) {
         this.loadStarted = true;
         untracked(() => void this.load());
       }
@@ -237,14 +238,15 @@ export class SettingsFormView implements LeaveConfirmation {
   private async load(): Promise<void> {
     this.loadError.set(null);
     try {
-      const current = await this.recordApi.call(this.model(), 'default_get', []);
+      const model = this.model();
+      const [current, fields] = await Promise.all([
+        this.recordApi.call(model, 'default_get', []),
+        this.queryClient.query(this.modelApi.fieldsQuery(model)),
+      ]);
       const values = ServerJson.isRecordObject(current) ? ServerJson.trustServerJson<RecordValues>(current) : {};
-      const recordId = await this.recordApi.create(this.model(), values);
-      const records = await this.queryClient.query(
-        this.recordApi.readQuery(this.model(), [recordId], Object.keys(this.form.fields())),
-      );
-      this.settingsRecord.set(records[0] ?? null);
-      this.settingsRecordId.set(recordId);
+      const record = await this.recordApi.createAndRead(model, values, Object.keys(fields));
+      this.settingsRecord.set(record);
+      this.settingsRecordId.set(record.id);
     } catch (error) {
       this.loadError.set(this.errorReporter.describe(error));
     }

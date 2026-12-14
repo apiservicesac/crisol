@@ -62,8 +62,10 @@ export class SampleBackend {
         return { results: this.nameSearch(model, typeof body['query'] === 'string' ? body['query'] : '') };
       case 'onchange':
         return { values: {} };
-      case 'create':
-        return { id: this.create(model, SampleBackend.values(body)) };
+      case 'create': {
+        const id = this.create(model, SampleBackend.values(body));
+        return Array.isArray(body['fields']) ? { id, record: this.read(model, [id])[0] ?? null } : { id };
+      }
       case 'write':
         this.write(model, ServerJson.relationIds(body['ids']), SampleBackend.values(body));
         return { ok: true };

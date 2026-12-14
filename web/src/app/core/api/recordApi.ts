@@ -89,6 +89,15 @@ export class RecordApi {
     return result.id;
   }
 
+  /** Creates a record and answers it read, in one round trip. */
+  async createAndRead(model: string, values: RecordValues, fields: string[]): Promise<ServerRecord> {
+    const result = await this.client.post<{ id: number; record: ServerRecord | null }>(`/models/${model}/create`, {
+      values,
+      fields,
+    });
+    return result.record ?? { id: result.id };
+  }
+
   async write(model: string, ids: number[], values: RecordValues): Promise<void> {
     await this.client.post<{ ok: boolean }>(`/models/${model}/write`, { ids, values });
   }
