@@ -356,4 +356,39 @@ test.describe('smoke', () => {
     await expect(accounts.nth(1)).toHaveValue(`South ${stamp}`);
     await expect(page.getByRole('spinbutton', { name: 'Percentage' }).first()).toHaveValue('60');
   });
+
+  test('signs up as a customer and keeps the details in My account', async ({ page, browser }) => {
+    const stamp = Date.now().toString();
+    const scopeKey = 'auth_signup.invitation_scope';
+    const scope = await session.firstId('ir.config_parameter', [['key', '=', scopeKey]]);
+    if (scope === false) {
+      await session.create('ir.config_parameter', { key: scopeKey, value: 'b2c' });
+    } else {
+      await session.write('ir.config_parameter', [scope], { value: 'b2c' });
+    }
+    const origin = new URL(page.url()).origin;
+    const visitorContext = await browser.newContext();
+    const visitor = await visitorContext.newPage();
+    try {
+      await visitor.goto(`${origin}/signup`);
+      await visitor.locator('#name').fill(`Customer ${stamp}`);
+      await visitor.locator('#email').fill(`customer${stamp}@example.com`);
+      await visitor.locator('#password').fill('portal-pass-123');
+      await visitor.locator('#password').press('Enter');
+      await expect(visitor).toHaveURL(/\/my$/);
+      await expect(visitor.locator('#portal-name')).toHaveValue(`Customer ${stamp}`);
+      await visitor.locator('#portal-city').fill('Arequipa');
+      await visitor.locator('#portal-city').press('Enter');
+      await expect(visitor.locator('form [role=status]')).toBeVisible();
+      await visitor.goto(`${origin}/crisol`);
+      await expect(visitor).toHaveURL(/\/my$/);
+      await expect(visitor.locator('#portal-city')).toHaveValue('Arequipa');
+    } finally {
+      await visitorContext.close();
+      const user = await session.firstId('res.users', [['login', '=', `customer${stamp}@example.com`]]);
+      if (user !== false) {
+        await session.write('res.users', [user], { active: false });
+      }
+    }
+  });
 });
