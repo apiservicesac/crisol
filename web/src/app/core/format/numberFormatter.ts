@@ -12,6 +12,7 @@ export class NumberFormatter {
     return value.toLocaleString(this.localeStore.localeTag(), {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
+      signDisplay: 'negative',
     });
   }
 

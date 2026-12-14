@@ -71,6 +71,9 @@ describe('FieldFormatter', () => {
       formatter.format('0.266951234567', new FieldPresentation({ type: 'monetary', string: 'Rate' }, null, 12)),
     ).toBe('0.266951234567');
     expect(formatter.format(1234, field('integer'))).toBe('1,234');
+    expect(formatter.format(-0, field('float'))).toBe('0.00');
+    expect(formatter.format(-0.001, field('float'))).toBe('0.00');
+    expect(formatter.format(-2.5, field('float'))).toBe('-2.50');
     expect(formatter.formatAggregate(10, field('integer'))).toBe('10');
     expect(formatter.formatAggregate(1.5, rate)).toBe('1.500000');
     expect(formatter.formatAggregate(undefined, field('float'))).toBe('');
