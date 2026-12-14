@@ -15,6 +15,7 @@ import { ActionResolver } from '../router/actionResolver';
 import { ActionStack } from '../router/actionStack';
 import { CrisolUrl } from '../router/crisolUrl';
 import { UrlOpener } from './urlOpener';
+import { ClientActionOpener } from './clientActionOpener';
 
 @Injectable({ providedIn: 'root' })
 export class ActionService {
@@ -32,6 +33,7 @@ export class ActionService {
   private readonly actionStack = inject(ActionStack);
   private readonly crisolUrl = inject(CrisolUrl);
   private readonly urlOpener = inject(UrlOpener);
+  private readonly clientActions = inject(ClientActionOpener, { optional: true });
 
   async run(result: unknown, host: ArchButtonHost | null = null, keepOnNavigation = false): Promise<void> {
     if (!ServerJson.isRecordObject(result)) {
@@ -106,6 +108,8 @@ export class ActionService {
         this.queryClient.clear();
         await this.router.navigateByUrl('/crisol');
       }
+    } else if (this.clientActions) {
+      await this.clientActions.open(action.tag, action.params ?? {});
     }
   }
 

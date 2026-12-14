@@ -1,0 +1,85 @@
+<crisol-dialog size="lg" [title]="'mail.templatePreview' | transloco">
+  <div class="grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3">
+    <label class="font-medium text-ink" for="preview-record">{{ 'mail.sampleRecord' | transloco }}</label>
+    <div class="relative">
+      <input
+        #recordSearch
+        id="preview-record"
+        crisolInput
+        type="search"
+        [placeholder]="record()?.[1] ?? ('mail.searchRecord' | transloco)"
+        [value]="query()"
+        (input)="search(recordSearch.value)"
+      />
+      @if (query() !== '' && (matches.data() ?? []).length > 0) {
+        <ul
+          class="absolute top-full left-0 z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-overlay"
+        >
+          @for (match of matches.data() ?? []; track match[0]) {
+            <li>
+              <button
+                type="button"
+                class="w-full rounded-sm px-2 py-1.5 text-left text-base text-ink hover:bg-hover"
+                (click)="choose(match)"
+              >
+                {{ match[1] }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+    <label class="font-medium text-ink" for="preview-language">{{ 'mail.language' | transloco }}</label>
+    <select
+      #languagePicker
+      id="preview-language"
+      class="h-control rounded-md border border-line-strong bg-surface px-2 text-base text-ink focus:border-accent focus:shadow-focus focus:outline-none"
+      (change)="language.set(languagePicker.value)"
+    >
+      <option value="">{{ 'mail.recipientLanguage' | transloco }}</option>
+      @for (language of languages.data()?.records ?? []; track language.id) {
+        <option [value]="languageCode(language)">{{ languageName(language) }}</option>
+      }
+    </select>
+  </div>
+  @if (preview.data(); as email) {
+    <article class="mt-5 rounded-lg border border-line bg-surface">
+      <dl class="m-0 grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line px-4 py-3 text-sm">
+        @if (email.email_from) {
+          <dt class="text-muted">{{ 'mail.from' | transloco }}</dt>
+          <dd class="m-0 text-ink">{{ email.email_from }}</dd>
+        }
+        <dt class="text-muted">{{ 'mail.to' | transloco }}</dt>
+        <dd class="m-0 text-ink">
+          {{ recipients(email) }}
+        </dd>
+        @if (email.email_cc) {
+          <dt class="text-muted">{{ 'mail.cc' | transloco }}</dt>
+          <dd class="m-0 text-ink">{{ email.email_cc }}</dd>
+        }
+        <dt class="text-muted">{{ 'mail.subject' | transloco }}</dt>
+        <dd class="m-0 font-medium text-ink">{{ email.subject || '—' }}</dd>
+      </dl>
+      <div
+        class="px-4 py-4 leading-normal break-words text-ink [&_a]:text-accent [&_a]:underline [&_p]:my-2"
+        [innerHTML]="email.body"
+      ></div>
+      @if (email.attachments.length > 0) {
+        <ul class="flex flex-wrap gap-1.5 border-t border-line px-4 py-3">
+          @for (attachment of email.attachments; track $index) {
+            <li class="inline-flex items-center gap-1 rounded-sm bg-sunken px-2 py-1 text-sm">
+              <crisol-icon name="paperclip" [size]="14" />{{ attachment }}
+            </li>
+          }
+        </ul>
+      }
+    </article>
+  } @else if (preview.isError()) {
+    <p class="mt-5 text-danger">{{ 'mail.previewFailed' | transloco }}</p>
+  } @else if (record() === null && !matches.isPending()) {
+    <p class="mt-5 text-muted">{{ 'mail.noSampleRecord' | transloco }}</p>
+  }
+  <ng-container dialogActions>
+    <button crisol-button type="button" (click)="dialogRef.close()">{{ 'common.close' | transloco }}</button>
+  </ng-container>
+</crisol-dialog>

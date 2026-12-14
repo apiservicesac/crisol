@@ -12,6 +12,7 @@ import { ToastStore } from '../feedback/toastStore';
 import { ActionService } from './actionService';
 import { FormDialogOpener } from './formDialogOpener';
 import { UrlOpener, type UrlTarget } from './urlOpener';
+import { ClientActionOpener } from './clientActionOpener';
 import type { FormDialogRequest } from './formDialogRequest';
 
 describe('ActionService', () => {
@@ -19,12 +20,14 @@ describe('ActionService', () => {
   let dialogAnswers: unknown[];
   let toasts: string[];
   let links: [string, UrlTarget][];
+  let clientActions: [string, Record<string, unknown>][];
 
   beforeEach(() => {
     opened = [];
     dialogAnswers = [];
     toasts = [];
     links = [];
+    clientActions = [];
     const formDialog: FormDialogOpener = {
       open: (request: FormDialogRequest) => {
         opened.push(request);
@@ -39,6 +42,15 @@ describe('ActionService', () => {
     ComponentTesting.configure([
       { provide: FormDialogOpener, useValue: formDialog },
       { provide: ToastStore, useValue: toastStore },
+      {
+        provide: ClientActionOpener,
+        useValue: {
+          open: (tag: string, params: Record<string, unknown>) => {
+            clientActions.push([tag, params]);
+            return Promise.resolve(true);
+          },
+        },
+      },
       {
         provide: UrlOpener,
         useValue: {
@@ -72,6 +84,15 @@ describe('ActionService', () => {
       ['https://example.com/guide', 'new'],
       ['/reports/jobs/7/content', 'download'],
     ]);
+  });
+
+  it('hands the client actions it does not know to the ones modules register', async () => {
+    await TestBed.inject(ActionService).run({
+      type: 'ir.actions.client',
+      tag: 'mail_template_preview',
+      params: { template_id: 4 },
+    });
+    expect(clientActions).toEqual([['mail_template_preview', { template_id: 4 }]]);
   });
 
   it('shows a notification as a toast', async () => {

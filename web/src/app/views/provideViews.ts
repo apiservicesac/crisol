@@ -2,11 +2,14 @@ import type { Provider } from '@angular/core';
 import { FormDialogOpener } from '../core/actions/formDialogOpener';
 import { RegistryTokens } from '../core/registry/registryTokens';
 import { FormDialogLauncher } from './dialogs/formDialogLauncher';
+import { ClientActionOpener } from '../core/actions/clientActionOpener';
+import { ClientActionLauncher } from './dialogs/clientActionLauncher';
 import { provideFormWidgets } from './form/widgets/provideFormWidgets';
 
 export function provideViews(): Provider[] {
   return [
     { provide: FormDialogOpener, useClass: FormDialogLauncher },
+    { provide: ClientActionOpener, useClass: ClientActionLauncher },
     provideFormWidgets(),
     RegistryTokens.provideViewTypes([
       {

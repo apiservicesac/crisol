@@ -1,6 +1,7 @@
 import { InjectionToken, type Provider } from '@angular/core';
 import type { IconData } from './iconData';
 import type { AddonDefinition } from './addonDefinition';
+import type { ClientActionDefinition } from './clientActionDefinition';
 import type { FieldWidgetDefinition } from './fieldWidgetDefinition';
 import type { SettingsWidgetDefinition } from './settingsWidgetDefinition';
 import type { SystrayItemDefinition } from './systrayItemDefinition';
@@ -15,6 +16,7 @@ export class RegistryTokens {
   );
   static readonly appIcons = new InjectionToken<readonly Readonly<Record<string, IconData>>[]>('APP_ICONS');
   static readonly formChatter = new InjectionToken<readonly (readonly AddonDefinition[])[]>('FORM_CHATTER');
+  static readonly clientActions = new InjectionToken<readonly (readonly ClientActionDefinition[])[]>('CLIENT_ACTIONS');
 
   static provideFieldWidgets(definitions: readonly FieldWidgetDefinition[]): Provider {
     return { provide: RegistryTokens.fieldWidgets, useValue: definitions, multi: true };
@@ -38,5 +40,9 @@ export class RegistryTokens {
 
   static provideFormChatter(definition: AddonDefinition): Provider {
     return { provide: RegistryTokens.formChatter, useValue: [definition], multi: true };
+  }
+
+  static provideClientActions(definitions: readonly ClientActionDefinition[]): Provider {
+    return { provide: RegistryTokens.clientActions, useValue: definitions, multi: true };
   }
 }

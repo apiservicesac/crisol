@@ -38,6 +38,14 @@ export function provideMail(): Provider[] {
         load: () => import('./systray/messagesMenu').then((loaded) => loaded.MessagesMenu),
       },
     ]),
+    RegistryTokens.provideClientActions([
+      {
+        tag: 'mail_template_preview',
+        label: 'mail.templatePreview',
+        module,
+        load: () => import('./templates/templatePreviewDialog').then((loaded) => loaded.TemplatePreviewDialog),
+      },
+    ]),
     RegistryTokens.provideFormChatter({
       module,
       load: () => import('./chatter/chatterPanel').then((loaded) => loaded.ChatterPanel),

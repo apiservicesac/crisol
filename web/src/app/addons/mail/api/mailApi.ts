@@ -5,6 +5,7 @@ import { ServerJson } from '../../../core/api/serverJson';
 import type { ActivityGroup } from './activityGroup';
 import type { Composition, CompositionTemplate, RenderedComposition } from './composition';
 import type { InboxFeed } from './inboxFeed';
+import type { TemplatePreview } from './templatePreview';
 import type { FollowerSubtype } from './followerSubtype';
 import type { ThreadData } from './threadData';
 import { QueryKeys } from '../../../core/api/queryKeys';
@@ -137,6 +138,12 @@ export class MailApi {
     await this.queryClient.invalidateQueries({ queryKey: QueryKeys.records(MailApi.templateModel) });
     const templateId: unknown = ServerJson.isRecordObject(answer) ? answer['template_id'] : null;
     return typeof templateId === 'number' ? templateId : 0;
+  }
+
+  async previewTemplate(templateId: number, recordId: number, language: string): Promise<TemplatePreview> {
+    return ServerJson.trustServerJson<TemplatePreview>(
+      await this.call(MailApi.templateModel, 'preview', [templateId], { res_id: recordId, lang: language }),
+    );
   }
 
   private async createComposition(composition: Composition): Promise<number> {

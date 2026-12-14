@@ -81,6 +81,9 @@ export class MailComposerDialog {
       const rendered = await this.mailApi.renderTemplate(templateId, this.request.recordId);
       this.subject.set(rendered.subject);
       this.text.set(MessageBody.editableText(rendered.body));
+      const attached = new Set(this.attachments().map((attachment) => attachment.id));
+      const added = rendered.attachments.filter((attachment) => !attached.has(attachment.id));
+      this.attachments.update((current) => [...current, ...added]);
       const known = new Set(this.recipients().map(([id]) => id));
       const missing = rendered.partners.filter(([id]) => !known.has(id));
       this.recipients.update((recipients) => [...recipients, ...missing]);

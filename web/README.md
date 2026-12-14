@@ -59,6 +59,7 @@ entry names the server module it belongs to (`module`), so it only shows while t
 | `settingsWidgets` | A `<widget name="..."/>` of the settings form                                                    | `SettingsNode`                      |
 | `systrayItems`    | An icon of the navbar's systray                                                                  | `Systray`                           |
 | `formChatter`     | What a form shows beside its sheet for `<chatter/>`                                              | `FormView`                          |
+| `clientActions`   | A dialog for a client action tag a method answers (`mail_template_preview`)                      | `ClientActionLauncher`              |
 
 Routes go to Angular's `ROUTES` with `canMatch: [ModuleGuard.installed('<module>')]`, before `provideRouter`.
 

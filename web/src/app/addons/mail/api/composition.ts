@@ -12,6 +12,7 @@ export interface RenderedComposition {
   subject: string;
   body: string;
   partners: [number, string][];
+  attachments: ComposerAttachment[];
 }
 
 export interface ComposerAttachment {

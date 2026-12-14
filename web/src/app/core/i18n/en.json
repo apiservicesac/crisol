@@ -405,7 +405,16 @@
     "template": "Template",
     "noTemplate": "No template",
     "saveAsTemplate": "Save as new template",
-    "templateSaved": "The template was saved."
+    "templateSaved": "The template was saved.",
+    "templatePreview": "Template preview",
+    "sampleRecord": "Sample record",
+    "searchRecord": "Search a record…",
+    "language": "Language",
+    "recipientLanguage": "The recipient's language",
+    "from": "From",
+    "cc": "Cc",
+    "previewFailed": "The template could not be rendered for this record.",
+    "noSampleRecord": "There is no record of this model to preview the template with."
   },
   "signup": {
     "setPasswordTitle": "Create your password",

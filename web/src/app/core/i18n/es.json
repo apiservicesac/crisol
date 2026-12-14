@@ -405,7 +405,16 @@
     "template": "Plantilla",
     "noTemplate": "Sin plantilla",
     "saveAsTemplate": "Guardar como nueva plantilla",
-    "templateSaved": "Se guardó la plantilla."
+    "templateSaved": "Se guardó la plantilla.",
+    "templatePreview": "Vista previa de la plantilla",
+    "sampleRecord": "Registro de ejemplo",
+    "searchRecord": "Buscar un registro…",
+    "language": "Idioma",
+    "recipientLanguage": "El idioma del destinatario",
+    "from": "De",
+    "cc": "Cc",
+    "previewFailed": "No se pudo procesar la plantilla para este registro.",
+    "noSampleRecord": "No hay registros de este modelo para previsualizar la plantilla."
   },
   "signup": {
     "setPasswordTitle": "Crea tu contraseña",
