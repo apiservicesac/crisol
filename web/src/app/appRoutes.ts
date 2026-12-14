@@ -6,6 +6,7 @@ import { LoginPage } from './pages/login/loginPage';
 import { NotFoundPage } from './pages/notFound/notFoundPage';
 import { ResetPasswordPage } from './pages/resetPassword/resetPasswordPage';
 import { actionStackMatcher } from './core/router/actionStackMatcher';
+import { FlaggedRoutePreloading } from './core/router/flaggedRoutePreloading';
 import { unsavedChangesGuard } from './views/form/host/unsavedChangesGuard';
 
 export const appRoutes: Routes = [
@@ -22,6 +23,7 @@ export const appRoutes: Routes = [
   {
     matcher: actionStackMatcher,
     loadComponent: () => import('./pages/actionStack/actionStackPage').then((module) => module.ActionStackPage),
+    data: FlaggedRoutePreloading.data,
     canActivate: [sessionGuard],
     canDeactivate: [unsavedChangesGuard],
   },

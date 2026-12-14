@@ -24,6 +24,16 @@ describe('ActionStackPage', () => {
     }
   }
 
+  async function flushUntilListed(testing: ComponentTesting<ActionStackPage>): Promise<void> {
+    for (
+      let round = 0;
+      round < 20 && testing.queryAll('[data-screen="shown"] tr[crisol-list-row]').length === 0;
+      round++
+    ) {
+      await flush(testing);
+    }
+  }
+
   function shown(testing: ComponentTesting<ActionStackPage>): string {
     return testing
       .queryAll('[data-screen="shown"]')
@@ -33,7 +43,7 @@ describe('ActionStackPage', () => {
 
   it('keeps the list until the record has loaded, then shows the record complete', async () => {
     const testing = ComponentTesting.create(ActionStackPage, { stack: 'contacts' });
-    await flush(testing);
+    await flushUntilListed(testing);
     expect(testing.queryAll('[data-screen="shown"] tr[crisol-list-row]')).toHaveLength(2);
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
@@ -99,7 +109,7 @@ describe('ActionStackPage', () => {
 
   it('shows the next screen of the same app with its skeleton once it is late', async () => {
     const testing = ComponentTesting.create(ActionStackPage, { stack: 'contacts' });
-    await flush(testing);
+    await flushUntilListed(testing);
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     backend.server.route(`/models/${ContactsBackend.model}/read`, () => new Promise(() => undefined));
     testing.fixture.componentRef.setInput('stack', 'contacts/5');

@@ -3,6 +3,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter, type Routes } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query';
+import { AddonPreloader } from '../app/core/registry/addonPreloader';
 import { provideViews } from '../app/views/provideViews';
 
 /** The test bed of a component or service that talks to the (fake) server, and what a component renders. */
@@ -21,7 +22,7 @@ export class ComponentTesting<Component> {
     return new ComponentTesting(fixture);
   }
 
-  /** Translations answer their keys, the router has `routes` and queries do not retry. */
+  /** Translations answer their keys, the router has `routes`, queries do not retry and no code preloads behind the test. */
   static configure(providers: (Provider | EnvironmentProviders)[] = [], routes: Routes = []): void {
     ComponentTesting.useDesktop();
     TestBed.configureTestingModule({
@@ -30,6 +31,7 @@ export class ComponentTesting<Component> {
         provideRouter(routes),
         provideTanStackQuery(() => new QueryClient({ defaultOptions: { queries: { retry: false } } })),
         provideViews(),
+        { provide: AddonPreloader, useValue: { preloadWhenIdle: () => undefined } },
         ...providers,
       ],
     });

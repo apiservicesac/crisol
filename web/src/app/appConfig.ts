@@ -4,7 +4,14 @@ import {
   provideZonelessChangeDetection,
   type ApplicationConfig,
 } from '@angular/core';
-import { TitleStrategy, provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
+import {
+  TitleStrategy,
+  provideRouter,
+  withComponentInputBinding,
+  withPreloading,
+  withRouterConfig,
+} from '@angular/router';
+import { FlaggedRoutePreloading } from './core/router/flaggedRoutePreloading';
 import { provideTanStackQuery } from '@tanstack/angular-query';
 import { QueryClientFactory } from './core/api/queryClientFactory';
 import { TranslatedTitleStrategy } from './core/router/translatedTitleStrategy';
@@ -22,7 +29,12 @@ export const appConfig: ApplicationConfig = {
     { provide: ErrorHandler, useClass: ReportingErrorHandler },
     provideBase(),
     provideMail(),
-    provideRouter(appRoutes, withComponentInputBinding(), withRouterConfig({ paramsInheritanceStrategy: 'always' })),
+    provideRouter(
+      appRoutes,
+      withComponentInputBinding(),
+      withRouterConfig({ paramsInheritanceStrategy: 'always' }),
+      withPreloading(FlaggedRoutePreloading),
+    ),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
     provideTanStackQuery(() => QueryClientFactory.create()),
     provideI18n(),
