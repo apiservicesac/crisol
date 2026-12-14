@@ -104,7 +104,7 @@ export class ActionStackPage implements LeaveConfirmation {
       const requested = this.requested();
       if (requested) {
         untracked(() => {
-          this.screenSwitch.request(requested);
+          this.screenSwitch.request(requested, this.patienceFor(requested));
         });
       }
     });
@@ -117,6 +117,14 @@ export class ActionStackPage implements LeaveConfirmation {
       }
     }
     return true;
+  }
+
+  private patienceFor(screen: StackScreen): number {
+    const shown = this.screenSwitch.shown();
+    if (shown === null || shown.trail.length === 0 || this.appOf(shown.trail)?.id !== this.appOf(screen.trail)?.id) {
+      return 0;
+    }
+    return ScreenSwitch.patienceMilliseconds;
   }
 
   protected appOf(trail: readonly ResolvedStackEntry[]) {

@@ -13,6 +13,19 @@ export class NetworkDelay {
     });
   }
 
+  /** Holds every request until the answered function is called, as a server that has not answered yet. */
+  async hold(): Promise<() => void> {
+    let release: () => void = () => undefined;
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await this.page.route('**/*', async (route) => {
+      await released;
+      await route.continue();
+    });
+    return release;
+  }
+
   async remove(): Promise<void> {
     await this.page.unrouteAll({ behavior: 'ignoreErrors' });
   }

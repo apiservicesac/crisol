@@ -68,4 +68,15 @@ test.describe('responsiveness', () => {
     };
     expect(await delay.roundTrips(openRecord, 'crisol-form-view')).toBeLessThanOrEqual(roundTripBudget.record);
   });
+
+  test('shows an app at once, with its skeleton, while the server has not answered', async ({ page }) => {
+    await new CrisolSession(page).signIn();
+    const release = await delay.hold();
+    await page.locator('crisol-home-page nav a', { hasText: 'Contacts' }).click();
+    const shown = page.locator('[data-screen="shown"][aria-busy="true"]');
+    await expect(shown.locator('crisol-app-toggle')).toContainText('Contacts', { timeout: 300 });
+    await expect(shown.locator('crisol-skeleton').first()).toBeVisible({ timeout: 300 });
+    release();
+    await expect(page.locator('[data-screen="shown"][aria-busy="false"] crisol-action-page')).toBeVisible();
+  });
 });
