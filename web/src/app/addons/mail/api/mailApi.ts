@@ -19,7 +19,7 @@ export interface MessageDraft {
 
 @Injectable({ providedIn: 'root' })
 export class MailApi {
-  static readonly pollMilliseconds = 30_000;
+  static readonly pollMilliseconds = 300_000;
   static readonly notificationModel = 'mail.notification';
   static readonly activityModel = 'mail.activity';
   static readonly scheduledMessageModel = 'mail.scheduled.message';

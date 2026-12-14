@@ -1,6 +1,7 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
 import { QueryKeys } from '../api/queryKeys';
+import { BusService } from '../bus/busService';
 import { SessionApi } from '../api/sessionApi';
 import { SignupApi } from '../api/signupApi';
 import type { SecondFactorChallenge } from '../api/types/secondFactorChallenge';
@@ -11,6 +12,7 @@ export class SessionStore {
   private readonly sessionApi = inject(SessionApi);
   private readonly signupApi = inject(SignupApi);
   private readonly queryClient = inject(QueryClient);
+  private readonly bus = inject(BusService);
   private readonly session = injectQuery(() => ({ ...this.sessionApi.sessionQuery(), enabled: false }));
 
   readonly user = computed(() => this.session.data()?.user ?? null);
@@ -63,6 +65,7 @@ export class SessionStore {
   }
 
   async logout(): Promise<void> {
+    this.bus.stop();
     await this.sessionApi.logout().catch(() => undefined);
     this.forgetOtherQueries();
     await this.queryClient.resetQueries({ queryKey: QueryKeys.session() });

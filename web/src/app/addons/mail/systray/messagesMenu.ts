@@ -9,6 +9,7 @@ import { Avatar } from '../../../design/avatar/avatar';
 import { NavEntry } from '../../../design/navEntry/navEntry';
 import { Popover } from '../../../design/popover/popover';
 import { MailApi } from '../api/mailApi';
+import { MailBusEvents } from '../api/mailBusEvents';
 import type { InboxNotification } from '../api/inboxFeed';
 
 @Component({
@@ -75,6 +76,7 @@ export class MessagesMenu {
   private static readonly shownCount = 8;
 
   private readonly mailApi = inject(MailApi);
+  private readonly busEvents = inject(MailBusEvents);
   private readonly contentUrls = inject(ContentUrls);
   private readonly recordLinks = inject(RecordLinks);
   private readonly dates = inject(DateTimeFormatter);
@@ -86,6 +88,9 @@ export class MessagesMenu {
     (this.inbox.data()?.notifications ?? []).slice(0, MessagesMenu.shownCount),
   );
 
+  constructor() {
+    this.busEvents.listen();
+  }
   protected author(notification: InboxNotification): string {
     return notification.author ? notification.author[1] : '—';
   }

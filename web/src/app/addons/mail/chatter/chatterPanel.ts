@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DateTimeFormatter } from '../../../core/format/dateTimeFormatter';
 import { ActionContext } from '../../../core/actions/actionContext';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { MailApi } from '../api/mailApi';
+import { MailBusEvents } from '../api/mailBusEvents';
 import { Button } from '../../../design/button/button';
 import { Icon } from '../../../design/icon/icon';
 import { Skeleton } from '../../../design/skeleton/skeleton';
@@ -45,6 +46,7 @@ export class ChatterPanel {
   static readonly scheduleForm = 'mail.mail_activity_schedule_view_form';
 
   private readonly mailApi = inject(MailApi);
+  private readonly busEvents = inject(MailBusEvents);
   private readonly actionService = inject(ActionService);
   private readonly dates = inject(DateTimeFormatter);
   private readonly transloco = inject(TranslocoService);
@@ -62,6 +64,12 @@ export class ChatterPanel {
 
   constructor() {
     ScreenLoads.holdWhile(computed(() => this.thread.isLoading()));
+    effect((onCleanup) => {
+      const recordId = this.recordId();
+      if (recordId !== null) {
+        onCleanup(this.busEvents.watchRecord(this.model(), recordId));
+      }
+    });
   }
   protected readonly messageDays = computed(() =>
     ChatterDays.groupByDay(this.thread.data()?.messages ?? [], (date) => this.dates.relativeDay(date)),
