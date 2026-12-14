@@ -295,9 +295,9 @@
                                         <field name="zip" placeholder="ZIP" class="o_address_zip"/>
                                         <field name="country_id" placeholder="Country" class="o_address_country"/>
                                     </div>
-                                    <field name="vat"/>
-                                    <field name="company_registry"/>
-                                    <field name="currency_id"/>
+                                    <field name="vat" readonly="parent_id"/>
+                                    <field name="company_registry" readonly="parent_id"/>
+                                    <field name="currency_id" readonly="parent_id"/>
                                 </group>
                                 <group name="communication">
                                     <field name="phone"/>
@@ -308,8 +308,16 @@
                                 </group>
                             </group>
                         </page>
-                        <page string="Branches" name="branches">
-                            <field name="child_ids" nolabel="1"/>
+                        <page string="Branches" name="branches" invisible="parent_id">
+                            <p class="text-muted">Branches share the tax ID, the currency and the document layout of the parent company; each one has its own address, users and documents.</p>
+                            <field name="child_ids" nolabel="1" context="{'default_parent_id': id}">
+                                <list string="Branches">
+                                    <field name="name" string="Branch"/>
+                                    <field name="city"/>
+                                    <field name="vat"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
                         </page>
                         <page string="Bank Accounts" name="bank_accounts">
                             <field name="bank_ids" nolabel="1"/>
@@ -317,11 +325,11 @@
                         <page string="Document Layout" name="document_layout">
                             <group>
                                 <group name="layout">
-                                    <field name="external_report_layout_id"/>
-                                    <field name="font"/>
-                                    <field name="primary_color"/>
-                                    <field name="secondary_color"/>
-                                    <field name="layout_background"/>
+                                    <field name="external_report_layout_id" readonly="parent_id"/>
+                                    <field name="font" readonly="parent_id"/>
+                                    <field name="primary_color" readonly="parent_id"/>
+                                    <field name="secondary_color" readonly="parent_id"/>
+                                    <field name="layout_background" readonly="parent_id"/>
                                     <field name="layout_background_image" invisible="layout_background != 'Custom'"/>
                                 </group>
                                 <group name="texts">

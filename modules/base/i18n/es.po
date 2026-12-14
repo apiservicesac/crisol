@@ -2858,6 +2858,11 @@ msgid "Bragança"
 msgstr "Braganza"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
+msgid "Branch"
+msgstr "Sucursal"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__child_ids
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
 msgid "Branches"
@@ -2867,6 +2872,16 @@ msgstr "Sucursales"
 #: model:ir.model.fields,help:base.field_res_company__child_ids
 msgid "Branches of the company"
 msgstr "Sucursales de la compañía"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
+msgid ""
+"Branches share the tax ID, the currency and the document layout of the "
+"parent company; each one has its own address, users and documents."
+msgstr ""
+"Las sucursales comparten la identificación fiscal, la moneda y el diseño de "
+"documentos de la compañía matriz; cada una tiene su dirección, sus usuarios "
+"y sus documentos."
 
 #. module: base
 #: model:res.country.state,name:base.state_de_bb

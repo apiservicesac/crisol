@@ -22,6 +22,12 @@ async fn companies_are_contacts_with_branches_and_bank_accounts() {
     assert_eq!(main_values.get("name"), Some(&Value::from("My Company")));
     assert_eq!(main_values.get("is_company"), Some(&Value::Boolean(true)));
 
+    main.write(
+        &mut environment,
+        FieldValues::new().with("vat", "20123456789"),
+    )
+    .await
+    .unwrap();
     let branches = environment
         .create(
             "res.company",
@@ -29,7 +35,6 @@ async fn companies_are_contacts_with_branches_and_bank_accounts() {
                 FieldValues::new()
                     .with("name", "My Company (Lima)")
                     .with("street", "Av. Arequipa 123")
-                    .with("vat", "20123456789")
                     .with("parent_id", main.ids()[0]),
             ],
         )
@@ -85,5 +90,78 @@ async fn companies_are_contacts_with_branches_and_bank_accounts() {
     assert!(
         matches!(accounts[0].get("bank_ids"), Some(Value::Ids(ids)) if ids.len() == 1),
         "the company's bank accounts are its contact's"
+    );
+}
+
+#[tokio::test]
+async fn branches_share_the_tax_data_and_layout_of_their_root_company() {
+    let database = TestDatabase::with_modules("base_branch_shared_data", &[&BaseModule]).await;
+    let mut environment = database.environment().await;
+    let root = environment
+        .create(
+            "res.company",
+            vec![
+                FieldValues::new()
+                    .with("name", "Andes Trading S.A.C.")
+                    .with("vat", "20512345678")
+                    .with("primary_color", "#1f6f5c"),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let branch = environment
+        .create(
+            "res.company",
+            vec![
+                FieldValues::new()
+                    .with("name", "Andes Trading — Trujillo")
+                    .with("parent_id", root),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let shared = |rows: Vec<FieldValues>, field: &str| rows[0].get(field).cloned();
+    let rows = environment
+        .browse("res.company", vec![branch])
+        .read(&mut environment, &["vat", "primary_color"])
+        .await
+        .unwrap();
+    assert_eq!(
+        shared(rows.clone(), "vat"),
+        Some(Value::from("20512345678"))
+    );
+    assert_eq!(shared(rows, "primary_color"), Some(Value::from("#1f6f5c")));
+
+    environment
+        .browse("res.company", vec![root])
+        .write(
+            &mut environment,
+            FieldValues::new().with("vat", "20598765432"),
+        )
+        .await
+        .unwrap();
+    environment
+        .browse("res.company", vec![branch])
+        .write(
+            &mut environment,
+            FieldValues::new().with("primary_color", "#000000"),
+        )
+        .await
+        .unwrap();
+    let rows = environment
+        .browse("res.company", vec![branch])
+        .read(&mut environment, &["vat", "primary_color"])
+        .await
+        .unwrap();
+    assert_eq!(
+        shared(rows.clone(), "vat"),
+        Some(Value::from("20598765432"))
+    );
+    assert_eq!(
+        shared(rows, "primary_color"),
+        Some(Value::from("#1f6f5c")),
+        "a branch keeps the layout of its root company"
     );
 }

@@ -1,5 +1,6 @@
 mod actions;
 mod attachments;
+mod companies;
 mod currencies;
 mod languages;
 mod mail_servers;
@@ -19,6 +20,7 @@ pub use actions::{
     ActionResponse, DisplayNotification, NotificationKind, UrlResponse, UrlTarget, WindowResponse,
 };
 pub use attachments::AttachmentDetailsExtension;
+pub use companies::BranchSharedData;
 pub use currencies::{CompanyRates, CurrencyFormat};
 pub use languages::{LanguageActivation, LanguageFormats, TimezoneOffset, Timezones};
 pub use mail_servers::MailServerSettings;

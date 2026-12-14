@@ -41,11 +41,12 @@ use crate::routes::{
 };
 use crate::services::{
     AdditionalIdentifiers, AdditionalIdentifiersCheck, AddressFormatProcessor, ApiKeyDuration,
-    AttachmentDetailsExtension, AttachmentRule, BaseUrlRecorder, DecimalPrecisions, DefaultValues,
-    DeviceTracker, FieldAccessLink, IdentityCheck, LanguageActivation, NewUserGroups, PartnerMerge,
-    PasswordReset, RecordCreateHandler, RecordDuplicateHandler, RecordUpdateHandler,
-    ReportRenderer, ServerActionHandlers, ServerActionRunner, SessionDetails, UserIdentity,
-    UserSettingsCreator, VatLabelProcessor, WebhookHandler,
+    AttachmentDetailsExtension, AttachmentRule, BaseUrlRecorder, BranchSharedData,
+    DecimalPrecisions, DefaultValues, DeviceTracker, FieldAccessLink, IdentityCheck,
+    LanguageActivation, NewUserGroups, PartnerMerge, PasswordReset, RecordCreateHandler,
+    RecordDuplicateHandler, RecordUpdateHandler, ReportRenderer, ServerActionHandlers,
+    ServerActionRunner, SessionDetails, UserIdentity, UserSettingsCreator, VatLabelProcessor,
+    WebhookHandler,
 };
 
 pub struct BaseModule;
@@ -208,6 +209,7 @@ impl BaseModule {
         registry.record_observer(Arc::new(LanguageActivation));
         registry.record_observer(Arc::new(UserSettingsCreator));
         registry.record_observer(Arc::new(AdditionalIdentifiersCheck));
+        registry.record_observer(Arc::new(BranchSharedData));
         Identities::register(registry, UserIdentity);
         ServerActionHandlers::register(registry, RecordUpdateHandler);
         ServerActionHandlers::register(registry, RecordCreateHandler);
