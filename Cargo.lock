@@ -681,6 +681,7 @@ dependencies = [
  "crisol-module-auth-totp",
  "crisol-module-auth-totp-mail",
  "crisol-module-base",
+ "crisol-module-base-address-extended",
  "crisol-module-base-import",
  "crisol-module-bus",
  "crisol-module-l10n-pe",
@@ -883,6 +884,21 @@ dependencies = [
  "tokio",
  "tracing",
  "url",
+]
+
+[[package]]
+name = "crisol-module-base-address-extended"
+version = "0.1.0"
+dependencies = [
+ "crisol-core",
+ "crisol-loader",
+ "crisol-macros",
+ "crisol-module-base",
+ "crisol-orm",
+ "crisol-testkit",
+ "crisol-views",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="view_res_country_extended_form" model="ir.ui.view">
+        <field name="name">res.country.extended.form</field>
+        <field name="model">res.country</field>
+        <field name="inherit_id" ref="base.view_country_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='address_format']" position="after">
+                <field name="street_format" placeholder="%(street_name)s %(street_number)s/%(street_number2)s"/>
+                <field name="enforce_cities"/>
+            </xpath>
+        </field>
+    </record>
+</crisol>

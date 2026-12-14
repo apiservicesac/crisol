@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="grant_city_user" model="crisol.grant">
+        <field name="name">Cities for users</field>
+        <field name="model">res.city</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_city_manager" model="crisol.grant">
+        <field name="name">Cities for contact managers</field>
+        <field name="model">res.city</field>
+        <field name="group_id" ref="base.group_partner_manager"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+</crisol>

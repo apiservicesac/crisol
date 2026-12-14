@@ -1,0 +1,15 @@
+name = "base_address_extended"
+version = "0.1.0"
+summary = "Street name and numbers, and cities as records"
+shortdesc = "Extended Addresses"
+description = "Split the street into name, number and door number following each country's format, and pick the city from a list of cities where the country requires it."
+author = "Crisol"
+category = "Hidden/Tools"
+license = "Other OSI approved licence"
+icon = "map-pin"
+depends = ["base"]
+data = [
+    "security/base_address_extended_security.xml",
+    "views/res_city_views.xml",
+    "views/res_country_views.xml",
+]
