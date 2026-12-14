@@ -18,8 +18,9 @@ export interface GraphLine {
 }
 
 export interface GraphSlice {
-  path: string;
   category: number;
+  length: number;
+  offset: number;
 }
 
 export interface GraphFrame {
@@ -32,7 +33,8 @@ export interface GraphFrame {
 }
 
 export class GraphChart {
-  static readonly frame: GraphFrame = { width: 960, height: 360, left: 64, right: 16, top: 16, bottom: 48 };
+  static readonly frame: GraphFrame = { width: 960, height: 380, left: 72, right: 16, top: 24, bottom: 48 };
+  static readonly circumference = 2 * Math.PI * 90;
   readonly categories: GraphCategory[];
   readonly series: GraphSeries[];
 
@@ -164,25 +166,30 @@ export class GraphChart {
     if (total <= 0) {
       return [];
     }
-    const frame = GraphChart.frame;
-    const centerX = frame.width / 2;
-    const centerY = (frame.height - frame.bottom + frame.top) / 2;
-    const radius = (frame.height - frame.top - frame.bottom) / 2;
-    let angle = -Math.PI / 2;
+    let offset = 0;
     return values.flatMap((value, category) => {
       if (value <= 0) {
         return [];
       }
-      const sweep = (value / total) * Math.PI * 2;
-      const end = angle + sweep;
-      const path =
-        sweep >= Math.PI * 2 - 1e-9
-          ? `M ${centerX - radius} ${centerY} a ${radius} ${radius} 0 1 0 ${radius * 2} 0 a ${radius} ${radius} 0 1 0 ${-radius * 2} 0`
-          : `M ${centerX} ${centerY} L ${centerX + radius * Math.cos(angle)} ${centerY + radius * Math.sin(angle)} ` +
-            `A ${radius} ${radius} 0 ${sweep > Math.PI ? 1 : 0} 1 ${centerX + radius * Math.cos(end)} ${centerY + radius * Math.sin(end)} Z`;
-      angle = end;
-      return [{ path, category }];
+      const length = (value / total) * GraphChart.circumference;
+      const slice = { category, length, offset };
+      offset += length;
+      return [slice];
     });
+  }
+
+  total(): number {
+    return this.categories.reduce((sum, _, category) => sum + Math.max(0, this.series[0]?.values[category] ?? 0), 0);
+  }
+
+  area(line: GraphLine): string {
+    const first = line.points[0];
+    const last = line.points.at(-1);
+    if (!first || !last) {
+      return '';
+    }
+    const base = this.y(0, false);
+    return `M${line.points.map((point) => `${point.x},${point.y}`).join('L')}L${last.x},${base}L${first.x},${base}Z`;
   }
 
   private maximum(stacked: boolean): number {

@@ -1,54 +1,32 @@
-<div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
+<div class="flex flex-wrap items-center gap-2.5 px-5 pt-3.5 pb-4">
   <crisol-measure-menu [choices]="measureChoices()" [selected]="[measure()]" (chosen)="measure.set($event)" />
-  <div class="flex items-center gap-1">
-    @for (option of chartTypes; track option.type) {
-      <button
-        crisol-button
-        type="button"
-        variant="secondary"
-        [icon]="option.icon"
-        [pressed]="chartType() === option.type"
-        [attr.aria-label]="'aggregation.' + option.type | transloco"
-        [attr.title]="'aggregation.' + option.type | transloco"
-        (click)="chartType.set(option.type)"
-      ></button>
-    }
-    @if (chartType() !== 'pie') {
-      <span class="mx-1 h-5 border-l border-line"></span>
-      <button
-        crisol-button
-        type="button"
-        variant="secondary"
-        icon="sortAscending"
-        [pressed]="order() === 'asc'"
-        [attr.aria-label]="'aggregation.ascending' | transloco"
-        [attr.title]="'aggregation.ascending' | transloco"
-        (click)="toggleOrder('asc')"
-      ></button>
-      <button
-        crisol-button
-        type="button"
-        variant="secondary"
-        icon="sortDescending"
-        [pressed]="order() === 'desc'"
-        [attr.aria-label]="'aggregation.descending' | transloco"
-        [attr.title]="'aggregation.descending' | transloco"
-        (click)="toggleOrder('desc')"
-      ></button>
-    }
-    @if (chartType() === 'bar') {
-      <button
-        crisol-button
-        type="button"
-        variant="secondary"
-        icon="groupBy"
-        [pressed]="stacked()"
-        (click)="stacked.set(!stacked())"
-      >
-        {{ 'aggregation.stacked' | transloco }}
-      </button>
-    }
-  </div>
+  <crisol-segmented-control
+    [options]="chartTypes()"
+    [value]="chartType()"
+    [label]="'aggregation.chartType' | transloco"
+    (changed)="chooseChart($event)"
+  />
+  @if (chartType() !== 'pie') {
+    <crisol-segmented-control
+      [options]="orders()"
+      [value]="order() ?? ''"
+      [label]="'aggregation.order' | transloco"
+      (changed)="toggleOrder($event)"
+    />
+  }
+  @if (chartType() === 'bar' && (chart()?.series?.length ?? 0) > 1) {
+    <button
+      crisol-button
+      type="button"
+      variant="secondary"
+      size="sm"
+      [pressed]="stacked()"
+      (click)="stacked.set(!stacked())"
+    >
+      {{ 'aggregation.stacked' | transloco }}
+    </button>
+  }
+  <span class="ml-auto text-sm text-muted">{{ caption() }}</span>
 </div>
 @if (failed()) {
   <crisol-empty-state icon="error" tone="danger" [title]="'aggregation.failed' | transloco" />
@@ -56,50 +34,80 @@
   @if (chart.categories.length === 0) {
     <crisol-empty-state icon="graph" [title]="'aggregation.noData' | transloco" />
   } @else {
-    <div class="px-4 pb-6 transition-opacity duration-150" [class.opacity-60]="stale()">
-      <svg
-        class="block h-auto w-full text-muted"
-        role="img"
-        [attr.viewBox]="'0 0 ' + frame.width + ' ' + frame.height"
-        [attr.aria-label]="measureLabel()"
-      >
-        @if (chartType() === 'pie') {
-          @for (slice of chart.slices(); track slice.category) {
-            <path
-              class="cursor-pointer stroke-surface hover:opacity-85"
-              stroke-width="2"
-              [attr.d]="slice.path"
-              [style.fill]="color(slice.category)"
-              (click)="drill(chart, 0, slice.category)"
-            >
-              <title>
-                {{ chart.categories[slice.category]?.label }}:
-                {{ formatValue(chart.series[0]?.values?.[slice.category] ?? 0) }}
-              </title>
-            </path>
-          }
-        } @else {
-          @for (tick of chart.ticks(chartType() === 'bar' && stacked()); track tick) {
+    <div class="px-5 pb-18 transition-opacity duration-150" [class.opacity-60]="stale()">
+      @if (chartType() === 'pie') {
+        <div class="flex flex-wrap items-center gap-10">
+          <svg class="size-70 shrink-0" viewBox="0 0 240 240" role="img" [attr.aria-label]="caption()">
+            @for (slice of chart.slices(); track slice.category) {
+              <circle
+                class="cursor-pointer hover:opacity-85"
+                r="90"
+                cx="120"
+                cy="120"
+                fill="none"
+                stroke-width="44"
+                transform="rotate(-90 120 120)"
+                [attr.stroke-dasharray]="slice.length + ' ' + circumference"
+                [attr.stroke-dashoffset]="-slice.offset"
+                [style.stroke]="color(slice.category)"
+                (click)="drill(chart, 0, slice.category)"
+              >
+                <title>
+                  {{ chart.categories[slice.category]?.label }}:
+                  {{ formatValue(chart.series[0]?.values?.[slice.category] ?? 0) }}
+                </title>
+              </circle>
+            }
+            <text x="120" y="116" text-anchor="middle" class="fill-ink text-[20px] font-semibold">
+              {{ formatValue(chart.total()) }}
+            </text>
+            <text x="120" y="136" text-anchor="middle" class="fill-muted text-[11px]">{{ measureLabel() }}</text>
+          </svg>
+          <ul class="m-0 grid min-w-65 list-none gap-2 p-0 text-sm">
+            @for (category of chart.categories; track category.key; let index = $index) {
+              <li class="grid grid-cols-[14px_minmax(0,1fr)_auto] items-center gap-2.5">
+                <span class="size-3.5 rounded-full" [style.background]="color(index)"></span>
+                <span class="truncate">{{ category.label }}</span>
+                <b class="font-medium tabular-nums">{{ formatValue(chart.series[0]?.values?.[index] ?? 0) }}</b>
+              </li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <svg
+          class="block h-auto w-full text-subtle"
+          role="img"
+          [attr.viewBox]="'0 0 ' + frame.width + ' ' + frame.height"
+          [attr.aria-label]="caption()"
+        >
+          @for (tick of chart.ticks(stackedBars()); track tick) {
             <line
               class="stroke-line"
               [attr.x1]="frame.left"
               [attr.x2]="frame.width - frame.right"
-              [attr.y1]="chart.y(tick, chartType() === 'bar' && stacked())"
-              [attr.y2]="chart.y(tick, chartType() === 'bar' && stacked())"
+              [attr.y1]="chart.y(tick, stackedBars())"
+              [attr.y2]="chart.y(tick, stackedBars())"
             />
             <text
-              class="fill-current text-[12px]"
+              class="fill-current text-[11px] tabular-nums"
               text-anchor="end"
               dominant-baseline="middle"
               [attr.x]="frame.left - 8"
-              [attr.y]="chart.y(tick, chartType() === 'bar' && stacked())"
+              [attr.y]="chart.y(tick, stackedBars())"
             >
               {{ formatValue(tick) }}
             </text>
           }
+          <line
+            class="stroke-line"
+            [attr.x1]="frame.left"
+            [attr.x2]="frame.left"
+            [attr.y1]="frame.top"
+            [attr.y2]="frame.height - frame.bottom"
+          />
           @for (category of chart.categories; track category.key; let index = $index) {
             <text
-              class="fill-current text-[12px]"
+              class="fill-muted text-[11.5px]"
               text-anchor="middle"
               [attr.x]="chart.bandCenter(index)"
               [attr.y]="frame.height - frame.bottom + 20"
@@ -109,15 +117,15 @@
             </text>
           }
           @if (chartType() === 'bar') {
-            @for (bar of chart.bars(stacked()); track $index) {
+            @for (bar of chart.bars(stackedBars()); track $index) {
               <rect
-                class="cursor-pointer hover:opacity-85"
-                rx="2"
+                class="cursor-pointer hover:brightness-90"
+                rx="3"
                 [attr.x]="bar.x"
                 [attr.y]="bar.y"
                 [attr.width]="bar.width"
                 [attr.height]="bar.height"
-                [style.fill]="color(bar.series)"
+                [style.fill]="seriesColor(chart, bar.series)"
                 (click)="drill(chart, bar.series, bar.category)"
               >
                 <title>
@@ -125,22 +133,36 @@
                   {{ formatValue(chart.series[bar.series]?.values?.[bar.category] ?? 0) }}
                 </title>
               </rect>
+              @if (chart.series.length === 1) {
+                <text
+                  class="fill-muted text-[11.5px] tabular-nums"
+                  text-anchor="middle"
+                  [attr.x]="bar.x + bar.width / 2"
+                  [attr.y]="bar.y - 6"
+                >
+                  {{ formatValue(chart.series[0]?.values?.[bar.category] ?? 0) }}
+                </text>
+              }
             }
           } @else {
             @for (line of chart.lines(); track line.series) {
+              @if (chart.series.length === 1) {
+                <path [attr.d]="chart.area(line)" [style.fill]="areaColor(chart, line.series)" />
+              }
               <polyline
                 fill="none"
                 stroke-width="2.5"
                 [attr.points]="line.points.map((point) => point.x + ',' + point.y).join(' ')"
-                [style.stroke]="color(line.series)"
+                [style.stroke]="seriesColor(chart, line.series)"
               />
               @for (point of line.points; track point.category) {
                 <circle
-                  class="cursor-pointer"
+                  class="cursor-pointer fill-surface"
                   r="4"
+                  stroke-width="2"
                   [attr.cx]="point.x"
                   [attr.cy]="point.y"
-                  [style.fill]="color(line.series)"
+                  [style.stroke]="seriesColor(chart, line.series)"
                   (click)="drill(chart, line.series, point.category)"
                 >
                   <title>
@@ -151,32 +173,20 @@
               }
             }
           }
-          <line
-            class="stroke-line-strong"
-            [attr.x1]="frame.left"
-            [attr.x2]="frame.width - frame.right"
-            [attr.y1]="frame.height - frame.bottom"
-            [attr.y2]="frame.height - frame.bottom"
-          />
+        </svg>
+        @if (chart.series.length > 1) {
+          <ul class="mt-3 flex list-none flex-wrap justify-center gap-x-5 gap-y-1.5 p-0 text-sm text-muted">
+            @for (series of chart.series; track series.key; let index = $index) {
+              <li class="flex items-center gap-1.5">
+                <span class="size-3.5 rounded-full" [style.background]="seriesColor(chart, index)"></span
+                >{{ series.label }}
+              </li>
+            }
+          </ul>
         }
-      </svg>
-      <ul class="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-muted">
-        @if (chartType() === 'pie') {
-          @for (category of chart.categories; track category.key; let index = $index) {
-            <li class="flex items-center gap-1.5">
-              <span class="size-3 rounded-sm" [style.background]="color(index)"></span>{{ category.label }}
-            </li>
-          }
-        } @else {
-          @for (series of chart.series; track series.key; let index = $index) {
-            <li class="flex items-center gap-1.5">
-              <span class="size-3 rounded-sm" [style.background]="color(index)"></span>{{ series.label }}
-            </li>
-          }
-        }
-      </ul>
+      }
     </div>
   }
 } @else if (loading()) {
-  <div class="px-4 pb-6"><div class="h-72 animate-pulse rounded-md bg-sunken"></div></div>
+  <div class="px-5 pb-6"><div class="h-72 animate-pulse rounded-md bg-sunken"></div></div>
 }

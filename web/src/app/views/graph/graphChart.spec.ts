@@ -41,5 +41,16 @@ describe('GraphChart', () => {
     const lima = chart.bars(true).filter((bar) => bar.category === 0);
     expect(lima[1]?.y).toBeLessThan(lima[0]?.y ?? 0);
     expect(new GraphChart([group(['Lima'], ['Lima'], 0)], 1, '__count', 'Count', null).slices()).toEqual([]);
+    const pie = new GraphChart(
+      [group(['Lima'], ['Lima'], 1), group(['Cusco'], ['Cusco'], 3)],
+      1,
+      '__count',
+      'Count',
+      null,
+    );
+    const slices = pie.slices();
+    expect(pie.total()).toBe(4);
+    expect(slices[1]?.offset).toBeCloseTo(GraphChart.circumference / 4);
+    expect(slices[1]?.length).toBeCloseTo((GraphChart.circumference * 3) / 4);
   });
 });

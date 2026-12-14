@@ -37,7 +37,7 @@ type PivotAxisName = 'rows' | 'columns';
   selector: 'crisol-pivot-view',
   imports: [Button, EmptyState, MeasureMenu, PivotHeaderButton, TranslocoPipe],
   templateUrl: './pivotView.html',
-  host: { class: 'block' },
+  host: { class: 'block min-h-full border-t border-line bg-surface' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PivotView {
@@ -117,6 +117,11 @@ export class PivotView {
   protected format(cell: PivotCell, measureIndex: number): string {
     const measure = this.measures()[measureIndex % this.measures().length] ?? Measures.count;
     return cell.value === null ? '' : this.numbers.format(cell.value, Measures.decimals(measure, this.fields()));
+  }
+
+  protected isTotalColumn(cellIndex: number): boolean {
+    const leaf = this.table()?.columnLeaves[Math.floor(cellIndex / Math.max(1, this.measures().length))];
+    return leaf?.total ?? false;
   }
 
   protected toggleMeasure(measure: string): void {

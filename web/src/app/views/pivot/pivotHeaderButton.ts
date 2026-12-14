@@ -15,10 +15,10 @@ export interface GroupableField {
   imports: [Icon, MenuItem, MenuPanel, MenuTrigger],
   template: `
     @if (header().total) {
-      <span class="font-medium">{{ header().label }}</span>
+      <span>{{ header().label }}</span>
     } @else if (needsGroupBy()) {
       <button type="button" [class]="buttonClasses" ngMenuTrigger [menu]="panel.menu">
-        <crisol-icon name="expandGroup" [size]="14" class="text-muted" />{{ header().label }}
+        <crisol-icon name="chevronRight" [size]="14" class="text-muted" />{{ header().label }}
       </button>
       <crisol-menu-panel #panel width="min-w-48" (itemSelected)="choose($event)">
         @for (field of groupableFields(); track field.key) {
@@ -27,7 +27,7 @@ export interface GroupableField {
       </crisol-menu-panel>
     } @else {
       <button type="button" [class]="buttonClasses" (click)="toggled.emit()">
-        <crisol-icon [name]="header().expanded ? 'collapseGroup' : 'expandGroup'" [size]="14" class="text-muted" />{{
+        <crisol-icon [name]="header().expanded ? 'chevronDown' : 'chevronRight'" [size]="14" class="text-muted" />{{
           header().label
         }}
       </button>
@@ -44,7 +44,7 @@ export class PivotHeaderButton {
   readonly grouped = output<string>();
 
   protected readonly buttonClasses =
-    'inline-flex max-w-72 items-center gap-1.5 truncate rounded-sm px-1 py-0.5 text-left font-medium ' +
+    'inline-flex max-w-72 items-center gap-1 truncate rounded-sm px-1 py-0.5 text-left font-[inherit] ' +
     'text-ink transition-colors duration-100 hover:bg-hover';
   protected readonly needsGroupBy = computed(
     () => !this.header().expanded && this.header().depth >= this.groupByCount(),

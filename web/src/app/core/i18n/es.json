@@ -754,7 +754,7 @@
     "measures": "Medidas",
     "count": "Cantidad",
     "total": "Total",
-    "swapAxes": "Intercambiar ejes",
+    "swapAxes": "Invertir ejes",
     "expandAll": "Expandir todo",
     "failed": "No se pudieron cargar los datos.",
     "noData": "No hay datos para mostrar",
@@ -763,6 +763,10 @@
     "pie": "Gráfico circular",
     "ascending": "Ascendente",
     "descending": "Descendente",
-    "stacked": "Apilado"
+    "stacked": "Apilado",
+    "download": "Descargar",
+    "chartType": "Tipo de gráfico",
+    "order": "Orden",
+    "caption": "{{measure}} por {{groupBy}}"
   }
 }

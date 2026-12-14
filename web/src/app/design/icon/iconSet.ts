@@ -8,8 +8,6 @@ import {
   ChartPie,
   ChevronsUpDown,
   Grid3x3,
-  SquareMinus,
-  SquarePlus,
   Archive,
   ArchiveArrowUp,
   ArrowDown,
@@ -176,8 +174,6 @@ export const uiIcons = {
   chartPie: ChartPie,
   swapAxes: ArrowLeftRight,
   expandAll: ChevronsUpDown,
-  expandGroup: SquarePlus,
-  collapseGroup: SquareMinus,
   sortDescending: ArrowDownWideNarrow,
   sortAscending: ArrowUpNarrowWide,
 } satisfies Record<string, IconData>;

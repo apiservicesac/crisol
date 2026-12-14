@@ -1,40 +1,38 @@
-<div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
+<div class="flex flex-wrap items-center gap-2.5 px-5 pt-3.5 pb-4">
   <crisol-measure-menu [choices]="measureChoices()" [selected]="measures()" (chosen)="toggleMeasure($event)" />
-  <div class="flex items-center gap-1">
-    <button
-      crisol-button
-      type="button"
-      variant="light"
-      icon="swapAxes"
-      [attr.aria-label]="'aggregation.swapAxes' | transloco"
-      [attr.title]="'aggregation.swapAxes' | transloco"
-      (click)="swapAxes()"
-    ></button>
-    <button
-      crisol-button
-      type="button"
-      variant="light"
-      icon="expandAll"
-      [attr.aria-label]="'aggregation.expandAll' | transloco"
-      [attr.title]="'aggregation.expandAll' | transloco"
-      (click)="expandAll()"
-    ></button>
-  </div>
+  <button crisol-button type="button" variant="secondary" size="sm" icon="swapAxes" (click)="swapAxes()">
+    {{ 'aggregation.swapAxes' | transloco }}
+  </button>
+  <button crisol-button type="button" variant="secondary" size="sm" (click)="expandAll()">
+    {{ 'aggregation.expandAll' | transloco }}
+  </button>
+  <button
+    crisol-button
+    type="button"
+    variant="secondary"
+    size="sm"
+    icon="download"
+    disabled
+    [attr.title]="'common.comingSoon' | transloco"
+  >
+    {{ 'aggregation.download' | transloco }}
+  </button>
 </div>
 @if (failed()) {
   <crisol-empty-state icon="error" tone="danger" [title]="'aggregation.failed' | transloco" />
 } @else if (table(); as table) {
-  <div class="overflow-auto px-4 pb-6 transition-opacity duration-150" [class.opacity-60]="stale()">
-    <table class="border-collapse bg-surface text-sm">
+  <div class="overflow-auto px-5 pb-18 transition-opacity duration-150" [class.opacity-60]="stale()">
+    <table class="min-w-160 border-separate border-spacing-0 text-sm">
       <thead>
         @for (headerRow of table.headerRows; track $index; let first = $first) {
           <tr>
             @if (first) {
-              <th class="min-w-48 border border-line bg-surface" [attr.rowspan]="table.headerRows.length + 1"></th>
+              <th class="border-y border-x border-line bg-canvas" [attr.rowspan]="table.headerRows.length + 1"></th>
             }
             @for (cell of headerRow; track cell.header.key + cell.header.total) {
               <th
-                class="border border-line bg-sunken px-2 py-1.5 text-left align-top font-medium whitespace-nowrap"
+                class="border-r border-b border-line bg-sunken px-3 py-1.5 text-left align-middle font-medium whitespace-nowrap"
+                [class.border-t]="first"
                 [attr.colspan]="cell.colspan"
                 [attr.rowspan]="cell.rowspan"
               >
@@ -52,7 +50,9 @@
         <tr>
           @for (leaf of table.columnLeaves; track leaf.key + leaf.total) {
             @for (measure of measures(); track measure) {
-              <th class="border border-line bg-surface px-3 py-1.5 text-right font-normal whitespace-nowrap text-muted">
+              <th
+                class="border-r border-b border-line bg-canvas px-3 py-1.5 text-right font-medium whitespace-nowrap text-muted"
+              >
                 {{ measureLabel(measure) }}
               </th>
             }
@@ -63,8 +63,9 @@
         @for (row of table.rows; track row.header.key) {
           <tr class="hover:bg-row-hover">
             <th
-              class="border border-line bg-sunken py-1.5 pr-3 text-left font-medium whitespace-nowrap"
-              [style.padding-left.rem]="0.5 + row.header.depth * 1.25"
+              class="border-x border-b border-line bg-surface py-1.5 pr-3 text-left whitespace-nowrap"
+              [class]="row.header.depth === 0 ? 'font-semibold' : 'font-normal'"
+              [style.padding-left.rem]="0.75 + row.header.depth * 0.875"
             >
               <crisol-pivot-header-button
                 [header]="row.header"
@@ -76,9 +77,9 @@
             </th>
             @for (cell of row.cells; track $index; let index = $index) {
               <td
-                class="border border-line px-3 py-1.5 text-right whitespace-nowrap tabular-nums"
+                class="border-r border-b border-line px-3 py-1.5 text-right whitespace-nowrap tabular-nums"
                 [class]="cell.domain ? 'cursor-pointer hover:bg-accent-soft' : ''"
-                [class.font-medium]="row.header.depth === 0"
+                [class.font-semibold]="row.header.depth === 0 || isTotalColumn(index)"
                 (click)="drill(row.header, cell)"
               >
                 {{ format(cell, index) }}
@@ -90,5 +91,5 @@
     </table>
   </div>
 } @else if (loading()) {
-  <div class="px-4 pb-6"><div class="h-40 animate-pulse rounded-md bg-sunken"></div></div>
+  <div class="px-5 pb-6"><div class="h-40 animate-pulse rounded-md bg-sunken"></div></div>
 }

@@ -22,6 +22,7 @@ import { NumberFormatter } from '../../core/format/numberFormatter';
 import { Button } from '../../design/button/button';
 import { EmptyState } from '../../design/emptyState/emptyState';
 import { AggregationArch, type ChartOrder, type ChartType } from '../aggregation/aggregationArch';
+import { SegmentedControl, type SegmentedOption } from '../../design/segmentedControl/segmentedControl';
 import { MeasureMenu } from '../aggregation/measureMenu';
 import { Measures } from '../aggregation/measures';
 import type { DrillDown } from '../search/collectionState';
@@ -29,9 +30,9 @@ import { GraphChart } from './graphChart';
 
 @Component({
   selector: 'crisol-graph-view',
-  imports: [Button, EmptyState, MeasureMenu, TranslocoPipe],
+  imports: [Button, EmptyState, MeasureMenu, SegmentedControl, TranslocoPipe],
   templateUrl: './graphView.html',
-  host: { class: 'block' },
+  host: { class: 'block min-h-full border-t border-line bg-surface' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GraphView {
@@ -47,12 +48,18 @@ export class GraphView {
   private readonly transloco = inject(TranslocoService);
   private readonly numbers = inject(NumberFormatter);
 
+  private static readonly palette: readonly number[] = [7, 3, 10, 2, 11, 4, 9, 5, 1, 8];
   protected readonly frame = GraphChart.frame;
-  protected readonly chartTypes: readonly { type: ChartType; icon: 'chartBar' | 'chartLine' | 'chartPie' }[] = [
-    { type: 'bar', icon: 'chartBar' },
-    { type: 'line', icon: 'chartLine' },
-    { type: 'pie', icon: 'chartPie' },
-  ];
+  protected readonly circumference = GraphChart.circumference;
+  protected readonly chartTypes = computed<SegmentedOption[]>(() => [
+    { value: 'bar', icon: 'chartBar', label: this.transloco.translate('aggregation.bar') },
+    { value: 'line', icon: 'chartLine', label: this.transloco.translate('aggregation.line') },
+    { value: 'pie', icon: 'chartPie', label: this.transloco.translate('aggregation.pie') },
+  ]);
+  protected readonly orders = computed<SegmentedOption[]>(() => [
+    { value: 'asc', icon: 'sortAscending', label: this.transloco.translate('aggregation.ascending') },
+    { value: 'desc', icon: 'sortDescending', label: this.transloco.translate('aggregation.descending') },
+  ]);
   protected readonly groupBys = signal<string[]>([]);
   protected readonly measure = signal(Measures.count);
   protected readonly chartType = signal<ChartType>('bar');
@@ -106,8 +113,40 @@ export class GraphView {
     });
   }
 
+  protected readonly stackedBars = computed(
+    () => this.chartType() === 'bar' && this.stacked() && (this.chart()?.series.length ?? 0) > 1,
+  );
+  protected readonly caption = computed(() => {
+    const groupBy = this.shownGroupBys()[0]?.split(':')[0] ?? '';
+    const label = this.fields()[groupBy]?.string ?? groupBy;
+    return this.transloco.translate('aggregation.caption', {
+      measure: this.measureLabel(),
+      groupBy: label.toLocaleLowerCase(),
+    });
+  });
+
   protected color(index: number): string {
-    return `var(--color-chart-${(index % 8).toString()})`;
+    const tag = GraphView.palette[index % GraphView.palette.length] ?? 7;
+    return `var(--color-tag-${tag.toString()})`;
+  }
+
+  protected seriesColor(chart: GraphChart, index: number): string {
+    return chart.series.length === 1
+      ? 'color-mix(in srgb, var(--color-accent) 75%, var(--color-surface))'
+      : this.color(index);
+  }
+
+  protected areaColor(chart: GraphChart, index: number): string {
+    return chart.series.length === 1
+      ? 'color-mix(in srgb, var(--color-accent) 12%, transparent)'
+      : `color-mix(in srgb, ${this.color(index)} 12%, transparent)`;
+  }
+
+  protected chooseChart(value: string): void {
+    const chosen = (['bar', 'line', 'pie'] as const).find((type) => type === value);
+    if (chosen) {
+      this.chartType.set(chosen);
+    }
   }
 
   protected formatValue(value: number): string {
@@ -118,7 +157,8 @@ export class GraphView {
     return label.length > 16 ? `${label.slice(0, 15)}…` : label;
   }
 
-  protected toggleOrder(order: 'asc' | 'desc'): void {
+  protected toggleOrder(value: string): void {
+    const order = value === 'asc' || value === 'desc' ? value : null;
     this.order.update((current) => (current === order ? null : order));
   }
 

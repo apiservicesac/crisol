@@ -763,6 +763,10 @@
     "pie": "Pie chart",
     "ascending": "Ascending",
     "descending": "Descending",
-    "stacked": "Stacked"
+    "stacked": "Stacked",
+    "download": "Download",
+    "chartType": "Chart type",
+    "order": "Order",
+    "caption": "{{measure}} by {{groupBy}}"
   }
 }
