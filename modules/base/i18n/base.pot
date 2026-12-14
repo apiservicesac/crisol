@@ -2144,6 +2144,13 @@ msgid "Bank account"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__account_type
+msgid ""
+"Bank account type: Normal, or another one a localization adds; inferred from"
+" the account number."
+msgstr ""
+
+#. module: base
 #: model:crisol.grant,name:base.grant_partner_bank_manager
 msgid "Bank accounts for contact creators"
 msgstr ""
@@ -3694,8 +3701,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_device__city
 #: model:ir.model.fields,field_description:base.field_res_device_log__city
 #: model:ir.model.fields,field_description:base.field_res_partner__city
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__city
 #: model:ir.model.fields,field_description:base.field_res_users__city
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "City"
@@ -4349,9 +4358,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_device__country
 #: model:ir.model.fields,field_description:base.field_res_device_log__country
 #: model:ir.model.fields,field_description:base.field_res_partner__country_id
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__country_id
 #: model:ir.model.fields,field_description:base.field_res_users__country_id
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_country_state_search
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
 #: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
@@ -7613,6 +7624,16 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_sa_38
 msgid "Hofuf"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
+msgid "Holder"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
+msgid "Holder Address"
 msgstr ""
 
 #. module: base
@@ -12438,6 +12459,11 @@ msgid "Norfolk Island"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_partner_bank__account_type__bank
+msgid "Normal"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_se_bd
 msgid "Norrbottens län"
 msgstr ""
@@ -16703,9 +16729,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__state_id
 #: model:ir.model.fields,field_description:base.field_res_partner__state_id
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__state_id
 #: model:ir.model.fields,field_description:base.field_res_users__state_id
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_country_state_form
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "State"
@@ -16823,15 +16851,27 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_bank__street
 #: model:ir.model.fields,field_description:base.field_res_company__street
 #: model:ir.model.fields,field_description:base.field_res_partner__street
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__street
 #: model:ir.model.fields,field_description:base.field_res_users__street
 msgid "Street"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__street2
+msgid "Street 2"
+msgstr ""
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "Street 2..."
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__street
+msgid "Street of the account holder, as some banks ask for transfers"
 msgstr ""
 
 #. module: base
@@ -16848,6 +16888,7 @@ msgstr ""
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "Street..."
@@ -17737,6 +17778,11 @@ msgid "The first time the cron failed. It is automatically reset on success."
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
+msgid "The holder's name when it differs"
+msgstr ""
+
+#. module: base
 #. crisol-python
 #: code:crates/crisol-jobs/src/models/cron.rs:0
 msgid "The interval number must be a strictly positive number."
@@ -18528,6 +18574,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_attachment__type
 #: model:ir.model.fields,field_description:base.field_ir_model__state
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__state
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__account_type
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_search
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_search
 #: model_terms:ir.ui.view,arch_db:base.view_view_search
@@ -20224,7 +20271,9 @@ msgid "Yukon"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__zip
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "ZIP"

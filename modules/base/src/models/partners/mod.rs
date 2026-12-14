@@ -1,4 +1,5 @@
 mod bank;
+mod bank_account_type;
 mod commercial_company_name;
 mod commercial_partner;
 mod company_type;
@@ -11,6 +12,7 @@ mod partner_language;
 mod sanitized_account_number;
 
 pub use bank::Bank;
+pub use bank_account_type::BankAccountType;
 pub use commercial_company_name::CommercialCompanyName;
 pub use commercial_partner::CommercialPartner;
 pub use company_type::CompanyType;

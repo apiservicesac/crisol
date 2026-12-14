@@ -1,7 +1,10 @@
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
 
-use crate::models::{Bank, Company, Currency, Partner, SanitizedAccountNumber};
+use crate::models::{
+    Bank, BankAccountType, Company, Country, CountryState, Currency, Partner,
+    SanitizedAccountNumber,
+};
 
 #[model(
     name = "res.partner.bank",
@@ -76,4 +79,27 @@ pub struct PartnerBank {
     pub company_id: Many2one<Company>,
     #[field(string = "Notes", help = "Internal notes about the account", text)]
     pub note: Option<String>,
+    #[field(
+        string = "Type",
+        help = "Bank account type: Normal, or another one a localization adds; inferred from the account number.",
+        selection = [("bank", "Normal")],
+        compute = BankAccountType,
+        depends = ["acc_number"]
+    )]
+    pub account_type: Option<String>,
+    #[field(
+        string = "Street",
+        help = "Street of the account holder, as some banks ask for transfers"
+    )]
+    pub street: Option<String>,
+    #[field(string = "Street 2")]
+    pub street2: Option<String>,
+    #[field(string = "ZIP")]
+    pub zip: Option<String>,
+    #[field(string = "City")]
+    pub city: Option<String>,
+    #[field(string = "State", on_delete = "restrict")]
+    pub state_id: Option<Many2one<CountryState>>,
+    #[field(string = "Country", on_delete = "restrict")]
+    pub country_id: Option<Many2one<Country>>,
 }

@@ -69,10 +69,9 @@
                     <group>
                         <group name="account">
                             <field name="acc_number"/>
-                            <field name="clearing_number"/>
-                            <field name="partner_id"/>
-                            <field name="acc_holder_name"/>
+                            <field name="account_type" widget="selection_badge" readonly="1" invisible="not acc_number"/>
                             <field name="bank_id"/>
+                            <field name="clearing_number"/>
                         </group>
                         <group name="usage">
                             <field name="allow_out_payment" widget="boolean_toggle"/>
@@ -81,6 +80,25 @@
                         </group>
                     </group>
                     <notebook>
+                        <page string="Holder" name="holder">
+                            <group>
+                                <group name="holder_contact">
+                                    <field name="partner_id"/>
+                                    <field name="acc_holder_name" placeholder="The holder's name when it differs"/>
+                                </group>
+                                <group name="holder_address">
+                                    <label for="street" string="Holder Address"/>
+                                    <div class="o_address_format">
+                                        <field name="street" placeholder="Street..." class="o_address_street"/>
+                                        <field name="street2" placeholder="Street 2..." class="o_address_street"/>
+                                        <field name="city" placeholder="City" class="o_address_city"/>
+                                        <field name="state_id" class="o_address_state" placeholder="State" domain="[('country_id', '=?', country_id)]"/>
+                                        <field name="zip" placeholder="ZIP" class="o_address_zip"/>
+                                        <field name="country_id" placeholder="Country" class="o_address_country"/>
+                                    </div>
+                                </group>
+                            </group>
+                        </page>
                         <page string="Note" name="internal_notes">
                             <field name="note" nolabel="1" placeholder="Internal notes..."/>
                         </page>

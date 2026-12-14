@@ -26,8 +26,9 @@ pub use languages::LanguageFormatFields;
 pub use mail_servers::MailServer;
 pub use modules::{ModuleButtons, ModuleUninstall};
 pub use partners::{
-    Bank, CommercialCompanyName, CommercialPartner, CompanyType, Partner, PartnerBank,
-    PartnerCategory, PartnerCompleteName, PartnerIndustry, PartnerLanguage, SanitizedAccountNumber,
+    Bank, BankAccountType, CommercialCompanyName, CommercialPartner, CompanyType, Partner,
+    PartnerBank, PartnerCategory, PartnerCompleteName, PartnerIndustry, PartnerLanguage,
+    SanitizedAccountNumber,
 };
 pub use permissions::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, FieldPermissionHolder,

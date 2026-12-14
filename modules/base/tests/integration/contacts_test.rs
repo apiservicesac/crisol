@@ -221,6 +221,24 @@ async fn addresses_follow_the_country_format_and_accounts_are_sanitized() {
         rows[0].get("sanitized_acc_number"),
         Some(&Value::from("PE123456789"))
     );
+    account
+        .write(
+            &mut environment,
+            FieldValues::new()
+                .with("street", "Av. Argentina 2345")
+                .with("city", "Lima"),
+        )
+        .await
+        .unwrap();
+    let details = account
+        .read(&mut environment, &["account_type", "street", "city"])
+        .await
+        .unwrap();
+    assert_eq!(details[0].get("account_type"), Some(&Value::from("bank")));
+    assert_eq!(
+        details[0].get("street"),
+        Some(&Value::from("Av. Argentina 2345"))
+    );
     let duplicate = environment
         .create(
             "res.partner.bank",
