@@ -811,5 +811,8 @@
     "switch": "Cambiar de compañía",
     "current": "actual",
     "help": "Marque las que verá a la vez; la resaltada es en la que trabaja."
+  },
+  "layout": {
+    "resetLogoColors": "Volver a los colores del logotipo"
   }
 }

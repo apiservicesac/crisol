@@ -811,5 +811,8 @@
     "switch": "Switch company",
     "current": "current",
     "help": "Tick the ones to see at once; the highlighted one is where you work."
+  },
+  "layout": {
+    "resetLogoColors": "Reset to logo colors"
   }
 }
