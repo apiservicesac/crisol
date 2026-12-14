@@ -833,6 +833,13 @@
   "layout": {
     "resetLogoColors": "Volver a los colores del logotipo"
   },
+  "analytic": {
+    "account": "Cuenta analítica",
+    "percentage": "Porcentaje",
+    "remove": "Quitar la línea",
+    "add": "Agregar una línea",
+    "total": "Total: {{ total }}%"
+  },
   "import": {
     "records": "Importar registros",
     "title": "Importar un archivo",

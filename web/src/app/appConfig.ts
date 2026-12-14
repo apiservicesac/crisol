@@ -18,6 +18,7 @@ import { TranslatedTitleStrategy } from './core/router/translatedTitleStrategy';
 import { ReportingErrorHandler } from './core/feedback/reportingErrorHandler';
 import { provideI18n } from './core/i18n/provideI18n';
 import { provideBase } from './addons/base/provideBase';
+import { provideAnalytic } from './addons/analytic/provideAnalytic';
 import { provideBaseImport } from './addons/baseImport/provideBaseImport';
 import { provideMail } from './addons/mail/provideMail';
 import { appRoutes } from './appRoutes';
@@ -31,6 +32,7 @@ export const appConfig: ApplicationConfig = {
     provideBase(),
     provideMail(),
     provideBaseImport(),
+    provideAnalytic(),
     provideRouter(
       appRoutes,
       withComponentInputBinding(),
