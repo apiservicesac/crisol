@@ -1,0 +1,14 @@
+name = "certificate"
+version = "0.1.0"
+summary = "Digital certificates and keys"
+shortdesc = "Certificates"
+description = "Digital certificates (DER, PEM or PKCS#12) and private or public keys, with their validity, and signing with them."
+author = "Crisol"
+category = "Hidden/Tools"
+license = "Other OSI approved licence"
+icon = "badge-check"
+depends = ["base"]
+data = [
+    "security/certificate_security.xml",
+    "views/certificate_views.xml",
+]

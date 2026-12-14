@@ -1,0 +1,24 @@
+[package]
+name = "crisol-module-certificate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+chrono.workspace = true
+crisol-core.workspace = true
+crisol-macros.workspace = true
+crisol-module-base.workspace = true
+crisol-orm.workspace = true
+p12-keystore.workspace = true
+ring.workspace = true
+serde_json.workspace = true
+x509-parser.workspace = true
+
+[dev-dependencies]
+crisol-testkit.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

@@ -19,6 +19,7 @@ crisol-module-base-address-extended.workspace = true
 crisol-module-base-import.workspace = true
 crisol-module-bus.workspace = true
 crisol-module-analytic.workspace = true
+crisol-module-certificate.workspace = true
 crisol-module-product.workspace = true
 crisol-module-resource.workspace = true
 crisol-module-uom.workspace = true

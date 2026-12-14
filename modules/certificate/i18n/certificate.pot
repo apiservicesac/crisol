@@ -1,0 +1,305 @@
+# Translation of Crisol.
+# This file contains the translation of the following modules:
+# 	* certificate
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Crisol\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: certificate
+#: model:ir.model.fields,help:certificate.field_certificate_certificate__content
+msgid ""
+"A certificate in DER or PEM, or a PKCS#12 file (.pfx, .p12) with its private"
+" key"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,help:certificate.field_certificate_key__content
+msgid "A private key (PKCS#8 or PKCS#1, PEM or DER) or a public key (PEM)"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__active
+#: model:ir.model.fields,field_description:certificate.field_certificate_key__active
+msgid "Active"
+msgstr ""
+
+#. module: certificate
+#: model_terms:ir.ui.view,arch_db:certificate.certificate_certificate_view_form
+#: model_terms:ir.ui.view,arch_db:certificate.certificate_key_view_form
+msgid "Archived"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__date_start
+msgid "Available date"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model,name:certificate.model_certificate_certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__content
+#: model_terms:ir.ui.view,arch_db:certificate.certificate_certificate_view_form
+msgid "Certificate"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__pkcs12_password
+msgid "Certificate Password"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__scope
+msgid "Certificate scope"
+msgstr ""
+
+#. module: certificate
+#: model:ir.actions.act_window,name:certificate.certificate_certificate_action
+#: model:ir.ui.menu,name:certificate.menu_certificate_certificate
+#: model_terms:ir.ui.view,arch_db:certificate.certificate_certificate_view_list
+msgid "Certificates"
+msgstr ""
+
+#. module: certificate
+#: model:ir.ui.menu,name:certificate.menu_certificates
+msgid "Certificates & Keys"
+msgstr ""
+
+#. module: certificate
+#: model:crisol.grant,name:certificate.grant_certificate_certificate_system
+msgid "Certificates for administrators"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__company_id
+#: model:ir.model.fields,field_description:certificate.field_certificate_key__company_id
+msgid "Company"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__create_uid
+#: model:ir.model.fields,field_description:certificate.field_certificate_key__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__create_date
+#: model:ir.model.fields,field_description:certificate.field_certificate_key__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model,name:certificate.model_certificate_key
+msgid "Cryptographic Keys"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields.selection,name:certificate.selection__certificate_certificate__content_format__der
+msgid "DER"
+msgstr ""
+
+#. module: certificate
+#: model_terms:ir.ui.view,arch_db:certificate.certificate_certificate_view_form
+msgid "Details"
+msgstr ""
+
+#. module: certificate
+#. crisol-python
+#: code:modules/certificate/src/services/key_reader.rs:0
+msgid ""
+"Encrypted keys are not supported; load the key unencrypted or inside a "
+"PKCS#12 file."
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__date_end
+msgid "Expiration date"
+msgstr ""
+
+#. module: certificate
+#: model_terms:ir.ui.view,arch_db:certificate.certificate_certificate_view_form
+msgid "File"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields.selection,name:certificate.selection__certificate_certificate__scope__general
+msgid "General"
+msgstr ""
+
+#. module: certificate
+#. crisol-python
+#: code:modules/certificate/src/services/certificate_signer.rs:0
+msgid "Give the message to sign in base64."
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__id
+#: model:ir.model.fields,field_description:certificate.field_certificate_key__id
+msgid "ID"
+msgstr ""
+
+#. module: certificate
+#: model_terms:ir.ui.view,arch_db:certificate.certificate_key_view_form
+msgid "Key"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_key__content
+msgid "Key file"
+msgstr ""
+
+#. module: certificate
+#: model:ir.actions.act_window,name:certificate.certificate_key_action
+#: model:ir.ui.menu,name:certificate.menu_certificate_key
+#: model_terms:ir.ui.view,arch_db:certificate.certificate_key_view_list
+msgid "Keys"
+msgstr ""
+
+#. module: certificate
+#: model:crisol.grant,name:certificate.grant_certificate_key_system
+msgid "Keys for administrators"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__write_uid
+#: model:ir.model.fields,field_description:certificate.field_certificate_key__write_uid
+msgid "Last updated by"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__write_date
+#: model:ir.model.fields,field_description:certificate.field_certificate_key__write_date
+msgid "Last updated on"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__loading_error
+#: model:ir.model.fields,field_description:certificate.field_certificate_key__loading_error
+msgid "Loading error"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__name
+#: model:ir.model.fields,field_description:certificate.field_certificate_key__name
+msgid "Name"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__content_format
+msgid "Original certificate format"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields.selection,name:certificate.selection__certificate_certificate__content_format__pem
+msgid "PEM"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields.selection,name:certificate.selection__certificate_certificate__content_format__pkcs12
+msgid "PKCS12"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__private_key_id
+msgid "Private Key"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__public_key_id
+msgid "Public Key"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_key__public
+msgid "Public key"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__serial_number
+msgid "Serial number"
+msgstr ""
+
+#. module: certificate
+#. crisol-python
+#: code:modules/certificate/src/services/certificate_signer.rs:0
+msgid "Sign with one certificate at a time."
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__subject_common_name
+msgid "Subject common name"
+msgstr ""
+
+#. module: certificate
+#. crisol-python
+#: code:modules/certificate/src/services/certificate_signer.rs:0
+msgid "The certificate has no usable private key."
+msgstr ""
+
+#. module: certificate
+#. crisol-python
+#: code:modules/certificate/src/services/certificate_reader.rs:0
+msgid "The file holds no certificate."
+msgstr ""
+
+#. module: certificate
+#. crisol-python
+#: code:modules/certificate/src/services/certificate_signer.rs:0
+msgid "The hash must be sha256, sha384 or sha512."
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,help:certificate.field_certificate_certificate__pkcs12_password
+msgid "The password of a PKCS#12 file"
+msgstr ""
+
+#. module: certificate
+#. crisol-python
+#: code:modules/certificate/src/services/certificate_reader.rs:0
+msgid ""
+"This certificate could not be loaded. Either the content or the password is "
+"erroneous."
+msgstr ""
+
+#. module: certificate
+#. crisol-python
+#: code:modules/certificate/src/services/key_signer.rs:0
+msgid "This key cannot sign with the requested hash."
+msgstr ""
+
+#. module: certificate
+#. crisol-python
+#: code:modules/certificate/src/services/key_reader.rs:0
+msgid "This key could not be loaded: its content is not a key."
+msgstr ""
+
+#. module: certificate
+#: model:ir.actions.act_window,help:certificate.certificate_certificate_action
+msgid "Upload a certificate (.pfx, .p12, .pem or .der) to sign documents"
+msgstr ""
+
+#. module: certificate
+#: model:ir.actions.act_window,help:certificate.certificate_key_action
+msgid "Upload a private or public key"
+msgstr ""
+
+#. module: certificate
+#: model:ir.model.fields,field_description:certificate.field_certificate_certificate__is_valid
+msgid "Valid"
+msgstr ""
+
+#. module: certificate
+#: model_terms:ir.ui.view,arch_db:certificate.certificate_certificate_view_form
+msgid "e.g. Electronic invoicing"
+msgstr ""
+
+#. module: certificate
+#: model_terms:ir.ui.view,arch_db:certificate.certificate_key_view_form
+msgid "e.g. Signing key"
+msgstr ""

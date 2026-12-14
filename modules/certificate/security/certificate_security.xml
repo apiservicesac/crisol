@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="grant_certificate_certificate_system" model="crisol.grant">
+        <field name="name">Certificates for administrators</field>
+        <field name="model">certificate.certificate</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_certificate_key_system" model="crisol.grant">
+        <field name="name">Keys for administrators</field>
+        <field name="model">certificate.key</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+</crisol>
