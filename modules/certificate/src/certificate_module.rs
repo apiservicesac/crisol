@@ -22,6 +22,7 @@ impl Module for CertificateModule {
 
     fn code_terms(&self) -> Vec<CodeTerm> {
         vec![
+            CertificateLoader::PRIVATE_KEY_NAME,
             CertificateReader::UNREADABLE,
             CertificateReader::NO_CERTIFICATE,
             KeyReader::UNREADABLE,

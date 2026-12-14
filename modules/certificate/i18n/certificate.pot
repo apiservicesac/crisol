@@ -14,6 +14,12 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: certificate
+#. crisol-python
+#: code:modules/certificate/src/services/certificate_loader.rs:0
+msgid "%s (private key)"
+msgstr ""
+
+#. module: certificate
 #: model:ir.model.fields,help:certificate.field_certificate_certificate__content
 msgid ""
 "A certificate in DER or PEM, or a PKCS#12 file (.pfx, .p12) with its private"

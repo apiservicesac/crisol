@@ -1,12 +1,15 @@
-use crisol_core::{BoxFuture, FieldValues, Value};
+use crisol_core::{BoxFuture, CodeTerm, FieldValues, UserMessage, Value};
 use crisol_orm::{Environment, ModelSchema, OrmError, RecordObserver};
 
 use super::{CertificateReader, CertificateSigner, KeyReader};
+use crate::CertificateModule;
 use crate::models::{Certificate, CertificateKey};
 
 pub struct CertificateLoader;
 
 impl CertificateLoader {
+    pub const PRIVATE_KEY_NAME: CodeTerm =
+        CodeTerm::new(CertificateModule::NAME, "%s (private key)", file!());
     const CERTIFICATE_INPUTS: [&'static str; 2] = ["content", "pkcs12_password"];
     const KEY_INPUTS: [&'static str; 1] = ["content"];
 
@@ -68,9 +71,16 @@ impl CertificateLoader {
                         .and_then(Value::as_integer)
                         .is_none()
                 {
-                    let name = row.get("name").and_then(Value::as_text).unwrap_or_default();
+                    let name = row
+                        .get("name")
+                        .and_then(Value::as_text)
+                        .unwrap_or_default()
+                        .to_owned();
+                    let key_name = UserMessage::new(Self::PRIVATE_KEY_NAME)
+                        .argument(name)
+                        .render(&environment.translate(&Self::PRIVATE_KEY_NAME));
                     let mut key = FieldValues::new()
-                        .with("name", format!("{name} (private key)").as_str())
+                        .with("name", key_name.as_str())
                         .with("content", Value::Bytes(private_key));
                     if let Some(company) = row.get("company_id").and_then(Value::as_integer) {
                         key = key.with("company_id", company);
