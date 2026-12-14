@@ -99,10 +99,21 @@ impl RecordEndpoints {
         Json(request): Json<CreateRequest>,
     ) -> ApiResult {
         let registry = state.registry.current();
-        let values = ValuesReader::read(registry.model(&model)?, &request.values)?;
+        let schema = registry.model(&model)?;
+        let values = ValuesReader::read(schema, &request.values)?;
         let created = scope.environment.create(&model, vec![values]).await?;
+        let id = created.ids()[0];
+        if request.fields.is_empty() {
+            scope.commit().await?;
+            return Ok(Json(json!({ "id": id })));
+        }
+        let fields: Vec<&str> = request.fields.iter().map(String::as_str).collect();
+        let records = created.read(&mut scope.environment, &fields).await?;
+        let records = RecordSerializer::serialize(&mut scope.environment, schema, &records).await?;
         scope.commit().await?;
-        Ok(Json(json!({ "id": created.ids()[0] })))
+        Ok(Json(
+            json!({ "id": id, "record": records.into_iter().next() }),
+        ))
     }
 
     pub(crate) async fn copy(

@@ -54,9 +54,15 @@ impl RecordSchemas {
             }));
         schemas.insert(
             "CreateRequest".to_owned(),
-            json!({ "type": "object", "required": ["values"], "properties": { "values": OpenApiSchemas::values() } }),
+            json!({
+                "type": "object", "required": ["values"],
+                "properties": { "values": OpenApiSchemas::values(), "fields": { "type": "array", "items": { "type": "string" }, "description": "Fields of the created record to answer, read in the same transaction" } }
+            }),
         );
-        schemas.insert("CreateAnswer".to_owned(), json!({ "type": "object", "required": ["id"], "properties": { "id": { "type": "integer" } } }));
+        schemas.insert("CreateAnswer".to_owned(), json!({
+                "type": "object", "required": ["id"],
+                "properties": { "id": { "type": "integer" }, "record": { "type": "object", "description": "The created record, when fields were asked" } }
+            }));
         schemas.insert("WriteRequest".to_owned(), json!({ "type": "object", "required": ["ids", "values"], "properties": { "ids": OpenApiSchemas::ids(), "values": OpenApiSchemas::values() } }));
         schemas.insert(
             "IdsRequest".to_owned(),

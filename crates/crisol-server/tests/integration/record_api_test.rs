@@ -54,6 +54,24 @@ async fn crud_with_translations_and_hidden_secrets() {
         .await;
     assert_eq!(status, StatusCode::OK, "{created}");
     let id = created["id"].as_i64().unwrap();
+    assert!(
+        created.get("record").is_none(),
+        "a create without fields answers only the id"
+    );
+    let (status, answered, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Acme Read", "country_id": peru }, "fields": ["name", "country_id"] }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{answered}");
+    assert_eq!(
+        answered["record"],
+        json!({ "id": answered["id"], "name": "Acme Read", "country_id": [peru, "Perú"] }),
+        "a create with fields answers the created record, read in the same request"
+    );
     let (_, found, _) = server
         .call(
             "POST",
