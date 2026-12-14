@@ -91,6 +91,12 @@ impl WriteExecutor {
                     .filter(|name| values.contains(name)),
             );
         }
+        if names.is_empty() {
+            return Ok(ids
+                .iter()
+                .map(|id| FieldValues::new().with(ModelSchema::ID, *id))
+                .collect());
+        }
         names.insert(ModelSchema::ID.to_owned());
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         ReadExecutor::read(environment, model, ids, &names).await
