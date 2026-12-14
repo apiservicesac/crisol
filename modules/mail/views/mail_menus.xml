@@ -72,6 +72,24 @@
         <field name="action_id" ref="action_email_template_tree_all"/>
         <field name="sequence" type="int">10</field>
     </record>
+    <record id="menu_action_fetchmail_server_tree" model="ir.ui.menu">
+        <field name="name">Incoming Mail Servers</field>
+        <field name="parent_id" ref="base.menu_email"/>
+        <field name="action_id" ref="action_email_server_tree"/>
+        <field name="sequence" type="int">14</field>
+    </record>
+    <record id="mail_alias_menu" model="ir.ui.menu">
+        <field name="name">Aliases</field>
+        <field name="parent_id" ref="base.menu_email"/>
+        <field name="action_id" ref="action_view_mail_alias"/>
+        <field name="sequence" type="int">16</field>
+    </record>
+    <record id="mail_alias_domain_menu" model="ir.ui.menu">
+        <field name="name">Alias Domains</field>
+        <field name="parent_id" ref="base.menu_email"/>
+        <field name="action_id" ref="mail_alias_domain_action"/>
+        <field name="sequence" type="int">17</field>
+    </record>
     <record id="mail_blacklist_menu" model="ir.ui.menu">
         <field name="name">Blacklisted Email Addresses</field>
         <field name="parent_id" ref="base.menu_email"/>

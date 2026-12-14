@@ -18,4 +18,13 @@
         <field name="interval_type">minutes</field>
         <field name="priority">6</field>
     </record>
+    <record id="ir_cron_mail_gateway_action" model="ir.cron">
+        <field name="name">Mail: Fetchmail Service</field>
+        <field name="model_id" ref="model_fetchmail_server"/>
+        <field name="handler">mail.fetchmail</field>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">6</field>
+    </record>
 </crisol>

@@ -2,6 +2,8 @@ use crisol_core::{CrisolError, ExternalIdentifier, FieldValues};
 use crisol_orm::OrmError;
 use serde_json::Value as Json;
 
+use super::IncomingSender;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct PostedMessage {
     pub body: String,
@@ -15,10 +17,12 @@ pub struct PostedMessage {
     pub notify_followers: bool,
     pub email_cc: Option<String>,
     pub author_id: Option<i64>,
+    pub incoming: Option<IncomingSender>,
 }
 
 impl PostedMessage {
     pub const COMMENT: &'static str = "comment";
+    pub const EMAIL: &'static str = "email";
     pub const NOTIFICATION: &'static str = "notification";
     pub const USER_NOTIFICATION: &'static str = "user_notification";
     pub const DISCUSSION_SUBTYPE: ExternalIdentifier =
@@ -42,6 +46,7 @@ impl PostedMessage {
             notify_followers: true,
             email_cc: None,
             author_id: None,
+            incoming: None,
         }
     }
 
@@ -72,6 +77,12 @@ impl PostedMessage {
 
     pub fn email_cc(mut self, email_cc: Option<String>) -> Self {
         self.email_cc = email_cc.filter(|email_cc| !email_cc.trim().is_empty());
+        self
+    }
+
+    pub fn incoming(mut self, sender: IncomingSender) -> Self {
+        self.message_type = Self::EMAIL.to_owned();
+        self.incoming = Some(sender);
         self
     }
 
@@ -132,6 +143,7 @@ impl PostedMessage {
             notify_followers: true,
             email_cc: None,
             author_id: None,
+            incoming: None,
         })
     }
 

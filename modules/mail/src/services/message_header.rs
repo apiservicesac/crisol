@@ -24,6 +24,12 @@ impl MessageHeader {
         posted: &PostedMessage,
     ) -> FieldValues {
         let nonce = &self.nonce;
+        let generated = format!("<{nonce}.{index}-crisol-{model}-{res_id}@crisol>");
+        let message_id = posted
+            .incoming
+            .as_ref()
+            .and_then(|sender| sender.message_id.clone())
+            .unwrap_or(generated);
         let mut values = FieldValues::new()
             .with(Message::FIELD_MODEL, model)
             .with(Message::FIELD_RES_ID, res_id)
@@ -32,23 +38,29 @@ impl MessageHeader {
             .with(Message::FIELD_SUBTYPE_ID, self.subtypes[&posted.subtype])
             .with(Message::FIELD_IS_INTERNAL, posted.is_note())
             .with(Message::FIELD_DATE, Value::DateTime(Utc::now()))
-            .with(
-                Message::FIELD_MESSAGE_ID,
-                format!("<{nonce}.{index}-crisol-{model}-{res_id}@crisol>"),
-            );
+            .with(Message::FIELD_MESSAGE_ID, message_id);
         if let Some(record_name) = self.record_names.get(&res_id) {
             values.insert(Message::FIELD_RECORD_NAME, Value::Text(record_name.clone()));
         }
         if let Some(subject) = &posted.subject {
             values.insert(Message::FIELD_SUBJECT, Value::Text(subject.clone()));
         }
-        if let Some(author_id) = posted.author_id.or(self.author_id) {
+        let author_id = match &posted.incoming {
+            Some(sender) => sender.author_id,
+            None => posted.author_id.or(self.author_id),
+        };
+        if let Some(author_id) = author_id {
             values.insert(Message::FIELD_AUTHOR_ID, Value::Integer(author_id));
         }
         if let Some(email_cc) = &posted.email_cc {
             values.insert(Message::FIELD_EMAIL_CC, Value::Text(email_cc.clone()));
         }
-        if let Some(email_from) = &self.email_from
+        if let Some(sender) = &posted.incoming {
+            values.insert(
+                Message::FIELD_EMAIL_FROM,
+                Value::Text(sender.email_from.clone()),
+            );
+        } else if let Some(email_from) = &self.email_from
             && posted.author_id.is_none()
         {
             values.insert(Message::FIELD_EMAIL_FROM, Value::Text(email_from.clone()));

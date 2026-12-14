@@ -21,5 +21,6 @@ data = [
     "views/ir_actions_server_views.xml",
     "views/mail_blacklist_views.xml",
     "views/mail_activity_plan_views.xml",
+    "views/fetchmail_views.xml",
     "views/mail_menus.xml",
 ]

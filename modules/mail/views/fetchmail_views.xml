@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="view_email_server_tree" model="ir.ui.view">
+        <field name="name">fetchmail.server.list</field>
+        <field name="model">fetchmail.server</field>
+        <field name="arch" type="xml">
+            <list string="Incoming Mail Servers" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="server_type"/>
+                <field name="server"/>
+                <field name="user"/>
+                <field name="date"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_email_server_form" model="ir.ui.view">
+        <field name="name">fetchmail.server.form</field>
+        <field name="model">fetchmail.server</field>
+        <field name="arch" type="xml">
+            <form string="Incoming Mail Server">
+                <header>
+                    <button string="Test &amp; Confirm" type="object" name="button_confirm_login" class="btn-primary" invisible="state == 'done'"/>
+                    <button string="Fetch Now" type="object" name="fetch_mail" invisible="state == 'draft'"/>
+                    <button string="Reset Confirmation" type="object" name="set_draft" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name" readonly="state == 'done'"/>
+                            <field name="server_type" readonly="state == 'done'"/>
+                            <field name="date"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Server &amp; Login" name="server_login_details">
+                            <group>
+                                <group string="Server Information">
+                                    <field name="server" readonly="state == 'done'" placeholder="e.g. imap.example.com"/>
+                                    <field name="port" readonly="state == 'done'"/>
+                                    <field name="is_ssl" readonly="state == 'done'"/>
+                                </group>
+                                <group string="Login Information">
+                                    <field name="user" readonly="state == 'done'"/>
+                                    <field name="password" password="True" readonly="state == 'done'"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Advanced" name="advanced_options">
+                            <group>
+                                <group string="Actions to Perform on Incoming Mails">
+                                    <field name="object_id" readonly="state == 'done'"/>
+                                </group>
+                                <group string="Configuration">
+                                    <field name="priority"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_email_server_tree" model="ir.actions.act_window">
+        <field name="name">Incoming Mail Servers</field>
+        <field name="path">incoming-mail-servers</field>
+        <field name="res_model">fetchmail.server</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Add an incoming mail server: its emails become messages on your documents</field>
+    </record>
+    <record id="mail_alias_view_tree" model="ir.ui.view">
+        <field name="name">mail.alias.view.list</field>
+        <field name="model">mail.alias</field>
+        <field name="arch" type="xml">
+            <list string="Alias">
+                <field name="alias_full_name"/>
+                <field name="alias_model_id"/>
+                <field name="alias_force_thread_id" optional="hide"/>
+                <field name="alias_contact"/>
+            </list>
+        </field>
+    </record>
+    <record id="mail_alias_view_form" model="ir.ui.view">
+        <field name="name">mail.alias.view.form</field>
+        <field name="model">mail.alias</field>
+        <field name="arch" type="xml">
+            <form string="Alias">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="alias_name" placeholder="e.g. sales"/>
+                            <field name="alias_domain_id"/>
+                            <field name="alias_model_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="alias_force_thread_id"/>
+                            <field name="alias_contact"/>
+                        </group>
+                    </group>
+                    <label for="alias_defaults"/>
+                    <field name="alias_defaults" nolabel="1" placeholder='{"user_id": 2}'/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_view_mail_alias" model="ir.actions.act_window">
+        <field name="name">Aliases</field>
+        <field name="path">email-aliases</field>
+        <field name="res_model">mail.alias</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Create an alias: an address whose emails create or follow documents</field>
+    </record>
+    <record id="mail_alias_domain_view_tree" model="ir.ui.view">
+        <field name="name">mail.alias.domain.view.list</field>
+        <field name="model">mail.alias.domain</field>
+        <field name="arch" type="xml">
+            <list string="Alias Domains" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="catchall_alias"/>
+                <field name="bounce_alias"/>
+                <field name="default_from"/>
+            </list>
+        </field>
+    </record>
+    <record id="mail_alias_domain_action" model="ir.actions.act_window">
+        <field name="name">Alias Domains</field>
+        <field name="path">alias-domains</field>
+        <field name="res_model">mail.alias.domain</field>
+        <field name="view_mode">list</field>
+        <field name="help">Add the email domains your aliases answer on</field>
+    </record>
+</crisol>

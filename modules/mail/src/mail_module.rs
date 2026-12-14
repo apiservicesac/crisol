@@ -6,17 +6,18 @@ use crisol_macros::module;
 use crisol_module_base::models::Partner;
 use crisol_orm::{Module, RegistryBuilder};
 
-use crate::jobs::{MailQueueJob, ScheduledMessagesJob};
+use crate::jobs::{FetchmailJob, MailQueueJob, ScheduledMessagesJob};
 use crate::models::{
     Activity, ActivityMixin, ActivityPlan, ActivityPlanTemplate, ActivitySchedule, ActivityType,
-    Blacklist, BlacklistRemove, ComposeMessage, Follower, Mail, MailTemplate, MailThread, Message,
-    MessageSubtype, Notification, ScheduledMessage, ServerActionMail, ThreadBlacklist,
-    TrackingValue, UserNotificationPreference,
+    Alias, AliasDomain, Blacklist, BlacklistRemove, ComposeMessage, FetchmailServer, Follower,
+    Mail, MailTemplate, MailThread, Message, MessageSubtype, Notification, ScheduledMessage,
+    ServerActionMail, ThreadBlacklist, TrackingValue, UserNotificationPreference,
 };
 use crate::services::{
     ActivityCompletion, ActivityObserver, ActivityPlans, ActivityScheduleHandler, BlacklistEntries,
-    BlacklistNormalizer, ComposerSending, FollowersAddHandler, FollowersRemoveHandler,
-    MailPostHandler, MailQueueTrigger, TemplateContextualAction, TemplateSaving, ThreadObserver,
+    BlacklistNormalizer, ComposerSending, FetchmailServers, FollowersAddHandler,
+    FollowersRemoveHandler, MailPostHandler, MailQueueTrigger, TemplateContextualAction,
+    TemplateSaving, ThreadObserver,
 };
 use crisol_module_base::services::ServerActionHandlers;
 
@@ -50,6 +51,9 @@ impl Module for MailModule {
         registry.model(ActivityPlanTemplate::definition());
         registry.model(ActivitySchedule::definition());
         registry.model(Mail::definition());
+        registry.model(AliasDomain::definition());
+        registry.model(Alias::definition());
+        registry.model(FetchmailServer::definition());
         registry.model(ScheduledMessage::definition());
         registry.model(MailTemplate::definition());
         registry.model(ComposeMessage::definition());
@@ -72,6 +76,8 @@ impl Module for MailModule {
         ActivitySchedule::register_methods(registry);
         Notification::register_methods(registry);
         Mail::register_methods(registry);
+        Alias::register_methods(registry);
+        FetchmailServer::register_methods(registry);
         ScheduledMessage::register_methods(registry);
         MailTemplate::register_methods(registry);
         ComposeMessage::register_methods(registry);
@@ -83,6 +89,7 @@ impl Module for MailModule {
         registry.record_observer(Arc::new(MailQueueTrigger));
         registry.record_observer(Arc::new(BlacklistNormalizer));
         JobHandlers::register(registry, MailQueueJob);
+        JobHandlers::register(registry, FetchmailJob);
         JobHandlers::register(registry, ScheduledMessagesJob);
         ServerActionHandlers::register(registry, MailPostHandler);
         ServerActionHandlers::register(registry, FollowersAddHandler);
@@ -97,6 +104,7 @@ impl Module for MailModule {
         terms.push(TemplateSaving::NO_SUBJECT);
         terms.push(TemplateContextualAction::NO_MODEL);
         terms.extend(BlacklistEntries::MESSAGES);
+        terms.extend(FetchmailServers::MESSAGES);
         terms.extend(ActivityPlans::MESSAGES);
         terms.push(ActivitySchedule::NO_TYPE);
         terms

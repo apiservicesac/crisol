@@ -32,6 +32,13 @@ msgid "%s done"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,help:mail.field_mail_alias__alias_defaults
+msgid ""
+"A JSON object of default values used when creating new records for this "
+"alias."
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__category
 msgid "Action"
 msgstr ""
@@ -44,14 +51,21 @@ msgid ""
 msgstr ""
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
+msgid "Actions to Perform on Incoming Mails"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_mail_message_subtype__default
 msgid "Activated by default when subscribing."
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__active
 #: model:ir.model.fields,field_description:mail.field_mail_activity__active
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan__active
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__active
+#: model:ir.model.fields,field_description:mail.field_mail_alias__active
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__active
 #: model:ir.model.fields,field_description:mail.field_mail_template__active
 msgid "Active"
@@ -231,11 +245,23 @@ msgid "Add an email address to the blacklist"
 msgstr ""
 
 #. module: mail
+#: model:ir.actions.act_window,help:mail.action_email_server_tree
+msgid ""
+"Add an incoming mail server: its emails become messages on your documents"
+msgstr ""
+
+#. module: mail
+#: model:ir.actions.act_window,help:mail.mail_alias_domain_action
+msgid "Add the email domains your aliases answer on"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__partner_ids
 msgid "Additional Contacts"
 msgstr ""
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_form
 msgid "Advanced"
 msgstr ""
@@ -252,6 +278,60 @@ msgid "Alert"
 msgstr ""
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_alias_view_form
+#: model_terms:ir.ui.view,arch_db:mail.mail_alias_view_tree
+msgid "Alias"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_alias__alias_contact
+msgid "Alias Contact Security"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_alias__alias_domain_id
+msgid "Alias Domain"
+msgstr ""
+
+#. module: mail
+#: model:ir.actions.act_window,name:mail.mail_alias_domain_action
+#: model:ir.ui.menu,name:mail.mail_alias_domain_menu
+#: model_terms:ir.ui.view,arch_db:mail.mail_alias_domain_view_tree
+msgid "Alias Domains"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_alias__alias_full_name
+msgid "Alias Email"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_alias__alias_name
+msgid "Alias Name"
+msgstr ""
+
+#. module: mail
+#: model:crisol.grant,name:mail.grant_mail_alias_domain_system
+msgid "Alias domains for administrators"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_alias__alias_model_id
+msgid "Aliased Model"
+msgstr ""
+
+#. module: mail
+#: model:ir.actions.act_window,name:mail.action_view_mail_alias
+#: model:ir.ui.menu,name:mail.mail_alias_menu
+msgid "Aliases"
+msgstr ""
+
+#. module: mail
+#: model:crisol.grant,name:mail.grant_mail_alias_system
+msgid "Aliases for administrators"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_mail_scheduled_message__is_note
 msgid "An internal note, posted without notifying anyone"
 msgstr ""
@@ -265,8 +345,10 @@ msgstr ""
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_search
+#: model_terms:ir.ui.view,arch_db:mail.mail_alias_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_view_search
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
 #: model_terms:ir.ui.view,arch_db:mail.view_email_template_search
 msgid "Archived"
 msgstr ""
@@ -311,6 +393,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mail.mail_message_view_form
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_form
 msgid "Attachments"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_alias__alias_contact__partners
+msgid "Authenticated Partners"
 msgstr ""
 
 #. module: mail
@@ -389,6 +476,11 @@ msgid "Body"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_alias_domain__bounce_alias
+msgid "Bounce Alias"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__notification_status__bounce
 msgid "Bounced"
 msgstr ""
@@ -436,6 +528,11 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_compose_message__email_cc
 msgid "Carbon copy recipients, separated by commas"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_alias_domain__catchall_alias
+msgid "Catchall Alias"
 msgstr ""
 
 #. module: mail
@@ -513,14 +610,45 @@ msgid "Company"
 msgstr ""
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
+msgid "Configuration"
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_remove_view_form
 msgid "Confirm"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__fetchmail_server__state__done
+msgid "Confirmed"
+msgstr ""
+
+#. module: mail
+#. crisol-python
+#: code:modules/mail/src/services/fetchmail_servers.rs:0
+msgid ""
+"Connection Test Failed! Here is what we got instead:\n"
+" %s"
+msgstr ""
+
+#. module: mail
+#. crisol-python
+#: code:modules/mail/src/services/fetchmail_servers.rs:0
+msgid "Connection Test Successful!"
 msgstr ""
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_mail__failure_type__mail_smtp
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__mail_smtp
 msgid "Connection failed (outgoing mail server problem)"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_fetchmail_server__is_ssl
+msgid ""
+"Connections are encrypted with SSL/TLS through a dedicated port (default: "
+"IMAPS=993)"
 msgstr ""
 
 #. module: mail
@@ -579,6 +707,11 @@ msgid "Create a Contact in your address book."
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__object_id
+msgid "Create a New Record"
+msgstr ""
+
+#. module: mail
 #: model:ir.actions.act_window,help:mail.mail_activity_type_action
 msgid "Create a new activity type"
 msgstr ""
@@ -596,11 +729,19 @@ msgid ""
 msgstr ""
 
 #. module: mail
+#: model:ir.actions.act_window,help:mail.action_view_mail_alias
+msgid "Create an alias: an address whose emails create or follow documents"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__create_uid
+#: model:ir.model.fields,field_description:mail.field_mail_alias__create_uid
+#: model:ir.model.fields,field_description:mail.field_mail_alias_domain__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__create_uid
@@ -616,11 +757,14 @@ msgid "Created by"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__create_date
+#: model:ir.model.fields,field_description:mail.field_mail_alias__create_date
+#: model:ir.model.fields,field_description:mail.field_mail_alias_domain__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__create_date
@@ -662,6 +806,11 @@ msgid "Default"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_alias_domain__default_from
+msgid "Default From Alias"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__default_note
 msgid "Default Note"
 msgstr ""
@@ -682,6 +831,19 @@ msgid "Default User"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
+msgid "Default Values"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_alias_domain__default_from
+msgid ""
+"Default from when it does not match outgoing server filters. Can be either a"
+" local-part e.g. 'notifications' either a complete email address e.g. "
+"'notifications@example.com' to override all outgoing emails."
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_mail_template__use_default_to
 msgid ""
 "Default recipients of the record:\n"
@@ -692,6 +854,11 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__responsible_type__other
 msgid "Default user"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_fetchmail_server__priority
+msgid "Defines the order of processing, lower values mean higher priority"
 msgstr ""
 
 #. module: mail
@@ -839,8 +1006,18 @@ msgid "Email Address"
 msgstr ""
 
 #. module: mail
+#: model:ir.model,name:mail.model_mail_alias
+msgid "Email Aliases"
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Email Configuration"
+msgstr ""
+
+#. module: mail
+#: model:ir.model,name:mail.model_mail_alias_domain
+msgid "Email Domain"
 msgstr ""
 
 #. module: mail
@@ -894,6 +1071,11 @@ msgid "Email composition wizard"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,help:mail.field_mail_alias_domain__name
+msgid "Email domain e.g. 'example.com' in 'crisol@example.com'"
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_form
 msgid "Email message"
 msgstr ""
@@ -932,6 +1114,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity__activity_decoration__danger
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__decoration_type__danger
 msgid "Error"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_alias__alias_contact__everyone
+msgid "Everyone"
 msgstr ""
 
 #. module: mail
@@ -978,6 +1165,11 @@ msgstr ""
 #. crisol-python
 #: code:modules/mail/src/services/activity_completion.rs:0
 msgid "Feedback:"
+msgstr ""
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
+msgid "Fetch Now"
 msgstr ""
 
 #. module: mail
@@ -1033,6 +1225,11 @@ msgid "Followers of the documents users write"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_alias__alias_contact__followers
+msgid "Followers only"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_mail_activity_type__icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
@@ -1071,11 +1268,19 @@ msgid ""
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,help:mail.field_fetchmail_server__server
+msgid "Hostname or IP of the mail server"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__id
 #: model:ir.model.fields,field_description:mail.field_mail_activity__id
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan__id
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__id
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__id
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__id
+#: model:ir.model.fields,field_description:mail.field_mail_alias__id
+#: model:ir.model.fields,field_description:mail.field_mail_alias_domain__id
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__id
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__id
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__id
@@ -1088,6 +1293,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_template__id
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_value__id
 msgid "ID"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__fetchmail_server__server_type__imap
+msgid "IMAP Server"
 msgstr ""
 
 #. module: mail
@@ -1132,6 +1342,24 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mail.selection__mail_mail__message_type__email
 #: model:ir.model.fields.selection,name:mail.selection__mail_message__message_type__email
 msgid "Incoming Email"
+msgstr ""
+
+#. module: mail
+#: model:ir.model,name:mail.model_fetchmail_server
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
+msgid "Incoming Mail Server"
+msgstr ""
+
+#. module: mail
+#: model:ir.actions.act_window,name:mail.action_email_server_tree
+#: model:ir.ui.menu,name:mail.menu_action_fetchmail_server_tree
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_tree
+msgid "Incoming Mail Servers"
+msgstr ""
+
+#. module: mail
+#: model:crisol.grant,name:mail.grant_fetchmail_server_system
+msgid "Incoming mail servers for administrators"
 msgstr ""
 
 #. module: mail
@@ -1212,11 +1440,19 @@ msgid "Language"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__date
+msgid "Last Fetch Date"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__write_uid
+#: model:ir.model.fields,field_description:mail.field_mail_alias__write_uid
+#: model:ir.model.fields,field_description:mail.field_mail_alias_domain__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__write_uid
@@ -1232,11 +1468,14 @@ msgid "Last updated by"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__write_date
+#: model:ir.model.fields,field_description:mail.field_mail_alias__write_date
+#: model:ir.model.fields,field_description:mail.field_mail_alias_domain__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__write_date
@@ -1257,6 +1496,20 @@ msgid "Linked to"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,help:mail.field_mail_alias_domain__catchall_alias
+msgid ""
+"Local-part of email used for Reply-To to catch answers e.g. 'catchall' in "
+"'catchall@example.com'"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_alias_domain__bounce_alias
+msgid ""
+"Local-part of email used for Return-Path used when emails bounce e.g. "
+"'bounce' in 'bounce@example.com'"
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
@@ -1268,6 +1521,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 msgid "Log an Activity"
+msgstr ""
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
+msgid "Login Information"
 msgstr ""
 
 #. module: mail
@@ -1299,6 +1557,11 @@ msgstr ""
 #. module: mail
 #: model:ir.cron,name:mail.ir_cron_mail_scheduler_action
 msgid "Mail: Email Queue Manager"
+msgstr ""
+
+#. module: mail
+#: model:ir.cron,name:mail.ir_cron_mail_gateway_action
+msgid "Mail: Fetchmail Service"
 msgstr ""
 
 #. module: mail
@@ -1479,8 +1742,10 @@ msgid "Multi Actions"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__name
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan__name
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__name
+#: model:ir.model.fields,field_description:mail.field_mail_alias_domain__name
 #: model:ir.model.fields,field_description:mail.field_mail_followers__name
 #: model:ir.model.fields,field_description:mail.field_mail_template__name
 msgid "Name"
@@ -1567,6 +1832,11 @@ msgid "Normalized Email"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__fetchmail_server__state__draft
+msgid "Not Confirmed"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_note
 #: model:ir.model.fields,field_description:mail.field_mail_activity__note
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__note
@@ -1647,6 +1917,14 @@ msgstr ""
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_tracking_value_form
 msgid "Old values"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_alias__alias_force_thread_id
+msgid ""
+"Optional ID of a thread (record) to which all incoming messages will be "
+"attached, even if they did not reply to it. If set, this will disable the "
+"creation of new records completely."
 msgstr ""
 
 #. module: mail
@@ -1757,6 +2035,11 @@ msgid ""
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__password
+msgid "Password"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity__activity_category__phonecall
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__category__phonecall
 msgid "Phonecall"
@@ -1795,10 +2078,32 @@ msgid ""
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,help:mail.field_mail_alias__alias_contact
+msgid ""
+"Policy to post a message on the document using the mailgateway.\n"
+"- everyone: everyone can post\n"
+"- partners: only authenticated partners\n"
+"- followers: only followers of the related document or members of following channels\n"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__port
+msgid "Port"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_mail__preview
 #: model:ir.model.fields,field_description:mail.field_mail_message__preview
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Preview"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_fetchmail_server__object_id
+msgid ""
+"Process each incoming mail as part of a conversation corresponding to this "
+"document type. This will create new documents for new conversations, or "
+"attach follow-up emails to the existing conversations (documents)."
 msgstr ""
 
 #. module: mail
@@ -1843,6 +2148,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__partner_ids
 #: model_terms:ir.ui.view,arch_db:mail.mail_message_view_form
 msgid "Recipients"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_alias__alias_force_thread_id
+msgid "Record Thread ID"
 msgstr ""
 
 #. module: mail
@@ -1933,6 +2243,11 @@ msgid "Reports printed for the record and attached to each email."
 msgstr ""
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
+msgid "Reset Confirmation"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_user_id
 msgid "Responsible"
 msgstr ""
@@ -1965,6 +2280,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mail.selection__mail_message__message_type__sms
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__notification_type__sms
 msgid "SMS"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__is_ssl
+msgid "SSL/TLS"
 msgstr ""
 
 #. module: mail
@@ -2069,8 +2389,14 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__sequence
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__sequence
+#: model:ir.model.fields,field_description:mail.field_mail_alias_domain__sequence
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__sequence
 msgid "Sequence"
+msgstr ""
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
+msgid "Server & Login"
 msgstr ""
 
 #. module: mail
@@ -2081,6 +2407,26 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__sms_server
 msgid "Server Error"
+msgstr ""
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
+msgid "Server Information"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__server
+msgid "Server Name"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__priority
+msgid "Server Priority"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__server_type
+msgid "Server Type"
 msgstr ""
 
 #. module: mail
@@ -2121,6 +2467,7 @@ msgid "State"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__state
 #: model:ir.model.fields,field_description:mail.field_mail_mail__state
 #: model:ir.model.fields,field_description:mail.field_mail_notification__notification_status
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_form
@@ -2209,6 +2556,11 @@ msgid ""
 msgstr ""
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
+msgid "Test & Confirm"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_mail__body_html
 msgid "Text Contents"
 msgstr ""
@@ -2223,6 +2575,21 @@ msgstr ""
 #: model:ir.model.fields,help:mail.field_mail_mail__preview
 #: model:ir.model.fields,help:mail.field_mail_message__preview
 msgid "The message without its tags, cut to its first characters."
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_alias__alias_model_id
+msgid ""
+"The model (Crisol Document Kind) to which this alias corresponds. Any "
+"incoming email that does not reply to an existing record will cause the "
+"creation of a new record of this model (e.g. a Project Task)"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_alias__alias_name
+msgid ""
+"The name of the email alias, e.g. 'jobs' if you want to catch emails for "
+"<jobs@example.com>"
 msgstr ""
 
 #. module: mail
@@ -2459,6 +2826,11 @@ msgid "User Type"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_fetchmail_server__user
+msgid "Username"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__activity_date_deadline_range_type__weeks
 msgid "Weeks"
 msgstr ""
@@ -2551,8 +2923,18 @@ msgid "e.g. They asked to receive our emails again"
 msgstr ""
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
+msgid "e.g. imap.example.com"
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
 msgid "e.g. res.partner"
+msgstr ""
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_alias_view_form
+msgid "e.g. sales"
 msgstr ""
 
 #. module: mail
@@ -2565,6 +2947,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__delay_unit__weeks
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__delay_unit__weeks
 msgid "weeks"
+msgstr ""
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_alias_view_form
+msgid "{\"user_id\": 2}"
 msgstr ""
 
 #. module: mail

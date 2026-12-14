@@ -4,6 +4,7 @@ pub mod activity_test;
 pub mod blacklist_test;
 pub mod chatter_data_test;
 pub mod composer_test;
+pub mod mail_gateway_test;
 pub mod mail_queue_test;
 pub mod notification_test;
 pub mod partner_merge_test;
