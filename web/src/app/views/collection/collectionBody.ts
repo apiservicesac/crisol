@@ -4,11 +4,13 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ErrorReporter } from '../../core/feedback/errorReporter';
 import { Button } from '../../design/button/button';
 import { EmptyState } from '../../design/emptyState/emptyState';
+import { KanbanSkeleton } from '../kanban/kanbanSkeleton';
+import { ListSkeleton } from '../list/listSkeleton';
 import { CollectionController } from './collectionController';
 
 @Component({
   selector: 'crisol-collection-body',
-  imports: [Button, EmptyState, NgComponentOutlet, TranslocoPipe],
+  imports: [Button, EmptyState, KanbanSkeleton, ListSkeleton, NgComponentOutlet, TranslocoPipe],
   templateUrl: './collectionBody.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,

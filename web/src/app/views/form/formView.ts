@@ -40,6 +40,7 @@ import { ArchCapabilities } from '../../core/arch/archCapabilities';
 import { FormLayoutReader } from './formLayoutReader';
 import { HeaderOverflow } from './headerOverflow';
 import { ExpressionEvaluator } from '../../core/arch/expressions/expressionEvaluator';
+import { FormSkeleton } from './formSkeleton';
 import { FormNode } from './nodes/formNode';
 import { Statusbar } from './statusbar';
 import { RecordEditor } from './host/recordEditor';
@@ -55,6 +56,7 @@ import type { LeaveConfirmation } from './host/unsavedChangesGuard';
     ControlPanel,
     EmptyState,
     FormNode,
+    FormSkeleton,
     HeaderOverflow,
     GearMenu,
     Icon,

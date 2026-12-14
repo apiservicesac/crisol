@@ -142,6 +142,8 @@
           @for (element of layout().sheetNodes; track $index) {
             <crisol-form-node [node]="element" />
           }
+        } @else {
+          <crisol-form-skeleton />
         }
       </div>
     </div>

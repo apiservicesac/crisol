@@ -45,4 +45,8 @@
   }
 } @else if (collection.viewComponent(); as view) {
   <ng-container *ngComponentOutlet="view" />
+} @else if (collection.viewType() === 'kanban') {
+  <crisol-kanban-skeleton />
+} @else {
+  <crisol-list-skeleton [columnCount]="collection.skeletonColumnCount()" />
 }

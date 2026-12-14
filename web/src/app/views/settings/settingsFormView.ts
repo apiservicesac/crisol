@@ -41,6 +41,7 @@ import { FormContext } from '../form/host/formContext';
 import type { LeaveConfirmation } from '../form/host/unsavedChangesGuard';
 import { SettingsArchReader } from './settingsArchReader';
 import { SettingsContext } from './settingsContext';
+import { FormSkeleton } from '../form/formSkeleton';
 import { SettingsNode } from './settingsNode';
 import { SettingsModuleChanges } from './settingsModuleChanges';
 import { SettingsSearch } from './settingsSearch';
@@ -58,6 +59,7 @@ import { ActionService } from '../../core/actions/actionService';
     Button,
     ControlPanel,
     EmptyState,
+    FormSkeleton,
     SettingsNode,
     TranslocoPipe,
   ],
