@@ -78,17 +78,30 @@ export function injectBulkActions(source: BulkActionsSource) {
       icon,
       disabled: noSelection,
     });
+    const exportAction: GearAction = {
+      value: 'export',
+      label: transloco.translate('actions.export'),
+      icon: 'download',
+      disabled: true,
+      hint: transloco.translate('common.comingSoon'),
+    };
+    if (noSelection) {
+      return [
+        ...(source.creatable() && addons.isInstalled(importModule)
+          ? [
+              {
+                value: importTag,
+                label: transloco.translate('import.records'),
+                icon: 'upload' as const,
+                disabled: false,
+              },
+            ]
+          : []),
+        exportAction,
+      ];
+    }
     return [
-      {
-        value: 'export',
-        label: transloco.translate('actions.export'),
-        icon: 'download',
-        disabled: true,
-        hint: transloco.translate('common.comingSoon'),
-      },
-      ...(source.creatable() && addons.isInstalled(importModule)
-        ? [{ value: importTag, label: transloco.translate('import.records'), icon: 'upload' as const, disabled: false }]
-        : []),
+      exportAction,
       ...(source.creatable() ? [action('duplicate', 'copy')] : []),
       ...(source.archivable() ? [action('archive', 'archive'), action('unarchive', 'unarchive')] : []),
       ...actionResolver.boundTo(source.model()).map((bound): GearAction => ({
