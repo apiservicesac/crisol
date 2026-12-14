@@ -94,6 +94,18 @@
       }
     </section>
   }
+  @if (data.scheduled_messages.length > 0) {
+    <section class="mb-2.5" [attr.aria-label]="'mail.scheduledMessages' | transloco">
+      <p class="mb-1 py-1 text-sm text-muted">
+        {{ 'mail.scheduledMessages' | transloco }} ({{ data.scheduled_messages.length }})
+      </p>
+      <ol>
+        @for (scheduled of data.scheduled_messages; track scheduled.id) {
+          <li><crisol-scheduled-message-item [message]="scheduled" [canWrite]="data.can_write" /></li>
+        }
+      </ol>
+    </section>
+  }
   @if (messageDays().length === 0) {
     <p class="py-6 text-center text-muted">{{ 'mail.noMessages' | transloco }}</p>
   } @else {

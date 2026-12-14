@@ -22,6 +22,7 @@ export class MailApi {
   static readonly pollMilliseconds = 30_000;
   static readonly notificationModel = 'mail.notification';
   static readonly activityModel = 'mail.activity';
+  static readonly scheduledMessageModel = 'mail.scheduled.message';
   static readonly threadKey = 'mail_thread';
   static readonly composerModel = 'mail.compose.message';
   static readonly templateModel = 'mail.template';
@@ -102,6 +103,16 @@ export class MailApi {
     await this.refresh();
   }
 
+  async postScheduledMessage(scheduledId: number): Promise<void> {
+    await this.call(MailApi.scheduledMessageModel, 'post_message', [scheduledId]);
+    await this.refresh();
+  }
+
+  async cancelScheduledMessage(scheduledId: number): Promise<void> {
+    await this.client.post(`/models/${MailApi.scheduledMessageModel}/unlink`, { ids: [scheduledId] });
+    await this.refresh();
+  }
+
   async markRead(notificationIds: number[]): Promise<void> {
     await this.call(MailApi.notificationModel, 'mark_as_read', notificationIds);
     await this.refresh();
@@ -156,6 +167,8 @@ export class MailApi {
         partner_ids: composition.partnerIds,
         attachment_ids: composition.attachmentIds,
         template_id: composition.templateId ?? false,
+        email_cc: composition.emailCc.trim() || false,
+        scheduled_date: composition.scheduledDate ? composition.scheduledDate.toISOString() : false,
       },
     });
     return created.id;

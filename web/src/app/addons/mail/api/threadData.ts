@@ -1,5 +1,6 @@
 import type { ThreadActivity } from './threadActivity';
 import type { ThreadFollower } from './threadFollower';
+import type { ScheduledThreadMessage } from './scheduledThreadMessage';
 import type { ThreadMessage } from './threadMessage';
 
 export interface ThreadData {
@@ -9,4 +10,5 @@ export interface ThreadData {
   messages: ThreadMessage[];
   followers: ThreadFollower[];
   activities: ThreadActivity[];
+  scheduled_messages: ScheduledThreadMessage[];
 }

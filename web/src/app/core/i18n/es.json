@@ -416,7 +416,15 @@
     "from": "De",
     "cc": "Cc",
     "previewFailed": "No se pudo procesar la plantilla para este registro.",
-    "noSampleRecord": "No hay registros de este modelo para previsualizar la plantilla."
+    "noSampleRecord": "No hay registros de este modelo para previsualizar la plantilla.",
+    "ccPlaceholder": "Direcciones separadas por comas",
+    "addCc": "Agregar Cc",
+    "sendOn": "Enviar el",
+    "schedule": "Programar",
+    "scheduleLater": "Enviar más tarde",
+    "sendNow": "Enviar ahora",
+    "scheduledFor": "Programado para el {{date}}",
+    "scheduledMessages": "Mensajes programados"
   },
   "signup": {
     "setPasswordTitle": "Crea tu contraseña",

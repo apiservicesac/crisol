@@ -49,6 +49,34 @@
         </ul>
       }
     </div>
+    @if (copying()) {
+      <label class="pt-1.5 font-medium text-ink" for="composer-cc">{{ 'mail.cc' | transloco }}</label>
+      <input
+        #ccInput
+        id="composer-cc"
+        crisolInput
+        type="text"
+        [placeholder]="'mail.ccPlaceholder' | transloco"
+        [value]="emailCc()"
+        (input)="emailCc.set(ccInput.value)"
+      />
+    } @else {
+      <span></span>
+      <button crisol-button type="button" variant="link" class="justify-self-start" (click)="copying.set(true)">
+        {{ 'mail.addCc' | transloco }}
+      </button>
+    }
+    @if (scheduling()) {
+      <label class="pt-1.5 font-medium text-ink" for="composer-schedule">{{ 'mail.sendOn' | transloco }}</label>
+      <crisol-date-input
+        inputId="composer-schedule"
+        [value]="scheduledDate()"
+        [withTime]="true"
+        [readonly]="false"
+        [invalid]="false"
+        (changed)="scheduledDate.set($event)"
+      />
+    }
     <label class="pt-1.5 font-medium text-ink" for="composer-subject">{{ 'mail.subject' | transloco }}</label>
     <input
       #subjectInput
@@ -95,8 +123,17 @@
     }
   </div>
   <ng-container dialogActions>
-    <button crisol-button type="button" variant="primary" [disabled]="!canSend() || busy()" (click)="send()">
-      {{ 'mail.send' | transloco }}
+    <button
+      crisol-button
+      type="button"
+      variant="primary"
+      [disabled]="!canSend() || busy() || (scheduling() && !scheduledDate())"
+      (click)="send()"
+    >
+      {{ (scheduling() ? 'mail.schedule' : 'mail.send') | transloco }}
+    </button>
+    <button crisol-button type="button" icon="clock" (click)="scheduling.set(!scheduling())">
+      {{ (scheduling() ? 'mail.sendNow' : 'mail.scheduleLater') | transloco }}
     </button>
     <button crisol-button type="button" (click)="dialogRef.close(false)">{{ 'mail.discard' | transloco }}</button>
     <input #picker type="file" multiple class="hidden" (change)="attach(picker)" />

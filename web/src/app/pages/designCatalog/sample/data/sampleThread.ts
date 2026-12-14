@@ -10,6 +10,7 @@ export class SampleThread {
         { id: 1, partner_id: 2, name: 'Lucía Fernández', email: 'lucia@example.com', is_active: true },
         { id: 2, partner_id: 4, name: 'Martín Quispe', email: 'martin@example.com', is_active: true },
       ],
+      scheduled_messages: [],
       activities: [
         SampleThread.activity(1, 'designCatalog.sample.chatter.call', '2026-12-01', 'overdue'),
         SampleThread.activity(2, 'designCatalog.sample.chatter.meeting', '2026-12-08', 'today'),

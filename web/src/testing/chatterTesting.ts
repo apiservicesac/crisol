@@ -13,6 +13,7 @@ export function sampleThread(): ThreadData {
     is_follower: true,
     partner_id: 3,
     followers: [{ id: 1, partner_id: 3, name: 'Ana Torres', email: 'ana@example.com', is_active: true }],
+    scheduled_messages: [],
     activities: [
       {
         id: 4,

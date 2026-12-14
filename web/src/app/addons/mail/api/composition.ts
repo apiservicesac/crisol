@@ -6,6 +6,8 @@ export interface Composition {
   partnerIds: number[];
   attachmentIds: number[];
   templateId: number | null;
+  emailCc: string;
+  scheduledDate: Date | null;
 }
 
 export interface RenderedComposition {

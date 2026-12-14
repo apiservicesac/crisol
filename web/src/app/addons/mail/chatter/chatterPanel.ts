@@ -14,6 +14,7 @@ import { ChatterComposer } from './chatterComposer';
 import { ChatterDays } from './chatterDays';
 import { FollowersMenu } from './followersMenu';
 import { ThreadActivityItem } from './threadActivityItem';
+import { ScheduledMessageItem } from './scheduledMessageItem';
 import { ThreadMessageItem } from './threadMessageItem';
 import { ScreenLoads } from '../../../views/shared/screenLoads';
 
@@ -27,6 +28,7 @@ export type ComposerKind = 'message' | 'note';
     ChatterComposer,
     FollowersMenu,
     Icon,
+    ScheduledMessageItem,
     Skeleton,
     ThreadActivityItem,
     ThreadMessageItem,

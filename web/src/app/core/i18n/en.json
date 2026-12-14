@@ -416,7 +416,15 @@
     "from": "From",
     "cc": "Cc",
     "previewFailed": "The template could not be rendered for this record.",
-    "noSampleRecord": "There is no record of this model to preview the template with."
+    "noSampleRecord": "There is no record of this model to preview the template with.",
+    "ccPlaceholder": "Addresses separated by commas",
+    "addCc": "Add Cc",
+    "sendOn": "Send on",
+    "schedule": "Schedule",
+    "scheduleLater": "Send later",
+    "sendNow": "Send now",
+    "scheduledFor": "Scheduled for {{date}}",
+    "scheduledMessages": "Scheduled messages"
   },
   "signup": {
     "setPasswordTitle": "Create your password",

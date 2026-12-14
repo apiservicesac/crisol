@@ -13,6 +13,7 @@ import { Icon } from '../../../design/icon/icon';
 import { IconButton } from '../../../design/iconButton/iconButton';
 import type { IconName } from '../../../design/icon/iconSet';
 import { MimetypeIcon } from '../../../design/icon/mimetypeIcon';
+import { DateInput } from '../../../design/datePicker/dateInput';
 import { Input } from '../../../design/input/input';
 import type { ComposerAttachment } from '../api/composition';
 import { MailApi } from '../api/mailApi';
@@ -28,7 +29,7 @@ export interface MailComposerRequest {
 
 @Component({
   selector: 'crisol-mail-composer-dialog',
-  imports: [Button, Dialog, Icon, IconButton, Input, TranslocoPipe],
+  imports: [Button, DateInput, Dialog, Icon, IconButton, Input, TranslocoPipe],
   templateUrl: './mailComposerDialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -47,6 +48,10 @@ export class MailComposerDialog {
   protected readonly recipients = signal<NameSearchResult[]>(this.request.recipients);
   protected readonly query = signal('');
   protected readonly subject = signal('');
+  protected readonly emailCc = signal('');
+  protected readonly copying = signal(false);
+  protected readonly scheduling = signal(false);
+  protected readonly scheduledDate = signal<Date | null>(null);
   protected readonly text = signal(this.request.text);
   protected readonly attachments = signal<ComposerAttachment[]>(this.request.attachments);
   protected readonly templateId = signal<number | null>(null);
@@ -140,6 +145,8 @@ export class MailComposerDialog {
       partnerIds: this.recipients().map(([id]) => id),
       attachmentIds: this.attachments().map((attachment) => attachment.id),
       templateId: this.templateId(),
+      emailCc: this.copying() ? this.emailCc() : '',
+      scheduledDate: this.scheduling() ? this.scheduledDate() : null,
     };
   }
 }
