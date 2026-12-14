@@ -401,3 +401,97 @@ async fn administrators_change_the_password_of_other_users() {
         "a blank change is refused"
     );
 }
+
+#[tokio::test]
+async fn users_work_in_the_companies_they_choose_among_their_own() {
+    let server = TestServer::start("api_active_companies").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let models = "/api/v1/models";
+    let (_, main, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.company/search_read"),
+            Some(&cookie),
+            json!({ "domain": [], "fields": ["id"], "limit": 1, "offset": 0 }),
+        )
+        .await;
+    let main = main["records"][0]["id"].as_i64().unwrap();
+    let (_, branch, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.company/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Sucursal Arequipa", "parent_id": main } }),
+        )
+        .await;
+    let branch = branch["id"].as_i64().unwrap();
+    let admin = server.reference("base.user_admin").await;
+    server
+        .call(
+            "POST",
+            &format!("{models}/res.users/write"),
+            Some(&cookie),
+            json!({ "ids": [admin], "values": { "company_ids": [main, branch] } }),
+        )
+        .await;
+    let (_, partner, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Cliente de Lima", "company_id": main } }),
+        )
+        .await;
+    let partner = partner["id"].as_i64().unwrap();
+
+    let (status, session) = server
+        .client
+        .call_with_headers(
+            "GET",
+            "/api/v1/session",
+            &cookie,
+            &[("x-crisol-companies", &format!("{branch},999999"))],
+            json!(null),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{session}");
+    assert_eq!(session["company"]["id"], json!(branch));
+    assert_eq!(session["company"]["parent_id"], json!(main));
+    assert_eq!(session["active_company_ids"], json!([branch]));
+    assert_eq!(
+        session["companies"].as_array().unwrap().len(),
+        2,
+        "{session}"
+    );
+    let (_, seen) = server
+        .client
+        .call_with_headers(
+            "POST",
+            &format!("{models}/res.partner/search_read"),
+            &cookie,
+            &[("x-crisol-companies", &branch.to_string())],
+            json!({ "domain": [["id", "=", partner]], "fields": ["id"], "limit": 1, "offset": 0 }),
+        )
+        .await;
+    assert_eq!(
+        seen["records"],
+        json!([]),
+        "records of other companies are hidden"
+    );
+
+    let (_, session) = server
+        .client
+        .call_with_headers(
+            "GET",
+            "/api/v1/session",
+            &cookie,
+            &[("x-crisol-companies", "999999")],
+            json!(null),
+        )
+        .await;
+    assert_eq!(
+        session["active_company_ids"],
+        json!([main, branch]),
+        "unknown companies are ignored"
+    );
+}

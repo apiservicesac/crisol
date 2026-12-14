@@ -14,18 +14,23 @@ impl SessionSchemas {
             "Company".to_owned(),
             json!({
                 "type": "object", "required": ["id", "name"],
-                "properties": { "id": { "type": "integer" }, "name": { "type": "string" } }
+                "properties": {
+                    "id": { "type": "integer" },
+                    "name": { "type": "string" },
+                    "parent_id": { "type": ["integer", "null"], "description": "Parent company of a branch" }
+                }
             }),
         );
         schemas.insert("SessionInfo".to_owned(), json!({
-                "type": "object", "required": ["user", "company", "companies", "groups", "lang_parameters", "modules"],
+                "type": "object", "required": ["user", "company", "companies", "active_company_ids", "groups", "lang_parameters", "modules"],
                 "properties": {
                     "user": {
                         "type": "object", "required": ["id", "name", "login", "lang"],
                         "properties": { "id": { "type": "integer" }, "name": { "type": "string" }, "login": { "type": "string" }, "lang": { "type": "string" } }
                     },
                     "company": OpenApiSchemas::reference("Company"),
-                    "companies": { "type": "array", "items": OpenApiSchemas::reference("Company") },
+                    "companies": { "type": "array", "items": OpenApiSchemas::reference("Company"), "description": "Companies the user may work in" },
+                    "active_company_ids": { "type": "array", "items": { "type": "integer" }, "description": "Companies of this request, the current one first, chosen with the X-Crisol-Companies header" },
                     "groups": { "type": "array", "items": { "type": "string" }, "description": "External identifiers of the user's groups" },
                     "lang_parameters": {
                         "type": "object", "required": ["date_format", "time_format"],

@@ -121,6 +121,20 @@ impl ApiTestClient {
         (answer.status, answer.json())
     }
 
+    pub(crate) async fn call_with_headers(
+        &self,
+        method: &str,
+        path: &str,
+        cookie: &str,
+        headers: &[(&str, &str)],
+        body: Value,
+    ) -> (StatusCode, Value) {
+        let answer = self
+            .send(Self::request(method, path, Some(cookie), body, headers))
+            .await;
+        (answer.status, answer.json())
+    }
+
     pub(crate) async fn login(&self, login: &str, password: &str) -> String {
         let (status, _, cookie) = self
             .call(

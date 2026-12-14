@@ -9,7 +9,7 @@ use crisol_security::{
     UserContextLoader,
 };
 
-use crate::http::{RequestClient, SessionCookie};
+use crate::http::{ActiveCompanies, RequestClient, SessionCookie};
 use crate::{ApiError, RequestHeaders, RequestStatistics, ServerState};
 
 pub(crate) struct RequestScope {
@@ -74,6 +74,13 @@ impl RequestScope {
             policy = state.permissions.policy(&mut checker, &seen).await?;
             user = policy.subject().user.clone();
             environment = checker;
+        }
+        if let Some(narrowed) = ActiveCompanies::narrowed(headers, &user) {
+            policy = state
+                .permissions
+                .policy(&mut environment, &narrowed)
+                .await?;
+            user = policy.subject().user.clone();
         }
         let environment = user.enter(environment, policy.clone());
         Ok(Self {

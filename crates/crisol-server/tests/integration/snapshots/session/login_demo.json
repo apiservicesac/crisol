@@ -1,14 +1,19 @@
 {
   "body": {
+    "active_company_ids": [
+      1
+    ],
     "companies": [
       {
         "id": 1,
-        "name": "My Company"
+        "name": "My Company",
+        "parent_id": null
       }
     ],
     "company": {
       "id": 1,
-      "name": "My Company"
+      "name": "My Company",
+      "parent_id": null
     },
     "groups": [
       "base.group_no_one",

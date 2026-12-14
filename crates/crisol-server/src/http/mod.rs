@@ -1,3 +1,4 @@
+mod active_companies;
 mod cross_site_guard;
 mod forwarded_headers;
 mod request_base_url;
@@ -9,6 +10,7 @@ mod response_cookie;
 mod security_headers;
 mod session_cookie;
 
+pub(crate) use active_companies::ActiveCompanies;
 pub(crate) use cross_site_guard::CrossSiteGuard;
 pub(crate) use forwarded_headers::ForwardedHeaders;
 pub(crate) use request_base_url::RequestBaseUrl;
