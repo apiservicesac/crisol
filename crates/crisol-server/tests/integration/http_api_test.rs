@@ -170,3 +170,27 @@ async fn the_openapi_document_is_served_without_a_session() {
         "the installed models are listed: {models}"
     );
 }
+
+#[tokio::test]
+async fn answers_tell_their_duration_and_statements() {
+    let server = TestServer::start("api_server_timing").await;
+    let cookie = server.login("admin", "admin-password").await;
+    for path in ["/api/v1/models/res.partner/fields", "/api/v1/navigation"] {
+        let answer = server
+            .client
+            .exchange("GET", path, Some(&cookie), json!(null), &[])
+            .await;
+        assert_eq!(answer.status, StatusCode::OK, "{path}");
+        let timing = answer.headers["server-timing"].to_str().unwrap();
+        assert!(timing.starts_with("app;dur="), "{path}: {timing}");
+        let statements = timing
+            .split("sql;desc=\"")
+            .nth(1)
+            .and_then(|rest| rest.split(' ').next())
+            .and_then(|count| count.parse::<u64>().ok());
+        assert!(
+            statements.is_some_and(|count| count > 0),
+            "{path}: {timing}"
+        );
+    }
+}

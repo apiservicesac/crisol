@@ -11,6 +11,7 @@ use crate::endpoints::{
     AttachmentEndpoints, ContentEndpoints, GroupEndpoints, ImageEndpoints, MetadataEndpoints,
     ModuleRouteEndpoints, OpenApiEndpoints, PermissionEndpoints, RecordEndpoints, SessionEndpoints,
 };
+use crate::http::RequestTiming;
 use crate::{CrossSiteGuard, ForwardedHeaders, SecurityHeaders, ServerState, WebClient};
 
 pub struct CrisolServer;
@@ -87,9 +88,13 @@ impl CrisolServer {
             )
             .fallback(ModuleRouteEndpoints::dispatch);
         let secure = state.secure_cookie;
-        let api = api.layer(middleware::from_fn(CrossSiteGuard::check)).layer(
-            middleware::from_fn_with_state(state.clone(), ForwardedHeaders::normalize),
-        );
+        let api = api
+            .layer(middleware::from_fn(CrossSiteGuard::check))
+            .layer(middleware::from_fn_with_state(
+                state.clone(),
+                ForwardedHeaders::normalize,
+            ))
+            .layer(middleware::from_fn(RequestTiming::measure));
         let router = Router::new()
             .nest("/api/v1", api)
             .route("/api/openapi.json", get(OpenApiEndpoints::document))

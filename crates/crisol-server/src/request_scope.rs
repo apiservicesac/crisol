@@ -9,7 +9,7 @@ use crisol_security::{
     UserContextLoader,
 };
 
-use crate::http::{ActiveCompanies, RequestClient, SessionCookie};
+use crate::http::{ActiveCompanies, RequestClient, RequestTiming, SessionCookie};
 use crate::{ApiError, RequestHeaders, RequestStatistics, ServerState};
 
 pub(crate) struct RequestScope {
@@ -19,6 +19,7 @@ pub(crate) struct RequestScope {
     pub simulating: bool,
     pub developer_mode: bool,
     statistics: Arc<RequestStatistics>,
+    timing: Option<Arc<RequestTiming>>,
 }
 
 impl RequestScope {
@@ -91,6 +92,7 @@ impl RequestScope {
             developer_mode: RequestHeaders::text(headers, Self::DEVELOPER_MODE_HEADER)
                 .is_some_and(|value| value.trim() == Self::DEVELOPER_MODE_ON),
             statistics: state.statistics.clone(),
+            timing: None,
         })
     }
 
@@ -126,8 +128,15 @@ impl RequestScope {
         Ok(())
     }
 
+    pub(crate) fn timed_by(&mut self, timing: Option<Arc<RequestTiming>>) {
+        self.timing = timing;
+    }
+
     pub(crate) async fn commit(self) -> Result<(), ApiError> {
         self.statistics.record(self.environment.query_count());
+        if let Some(timing) = &self.timing {
+            timing.record(self.environment.query_count());
+        }
         if self.simulating {
             return Ok(self.environment.rollback().await?);
         }
@@ -142,6 +151,8 @@ impl FromRequestParts<ServerState> for RequestScope {
         parts: &mut Parts,
         state: &ServerState,
     ) -> Result<Self, Self::Rejection> {
-        Self::open(state, &parts.headers).await
+        let mut scope = Self::open(state, &parts.headers).await?;
+        scope.timed_by(parts.extensions.get::<Arc<RequestTiming>>().cloned());
+        Ok(scope)
     }
 }

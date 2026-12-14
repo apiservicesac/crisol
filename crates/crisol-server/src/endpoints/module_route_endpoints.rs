@@ -1,8 +1,9 @@
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use axum::Json;
 use axum::body::Bytes;
-use axum::extract::{Query, State};
+use axum::extract::{Extension, Query, State};
 use axum::http::{HeaderMap, Method, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use crisol_hooks::{
@@ -13,7 +14,7 @@ use serde_json::Value as JsonValue;
 
 use super::SessionEndpoints;
 use crate::content::FileDownload;
-use crate::http::{RequestClient, RequestCookies, ResponseCookie, SessionCookie};
+use crate::http::{RequestClient, RequestCookies, RequestTiming, ResponseCookie, SessionCookie};
 use crate::interface_groups::InterfaceGroups;
 use crate::request_scope::RequestScope;
 use crate::second_factor::SecondFactor;
@@ -28,6 +29,7 @@ impl ModuleRouteEndpoints {
         uri: Uri,
         Query(query): Query<HashMap<String, String>>,
         headers: HeaderMap,
+        timing: Option<Extension<Arc<RequestTiming>>>,
         body: Bytes,
     ) -> Result<Response, ApiError> {
         let route_method = match method {
@@ -49,7 +51,8 @@ impl ModuleRouteEndpoints {
             });
             return Ok(StatusCode::NO_CONTENT.into_response());
         }
-        Self::run(state, route.as_ref(), request, headers).await
+        let timing = timing.map(|Extension(timing)| timing);
+        Self::run(state, route.as_ref(), request, headers, timing).await
     }
 
     async fn run(
@@ -57,9 +60,10 @@ impl ModuleRouteEndpoints {
         route: &dyn ModuleRoute,
         mut request: RouteRequest,
         headers: HeaderMap,
+        timing: Option<Arc<RequestTiming>>,
     ) -> Result<Response, ApiError> {
         if route.access() == RouteAccess::User {
-            return Self::run_as_user(state, route, request, headers).await;
+            return Self::run_as_user(state, route, request, headers, timing).await;
         }
         let mut environment = state.begin_environment().await?;
         let pending = match route.access() {
@@ -133,8 +137,10 @@ impl ModuleRouteEndpoints {
         route: &dyn ModuleRoute,
         mut request: RouteRequest,
         headers: HeaderMap,
+        timing: Option<Arc<RequestTiming>>,
     ) -> Result<Response, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
+        scope.timed_by(timing);
         request.user_id = Some(scope.user.user_id);
         request.group_ids = InterfaceGroups::ids(&mut scope).await?;
         let response = Self::respond(route.handle(&mut scope.environment, &request).await?)?;
