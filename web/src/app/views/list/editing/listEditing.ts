@@ -5,6 +5,8 @@ import type { EditablePosition } from '../../../core/arch/editablePosition';
 export type EditedRow = number | 'new';
 
 export class ListEditing {
+  static readonly newRow = 'new' satisfies EditedRow;
+
   readonly row = signal<EditedRow | null>(null);
   private saveRow: (() => Promise<boolean>) | null = null;
 

@@ -231,7 +231,7 @@ export class CollectionController {
   readonly help = computed(() => ActionHelpParser.parseActionHelp(this.action().help));
   readonly hasFacets = computed(() => this.state().facets(this.searchArch()).length > 0);
   readonly isEmpty = computed(() => {
-    if (this.aggregatedView()) {
+    if (this.aggregatedView() || this.editing()?.row() === ListEditing.newRow) {
       return false;
     }
     const grouping = this.grouping();
@@ -326,7 +326,7 @@ export class CollectionController {
   createRecord(): void {
     const editing = this.editing();
     if (editing && !this.grouping() && !this.viewport.isPhone()) {
-      void editing.edit('new');
+      void editing.edit(ListEditing.newRow);
       return;
     }
     void this.router.navigateByUrl(
