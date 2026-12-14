@@ -2,6 +2,8 @@
 
 JSON over HTTP, served by `crisol serve` (crate `crisol-server`), one database per server process. Endpoints need a session: the cookie `crisol_session` (HttpOnly, SameSite=Lax) that login sets, or an API key (`Authorization: Bearer`, below). The exceptions are login, the OpenAPI document, the signup and reset routes of `auth_signup`, the second factor routes (a pending session) and public or token-shared attachments, each described where it appears.
 
+Every answer of `/api/v1` carries `Server-Timing: app;dur=12.3, sql;desc="7 statements"`: how long the server took and how many SQL statements the request ran, shown by the browser's developer tools under the request's timing.
+
 ## Errors
 
 Any failure answers with a status code and:
@@ -73,11 +75,14 @@ Routes of `auth_signup` (`SignupInfoRoute`, `SignupRoute`, `PasswordResetRoute`)
   "companies": [{ "id": 1, "name": "My Company" }],
   "groups": ["base.group_user", "base.group_system"],
   "lang_parameters": { "date_format": "%d/%m/%Y", "time_format": "%H:%M:%S" },
-  "modules": ["base", "web", "mail"]
+  "modules": ["base", "web", "mail"],
+  "metadata_version": "4a58cf6b…"
 }
 ```
 
 The server writes `user`, `groups` and `modules`; the other keys come from the session info providers modules register (`SessionInfoProviders::register`): base adds `company`, `companies` and `lang_parameters`. `lang_parameters` are the strftime formats of the user's language (`res.lang`), which the web client formats dates and times with. `modules` are the installed modules in load order: the web client turns on the addons of those it has one for (`mail`'s chatter, inbox and activity menu) instead of probing for them.
+
+`metadata_version` (base, `MetadataVersion`) is a hash of what the fields, views, menus and favorites a user sees depend on: the metadata generation (`crisol.metadata.state`, raised by every write to views, fields, selections, models, languages, menus, window and URL actions and favorites, `MetadataGeneration`), the permission generation, the user, language, company, groups and installed modules. The web client keeps those answers in IndexedDB under it (`MetadataCache`), so after a reload it asks only for records; a changed version drops what was kept.
 
 
 ### Module routes
@@ -173,7 +178,7 @@ Value encoding in responses: empty values are `false`; many2one is `[id, "displa
 
 `/api/v1/models/{model}/read` `{ "ids": [7], "fields": [] }` → `{ "records": [...] }` (empty `fields` = every readable field).
 
-`/api/v1/models/{model}/create` `{ "values": { "name": "Acme" } }` → `{ "id": 8 }`
+`/api/v1/models/{model}/create` `{ "values": { "name": "Acme" } }` → `{ "id": 8 }`; with `"fields": ["name", "country_id"]` it also answers `"record"`, the created record read in the same transaction, which saves the client a read. A new `res.config.settings` starts from the current settings (`CurrentSettingsDefaults`, the values of `default_get`), so `{ "values": {}, "fields": [...] }` opens the settings in one request.
 
 `/api/v1/models/{model}/write` `{ "ids": [8], "values": { "city": "Lima" } }` → `{ "ok": true }`
 
