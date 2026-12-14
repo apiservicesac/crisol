@@ -301,4 +301,27 @@ test.describe('smoke', () => {
     });
     await expect(page.getByText(`Live note ${stamp}`)).toBeVisible({ timeout: 10_000 });
   });
+
+  test('imports contacts from a CSV file in the gear menu of the list', async ({ page }) => {
+    const stamp = Date.now().toString();
+    await page.goto('/crisol/contacts');
+    await page.getByRole('button', { name: 'Actions' }).first().click();
+    await page.getByRole('menuitem', { name: 'Import records' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Import a file' });
+    await dialog.locator('input[type=file]').setInputFiles({
+      name: 'contacts.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(`Name,Email,City\nImported ${stamp},imported${stamp}@example.com,Cusco\n`),
+    });
+    await expect(dialog.getByText('1 rows to import')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Test' }).click();
+    await expect(dialog.getByRole('status')).toContainText('Everything is fine');
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    const id = await session.firstId('res.partner', [['name', '=', `Imported ${stamp}`]]);
+    expect(id).not.toBe(false);
+    if (id !== false) {
+      session.remember('res.partner', id);
+    }
+  });
 });
