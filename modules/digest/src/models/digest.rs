@@ -27,7 +27,7 @@ pub struct Digest {
         required
     )]
     pub periodicity: String,
-    #[field(string = "Next Mailing Date")]
+    #[field(string = "Next Mailing Date", default = today())]
     pub next_run_date: Option<NaiveDate>,
     #[field(string = "Company", default = company())]
     pub company_id: Option<Many2one<Company>>,

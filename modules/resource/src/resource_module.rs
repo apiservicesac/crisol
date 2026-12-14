@@ -1,7 +1,10 @@
+use std::sync::Arc;
+
 use crisol_macros::module;
 use crisol_orm::{Module, RegistryBuilder};
 
 use crate::models::{Calendar, CalendarAttendance, CalendarLeave, CompanyResource, Resource};
+use crate::services::ResourceDefaults;
 
 pub struct ResourceModule;
 
@@ -14,5 +17,6 @@ impl Module for ResourceModule {
         registry.model(CalendarLeave::definition());
         registry.extend(CompanyResource::extension());
         Calendar::register_methods(registry);
+        registry.defaults_provider(Arc::new(ResourceDefaults));
     }
 }
