@@ -13,6 +13,7 @@ use crisol_module_l10n_pe::L10nPeModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
 use crisol_module_sms::SmsModule;
+use crisol_module_uom::UomModule;
 use crisol_module_web::WebModule;
 use crisol_orm::Module;
 
@@ -29,6 +30,7 @@ impl ModuleCatalog {
             Arc::new(BusModule),
             Arc::new(BaseImportModule),
             Arc::new(BaseAddressExtendedModule),
+            Arc::new(UomModule),
             Arc::new(MailModule),
             Arc::new(AuthSignupModule),
             Arc::new(PhoneValidationModule),

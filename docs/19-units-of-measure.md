@@ -1,0 +1,5 @@
+# 19 · Units of measure (`uom`)
+
+`uom.uom` counts every unit in a reference unit: `relative_factor` units of `relative_uom_id` (a dozen holds 12 Units, a gram 0.001 kg), so the units that share the same root (a unit with no reference) form one family. `factor` is stored: how many root units the unit holds along its chain (`UomChain`), and `rounding` is the step its quantities are rounded to (1.0 for pieces). The module loads the usual families — units, dozens and packs; kg, g, t, lb and oz; m, cm, mm, km, in and ft; m²; L, ml, m³ and US gallons; hours and days of eight hours — and administrators keep them in Settings ▸ Technical ▸ Units of Measure.
+
+`UomConversion::convert` (also `compute_quantity` on a unit, with `quantity`, `to_unit` and `round`) converts a quantity into another unit of the same family and rounds it to the target's rounding; units of different families are refused. Ratios and roundings must be positive, and a chain that loops back is refused. The `uom.group_uom` group (Manage Multiple Units of Measure) is for the apps that show units on their lines.

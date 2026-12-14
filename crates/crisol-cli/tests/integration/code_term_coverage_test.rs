@@ -12,6 +12,7 @@ use crisol_module_l10n_pe::L10nPeModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
 use crisol_module_sms::SmsModule;
+use crisol_module_uom::UomModule;
 use crisol_module_web::WebModule;
 use crisol_orm::Module;
 use crisol_server::ServerMessages;
@@ -23,6 +24,7 @@ fn declared_terms(root: &Path) -> BTreeMap<String, BTreeSet<String>> {
         ("AuthTotpMailModule", AuthTotpMailModule::NAME),
         ("BaseModule", BaseModule::NAME),
         ("BaseImportModule", BaseImportModule::NAME),
+        ("UomModule", UomModule::NAME),
         ("L10nPeModule", L10nPeModule::NAME),
         ("MailModule", MailModule::NAME),
         ("PhoneValidationModule", PhoneValidationModule::NAME),
@@ -94,13 +96,14 @@ fn collect_sources(folder: &Path, files: &mut Vec<PathBuf>) {
 fn every_declared_code_term_is_exported_by_its_module() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let declared = declared_terms(&root);
-    let modules: [&dyn Module; 12] = [
+    let modules: [&dyn Module; 13] = [
         &BaseModule,
         &WebModule,
         &L10nPeModule,
         &BusModule,
         &BaseImportModule,
         &BaseAddressExtendedModule,
+        &UomModule,
         &MailModule,
         &AuthSignupModule,
         &PhoneValidationModule,

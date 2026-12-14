@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <data noupdate="1">
+        <record id="product_uom_unit" model="uom.uom">
+            <field name="name">Units</field>
+            <field name="rounding">1.0</field>
+            <field name="sequence" type="int">1</field>
+        </record>
+        <record id="product_uom_dozen" model="uom.uom">
+            <field name="name">Dozens</field>
+            <field name="relative_factor">12.0</field>
+            <field name="relative_uom_id" ref="product_uom_unit"/>
+            <field name="sequence" type="int">2</field>
+        </record>
+        <record id="product_uom_pack_6" model="uom.uom">
+            <field name="name">Pack of 6</field>
+            <field name="relative_factor">6.0</field>
+            <field name="relative_uom_id" ref="product_uom_unit"/>
+            <field name="sequence" type="int">3</field>
+        </record>
+        <record id="product_uom_kgm" model="uom.uom">
+            <field name="name">kg</field>
+            <field name="sequence" type="int">10</field>
+        </record>
+        <record id="product_uom_gram" model="uom.uom">
+            <field name="name">g</field>
+            <field name="relative_factor">0.001</field>
+            <field name="relative_uom_id" ref="product_uom_kgm"/>
+            <field name="sequence" type="int">11</field>
+        </record>
+        <record id="product_uom_ton" model="uom.uom">
+            <field name="name">t</field>
+            <field name="relative_factor">1000.0</field>
+            <field name="relative_uom_id" ref="product_uom_kgm"/>
+            <field name="sequence" type="int">12</field>
+        </record>
+        <record id="product_uom_lb" model="uom.uom">
+            <field name="name">lb</field>
+            <field name="relative_factor">0.45359237</field>
+            <field name="relative_uom_id" ref="product_uom_kgm"/>
+            <field name="sequence" type="int">13</field>
+        </record>
+        <record id="product_uom_oz" model="uom.uom">
+            <field name="name">oz</field>
+            <field name="relative_factor">0.028349523125</field>
+            <field name="relative_uom_id" ref="product_uom_kgm"/>
+            <field name="sequence" type="int">14</field>
+        </record>
+        <record id="product_uom_meter" model="uom.uom">
+            <field name="name">m</field>
+            <field name="sequence" type="int">20</field>
+        </record>
+        <record id="product_uom_cm" model="uom.uom">
+            <field name="name">cm</field>
+            <field name="relative_factor">0.01</field>
+            <field name="relative_uom_id" ref="product_uom_meter"/>
+            <field name="sequence" type="int">21</field>
+        </record>
+        <record id="product_uom_millimeter" model="uom.uom">
+            <field name="name">mm</field>
+            <field name="relative_factor">0.001</field>
+            <field name="relative_uom_id" ref="product_uom_meter"/>
+            <field name="sequence" type="int">22</field>
+        </record>
+        <record id="product_uom_km" model="uom.uom">
+            <field name="name">km</field>
+            <field name="relative_factor">1000.0</field>
+            <field name="relative_uom_id" ref="product_uom_meter"/>
+            <field name="sequence" type="int">23</field>
+        </record>
+        <record id="product_uom_inch" model="uom.uom">
+            <field name="name">in</field>
+            <field name="relative_factor">0.0254</field>
+            <field name="relative_uom_id" ref="product_uom_meter"/>
+            <field name="sequence" type="int">24</field>
+        </record>
+        <record id="product_uom_foot" model="uom.uom">
+            <field name="name">ft</field>
+            <field name="relative_factor">0.3048</field>
+            <field name="relative_uom_id" ref="product_uom_meter"/>
+            <field name="sequence" type="int">25</field>
+        </record>
+        <record id="product_uom_square_meter" model="uom.uom">
+            <field name="name">m²</field>
+            <field name="sequence" type="int">30</field>
+        </record>
+        <record id="product_uom_litre" model="uom.uom">
+            <field name="name">L</field>
+            <field name="sequence" type="int">40</field>
+        </record>
+        <record id="product_uom_millilitre" model="uom.uom">
+            <field name="name">ml</field>
+            <field name="relative_factor">0.001</field>
+            <field name="relative_uom_id" ref="product_uom_litre"/>
+            <field name="sequence" type="int">41</field>
+        </record>
+        <record id="product_uom_cubic_meter" model="uom.uom">
+            <field name="name">m³</field>
+            <field name="relative_factor">1000.0</field>
+            <field name="relative_uom_id" ref="product_uom_litre"/>
+            <field name="sequence" type="int">42</field>
+        </record>
+        <record id="product_uom_gal" model="uom.uom">
+            <field name="name">gal (US)</field>
+            <field name="relative_factor">3.785411784</field>
+            <field name="relative_uom_id" ref="product_uom_litre"/>
+            <field name="sequence" type="int">43</field>
+        </record>
+        <record id="product_uom_hour" model="uom.uom">
+            <field name="name">Hours</field>
+            <field name="sequence" type="int">50</field>
+        </record>
+        <record id="product_uom_day" model="uom.uom">
+            <field name="name">Days</field>
+            <field name="relative_factor">8.0</field>
+            <field name="relative_uom_id" ref="product_uom_hour"/>
+            <field name="sequence" type="int">51</field>
+        </record>
+    </data>
+</crisol>

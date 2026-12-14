@@ -1,0 +1,15 @@
+name = "uom"
+version = "0.1.0"
+summary = "Units of measure and their conversions"
+shortdesc = "Units of measure"
+description = "Units of measure, each counted in a reference unit (a dozen holds 12 units, a kilogram 1000 grams), and the conversions between the units that share a reference."
+author = "Crisol"
+category = "Sales/Sales"
+license = "Other OSI approved licence"
+icon = "ruler"
+depends = ["base"]
+data = [
+    "security/uom_security.xml",
+    "data/uom_data.xml",
+    "views/uom_uom_views.xml",
+]
