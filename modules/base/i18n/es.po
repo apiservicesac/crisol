@@ -544,6 +544,11 @@ msgid "Active Lang Count"
 msgstr "Número de idiomas activos"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__activity
+msgid "Activity"
+msgstr "Actividad"
+
+#. module: base
 #: model:res.country.state,name:base.state_sa_3
 msgid "Ad Dammam"
 msgstr ""
@@ -3096,6 +3101,7 @@ msgid "Caldas"
 msgstr "Caldas"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__calendar
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Calendar"

@@ -7,6 +7,8 @@ pub enum ViewType {
     Kanban,
     Pivot,
     Graph,
+    Calendar,
+    Activity,
     Search,
     #[selection(label = "QWeb")]
     Qweb,

@@ -32,7 +32,12 @@ async fn views_are_resolved_or_generated() {
         .await;
     assert_eq!(generated["xml_id"], Value::Null);
     assert_eq!(generated["arch"]["children"][0]["tag"], "sheet");
-    for (view_type, tag) in [("pivot", "pivot"), ("graph", "graph")] {
+    for (view_type, tag) in [
+        ("pivot", "pivot"),
+        ("graph", "graph"),
+        ("calendar", "calendar"),
+        ("activity", "activity"),
+    ] {
         let (status, view, _) = server
             .call(
                 "GET",
@@ -44,6 +49,15 @@ async fn views_are_resolved_or_generated() {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(view["arch"]["tag"], tag);
     }
+    let (_, calendar, _) = server
+        .call(
+            "GET",
+            "/api/v1/models/ir.sequence.date_range/views/calendar",
+            Some(&cookie),
+            json!(null),
+        )
+        .await;
+    assert_eq!(calendar["arch"]["attrs"]["date_start"], "date_from");
     let (status, _, _) = server
         .call(
             "GET",

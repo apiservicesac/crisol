@@ -25,6 +25,10 @@ impl DefaultViewBuilder {
             }
             ViewType::Pivot => Self::element("pivot", Vec::new()),
             ViewType::Graph => Self::element("graph", Vec::new()),
+            ViewType::Calendar => Self::calendar(&fields),
+            ViewType::Activity => {
+                Self::element("activity", Self::simple_fields(&fields).take(1).collect())
+            }
             ViewType::Search => {
                 Self::element("search", Self::simple_fields(&fields).take(1).collect())
             }
@@ -35,6 +39,19 @@ impl DefaultViewBuilder {
                     .collect(),
             ),
         }
+    }
+
+    fn calendar(fields: &[&FieldDefinition]) -> XmlElement {
+        let mut calendar = Self::element("calendar", Self::simple_fields(fields).take(1).collect());
+        if let Some(date) = fields
+            .iter()
+            .find(|field| matches!(field.kind, FieldKind::Date | FieldKind::DateTime))
+        {
+            calendar
+                .attributes
+                .push(XmlAttribute::new("date_start", &date.name));
+        }
+        calendar
     }
 
     fn visible_fields(schema: &ModelSchema) -> Vec<&FieldDefinition> {
