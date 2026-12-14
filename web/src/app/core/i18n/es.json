@@ -20,22 +20,22 @@
     "wrongCredentials": "Correo o contraseña incorrectos.",
     "secondFactor": {
       "title": "Verificación en dos pasos",
-      "appHelp": "Escribe el código de 6 dígitos de tu aplicación de autenticación.",
-      "emailHelp": "Escribe el código de 6 dígitos que enviamos a tu correo.",
+      "appHelp": "Escriba el código de 6 dígitos de su aplicación de autenticación.",
+      "emailHelp": "Escriba el código de 6 dígitos que enviamos a su correo.",
       "code": "Código de autenticación",
       "remember": "Confiar en este dispositivo durante 30 días",
-      "recommendApp": "Te recomendamos activar la autenticación en dos pasos con una aplicación para mantener tu cuenta segura.",
+      "recommendApp": "Le recomendamos activar la autenticación en dos pasos con una aplicación para mantener su cuenta segura.",
       "submit": "Verificar",
       "resend": "Reenviar el código",
-      "resent": "Te enviamos un código nuevo por correo.",
+      "resent": "Le enviamos un código nuevo por correo.",
       "cancel": "Cancelar",
       "digit": "Dígito {{number}}",
       "verifying": "Verificando…",
-      "incomplete": "Escribe los seis dígitos del código."
+      "incomplete": "Escriba los seis dígitos del código."
     },
-    "loginPlaceholder": "Escribe tu correo",
-    "passwordPlaceholder": "Escribe tu contraseña",
-    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "loginPlaceholder": "Escriba su correo",
+    "passwordPlaceholder": "Escriba su contraseña",
+    "forgotPassword": "¿Olvidó su contraseña?",
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña",
     "capsLock": "Bloq Mayús está activado",
@@ -73,7 +73,7 @@
     "search": "Buscar un menú…",
     "apps": "Apps",
     "emptyTitle": "Aún no hay nada que mostrar",
-    "emptyHint": "Tu usuario no tiene acceso a ninguna app. Pide a un administrador que te asigne grupos.",
+    "emptyHint": "Su usuario no tiene acceso a ninguna app. Pida a un administrador que le asigne grupos.",
     "noResults": "No hay resultados para «{{query}}»."
   },
   "palette": {
@@ -160,9 +160,9 @@
   },
   "collection": {
     "empty": "Todavía no hay registros",
-    "emptyHint": "Crea el primero para empezar.",
+    "emptyHint": "Cree el primero para empezar.",
     "noResults": "Ningún registro coincide",
-    "noResultsHint": "Prueba con otros filtros o quítalos.",
+    "noResultsHint": "Pruebe con otros filtros o quítelos.",
     "clearSearch": "Quitar filtros"
   },
   "list": {
@@ -246,7 +246,7 @@
     "unarchived": "Registro desarchivado.",
     "copy": "Copiar",
     "copied": "Copiado al portapapeles.",
-    "copyFailed": "No se pudo copiar; selecciona el texto y cópialo.",
+    "copyFailed": "No se pudo copiar; seleccione el texto y cópielo.",
     "timezoneMismatch": "No coinciden las zonas horarias: esta zona horaria es diferente a la de su navegador.\nEstablezca la misma zona horaria que su navegador para evitar discrepancias de tiempo en su sistema.",
     "timezoneMissing": "Establezca una zona horaria en su usuario",
     "sendSms": "Enviar SMS",
@@ -296,7 +296,7 @@
     "tooLarge": "El archivo es demasiado grande."
   },
   "simulation": {
-    "active": "Estás viendo la aplicación como {{name}}. Nada de lo que hagas se guarda.",
+    "active": "Está viendo la aplicación como {{name}}. Nada de lo que haga se guarda.",
     "stop": "Salir de la simulación"
   },
   "privileges": {
@@ -429,23 +429,23 @@
     "scheduledMessages": "Mensajes programados"
   },
   "signup": {
-    "setPasswordTitle": "Crea tu contraseña",
-    "resetTitle": "Restablece tu contraseña",
+    "setPasswordTitle": "Cree su contraseña",
+    "resetTitle": "Restablezca su contraseña",
     "password": "Contraseña",
     "confirmPassword": "Confirmar contraseña",
     "invalidLink": "Este enlace no es válido o ha caducado.",
     "requestNewLink": "Pedir un enlace nuevo",
-    "linkSent": "Si el correo corresponde a una cuenta, te enviamos un enlace para elegir una contraseña nueva. Vence en 24 horas.",
-    "resetHint": "Escribe tu correo y te enviaremos un enlace para elegir una nueva.",
+    "linkSent": "Si el correo corresponde a una cuenta, le enviamos un enlace para elegir una contraseña nueva. Vence en 24 horas.",
+    "resetHint": "Escriba su correo y le enviaremos un enlace para elegir una nueva.",
     "submit": "Crear contraseña y entrar",
     "sendLink": "Enviar enlace",
     "backToLogin": "Volver a iniciar sesión",
     "mismatch": "Las contraseñas no coinciden; vuelva a escribirlas.",
     "tooShort": "La contraseña necesita al menos {{count}} caracteres.",
-    "forAccountBefore": "Crea tu contraseña para la cuenta",
-    "activating": "Activando tu cuenta…",
+    "forAccountBefore": "Cree su contraseña para la cuenta",
+    "activating": "Activando su cuenta…",
     "invalidTitle": "El enlace ya no es válido",
-    "checkEmailTitle": "Revisa tu correo",
+    "checkEmailTitle": "Revise su correo",
     "notArrived": "¿No llegó?",
     "resend": "Reenviar enlace",
     "resendIn": "¿No llegó? Podrás reenviarlo en {{seconds}} s",
@@ -708,7 +708,7 @@
         "vat": "Número de identificación fiscal. Se valida al guardar.",
         "creditLimit": "Monto máximo que el cliente puede deber.",
         "expiration": "La cotización deja de ser válida después de esta fecha.",
-        "title": "Crea tu primer contacto",
+        "title": "Cree su primer contacto",
         "description": "Clientes, proveedores y personas de contacto, con su historial y actividades."
       },
       "tags": {
@@ -753,7 +753,7 @@
         "discounts": "Descuentos",
         "discountsHelp": "Otorgar descuentos en las líneas de pedido",
         "sms": "SMS",
-        "smsHelp": "Enviar mensajes de texto a tus contactos",
+        "smsHelp": "Enviar mensajes de texto a sus contactos",
         "paymentTermHelp": "Plazo por defecto de las cotizaciones",
         "validityDays": "Validez de cotizaciones",
         "validityHelp": "Días que una cotización sigue vigente"
