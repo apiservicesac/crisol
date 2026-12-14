@@ -61,6 +61,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_search
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_tree
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_calendar
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_graph
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_pivot
 msgid "Activities"
@@ -360,6 +361,12 @@ msgid "Contact"
 msgstr ""
 
 #. module: mail
+#: model:ir.actions.act_window,name:base.action_partners
+#: model_terms:ir.ui.view,arch_db:mail.res_partner_view_activity
+msgid "Contacts"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__partner_ids
 msgid "Contacts the action adds to, or removes from, the followers."
 msgstr ""
@@ -395,6 +402,11 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__object_create
 msgid "Create Record"
+msgstr ""
+
+#. module: mail
+#: model:ir.actions.act_window,help:base.action_partners
+msgid "Create a Contact in your address book."
 msgstr ""
 
 #. module: mail
