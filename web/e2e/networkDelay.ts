@@ -1,14 +1,20 @@
 import type { Page } from '@playwright/test';
 
-/** Holds every request of the page for a fixed time, as a distant server would, so screens show their round trips. */
+/**
+ * Holds every request of the page for a fixed time, as a distant server would, so screens show their round trips.
+ * Hashed bundles go through at once: a browser keeps them forever, and routing requests turns its cache off.
+ */
 export class NetworkDelay {
   static readonly roundTripMilliseconds = 500;
+  static readonly hashedBundle = /\/[\w-]+-[\w]{8}\.(js|css)$/;
 
   constructor(private readonly page: Page) {}
 
   async install(): Promise<void> {
     await this.page.route('**/*', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, NetworkDelay.roundTripMilliseconds));
+      if (!NetworkDelay.hashedBundle.test(new URL(route.request().url()).pathname)) {
+        await new Promise((resolve) => setTimeout(resolve, NetworkDelay.roundTripMilliseconds));
+      }
       await route.continue();
     });
   }

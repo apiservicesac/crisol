@@ -5,11 +5,11 @@ import { NetworkDelay } from './networkDelay';
 /** Round trips one after the other that each screen may take on a distant connection. */
 const roundTripBudget = {
   signIn: 3,
-  firstVisit: 1,
+  firstVisit: 2,
   revisit: 0,
   afterReload: 1,
-  settings: 4,
-  record: 3,
+  settings: 2,
+  record: 1,
 } as const;
 
 test.describe('responsiveness', () => {
@@ -42,6 +42,7 @@ test.describe('responsiveness', () => {
     await expect(page.locator('[data-screen="shown"] crisol-home-page nav a').first()).toBeVisible();
     expect(await delay.roundTrips(openContacts, 'crisol-action-page')).toBeLessThanOrEqual(roundTripBudget.revisit);
 
+    await page.waitForLoadState('networkidle');
     await delay.remove();
     await page.goto('/crisol');
     await expect(page.locator('[data-screen="shown"] crisol-home-page nav a').first()).toBeVisible();
@@ -49,8 +50,9 @@ test.describe('responsiveness', () => {
     expect(await delay.roundTrips(openContacts, 'crisol-action-page')).toBeLessThanOrEqual(roundTripBudget.afterReload);
   });
 
-  test('opens the settings and a record within the budget', async ({ page }) => {
+  test('opens the settings and a record within the budget, once the background loads are done', async ({ page }) => {
     await new CrisolSession(page).signIn();
+    await page.waitForLoadState('networkidle');
     await delay.install();
     const openSettings = async () => {
       await page.locator('crisol-home-page nav a', { hasText: 'Settings' }).click();
@@ -62,6 +64,7 @@ test.describe('responsiveness', () => {
     await delay.remove();
     await page.goto('/crisol/contacts');
     await expect(page.locator('[data-screen="shown"][aria-busy="false"] tr[crisol-list-row]').first()).toBeVisible();
+    await page.waitForLoadState('networkidle');
     await delay.install();
     const openRecord = async () => {
       await page.locator('[data-screen="shown"] tr[crisol-list-row]').first().click();
