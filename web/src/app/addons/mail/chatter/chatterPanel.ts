@@ -41,6 +41,8 @@ export type ComposerKind = 'message' | 'note';
 export class ChatterPanel {
   static readonly activityModel = 'mail.activity';
   static readonly activityForm = 'mail.mail_activity_view_form_popup';
+  static readonly scheduleModel = 'mail.activity.schedule';
+  static readonly scheduleForm = 'mail.mail_activity_schedule_view_form';
 
   private readonly mailApi = inject(MailApi);
   private readonly actionService = inject(ActionService);
@@ -75,11 +77,12 @@ export class ChatterPanel {
       return;
     }
     await this.actionService.openFormDialog({
-      model: ChatterPanel.activityModel,
+      model: ChatterPanel.scheduleModel,
       resId: null,
       title: this.transloco.translate('mail.scheduleActivity'),
-      context: new ActionContext().withDefaults({ res_model: this.model(), res_id: recordId }).values,
-      viewXmlId: ChatterPanel.activityForm,
+      context: new ActionContext().withDefaults({ res_model: this.model(), res_ids: JSON.stringify([recordId]) })
+        .values,
+      viewXmlId: ChatterPanel.scheduleForm,
     });
     await this.mailApi.refresh();
   }
