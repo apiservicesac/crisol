@@ -162,4 +162,24 @@
             </search>
         </field>
     </record>
+    <record id="mail_activity_view_pivot" model="ir.ui.view">
+        <field name="name">mail.activity.view.pivot</field>
+        <field name="model">mail.activity</field>
+        <field name="arch" type="xml">
+            <pivot string="Activities">
+                <field name="user_id" type="row"/>
+                <field name="activity_type_id" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="mail_activity_view_graph" model="ir.ui.view">
+        <field name="name">mail.activity.view.graph</field>
+        <field name="model">mail.activity</field>
+        <field name="arch" type="xml">
+            <graph string="Activities">
+                <field name="user_id"/>
+                <field name="activity_type_id"/>
+            </graph>
+        </field>
+    </record>
 </crisol>
