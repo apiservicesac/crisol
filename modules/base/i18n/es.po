@@ -3555,10 +3555,17 @@ msgid "Change My Preferences"
 msgstr "Cambiar mis preferencias"
 
 #. module: base
+#: model:ir.actions.act_window,name:base.action_change_password_wizard
 #: model_terms:ir.ui.view,arch_db:base.change_password_own_form
+#: model_terms:ir.ui.view,arch_db:base.change_password_wizard_view
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Change Password"
 msgstr "Cambiar contraseña"
+
+#. module: base
+#: model:ir.model,name:base.model_change_password_wizard
+msgid "Change Password Wizard"
+msgstr "Asistente para cambiar contraseñas"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
@@ -4607,6 +4614,7 @@ msgstr "Crear, modificar y eliminar contactos"
 #: model:ir.model.fields,field_description:base.field_auth_session__create_uid
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__create_uid
 #: model:ir.model.fields,field_description:base.field_change_password_own__create_uid
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__create_uid
@@ -4669,6 +4677,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_auth_session__create_date
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__create_date
 #: model:ir.model.fields,field_description:base.field_change_password_own__create_date
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__create_date
@@ -5599,6 +5608,7 @@ msgid "Disable smart shrinking"
 msgstr "Desactivar la reducción inteligente"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.change_password_wizard_view
 #: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
@@ -8090,6 +8100,7 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_auth_session__id
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__id
 #: model:ir.model.fields,field_description:base.field_change_password_own__id
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__id
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__id
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__id
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__id
@@ -10212,6 +10223,7 @@ msgstr "Último día del rango"
 #: model:ir.model.fields,field_description:base.field_auth_session__write_uid
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__write_uid
 #: model:ir.model.fields,field_description:base.field_change_password_own__write_uid
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__write_uid
@@ -10274,6 +10286,7 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_auth_session__write_date
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__write_date
 #: model:ir.model.fields,field_description:base.field_change_password_own__write_date
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__write_date
@@ -12578,6 +12591,11 @@ msgid "New Password (Confirmation)"
 msgstr "Nueva contraseña (confirmación)"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__new_passwords
+msgid "New Passwords"
+msgstr "Nuevas contraseñas"
+
+#. module: base
 #: model:res.country.state,name:base.state_au_2
 msgid "New South Wales"
 msgstr "Nueva Gales del Sur"
@@ -13926,6 +13944,11 @@ msgstr "Asistente de verificación de contraseñas"
 #: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
 msgid "Password Confirmation"
 msgstr "Confirmación de la contraseña"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_change_password_wizard_manager
+msgid "Password changes for user administrators"
+msgstr "Cambios de contraseña para administradores de usuarios"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__password_hash
@@ -18404,6 +18427,14 @@ msgid "The new password and its confirmation must be identical."
 msgstr "La nueva contraseña y su confirmación deben ser idénticas."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_change_password_wizard__new_passwords
+msgid ""
+"The new password of each user, by user id; users left blank keep theirs"
+msgstr ""
+"La nueva contraseña de cada usuario, por su id; los que se dejan en blanco "
+"conservan la suya"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__number_increment
 msgid "The next number of the sequence will be incremented by this number"
 msgstr "El número siguiente de la secuencia se incrementará en este número"
@@ -19573,6 +19604,7 @@ msgstr "Nombre de usuario"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_users
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__user_ids
 #: model:ir.model.fields,field_description:base.field_ir_filters__user_ids
 #: model:ir.model.fields,field_description:base.field_res_groups__user_ids
 #: model:ir.model.fields,field_description:base.field_res_partner__user_ids
@@ -20671,6 +20703,21 @@ msgstr "Escribir"
 #: model_terms:ir.ui.view,arch_db:base.form_res_users_key_show
 msgid "Write down your key"
 msgstr "Escriba su clave"
+
+#. module: base
+#. crisol-python
+#: code:modules/base/src/services/users/password_reset.rs:0
+msgid "Write the new password of at least one user."
+msgstr "Escriba la nueva contraseña de al menos un usuario."
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.change_password_wizard_view
+msgid ""
+"Write the new password of each user. Their old password stops working and "
+"their open sessions are closed."
+msgstr ""
+"Escriba la nueva contraseña de cada usuario. La anterior deja de servir y "
+"sus sesiones abiertas se cierran."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_lang__direction

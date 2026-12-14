@@ -607,6 +607,13 @@
         <field name="operations">read,write,create,unlink</field>
         <field name="scope">own</field>
     </record>
+    <record id="grant_change_password_wizard_manager" model="crisol.grant">
+        <field name="name">Password changes for user administrators</field>
+        <field name="model">change.password.wizard</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,create,unlink</field>
+        <field name="scope">own</field>
+    </record>
     <record id="grant_change_password_own_user" model="crisol.grant">
         <field name="name">Own password changes</field>
         <field name="model">change.password.own</field>

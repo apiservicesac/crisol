@@ -192,6 +192,21 @@
             </form>
         </field>
     </record>
+    <record id="change_password_wizard_view" model="ir.ui.view">
+        <field name="name">Change Password</field>
+        <field name="model">change.password.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Change Password">
+                <p class="text-muted">Write the new password of each user. Their old password stops working and their open sessions are closed.</p>
+                <field name="user_ids" invisible="1"/>
+                <field name="new_passwords" widget="change_password_users" nolabel="1"/>
+                <footer>
+                    <button string="Change Password" name="change_password_button" type="object" class="btn-primary" context="{'new_passwords': new_passwords}"/>
+                    <button string="Discard" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
     <record id="change_password_own_form" model="ir.ui.view">
         <field name="name">Change Own Password</field>
         <field name="model">change.password.own</field>

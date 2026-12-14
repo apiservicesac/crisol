@@ -229,13 +229,30 @@
         "xml_id": "base.action_access_explain"
       },
       {
+        "binding_model": "res.users",
+        "context": {
+          "active_ids_field": "user_ids"
+        },
+        "domain": [],
+        "help": false,
+        "id": 14,
+        "model": "change.password.wizard",
+        "name": "Cambiar contraseña",
+        "path": "change-password",
+        "target": "new",
+        "view_modes": [
+          "form"
+        ],
+        "xml_id": "base.action_change_password_wizard"
+      },
+      {
         "binding_model": false,
         "context": {
           "active_test": false
         },
         "domain": [],
         "help": false,
-        "id": 14,
+        "id": 15,
         "model": "res.currency",
         "name": "Monedas",
         "path": "currencies",
@@ -251,7 +268,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 15,
+        "id": 16,
         "model": "res.currency.rate",
         "name": "Tasas de cambio",
         "path": "currency-rates",
@@ -267,7 +284,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 16,
+        "id": 17,
         "model": "res.country",
         "name": "Países",
         "path": "countries",
@@ -283,7 +300,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 17,
+        "id": 18,
         "model": "res.country.state",
         "name": "Estados federales",
         "path": "country-states",
@@ -299,7 +316,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 18,
+        "id": 19,
         "model": "res.country.group",
         "name": "Grupo de países",
         "path": "country-groups",
@@ -315,7 +332,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 19,
+        "id": 20,
         "model": "res.lang",
         "name": "Idiomas",
         "path": "languages",
@@ -333,7 +350,7 @@
         },
         "domain": [],
         "help": "Cree un permiso: lo que un grupo, un usuario o todos pueden hacer en un modelo.",
-        "id": 20,
+        "id": 21,
         "model": "crisol.grant",
         "name": "Permisos de acceso",
         "path": "access-rights",
@@ -349,7 +366,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 21,
+        "id": 22,
         "model": "ir.sequence",
         "name": "Secuencias",
         "path": "sequences",
@@ -367,7 +384,7 @@
         },
         "domain": [],
         "help": "No se encontró ningún módulo. Pruebe con otros criterios de búsqueda.",
-        "id": 22,
+        "id": 23,
         "model": "ir.module.module",
         "name": "Aplicaciones",
         "path": "apps",
@@ -386,7 +403,7 @@
         },
         "domain": [],
         "help": false,
-        "id": 23,
+        "id": 24,
         "model": "res.config.settings",
         "name": "Ajustes",
         "path": "settings",
@@ -401,7 +418,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 24,
+        "id": 25,
         "model": "res.users.apikeys",
         "name": "Listado de claves API",
         "path": "api-keys",
@@ -422,7 +439,7 @@
           ]
         ],
         "help": false,
-        "id": 25,
+        "id": 26,
         "model": "res.lang",
         "name": "Añadir idiomas",
         "path": "add-languages",
@@ -438,7 +455,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 26,
+        "id": 27,
         "model": "ir.default",
         "name": "Valores por defecto del usuario",
         "path": "user-defined-defaults",
@@ -454,7 +471,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 27,
+        "id": 28,
         "model": "ir.config_parameter",
         "name": "Parámetros del sistema",
         "path": "system-parameters",
@@ -479,7 +496,7 @@
           ]
         ],
         "help": "Los archivos adjuntos son archivos y enlaces adjuntos a registros o guardados por separado.",
-        "id": 28,
+        "id": 29,
         "model": "ir.attachment",
         "name": "Archivos adjuntos",
         "path": "attachments",
@@ -496,7 +513,7 @@
         "context": {},
         "domain": [],
         "help": "Gestione y personalice los elementos disponibles y mostrados en el menú de Crisol. Puede eliminar un elemento marcando la casilla al inicio de cada línea y luego eliminarlo con el botón que aparece. Los elementos se pueden asignar a grupos específicos para que solo algunos usuarios del sistema puedan acceder a ellos.",
-        "id": 29,
+        "id": 30,
         "model": "ir.ui.menu",
         "name": "Elementos del menú",
         "path": "menu-items",
@@ -512,7 +529,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 30,
+        "id": 31,
         "model": "ir.actions.report",
         "name": "Reportes",
         "path": "reports",
@@ -528,7 +545,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 31,
+        "id": 32,
         "model": "ir.actions.server",
         "name": "Acciones de servidor",
         "path": "server-actions",
@@ -544,7 +561,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 32,
+        "id": 33,
         "model": "ir.actions.act_window",
         "name": "Acciones de ventana",
         "path": "window-actions",
@@ -560,7 +577,7 @@
         "context": {},
         "domain": [],
         "help": "Las vistas le permiten personalizar cada pantalla de Crisol. Puede añadir campos nuevos, moverlos, renombrarlos o eliminar los que no necesite.",
-        "id": 33,
+        "id": 34,
         "model": "ir.ui.view",
         "name": "Vistas",
         "path": "views",
@@ -576,7 +593,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 34,
+        "id": 35,
         "model": "ir.model",
         "name": "Modelos",
         "path": "models",
@@ -592,7 +609,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 35,
+        "id": 36,
         "model": "ir.model.fields",
         "name": "Campos",
         "path": "fields",
@@ -608,7 +625,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 36,
+        "id": 37,
         "model": "ir.model.fields.selection",
         "name": "Opciones de campos de selección",
         "path": "fields-selection",
@@ -624,7 +641,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 37,
+        "id": 38,
         "model": "decimal.precision",
         "name": "Precisión decimal",
         "path": "decimal-accuracy",
@@ -640,7 +657,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 38,
+        "id": 39,
         "model": "ir.model.data",
         "name": "Identificadores externos",
         "path": "external-identifiers",
@@ -656,7 +673,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 39,
+        "id": 40,
         "model": "res.device",
         "name": "Dispositivos de usuarios",
         "path": "user-device",
@@ -675,7 +692,7 @@
         },
         "domain": [],
         "help": false,
-        "id": 40,
+        "id": 41,
         "model": "ir.cron",
         "name": "Acciones planificadas",
         "path": "crons",
@@ -691,7 +708,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 41,
+        "id": 42,
         "model": "ir.cron.trigger",
         "name": "Activadores de tareas programadas",
         "path": "cron-triggers",
@@ -707,7 +724,7 @@
         "context": {},
         "domain": [],
         "help": "Aquí aparece el trabajo que las acciones planificadas o los módulos ponen en cola para los procesos en segundo plano.",
-        "id": 42,
+        "id": 43,
         "model": "crisol.job",
         "name": "Trabajos",
         "path": "jobs",
@@ -723,7 +740,7 @@
         "context": {},
         "domain": [],
         "help": "Todavía no hay servidores salientes",
-        "id": 43,
+        "id": 44,
         "model": "ir.mail_server",
         "name": "Servidores de correo de salida",
         "path": "mail-servers",
@@ -739,7 +756,7 @@
         "context": {},
         "domain": [],
         "help": false,
-        "id": 44,
+        "id": 45,
         "model": "ir.filters",
         "name": "Filtros definidos por el usuario",
         "path": "user-filters",
@@ -757,7 +774,7 @@
         },
         "domain": [],
         "help": false,
-        "id": 45,
+        "id": 46,
         "model": "base.document.layout",
         "name": "Configure el diseño de sus documentos",
         "path": "document-layout",
@@ -806,7 +823,7 @@
                 "action_id": null,
                 "children": [
                   {
-                    "action_id": 16,
+                    "action_id": 17,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -815,7 +832,7 @@
                     "sequence": 1
                   },
                   {
-                    "action_id": 17,
+                    "action_id": 18,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -824,7 +841,7 @@
                     "sequence": 2
                   },
                   {
-                    "action_id": 18,
+                    "action_id": 19,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -833,7 +850,7 @@
                     "sequence": 3
                   },
                   {
-                    "action_id": 14,
+                    "action_id": 15,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -842,7 +859,7 @@
                     "sequence": 5
                   },
                   {
-                    "action_id": 15,
+                    "action_id": 16,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -906,7 +923,7 @@
             "action_id": null,
             "children": [
               {
-                "action_id": 22,
+                "action_id": 23,
                 "children": [],
                 "color": null,
                 "icon": null,
@@ -932,7 +949,7 @@
         "action_id": null,
         "children": [
           {
-            "action_id": 23,
+            "action_id": 24,
             "children": [],
             "color": null,
             "icon": null,
@@ -990,7 +1007,7 @@
             "action_id": null,
             "children": [
               {
-                "action_id": 19,
+                "action_id": 20,
                 "children": [],
                 "color": null,
                 "icon": null,
@@ -1012,7 +1029,7 @@
                 "action_id": null,
                 "children": [
                   {
-                    "action_id": 43,
+                    "action_id": 44,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1031,7 +1048,7 @@
                 "action_id": null,
                 "children": [
                   {
-                    "action_id": 32,
+                    "action_id": 33,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1040,7 +1057,7 @@
                     "sequence": 10
                   },
                   {
-                    "action_id": 31,
+                    "action_id": 32,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1049,7 +1066,7 @@
                     "sequence": 10
                   },
                   {
-                    "action_id": 30,
+                    "action_id": 31,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1058,7 +1075,7 @@
                     "sequence": 10
                   },
                   {
-                    "action_id": 26,
+                    "action_id": 27,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1077,7 +1094,7 @@
                 "action_id": null,
                 "children": [
                   {
-                    "action_id": 29,
+                    "action_id": 30,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1086,7 +1103,7 @@
                     "sequence": 1
                   },
                   {
-                    "action_id": 33,
+                    "action_id": 34,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1095,7 +1112,7 @@
                     "sequence": 2
                   },
                   {
-                    "action_id": 44,
+                    "action_id": 45,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1114,7 +1131,7 @@
                 "action_id": null,
                 "children": [
                   {
-                    "action_id": 34,
+                    "action_id": 35,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1123,7 +1140,7 @@
                     "sequence": 10
                   },
                   {
-                    "action_id": 35,
+                    "action_id": 36,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1132,7 +1149,7 @@
                     "sequence": 10
                   },
                   {
-                    "action_id": 36,
+                    "action_id": 37,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1141,7 +1158,7 @@
                     "sequence": 10
                   },
                   {
-                    "action_id": 37,
+                    "action_id": 38,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1150,7 +1167,7 @@
                     "sequence": 10
                   },
                   {
-                    "action_id": 28,
+                    "action_id": 29,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1169,7 +1186,7 @@
                 "action_id": null,
                 "children": [
                   {
-                    "action_id": 40,
+                    "action_id": 41,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1178,7 +1195,7 @@
                     "sequence": 2
                   },
                   {
-                    "action_id": 41,
+                    "action_id": 42,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1187,7 +1204,7 @@
                     "sequence": 3
                   },
                   {
-                    "action_id": 42,
+                    "action_id": 43,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1215,7 +1232,7 @@
                     "sequence": 2
                   },
                   {
-                    "action_id": 30,
+                    "action_id": 31,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1234,7 +1251,7 @@
                 "action_id": null,
                 "children": [
                   {
-                    "action_id": 21,
+                    "action_id": 22,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1243,7 +1260,7 @@
                     "sequence": 10
                   },
                   {
-                    "action_id": 38,
+                    "action_id": 39,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1262,7 +1279,7 @@
                 "action_id": null,
                 "children": [
                   {
-                    "action_id": 27,
+                    "action_id": 28,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1290,7 +1307,7 @@
                     "sequence": 3
                   },
                   {
-                    "action_id": 20,
+                    "action_id": 21,
                     "children": [],
                     "color": null,
                     "icon": null,
@@ -1299,7 +1316,7 @@
                     "sequence": 10
                   },
                   {
-                    "action_id": 39,
+                    "action_id": 40,
                     "children": [],
                     "color": null,
                     "icon": null,

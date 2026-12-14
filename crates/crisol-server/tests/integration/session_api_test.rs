@@ -312,3 +312,92 @@ async fn requests_run_in_the_user_timezone() {
     assert_eq!(read["records"][0]["tz"], "America/Lima");
     assert_eq!(read["records"][0]["lang"], "es_PE");
 }
+
+#[tokio::test]
+async fn administrators_change_the_password_of_other_users() {
+    let server = TestServer::start("api_change_password_wizard").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let models = "/api/v1/models";
+    let (_, company, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.company/search_read"),
+            Some(&cookie),
+            json!({ "domain": [], "fields": ["id"], "limit": 1, "offset": 0 }),
+        )
+        .await;
+    let company = company["records"][0]["id"].as_i64().unwrap();
+    let (_, ana, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Ana Ruiz", "login": "ana", "company_id": company, "company_ids": [company] } }),
+        )
+        .await;
+    let ana = ana["id"].as_i64().unwrap();
+    let (_, wizard, _) = server
+        .call(
+            "POST",
+            &format!("{models}/change.password.wizard/create"),
+            Some(&cookie),
+            json!({ "values": { "user_ids": [ana] } }),
+        )
+        .await;
+    let call = json!({ "ids": [wizard["id"]], "arguments": { "new_passwords": { ana.to_string(): "ana-new-secret" } } });
+    let (_, asked, _) = server
+        .call(
+            "POST",
+            &format!("{models}/change.password.wizard/call/change_password_button"),
+            Some(&cookie),
+            call.clone(),
+        )
+        .await;
+    assert_eq!(
+        asked["result"]["res_model"], "res.users.identitycheck",
+        "{asked}"
+    );
+    let (status, checked, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users.identitycheck/call/run_check"),
+            Some(&cookie),
+            json!({ "ids": [asked["result"]["res_id"]], "arguments": { "password": "admin-password" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{checked}");
+    let (status, closed, _) = server
+        .call(
+            "POST",
+            &format!("{models}/change.password.wizard/call/change_password_button"),
+            Some(&cookie),
+            call,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{closed}");
+    assert_eq!(closed["result"]["type"], "ir.actions.act_window_close");
+    let ana_session = server.login("ana", "ana-new-secret").await;
+    assert!(!ana_session.is_empty());
+
+    let (_, empty, _) = server
+        .call(
+            "POST",
+            &format!("{models}/change.password.wizard/create"),
+            Some(&cookie),
+            json!({ "values": { "user_ids": [ana] } }),
+        )
+        .await;
+    let (status, _, _) = server
+        .call(
+            "POST",
+            &format!("{models}/change.password.wizard/call/change_password_button"),
+            Some(&cookie),
+            json!({ "ids": [empty["id"]], "arguments": { "new_passwords": {} } }),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "a blank change is refused"
+    );
+}

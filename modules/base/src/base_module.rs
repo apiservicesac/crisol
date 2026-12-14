@@ -26,14 +26,14 @@ use crate::jobs::{
 use crate::migrations::{CreateUserSettings, MarkImportedGrants};
 use crate::models::{
     AccessExplanationField, AccessExplanationLine, AccessExplanationWizard, ApiKey,
-    ApiKeyDescription, ApiKeyShow, AttachmentDetails, Bank, BaseGroups, Company, ConfigParameter,
-    ConfigSettings, Country, CountryGroup, CountryState, CronUser, Currency, CurrencyRate,
-    DecimalPrecision, DefaultValue, Device, DeviceLog, FieldPermissionHolder, Filter, GrantHolder,
-    Group, GroupPrivilege, IdentityCheckWizard, JobUser, LanguageFormatFields, MailServer, Menu,
-    ModuleButtons, ModuleUninstall, OwnPasswordChange, PaperFormat, Partner, PartnerBank,
-    PartnerCategory, PartnerIndustry, ReflectedFieldAccess, ReportAction, Sequence,
-    SequenceDateRange, ServerAction, SessionUser, UrlAction, User, UserLog, UserSettings,
-    WindowAction,
+    ApiKeyDescription, ApiKeyShow, AttachmentDetails, Bank, BaseGroups, ChangePasswordWizard,
+    Company, ConfigParameter, ConfigSettings, Country, CountryGroup, CountryState, CronUser,
+    Currency, CurrencyRate, DecimalPrecision, DefaultValue, Device, DeviceLog,
+    FieldPermissionHolder, Filter, GrantHolder, Group, GroupPrivilege, IdentityCheckWizard,
+    JobUser, LanguageFormatFields, MailServer, Menu, ModuleButtons, ModuleUninstall,
+    OwnPasswordChange, PaperFormat, Partner, PartnerBank, PartnerCategory, PartnerIndustry,
+    ReflectedFieldAccess, ReportAction, Sequence, SequenceDateRange, ServerAction, SessionUser,
+    UrlAction, User, UserLog, UserSettings, WindowAction,
 };
 use crate::routes::{
     NavigationRoute, PrintJobContentRoute, PrintJobRoute, PrivilegesRoute, ReportPrintRoute,
@@ -42,9 +42,10 @@ use crate::routes::{
 use crate::services::{
     AddressFormatProcessor, ApiKeyDuration, AttachmentDetailsExtension, AttachmentRule,
     BaseUrlRecorder, DecimalPrecisions, DefaultValues, DeviceTracker, FieldAccessLink,
-    IdentityCheck, LanguageActivation, NewUserGroups, RecordCreateHandler, RecordDuplicateHandler,
-    RecordUpdateHandler, ReportRenderer, ServerActionHandlers, ServerActionRunner, SessionDetails,
-    UserIdentity, UserSettingsCreator, VatLabelProcessor, WebhookHandler,
+    IdentityCheck, LanguageActivation, NewUserGroups, PasswordReset, RecordCreateHandler,
+    RecordDuplicateHandler, RecordUpdateHandler, ReportRenderer, ServerActionHandlers,
+    ServerActionRunner, SessionDetails, UserIdentity, UserSettingsCreator, VatLabelProcessor,
+    WebhookHandler,
 };
 
 pub struct BaseModule;
@@ -75,6 +76,7 @@ impl Module for BaseModule {
         terms.extend(ApiKeyDuration::MESSAGES);
         terms.extend(ApiKeyDescription::MESSAGES);
         terms.extend(OwnPasswordChange::MESSAGES);
+        terms.push(PasswordReset::NOTHING);
         terms.extend(User::MESSAGES);
         terms.extend(CronScheduler::MESSAGES);
         terms.extend(ServerActionRunner::MESSAGES);
@@ -154,6 +156,7 @@ impl BaseModule {
         registry.model(ApiKeyDescription::definition());
         registry.model(ApiKeyShow::definition());
         registry.model(OwnPasswordChange::definition());
+        registry.model(ChangePasswordWizard::definition());
         registry.model(AccessExplanationWizard::definition());
         registry.model(AccessExplanationLine::definition());
         registry.model(AccessExplanationField::definition());
@@ -185,6 +188,7 @@ impl BaseModule {
         ApiKeyDescription::register_methods(registry);
         AccessExplanationWizard::register_methods(registry);
         OwnPasswordChange::register_methods(registry);
+        ChangePasswordWizard::register_methods(registry);
         Cron::register_methods(registry);
         Job::register_methods(registry);
         MailServer::register_methods(registry);

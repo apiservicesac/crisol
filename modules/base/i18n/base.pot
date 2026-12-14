@@ -3480,9 +3480,16 @@ msgid "Change My Preferences"
 msgstr ""
 
 #. module: base
+#: model:ir.actions.act_window,name:base.action_change_password_wizard
 #: model_terms:ir.ui.view,arch_db:base.change_password_own_form
+#: model_terms:ir.ui.view,arch_db:base.change_password_wizard_view
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Change Password"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_change_password_wizard
+msgid "Change Password Wizard"
 msgstr ""
 
 #. module: base
@@ -4512,6 +4519,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_auth_session__create_uid
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__create_uid
 #: model:ir.model.fields,field_description:base.field_change_password_own__create_uid
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__create_uid
@@ -4574,6 +4582,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_auth_session__create_date
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__create_date
 #: model:ir.model.fields,field_description:base.field_change_password_own__create_date
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__create_date
@@ -5445,6 +5454,7 @@ msgid "Disable smart shrinking"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.change_password_wizard_view
 #: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
@@ -7749,6 +7759,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_auth_session__id
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__id
 #: model:ir.model.fields,field_description:base.field_change_password_own__id
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__id
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__id
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__id
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__id
@@ -9836,6 +9847,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_auth_session__write_uid
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__write_uid
 #: model:ir.model.fields,field_description:base.field_change_password_own__write_uid
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__write_uid
@@ -9898,6 +9910,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_auth_session__write_date
 #: model:ir.model.fields,field_description:base.field_base_module_uninstall__write_date
 #: model:ir.model.fields,field_description:base.field_change_password_own__write_date
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_field__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_access_explain_line__write_date
@@ -12170,6 +12183,11 @@ msgid "New Password (Confirmation)"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__new_passwords
+msgid "New Passwords"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_au_2
 msgid "New South Wales"
 msgstr ""
@@ -13499,6 +13517,11 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
 msgid "Password Confirmation"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_change_password_wizard_manager
+msgid "Password changes for user administrators"
 msgstr ""
 
 #. module: base
@@ -17804,6 +17827,12 @@ msgid "The new password and its confirmation must be identical."
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_change_password_wizard__new_passwords
+msgid ""
+"The new password of each user, by user id; users left blank keep theirs"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__number_increment
 msgid "The next number of the sequence will be incremented by this number"
 msgstr ""
@@ -18936,6 +18965,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_users
+#: model:ir.model.fields,field_description:base.field_change_password_wizard__user_ids
 #: model:ir.model.fields,field_description:base.field_ir_filters__user_ids
 #: model:ir.model.fields,field_description:base.field_res_groups__user_ids
 #: model:ir.model.fields,field_description:base.field_res_partner__user_ids
@@ -20005,6 +20035,19 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.form_res_users_key_show
 msgid "Write down your key"
+msgstr ""
+
+#. module: base
+#. crisol-python
+#: code:modules/base/src/services/users/password_reset.rs:0
+msgid "Write the new password of at least one user."
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.change_password_wizard_view
+msgid ""
+"Write the new password of each user. Their old password stops working and "
+"their open sessions are closed."
 msgstr ""
 
 #. module: base

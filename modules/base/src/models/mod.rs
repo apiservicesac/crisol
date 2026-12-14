@@ -41,7 +41,7 @@ pub use sequences::{Sequence, SequenceDateRange};
 pub use server_actions::ServerAction;
 pub use settings::{ConfigParameter, ConfigSettings, DefaultValue};
 pub use users::{
-    ApiKey, ApiKeyDescription, ApiKeyExpiration, ApiKeyShow, BaseGroups, Device, DeviceLog,
-    FormOnlyValue, Group, GroupPrivilege, IdentityCheckWizard, OwnPasswordChange, SessionUser,
-    User, UserLog, UserSettings,
+    ApiKey, ApiKeyDescription, ApiKeyExpiration, ApiKeyShow, BaseGroups, ChangePasswordWizard,
+    Device, DeviceLog, FormOnlyValue, Group, GroupPrivilege, IdentityCheckWizard,
+    OwnPasswordChange, SessionUser, User, UserLog, UserSettings,
 };

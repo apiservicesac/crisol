@@ -88,6 +88,15 @@
         <field name="binding_model_id" ref="model_res_users"/>
         <field name="context">{"active_id_field": "user_id"}</field>
     </record>
+    <record id="action_change_password_wizard" model="ir.actions.act_window">
+        <field name="name">Change Password</field>
+        <field name="path">change-password</field>
+        <field name="res_model">change.password.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_res_users"/>
+        <field name="context">{"active_ids_field": "user_ids"}</field>
+    </record>
     <record id="action_currencies" model="ir.actions.act_window">
         <field name="name">Currencies</field>
         <field name="path">currencies</field>

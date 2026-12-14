@@ -167,7 +167,7 @@
                               "attrs": {
                                 "class": "btn-link",
                                 "icon": "oi-arrow-right",
-                                "name": "25",
+                                "name": "26",
                                 "string": "Añadir idiomas",
                                 "type": "action"
                               },
@@ -338,7 +338,7 @@
                                   "attrs": {
                                     "class": "btn-link",
                                     "icon": "oi-arrow-right",
-                                    "name": "45",
+                                    "name": "46",
                                     "string": "Configurar el diseño de los documentos",
                                     "type": "action"
                                   },
@@ -449,7 +449,7 @@
                       "attrs": {
                         "class": "btn-link",
                         "icon": "oi-arrow-right",
-                        "name": "24",
+                        "name": "25",
                         "string": "Gestionar claves API",
                         "type": "action"
                       },
