@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="menu_product_technical" model="ir.ui.menu">
+        <field name="name">Products</field>
+        <field name="parent_id" ref="base.menu_custom"/>
+        <field name="sequence" type="int">80</field>
+    </record>
+    <record id="menu_product_template_action" model="ir.ui.menu">
+        <field name="name">Products</field>
+        <field name="parent_id" ref="menu_product_technical"/>
+        <field name="action_id" ref="product_template_action"/>
+        <field name="sequence" type="int">1</field>
+    </record>
+    <record id="menu_product_variant_action" model="ir.ui.menu">
+        <field name="name">Product Variants</field>
+        <field name="parent_id" ref="menu_product_technical"/>
+        <field name="action_id" ref="product_normal_action"/>
+        <field name="sequence" type="int">2</field>
+    </record>
+    <record id="menu_product_category_action_form" model="ir.ui.menu">
+        <field name="name">Product Categories</field>
+        <field name="parent_id" ref="menu_product_technical"/>
+        <field name="action_id" ref="product_category_action_form"/>
+        <field name="sequence" type="int">3</field>
+    </record>
+    <record id="menu_product_tag" model="ir.ui.menu">
+        <field name="name">Product Tags</field>
+        <field name="parent_id" ref="menu_product_technical"/>
+        <field name="action_id" ref="product_tag_action"/>
+        <field name="sequence" type="int">4</field>
+    </record>
+    <record id="menu_attribute_action" model="ir.ui.menu">
+        <field name="name">Attributes</field>
+        <field name="parent_id" ref="menu_product_technical"/>
+        <field name="action_id" ref="attribute_action"/>
+        <field name="sequence" type="int">5</field>
+    </record>
+    <record id="menu_product_pricelist_main" model="ir.ui.menu">
+        <field name="name">Pricelists</field>
+        <field name="parent_id" ref="menu_product_technical"/>
+        <field name="action_id" ref="product_pricelist_action2"/>
+        <field name="sequence" type="int">6</field>
+    </record>
+</crisol>

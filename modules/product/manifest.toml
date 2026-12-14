@@ -1,0 +1,19 @@
+name = "product"
+version = "0.1.0"
+summary = "Products, variants and pricelists"
+shortdesc = "Products & Pricelists"
+description = "Goods, services and combos with their category, unit, prices and barcode; attributes that make variants; pricelists that set prices by product, category, quantity and date; and supplier prices."
+author = "Crisol"
+category = "Sales/Sales"
+license = "Other OSI approved licence"
+icon = "package"
+depends = ["base", "mail", "uom"]
+data = [
+    "security/product_security.xml",
+    "data/product_data.xml",
+    "views/product_category_views.xml",
+    "views/product_attribute_views.xml",
+    "views/product_template_views.xml",
+    "views/product_pricelist_views.xml",
+    "views/product_menus.xml",
+]

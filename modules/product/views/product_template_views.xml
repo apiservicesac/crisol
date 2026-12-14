@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="product_template_search_view" model="ir.ui.view">
+        <field name="name">product.template.search</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <search string="Product">
+                <field name="name" string="Product"/>
+                <field name="default_code"/>
+                <field name="barcode"/>
+                <field name="categ_id"/>
+                <field name="product_tag_ids"/>
+                <filter string="Services" name="services" domain="[('type', '=', 'service')]"/>
+                <filter string="Goods" name="goods" domain="[('type', '=', 'consu')]"/>
+                <separator/>
+                <filter string="Can be Sold" name="filter_to_sell" domain="[('sale_ok', '=', True)]"/>
+                <filter string="Can be Purchased" name="filter_to_purchase" domain="[('purchase_ok', '=', True)]"/>
+                <separator/>
+                <filter string="Favorites" name="favorites" domain="[('is_favorite', '=', True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <filter string="Product Type" name="type" context="{'group_by': 'type'}"/>
+                <filter string="Product Category" name="categ_id" context="{'group_by': 'categ_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="product_template_tree_view" model="ir.ui.view">
+        <field name="name">product.template.list</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <list string="Product">
+                <field name="default_code" optional="show"/>
+                <field name="name"/>
+                <field name="list_price" string="Sales Price"/>
+                <field name="standard_price" optional="show"/>
+                <field name="categ_id" optional="hide"/>
+                <field name="type" optional="hide"/>
+                <field name="uom_id" optional="hide"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="product_template_kanban_view" model="ir.ui.view">
+        <field name="name">product.template.kanban</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <kanban sample="1">
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <field name="image_1920" widget="image" class="o_kanban_image"/>
+                        <main>
+                            <field name="name" class="fw-bold"/>
+                            <field name="default_code"/>
+                            <field name="list_price" string="Price"/>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="product_template_form_view" model="ir.ui.view">
+        <field name="name">product.template.form</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <form string="Product">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name" string="Product"/>
+                        <h1><field name="name" placeholder="e.g. Cheese Burger"/></h1>
+                        <div>
+                            <field name="sale_ok"/><label for="sale_ok"/>
+                            <field name="purchase_ok"/><label for="purchase_ok"/>
+                        </div>
+                    </div>
+                    <notebook>
+                        <page string="General Information" name="general_information">
+                            <group>
+                                <group name="group_general">
+                                    <field name="active" invisible="1"/>
+                                    <field name="type" widget="radio"/>
+                                    <field name="uom_id"/>
+                                    <field name="categ_id"/>
+                                    <field name="product_tag_ids" widget="many2many_tags"/>
+                                </group>
+                                <group name="group_standard_price">
+                                    <field name="list_price"/>
+                                    <field name="standard_price"/>
+                                    <field name="default_code"/>
+                                    <field name="barcode"/>
+                                    <field name="company_id"/>
+                                </group>
+                            </group>
+                            <group string="Internal Notes" name="description">
+                                <field name="description" nolabel="1" placeholder="This note is only for internal purposes."/>
+                            </group>
+                        </page>
+                        <page string="Attributes &amp; Variants" name="variants">
+                            <field name="attribute_line_ids" nolabel="1">
+                                <list string="Variants" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="attribute_id"/>
+                                    <field name="value_ids" widget="many2many_tags" domain="[('attribute_id', '=', attribute_id)]"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Sales" name="sales">
+                            <group>
+                                <field name="description_sale" placeholder="This note is added to sales orders and invoices."/>
+                            </group>
+                        </page>
+                        <page string="Purchase" name="purchase">
+                            <field name="seller_ids" nolabel="1">
+                                <list string="Vendors" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="partner_id"/>
+                                    <field name="product_code" optional="hide"/>
+                                    <field name="min_qty"/>
+                                    <field name="price"/>
+                                    <field name="currency_id"/>
+                                    <field name="delay" optional="show"/>
+                                    <field name="date_start" optional="hide"/>
+                                    <field name="date_end" optional="hide"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="description_purchase" placeholder="This note is added to purchase orders."/>
+                            </group>
+                        </page>
+                        <page string="Inventory" name="inventory">
+                            <group>
+                                <field name="weight"/>
+                                <field name="volume"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="product_template_action" model="ir.actions.act_window">
+        <field name="name">Products</field>
+        <field name="path">products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help">Create a product: what you sell, buy or both</field>
+    </record>
+    <record id="product_product_tree_view" model="ir.ui.view">
+        <field name="name">product.product.list</field>
+        <field name="model">product.product</field>
+        <field name="arch" type="xml">
+            <list string="Product Variants">
+                <field name="default_code" optional="show"/>
+                <field name="name"/>
+                <field name="product_template_attribute_value_ids" widget="many2many_tags"/>
+                <field name="lst_price" string="Sales Price"/>
+                <field name="standard_price" optional="show"/>
+                <field name="barcode" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="product_normal_action" model="ir.actions.act_window">
+        <field name="name">Product Variants</field>
+        <field name="path">product-variants</field>
+        <field name="res_model">product.product</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Variants are the combinations of the attribute values of a product</field>
+    </record>
+</crisol>

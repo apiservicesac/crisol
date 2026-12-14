@@ -11,6 +11,7 @@ use crisol_module_bus::BusModule;
 use crisol_module_l10n_pe::L10nPeModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
+use crisol_module_product::ProductModule;
 use crisol_module_resource::ResourceModule;
 use crisol_module_sms::SmsModule;
 use crisol_module_uom::UomModule;
@@ -83,7 +84,7 @@ fn references(value: &Value, found: &mut Vec<String>) {
 
 #[test]
 fn the_openapi_document_describes_every_route() {
-    let modules: [&dyn Module; 14] = [
+    let modules: [&dyn Module; 15] = [
         &BaseModule,
         &WebModule,
         &L10nPeModule,
@@ -92,6 +93,7 @@ fn the_openapi_document_describes_every_route() {
         &BaseAddressExtendedModule,
         &UomModule,
         &ResourceModule,
+        &ProductModule,
         &MailModule,
         &AuthSignupModule,
         &PhoneValidationModule,

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="product_category_list_view" model="ir.ui.view">
+        <field name="name">product.category.list</field>
+        <field name="model">product.category</field>
+        <field name="arch" type="xml">
+            <list string="Product Categories">
+                <field name="complete_name"/>
+            </list>
+        </field>
+    </record>
+    <record id="product_category_form_view" model="ir.ui.view">
+        <field name="name">product.category.form</field>
+        <field name="model">product.category</field>
+        <field name="arch" type="xml">
+            <form string="Product Category">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Category"/>
+                        <h1><field name="name" placeholder="e.g. Lamps"/></h1>
+                    </div>
+                    <group>
+                        <field name="parent_id" placeholder="e.g. Furniture"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="product_category_action_form" model="ir.actions.act_window">
+        <field name="name">Product Categories</field>
+        <field name="path">product-categories</field>
+        <field name="res_model">product.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Group products by category to report on them and price them together</field>
+    </record>
+    <record id="product_tag_tree_view" model="ir.ui.view">
+        <field name="name">product.tag.list</field>
+        <field name="model">product.tag</field>
+        <field name="arch" type="xml">
+            <list string="Product Tags" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="color" widget="color_picker"/>
+            </list>
+        </field>
+    </record>
+    <record id="product_tag_action" model="ir.actions.act_window">
+        <field name="name">Product Tags</field>
+        <field name="path">product-tags</field>
+        <field name="res_model">product.tag</field>
+        <field name="view_mode">list</field>
+        <field name="help">Add tags to find and filter products</field>
+    </record>
+</crisol>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <data noupdate="1">
+        <record id="product_category_all" model="product.category">
+            <field name="name">All</field>
+        </record>
+        <record id="list0" model="product.pricelist">
+            <field name="name">Default</field>
+            <field name="currency_id" ref="base.USD"/>
+            <field name="sequence" type="int">1</field>
+        </record>
+    </data>
+</crisol>

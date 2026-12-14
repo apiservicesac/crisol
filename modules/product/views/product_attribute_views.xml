@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="product_attribute_tree_view" model="ir.ui.view">
+        <field name="name">product.attribute.list</field>
+        <field name="model">product.attribute</field>
+        <field name="arch" type="xml">
+            <list string="Attributes">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="display_type"/>
+                <field name="create_variant"/>
+            </list>
+        </field>
+    </record>
+    <record id="product_attribute_view_form" model="ir.ui.view">
+        <field name="name">product.attribute.form</field>
+        <field name="model">product.attribute</field>
+        <field name="arch" type="xml">
+            <form string="Product Attribute">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group name="main_fields">
+                        <group>
+                            <field name="name" placeholder="e.g. Color"/>
+                            <field name="display_type" widget="radio"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="create_variant" widget="radio"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Attribute Values" name="attribute_values">
+                            <field name="value_ids" nolabel="1">
+                                <list string="Values" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="html_color" column_invisible="parent.display_type != 'color'" widget="color"/>
+                                    <field name="is_custom"/>
+                                    <field name="default_extra_price"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="attribute_action" model="ir.actions.act_window">
+        <field name="name">Attributes</field>
+        <field name="path">product-attributes</field>
+        <field name="res_model">product.attribute</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Add attributes such as size or color to create the variants of a product</field>
+    </record>
+</crisol>

@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="group_product_variant" model="res.groups">
+        <field name="name">Manage Product Variants</field>
+    </record>
+    <record id="group_product_pricelist" model="res.groups">
+        <field name="name">Advanced Pricelists</field>
+    </record>
+    <record id="group_product_manager" model="res.groups">
+        <field name="name">Product Manager</field>
+        <field name="implied_ids" refs="base.group_user"/>
+    </record>
+    <record id="grant_product_category_user" model="crisol.grant">
+        <field name="name">Product categories for users</field>
+        <field name="model">product.category</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_product_category_manager" model="crisol.grant">
+        <field name="name">Product categories for product managers</field>
+        <field name="model">product.category</field>
+        <field name="group_id" ref="group_product_manager"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_product_tag_user" model="crisol.grant">
+        <field name="name">Product tags for users</field>
+        <field name="model">product.tag</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_product_tag_manager" model="crisol.grant">
+        <field name="name">Product tags for product managers</field>
+        <field name="model">product.tag</field>
+        <field name="group_id" ref="group_product_manager"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_product_attribute_user" model="crisol.grant">
+        <field name="name">Product attributes for users</field>
+        <field name="model">product.attribute</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_product_attribute_manager" model="crisol.grant">
+        <field name="name">Product attributes for product managers</field>
+        <field name="model">product.attribute</field>
+        <field name="group_id" ref="group_product_manager"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_product_attribute_value_user" model="crisol.grant">
+        <field name="name">Attribute values for users</field>
+        <field name="model">product.attribute.value</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_product_attribute_value_manager" model="crisol.grant">
+        <field name="name">Attribute values for product managers</field>
+        <field name="model">product.attribute.value</field>
+        <field name="group_id" ref="group_product_manager"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_product_template_user" model="crisol.grant">
+        <field name="name">Products for users</field>
+        <field name="model">product.template</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_product_template_manager" model="crisol.grant">
+        <field name="name">Products for product managers</field>
+        <field name="model">product.template</field>
+        <field name="group_id" ref="group_product_manager"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_product_product_user" model="crisol.grant">
+        <field name="name">Product variants for users</field>
+        <field name="model">product.product</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_product_product_manager" model="crisol.grant">
+        <field name="name">Product variants for product managers</field>
+        <field name="model">product.product</field>
+        <field name="group_id" ref="group_product_manager"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_product_template_attribute_line_user" model="crisol.grant">
+        <field name="name">Product attribute lines for users</field>
+        <field name="model">product.template.attribute.line</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_product_template_attribute_line_manager" model="crisol.grant">
+        <field name="name">Product attribute lines for product managers</field>
+        <field name="model">product.template.attribute.line</field>
+        <field name="group_id" ref="group_product_manager"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_product_template_attribute_value_user" model="crisol.grant">
+        <field name="name">Product attribute values for users</field>
+        <field name="model">product.template.attribute.value</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_product_template_attribute_value_manager" model="crisol.grant">
+        <field name="name">Product attribute values for product managers</field>
+        <field name="model">product.template.attribute.value</field>
+        <field name="group_id" ref="group_product_manager"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_product_supplierinfo_user" model="crisol.grant">
+        <field name="name">Vendor prices for users</field>
+        <field name="model">product.supplierinfo</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_product_supplierinfo_manager" model="crisol.grant">
+        <field name="name">Vendor prices for product managers</field>
+        <field name="model">product.supplierinfo</field>
+        <field name="group_id" ref="group_product_manager"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_product_pricelist_user" model="crisol.grant">
+        <field name="name">Pricelists for users</field>
+        <field name="model">product.pricelist</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_product_pricelist_manager" model="crisol.grant">
+        <field name="name">Pricelists for product managers</field>
+        <field name="model">product.pricelist</field>
+        <field name="group_id" ref="group_product_manager"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_product_pricelist_item_user" model="crisol.grant">
+        <field name="name">Pricelist rules for users</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_product_pricelist_item_manager" model="crisol.grant">
+        <field name="name">Pricelist rules for product managers</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="group_id" ref="group_product_manager"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_product_category_system" model="crisol.grant">
+        <field name="name">Product categories for administrators</field>
+        <field name="model">product.category</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_product_tag_system" model="crisol.grant">
+        <field name="name">Product tags for administrators</field>
+        <field name="model">product.tag</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_product_attribute_system" model="crisol.grant">
+        <field name="name">Product attributes for administrators</field>
+        <field name="model">product.attribute</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_product_attribute_value_system" model="crisol.grant">
+        <field name="name">Attribute values for administrators</field>
+        <field name="model">product.attribute.value</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_product_template_system" model="crisol.grant">
+        <field name="name">Products for administrators</field>
+        <field name="model">product.template</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_product_product_system" model="crisol.grant">
+        <field name="name">Product variants for administrators</field>
+        <field name="model">product.product</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_product_template_attribute_line_system" model="crisol.grant">
+        <field name="name">Product attribute lines for administrators</field>
+        <field name="model">product.template.attribute.line</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_product_template_attribute_value_system" model="crisol.grant">
+        <field name="name">Product attribute values for administrators</field>
+        <field name="model">product.template.attribute.value</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_product_supplierinfo_system" model="crisol.grant">
+        <field name="name">Vendor prices for administrators</field>
+        <field name="model">product.supplierinfo</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_product_pricelist_system" model="crisol.grant">
+        <field name="name">Pricelists for administrators</field>
+        <field name="model">product.pricelist</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_product_pricelist_item_system" model="crisol.grant">
+        <field name="name">Pricelist rules for administrators</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+</crisol>

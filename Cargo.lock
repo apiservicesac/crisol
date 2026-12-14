@@ -687,6 +687,7 @@ dependencies = [
  "crisol-module-l10n-pe",
  "crisol-module-mail",
  "crisol-module-phone-validation",
+ "crisol-module-product",
  "crisol-module-resource",
  "crisol-module-sms",
  "crisol-module-uom",
@@ -981,6 +982,23 @@ dependencies = [
  "crisol-orm",
  "crisol-testkit",
  "phonenumber",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "crisol-module-product"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "crisol-core",
+ "crisol-macros",
+ "crisol-module-base",
+ "crisol-module-bus",
+ "crisol-module-mail",
+ "crisol-module-uom",
+ "crisol-orm",
+ "crisol-testkit",
  "serde_json",
  "tokio",
 ]

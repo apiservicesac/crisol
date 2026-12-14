@@ -1,0 +1,1341 @@
+# Translation of Crisol.
+# This file contains the translation of the following modules:
+# 	* product
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Crisol\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_attribute__create_variant
+msgid ""
+"- Instantly: All possible variants are created as soon as the attribute and its values are added to a product.\n"
+"- Dynamically: Each variant is created only when its corresponding attributes and values are added to a sales order.\n"
+"- Never: Variants are never created for the attribute."
+msgstr ""
+"- Al instante: todas las variantes posibles se crean en cuanto el atributo y sus valores se agregan a un producto.\n"
+"- Dinámicamente: cada variante se crea solo cuando sus atributos y valores se agregan a una orden de venta.\n"
+"- Nunca: nunca se crean variantes para el atributo."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_product__description_sale
+#: model:ir.model.fields,help:product.field_product_template__description_sale
+msgid ""
+"A description of the Product that you want to communicate to your customers."
+" This description will be copied to every Sales Order, Delivery Order and "
+"Customer Invoice/Credit Note"
+msgstr ""
+"La descripción del producto que quiere comunicar a sus clientes. Se copiará "
+"en cada orden de venta, entrega y factura o nota de crédito"
+
+#. module: product
+#. crisol-python
+#: code:modules/product/src/services/pricelist_engine.rs:0
+msgid "A pricelist cannot be based on itself, even through other pricelists."
+msgstr ""
+"Una lista de precios no puede basarse en sí misma, ni siquiera a través de "
+"otras listas."
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute__active
+#: model:ir.model.fields,field_description:product.field_product_attribute_value__active
+#: model:ir.model.fields,field_description:product.field_product_pricelist__active
+#: model:ir.model.fields,field_description:product.field_product_product__active
+#: model:ir.model.fields,field_description:product.field_product_template__active
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_line__active
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_value__ptav_active
+msgid "Active"
+msgstr "Activo"
+
+#. module: product
+#: model:ir.actions.act_window,help:product.attribute_action
+msgid ""
+"Add attributes such as size or color to create the variants of a product"
+msgstr ""
+"Agregue atributos como talla o color para crear las variantes de un producto"
+
+#. module: product
+#: model:ir.actions.act_window,help:product.product_tag_action
+msgid "Add tags to find and filter products"
+msgstr "Agregue etiquetas para encontrar y filtrar productos"
+
+#. module: product
+#: model:res.groups,name:product.group_product_pricelist
+msgid "Advanced Pricelists"
+msgstr "Listas de precios avanzadas"
+
+#. module: product
+#: model:product.category,name:product.product_category_all
+msgid "All"
+msgstr "Todos"
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__applied_on__3_global
+msgid "All Products"
+msgstr "Todos los productos"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_attribute_value__is_custom
+msgid "Allow customers to set their own value"
+msgstr "Permite que los clientes indiquen su propio valor"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__applied_on
+msgid "Apply On"
+msgstr "Aplicar a"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_attribute_view_form
+#: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+#: model_terms:ir.ui.view,arch_db:product.product_template_search_view
+msgid "Archived"
+msgstr "Archivado"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_supplierinfo__sequence
+msgid "Assigns the priority to the list of product vendor."
+msgstr "Asigna la prioridad en la lista de proveedores del producto."
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute__name
+#: model:ir.model.fields,field_description:product.field_product_attribute_value__attribute_id
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_line__attribute_id
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_value__attribute_id
+msgid "Attribute"
+msgstr "Atributo"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_value__attribute_line_id
+msgid "Attribute Line"
+msgstr "Línea de atributo"
+
+#. module: product
+#: model:ir.model,name:product.model_product_attribute_value
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_value__product_attribute_value_id
+msgid "Attribute Value"
+msgstr "Valor del atributo"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__product_template_attribute_value_ids
+#: model_terms:ir.ui.view,arch_db:product.product_attribute_view_form
+msgid "Attribute Values"
+msgstr "Valores del atributo"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_attribute_value_system
+msgid "Attribute values for administrators"
+msgstr "Valores de atributo para administradores"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_attribute_value_manager
+msgid "Attribute values for product managers"
+msgstr "Valores de atributo para gestores de productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_attribute_value_user
+msgid "Attribute values for users"
+msgstr "Valores de atributo para usuarios"
+
+#. module: product
+#: model:ir.actions.act_window,name:product.attribute_action
+#: model:ir.ui.menu,name:product.menu_attribute_action
+#: model_terms:ir.ui.view,arch_db:product.product_attribute_tree_view
+msgid "Attributes"
+msgstr "Atributos"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+msgid "Attributes & Variants"
+msgstr "Atributos y variantes"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__barcode
+#: model:ir.model.fields,field_description:product.field_product_template__barcode
+msgid "Barcode"
+msgstr "Código de barras"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__base
+msgid ""
+"Base price for computation.\n"
+"Sales Price: The base price will be the Sales Price.\n"
+"Cost Price: The base price will be the cost price.\n"
+"Other Pricelist: Computation of the base price based on another Pricelist."
+msgstr ""
+"Precio base del cálculo.\n"
+"Precio de venta: el precio base será el precio de venta.\n"
+"Costo: el precio base será el costo.\n"
+"Otra lista de precios: el precio base se calcula con otra lista de precios."
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__base
+msgid "Based on"
+msgstr "Basado en"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_search_view
+msgid "Can be Purchased"
+msgstr "Se puede comprar"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_search_view
+msgid "Can be Sold"
+msgstr "Se puede vender"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__categ_id
+#: model_terms:ir.ui.view,arch_db:product.product_category_form_view
+msgid "Category"
+msgstr "Categoría"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_category__child_id
+msgid "Child Categories"
+msgstr "Categorías hijas"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute_value__html_color
+#: model:ir.model.fields,field_description:product.field_product_tag__color
+#: model:ir.model.fields.selection,name:product.selection__product_attribute__display_type__color
+msgid "Color"
+msgstr "Color"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__color
+#: model:ir.model.fields,field_description:product.field_product_template__color
+msgid "Color Index"
+msgstr "Índice de color"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__combination_indices
+msgid "Combination Indices"
+msgstr "Índices de la combinación"
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_product__type__combo
+#: model:ir.model.fields.selection,name:product.selection__product_template__type__combo
+msgid "Combo"
+msgstr "Combo"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist__company_id
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__company_id
+#: model:ir.model.fields,field_description:product.field_product_product__company_id
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__company_id
+#: model:ir.model.fields,field_description:product.field_product_template__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_category__complete_name
+msgid "Complete Name"
+msgstr "Nombre completo"
+
+#. module: product
+#: model:ir.model,name:product.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__standard_price
+#: model:ir.model.fields,field_description:product.field_product_template__standard_price
+#: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__base__standard_price
+msgid "Cost"
+msgstr "Costo"
+
+#. module: product
+#: model:ir.actions.act_window,help:product.product_pricelist_action2
+msgid "Create a pricelist: prices by product, category, quantity and date"
+msgstr ""
+"Cree una lista de precios: precios por producto, categoría, cantidad y fecha"
+
+#. module: product
+#: model:ir.actions.act_window,help:product.product_template_action
+msgid "Create a product: what you sell, buy or both"
+msgstr "Cree un producto: lo que vende, compra o ambos"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute__create_uid
+#: model:ir.model.fields,field_description:product.field_product_attribute_value__create_uid
+#: model:ir.model.fields,field_description:product.field_product_category__create_uid
+#: model:ir.model.fields,field_description:product.field_product_pricelist__create_uid
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__create_uid
+#: model:ir.model.fields,field_description:product.field_product_product__create_uid
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__create_uid
+#: model:ir.model.fields,field_description:product.field_product_tag__create_uid
+#: model:ir.model.fields,field_description:product.field_product_template__create_uid
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_line__create_uid
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_value__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute__create_date
+#: model:ir.model.fields,field_description:product.field_product_attribute_value__create_date
+#: model:ir.model.fields,field_description:product.field_product_category__create_date
+#: model:ir.model.fields,field_description:product.field_product_pricelist__create_date
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__create_date
+#: model:ir.model.fields,field_description:product.field_product_product__create_date
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__create_date
+#: model:ir.model.fields,field_description:product.field_product_tag__create_date
+#: model:ir.model.fields,field_description:product.field_product_template__create_date
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_line__create_date
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_value__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist__currency_id
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__currency_id
+msgid "Currency"
+msgstr "Moneda"
+
+#. module: product
+#: model:product.pricelist,name:product.list0
+msgid "Default"
+msgstr "Predeterminada"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute_value__default_extra_price
+msgid "Default Extra Price"
+msgstr "Precio adicional predeterminado"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_product__uom_id
+#: model:ir.model.fields,help:product.field_product_template__uom_id
+msgid "Default unit of measure used for all stock operations."
+msgstr ""
+"Unidad de medida predeterminada para todas las operaciones de inventario."
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__delay
+msgid "Delivery Lead Time"
+msgstr "Plazo de entrega"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_supplierinfo__delay
+msgid ""
+"Delivery lead time, in days. It's the number of days, promised by the "
+"vendor, between the confirmation of the purchase order and the receipt of "
+"the products in your warehouse. Used by the scheduler for automatic "
+"computation of the purchase order planning."
+msgstr ""
+"Plazo de entrega, en días: los días que promete el proveedor entre la "
+"confirmación de la orden de compra y la recepción de los productos en su "
+"almacén. Se usa para planificar las compras."
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__description
+#: model:ir.model.fields,field_description:product.field_product_template__description
+msgid "Description"
+msgstr "Descripción"
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__compute_price__percentage
+msgid "Discount"
+msgstr "Descuento"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute__display_type
+msgid "Display Type"
+msgstr "Tipo de visualización"
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_attribute__create_variant__dynamic
+msgid "Dynamically"
+msgstr "Dinámicamente"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__date_end
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__date_end
+msgid "End Date"
+msgstr "Fecha de fin"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_supplierinfo__date_end
+msgid "End date for this vendor price"
+msgstr "Fecha de fin de este precio del proveedor"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__date_end
+msgid ""
+"Ending datetime for the pricelist item validation\n"
+"The displayed value depends on the timezone set in your preferences."
+msgstr ""
+"Fecha y hora de fin de la regla\n"
+"Se muestra en la zona horaria de sus preferencias."
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__price_surcharge
+msgid "Extra Fee"
+msgstr "Cargo adicional"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_value__price_extra
+msgid "Extra Price"
+msgstr "Precio adicional"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_template_attribute_value__price_extra
+msgid ""
+"Extra price for the variant with this attribute value on sale price. eg. 200"
+" price extra, 1000 + 200 = 1200."
+msgstr ""
+"Precio adicional sobre el precio de venta para la variante con este valor. "
+"P. ej. 200 adicional: 1000 + 200 = 1200."
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__is_favorite
+#: model:ir.model.fields,field_description:product.field_product_template__is_favorite
+msgid "Favorite"
+msgstr "Favorito"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_search_view
+msgid "Favorites"
+msgstr "Favoritos"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__fixed_price
+#: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__compute_price__fixed
+msgid "Fixed Price"
+msgstr "Precio fijo"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__min_quantity
+msgid ""
+"For the rule to apply, bought/sold quantity must be greater than or equal to the minimum quantity specified in this field.\n"
+"Expressed in the default unit of measure of the product."
+msgstr ""
+"Para que la regla se aplique, la cantidad comprada o vendida debe ser mayor o igual a la cantidad mínima de este campo.\n"
+"Expresada en la unidad de medida predeterminada del producto."
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__compute_price__formula
+msgid "Formula"
+msgstr "Fórmula"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+msgid "General Information"
+msgstr "Información general"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_product__sequence
+#: model:ir.model.fields,help:product.field_product_template__sequence
+msgid "Gives the sequence order when displaying a product list"
+msgstr "Da el orden al mostrar una lista de productos"
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_product__type__consu
+#: model:ir.model.fields.selection,name:product.selection__product_template__type__consu
+#: model_terms:ir.ui.view,arch_db:product.product_template_search_view
+msgid "Goods"
+msgstr "Bienes"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_product__type
+#: model:ir.model.fields,help:product.field_product_template__type
+msgid ""
+"Goods are tangible materials and merchandise you provide.\n"
+"A service is a non-material product you provide."
+msgstr ""
+"Los bienes son materiales y mercadería tangibles que usted provee.\n"
+"Un servicio es un producto no material que usted provee."
+
+#. module: product
+#: model:ir.actions.act_window,help:product.product_category_action_form
+msgid "Group products by category to report on them and price them together"
+msgstr ""
+"Agrupe los productos por categoría para reportarlos y ponerles precio juntos"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_attribute_value__html_color
+msgid ""
+"Here you can set a specific HTML color index (e.g. #ff0000) to display the "
+"color if the attribute type is 'Color'."
+msgstr ""
+"Aquí puede indicar un color HTML (p. ej. #ff0000) para mostrarlo si el "
+"atributo es de tipo Color."
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute__id
+#: model:ir.model.fields,field_description:product.field_product_attribute_value__id
+#: model:ir.model.fields,field_description:product.field_product_category__id
+#: model:ir.model.fields,field_description:product.field_product_pricelist__id
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__id
+#: model:ir.model.fields,field_description:product.field_product_product__id
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__id
+#: model:ir.model.fields,field_description:product.field_product_tag__id
+#: model:ir.model.fields,field_description:product.field_product_template__id
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_line__id
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_value__id
+msgid "ID"
+msgstr "ID"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_supplierinfo__product_id
+msgid ""
+"If not set, the vendor price will apply to all variants of this product."
+msgstr ""
+"Si no se indica, el precio del proveedor se aplica a todas las variantes del"
+" producto."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist__active
+msgid ""
+"If unchecked, it will allow you to hide the pricelist without removing it."
+msgstr "Si se desmarca, la lista de precios se oculta sin eliminarla."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_template__active
+msgid ""
+"If unchecked, it will allow you to hide the product without removing it."
+msgstr "Si se desmarca, el producto se oculta sin eliminarlo."
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__image_1920
+#: model:ir.model.fields,field_description:product.field_product_template__image_1920
+msgid "Image"
+msgstr "Imagen"
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_attribute__create_variant__always
+msgid "Instantly"
+msgstr "Al instante"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+msgid "Internal Notes"
+msgstr "Notas internas"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__default_code
+#: model:ir.model.fields,field_description:product.field_product_template__default_code
+msgid "Internal Reference"
+msgstr "Referencia interna"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_template__barcode
+msgid "International Article Number used for product identification."
+msgstr "Número internacional de artículo usado para identificar el producto."
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+msgid "Inventory"
+msgstr "Inventario"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute_value__is_custom
+msgid "Is custom value"
+msgstr "Es un valor personalizado"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute__write_uid
+#: model:ir.model.fields,field_description:product.field_product_attribute_value__write_uid
+#: model:ir.model.fields,field_description:product.field_product_category__write_uid
+#: model:ir.model.fields,field_description:product.field_product_pricelist__write_uid
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__write_uid
+#: model:ir.model.fields,field_description:product.field_product_product__write_uid
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__write_uid
+#: model:ir.model.fields,field_description:product.field_product_tag__write_uid
+#: model:ir.model.fields,field_description:product.field_product_template__write_uid
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_line__write_uid
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_value__write_uid
+msgid "Last updated by"
+msgstr "Última actualización por"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute__write_date
+#: model:ir.model.fields,field_description:product.field_product_attribute_value__write_date
+#: model:ir.model.fields,field_description:product.field_product_category__write_date
+#: model:ir.model.fields,field_description:product.field_product_pricelist__write_date
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__write_date
+#: model:ir.model.fields,field_description:product.field_product_product__write_date
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__write_date
+#: model:ir.model.fields,field_description:product.field_product_tag__write_date
+#: model:ir.model.fields,field_description:product.field_product_template__write_date
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_line__write_date
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_value__write_date
+msgid "Last updated on"
+msgstr "Última actualización el"
+
+#. module: product
+#: model:res.groups,name:product.group_product_variant
+msgid "Manage Product Variants"
+msgstr "Gestionar variantes de productos"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__price_max_margin
+msgid "Max. Price Margin"
+msgstr "Margen máximo"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__price_min_margin
+msgid "Min. Price Margin"
+msgstr "Margen mínimo"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__min_quantity
+msgid "Min. Quantity"
+msgstr "Cantidad mínima"
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_attribute__display_type__multi
+msgid "Multi-checkbox"
+msgstr "Casillas múltiples"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_category__name
+#: model:ir.model.fields,field_description:product.field_product_product__name
+#: model:ir.model.fields,field_description:product.field_product_tag__name
+#: model:ir.model.fields,field_description:product.field_product_template__name
+msgid "Name"
+msgstr "Nombre"
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_attribute__create_variant__no_variant
+msgid "Never"
+msgstr "Nunca"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__base_pricelist_id
+#: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__base__pricelist
+msgid "Other Pricelist"
+msgstr "Otra lista de precios"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_category__parent_id
+msgid "Parent Category"
+msgstr "Categoría padre"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_category__parent_path
+msgid "Parent path"
+msgstr "Ruta de padres"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__percent_price
+msgid "Percentage Price"
+msgstr "Precio porcentual"
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_attribute__display_type__pills
+msgid "Pills"
+msgstr "Píldoras"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_kanban_view
+msgid "Price"
+msgstr "Precio"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__price_discount
+msgid "Price Discount"
+msgstr "Descuento"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__price_round
+msgid "Price Rounding"
+msgstr "Redondeo del precio"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
+msgid "Price Rules"
+msgstr "Reglas de precio"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__compute_price
+msgid "Price Type"
+msgstr "Tipo de precio"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_product__list_price
+#: model:ir.model.fields,help:product.field_product_template__list_price
+msgid "Price at which the product is sold to customers."
+msgstr "Precio al que se vende el producto a los clientes."
+
+#. module: product
+#: model:ir.model,name:product.model_product_pricelist
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__pricelist_id
+#: model:ir.model.fields,field_description:product.field_res_company__property_product_pricelist
+#: model:ir.model.fields,field_description:product.field_res_partner__property_product_pricelist
+#: model:ir.model.fields,field_description:product.field_res_users__property_product_pricelist
+#: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
+msgid "Pricelist"
+msgstr "Lista de precios"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist__name
+msgid "Pricelist Name"
+msgstr "Nombre de la lista de precios"
+
+#. module: product
+#: model:ir.model,name:product.model_product_pricelist_item
+msgid "Pricelist Rule"
+msgstr "Regla de lista de precios"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist__item_ids
+#: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
+msgid "Pricelist Rules"
+msgstr "Reglas de la lista de precios"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_pricelist_item_system
+msgid "Pricelist rules for administrators"
+msgstr "Reglas de listas de precios para administradores"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_pricelist_item_manager
+msgid "Pricelist rules for product managers"
+msgstr "Reglas de listas de precios para gestores de productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_pricelist_item_user
+msgid "Pricelist rules for users"
+msgstr "Reglas de listas de precios para usuarios"
+
+#. module: product
+#: model:ir.actions.act_window,name:product.product_pricelist_action2
+#: model:ir.ui.menu,name:product.menu_product_pricelist_main
+#: model_terms:ir.ui.view,arch_db:product.product_pricelist_view_tree
+msgid "Pricelists"
+msgstr "Listas de precios"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_pricelist_system
+msgid "Pricelists for administrators"
+msgstr "Listas de precios para administradores"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_pricelist_manager
+msgid "Pricelists for product managers"
+msgstr "Listas de precios para gestores de productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_pricelist_user
+msgid "Pricelists for users"
+msgstr "Listas de precios para usuarios"
+
+#. module: product
+#: model:ir.model,name:product.model_product_template
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__product_tmpl_id
+#: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__applied_on__1_product
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+#: model_terms:ir.ui.view,arch_db:product.product_template_search_view
+#: model_terms:ir.ui.view,arch_db:product.product_template_tree_view
+msgid "Product"
+msgstr "Producto"
+
+#. module: product
+#: model:ir.model,name:product.model_product_attribute
+#: model_terms:ir.ui.view,arch_db:product.product_attribute_view_form
+msgid "Product Attribute"
+msgstr "Atributo del producto"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_line__product_template_value_ids
+msgid "Product Attribute Values"
+msgstr "Valores de atributo del producto"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__attribute_line_ids
+#: model:ir.model.fields,field_description:product.field_product_template__attribute_line_ids
+msgid "Product Attributes"
+msgstr "Atributos del producto"
+
+#. module: product
+#: model:ir.actions.act_window,name:product.product_category_action_form
+#: model:ir.ui.menu,name:product.menu_product_category_action_form
+#: model_terms:ir.ui.view,arch_db:product.product_category_list_view
+msgid "Product Categories"
+msgstr "Categorías de productos"
+
+#. module: product
+#: model:ir.model,name:product.model_product_category
+#: model:ir.model.fields,field_description:product.field_product_product__categ_id
+#: model:ir.model.fields,field_description:product.field_product_template__categ_id
+#: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__applied_on__2_product_category
+#: model_terms:ir.ui.view,arch_db:product.product_category_form_view
+#: model_terms:ir.ui.view,arch_db:product.product_template_search_view
+msgid "Product Category"
+msgstr "Categoría del producto"
+
+#. module: product
+#: model:res.groups,name:product.group_product_manager
+msgid "Product Manager"
+msgstr "Gestor de productos"
+
+#. module: product
+#: model:ir.model,name:product.model_product_tag
+msgid "Product Tag"
+msgstr "Etiqueta de producto"
+
+#. module: product
+#: model:ir.actions.act_window,name:product.product_tag_action
+#: model:ir.ui.menu,name:product.menu_product_tag
+#: model_terms:ir.ui.view,arch_db:product.product_tag_tree_view
+msgid "Product Tags"
+msgstr "Etiquetas de productos"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__product_tmpl_id
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__product_tmpl_id
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_line__product_tmpl_id
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_value__product_tmpl_id
+msgid "Product Template"
+msgstr "Plantilla de producto"
+
+#. module: product
+#: model:ir.model,name:product.model_product_template_attribute_line
+msgid "Product Template Attribute Line"
+msgstr "Línea de atributo de la plantilla"
+
+#. module: product
+#: model:ir.model,name:product.model_product_template_attribute_value
+msgid "Product Template Attribute Value"
+msgstr "Valor de atributo de la plantilla"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__type
+#: model:ir.model.fields,field_description:product.field_product_template__type
+#: model_terms:ir.ui.view,arch_db:product.product_template_search_view
+msgid "Product Type"
+msgstr "Tipo de producto"
+
+#. module: product
+#: model:ir.model,name:product.model_product_product
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__product_id
+#: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__applied_on__0_product_variant
+msgid "Product Variant"
+msgstr "Variante del producto"
+
+#. module: product
+#: model:ir.actions.act_window,name:product.product_normal_action
+#: model:ir.ui.menu,name:product.menu_product_variant_action
+#: model_terms:ir.ui.view,arch_db:product.product_product_tree_view
+msgid "Product Variants"
+msgstr "Variantes de productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_template_attribute_line_system
+msgid "Product attribute lines for administrators"
+msgstr "Líneas de atributo del producto para administradores"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_template_attribute_line_manager
+msgid "Product attribute lines for product managers"
+msgstr "Líneas de atributo del producto para gestores de productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_template_attribute_line_user
+msgid "Product attribute lines for users"
+msgstr "Líneas de atributo del producto para usuarios"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_template_attribute_value_system
+msgid "Product attribute values for administrators"
+msgstr "Valores de atributo del producto para administradores"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_template_attribute_value_manager
+msgid "Product attribute values for product managers"
+msgstr "Valores de atributo del producto para gestores de productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_template_attribute_value_user
+msgid "Product attribute values for users"
+msgstr "Valores de atributo del producto para usuarios"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_attribute_system
+msgid "Product attributes for administrators"
+msgstr "Atributos de productos para administradores"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_attribute_manager
+msgid "Product attributes for product managers"
+msgstr "Atributos de productos para gestores de productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_attribute_user
+msgid "Product attributes for users"
+msgstr "Atributos de productos para usuarios"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_category_system
+msgid "Product categories for administrators"
+msgstr "Categorías de productos para administradores"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_category_manager
+msgid "Product categories for product managers"
+msgstr "Categorías de productos para gestores de productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_category_user
+msgid "Product categories for users"
+msgstr "Categorías de productos para usuarios"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_tag_system
+msgid "Product tags for administrators"
+msgstr "Etiquetas de productos para administradores"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_tag_manager
+msgid "Product tags for product managers"
+msgstr "Etiquetas de productos para gestores de productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_tag_user
+msgid "Product tags for users"
+msgstr "Etiquetas de productos para usuarios"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_product_system
+msgid "Product variants for administrators"
+msgstr "Variantes de productos para administradores"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_product_manager
+msgid "Product variants for product managers"
+msgstr "Variantes de productos para gestores de productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_product_user
+msgid "Product variants for users"
+msgstr "Variantes de productos para usuarios"
+
+#. module: product
+#: model:ir.actions.act_window,name:product.product_template_action
+#: model:ir.model.fields,field_description:product.field_product_product__product_variant_ids
+#: model:ir.model.fields,field_description:product.field_product_template__product_variant_ids
+#: model:ir.ui.menu,name:product.menu_product_technical
+#: model:ir.ui.menu,name:product.menu_product_template_action
+msgid "Products"
+msgstr "Productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_template_system
+msgid "Products for administrators"
+msgstr "Productos para administradores"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_template_manager
+msgid "Products for product managers"
+msgstr "Productos para gestores de productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_template_user
+msgid "Products for users"
+msgstr "Productos para usuarios"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__purchase_ok
+#: model:ir.model.fields,field_description:product.field_product_template__purchase_ok
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+msgid "Purchase"
+msgstr "Compra"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__description_purchase
+#: model:ir.model.fields,field_description:product.field_product_template__description_purchase
+msgid "Purchase Description"
+msgstr "Descripción de compra"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__min_qty
+msgid "Quantity"
+msgstr "Cantidad"
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_attribute__display_type__radio
+msgid "Radio"
+msgstr "Opciones"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__sale_ok
+#: model:ir.model.fields,field_description:product.field_product_template__sale_ok
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+msgid "Sales"
+msgstr "Ventas"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__description_sale
+#: model:ir.model.fields,field_description:product.field_product_template__description_sale
+msgid "Sales Description"
+msgstr "Descripción de venta"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__list_price
+#: model:ir.model.fields,field_description:product.field_product_product__lst_price
+#: model:ir.model.fields,field_description:product.field_product_template__list_price
+#: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__base__list_price
+#: model_terms:ir.ui.view,arch_db:product.product_product_tree_view
+#: model_terms:ir.ui.view,arch_db:product.product_template_tree_view
+msgid "Sales Price"
+msgstr "Precio de venta"
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_attribute__display_type__select
+msgid "Select"
+msgstr "Lista"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute__sequence
+#: model:ir.model.fields,field_description:product.field_product_attribute_value__sequence
+#: model:ir.model.fields,field_description:product.field_product_pricelist__sequence
+#: model:ir.model.fields,field_description:product.field_product_product__sequence
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__sequence
+#: model:ir.model.fields,field_description:product.field_product_tag__sequence
+#: model:ir.model.fields,field_description:product.field_product_template__sequence
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_line__sequence
+msgid "Sequence"
+msgstr "Secuencia"
+
+#. module: product
+#: model:ir.model.fields.selection,name:product.selection__product_product__type__service
+#: model:ir.model.fields.selection,name:product.selection__product_template__type__service
+msgid "Service"
+msgstr "Servicio"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_search_view
+msgid "Services"
+msgstr "Servicios"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__price_round
+msgid ""
+"Sets the price so that it is a multiple of this value.\n"
+"Rounding is applied after the discount and before the surcharge.\n"
+"To have prices that end in 9.99, round off to 10.00 and set an extra at -0.01"
+msgstr ""
+"Ajusta el precio para que sea múltiplo de este valor.\n"
+"El redondeo se aplica después del descuento y antes del cargo adicional.\n"
+"Para precios que terminen en 9.99, redondee a 10.00 y ponga un cargo de -0.01"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__categ_id
+msgid ""
+"Specify a product category if this rule only applies to products belonging "
+"to this category or its children categories. Keep empty otherwise."
+msgstr ""
+"Indique una categoría si la regla solo se aplica a los productos de esa "
+"categoría o de sus hijas. Déjelo vacío en otro caso."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__product_id
+msgid ""
+"Specify a product if this rule only applies to one product. Keep empty "
+"otherwise."
+msgstr ""
+"Indique un producto si la regla solo se aplica a ese producto. Déjelo vacío "
+"en otro caso."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__product_tmpl_id
+msgid ""
+"Specify a template if this rule only applies to one product template. Keep "
+"empty otherwise."
+msgstr ""
+"Indique una plantilla si la regla solo se aplica a esa plantilla. Déjelo "
+"vacío en otro caso."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__price_surcharge
+msgid ""
+"Specify the fixed amount to add or subtract (if negative) to the amount "
+"calculated with the discount."
+msgstr ""
+"Indique el monto fijo a sumar (o restar si es negativo) al monto calculado "
+"con el descuento."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__price_max_margin
+msgid "Specify the maximum amount of margin over the base price."
+msgstr "Indique el margen máximo sobre el precio base."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__price_min_margin
+msgid "Specify the minimum amount of margin over the base price."
+msgstr "Indique el margen mínimo sobre el precio base."
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__date_start
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__date_start
+msgid "Start Date"
+msgstr "Fecha de inicio"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_supplierinfo__date_start
+msgid "Start date for this vendor price"
+msgstr "Fecha de inicio de este precio del proveedor"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__date_start
+msgid ""
+"Starting datetime for the pricelist item validation\n"
+"The displayed value depends on the timezone set in your preferences."
+msgstr ""
+"Fecha y hora de inicio de la regla\n"
+"Se muestra en la zona horaria de sus preferencias."
+
+#. module: product
+#: model:ir.model,name:product.model_product_supplierinfo
+msgid "Supplier Pricelist"
+msgstr "Precios del proveedor"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__product_tag_ids
+#: model:ir.model.fields,field_description:product.field_product_template__product_tag_ids
+msgid "Tags"
+msgstr "Etiquetas"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_product__combination_indices
+msgid ""
+"The ids of the attribute values of the variant, sorted, to find it again"
+msgstr ""
+"Los ID de los valores de atributo de la variante, ordenados, para "
+"encontrarla"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_category__complete_name
+msgid "The name with the names of its parents"
+msgstr "El nombre con los nombres de sus padres"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_supplierinfo__price
+msgid "The price to purchase a product"
+msgstr "El precio para comprar un producto"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_supplierinfo__min_qty
+msgid ""
+"The quantity to purchase from this vendor to benefit from the price, "
+"expressed in the vendor Product Unit if not any, in the default unit of "
+"measure of the product otherwise."
+msgstr ""
+"La cantidad a comprar a este proveedor para obtener el precio, en la unidad "
+"de medida del producto."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_product__lst_price
+msgid ""
+"The sale price is managed from the product template. Click on the 'Configure"
+" Variants' button to set the extra attribute prices."
+msgstr ""
+"El precio de venta se gestiona desde la plantilla del producto; los precios "
+"adicionales se indican en sus atributos."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_product__price_extra
+msgid "This is the sum of the extra price of all attributes"
+msgstr "Es la suma del precio adicional de todos los atributos"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+msgid "This note is added to purchase orders."
+msgstr "Esta nota se agrega a las órdenes de compra."
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+msgid "This note is added to sales orders and invoices."
+msgstr "Esta nota se agrega a las órdenes de venta y facturas."
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+msgid "This note is only for internal purposes."
+msgstr "Esta nota es solo para uso interno."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_res_company__property_product_pricelist
+#: model:ir.model.fields,help:product.field_res_partner__property_product_pricelist
+#: model:ir.model.fields,help:product.field_res_users__property_product_pricelist
+msgid ""
+"This pricelist will be used, instead of the default one, for sales to the "
+"current partner"
+msgstr ""
+"Esta lista de precios se usará, en lugar de la predeterminada, para las "
+"ventas a este contacto"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_supplierinfo__product_code
+msgid ""
+"This vendor's product code will be used when printing a request for "
+"quotation. Keep empty to use the internal one."
+msgstr ""
+"El código del producto del proveedor se usará al imprimir una solicitud de "
+"cotización. Déjelo vacío para usar el interno."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_supplierinfo__product_name
+msgid ""
+"This vendor's product name will be used when printing a request for "
+"quotation. Keep empty to use the internal one."
+msgstr ""
+"El nombre del producto del proveedor se usará al imprimir una solicitud de "
+"cotización. Déjelo vacío para usar el interno."
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__uom_id
+#: model:ir.model.fields,field_description:product.field_product_template__uom_id
+msgid "Unit"
+msgstr "Unidad"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__price
+msgid "Unit Price"
+msgstr "Precio unitario"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute_value__name
+msgid "Value"
+msgstr "Valor"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_product__standard_price
+#: model:ir.model.fields,help:product.field_product_template__standard_price
+msgid ""
+"Value of the product (automatically computed in AVCO).\n"
+"Used to value the product when the purchase cost is not known (e.g. inventory adjustment).\n"
+"Used to compute margins on sale orders."
+msgstr ""
+"Valor del producto (calculado automáticamente en costo promedio).\n"
+"Se usa para valorizar el producto cuando no se conoce el costo de compra (p. ej. un ajuste de inventario).\n"
+"Se usa para calcular los márgenes de las ventas."
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute__value_ids
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_line__value_ids
+#: model_terms:ir.ui.view,arch_db:product.product_attribute_view_form
+msgid "Values"
+msgstr "Valores"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__product_id
+msgid "Variant"
+msgstr "Variante"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_attribute__create_variant
+msgid "Variant Creation"
+msgstr "Creación de variantes"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__price_extra
+msgid "Variant Price Extra"
+msgstr "Precio adicional de la variante"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+msgid "Variants"
+msgstr "Variantes"
+
+#. module: product
+#: model:ir.actions.act_window,help:product.product_normal_action
+msgid "Variants are the combinations of the attribute values of a product"
+msgstr ""
+"Las variantes son las combinaciones de los valores de atributo de un "
+"producto"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__partner_id
+msgid "Vendor"
+msgstr "Proveedor"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__product_code
+msgid "Vendor Product Code"
+msgstr "Código del producto del proveedor"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_supplierinfo__product_name
+msgid "Vendor Product Name"
+msgstr "Nombre del producto del proveedor"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_supplierinfo__partner_id
+msgid "Vendor of this product"
+msgstr "Proveedor de este producto"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_supplierinfo_system
+msgid "Vendor prices for administrators"
+msgstr "Precios de proveedores para administradores"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_supplierinfo_manager
+msgid "Vendor prices for product managers"
+msgstr "Precios de proveedores para gestores de productos"
+
+#. module: product
+#: model:crisol.grant,name:product.grant_product_supplierinfo_user
+msgid "Vendor prices for users"
+msgstr "Precios de proveedores para usuarios"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__seller_ids
+#: model:ir.model.fields,field_description:product.field_product_template__seller_ids
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+msgid "Vendors"
+msgstr "Proveedores"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__volume
+#: model:ir.model.fields,field_description:product.field_product_template__volume
+msgid "Volume"
+msgstr "Volumen"
+
+#. module: product
+#: model:ir.model.fields,field_description:product.field_product_product__weight
+#: model:ir.model.fields,field_description:product.field_product_template__weight
+msgid "Weight"
+msgstr "Peso"
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__price_discount
+msgid "You can apply a mark-up by setting a negative discount."
+msgstr "Puede aplicar un recargo con un descuento negativo."
+
+#. module: product
+#: model:ir.model.fields,help:product.field_product_pricelist_item__percent_price
+msgid "You can apply a mark-up on the cost"
+msgstr "Puede aplicar un recargo sobre el costo"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_template_form_view
+msgid "e.g. Cheese Burger"
+msgstr "p. ej. Hamburguesa con queso"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_attribute_view_form
+msgid "e.g. Color"
+msgstr "p. ej. Color"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_category_form_view
+msgid "e.g. Furniture"
+msgstr "p. ej. Muebles"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_category_form_view
+msgid "e.g. Lamps"
+msgstr "p. ej. Lámparas"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
+msgid "e.g. USD Retailers"
+msgstr "p. ej. Minoristas USD"
