@@ -23,10 +23,16 @@ export class InstalledAddons {
   load(definition: Pick<AddonDefinition, 'load'>): Promise<Type<unknown>> {
     let component = this.loaded.get(definition.load);
     if (!component) {
-      component = definition.load().then((loaded) => {
-        this.components.set(definition.load, loaded);
-        return loaded;
-      });
+      component = definition.load().then(
+        (loaded) => {
+          this.components.set(definition.load, loaded);
+          return loaded;
+        },
+        (error: unknown) => {
+          this.loaded.delete(definition.load);
+          throw error;
+        },
+      );
       this.loaded.set(definition.load, component);
     }
     return component;
