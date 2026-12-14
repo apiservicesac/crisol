@@ -26,6 +26,7 @@ msgstr "Activo"
 
 #. module: analytic
 #: model:ir.model.fields,field_description:analytic.field_account_analytic_line__amount
+#: model_terms:ir.ui.view,arch_db:analytic.view_account_analytic_line_form
 msgid "Amount"
 msgstr "Importe"
 
@@ -80,6 +81,11 @@ msgstr "Modelos de distribución analítica"
 #: model_terms:ir.ui.view,arch_db:analytic.account_analytic_distribution_model_form_view
 msgid "Analytic Distribution to apply"
 msgstr "Distribución analítica a aplicar"
+
+#. module: analytic
+#: model_terms:ir.ui.view,arch_db:analytic.view_account_analytic_line_form
+msgid "Analytic Item"
+msgstr "Apunte analítico"
 
 #. module: analytic
 #: model:ir.actions.act_window,name:analytic.account_analytic_line_action_entries
@@ -394,6 +400,7 @@ msgstr "Ruta de padres"
 #. module: analytic
 #: model:ir.model.fields,field_description:analytic.field_account_analytic_distribution_model__partner_id
 #: model:ir.model.fields,field_description:analytic.field_account_analytic_line__partner_id
+#: model_terms:ir.ui.view,arch_db:analytic.view_account_analytic_line_form
 msgid "Partner"
 msgstr "Contacto"
 
