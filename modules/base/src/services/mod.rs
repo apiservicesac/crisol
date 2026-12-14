@@ -2,6 +2,7 @@ mod actions;
 mod attachments;
 mod companies;
 mod currencies;
+mod hierarchy;
 mod languages;
 mod mail_servers;
 mod metadata;
@@ -23,6 +24,7 @@ pub use actions::{
 pub use attachments::AttachmentDetailsExtension;
 pub use companies::BranchSharedData;
 pub use currencies::{CompanyRates, CurrencyFormat};
+pub use hierarchy::HierarchyNames;
 pub use languages::{LanguageActivation, LanguageFormats, TimezoneOffset, Timezones};
 pub use mail_servers::MailServerSettings;
 pub use metadata::{MetadataGeneration, MetadataVersion};

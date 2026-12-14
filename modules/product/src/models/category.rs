@@ -16,6 +16,7 @@ pub struct Category {
         string = "Complete Name",
         help = "The name with the names of its parents",
         readonly,
+        translate,
         index
     )]
     pub complete_name: Option<String>,

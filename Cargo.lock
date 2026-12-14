@@ -882,6 +882,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "crisol-core",
+ "crisol-loader",
  "crisol-macros",
  "crisol-module-base",
  "crisol-module-bus",
@@ -1148,6 +1149,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "crisol-core",
+ "crisol-loader",
  "crisol-macros",
  "crisol-module-base",
  "crisol-module-bus",
@@ -1155,6 +1157,7 @@ dependencies = [
  "crisol-module-uom",
  "crisol-orm",
  "crisol-testkit",
+ "rust_decimal",
  "serde_json",
  "tokio",
 ]

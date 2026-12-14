@@ -25,7 +25,7 @@ pub struct AnalyticPlan {
     pub root_id: Many2one<Self>,
     #[field(string = "Childrens", inverse = "parent_id")]
     pub children_ids: One2many<Self>,
-    #[field(string = "Complete Name", readonly, index)]
+    #[field(string = "Complete Name", readonly, translate, index)]
     pub complete_name: Option<String>,
     #[field(string = "Accounts", inverse = "plan_id")]
     pub account_ids: One2many<AnalyticAccount>,
