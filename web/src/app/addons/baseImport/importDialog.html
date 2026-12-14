@@ -1,0 +1,99 @@
+<crisol-dialog size="xl" [title]="'import.title' | transloco">
+  <div class="grid gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
+    <aside class="flex flex-col gap-3 text-sm">
+      <input #picker type="file" class="hidden" accept=".csv,.xlsx,text/csv" (change)="choose(picker)" />
+      <button crisol-button type="button" variant="primary" icon="upload" [disabled]="busy()" (click)="picker.click()">
+        {{ (fileName() ? 'import.replaceFile' : 'import.uploadFile') | transloco }}
+      </button>
+      @if (fileName(); as name) {
+        <p class="m-0 truncate text-muted" [attr.title]="name">{{ name }}</p>
+      }
+      <label class="font-medium text-ink" for="import-separator">{{ 'import.separator' | transloco }}</label>
+      <select
+        #separatorSelect
+        id="import-separator"
+        class="h-control rounded-md border border-line-strong bg-surface px-2 text-base text-ink focus:border-accent focus:shadow-focus focus:outline-none"
+        [disabled]="busy() || !fileName()"
+        (change)="changeSeparator(separatorSelect.value)"
+      >
+        @for (option of separators; track option.value) {
+          <option [value]="option.value" [selected]="option.value === separator()">
+            {{ option.label | transloco }}
+          </option>
+        }
+      </select>
+      <div class="flex items-center gap-2 text-ink">
+        <crisol-checkbox
+          inputId="import-headers"
+          [checked]="hasHeaders()"
+          [disabled]="busy() || !fileName()"
+          [label]="'import.hasHeaders' | transloco"
+          (checkedChange)="changeHeaders($event)"
+        />
+        <label for="import-headers">{{ 'import.hasHeaders' | transloco }}</label>
+      </div>
+      <p class="m-0 text-xs text-muted">{{ 'import.help' | transloco }}</p>
+    </aside>
+    <section class="min-w-0">
+      @if (preview(); as data) {
+        <p class="m-0 mb-2 text-sm text-muted">{{ 'import.rows' | transloco: { count: data.row_count } }}</p>
+        @if (tested()) {
+          @if (messages().length === 0) {
+            <p class="m-0 mb-3 rounded-md bg-success-soft px-3 py-2 text-sm text-ink" role="status">
+              {{ 'import.ready' | transloco: { count: data.row_count } }}
+            </p>
+          } @else {
+            <ul class="m-0 mb-3 list-none rounded-md bg-danger-soft px-3 py-2 text-sm text-ink" role="alert">
+              @for (message of messages(); track $index) {
+                <li>{{ 'import.rowError' | transloco: { row: message.row } }} {{ message.message }}</li>
+              }
+            </ul>
+          }
+        }
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-line text-left text-muted">
+              <th class="py-2 pr-3 font-medium">{{ 'import.fileColumn' | transloco }}</th>
+              <th class="py-2 pr-3 font-medium">{{ 'import.sample' | transloco }}</th>
+              <th class="w-64 py-2 font-medium">{{ 'import.field' | transloco }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (match of columns(); track $index; let column = $index) {
+              <tr class="border-b border-line">
+                <td class="py-2 pr-3 font-medium text-ink">{{ columnLabel(column) }}</td>
+                <td class="max-w-0 truncate py-2 pr-3 text-muted">{{ samples()[column] }}</td>
+                <td class="py-2">
+                  <select
+                    #fieldSelect
+                    class="h-control w-full rounded-md border border-line-strong bg-surface px-2 text-base text-ink focus:border-accent focus:shadow-focus focus:outline-none"
+                    [attr.aria-label]="'import.fieldFor' | transloco: { column: columnLabel(column) }"
+                    (change)="assign(column, fieldSelect.value)"
+                  >
+                    <option value="" [selected]="match === null">{{ 'import.skip' | transloco }}</option>
+                    @for (choice of choices(); track choice.name) {
+                      <option [value]="choice.name" [selected]="choice.name === match">{{ choice.label }}</option>
+                    }
+                  </select>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="m-0 rounded-lg border border-dashed border-line-strong px-4 py-10 text-center text-muted">
+          {{ 'import.empty' | transloco }}
+        </p>
+      }
+    </section>
+  </div>
+  <ng-container dialogActions>
+    <button crisol-button type="button" variant="primary" [disabled]="!preview() || busy()" (click)="import()">
+      {{ 'import.import' | transloco }}
+    </button>
+    <button crisol-button type="button" [disabled]="!preview() || busy()" (click)="test()">
+      {{ 'import.test' | transloco }}
+    </button>
+    <button crisol-button type="button" (click)="dialogRef.close(false)">{{ 'common.cancel' | transloco }}</button>
+  </ng-container>
+</crisol-dialog>

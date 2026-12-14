@@ -10,6 +10,7 @@ import type { GearAction } from '../controlPanel/gearMenu';
 import type { ListSelection } from './listSelection';
 import { ActionService } from '../../core/actions/actionService';
 import { ActionResolver } from '../../core/router/actionResolver';
+import { InstalledAddons } from '../../core/registry/installedAddons';
 
 type BulkOperation = 'duplicate' | 'archive' | 'unarchive' | 'delete';
 
@@ -40,7 +41,10 @@ export function injectBulkActions(source: BulkActionsSource) {
   const errorReporter = inject(ErrorReporter);
   const actionService = inject(ActionService);
   const actionResolver = inject(ActionResolver);
+  const addons = inject(InstalledAddons);
   const boundPrefix = 'action:';
+  const importModule = 'base_import';
+  const importTag = 'import';
 
   const mutation = injectMutation<BulkOperation, Error, BulkRequest>(() => ({
     mutationFn: async ({ operation, ids }) => {
@@ -82,6 +86,9 @@ export function injectBulkActions(source: BulkActionsSource) {
         disabled: true,
         hint: transloco.translate('common.comingSoon'),
       },
+      ...(source.creatable() && addons.isInstalled(importModule)
+        ? [{ value: importTag, label: transloco.translate('import.records'), icon: 'upload' as const, disabled: false }]
+        : []),
       ...(source.creatable() ? [action('duplicate', 'copy')] : []),
       ...(source.archivable() ? [action('archive', 'archive'), action('unarchive', 'unarchive')] : []),
       ...actionResolver.boundTo(source.model()).map((bound): GearAction => ({
@@ -95,6 +102,10 @@ export function injectBulkActions(source: BulkActionsSource) {
   });
 
   const run = async (value: string): Promise<void> => {
+    if (value === importTag) {
+      await actionService.run({ type: 'ir.actions.client', tag: importTag, params: { model: source.model() } });
+      return;
+    }
     if (value.startsWith(boundPrefix)) {
       const bound = actionResolver.byId(Number(value.slice(boundPrefix.length)));
       if (bound) {

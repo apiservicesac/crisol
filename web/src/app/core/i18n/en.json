@@ -832,5 +832,34 @@
   },
   "layout": {
     "resetLogoColors": "Reset to logo colors"
+  },
+  "import": {
+    "records": "Import records",
+    "title": "Import a file",
+    "uploadFile": "Upload file",
+    "replaceFile": "Upload another file",
+    "separator": "Separator",
+    "comma": "Comma (,)",
+    "semicolon": "Semicolon (;)",
+    "tab": "Tab",
+    "pipe": "Pipe (|)",
+    "hasHeaders": "The first row has the column names",
+    "help": "CSV or Excel (.xlsx). Relations take the name or the external ID of the record; several values go separated by commas.",
+    "rows": "{{count}} rows to import",
+    "ready": "Everything is fine: {{count}} rows can be imported.",
+    "rowError": "Row {{row}}:",
+    "fileColumn": "File column",
+    "sample": "Sample",
+    "field": "Field",
+    "fieldFor": "Field for {{column}}",
+    "skip": "Do not import",
+    "empty": "Upload a CSV or Excel file to see its columns.",
+    "import": "Import",
+    "test": "Test",
+    "column": "Column {{number}}",
+    "done": {
+      "one": "{{count}} record imported",
+      "other": "{{count}} records imported"
+    }
   }
 }

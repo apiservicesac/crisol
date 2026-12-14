@@ -832,5 +832,34 @@
   },
   "layout": {
     "resetLogoColors": "Volver a los colores del logotipo"
+  },
+  "import": {
+    "records": "Importar registros",
+    "title": "Importar un archivo",
+    "uploadFile": "Cargar archivo",
+    "replaceFile": "Cargar otro archivo",
+    "separator": "Separador",
+    "comma": "Coma (,)",
+    "semicolon": "Punto y coma (;)",
+    "tab": "Tabulación",
+    "pipe": "Barra vertical (|)",
+    "hasHeaders": "La primera fila tiene los nombres de las columnas",
+    "help": "CSV o Excel (.xlsx). Las relaciones toman el nombre o el ID externo del registro; varios valores van separados por comas.",
+    "rows": "{{count}} filas para importar",
+    "ready": "Todo está bien: se pueden importar {{count}} filas.",
+    "rowError": "Fila {{row}}:",
+    "fileColumn": "Columna del archivo",
+    "sample": "Muestra",
+    "field": "Campo",
+    "fieldFor": "Campo para {{column}}",
+    "skip": "No importar",
+    "empty": "Cargue un archivo CSV o Excel para ver sus columnas.",
+    "import": "Importar",
+    "test": "Probar",
+    "column": "Columna {{number}}",
+    "done": {
+      "one": "{{count}} registro importado",
+      "other": "{{count}} registros importados"
+    }
   }
 }
