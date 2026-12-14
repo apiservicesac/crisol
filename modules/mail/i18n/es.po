@@ -385,6 +385,7 @@ msgstr "Asignación"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__message_attachment_count
+#: model:ir.model.fields,field_description:mail.field_phone_blacklist__message_attachment_count
 #: model:ir.model.fields,field_description:mail.field_res_company__message_attachment_count
 #: model:ir.model.fields,field_description:mail.field_res_partner__message_attachment_count
 #: model:ir.model.fields,field_description:mail.field_res_users__message_attachment_count
@@ -1458,6 +1459,7 @@ msgstr "Está Activo"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__message_is_follower
+#: model:ir.model.fields,field_description:mail.field_phone_blacklist__message_is_follower
 #: model:ir.model.fields,field_description:mail.field_res_company__message_is_follower
 #: model:ir.model.fields,field_description:mail.field_res_partner__message_is_follower
 #: model:ir.model.fields,field_description:mail.field_res_users__message_is_follower
@@ -2126,6 +2128,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__password
 msgid "Password"
 msgstr "Contraseña"
+
+#. module: mail
+#: model:ir.model,name:mail.model_phone_blacklist
+msgid "Phone Blacklist"
+msgstr "Lista negra de teléfonos"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity__activity_category__phonecall

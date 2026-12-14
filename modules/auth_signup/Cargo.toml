@@ -20,6 +20,7 @@ serde_json.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
+crisol-module-bus.workspace = true
 crisol-transport.workspace = true
 crisol-testkit.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

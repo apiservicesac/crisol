@@ -1,6 +1,7 @@
 use crisol_core::{DomainParser, ExternalIdentifier, FieldValues, Order, Value};
 use crisol_module_base::BaseModule;
 use crisol_module_base::services::ConfigParameters;
+use crisol_module_bus::BusModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
 use crisol_module_sms::SmsModule;
@@ -19,7 +20,13 @@ impl SmsFixture {
     pub async fn create(label: &str) -> (Self, Environment) {
         let database = TestDatabase::with_modules(
             label,
-            &[&BaseModule, &MailModule, &PhoneValidationModule, &SmsModule],
+            &[
+                &BaseModule,
+                &BusModule,
+                &MailModule,
+                &PhoneValidationModule,
+                &SmsModule,
+            ],
         )
         .await;
         let mut environment = database.company_environment().await;

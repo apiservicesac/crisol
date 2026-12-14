@@ -4,6 +4,7 @@ use crisol_hooks::{ModuleRoute, RouteRequest, RouteResponse};
 use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_signup::routes::{PasswordResetRoute, SignupInfoRoute};
 use crisol_module_base::BaseModule;
+use crisol_module_bus::BusModule;
 use crisol_module_mail::MailModule;
 use crisol_orm::{Environment, SearchOptions};
 use crisol_security::Authenticator;
@@ -12,8 +13,11 @@ use crisol_transport::EgressPolicy;
 use serde_json::json;
 
 async fn database(label: &str, catcher: &SmtpCatcher) -> (TestDatabase, Environment) {
-    let database =
-        TestDatabase::with_modules(label, &[&BaseModule, &MailModule, &AuthSignupModule]).await;
+    let database = TestDatabase::with_modules(
+        label,
+        &[&BaseModule, &BusModule, &MailModule, &AuthSignupModule],
+    )
+    .await;
     let mut environment = database.company_environment().await;
     environment
         .create(

@@ -26,6 +26,7 @@ tracing.workspace = true
 url.workspace = true
 
 [dev-dependencies]
+crisol-module-bus.workspace = true
 crisol-testkit.workspace = true
 crisol-security.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "io-util"] }

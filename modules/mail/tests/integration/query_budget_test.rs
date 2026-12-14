@@ -28,7 +28,7 @@ async fn creating_contacts_with_chatter_is_set_based() {
         .create("res.partner", contacts("Contact"))
         .await
         .unwrap();
-    QueryBudget::constant(25).assert_within(
+    QueryBudget::constant(27).assert_within(
         "create with mail",
         RECORDS as u64,
         environment.query_count() - before,
@@ -57,7 +57,7 @@ async fn writing_tracked_fields_is_set_based() {
         )
         .await
         .unwrap();
-    QueryBudget::constant(22).assert_within(
+    QueryBudget::constant(23).assert_within(
         "tracked write",
         RECORDS as u64,
         environment.query_count() - before,

@@ -7,7 +7,7 @@ author = "Crisol"
 category = "Productivity/Discuss"
 license = "Other OSI approved licence"
 icon = "message-square"
-depends = ["base"]
+depends = ["base", "bus"]
 data = [
     "data/mail_message_subtype_data.xml",
     "data/mail_activity_type_data.xml",

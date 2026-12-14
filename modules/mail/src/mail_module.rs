@@ -16,8 +16,8 @@ use crate::models::{
 use crate::services::{
     ActivityCompletion, ActivityObserver, ActivityPlans, ActivityScheduleHandler, BlacklistEntries,
     BlacklistNormalizer, ComposerSending, FetchmailServers, FollowersAddHandler,
-    FollowersRemoveHandler, MailPostHandler, MailQueueTrigger, TemplateContextualAction,
-    TemplateSaving, ThreadObserver,
+    FollowersRemoveHandler, MailBusNotifications, MailPostHandler, MailQueueTrigger,
+    TemplateContextualAction, TemplateSaving, ThreadObserver,
 };
 use crisol_module_base::services::ServerActionHandlers;
 
@@ -87,6 +87,7 @@ impl Module for MailModule {
         registry.record_observer(Arc::new(ThreadObserver));
         registry.record_observer(Arc::new(ActivityObserver));
         registry.record_observer(Arc::new(MailQueueTrigger));
+        registry.record_observer(Arc::new(MailBusNotifications));
         registry.record_observer(Arc::new(BlacklistNormalizer));
         JobHandlers::register(registry, MailQueueJob);
         JobHandlers::register(registry, FetchmailJob);

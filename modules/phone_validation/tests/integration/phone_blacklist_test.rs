@@ -1,5 +1,6 @@
 use crisol_core::{ExternalIdentifier, FieldValues, Value};
 use crisol_module_base::BaseModule;
+use crisol_module_bus::BusModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
 use crisol_testkit::TestDatabase;
@@ -9,7 +10,7 @@ use serde_json::json;
 async fn blacklisted_numbers_mark_contacts_until_removed_with_a_reason() {
     let database = TestDatabase::with_modules(
         "phone_blacklist",
-        &[&BaseModule, &MailModule, &PhoneValidationModule],
+        &[&BaseModule, &BusModule, &MailModule, &PhoneValidationModule],
     )
     .await;
     let mut environment = database.company_environment().await;

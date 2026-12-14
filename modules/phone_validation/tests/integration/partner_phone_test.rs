@@ -1,5 +1,6 @@
 use crisol_core::{Domain, DomainOperator, ExternalIdentifier, FieldValues, Order, Value};
 use crisol_module_base::BaseModule;
+use crisol_module_bus::BusModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
 use crisol_orm::{Environment, SearchOptions};
@@ -7,9 +8,11 @@ use crisol_testkit::TestDatabase;
 use serde_json::json;
 
 async fn database(label: &str) -> (TestDatabase, Environment) {
-    let database =
-        TestDatabase::with_modules(label, &[&BaseModule, &MailModule, &PhoneValidationModule])
-            .await;
+    let database = TestDatabase::with_modules(
+        label,
+        &[&BaseModule, &BusModule, &MailModule, &PhoneValidationModule],
+    )
+    .await;
     let environment = database.company_environment().await;
     (database, environment)
 }

@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use crisol_core::{DomainParser, ExternalIdentifier, FieldValues, Order, Value};
 use crisol_module_base::BaseModule;
+use crisol_module_bus::BusModule;
 use crisol_module_mail::MailModule;
 use crisol_orm::{Environment, SearchOptions};
 use crisol_security::{PermissionEngine, UserContextLoader};
@@ -15,7 +16,8 @@ pub(crate) struct MailFixture {
 
 impl MailFixture {
     pub(crate) async fn create(label: &str) -> Self {
-        let database = TestDatabase::with_modules(label, &[&BaseModule, &MailModule]).await;
+        let database =
+            TestDatabase::with_modules(label, &[&BaseModule, &BusModule, &MailModule]).await;
         Self {
             database,
             engine: PermissionEngine::new(),

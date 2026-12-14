@@ -5,6 +5,7 @@ use crisol_module_auth_signup::routes::{FreeSignupRoute, PasswordResetRoute, Sig
 use crisol_module_auth_signup::services::SignupPolicy;
 use crisol_module_base::BaseModule;
 use crisol_module_base::services::ConfigParameters;
+use crisol_module_bus::BusModule;
 use crisol_module_mail::MailModule;
 use crisol_testkit::TestDatabase;
 use serde_json::json;
@@ -20,7 +21,7 @@ fn body(value: serde_json::Value) -> RouteRequest {
 async fn the_settings_choose_password_reset_and_free_sign_up() {
     let database = TestDatabase::with_modules(
         "auth_signup_settings",
-        &[&BaseModule, &MailModule, &AuthSignupModule],
+        &[&BaseModule, &BusModule, &MailModule, &AuthSignupModule],
     )
     .await;
     let mut environment = database.environment().await;
