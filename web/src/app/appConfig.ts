@@ -21,6 +21,7 @@ import { provideBase } from './addons/base/provideBase';
 import { provideAnalytic } from './addons/analytic/provideAnalytic';
 import { provideBaseImport } from './addons/baseImport/provideBaseImport';
 import { provideMail } from './addons/mail/provideMail';
+import { providePortal } from './addons/portal/providePortal';
 import { appRoutes } from './appRoutes';
 import { provideViews } from './views/provideViews';
 
@@ -33,6 +34,7 @@ export const appConfig: ApplicationConfig = {
     provideMail(),
     provideBaseImport(),
     provideAnalytic(),
+    providePortal(),
     provideRouter(
       appRoutes,
       withComponentInputBinding(),

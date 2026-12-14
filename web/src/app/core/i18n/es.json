@@ -840,6 +840,23 @@
     "add": "Agregar una línea",
     "total": "Total: {{ total }}%"
   },
+  "portal": {
+    "myAccount": "Mi cuenta",
+    "intro": "Sus datos de contacto tal como los ve la empresa.",
+    "details": "Sus datos",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "phone": "Teléfono",
+    "vat": "Número de identificación fiscal",
+    "street": "Calle",
+    "city": "Ciudad",
+    "zip": "Código postal",
+    "country": "País",
+    "noCountry": "Sin país",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "signOut": "Cerrar sesión"
+  },
   "import": {
     "records": "Importar registros",
     "title": "Importar un archivo",

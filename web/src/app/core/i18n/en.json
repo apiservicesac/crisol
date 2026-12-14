@@ -840,6 +840,23 @@
     "add": "Add a line",
     "total": "Total: {{ total }}%"
   },
+  "portal": {
+    "myAccount": "My account",
+    "intro": "Your contact details as the company sees them.",
+    "details": "Your details",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "vat": "Tax ID",
+    "street": "Street",
+    "city": "City",
+    "zip": "ZIP",
+    "country": "Country",
+    "noCountry": "No country",
+    "save": "Save",
+    "saved": "Saved",
+    "signOut": "Sign out"
+  },
   "import": {
     "records": "Import records",
     "title": "Import a file",

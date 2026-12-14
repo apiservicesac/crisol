@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import type { Routes } from '@angular/router';
 import { DeveloperModeStore } from './core/preferences/developerModeStore';
+import { internalUserGuard } from './core/session/internalUserGuard';
 import { sessionGuard } from './core/session/sessionGuard';
 import { LoginPage } from './pages/login/loginPage';
 import { SignupPage } from './pages/signup/signupPage';
@@ -26,7 +27,7 @@ export const appRoutes: Routes = [
     matcher: actionStackMatcher,
     loadComponent: () => import('./pages/actionStack/actionStackPage').then((module) => module.ActionStackPage),
     data: FlaggedRoutePreloading.data,
-    canActivate: [sessionGuard],
+    canActivate: [internalUserGuard],
     canDeactivate: [unsavedChangesGuard],
   },
   { path: '**', component: NotFoundPage, title: 'notFound.title' },

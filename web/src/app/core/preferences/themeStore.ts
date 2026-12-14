@@ -24,7 +24,10 @@ export class ThemeStore {
       ...this.recordApi.readQuery(ThemeStore.userModel, userId === undefined ? [] : [userId], [
         ThemeStore.colorSchemeField,
       ]),
-      enabled: userId !== undefined && this.addons.modules().has(ThemeStore.colorSchemeModule),
+      enabled:
+        userId !== undefined &&
+        this.sessionStore.isInternal() &&
+        this.addons.modules().has(ThemeStore.colorSchemeModule),
     };
   });
 

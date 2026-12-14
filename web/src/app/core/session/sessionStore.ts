@@ -9,6 +9,9 @@ import type { SessionInfo } from '../api/types/sessionInfo';
 
 @Injectable({ providedIn: 'root' })
 export class SessionStore {
+  static readonly internalGroup = 'base.group_user';
+  static readonly externalHome = '/my';
+
   private readonly sessionApi = inject(SessionApi);
   private readonly signupApi = inject(SignupApi);
   private readonly queryClient = inject(QueryClient);
@@ -19,6 +22,7 @@ export class SessionStore {
   readonly company = computed(() => this.session.data()?.company ?? null);
   readonly companies = computed(() => this.session.data()?.companies ?? []);
   readonly activeCompanyIds = computed(() => this.session.data()?.active_company_ids ?? []);
+  readonly isInternal = computed(() => this.session.data()?.groups.includes(SessionStore.internalGroup) ?? false);
 
   async ensureSession(): Promise<SessionInfo | null> {
     try {

@@ -1,0 +1,63 @@
+<header class="flex h-12 items-center justify-between border-b border-line bg-surface px-4">
+  <span class="font-medium">{{ brand.data()?.name ?? '' }}</span>
+  <div class="flex items-center gap-3">
+    <span class="text-sm text-muted">{{ userName() }}</span>
+    <button crisol-button type="button" variant="secondary" (click)="signOut()">
+      {{ 'portal.signOut' | transloco }}
+    </button>
+  </div>
+</header>
+<main class="mx-auto max-w-3xl px-4 py-6">
+  <h1 class="m-0 text-xl font-medium">{{ 'portal.myAccount' | transloco }}</h1>
+  <p class="m-0 mt-1 text-muted">{{ 'portal.intro' | transloco }}</p>
+  <section class="mt-5 border border-line bg-surface p-5">
+    <h2 class="m-0 mb-4 text-base font-medium">{{ 'portal.details' | transloco }}</h2>
+    @if (draft(); as details) {
+      <form class="grid gap-x-6 gap-y-3.5 sm:grid-cols-2" novalidate (submit)="save($event)">
+        @for (field of textFields; track field.name) {
+          <div>
+            <label class="mb-1.5 block text-sm font-medium" [for]="'portal-' + field.name">{{
+              field.label | transloco
+            }}</label>
+            <input
+              crisolInput
+              [id]="'portal-' + field.name"
+              [type]="field.type"
+              [attr.autocomplete]="field.autocomplete"
+              [value]="text(field.name)"
+              (input)="change(field.name, $event)"
+            />
+          </div>
+        }
+        <div>
+          <label class="mb-1.5 block text-sm font-medium" for="portal-country">{{
+            'portal.country' | transloco
+          }}</label>
+          <select
+            id="portal-country"
+            class="h-[var(--field-h,30px)] w-full border-0 border-b border-line-strong bg-transparent text-ink outline-none focus:border-accent"
+            (change)="changeCountry($event)"
+          >
+            <option value="0" [selected]="!details.country_id">{{ 'portal.noCountry' | transloco }}</option>
+            @for (country of countries(); track country[0]) {
+              <option [value]="country[0]" [selected]="country[0] === details.country_id">{{ country[1] }}</option>
+            }
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <crisol-auth-alert [message]="errorMessage()" />
+          <div class="flex items-center gap-3">
+            <button crisol-button type="submit" variant="primary" [disabled]="saving()">
+              {{ 'portal.save' | transloco }}
+            </button>
+            @if (saved()) {
+              <span role="status" class="text-sm text-muted">{{ 'portal.saved' | transloco }}</span>
+            }
+          </div>
+        </div>
+      </form>
+    } @else {
+      <crisol-skeleton class="block h-48" />
+    }
+  </section>
+</main>
