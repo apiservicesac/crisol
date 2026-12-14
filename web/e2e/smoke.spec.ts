@@ -164,4 +164,95 @@ test.describe('smoke', () => {
     await page.getByRole('link', { name: 'Open Inbox' }).click();
     await expect(page).toHaveURL(/\/crisol\/inbox$/);
   });
+
+  test('merges duplicate contacts from the Actions menu of the list', async ({ page }) => {
+    const stamp = Date.now().toString();
+    await session.createContact(`Andina ${stamp}`, { email: `andina${stamp}@example.com` });
+    await session.createContact(`ANDINA ${stamp}`, { city: 'Arequipa' });
+    await page.goto('/crisol/contacts');
+    await page.getByRole('combobox', { name: 'Search' }).fill(stamp);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('row', { name: new RegExp(stamp) })).toHaveCount(2);
+    for (const row of await page.getByRole('row', { name: new RegExp(stamp) }).all()) {
+      await row.getByRole('checkbox').check();
+    }
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Merge Contacts' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Merge Contacts' });
+    await expect(dialog.getByRole('radio')).toHaveCount(2);
+    await dialog.getByRole('button', { name: 'Merge Contacts' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('row', { name: new RegExp(stamp) })).toHaveCount(1);
+  });
+
+  test('keeps additional identifiers of a contact', async ({ page }) => {
+    const id = await session.createContact(`Identifiers ${Date.now().toString()}`);
+    await page.goto(`/crisol/contacts/${id.toString()}`);
+    await page.getByRole('tab', { name: 'Sales & Purchase' }).click();
+    await page.getByRole('button', { name: 'Add identifier' }).click();
+    await page.getByLabel('GLN (Global Location Number)').fill('7750123000014');
+    await page.getByRole('button', { name: 'Save (Ctrl+S)' }).click();
+    await expect(page.getByText('Changes saved.')).toBeVisible();
+    await page.reload();
+    await page.getByRole('tab', { name: 'Sales & Purchase' }).click();
+    await expect(page.getByLabel('GLN (Global Location Number)')).toHaveValue('7750123000014');
+  });
+
+  test('changes the password of another user from the users list', async ({ page }) => {
+    const stamp = Date.now().toString();
+    await session.create('res.users', { name: `Ana ${stamp}`, login: `ana${stamp}` });
+    await page.goto('/crisol/users');
+    await page.getByRole('combobox', { name: 'Search' }).fill(stamp);
+    await page.keyboard.press('Enter');
+    await page
+      .getByRole('row', { name: new RegExp(stamp) })
+      .getByRole('checkbox')
+      .check();
+    await page.getByRole('button', { name: 'Actions' }).click();
+    await page.getByRole('menuitem', { name: 'Change Password' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Change Password' });
+    await dialog.getByLabel(`New password of Ana ${stamp}`).fill(`ana-secret-${stamp}`);
+    await dialog.getByRole('button', { name: 'Change Password' }).click();
+    const identity = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Confirm Password' }) });
+    await identity.getByPlaceholder('Enter your password').fill(CrisolSession.password);
+    await identity.getByRole('button', { name: 'Confirm Password' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(identity).toBeHidden();
+  });
+
+  test('switches to a branch from the navbar', async ({ page }) => {
+    const stamp = Date.now().toString();
+    const main = await session.firstId('res.company', []);
+    const branch = await session.create('res.company', { name: `Sucursal ${stamp}`, parent_id: main });
+    const admin = await session.firstId('res.users', [['login', '=', CrisolSession.login]]);
+    if (admin === false || main === false) {
+      throw new Error('the e2e database has no administrator or company');
+    }
+    await session.write('res.users', [admin], { company_ids: [main, branch] });
+    await page.goto('/crisol');
+    await page.getByRole('button', { name: 'Switch company' }).click();
+    const switcher = page.getByRole('dialog', { name: 'Companies and branches' });
+    await switcher.getByRole('button', { name: `Sucursal ${stamp}` }).click();
+    await expect(page.getByRole('button', { name: 'Switch company' })).toHaveText(`Sucursal ${stamp}`);
+    await session.write('res.users', [admin], { company_ids: [main] });
+  });
+
+  test('resets the document colors to those of the logo', async ({ page }) => {
+    const company = await session.firstId('res.company', []);
+    if (company === false) {
+      throw new Error('the e2e database has no company');
+    }
+    await session.write('res.company', [company], {
+      logo: 'iVBORw0KGgoAAAANSUhEUgAAABQAAAAKCAIAAAA7N+mxAAAAGklEQVR4nGOQz48hiD6tZMCKGEY1j2ompBkAElLuIchEZ6IAAAAASUVORK5CYII=',
+      primary_color: '#000000',
+      secondary_color: '#000000',
+    });
+    await page.goto('/crisol/document-layout');
+    const dialog = page.getByRole('dialog', { name: 'Configure your document layout' });
+    await dialog.getByRole('button', { name: 'Reset to logo colors' }).click();
+    await expect(dialog.getByRole('button', { name: 'Reset to logo colors' })).toBeHidden();
+    await dialog.getByRole('button', { name: 'Continue' }).click();
+    await expect(dialog).toBeHidden();
+    await session.write('res.company', [company], { logo: false, primary_color: false, secondary_color: false });
+  });
 });

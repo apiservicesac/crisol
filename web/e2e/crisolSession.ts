@@ -38,6 +38,11 @@ export class CrisolSession {
     return id;
   }
 
+  /** Writes values on records. */
+  async write(model: string, ids: number[], values: Record<string, unknown>): Promise<void> {
+    await this.post(`/models/${model}/write`, { ids, values });
+  }
+
   /** A record the test created through the screens, for `cleanUp`. */
   remember(model: string, id: number): void {
     this.created.push({ model, id });
