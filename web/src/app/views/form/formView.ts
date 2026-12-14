@@ -148,7 +148,7 @@ export class FormView implements LeaveConfirmation {
   protected readonly setupError = computed(() => this.loader.setupError());
 
   protected readonly notFound = computed(() => this.loader.notFound());
-  protected readonly loading = computed(() => this.loader.loading());
+  protected readonly loading = computed(() => this.loader.loading() || (this.isNew() && !this.form.defaultsLoaded()));
 
   protected readonly recordName = computed(() => {
     const values = this.form.state.values();

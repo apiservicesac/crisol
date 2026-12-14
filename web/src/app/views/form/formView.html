@@ -100,20 +100,22 @@
           [class]="chatter() ? 'mx-auto max-w-285' : ''"
         >
           <div class="flex flex-wrap gap-1.5">
-            @if (viewport.isPhone()) {
-              @if (visibleHeaderButtons()[0]; as first) {
-                <crisol-form-node [node]="first" />
-              }
-              @if (visibleHeaderButtons().length > 1) {
-                <crisol-header-overflow [buttons]="visibleHeaderButtons().slice(1)" />
-              }
-            } @else {
-              @for (element of layout().headerButtons; track $index) {
-                <crisol-form-node [node]="element" />
+            @if (!loading()) {
+              @if (viewport.isPhone()) {
+                @if (visibleHeaderButtons()[0]; as first) {
+                  <crisol-form-node [node]="first" />
+                }
+                @if (visibleHeaderButtons().length > 1) {
+                  <crisol-header-overflow [buttons]="visibleHeaderButtons().slice(1)" />
+                }
+              } @else {
+                @for (element of layout().headerButtons; track $index) {
+                  <crisol-form-node [node]="element" />
+                }
               }
             }
           </div>
-          @for (element of layout().statusbarFields; track $index) {
+          @for (element of loading() ? [] : layout().statusbarFields; track $index) {
             <crisol-statusbar class="ml-auto max-md:overflow-x-auto" [node]="element" />
           }
         </div>
@@ -122,7 +124,7 @@
         class="relative overflow-hidden bg-surface px-6 pt-5.5 pb-7 md:rounded-lg md:border md:border-line max-md:px-4 [&>crisol-form-node:last-child>crisol-notebook-node]:-mb-7"
         [class]="(chatter() ? 'mx-auto max-w-285 ' : '') + (layout().buttonBox ? 'has-stat-buttons' : '')"
       >
-        @if (layout().buttonBox; as box) {
+        @if (!loading() && layout().buttonBox; as box) {
           <crisol-stat-buttons [box]="box" />
         }
         @if (setupError(); as error) {
