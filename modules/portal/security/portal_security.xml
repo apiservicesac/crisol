@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="grant_portal_wizard_group_system" model="crisol.grant">
+        <field name="name">Portal wizards for administrators</field>
+        <field name="model">portal.wizard</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_portal_wizard_group_partner_manager" model="crisol.grant">
+        <field name="name">Portal wizards for contact creation</field>
+        <field name="model">portal.wizard</field>
+        <field name="group_id" ref="base.group_partner_manager"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_portal_share_group_user" model="crisol.grant">
+        <field name="name">Portal shares for users</field>
+        <field name="model">portal.share</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_portal_account_group_portal" model="crisol.grant">
+        <field name="name">Portal accounts for portal users</field>
+        <field name="model">portal.account</field>
+        <field name="group_id" ref="base.group_portal"/>
+        <field name="operations">read,write,create</field>
+    </record>
+    <record id="grant_portal_account_group_user" model="crisol.grant">
+        <field name="name">Portal accounts for users</field>
+        <field name="model">portal.account</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read,write,create</field>
+    </record>
+</crisol>

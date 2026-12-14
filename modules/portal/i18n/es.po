@@ -1,0 +1,294 @@
+# Translation of Crisol.
+# This file contains the translation of the following modules:
+# 	* portal
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Crisol\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: portal
+#: model:mail.template,body_html:portal.portal_share_template
+msgid ""
+"<div style=\"font-family: sans-serif; font-size: 14px; color: #1f2937;\">\n"
+"<p>Hello <t t-out=\"object.name\"/>,</p>\n"
+"<p><t t-out=\"ctx.get('record_name')\"/> has been shared with you.</p>\n"
+"<p t-if=\"ctx.get('note')\" style=\"white-space: pre-line;\"><t t-out=\"ctx.get('note')\"/></p>\n"
+"<p><a t-att-href=\"ctx.get('share_link')\" style=\"display: inline-block; padding: 8px 16px; background-color: #0d7680; color: #ffffff; text-decoration: none; border-radius: 6px;\">Open the document</a></p>\n"
+"</div>"
+msgstr ""
+"<div style=\"font-family: sans-serif; font-size: 14px; color: #1f2937;\">\n"
+"<p>Hola <t t-out=\"object.name\"/>,</p>\n"
+"<p><t t-out=\"ctx.get('record_name')\"/> se compartió con usted.</p>\n"
+"<p t-if=\"ctx.get('note')\" style=\"white-space: pre-line;\"><t t-out=\"ctx.get('note')\"/></p>\n"
+"<p><a t-att-href=\"ctx.get('share_link')\" style=\"display: inline-block; padding: 8px 16px; background-color: #0d7680; color: #ffffff; text-decoration: none; border-radius: 6px;\">Abrir el documento</a></p>\n"
+"</div>"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.portal_share_wizard
+msgid "Add a note"
+msgstr "Agregue una nota"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.portal_share_wizard
+msgid "Add contacts to share the document..."
+msgstr "Agregue contactos para compartir el documento..."
+
+#. module: portal
+#: model:ir.model.fields,help:portal.field_portal_share__note
+msgid "Add extra content to display in the email"
+msgstr "Contenido adicional que se muestra en el correo"
+
+#. module: portal
+#. crisol-python
+#: code:modules/portal/src/services/portal_accounts.rs:0
+msgid "Another user already signs in with %s."
+msgstr "Otro usuario ya inicia sesión con %s."
+
+#. module: portal
+#. crisol-python
+#: code:modules/portal/src/services/portal_shares.rs:0
+msgid "Choose who receives the link."
+msgstr "Elija quién recibe el enlace."
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.wizard_view
+msgid "Close"
+msgstr "Cerrar"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.wizard_view
+msgid "Contacts"
+msgstr "Contactos"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.wizard_view
+msgid ""
+"Contacts with portal access sign in to see their account and the documents "
+"shared with them. Granting access creates their portal user and emails them "
+"an invitation to set a password."
+msgstr ""
+"Los contactos con acceso al portal inician sesión para ver su cuenta y los "
+"documentos compartidos con ellos. Dar acceso crea su usuario de portal y les"
+" envía por correo una invitación para definir su contraseña."
+
+#. module: portal
+#: model:ir.model.fields,field_description:portal.field_portal_account__create_uid
+#: model:ir.model.fields,field_description:portal.field_portal_share__create_uid
+#: model:ir.model.fields,field_description:portal.field_portal_wizard__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: portal
+#: model:ir.model.fields,field_description:portal.field_portal_account__create_date
+#: model:ir.model.fields,field_description:portal.field_portal_share__create_date
+#: model:ir.model.fields,field_description:portal.field_portal_wizard__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.portal_share_wizard
+msgid "Discard"
+msgstr "Descartar"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.wizard_view
+msgid "Grant Access"
+msgstr "Dar acceso"
+
+#. module: portal
+#: model:ir.model,name:portal.model_portal_wizard
+msgid "Grant Portal Access"
+msgstr "Dar acceso al portal"
+
+#. module: portal
+#: model:ir.actions.act_window,name:portal.partner_wizard_action
+msgid "Grant portal access"
+msgstr "Dar acceso al portal"
+
+#. module: portal
+#: model:ir.model.fields,field_description:portal.field_portal_account__id
+#: model:ir.model.fields,field_description:portal.field_portal_share__id
+#: model:ir.model.fields,field_description:portal.field_portal_wizard__id
+msgid "ID"
+msgstr "ID"
+
+#. module: portal
+#: model:ir.model.fields,field_description:portal.field_portal_account__write_uid
+#: model:ir.model.fields,field_description:portal.field_portal_share__write_uid
+#: model:ir.model.fields,field_description:portal.field_portal_wizard__write_uid
+msgid "Last updated by"
+msgstr "Última actualización por"
+
+#. module: portal
+#: model:ir.model.fields,field_description:portal.field_portal_account__write_date
+#: model:ir.model.fields,field_description:portal.field_portal_share__write_date
+#: model:ir.model.fields,field_description:portal.field_portal_wizard__write_date
+msgid "Last updated on"
+msgstr "Última actualización el"
+
+#. module: portal
+#. crisol-python
+#: code:modules/portal/src/services/portal_accounts.rs:0
+msgid "None of these contacts has portal access yet."
+msgstr "Ninguno de estos contactos tiene acceso al portal todavía."
+
+#. module: portal
+#: model:ir.model.fields,field_description:portal.field_portal_share__note
+msgid "Note"
+msgstr "Nota"
+
+#. module: portal
+#: model:ir.model.fields,field_description:portal.field_portal_wizard__partner_ids
+msgid "Partners"
+msgstr "Contactos"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.wizard_view
+msgid "Portal Access Management"
+msgstr "Gestión del acceso al portal"
+
+#. module: portal
+#: model:ir.model,name:portal.model_portal_account
+msgid "Portal Account"
+msgstr "Cuenta del portal"
+
+#. module: portal
+#: model:ir.model,name:portal.model_portal_share
+msgid "Portal Sharing"
+msgstr "Compartir por el portal"
+
+#. module: portal
+#: model:crisol.grant,name:portal.grant_portal_account_group_portal
+msgid "Portal accounts for portal users"
+msgstr "Cuentas del portal para usuarios de portal"
+
+#. module: portal
+#: model:crisol.grant,name:portal.grant_portal_account_group_user
+msgid "Portal accounts for users"
+msgstr "Cuentas del portal para usuarios"
+
+#. module: portal
+#: model:crisol.grant,name:portal.grant_portal_share_group_user
+msgid "Portal shares for users"
+msgstr "Compartir por el portal para usuarios"
+
+#. module: portal
+#: model:crisol.grant,name:portal.grant_portal_wizard_group_system
+msgid "Portal wizards for administrators"
+msgstr "Asistentes del portal para administradores"
+
+#. module: portal
+#: model:crisol.grant,name:portal.grant_portal_wizard_group_partner_manager
+msgid "Portal wizards for contact creation"
+msgstr "Asistentes del portal para creación de contactos"
+
+#. module: portal
+#: model:mail.template,name:portal.portal_share_template
+msgid "Portal: Document Shared"
+msgstr "Portal: documento compartido"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.wizard_view
+msgid "Re-Invite"
+msgstr "Volver a invitar"
+
+#. module: portal
+#: model:ir.model.fields,field_description:portal.field_portal_share__partner_ids
+msgid "Recipients"
+msgstr "Destinatarios"
+
+#. module: portal
+#: model:ir.model.fields,field_description:portal.field_portal_share__res_id
+msgid "Related Document ID"
+msgstr "ID del documento relacionado"
+
+#. module: portal
+#: model:ir.model.fields,field_description:portal.field_portal_share__res_model
+msgid "Related Document Model"
+msgstr "Modelo del documento relacionado"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.wizard_view
+msgid "Revoke Access"
+msgstr "Quitar acceso"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.portal_share_wizard
+msgid "Send"
+msgstr "Enviar"
+
+#. module: portal
+#: model:mail.template,description:portal.portal_share_template
+msgid "Sent to the people a document is shared with"
+msgstr "Se envía a las personas con las que se comparte un documento"
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.portal_share_wizard
+msgid "Share Document"
+msgstr "Compartir documento"
+
+#. module: portal
+#. crisol-python
+#: code:modules/portal/src/services/portal_accounts.rs:0
+msgid "The contact %s has no valid email address."
+msgstr "El contacto %s no tiene un correo electrónico válido."
+
+#. module: portal
+#. crisol-python
+#: code:modules/portal/src/services/portal_accounts.rs:0
+msgid "The contact %s is already an internal user."
+msgstr "El contacto %s ya es un usuario interno."
+
+#. module: portal
+#. crisol-python
+#: code:modules/portal/src/services/portal_shares.rs:0
+msgid "The email could not be delivered: %s"
+msgstr "No se pudo entregar el correo: %s"
+
+#. module: portal
+#. crisol-python
+#: code:modules/portal/src/services/portal_shares.rs:0
+msgid "The link was sent."
+msgstr "Se envió el enlace."
+
+#. module: portal
+#. crisol-python
+#: code:modules/portal/src/services/portal_accounts.rs:0
+msgid "The portal access was revoked."
+msgstr "Se quitó el acceso al portal."
+
+#. module: portal
+#. crisol-python
+#: code:modules/portal/src/services/portal_shares.rs:0
+msgid "This kind of document cannot be shared by link."
+msgstr "Este tipo de documento no se puede compartir por enlace."
+
+#. module: portal
+#: model_terms:ir.ui.view,arch_db:portal.wizard_view
+msgid "Users"
+msgstr "Usuarios"
+
+#. module: portal
+#. crisol-python
+#: code:modules/portal/src/services/portal_details.rs:0
+msgid "Write a valid email address."
+msgstr "Escriba un correo electrónico válido."
+
+#. module: portal
+#. crisol-python
+#: code:modules/portal/src/services/portal_details.rs:0
+msgid "Write your name and email."
+msgstr "Escriba su nombre y su correo electrónico."
+
+#. module: portal
+#: model:mail.template,subject:portal.portal_share_template
+msgid "{{ ctx.get('record_name') }} has been shared with you"
+msgstr "{{ ctx.get('record_name') }} se compartió con usted"

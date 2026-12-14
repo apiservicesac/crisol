@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="wizard_view" model="ir.ui.view">
+        <field name="name">portal.wizard.form</field>
+        <field name="model">portal.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Portal Access Management">
+                <p class="text-muted">Contacts with portal access sign in to see their account and the documents shared with them. Granting access creates their portal user and emails them an invitation to set a password.</p>
+                <field name="partner_ids" nolabel="1" readonly="1">
+                    <list string="Contacts">
+                        <field name="name"/>
+                        <field name="email"/>
+                        <field name="user_ids" widget="many2many_tags" string="Users"/>
+                    </list>
+                </field>
+                <footer>
+                    <button string="Grant Access" name="action_grant_access" type="object" class="btn-primary"/>
+                    <button string="Revoke Access" name="action_revoke_access" type="object"/>
+                    <button string="Re-Invite" name="action_invite_again" type="object"/>
+                    <button string="Close" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="partner_wizard_action" model="ir.actions.act_window">
+        <field name="name">Grant portal access</field>
+        <field name="path">portal-access</field>
+        <field name="res_model">portal.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="context">{"active_ids_field": "partner_ids", "dialog_size": "large"}</field>
+    </record>
+</crisol>

@@ -13,6 +13,7 @@ use crisol_module_certificate::CertificateModule;
 use crisol_module_l10n_pe::L10nPeModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
+use crisol_module_portal::PortalModule;
 use crisol_module_product::ProductModule;
 use crisol_module_resource::ResourceModule;
 use crisol_module_sms::SmsModule;
@@ -22,7 +23,7 @@ use crisol_orm::Module;
 
 #[test]
 fn compiled_modules_match_their_manifest_files() {
-    let modules: [&dyn Module; 17] = [
+    let modules: [&dyn Module; 18] = [
         &BaseModule,
         &WebModule,
         &L10nPeModule,
@@ -34,6 +35,7 @@ fn compiled_modules_match_their_manifest_files() {
         &ProductModule,
         &AnalyticModule,
         &CertificateModule,
+        &PortalModule,
         &MailModule,
         &AuthSignupModule,
         &PhoneValidationModule,

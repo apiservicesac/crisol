@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <data noupdate="1">
+        <record id="portal_share_template" model="mail.template">
+            <field name="name">Portal: Document Shared</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="subject">{{ ctx.get('record_name') }} has been shared with you</field>
+            <field name="email_to">{{ object.email }}</field>
+            <field name="description">Sent to the people a document is shared with</field>
+            <field name="lang">{{ object.lang }}</field>
+            <field name="auto_delete">True</field>
+            <field name="body_html"><![CDATA[<div style="font-family: sans-serif; font-size: 14px; color: #1f2937;">
+<p>Hello <t t-out="object.name"/>,</p>
+<p><t t-out="ctx.get('record_name')"/> has been shared with you.</p>
+<p t-if="ctx.get('note')" style="white-space: pre-line;"><t t-out="ctx.get('note')"/></p>
+<p><a t-att-href="ctx.get('share_link')" style="display: inline-block; padding: 8px 16px; background-color: #0d7680; color: #ffffff; text-decoration: none; border-radius: 6px;">Open the document</a></p>
+</div>]]></field>
+        </record>
+    </data>
+</crisol>
