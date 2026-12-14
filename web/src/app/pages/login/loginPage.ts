@@ -8,6 +8,7 @@ import { SessionStore } from '../../core/session/sessionStore';
 import { Button } from '../../design/button/button';
 import { injectQuery } from '@tanstack/angular-query';
 import { BrandApi } from '../../core/api/brandApi';
+import { SignupApi } from '../../core/api/signupApi';
 import { AuthAlert } from '../../design/authAlert/authAlert';
 import { AuthCard } from '../../design/authCard/authCard';
 import { AuthInput } from '../../design/input/authInput';
@@ -31,6 +32,8 @@ export class LoginPage {
 
   private readonly brandApi = inject(BrandApi);
   protected readonly brand = injectQuery(() => this.brandApi.brandQuery());
+  private readonly signupApi = inject(SignupApi);
+  protected readonly options = injectQuery(() => this.signupApi.optionsQuery());
   protected readonly login = signal('');
   protected readonly password = signal('');
   protected readonly submitting = signal(false);

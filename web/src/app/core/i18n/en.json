@@ -52,7 +52,9 @@
       "case": "Upper and lower case",
       "number": "At least one number",
       "symbol": "At least one symbol"
-    }
+    },
+    "noAccount": "No account yet?",
+    "createAccount": "Create one"
   },
   "shell": {
     "home": "Home",
@@ -447,7 +449,15 @@
     "notArrived": "Didn’t get it?",
     "resend": "Send the link again",
     "resendIn": "Didn’t get it? You can send it again in {{seconds}} s",
-    "sending": "Sending…"
+    "sending": "Sending…",
+    "createTitle": "Create your account",
+    "createIntro": "See your documents and talk with us from your account.",
+    "name": "Your name",
+    "email": "Email",
+    "create": "Create account",
+    "creating": "Creating…",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in"
   },
   "print": {
     "menu": "Print",

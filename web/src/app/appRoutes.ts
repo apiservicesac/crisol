@@ -3,6 +3,7 @@ import type { Routes } from '@angular/router';
 import { DeveloperModeStore } from './core/preferences/developerModeStore';
 import { sessionGuard } from './core/session/sessionGuard';
 import { LoginPage } from './pages/login/loginPage';
+import { SignupPage } from './pages/signup/signupPage';
 import { NotFoundPage } from './pages/notFound/notFoundPage';
 import { ResetPasswordPage } from './pages/resetPassword/resetPasswordPage';
 import { actionStackMatcher } from './core/router/actionStackMatcher';
@@ -20,6 +21,7 @@ export const appRoutes: Routes = [
     title: 'designCatalog.title',
   },
   { path: 'reset-password', component: ResetPasswordPage, title: 'signup.resetTitle' },
+  { path: 'signup', component: SignupPage, title: 'signup.createTitle' },
   {
     matcher: actionStackMatcher,
     loadComponent: () => import('./pages/actionStack/actionStackPage').then((module) => module.ActionStackPage),

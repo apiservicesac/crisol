@@ -1,7 +1,13 @@
 import { Injectable, inject } from '@angular/core';
+import { queryOptions } from '@tanstack/angular-query';
 import { ApiClient } from './apiClient';
 import type { SecondFactorChallenge } from './types/secondFactorChallenge';
 import type { SessionInfo } from './types/sessionInfo';
+
+export interface SignupOptions {
+  reset_password: boolean;
+  uninvited_signup: boolean;
+}
 
 export interface SignupInfo {
   token: string;
@@ -19,6 +25,20 @@ export class SignupApi {
 
   signup(token: string, password: string): Promise<SessionInfo | SecondFactorChallenge> {
     return this.client.post<SessionInfo | SecondFactorChallenge>('/auth/signup', { token, password });
+  }
+
+  optionsQuery() {
+    return queryOptions({
+      queryKey: ['signupOptions'] as const,
+      queryFn: () => this.client.get<SignupOptions>('/auth/signup_options'),
+      staleTime: 5 * 60_000,
+      retry: false,
+      meta: { errorDisplay: 'silent' },
+    });
+  }
+
+  signupFree(name: string, login: string, password: string): Promise<SessionInfo | SecondFactorChallenge> {
+    return this.client.post<SessionInfo | SecondFactorChallenge>('/auth/signup_free', { name, login, password });
   }
 
   async requestReset(login: string): Promise<void> {

@@ -31,11 +31,13 @@
       <div class="mb-3.5">
         <div class="mb-1.5 flex items-baseline justify-between gap-3">
           <label class="text-sm font-medium" for="password">{{ 'login.password' | transloco }}</label>
-          <a
-            class="text-xs text-accent hover:text-accent-hover hover:underline hover:underline-offset-3"
-            routerLink="/reset-password"
-            >{{ 'login.forgotPassword' | transloco }}</a
-          >
+          @if (options.data()?.reset_password ?? true) {
+            <a
+              class="text-xs text-accent hover:text-accent-hover hover:underline hover:underline-offset-3"
+              routerLink="/reset-password"
+              >{{ 'login.forgotPassword' | transloco }}</a
+            >
+          }
         </div>
         <crisol-password-input
           inputId="password"
@@ -47,6 +49,16 @@
       <button crisol-button type="submit" variant="primary" size="lg" class="mt-1 mb-5 w-full" [loading]="submitting()">
         {{ (submitting() ? 'login.submitting' : 'login.submit') | transloco }}
       </button>
+      @if (options.data()?.uninvited_signup) {
+        <p class="m-0 mb-5 text-center text-sm text-muted">
+          {{ 'login.noAccount' | transloco }}
+          <a
+            class="text-accent hover:text-accent-hover hover:underline hover:underline-offset-3"
+            routerLink="/signup"
+            >{{ 'login.createAccount' | transloco }}</a
+          >
+        </p>
+      }
     </form>
   }
 </crisol-auth-card>

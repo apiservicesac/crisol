@@ -52,7 +52,9 @@
       "case": "Mayúsculas y minúsculas",
       "number": "Al menos un número",
       "symbol": "Al menos un símbolo"
-    }
+    },
+    "noAccount": "¿Aún no tiene cuenta?",
+    "createAccount": "Cree una"
   },
   "shell": {
     "home": "Inicio",
@@ -447,7 +449,15 @@
     "notArrived": "¿No llegó?",
     "resend": "Reenviar enlace",
     "resendIn": "¿No llegó? Podrás reenviarlo en {{seconds}} s",
-    "sending": "Enviando…"
+    "sending": "Enviando…",
+    "createTitle": "Cree su cuenta",
+    "createIntro": "Vea sus documentos y converse con nosotros desde su cuenta.",
+    "name": "Su nombre",
+    "email": "Correo electrónico",
+    "create": "Crear cuenta",
+    "creating": "Creando…",
+    "haveAccount": "¿Ya tiene una cuenta?",
+    "signIn": "Iniciar sesión"
   },
   "print": {
     "menu": "Imprimir",

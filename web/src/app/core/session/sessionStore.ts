@@ -44,6 +44,15 @@ export class SessionStore {
     return null;
   }
 
+  async signupFree(name: string, login: string, password: string): Promise<SecondFactorChallenge | null> {
+    const outcome = await this.signupApi.signupFree(name, login, password);
+    if ('mfa' in outcome) {
+      return outcome;
+    }
+    this.opened(outcome);
+    return null;
+  }
+
   async verifySecondFactor(code: string, remember: boolean): Promise<void> {
     this.opened(await this.sessionApi.verifySecondFactor(code, remember));
   }
