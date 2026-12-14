@@ -36,7 +36,7 @@ DOCKER_RUN = docker run --rm --network host \
 	-v $(CURDIR):/workspace -w /workspace \
 	$(RUST_IMAGE)
 
-.PHONY: toolchain build test snapshots lint fmt deny bench cargo crisol db-up db-create db-down serve web-install web-dev web-build web-test web-format web-check web-audit e2e-server web-e2e
+.PHONY: toolchain build release test snapshots lint fmt deny bench cargo crisol db-up db-create db-down serve web-install web-dev web-build web-test web-format web-check web-audit e2e-server web-e2e
 
 # Builds the toolchain image; Docker's cache makes it instant once built.
 toolchain:
@@ -65,6 +65,10 @@ fmt: toolchain
 # version is missing (a restored cache may already hold it).
 deny:
 	$(DOCKER_RUN:$(RUST_IMAGE)=$(DENY_IMAGE)) sh -c "cargo deny --version 2>/dev/null | grep -q ' $(CARGO_DENY_VERSION)$$' || cargo install --locked --quiet --force cargo-deny --version $(CARGO_DENY_VERSION); cargo deny --locked check"
+
+# The release binary a deployment runs (target/release/crisol).
+release: toolchain
+	$(DOCKER_RUN) cargo build --release -p crisol-cli
 
 # make bench RECORDS=10000 ARGS="--modules mail --user admin --check bench/reference.json"
 bench: toolchain

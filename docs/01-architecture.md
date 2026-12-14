@@ -322,7 +322,7 @@ The crate is then listed in the root `Cargo.toml` (`members` and `[workspace.dep
 
 ## Configuration and deployment
 
-There is no published image yet. A deployment is the `crisol` binary (`cargo build --release -p crisol-cli`), the built web client (`web/dist`), Paper Muncher's package for PDFs, and PostgreSQL; `crisol module-install` prepares the database and `crisol serve` runs it behind an HTTPS reverse proxy. Every option of `crisol serve` has an environment variable:
+There is no published image yet. A deployment is the release `crisol` binary (`make release`: `cargo build --release -p crisol-cli`), the built web client (`web/dist`), Paper Muncher's package for PDFs, and PostgreSQL; `crisol module-install` prepares the database and `crisol serve` runs it behind an HTTPS reverse proxy. Every option of `crisol serve` has an environment variable:
 
 | Variable | Option | |
 |---|---|---|
