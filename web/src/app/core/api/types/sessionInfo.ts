@@ -8,6 +8,7 @@ export interface SessionUser {
 export interface SessionCompany {
   id: number;
   name: string;
+  parent_id: number | null;
 }
 
 export interface LanguageParameters {
@@ -19,6 +20,7 @@ export interface SessionInfo {
   user: SessionUser;
   company: SessionCompany;
   companies: SessionCompany[];
+  active_company_ids: number[];
   groups: string[];
   lang_parameters: LanguageParameters;
   modules: string[];

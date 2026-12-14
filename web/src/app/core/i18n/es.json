@@ -805,5 +805,11 @@
     "vat": "Identificación fiscal",
     "documents": "Documentos",
     "destinationOf": "Fusionar en {{name}}"
+  },
+  "companies": {
+    "title": "Compañías y sucursales",
+    "switch": "Cambiar de compañía",
+    "current": "actual",
+    "help": "Marque las que verá a la vez; la resaltada es en la que trabaja."
   }
 }

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { DeveloperModeStore } from '../preferences/developerModeStore';
+import { ActiveCompaniesStore } from '../session/activeCompaniesStore';
 import { SimulationStore } from '../session/simulationStore';
 import { ApiError } from './apiError';
 import { ContentDisposition } from './contentDisposition';
@@ -13,6 +14,7 @@ export class ApiClient {
   private readonly router = inject(Router);
   private readonly simulation = inject(SimulationStore);
   private readonly developerMode = inject(DeveloperModeStore);
+  private readonly activeCompanies = inject(ActiveCompaniesStore);
   private readonly pendingRequests = inject(PendingRequests);
 
   get<Result>(path: string): Promise<Result> {
@@ -81,6 +83,10 @@ export class ApiClient {
     const simulated = this.simulation.user();
     if (simulated) {
       headers[SimulationStore.header] = String(simulated.id);
+    }
+    const companies = this.activeCompanies.headerValue();
+    if (companies !== null) {
+      headers[ActiveCompaniesStore.header] = companies;
     }
     if (this.developerMode.enabled()) {
       headers[DeveloperModeStore.header] = DeveloperModeStore.headerValue;

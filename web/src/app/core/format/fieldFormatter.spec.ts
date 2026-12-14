@@ -14,8 +14,9 @@ import { FieldPresentation } from './fieldPresentation';
 describe('FieldFormatter', () => {
   const session: SessionInfo = {
     user: { id: 2, name: 'Ana', login: 'ana', lang: 'en_US' },
-    company: { id: 1, name: 'My Company' },
-    companies: [{ id: 1, name: 'My Company' }],
+    company: { id: 1, name: 'My Company', parent_id: null },
+    companies: [{ id: 1, name: 'My Company', parent_id: null }],
+    active_company_ids: [1],
     groups: [],
     lang_parameters: { date_format: '%d/%m/%Y', time_format: '%H:%M:%S' },
     modules: ['base'],

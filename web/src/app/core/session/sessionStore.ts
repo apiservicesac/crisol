@@ -16,6 +16,7 @@ export class SessionStore {
   readonly user = computed(() => this.session.data()?.user ?? null);
   readonly company = computed(() => this.session.data()?.company ?? null);
   readonly companies = computed(() => this.session.data()?.companies ?? []);
+  readonly activeCompanyIds = computed(() => this.session.data()?.active_company_ids ?? []);
 
   async ensureSession(): Promise<SessionInfo | null> {
     try {

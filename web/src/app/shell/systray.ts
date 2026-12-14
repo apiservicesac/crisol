@@ -13,18 +13,27 @@ import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
 import { NavEntry } from '../design/navEntry/navEntry';
 import { CommandPaletteLauncher } from './commandPaletteLauncher';
+import { CompanySwitcher } from './companySwitcher';
 import { UserActions } from './userActions';
 
 @Component({
   selector: 'crisol-systray',
-  imports: [AddonOutlet, Avatar, MenuItem, MenuPanel, MenuSeparator, MenuTrigger, NavEntry, TranslocoPipe],
+  imports: [
+    AddonOutlet,
+    Avatar,
+    CompanySwitcher,
+    MenuItem,
+    MenuPanel,
+    MenuSeparator,
+    MenuTrigger,
+    NavEntry,
+    TranslocoPipe,
+  ],
   template: `
     @for (item of items(); track item.name) {
       <crisol-addon-outlet [definition]="item" />
     }
-    @if (sessionStore.company(); as company) {
-      <span class="flex h-7.5 items-center px-2.25 whitespace-nowrap max-lg:hidden">{{ company.name }}</span>
-    }
+    <crisol-company-switcher />
     @if (sessionStore.user(); as user) {
       <div class="relative">
         <button

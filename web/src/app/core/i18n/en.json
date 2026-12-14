@@ -805,5 +805,11 @@
     "vat": "Tax ID",
     "documents": "Documents",
     "destinationOf": "Merge into {{name}}"
+  },
+  "companies": {
+    "title": "Companies and branches",
+    "switch": "Switch company",
+    "current": "current",
+    "help": "Tick the ones to see at once; the highlighted one is where you work."
   }
 }

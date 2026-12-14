@@ -6,8 +6,9 @@ import { SessionStore } from './sessionStore';
 
 const ana: SessionInfo = {
   user: { id: 2, name: 'Ana Torres', login: 'ana', lang: 'es_PE' },
-  company: { id: 1, name: 'My Company' },
-  companies: [{ id: 1, name: 'My Company' }],
+  company: { id: 1, name: 'My Company', parent_id: null },
+  companies: [{ id: 1, name: 'My Company', parent_id: null }],
+  active_company_ids: [1],
   groups: ['base.group_user'],
   lang_parameters: { date_format: '%d/%m/%Y', time_format: '%H:%M:%S' },
   modules: ['base'],
