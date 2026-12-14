@@ -37,6 +37,13 @@ export class RecordMutations {
     return result;
   }
 
+  async resequence(model: string, field: string, changes: readonly { id: number; sequence: number }[]): Promise<void> {
+    for (const change of changes) {
+      await this.recordApi.write(model, [change.id], { [field]: change.sequence });
+    }
+    await this.refresh(model);
+  }
+
   refresh(model: string): Promise<void> {
     return this.queryClient.invalidateQueries({ queryKey: QueryKeys.records(model) });
   }

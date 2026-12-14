@@ -1,3 +1,6 @@
+import type { RecordValues } from '../../core/api/types/recordValues';
+import { ListColumnWidth } from './listColumnWidth';
+import { FieldWidgetName } from '../../core/registry/fieldWidgetName';
 import type { FieldDescription, FieldDescriptions } from '../../core/api/types/fieldDescription';
 import { FieldPresentation } from '../../core/format/fieldPresentation';
 import type { ArchElement } from '../../core/api/types/archElement';
@@ -8,7 +11,20 @@ import { ArchElementReader } from '../../core/arch/archElementReader';
 import type { ListColumn } from './listColumn';
 
 export class ListColumnBuilder {
-  static buildListColumns(arch: ArchElement, fields: FieldDescriptions, model: string): ListColumn[] {
+  static readonly parentPrefix = 'parent.';
+
+  static buildListColumns(
+    arch: ArchElement,
+    fields: FieldDescriptions,
+    model: string,
+    parentValues: RecordValues = {},
+  ): ListColumn[] {
+    const parentScope = Object.fromEntries(
+      Object.entries(parentValues).map(([fieldName, value]) => [
+        `${ListColumnBuilder.parentPrefix}${fieldName}`,
+        value,
+      ]),
+    );
     const capabilities = ArchCapabilities.of(arch);
     const editableList = capabilities.editable !== null && capabilities.edit;
     const shown = ArchElementReader.children(arch).flatMap((element) => {
@@ -18,7 +34,7 @@ export class ListColumnBuilder {
         element.tag !== 'field' ||
         !name ||
         !field ||
-        ExpressionEvaluator.evaluateModifier(element.attrs['column_invisible'], {})
+        ExpressionEvaluator.evaluateModifier(element.attrs['column_invisible'], parentScope)
       ) {
         return [];
       }
@@ -44,6 +60,12 @@ export class ListColumnBuilder {
           aggregate: ListColumnBuilder.listAggregate(element, field),
           editable:
             editableList && !field.readonly && !ExpressionEvaluator.evaluateModifier(element.attrs['readonly'], {}),
+          handle: element.attrs['widget'] === FieldWidgetName.Handle,
+          width: ListColumnWidth.of(
+            field,
+            element.attrs['widget'] === FieldWidgetName.Handle,
+            element.attrs['string'] ?? field.string,
+          ),
         };
       });
   }

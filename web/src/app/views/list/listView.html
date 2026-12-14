@@ -23,13 +23,18 @@
           </th>
         }
         @for (column of columns(); track column.name) {
-          <th
-            crisol-sort-header
-            [label]="column.label"
-            [numeric]="column.numeric"
-            [direction]="sortDirection(column.name)"
-            (sort)="sortBy(column.name)"
-          ></th>
+          @if (column.handle) {
+            <th [style.width.px]="column.width"></th>
+          } @else {
+            <th
+              crisol-sort-header
+              [style.width.px]="column.width"
+              [label]="column.label"
+              [numeric]="column.numeric"
+              [direction]="sortDirection(column.name)"
+              (sort)="sortBy(column.name)"
+            ></th>
+          }
         }
         <th class="w-11 pr-2.5 text-right">
           @if (optionalColumns().length > 0) {
@@ -60,7 +65,7 @@
         ></tbody>
       }
     } @else {
-      <tbody>
+      <tbody cdkDropList [cdkDropListDisabled]="!reorderable()" (cdkDropListDropped)="dropped($event)">
         @if (newLineAt() === 'top') {
           <ng-container *ngTemplateOutlet="newLine" />
         }
@@ -81,6 +86,9 @@
           } @else {
             <tr
               crisol-list-row
+              cdkDrag
+              [cdkDragDisabled]="!reorderable()"
+              cdkDragLockAxis="y"
               [record]="record"
               [columns]="columns()"
               [selectable]="selection() !== null"

@@ -1,4 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { CdkDrag, CdkDropList, type CdkDragDrop } from '@angular/cdk/drag-drop';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,6 +28,7 @@ import { ListRow, type RowActionsContext } from './listRow';
 import type { ListSelection } from './listSelection';
 import { OptionalColumns } from './optionalColumns';
 import { DecimalSum } from '../../core/format/decimalSum';
+import { RowSequence, type SequenceChange } from './rowSequence';
 
 export interface RecordOpening {
   recordId: number;
@@ -35,7 +37,18 @@ export interface RecordOpening {
 
 @Component({
   selector: 'crisol-list-view',
-  imports: [Checkbox, EditableRow, ListGroup, ListRow, NgTemplateOutlet, OptionalColumns, SortHeader, TranslocoPipe],
+  imports: [
+    CdkDrag,
+    CdkDropList,
+    Checkbox,
+    EditableRow,
+    ListGroup,
+    ListRow,
+    NgTemplateOutlet,
+    OptionalColumns,
+    SortHeader,
+    TranslocoPipe,
+  ],
   templateUrl: './listView.html',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +76,7 @@ export class ListView {
   readonly opened = output<RecordOpening>();
   readonly orderChange = output<string>();
   readonly optionalToggled = output<string>();
+  readonly resequenced = output<{ field: string; changes: SequenceChange[] }>();
 
   protected readonly groups = computed(() => this.grouped()?.groups ?? null);
   private readonly groupRecords = signal<ReadonlyMap<string, ServerRecord[]>>(new Map());
@@ -79,6 +93,10 @@ export class ListView {
   });
   protected readonly columnSpan = computed(() => this.columns().length + (this.selection() ? 2 : 1));
   protected readonly visibleIds = computed(() => this.records().map((record) => record.id));
+  private readonly handleColumn = computed(() => this.columns().find((column) => column.handle) ?? null);
+  protected readonly reorderable = computed(
+    () => this.handleColumn() !== null && this.groups() === null && (this.editing()?.row() ?? null) === null,
+  );
   protected readonly hasTotals = computed(() => this.columns().some((column) => column.aggregate !== null));
 
   protected totalOf(column: ListColumn): string {
@@ -109,6 +127,17 @@ export class ListView {
       void editing.edit(recordId);
     } else {
       this.opened.emit({ recordId, recordIds: this.visibleIds() });
+    }
+  }
+
+  protected dropped(event: CdkDragDrop<unknown>): void {
+    const column = this.handleColumn();
+    if (!column || event.previousIndex === event.currentIndex) {
+      return;
+    }
+    const changes = RowSequence.changes(this.records(), column.name, event.previousIndex, event.currentIndex);
+    if (changes.length > 0) {
+      this.resequenced.emit({ field: column.name, changes });
     }
   }
 

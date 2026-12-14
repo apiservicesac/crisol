@@ -19,8 +19,8 @@ export interface RowActionsContext {
         <crisol-checkbox [checked]="selected()" [label]="recordName()" (checkedChange)="toggled.emit($event)" />
       </td>
     }
-    @for (column of columns(); track column.name; let first = $first) {
-      <td crisol-list-cell [column]="column" [record]="record()" [first]="first"></td>
+    @for (column of columns(); track column.name) {
+      <td crisol-list-cell [column]="column" [record]="record()" [first]="column.name === leadColumn()"></td>
     }
     <td class="border-b border-line pr-2.5 text-right whitespace-nowrap" (click)="stopWhenActions($event)">
       @if (actions(); as template) {
@@ -44,6 +44,7 @@ export interface RowActionsContext {
 export class ListRow {
   readonly record = input.required<ServerRecord>();
   readonly columns = input.required<ListColumn[]>();
+  protected readonly leadColumn = computed(() => this.columns().find((column) => !column.handle)?.name ?? null);
   readonly selected = input(false);
   readonly selectable = input(true);
   readonly actions = input<TemplateRef<RowActionsContext> | null>(null);

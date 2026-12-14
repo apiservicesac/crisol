@@ -3,6 +3,7 @@ import { SubViewLoader } from '../../../shared/subViewLoader';
 import { ScreenTrail } from '../../../../core/router/screenTrail';
 import { RecordButtonHost } from '../../../../core/actions/recordButtonHost';
 import { ArchButtonRunner } from '../../../../core/actions/archButtonRunner';
+import type { SequenceChange } from '../../../list/rowSequence';
 import { RecordMutations } from '../../../../core/data/recordMutations';
 import { ActionContext } from '../../../../core/actions/actionContext';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -121,6 +122,10 @@ export class One2manyWidget extends FieldWidget {
         recordDialog: true,
       });
     });
+  }
+
+  protected async resequence(field: string, changes: SequenceChange[]): Promise<void> {
+    await this.run(() => this.mutations.resequence(this.relation(), field, changes));
   }
 
   protected async remove(recordId: number): Promise<void> {

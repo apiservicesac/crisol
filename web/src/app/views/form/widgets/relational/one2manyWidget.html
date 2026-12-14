@@ -42,6 +42,7 @@
     [addLineLabel]="editing() ? ('list.addLine' | transloco) : null"
     [addLineDisabled]="form.recordId() === null"
     [rowActions]="hasRowActions() ? rowActions : null"
+    (resequenced)="resequence($event.field, $event.changes)"
   />
   <ng-template #rowActions let-record>
     @for (button of buttons(); track $index) {

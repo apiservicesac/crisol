@@ -16,4 +16,6 @@ export interface ListColumn {
   presentation: FieldPresentation;
   aggregate: 'sum' | 'avg' | null;
   editable: boolean;
+  handle: boolean;
+  width: number | null;
 }

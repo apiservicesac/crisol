@@ -9,6 +9,7 @@ import { Checkbox } from '../../../design/checkbox/checkbox';
 import { IconButton } from '../../../design/iconButton/iconButton';
 import { ToastStore } from '../../../core/feedback/toastStore';
 import { FormContext } from '../../form/host/formContext';
+import { RowHandle } from '../cells/rowHandle';
 import { FieldNode } from '../../form/nodes/fieldNode';
 import { RecordEditor } from '../../form/host/recordEditor';
 import type { ListColumn } from '../listColumn';
@@ -16,7 +17,7 @@ import type { ListEditing } from './listEditing';
 
 @Component({
   selector: 'tr[crisol-editable-row]',
-  imports: [Checkbox, FieldNode, IconButton, TranslocoPipe],
+  imports: [Checkbox, FieldNode, IconButton, RowHandle, TranslocoPipe],
   providers: [FormContext, FormSync, RecordEditor],
   template: `
     @if (leadingCell()) {
@@ -27,8 +28,12 @@ import type { ListEditing } from './listEditing';
       </td>
     }
     @for (column of columns(); track column.name) {
-      <td class="border-b border-line px-2.5 py-0.5 align-middle">
-        <crisol-field-node [node]="column.node" display="cell" />
+      <td class="border-b border-line align-middle" [class]="column.handle ? '' : 'px-2.5 py-0.5'">
+        @if (column.handle) {
+          <crisol-row-handle />
+        } @else {
+          <crisol-field-node [node]="column.node" display="cell" />
+        }
       </td>
     }
     <td class="border-b border-line px-1 text-right whitespace-nowrap">

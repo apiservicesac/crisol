@@ -10,18 +10,22 @@ import { Checkbox } from '../../../design/checkbox/checkbox';
 import { ColorDot } from '../../../design/colorDot/colorDot';
 import { PriorityStars } from '../../../design/priorityStars/priorityStars';
 import { DecorationTone } from '../../shared/decorationTone';
+import { RowHandle } from './rowHandle';
 import { RelatedTags } from '../../shared/relatedTags';
 import { BooleanCell } from './booleanCell';
 import type { ListColumn } from '../listColumn';
 
 type CellPresentation =
-  'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 'color' | 'priority' | 'badge' | 'tags' | 'text';
+  'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 'color' | 'priority' | 'badge' | 'tags' | 'handle' | 'text';
 
 @Component({
   selector: 'td[crisol-list-cell]',
-  imports: [Avatar, Badge, BooleanCell, Checkbox, ColorDot, PriorityStars, RelatedTags],
+  imports: [Avatar, Badge, BooleanCell, Checkbox, ColorDot, PriorityStars, RelatedTags, RowHandle],
   template: `
     @switch (presentation()) {
+      @case ('handle') {
+        <crisol-row-handle />
+      }
       @case ('avatar') {
         <span class="flex min-w-0 items-center gap-2.5">
           <crisol-avatar size="md" [name]="text()" [src]="imageUrl()" />
@@ -60,8 +64,9 @@ type CellPresentation =
     }
   `,
   host: {
-    class: 'h-row overflow-hidden border-b border-line px-2.5 text-ellipsis whitespace-nowrap',
-    '[class.text-right]': 'column().numeric',
+    class: 'h-row overflow-hidden border-b border-line text-ellipsis whitespace-nowrap',
+    '[class.text-right]': 'column().numeric && !column().handle',
+    '[class.px-2.5]': '!column().handle',
     '[class.tabular-nums]': 'column().numeric',
     '[class.text-muted]': 'secondary()',
   },
@@ -96,6 +101,9 @@ export class ListCell {
   protected readonly tagIds = computed(() => ServerJson.relationIds(this.value()));
   protected readonly presentation = computed<CellPresentation>(() => {
     const column = this.column();
+    if (column.handle) {
+      return 'handle';
+    }
     const hasAvatar = column.imageField !== null || column.widget === FieldWidgetName.Many2oneAvatar;
     if (hasAvatar && this.text()) {
       return 'avatar';

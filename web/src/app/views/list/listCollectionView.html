@@ -43,5 +43,6 @@
     (opened)="collection.openRecord($event)"
     (orderChange)="collection.changeOrder($event)"
     (optionalToggled)="collection.toggleOptionalColumn($event)"
+    (resequenced)="resequence($event.field, $event.changes)"
   />
 }

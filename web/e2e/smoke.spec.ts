@@ -391,4 +391,29 @@ test.describe('smoke', () => {
       }
     }
   });
+
+  test('reorders rows by dragging their handle', async ({ page }) => {
+    const stamp = Date.now().toString();
+    await session.create('account.analytic.plan', { name: `First ${stamp}`, sequence: 1 });
+    await session.create('account.analytic.plan', { name: `Second ${stamp}`, sequence: 2 });
+    await page.goto('/crisol/analytic-plans');
+    await expect(page.getByRole('row').filter({ hasText: `Second ${stamp}` })).toBeVisible();
+    const first = page.getByRole('row').filter({ hasText: `First ${stamp}` });
+    const second = page.getByRole('row').filter({ hasText: `Second ${stamp}` });
+    const from = await second.locator('crisol-row-handle').boundingBox();
+    const to = await first.locator('crisol-row-handle').boundingBox();
+    if (from === null || to === null) {
+      throw new Error('the rows show no handle');
+    }
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    for (let step = 1; step <= 10; step++) {
+      await page.mouse.move(from.x + from.width / 2, from.y + ((to.y - from.y) * step) / 10 - 4);
+    }
+    await page.mouse.up();
+    await expect(page.getByRole('row').filter({ hasText: stamp }).first()).toContainText(`Second ${stamp}`);
+    await page.waitForLoadState('networkidle');
+    await page.reload();
+    await expect(page.getByRole('row').filter({ hasText: stamp }).first()).toContainText(`Second ${stamp}`);
+  });
 });

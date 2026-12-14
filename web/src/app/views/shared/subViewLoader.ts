@@ -1,3 +1,4 @@
+import { FormContext } from '../form/host/formContext';
 import { Injectable, computed, inject, signal, type Signal } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query';
 import { ModelApi } from '../../core/api/modelApi';
@@ -22,6 +23,7 @@ export interface SubViewSource {
 export class SubViewLoader {
   private readonly modelApi = inject(ModelApi);
   private readonly recordApi = inject(RecordApi);
+  private readonly form = inject(FormContext, { optional: true });
   private readonly source = signal<SubViewSource | null>(null);
 
   private readonly relation = computed(() => this.source()?.relation() ?? '');
@@ -49,9 +51,12 @@ export class SubViewLoader {
   readonly columns = computed<ListColumn[]>(() => {
     const arch = this.arch();
     return arch && this.fieldsQuery.isSuccess() && !this.kanban()
-      ? ListColumnBuilder.buildListColumns(arch, this.fields(), this.relation()).filter(
-          (column) => column.optional !== 'hide',
-        )
+      ? ListColumnBuilder.buildListColumns(
+          arch,
+          this.fields(),
+          this.relation(),
+          this.form?.state.values() ?? {},
+        ).filter((column) => column.optional !== 'hide')
       : [];
   });
   readonly cardFields = computed<CardField[]>(() => {

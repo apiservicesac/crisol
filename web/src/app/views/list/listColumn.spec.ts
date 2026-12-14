@@ -66,4 +66,30 @@ describe('buildListColumns', () => {
       2.5,
     ]);
   });
+
+  it('hides a column by the values of the parent record', () => {
+    const colorFields: FieldDescriptions = {
+      name: { type: 'char', string: 'Value' },
+      html_color: { type: 'char', string: 'Color' },
+    };
+    const hiddenUnlessColor = JSON.stringify({
+      op: '!=',
+      left: { field: 'parent.display_type' },
+      right: { value: 'color' },
+    });
+    const arch: ArchElement = {
+      tag: 'list',
+      attrs: {},
+      children: [
+        field('name'),
+        { tag: 'field', attrs: { name: 'html_color', column_invisible: hiddenUnlessColor }, children: [] },
+      ],
+    };
+    const shown = (displayType: string) =>
+      ListColumnBuilder.buildListColumns(arch, colorFields, 'product.attribute.value', {
+        display_type: displayType,
+      }).map((column) => column.name);
+    expect(shown('color')).toEqual(['name', 'html_color']);
+    expect(shown('radio')).toEqual(['name']);
+  });
 });
