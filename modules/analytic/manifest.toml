@@ -1,0 +1,19 @@
+name = "analytic"
+version = "0.1.0"
+summary = "Analytic plans, accounts and distributions"
+shortdesc = "Analytic Accounting"
+description = "Analytic plans group analytic accounts (projects, departments, regions); analytic lines record costs and revenues on them, and documents split their amounts between accounts with an analytic distribution in percentages."
+author = "Crisol"
+category = "Accounting/Accounting"
+license = "Other OSI approved licence"
+icon = "chart-pie"
+depends = ["base", "mail", "uom"]
+data = [
+    "security/analytic_security.xml",
+    "data/analytic_data.xml",
+    "views/analytic_plan_views.xml",
+    "views/analytic_account_views.xml",
+    "views/analytic_line_views.xml",
+    "views/analytic_distribution_model_views.xml",
+    "views/analytic_menus.xml",
+]

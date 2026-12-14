@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="menu_analytic_technical" model="ir.ui.menu">
+        <field name="name">Analytic Accounting</field>
+        <field name="parent_id" ref="base.menu_custom"/>
+        <field name="sequence" type="int">81</field>
+    </record>
+    <record id="menu_analytic_accounting" model="ir.ui.menu">
+        <field name="name">Analytic Accounts</field>
+        <field name="parent_id" ref="menu_analytic_technical"/>
+        <field name="action_id" ref="action_account_analytic_account_form"/>
+        <field name="sequence" type="int">1</field>
+    </record>
+    <record id="menu_analytic_items" model="ir.ui.menu">
+        <field name="name">Analytic Items</field>
+        <field name="parent_id" ref="menu_analytic_technical"/>
+        <field name="action_id" ref="account_analytic_line_action_entries"/>
+        <field name="sequence" type="int">2</field>
+    </record>
+    <record id="menu_analytic_plans" model="ir.ui.menu">
+        <field name="name">Analytic Plans</field>
+        <field name="parent_id" ref="menu_analytic_technical"/>
+        <field name="action_id" ref="account_analytic_plan_action"/>
+        <field name="sequence" type="int">3</field>
+    </record>
+    <record id="menu_analytic_distribution_models" model="ir.ui.menu">
+        <field name="name">Analytic Distribution Models</field>
+        <field name="parent_id" ref="menu_analytic_technical"/>
+        <field name="action_id" ref="action_analytic_distribution_model"/>
+        <field name="sequence" type="int">4</field>
+    </record>
+</crisol>

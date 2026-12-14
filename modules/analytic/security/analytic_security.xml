@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="group_analytic_accounting" model="res.groups">
+        <field name="name">Analytic Accounting</field>
+    </record>
+    <record id="grant_account_analytic_plan_user" model="crisol.grant">
+        <field name="name">Analytic plans for users</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_account_analytic_plan_analytic" model="crisol.grant">
+        <field name="name">Analytic plans for analytic accounting</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="group_id" ref="group_analytic_accounting"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_account_analytic_plan_system" model="crisol.grant">
+        <field name="name">Analytic plans for administrators</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_account_analytic_applicability_user" model="crisol.grant">
+        <field name="name">Plan applicabilities for users</field>
+        <field name="model">account.analytic.applicability</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_account_analytic_applicability_analytic" model="crisol.grant">
+        <field name="name">Plan applicabilities for analytic accounting</field>
+        <field name="model">account.analytic.applicability</field>
+        <field name="group_id" ref="group_analytic_accounting"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_account_analytic_applicability_system" model="crisol.grant">
+        <field name="name">Plan applicabilities for administrators</field>
+        <field name="model">account.analytic.applicability</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_account_analytic_account_user" model="crisol.grant">
+        <field name="name">Analytic accounts for users</field>
+        <field name="model">account.analytic.account</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_account_analytic_account_analytic" model="crisol.grant">
+        <field name="name">Analytic accounts for analytic accounting</field>
+        <field name="model">account.analytic.account</field>
+        <field name="group_id" ref="group_analytic_accounting"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_account_analytic_account_system" model="crisol.grant">
+        <field name="name">Analytic accounts for administrators</field>
+        <field name="model">account.analytic.account</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_account_analytic_line_user" model="crisol.grant">
+        <field name="name">Analytic lines for users</field>
+        <field name="model">account.analytic.line</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_account_analytic_line_analytic" model="crisol.grant">
+        <field name="name">Analytic lines for analytic accounting</field>
+        <field name="model">account.analytic.line</field>
+        <field name="group_id" ref="group_analytic_accounting"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_account_analytic_line_system" model="crisol.grant">
+        <field name="name">Analytic lines for administrators</field>
+        <field name="model">account.analytic.line</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_account_analytic_distribution_model_user" model="crisol.grant">
+        <field name="name">Analytic distribution models for users</field>
+        <field name="model">account.analytic.distribution.model</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_account_analytic_distribution_model_analytic" model="crisol.grant">
+        <field name="name">Analytic distribution models for analytic accounting</field>
+        <field name="model">account.analytic.distribution.model</field>
+        <field name="group_id" ref="group_analytic_accounting"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_account_analytic_distribution_model_system" model="crisol.grant">
+        <field name="name">Analytic distribution models for administrators</field>
+        <field name="model">account.analytic.distribution.model</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+</crisol>

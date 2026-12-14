@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use crisol_core::ModuleManifest;
+use crisol_module_analytic::AnalyticModule;
 use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
@@ -20,7 +21,7 @@ use crisol_orm::Module;
 
 #[test]
 fn compiled_modules_match_their_manifest_files() {
-    let modules: [&dyn Module; 15] = [
+    let modules: [&dyn Module; 16] = [
         &BaseModule,
         &WebModule,
         &L10nPeModule,
@@ -30,6 +31,7 @@ fn compiled_modules_match_their_manifest_files() {
         &UomModule,
         &ResourceModule,
         &ProductModule,
+        &AnalyticModule,
         &MailModule,
         &AuthSignupModule,
         &PhoneValidationModule,

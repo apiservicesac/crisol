@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="view_account_analytic_account_search" model="ir.ui.view">
+        <field name="name">account.analytic.account.search</field>
+        <field name="model">account.analytic.account</field>
+        <field name="arch" type="xml">
+            <search string="Analytic Account">
+                <field name="name" string="Analytic Account"/>
+                <field name="code"/>
+                <field name="plan_id"/>
+                <field name="partner_id"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <filter string="Plan" name="group_plan" context="{'group_by': 'plan_id'}"/>
+                <filter string="Customer" name="group_partner" context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_account_analytic_account_list" model="ir.ui.view">
+        <field name="name">account.analytic.account.list</field>
+        <field name="model">account.analytic.account</field>
+        <field name="arch" type="xml">
+            <list string="Analytic Accounts">
+                <field name="name"/>
+                <field name="code" optional="show"/>
+                <field name="plan_id" optional="show"/>
+                <field name="partner_id" optional="show"/>
+                <field name="company_id" optional="hide"/>
+                <field name="debit" optional="hide"/>
+                <field name="credit" optional="hide"/>
+                <field name="balance" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_account_analytic_account_form" model="ir.ui.view">
+        <field name="name">account.analytic.account.form</field>
+        <field name="model">account.analytic.account</field>
+        <field name="arch" type="xml">
+            <form string="Analytic Account">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Analytic Account"/>
+                        <h1><field name="name" placeholder="e.g. Project Alpha"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="active" invisible="1"/>
+                            <field name="plan_id"/>
+                            <field name="partner_id"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="balance"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_account_analytic_account_form" model="ir.actions.act_window">
+        <field name="name">Analytic Accounts</field>
+        <field name="path">analytic-accounts</field>
+        <field name="res_model">account.analytic.account</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Create an analytic account to follow the costs and revenues of a project, a department or a contract</field>
+    </record>
+</crisol>

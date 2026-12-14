@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <data noupdate="1">
+        <record id="analytic_plan_projects" model="account.analytic.plan">
+            <field name="name">Projects</field>
+        </record>
+    </data>
+</crisol>

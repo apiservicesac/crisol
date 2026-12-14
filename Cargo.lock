@@ -677,6 +677,7 @@ dependencies = [
  "crisol-hooks",
  "crisol-jobs",
  "crisol-loader",
+ "crisol-module-analytic",
  "crisol-module-auth-signup",
  "crisol-module-auth-totp",
  "crisol-module-auth-totp-mail",
@@ -793,6 +794,24 @@ dependencies = [
  "rust_decimal",
  "serde_json",
  "syn 3.0.10",
+ "tokio",
+]
+
+[[package]]
+name = "crisol-module-analytic"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "crisol-core",
+ "crisol-macros",
+ "crisol-module-base",
+ "crisol-module-bus",
+ "crisol-module-mail",
+ "crisol-module-uom",
+ "crisol-orm",
+ "crisol-testkit",
+ "rust_decimal",
+ "serde_json",
  "tokio",
 ]
 

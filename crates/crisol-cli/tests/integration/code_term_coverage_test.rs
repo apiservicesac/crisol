@@ -1,6 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use crisol_module_analytic::AnalyticModule;
 use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
@@ -28,6 +29,7 @@ fn declared_terms(root: &Path) -> BTreeMap<String, BTreeSet<String>> {
         ("BaseImportModule", BaseImportModule::NAME),
         ("UomModule", UomModule::NAME),
         ("ProductModule", ProductModule::NAME),
+        ("AnalyticModule", AnalyticModule::NAME),
         ("L10nPeModule", L10nPeModule::NAME),
         ("MailModule", MailModule::NAME),
         ("PhoneValidationModule", PhoneValidationModule::NAME),
@@ -99,7 +101,7 @@ fn collect_sources(folder: &Path, files: &mut Vec<PathBuf>) {
 fn every_declared_code_term_is_exported_by_its_module() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let declared = declared_terms(&root);
-    let modules: [&dyn Module; 15] = [
+    let modules: [&dyn Module; 16] = [
         &BaseModule,
         &WebModule,
         &L10nPeModule,
@@ -109,6 +111,7 @@ fn every_declared_code_term_is_exported_by_its_module() {
         &UomModule,
         &ResourceModule,
         &ProductModule,
+        &AnalyticModule,
         &MailModule,
         &AuthSignupModule,
         &PhoneValidationModule,

@@ -19,6 +19,7 @@ members = [
     "crates/crisol-transport",
     "modules/base",
     "modules/product",
+    "modules/analytic",
     "modules/resource",
     "modules/uom",
     "modules/base_address_extended",
@@ -50,6 +51,7 @@ crisol-module-auth-totp = { version = "0.1.0", path = "modules/auth_totp" }
 crisol-module-auth-totp-mail = { version = "0.1.0", path = "modules/auth_totp_mail" }
 crisol-module-base = { version = "0.1.0", path = "modules/base" }
 crisol-module-product = { version = "0.1.0", path = "modules/product" }
+crisol-module-analytic = { version = "0.1.0", path = "modules/analytic" }
 crisol-module-resource = { version = "0.1.0", path = "modules/resource" }
 crisol-module-uom = { version = "0.1.0", path = "modules/uom" }
 crisol-module-base-address-extended = { version = "0.1.0", path = "modules/base_address_extended" }

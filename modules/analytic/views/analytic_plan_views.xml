@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="account_analytic_plan_tree_view" model="ir.ui.view">
+        <field name="name">account.analytic.plan.list</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="arch" type="xml">
+            <list string="Analytic Plans">
+                <field name="sequence" widget="handle"/>
+                <field name="complete_name"/>
+                <field name="default_applicability" optional="show"/>
+                <field name="color" widget="color_picker" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="account_analytic_plan_form_view" model="ir.ui.view">
+        <field name="name">account.analytic.plan.form</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="arch" type="xml">
+            <form string="Analytic Plan">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Plan"/>
+                        <h1><field name="name" placeholder="e.g. Departments"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="parent_id"/>
+                            <field name="default_applicability" invisible="parent_id"/>
+                        </group>
+                        <group>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Applicability" name="applicability" invisible="parent_id">
+                            <field name="applicability_ids" nolabel="1">
+                                <list string="Applicability" editable="bottom">
+                                    <field name="business_domain"/>
+                                    <field name="applicability"/>
+                                    <field name="company_id" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description" nolabel="1" placeholder="What the plan groups, for instance the company's departments"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="account_analytic_plan_action" model="ir.actions.act_window">
+        <field name="name">Analytic Plans</field>
+        <field name="path">analytic-plans</field>
+        <field name="res_model">account.analytic.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Create an analytic plan: projects, departments or regions to follow costs and revenues by</field>
+    </record>
+</crisol>

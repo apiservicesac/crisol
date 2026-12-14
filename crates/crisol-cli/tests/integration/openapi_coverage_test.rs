@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use crisol_hooks::{RouteMethod, Routes};
+use crisol_module_analytic::AnalyticModule;
 use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
@@ -84,7 +85,7 @@ fn references(value: &Value, found: &mut Vec<String>) {
 
 #[test]
 fn the_openapi_document_describes_every_route() {
-    let modules: [&dyn Module; 15] = [
+    let modules: [&dyn Module; 16] = [
         &BaseModule,
         &WebModule,
         &L10nPeModule,
@@ -94,6 +95,7 @@ fn the_openapi_document_describes_every_route() {
         &UomModule,
         &ResourceModule,
         &ProductModule,
+        &AnalyticModule,
         &MailModule,
         &AuthSignupModule,
         &PhoneValidationModule,

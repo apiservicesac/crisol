@@ -2,6 +2,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use crisol_loader::{AddonsDirectory, LoaderError};
+use crisol_module_analytic::AnalyticModule;
 use crisol_module_auth_signup::AuthSignupModule;
 use crisol_module_auth_totp::AuthTotpModule;
 use crisol_module_auth_totp_mail::AuthTotpMailModule;
@@ -35,6 +36,7 @@ impl ModuleCatalog {
             Arc::new(UomModule),
             Arc::new(ResourceModule),
             Arc::new(ProductModule),
+            Arc::new(AnalyticModule),
             Arc::new(MailModule),
             Arc::new(AuthSignupModule),
             Arc::new(PhoneValidationModule),
