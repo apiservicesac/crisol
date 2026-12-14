@@ -24,7 +24,7 @@ msgstr "%(user)s le acaba de asignar la siguiente actividad:"
 #. crisol-python
 #: code:modules/mail/src/services/thread_observer.rs:0
 msgid "%s created"
-msgstr "%s creado"
+msgstr "Registro creado: %s"
 
 #. module: mail
 #. crisol-python
@@ -3077,11 +3077,6 @@ msgstr "p. ej. Pidió volver a recibir nuestros correos"
 #: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
 msgid "e.g. imap.example.com"
 msgstr "p. ej. imap.example.com"
-
-#. module: mail
-#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
-msgid "e.g. res.partner"
-msgstr "p. ej. res.partner"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_view_form

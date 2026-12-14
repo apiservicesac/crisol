@@ -27,7 +27,7 @@
                             <group>
                                 <field name="subject" placeholder="e.g. &quot;Welcome to MyCompany&quot; or &quot;Nice to meet you, {{ object.name }}&quot;"/>
                             </group>
-                            <field name="body_html"/>
+                            <field name="body_html" widget="code"/>
                         </page>
                         <page string="Email Configuration" name="email_configuration">
                             <group>

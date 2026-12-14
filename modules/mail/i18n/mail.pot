@@ -2935,11 +2935,6 @@ msgid "e.g. imap.example.com"
 msgstr ""
 
 #. module: mail
-#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
-msgid "e.g. res.partner"
-msgstr ""
-
-#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_view_form
 msgid "e.g. sales"
 msgstr ""

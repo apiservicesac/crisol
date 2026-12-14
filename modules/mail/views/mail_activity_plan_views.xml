@@ -24,7 +24,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="res_model" placeholder="e.g. res.partner"/>
+                            <field name="res_model"/>
                             <field name="active" invisible="1"/>
                         </group>
                         <group>

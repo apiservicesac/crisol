@@ -49,6 +49,7 @@ impl Module for MailModule {
         registry.model(Activity::definition());
         registry.model(ActivityPlan::definition());
         registry.model(ActivityPlanTemplate::definition());
+        ActivityPlan::register_methods(registry);
         registry.model(ActivitySchedule::definition());
         registry.model(Mail::definition());
         registry.model(AliasDomain::definition());
