@@ -2,7 +2,7 @@ use crisol_core::{FieldValues, Value};
 use crisol_orm::{Environment, OrmError};
 use serde_json::Value as Json;
 
-use super::{CurrentPartner, TemplateRendering};
+use super::{CurrentPartner, TemplateRendering, TemplateReports};
 use crate::models::Mail;
 
 pub struct TemplateMailer;
@@ -29,6 +29,13 @@ impl TemplateMailer {
         }
         for (field, text) in &rendered.fields {
             mail.insert(field, Value::Text(text.clone()));
+        }
+        let mut attachment_ids = rendered.attachment_ids.clone();
+        attachment_ids.extend(
+            TemplateReports::attach(environment, &rendered.report_ids, model, res_id).await?,
+        );
+        if !attachment_ids.is_empty() {
+            mail.insert("attachment_ids", Value::Ids(attachment_ids));
         }
         if !rendered.partner_ids.is_empty() {
             mail.insert("recipient_ids", Value::Ids(rendered.partner_ids.clone()));

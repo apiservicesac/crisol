@@ -14,8 +14,8 @@ use crate::models::{
 };
 use crate::services::{
     ActivityCompletion, ActivityObserver, ActivityScheduleHandler, ComposerSending,
-    FollowersAddHandler, FollowersRemoveHandler, MailPostHandler, MailQueueTrigger, TemplateSaving,
-    ThreadObserver,
+    FollowersAddHandler, FollowersRemoveHandler, MailPostHandler, MailQueueTrigger,
+    TemplateContextualAction, TemplateSaving, ThreadObserver,
 };
 use crisol_module_base::services::ServerActionHandlers;
 
@@ -74,6 +74,7 @@ impl Module for MailModule {
         terms.extend(ActivityCompletion::MESSAGES);
         terms.extend(ComposerSending::MESSAGES);
         terms.push(TemplateSaving::NO_SUBJECT);
+        terms.push(TemplateContextualAction::NO_MODEL);
         terms
     }
 }

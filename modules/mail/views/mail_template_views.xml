@@ -5,6 +5,11 @@
         <field name="model">mail.template</field>
         <field name="arch" type="xml">
             <form string="Templates">
+                <header>
+                    <button name="action_open_preview" type="object" string="Preview" invisible="not id"/>
+                    <button name="create_action" type="object" string="Add Context Action" invisible="contextual_action_id or not id"/>
+                    <button name="unlink_action" type="object" string="Remove Context Action" invisible="not contextual_action_id"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <label for="name"/>
@@ -13,6 +18,7 @@
                     <group>
                         <group>
                             <field name="model_id" required="1"/>
+                            <field name="model" invisible="1"/>
                             <field name="description" placeholder="e.g. &quot;Welcome to MyCompany&quot; or &quot;Nice to meet you, {{ object.name }}&quot;"/>
                         </group>
                     </group>
@@ -33,11 +39,19 @@
                                 <field name="reply_to" placeholder="Email address to which replies will be redirected when sending emails in mass"/>
                             </group>
                         </page>
-                        <page string="Settings" name="email_settings">
+                        <page string="Options" name="email_settings">
                             <group>
-                                <field name="lang" placeholder="{{ object.partner_id.lang }}"/>
-                                <field name="mail_server_id"/>
-                                <field name="auto_delete"/>
+                                <group name="attachments">
+                                    <field name="attachment_ids" widget="many2many_tags"/>
+                                    <field name="report_template_ids" widget="many2many_tags" domain="[('model', '=', model)]" placeholder="Add a report..."/>
+                                </group>
+                                <group name="settings">
+                                    <field name="user_id"/>
+                                    <field name="lang" placeholder="{{ object.partner_id.lang }}"/>
+                                    <field name="mail_server_id"/>
+                                    <field name="auto_delete"/>
+                                    <field name="contextual_action_id" invisible="not contextual_action_id"/>
+                                </group>
                             </group>
                         </page>
                     </notebook>

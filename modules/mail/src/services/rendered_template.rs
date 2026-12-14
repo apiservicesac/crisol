@@ -6,6 +6,8 @@ pub struct RenderedTemplate {
     pub partner_ids: Vec<i64>,
     pub auto_delete: bool,
     pub mail_server_id: Option<i64>,
+    pub attachment_ids: Vec<i64>,
+    pub report_ids: Vec<i64>,
 }
 
 impl RenderedTemplate {

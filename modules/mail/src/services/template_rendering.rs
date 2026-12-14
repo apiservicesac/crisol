@@ -18,13 +18,24 @@ impl TemplateRendering {
         res_id: i64,
         context: &Json,
     ) -> Result<RenderedTemplate, OrmError> {
-        let template = Self::read(environment, template_id, None).await?;
+        Self::render_in(environment, template_id, res_id, context, None).await
+    }
+
+    pub async fn render_in(
+        environment: &mut Environment,
+        template_id: i64,
+        res_id: i64,
+        context: &Json,
+        forced_language: Option<&str>,
+    ) -> Result<RenderedTemplate, OrmError> {
+        let template = Self::read(environment, template_id, forced_language).await?;
         let model = template
             .get("model")
             .and_then(Value::as_text)
             .ok_or_else(|| CrisolError::Validation("The template has no model.".to_owned()))?
             .to_owned();
         let language = match template.get("lang").and_then(Value::as_text) {
+            _ if forced_language.is_some() => None,
             Some(expression) if !expression.trim().is_empty() => Some(
                 QwebTemplateRenderer::render(
                     environment,
@@ -46,6 +57,8 @@ impl TemplateRendering {
             model: model.clone(),
             auto_delete: template.get("auto_delete") == Some(&Value::Boolean(true)),
             mail_server_id: template.get("mail_server_id").and_then(Value::as_integer),
+            attachment_ids: Self::ids(&template, "attachment_ids"),
+            report_ids: Self::ids(&template, "report_template_ids"),
             ..RenderedTemplate::default()
         };
         if let Some(body) = template.get("body_html").and_then(Value::as_text) {
@@ -77,6 +90,13 @@ impl TemplateRendering {
         Ok(rendered)
     }
 
+    fn ids(template: &FieldValues, field: &str) -> Vec<i64> {
+        match template.get(field) {
+            Some(Value::Ids(ids)) => ids.clone(),
+            _ => Vec::new(),
+        }
+    }
+
     async fn read(
         environment: &mut Environment,
         template_id: i64,
@@ -104,6 +124,8 @@ impl TemplateRendering {
                             "partner_to",
                             "auto_delete",
                             "mail_server_id",
+                            "attachment_ids",
+                            "report_template_ids",
                         ],
                     )
                     .await

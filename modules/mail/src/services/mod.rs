@@ -24,8 +24,11 @@ mod qweb_template_renderer;
 mod recipient_notifier;
 mod rendered_template;
 mod server_actions;
+mod template_contextual_action;
 mod template_mailer;
+mod template_preview;
 mod template_rendering;
+mod template_reports;
 mod template_saving;
 mod thread_counters;
 mod thread_observer;
@@ -59,8 +62,11 @@ pub use rendered_template::RenderedTemplate;
 pub use server_actions::{
     ActivityScheduleHandler, FollowersAddHandler, FollowersRemoveHandler, MailPostHandler,
 };
+pub use template_contextual_action::TemplateContextualAction;
 pub use template_mailer::TemplateMailer;
+pub use template_preview::TemplatePreview;
 pub use template_rendering::TemplateRendering;
+pub use template_reports::TemplateReports;
 pub use template_saving::TemplateSaving;
 pub use thread_counters::ThreadCounters;
 pub use thread_observer::ThreadObserver;

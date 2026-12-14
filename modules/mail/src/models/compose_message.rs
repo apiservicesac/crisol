@@ -1,3 +1,4 @@
+use crisol_core::FieldValues;
 use crisol_core::typed::{Html, Many2many, Many2one};
 use crisol_macros::{methods, model};
 use crisol_module_base::models::Partner;
@@ -6,7 +7,7 @@ use crisol_orm::{Attachment, Environment, OrmError, RecordSet};
 use serde_json::{Value as Json, json};
 
 use super::MailTemplate;
-use crate::services::{ComposerSending, TemplateRendering, TemplateSaving};
+use crate::services::{ComposerSending, TemplateRendering, TemplateReports, TemplateSaving};
 
 #[model(
     name = "mail.compose.message",
@@ -72,6 +73,19 @@ impl ComposeMessage {
             .unwrap_or_default();
         let rendered =
             TemplateRendering::render(environment, template_id, res_id, &Json::Null).await?;
+        let mut attachment_ids = rendered.attachment_ids.clone();
+        attachment_ids.extend(
+            TemplateReports::attach(environment, &rendered.report_ids, &rendered.model, res_id)
+                .await?,
+        );
+        let attachments = environment
+            .as_superuser(async |environment| {
+                environment
+                    .browse(Attachment::NAME, attachment_ids)
+                    .read(environment, &["name", "mimetype"])
+                    .await
+            })
+            .await?;
         let mut names = environment
             .display_names(Partner::NAME, &rendered.partner_ids)
             .await?;
@@ -84,6 +98,7 @@ impl ComposeMessage {
             "subject": rendered.field("subject").unwrap_or_default(),
             "body": rendered.body.unwrap_or_default(),
             "partners": partners,
+            "attachments": attachments.iter().map(FieldValues::to_json).collect::<Vec<Json>>(),
         }))
     }
 

@@ -146,8 +146,18 @@ msgid "Activity types for users"
 msgstr ""
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.email_template_form
+msgid "Add Context Action"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__followers
 msgid "Add Followers"
+msgstr ""
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.email_template_form
+msgid "Add a report..."
 msgstr ""
 
 #. module: mail
@@ -194,6 +204,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__attachment_ids
 #: model:ir.model.fields,field_description:mail.field_mail_mail__attachment_ids
 #: model:ir.model.fields,field_description:mail.field_mail_message__attachment_ids
+#: model:ir.model.fields,field_description:mail.field_mail_template__attachment_ids
 #: model_terms:ir.ui.view,arch_db:mail.mail_message_view_form
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_form
 msgid "Attachments"
@@ -295,6 +306,12 @@ msgid "Change the background color of the related activities of this type."
 msgstr ""
 
 #. module: mail
+#. crisol-python
+#: code:modules/mail/src/services/template_contextual_action.rs:0
+msgid "Choose the model the template applies to first."
+msgstr ""
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Comma-separated carbon copy recipients addresses"
 msgstr ""
@@ -358,6 +375,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_mail__body
 #: model:ir.model.fields,field_description:mail.field_mail_message__body
 msgid "Contents"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_template__contextual_action_id
+msgid "Contextual Action"
 msgstr ""
 
 #. module: mail
@@ -577,6 +599,11 @@ msgid "Duplicate Record"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_template__report_template_ids
+msgid "Dynamic Reports"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__activity_user_type__generic
 msgid "Dynamic User (based on record)"
 msgstr ""
@@ -744,6 +771,11 @@ msgid ""
 "Field used to link the related model to the subtype model when using "
 "automatic subscription on a related document. The field is used to compute "
 "getattr(related_document.relation_field)."
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_template__attachment_ids
+msgid "Files attached to every email of the template."
 msgstr ""
 
 #. module: mail
@@ -1333,6 +1365,11 @@ msgid ""
 msgstr ""
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.email_template_form
+msgid "Options"
+msgstr ""
+
+#. module: mail
 #. crisol-python
 #: code:modules/mail/src/services/activity_completion.rs:0
 msgid "Original note:"
@@ -1390,6 +1427,11 @@ msgid "Own email compositions"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_template__user_id
+msgid "Owner"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__parent_id
 msgid "Parent"
 msgstr ""
@@ -1438,6 +1480,7 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_mail__preview
 #: model:ir.model.fields,field_description:mail.field_mail_message__preview
+#: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Preview"
 msgstr ""
 
@@ -1517,6 +1560,11 @@ msgid "Relation field"
 msgstr ""
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.email_template_form
+msgid "Remove Context Action"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__remove_followers
 msgid "Remove Followers"
 msgstr ""
@@ -1543,6 +1591,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_mail__reply_to
 #: model:ir.model.fields,field_description:mail.field_mail_message__reply_to
 msgid "Reply-To"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_template__report_template_ids
+msgid "Reports printed for the record and attached to each email."
 msgstr ""
 
 #. module: mail
@@ -1659,8 +1712,9 @@ msgid "Server Error"
 msgstr ""
 
 #. module: mail
-#: model_terms:ir.ui.view,arch_db:mail.email_template_form
-msgid "Settings"
+#: model:ir.model.fields,help:mail.field_mail_template__contextual_action_id
+msgid ""
+"Server action that sends this template from the Actions menu of its model."
 msgstr ""
 
 #. module: mail

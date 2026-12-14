@@ -1,11 +1,13 @@
-use crisol_core::typed::Many2one;
+use crisol_core::typed::{Many2many, Many2one};
 use crisol_loader::ReflectedModel;
 use crisol_macros::{methods, model};
-use crisol_module_base::models::MailServer;
+use crisol_module_base::models::{MailServer, ReportAction, ServerAction, User};
+use crisol_module_base::services::ActionResponse;
+use crisol_orm::Attachment;
 use crisol_orm::{Environment, OrmError, RecordSet};
-use serde_json::Value as Json;
+use serde_json::{Value as Json, json};
 
-use crate::services::{MailQueue, TemplateMailer};
+use crate::services::{MailQueue, TemplateContextualAction, TemplateMailer, TemplatePreview};
 
 #[model(
     name = "mail.template",
@@ -84,6 +86,31 @@ pub struct MailTemplate {
         help = "This option permanently removes any track of email after it's been sent, including from the Technical menu in the Settings, in order to preserve storage space of your Crisol database."
     )]
     pub auto_delete: bool,
+    #[field(
+        string = "Attachments",
+        help = "Files attached to every email of the template.",
+        relation = "email_template_attachment_rel",
+        column = "email_template_id",
+        comodel_column = "attachment_id"
+    )]
+    pub attachment_ids: Many2many<Attachment>,
+    #[field(
+        string = "Dynamic Reports",
+        help = "Reports printed for the record and attached to each email.",
+        relation = "mail_template_ir_actions_report_rel",
+        column = "mail_template_id",
+        comodel_column = "ir_actions_report_id"
+    )]
+    pub report_template_ids: Many2many<ReportAction>,
+    #[field(string = "Owner", default = user(), on_delete = "set_null")]
+    pub user_id: Option<Many2one<User>>,
+    #[field(
+        string = "Contextual Action",
+        help = "Server action that sends this template from the Actions menu of its model.",
+        readonly,
+        on_delete = "set_null"
+    )]
+    pub contextual_action_id: Option<Many2one<ServerAction>>,
 }
 
 #[methods]
@@ -108,5 +135,66 @@ impl MailTemplate {
             MailQueue::send(environment, &mail_ids).await?;
         }
         Ok(Json::from(mail_ids.first().copied().unwrap_or_default()))
+    }
+
+    #[api(read, description = "Open the preview of the template")]
+    async fn action_open_preview(
+        _environment: &mut Environment,
+        records: RecordSet,
+        _arguments: Json,
+    ) -> Result<Json, OrmError> {
+        Ok(ActionResponse::Client {
+            tag: "mail_template_preview",
+            params: json!({ "template_id": records.ids().first().copied().unwrap_or_default() }),
+        }
+        .to_json())
+    }
+
+    #[api(
+        read,
+        description = "Render the template for a record, in a language, without sending it"
+    )]
+    async fn preview(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
+        let res_id = arguments
+            .get("res_id")
+            .and_then(Json::as_i64)
+            .unwrap_or_default();
+        let language = arguments
+            .get("lang")
+            .and_then(Json::as_str)
+            .filter(|lang| !lang.is_empty());
+        let template_id = records.ids().first().copied().unwrap_or_default();
+        TemplatePreview::render(environment, template_id, res_id, language).await
+    }
+
+    #[api(
+        write,
+        description = "Send the template from the Actions menu of its model"
+    )]
+    async fn create_action(
+        environment: &mut Environment,
+        records: RecordSet,
+        _arguments: Json,
+    ) -> Result<Json, OrmError> {
+        for template_id in records.ids() {
+            TemplateContextualAction::create(environment, *template_id).await?;
+        }
+        Ok(ActionResponse::Reload.to_json())
+    }
+
+    #[api(write, description = "Remove the template from the Actions menu")]
+    async fn unlink_action(
+        environment: &mut Environment,
+        records: RecordSet,
+        _arguments: Json,
+    ) -> Result<Json, OrmError> {
+        for template_id in records.ids() {
+            TemplateContextualAction::remove(environment, *template_id).await?;
+        }
+        Ok(ActionResponse::Reload.to_json())
     }
 }

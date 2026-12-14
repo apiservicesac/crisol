@@ -87,11 +87,15 @@ The incoming mail (fetchmail, mail gateway, aliases), bounce handling, blacklist
 
 `mail.template.send_mail` renders the subject, body, sender, recipients and language for the record and queues a `mail.mail` of type `email_outgoing`. Every template goes through `QwebTemplateRenderer::render` (`docs/13-reports.md`): the body is QWeb (`<p>Dear <t t-out="object.name"/></p>`, `<a t-att-href="ctx.get('signup_url')">`), the other texts are inline templates (`{{ object.partner_id.email }}`, `{{ object.email || 'default' }}`). Templates see `object` (the record), `ctx` (a dict of what the caller gives), `user`, `res_company`, `lang` and `time`. The body is kept as written, directives included; the email it renders is sanitized. `lang` (`{{ object.lang }}`) picks the language the template's translatable texts are read in.
 
+A template carries files and reports: `attachment_ids` go with every email as they are, and each report of `report_template_ids` (dynamic reports) is printed for the record when the template is used, PDF or HTML as its `report_type` says, kept as an attachment of the record and attached (`TemplateReports`). `user_id` is the template's owner.
+
+Its form has three header buttons. Preview (`action_open_preview`) answers the client action `mail_template_preview`: the web client asks `preview` (`{"res_id", "lang"}`) for the email as it would leave for a record, in the recipient's language or the one chosen (the sender, recipients, subject, body and the names of the files and reports), and sends nothing. Add Context Action (`create_action`) creates the server action that sends the template from the Actions menu of its model (`contextual_action_id`, type Send Email); Remove Context Action deletes it.
+
 ## Composing an email
 
 `mail.compose.message` is the wizard behind the chatter's expand button and the future Send buttons of documents. It holds the model, the records (`res_ids`, a JSON list), a subject, a body, the recipients (`partner_ids`), attachments, the template it came from and `subtype_is_log`.
 
-- `render_template` (`{"template_id", "res_id"}`) answers the template rendered for a record without sending anything: `subject`, `body` and the `partners` of `partner_to` as `[id, name]`. Templates render through `TemplateRendering`, which `send_mail` uses too.
+- `render_template` (`{"template_id", "res_id"}`) answers the template rendered for a record without sending anything: `subject`, `body`, the `partners` of `partner_to` as `[id, name]` and the `attachments` (`id`, `name`, `mimetype`): the template's files and its dynamic reports, printed for the record. Templates render through `TemplateRendering`, which `send_mail` uses too.
 - `action_send_mail` posts the body as a message on each record (`mail.mt_comment`, or a note with `subtype_is_log`) with its subject and attachments; the recipients are notified like mentioned partners, by email or in their inbox. An empty message (no text, no file) is refused.
 - `action_save_as_template` keeps the subject and body as a new template of the model, named after the subject, and answers `{"template_id"}`.
 
