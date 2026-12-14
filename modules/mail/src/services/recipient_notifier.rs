@@ -37,7 +37,7 @@ impl RecipientNotifier {
         let followers = Self::subscribed_followers(environment, model, messages).await?;
         let mut recipients = Self::recipients(messages, &followers, author_id);
         let everyone: BTreeSet<i64> = recipients.iter().flatten().copied().collect();
-        if everyone.is_empty() {
+        if everyone.is_empty() && messages.iter().all(|message| message.3.email_cc.is_none()) {
             return Ok(());
         }
         let users = Self::user_preferences(environment, &everyone).await?;
@@ -63,7 +63,7 @@ impl RecipientNotifier {
             notifications.extend(inbox.iter().map(|partner_id| {
                 Self::notification(message_id, *partner_id, author_id, Self::INBOX)
             }));
-            if emailed.is_empty() {
+            if emailed.is_empty() && posted.email_cc.is_none() {
                 continue;
             }
             let mail_id =
@@ -287,6 +287,10 @@ impl RecipientNotifier {
             .with("recipient_ids", Value::Ids(partner_ids.to_vec()))
             .with("is_notification", true)
             .with("auto_delete", true);
+        let mail = match &posted.email_cc {
+            Some(email_cc) => mail.with("email_cc", email_cc.as_str()),
+            None => mail,
+        };
         Ok(environment.create(Mail::NAME, vec![mail]).await?.ids()[0])
     }
 }

@@ -3,7 +3,7 @@ use crisol_module_base::models::User;
 use crisol_orm::{Environment, Operation, OrmError, RecordSet, SearchOptions};
 use serde_json::{Value as Json, json};
 
-use super::{ChatterMessages, ChatterValues, CurrentPartner};
+use super::{ChatterMessages, ChatterValues, CurrentPartner, ScheduledMessages};
 use crate::models::{Activity, ActivityType, Follower};
 
 pub struct ChatterData;
@@ -35,6 +35,7 @@ impl ChatterData {
                 let messages = ChatterMessages::read(environment, &model, res_id, limit).await?;
                 let followers = Self::followers(environment, &model, res_id).await?;
                 let activities = Self::activities(environment, &model, res_id).await?;
+                let scheduled = ScheduledMessages::of_record(environment, &model, res_id).await?;
                 let is_follower = followers
                     .iter()
                     .any(|follower| follower["partner_id"] == json!(partner_id));
@@ -45,6 +46,7 @@ impl ChatterData {
                     "messages": messages,
                     "followers": followers,
                     "activities": activities,
+                    "scheduled_messages": scheduled,
                 }))
             })
             .await

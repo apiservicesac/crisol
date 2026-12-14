@@ -103,6 +103,10 @@ Internal users create their own compositions and may create templates; editing a
 
 In the chatter, Send message's expand button opens the composer with what was typed, the attachments and the mentioned partners. It writes with the chatter's editor: plain text in paragraphs, so a template's formatting is shown as its text. Choosing a template fills the subject, the text and the recipients; Save as new template keeps the composition.
 
+## Copies and scheduled messages
+
+The composer takes `email_cc` (addresses separated by commas): the message keeps it and its email goes out with that copy, even when no contact is notified by email. A `scheduled_date` in the future turns Send into Schedule: `ComposerSending` stores one `mail.scheduled.message` per record (subject, body, author, recipients, attachments, copy, note or message) instead of posting, readable and writable by whoever reads or writes the document. The «Mail: Post scheduled messages» cron (`mail.post_scheduled_messages`, every five minutes) posts the due ones with their author and deletes them; `post_message` posts one right away. The chatter lists them above the messages (`scheduled_messages` in `mail_thread_data`) with Send now and Cancel.
+
 ## Blacklist
 
 `mail.blacklist` keeps email addresses, normalized (`EmailNormalizer`: the address inside `Name <address>`, trimmed and lowercased) on create and write by `BlacklistNormalizer`, unique and archived instead of deleted. `mail.thread.blacklist` gives the documents that inherit it a stored `email_normalized` and a computed `is_blacklisted`; contacts inherit it, and their form shows Blacklisted beside the email, whose `mail_action_blacklist_remove` opens `mail.blacklist.remove`: Confirm (`action_unblacklist_apply`) archives the entry and notes the reason in its chatter. `add_email` (`BlacklistEntries::add`) blacklists an address again by unarchiving its entry. Administrators manage the list in Settings ▸ Technical ▸ Email ▸ Blacklisted Email Addresses. The blacklist is for mass mailings: notifications and emails sent to a contact still go out.

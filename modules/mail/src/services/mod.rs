@@ -26,6 +26,7 @@ mod posted_message;
 mod qweb_template_renderer;
 mod recipient_notifier;
 mod rendered_template;
+mod scheduled_messages;
 mod server_actions;
 mod template_contextual_action;
 mod template_mailer;
@@ -65,6 +66,7 @@ pub use posted_message::PostedMessage;
 pub use qweb_template_renderer::QwebTemplateRenderer;
 pub use recipient_notifier::RecipientNotifier;
 pub use rendered_template::RenderedTemplate;
+pub use scheduled_messages::ScheduledMessages;
 pub use server_actions::{
     ActivityScheduleHandler, FollowersAddHandler, FollowersRemoveHandler, MailPostHandler,
 };

@@ -6,11 +6,11 @@ use crisol_macros::module;
 use crisol_module_base::models::Partner;
 use crisol_orm::{Module, RegistryBuilder};
 
-use crate::jobs::MailQueueJob;
+use crate::jobs::{MailQueueJob, ScheduledMessagesJob};
 use crate::models::{
     Activity, ActivityMixin, ActivityType, Blacklist, BlacklistRemove, ComposeMessage, Follower,
-    Mail, MailTemplate, MailThread, Message, MessageSubtype, Notification, ServerActionMail,
-    ThreadBlacklist, TrackingValue, UserNotificationPreference,
+    Mail, MailTemplate, MailThread, Message, MessageSubtype, Notification, ScheduledMessage,
+    ServerActionMail, ThreadBlacklist, TrackingValue, UserNotificationPreference,
 };
 use crate::services::{
     ActivityCompletion, ActivityObserver, ActivityScheduleHandler, BlacklistEntries,
@@ -46,6 +46,7 @@ impl Module for MailModule {
         registry.model(ActivityType::definition());
         registry.model(Activity::definition());
         registry.model(Mail::definition());
+        registry.model(ScheduledMessage::definition());
         registry.model(MailTemplate::definition());
         registry.model(ComposeMessage::definition());
         registry.model(MailThread::definition());
@@ -66,6 +67,7 @@ impl Module for MailModule {
         Activity::register_methods(registry);
         Notification::register_methods(registry);
         Mail::register_methods(registry);
+        ScheduledMessage::register_methods(registry);
         MailTemplate::register_methods(registry);
         ComposeMessage::register_methods(registry);
         ThreadBlacklist::register_methods(registry);
@@ -76,6 +78,7 @@ impl Module for MailModule {
         registry.record_observer(Arc::new(MailQueueTrigger));
         registry.record_observer(Arc::new(BlacklistNormalizer));
         JobHandlers::register(registry, MailQueueJob);
+        JobHandlers::register(registry, ScheduledMessagesJob);
         ServerActionHandlers::register(registry, MailPostHandler);
         ServerActionHandlers::register(registry, FollowersAddHandler);
         ServerActionHandlers::register(registry, FollowersRemoveHandler);

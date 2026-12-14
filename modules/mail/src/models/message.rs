@@ -106,4 +106,6 @@ pub struct Message {
     pub reply_to: Option<String>,
     #[field(string = "Outgoing mail server", on_delete = "set_null")]
     pub mail_server_id: Option<Many2one<MailServer>>,
+    #[field(string = "Cc", help = "Carbon copy recipients of the email")]
+    pub email_cc: Option<String>,
 }

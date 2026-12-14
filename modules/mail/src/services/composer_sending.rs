@@ -1,7 +1,9 @@
 use crisol_core::{CodeTerm, Value};
 use crisol_orm::{Environment, OrmError};
 
-use super::{MessagePoster, PostedMessage};
+use chrono::Utc;
+
+use super::{CurrentPartner, MessagePoster, PostedMessage, ScheduledMessages};
 use crate::MailModule;
 use crate::models::ComposeMessage;
 
@@ -33,6 +35,8 @@ impl ComposerSending {
                     "partner_ids",
                     "attachment_ids",
                     "subtype_is_log",
+                    "email_cc",
+                    "scheduled_date",
                 ],
             )
             .await?;
@@ -78,6 +82,26 @@ impl ComposerSending {
             .filter(|subject| !subject.trim().is_empty())
             .map(str::to_owned);
         posted.attachment_ids = attachment_ids;
+        let posted = posted.email_cc(
+            wizard
+                .get("email_cc")
+                .and_then(Value::as_text)
+                .map(str::to_owned),
+        );
+        if let Some(Value::DateTime(scheduled_date)) = wizard.get("scheduled_date")
+            && *scheduled_date > Utc::now()
+        {
+            let author = CurrentPartner::of(environment).await?;
+            ScheduledMessages::schedule(
+                environment,
+                &model,
+                &res_ids,
+                &posted.author(author),
+                *scheduled_date,
+            )
+            .await?;
+            return Ok(());
+        }
         let messages: Vec<(i64, PostedMessage)> =
             res_ids.iter().map(|id| (*id, posted.clone())).collect();
         MessagePoster::post_many(environment, &model, &messages).await?;

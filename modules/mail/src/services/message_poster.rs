@@ -39,6 +39,11 @@ impl MessagePoster {
         let mut attached = Vec::new();
         for (index, (res_id, posted)) in messages.iter().enumerate() {
             let mut values = header.values(model, index, *res_id, posted);
+            if let Some(author_id) = posted.author_id
+                && let Some(email_from) = Self::formatted_email(environment, author_id).await?
+            {
+                values.insert(Message::FIELD_EMAIL_FROM, Value::Text(email_from));
+            }
             let attachment_ids =
                 Self::attachable(environment, model, *res_id, &posted.attachment_ids).await?;
             if !attachment_ids.is_empty() {

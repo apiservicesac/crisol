@@ -13,6 +13,8 @@ pub struct PostedMessage {
     pub mail_activity_type_id: Option<i64>,
     pub tracking_values: Vec<FieldValues>,
     pub notify_followers: bool,
+    pub email_cc: Option<String>,
+    pub author_id: Option<i64>,
 }
 
 impl PostedMessage {
@@ -38,6 +40,8 @@ impl PostedMessage {
             mail_activity_type_id: None,
             tracking_values: Vec::new(),
             notify_followers: true,
+            email_cc: None,
+            author_id: None,
         }
     }
 
@@ -63,6 +67,16 @@ impl PostedMessage {
     pub fn to_partners_only(mut self, partner_ids: Vec<i64>) -> Self {
         self.partner_ids = partner_ids;
         self.notify_followers = false;
+        self
+    }
+
+    pub fn email_cc(mut self, email_cc: Option<String>) -> Self {
+        self.email_cc = email_cc.filter(|email_cc| !email_cc.trim().is_empty());
+        self
+    }
+
+    pub fn author(mut self, author_id: Option<i64>) -> Self {
+        self.author_id = author_id;
         self
     }
 
@@ -116,6 +130,8 @@ impl PostedMessage {
             mail_activity_type_id: None,
             tracking_values: Vec::new(),
             notify_followers: true,
+            email_cc: None,
+            author_id: None,
         })
     }
 

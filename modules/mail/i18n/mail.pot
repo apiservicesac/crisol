@@ -189,6 +189,11 @@ msgid "Alert"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,help:mail.field_mail_scheduled_message__is_note
+msgid "An internal note, posted without notifying anyone"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__model_id
 msgid "Applies to"
 msgstr ""
@@ -219,6 +224,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__attachment_ids
 #: model:ir.model.fields,field_description:mail.field_mail_mail__attachment_ids
 #: model:ir.model.fields,field_description:mail.field_mail_message__attachment_ids
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__attachment_ids
 #: model:ir.model.fields,field_description:mail.field_mail_template__attachment_ids
 #: model_terms:ir.ui.view,arch_db:mail.mail_message_view_form
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_form
@@ -229,6 +235,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_mail__author_id
 #: model:ir.model.fields,field_description:mail.field_mail_message__author_id
 #: model:ir.model.fields,field_description:mail.field_mail_notification__author_id
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__author_id
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_search
 msgid "Author"
 msgstr ""
@@ -334,7 +341,21 @@ msgid "Carbon copy recipients (placeholders may be used here)"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,help:mail.field_mail_message__email_cc
+#: model:ir.model.fields,help:mail.field_mail_scheduled_message__email_cc
+msgid "Carbon copy recipients of the email"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_compose_message__email_cc
+msgid "Carbon copy recipients, separated by commas"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__email_cc
 #: model:ir.model.fields,field_description:mail.field_mail_mail__email_cc
+#: model:ir.model.fields,field_description:mail.field_mail_message__email_cc
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__email_cc
 #: model:ir.model.fields,field_description:mail.field_mail_template__email_cc
 msgid "Cc"
 msgstr ""
@@ -424,6 +445,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__body
 #: model:ir.model.fields,field_description:mail.field_mail_mail__body
 #: model:ir.model.fields,field_description:mail.field_mail_message__body
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__body
 msgid "Contents"
 msgstr ""
 
@@ -473,6 +495,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_message__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_notification__create_uid
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_template__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_value__create_uid
 msgid "Created by"
@@ -489,6 +512,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_message__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_notification__create_date
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_template__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_value__create_date
 msgid "Created on"
@@ -922,6 +946,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_message__id
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__id
 #: model:ir.model.fields,field_description:mail.field_mail_notification__id
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__id
 #: model:ir.model.fields,field_description:mail.field_mail_template__id
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_value__id
 msgid "ID"
@@ -953,6 +978,11 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__res_users__notification_type__inbox
 msgid "In Crisol"
+msgstr ""
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_compose_message__scheduled_date
+msgid "In the future, the message is posted at this time instead of now"
 msgstr ""
 
 #. module: mail
@@ -1019,6 +1049,11 @@ msgid "Is a log"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__is_note
+msgid "Is a note"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_mail_compose_message__res_ids
 msgid "JSON list of the records the message is posted on"
 msgstr ""
@@ -1039,6 +1074,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_message__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_notification__write_uid
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_template__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_value__write_uid
 msgid "Last updated by"
@@ -1055,6 +1091,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_message__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_notification__write_date
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_template__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_value__write_date
 msgid "Last updated on"
@@ -1107,6 +1144,11 @@ msgstr ""
 #. module: mail
 #: model:ir.cron,name:mail.ir_cron_mail_scheduler_action
 msgid "Mail: Email Queue Manager"
+msgstr ""
+
+#. module: mail
+#: model:ir.cron,name:mail.ir_cron_post_scheduled_message
+msgid "Mail: Post scheduled messages"
 msgstr ""
 
 #. module: mail
@@ -1628,6 +1670,7 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_mail__partner_ids
 #: model:ir.model.fields,field_description:mail.field_mail_message__partner_ids
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__partner_ids
 #: model_terms:ir.ui.view,arch_db:mail.mail_message_view_form
 msgid "Recipients"
 msgstr ""
@@ -1646,10 +1689,16 @@ msgid "Related Document IDs"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__res_id
+msgid "Related Document Id"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__res_model
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__model
 #: model:ir.model.fields,field_description:mail.field_mail_mail__model
 #: model:ir.model.fields,field_description:mail.field_mail_message__model
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__model
 #: model:ir.model.fields,field_description:mail.field_mail_template__model
 msgid "Related Document Model"
 msgstr ""
@@ -1761,8 +1810,29 @@ msgid "Schedule"
 msgstr ""
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__scheduled_date
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__scheduled_date
+msgid "Scheduled Date"
+msgstr ""
+
+#. module: mail
+#: model:ir.model,name:mail.model_mail_scheduled_message
+msgid "Scheduled Message"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_mail__scheduled_date
 msgid "Scheduled Send Date"
+msgstr ""
+
+#. module: mail
+#: model:crisol.grant,name:mail.grant_scheduled_message_document_read
+msgid "Scheduled messages of the documents users read"
+msgstr ""
+
+#. module: mail
+#: model:crisol.grant,name:mail.grant_scheduled_message_document_write
+msgid "Scheduled messages of the documents users write"
 msgstr ""
 
 #. module: mail
@@ -1884,6 +1954,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__subject
 #: model:ir.model.fields,field_description:mail.field_mail_mail__subject
 #: model:ir.model.fields,field_description:mail.field_mail_message__subject
+#: model:ir.model.fields,field_description:mail.field_mail_scheduled_message__subject
 #: model:ir.model.fields,field_description:mail.field_mail_template__subject
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_form
 msgid "Subject"

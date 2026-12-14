@@ -1,3 +1,4 @@
+use chrono::{DateTime, Utc};
 use crisol_core::FieldValues;
 use crisol_core::typed::{Html, Many2many, Many2one};
 use crisol_macros::{methods, model};
@@ -50,6 +51,13 @@ pub struct ComposeMessage {
         help = "Whether the message is an internal note (no email) or a message sent to the recipients"
     )]
     pub subtype_is_log: bool,
+    #[field(string = "Cc", help = "Carbon copy recipients, separated by commas")]
+    pub email_cc: Option<String>,
+    #[field(
+        string = "Scheduled Date",
+        help = "In the future, the message is posted at this time instead of now"
+    )]
+    pub scheduled_date: Option<DateTime<Utc>>,
 }
 
 #[methods]

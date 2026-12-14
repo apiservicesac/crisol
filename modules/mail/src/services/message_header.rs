@@ -42,10 +42,15 @@ impl MessageHeader {
         if let Some(subject) = &posted.subject {
             values.insert(Message::FIELD_SUBJECT, Value::Text(subject.clone()));
         }
-        if let Some(author_id) = self.author_id {
+        if let Some(author_id) = posted.author_id.or(self.author_id) {
             values.insert(Message::FIELD_AUTHOR_ID, Value::Integer(author_id));
         }
-        if let Some(email_from) = &self.email_from {
+        if let Some(email_cc) = &posted.email_cc {
+            values.insert(Message::FIELD_EMAIL_CC, Value::Text(email_cc.clone()));
+        }
+        if let Some(email_from) = &self.email_from
+            && posted.author_id.is_none()
+        {
             values.insert(Message::FIELD_EMAIL_FROM, Value::Text(email_from.clone()));
         }
         if !posted.partner_ids.is_empty() {

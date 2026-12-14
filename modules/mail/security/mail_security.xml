@@ -176,4 +176,20 @@
         <field name="operations">read,write,create,unlink</field>
         <field name="scope">own</field>
     </record>
+    <record id="grant_scheduled_message_document_read" model="crisol.grant">
+        <field name="name">Scheduled messages of the documents users read</field>
+        <field name="model">mail.scheduled.message</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+        <field name="scope">related</field>
+        <field name="related_field">res_id</field>
+    </record>
+    <record id="grant_scheduled_message_document_write" model="crisol.grant">
+        <field name="name">Scheduled messages of the documents users write</field>
+        <field name="model">mail.scheduled.message</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">write,create,unlink</field>
+        <field name="scope">related</field>
+        <field name="related_field">res_id</field>
+    </record>
 </crisol>
