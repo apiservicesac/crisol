@@ -8,12 +8,14 @@ use crisol_orm::{Module, RegistryBuilder};
 
 use crate::jobs::MailQueueJob;
 use crate::models::{
-    Activity, ActivityMixin, ActivityType, Follower, Mail, MailTemplate, MailThread, Message,
-    MessageSubtype, Notification, ServerActionMail, TrackingValue, UserNotificationPreference,
+    Activity, ActivityMixin, ActivityType, ComposeMessage, Follower, Mail, MailTemplate,
+    MailThread, Message, MessageSubtype, Notification, ServerActionMail, TrackingValue,
+    UserNotificationPreference,
 };
 use crate::services::{
-    ActivityCompletion, ActivityObserver, ActivityScheduleHandler, FollowersAddHandler,
-    FollowersRemoveHandler, MailPostHandler, MailQueueTrigger, ThreadObserver,
+    ActivityCompletion, ActivityObserver, ActivityScheduleHandler, ComposerSending,
+    FollowersAddHandler, FollowersRemoveHandler, MailPostHandler, MailQueueTrigger, TemplateSaving,
+    ThreadObserver,
 };
 use crisol_module_base::services::ServerActionHandlers;
 
@@ -44,6 +46,7 @@ impl Module for MailModule {
         registry.model(Activity::definition());
         registry.model(Mail::definition());
         registry.model(MailTemplate::definition());
+        registry.model(ComposeMessage::definition());
         registry.model(MailThread::definition());
         registry.model(ActivityMixin::definition());
         registry.extend(Self::partner_extension());
@@ -55,6 +58,7 @@ impl Module for MailModule {
         Notification::register_methods(registry);
         Mail::register_methods(registry);
         MailTemplate::register_methods(registry);
+        ComposeMessage::register_methods(registry);
         registry.record_observer(Arc::new(ThreadObserver));
         registry.record_observer(Arc::new(ActivityObserver));
         registry.record_observer(Arc::new(MailQueueTrigger));
@@ -68,6 +72,8 @@ impl Module for MailModule {
     fn code_terms(&self) -> Vec<CodeTerm> {
         let mut terms = vec![ThreadObserver::CREATED, ActivityObserver::ASSIGNED];
         terms.extend(ActivityCompletion::MESSAGES);
+        terms.extend(ComposerSending::MESSAGES);
+        terms.push(TemplateSaving::NO_SUBJECT);
         terms
     }
 }

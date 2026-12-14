@@ -87,6 +87,18 @@ The incoming mail (fetchmail, mail gateway, aliases), bounce handling, blacklist
 
 `mail.template.send_mail` renders the subject, body, sender, recipients and language for the record and queues a `mail.mail` of type `email_outgoing`. Every template goes through `QwebTemplateRenderer::render` (`docs/13-reports.md`): the body is QWeb (`<p>Dear <t t-out="object.name"/></p>`, `<a t-att-href="ctx.get('signup_url')">`), the other texts are inline templates (`{{ object.partner_id.email }}`, `{{ object.email || 'default' }}`). Templates see `object` (the record), `ctx` (a dict of what the caller gives), `user`, `res_company`, `lang` and `time`. The body is kept as written, directives included; the email it renders is sanitized. `lang` (`{{ object.lang }}`) picks the language the template's translatable texts are read in.
 
+## Composing an email
+
+`mail.compose.message` is the wizard behind the chatter's expand button and the future Send buttons of documents. It holds the model, the records (`res_ids`, a JSON list), a subject, a body, the recipients (`partner_ids`), attachments, the template it came from and `subtype_is_log`.
+
+- `render_template` (`{"template_id", "res_id"}`) answers the template rendered for a record without sending anything: `subject`, `body` and the `partners` of `partner_to` as `[id, name]`. Templates render through `TemplateRendering`, which `send_mail` uses too.
+- `action_send_mail` posts the body as a message on each record (`mail.mt_comment`, or a note with `subtype_is_log`) with its subject and attachments; the recipients are notified like mentioned partners, by email or in their inbox. An empty message (no text, no file) is refused.
+- `action_save_as_template` keeps the subject and body as a new template of the model, named after the subject, and answers `{"template_id"}`.
+
+Internal users create their own compositions and may create templates; editing and deleting templates stays with administrators.
+
+In the chatter, Send message's expand button opens the composer with what was typed, the attachments and the mentioned partners. It writes with the chatter's editor: plain text in paragraphs, so a template's formatting is shown as its text. Choosing a template fills the subject, the text and the recipients; Save as new template keeps the composition.
+
 ## Invitations and password resets (`auth_signup`)
 
 - **Invite New Users** in General Settings: `res.users.web_create_users` (base) creates a user per address (login, email and name are the address); `auth_signup` overrides it to email each one `auth_signup.set_password_email`. The widget lists the users who never logged in.

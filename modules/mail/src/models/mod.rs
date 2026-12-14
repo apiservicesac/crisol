@@ -1,6 +1,7 @@
 mod activity;
 mod activity_mixin;
 mod activity_type;
+mod compose_message;
 mod follower;
 mod mail;
 mod mail_state;
@@ -18,6 +19,7 @@ mod user_notification_preference;
 pub use activity::Activity;
 pub use activity_mixin::ActivityMixin;
 pub use activity_type::ActivityType;
+pub use compose_message::ComposeMessage;
 pub use follower::Follower;
 pub use mail::Mail;
 pub use mail_state::MailState;

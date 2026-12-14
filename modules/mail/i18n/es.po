@@ -154,6 +154,11 @@ msgid "Add Followers"
 msgstr "Añadir seguidores"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__partner_ids
+msgid "Additional Contacts"
+msgstr "Contactos adicionales"
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_form
 msgid "Advanced"
 msgstr "Avanzado"
@@ -189,6 +194,7 @@ msgid "Attachment Count"
 msgstr "Número de archivos adjuntos"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__attachment_ids
 #: model:ir.model.fields,field_description:mail.field_mail_mail__attachment_ids
 #: model:ir.model.fields,field_description:mail.field_mail_message__attachment_ids
 #: model_terms:ir.ui.view,arch_db:mail.mail_message_view_form
@@ -356,6 +362,7 @@ msgid "Content"
 msgstr "Contenido"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__body
 #: model:ir.model.fields,field_description:mail.field_mail_mail__body
 #: model:ir.model.fields,field_description:mail.field_mail_message__body
 msgid "Contents"
@@ -389,6 +396,7 @@ msgstr "Crear una nueva plantilla de correo"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__create_uid
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_followers__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_mail__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_message__create_uid
@@ -402,6 +410,7 @@ msgstr "Creado por"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__create_date
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_followers__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_mail__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_message__create_date
@@ -649,6 +658,11 @@ msgstr ""
 "respuesta no está registrada en el hilo de conversación original."
 
 #. module: mail
+#: model:ir.model,name:mail.model_mail_compose_message
+msgid "Email composition wizard"
+msgstr "Asistente de redacción de correos"
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_mail_form
 msgid "Email message"
 msgstr "Mensaje de correo electrónico"
@@ -828,6 +842,7 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__id
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__id
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__id
 #: model:ir.model.fields,field_description:mail.field_mail_followers__id
 #: model:ir.model.fields,field_description:mail.field_mail_mail__id
 #: model:ir.model.fields,field_description:mail.field_mail_message__id
@@ -915,6 +930,16 @@ msgid "Is Read"
 msgstr "Es leído"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__subtype_is_log
+msgid "Is a log"
+msgstr "Es una nota"
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_compose_message__res_ids
+msgid "JSON list of the records the message is posted on"
+msgstr "Lista JSON de los registros en los que se publica el mensaje"
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__lang
 msgid "Language"
 msgstr "Idioma"
@@ -922,6 +947,7 @@ msgstr "Idioma"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__write_uid
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_followers__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_mail__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_message__write_uid
@@ -935,6 +961,7 @@ msgstr "Última actualización por"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__write_date
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_followers__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_mail__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_message__write_date
@@ -1418,6 +1445,11 @@ msgid "Override author's email"
 msgstr "Reemplazar el correo electrónico del autor"
 
 #. module: mail
+#: model:crisol.grant,name:mail.grant_compose_message_user
+msgid "Own email compositions"
+msgstr "Redacciones de correo propias"
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__parent_id
 msgid "Parent"
 msgstr "Padre"
@@ -1522,7 +1554,13 @@ msgid "Related Document ID"
 msgstr "ID del documento relacionado"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__res_ids
+msgid "Related Document IDs"
+msgstr "ID de los documentos relacionados"
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__res_model
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__model
 #: model:ir.model.fields,field_description:mail.field_mail_mail__model
 #: model:ir.model.fields,field_description:mail.field_mail_message__model
 #: model:ir.model.fields,field_description:mail.field_mail_template__model
@@ -1646,7 +1684,7 @@ msgstr "Enviar ahora"
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__sms
 msgid "Send SMS"
-msgstr ""
+msgstr "Enviar SMS"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__webhook
@@ -1748,6 +1786,7 @@ msgstr ""
 "Planificada: actividades futuras."
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__subject
 #: model:ir.model.fields,field_description:mail.field_mail_mail__subject
 #: model:ir.model.fields,field_description:mail.field_mail_message__subject
 #: model:ir.model.fields,field_description:mail.field_mail_template__subject
@@ -1817,6 +1856,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:mail.field_mail_mail__body_html
 msgid "Text Contents"
 msgstr "Contenidos del texto"
+
+#. module: mail
+#. crisol-python
+#: code:modules/mail/src/services/composer_sending.rs:0
+msgid "The message has no record to be posted on."
+msgstr "El mensaje no tiene un registro en el que publicarse."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_mail__preview
@@ -1956,6 +2001,11 @@ msgid "Upload Document"
 msgstr "Subir documento"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_compose_message__template_id
+msgid "Use template"
+msgstr "Usar plantilla"
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_mail_mail__message_type
 #: model:ir.model.fields,help:mail.field_mail_message__message_type
 msgid ""
@@ -2018,6 +2068,27 @@ msgstr "Semanas"
 #: model:ir.model.fields,help:mail.field_ir_actions_server__state
 msgid "What the action does on each record it runs on."
 msgstr "Lo que hace la acción en cada registro sobre el que se ejecuta."
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_compose_message__subtype_is_log
+msgid ""
+"Whether the message is an internal note (no email) or a message sent to the "
+"recipients"
+msgstr ""
+"Si el mensaje es una nota interna (sin correo) o un mensaje enviado a los "
+"destinatarios"
+
+#. module: mail
+#. crisol-python
+#: code:modules/mail/src/services/composer_sending.rs:0
+msgid "Write a message or attach a file before sending."
+msgstr "Escriba un mensaje o adjunte un archivo antes de enviar."
+
+#. module: mail
+#. crisol-python
+#: code:modules/mail/src/services/template_saving.rs:0
+msgid "Write a subject first: it names the new template."
+msgstr "Escriba primero un asunto: da nombre a la nueva plantilla."
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__sms_number_format

@@ -148,7 +148,14 @@
         <field name="name">Email templates for users</field>
         <field name="model">mail.template</field>
         <field name="group_id" ref="base.group_user"/>
-        <field name="operations">read</field>
+        <field name="operations">read,create</field>
+    </record>
+    <record id="grant_compose_message_user" model="crisol.grant">
+        <field name="name">Own email compositions</field>
+        <field name="model">mail.compose.message</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read,write,create,unlink</field>
+        <field name="scope">own</field>
     </record>
     <record id="grant_template_system" model="crisol.grant">
         <field name="name">Email templates for administrators</field>
