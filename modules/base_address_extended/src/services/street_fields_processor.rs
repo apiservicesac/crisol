@@ -1,16 +1,23 @@
-use crisol_core::{BoxFuture, Value};
+use crisol_core::{BoxFuture, CodeTerm, Value};
 use crisol_module_base::models::Partner;
 use crisol_module_base::services::{AddressFormatProcessor, CompanyCountry};
 use crisol_orm::{Environment, OrmError, ViewProcessor, ViewType};
 use crisol_views::{XmlElement, XmlNode};
 
+use crate::BaseAddressExtendedModule;
+
 pub struct StreetFieldsProcessor;
 
 impl StreetFieldsProcessor {
-    const STREET_PARTS: [(&'static str, &'static str); 3] = [
-        ("street_name", "Street Name"),
-        ("street_number", "House"),
-        ("street_number2", "Door"),
+    pub const STREET_NAME: CodeTerm =
+        CodeTerm::new(BaseAddressExtendedModule::NAME, "Street Name", file!());
+    pub const HOUSE: CodeTerm = CodeTerm::new(BaseAddressExtendedModule::NAME, "House", file!());
+    pub const DOOR: CodeTerm = CodeTerm::new(BaseAddressExtendedModule::NAME, "Door", file!());
+    pub const PLACEHOLDERS: [CodeTerm; 3] = [Self::STREET_NAME, Self::HOUSE, Self::DOOR];
+    const STREET_PARTS: [(&'static str, CodeTerm); 3] = [
+        ("street_name", Self::STREET_NAME),
+        ("street_number", Self::HOUSE),
+        ("street_number2", Self::DOOR),
     ];
 
     async fn apply(
@@ -24,18 +31,26 @@ impl StreetFieldsProcessor {
         }
         let enforce = CompanyCountry::read(environment, "enforce_cities").await?
             == Some(Value::Boolean(true));
-        Self::rewrite(arch, enforce);
+        let placeholders: Vec<(&'static str, String)> = Self::STREET_PARTS
+            .iter()
+            .map(|(name, term)| (*name, environment.translate(term)))
+            .collect();
+        Self::rewrite(arch, enforce, &placeholders);
         Ok(())
     }
 
-    fn rewrite(element: &mut XmlElement, enforce_cities: bool) {
+    fn rewrite(
+        element: &mut XmlElement,
+        enforce_cities: bool,
+        placeholders: &[(&'static str, String)],
+    ) {
         let is_block = element.attribute("class").is_some_and(|classes| {
             classes
                 .split_whitespace()
                 .any(|class| class == AddressFormatProcessor::ADDRESS_CLASS)
         });
         if is_block {
-            Self::rewrite_block(element, enforce_cities);
+            Self::rewrite_block(element, enforce_cities, placeholders);
             return;
         }
         for child in element
@@ -43,11 +58,15 @@ impl StreetFieldsProcessor {
             .iter_mut()
             .filter_map(XmlNode::as_element_mut)
         {
-            Self::rewrite(child, enforce_cities);
+            Self::rewrite(child, enforce_cities, placeholders);
         }
     }
 
-    fn rewrite_block(block: &mut XmlElement, enforce_cities: bool) {
+    fn rewrite_block(
+        block: &mut XmlElement,
+        enforce_cities: bool,
+        placeholders: &[(&'static str, String)],
+    ) {
         let field = |block: &XmlElement, name: &str| {
             block.children.iter().position(|node| {
                 node.as_element().is_some_and(|element| {
@@ -59,10 +78,10 @@ impl StreetFieldsProcessor {
             if let Some(street) = block.children[position].as_element_mut() {
                 street.set_attribute("invisible", "1");
             }
-            for (offset, (name, placeholder)) in Self::STREET_PARTS.iter().enumerate() {
+            for (offset, (name, placeholder)) in placeholders.iter().enumerate() {
                 let mut part = XmlElement::new("field");
                 part.set_attribute("name", *name);
-                part.set_attribute("placeholder", *placeholder);
+                part.set_attribute("placeholder", placeholder.as_str());
                 part.set_attribute("class", "o_address_street");
                 block
                     .children

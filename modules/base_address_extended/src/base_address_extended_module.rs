@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crisol_core::CodeTerm;
 use crisol_macros::module;
 use crisol_orm::{Module, RegistryBuilder};
 
@@ -26,5 +27,9 @@ impl Module for BaseAddressExtendedModule {
         );
         PartnerAddressExtended::register_methods(registry);
         registry.view_processor(Arc::new(StreetFieldsProcessor));
+    }
+
+    fn code_terms(&self) -> Vec<CodeTerm> {
+        StreetFieldsProcessor::PLACEHOLDERS.to_vec()
     }
 }

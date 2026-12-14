@@ -85,6 +85,8 @@ msgid "Created on"
 msgstr "Creado el"
 
 #. module: base_address_extended
+#. crisol-python
+#: code:modules/base_address_extended/src/services/street_fields_processor.rs:0
 #: model:ir.model.fields,field_description:base_address_extended.field_res_company__street_number2
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__street_number2
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__street_number2
@@ -114,6 +116,8 @@ msgstr ""
 "%(street_number2)s: el número de puerta"
 
 #. module: base_address_extended
+#. crisol-python
+#: code:modules/base_address_extended/src/services/street_fields_processor.rs:0
 #: model:ir.model.fields,field_description:base_address_extended.field_res_company__street_number
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__street_number
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__street_number
@@ -156,6 +160,8 @@ msgid "Street Format"
 msgstr "Formato de calle"
 
 #. module: base_address_extended
+#. crisol-python
+#: code:modules/base_address_extended/src/services/street_fields_processor.rs:0
 #: model:ir.model.fields,field_description:base_address_extended.field_res_company__street_name
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__street_name
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__street_name

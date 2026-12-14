@@ -31,6 +31,7 @@ fn declared_terms(root: &Path) -> BTreeMap<String, BTreeSet<String>> {
         ("BaseModule", BaseModule::NAME),
         ("BaseImportModule", BaseImportModule::NAME),
         ("UomModule", UomModule::NAME),
+        ("BaseAddressExtendedModule", BaseAddressExtendedModule::NAME),
         ("ProductModule", ProductModule::NAME),
         ("AnalyticModule", AnalyticModule::NAME),
         ("CertificateModule", CertificateModule::NAME),
