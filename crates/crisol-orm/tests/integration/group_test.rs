@@ -120,3 +120,52 @@ async fn groups_with_counts_sums_and_empty_values_last() {
             .is_err()
     );
 }
+
+#[tokio::test]
+async fn combinations_group_by_several_fields_or_none() {
+    let database =
+        TestDatabase::synchronized("group_combinations", &[&SalesModule], &["sales"]).await;
+    let mut environment = database.environment().await;
+    environment
+        .create(
+            "test.partner",
+            vec![
+                FieldValues::new().with("name", "Acme").with("city", "Lima"),
+                FieldValues::new().with("name", "Acme").with("city", "Lima"),
+                FieldValues::new().with("name", "Beta").with("city", "Lima"),
+                FieldValues::new()
+                    .with("name", "Acme")
+                    .with("city", "Cusco"),
+            ],
+        )
+        .await
+        .unwrap();
+    let combinations = environment
+        .read_group_combinations(
+            "test.partner",
+            &Domain::all(),
+            &[GroupBy::field("city"), GroupBy::field("name")],
+            &[],
+        )
+        .await
+        .unwrap();
+    let found: Vec<(Vec<Value>, i64)> = combinations
+        .into_iter()
+        .map(|combination| (combination.values, combination.count))
+        .collect();
+    assert_eq!(
+        found,
+        vec![
+            (vec![Value::from("Cusco"), Value::from("Acme")], 1),
+            (vec![Value::from("Lima"), Value::from("Acme")], 2),
+            (vec![Value::from("Lima"), Value::from("Beta")], 1),
+        ]
+    );
+    let total = environment
+        .read_group_combinations("test.partner", &Domain::all(), &[], &[])
+        .await
+        .unwrap();
+    assert_eq!(total.len(), 1);
+    assert!(total[0].values.is_empty());
+    assert_eq!(total[0].count, 4);
+}

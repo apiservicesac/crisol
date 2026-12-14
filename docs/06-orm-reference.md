@@ -399,6 +399,7 @@ A `#[model]` type also carries `NAME` (the model, `"sale.order"`) and `TABLE` (`
 - **Services.** The server and the job workers begin environments with `Environment::begin_with(registry, pool, &services)`: `EnvironmentServices` holds the attachment store, the PDF engine, the message translator and the language loader of the process.
 - **Domains in Rust.** Fixed domains use the typed constructors, `Domain::equal("state", json!("draft")).and(Domain::is_in("id", json!(ids)))`, `.or(..)`, `Domain::later_than`, `since` and `until` for moments, and `Domain::condition(path, DomainOperator::X, value)`; JSON domains (`DomainParser`) are for the API and data files.
 - **JSON values.** `Value::from_json(kind, json)` reads API and data JSON into a value of a field kind.
+- **Grouping.** `environment.read_group(model, &domain, &GroupBy::parse("date_order:month")?, &["amount_total"])` answers one `GroupRow` per value, empty values last. `read_group_combinations(model, &domain, &[GroupBy::field("country_id"), GroupBy::field("state")], &aggregates)` groups by several fields at once, one `GroupCombination` per combination of values that has records, ordered field by field; with no field it answers the totals as one combination.
 
 ## Extension points
 

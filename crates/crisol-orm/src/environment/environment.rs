@@ -16,7 +16,7 @@ use crate::records::{
     OnchangeExecutor, SearchExecutor,
 };
 use crate::sql::SqlStatement;
-use crate::{ExternalIdentifierStore, GroupRow, OrmError, RecordSet, Registry};
+use crate::{ExternalIdentifierStore, GroupCombination, GroupRow, OrmError, RecordSet, Registry};
 
 pub struct Environment {
     registry: Arc<Registry>,
@@ -289,6 +289,16 @@ impl Environment {
         aggregates: &[&str],
     ) -> Result<Vec<GroupRow>, OrmError> {
         GroupExecutor::read_group(self, model, domain, group_by, aggregates).await
+    }
+
+    pub async fn read_group_combinations(
+        &mut self,
+        model: &str,
+        domain: &Domain,
+        group_bys: &[GroupBy],
+        aggregates: &[&str],
+    ) -> Result<Vec<GroupCombination>, OrmError> {
+        GroupExecutor::read_combinations(self, model, domain, group_bys, aggregates).await
     }
 
     pub async fn display_names(

@@ -34,7 +34,9 @@ pub use method::{
     ComputeArguments, MethodChain, MethodDefinition, MethodExposure, MethodHandler, NextMethod,
 };
 pub use module::{Module, ModuleDataFile, ModuleMigration, ModuleState, ModuleTranslationFile};
-pub use records::{GroupRow, HtmlSanitizer, RecordSet, SelectionResolver, TransientVacuum};
+pub use records::{
+    GroupCombination, GroupRow, HtmlSanitizer, RecordSet, SelectionResolver, TransientVacuum,
+};
 pub use registry::{
     ChangeObserver, DefaultsProvider, ModelSchema, PrecisionProvider, RecordObserver, Registry,
     RegistryBuilder, RegistryHandle, ViewProcessor, ViewType,

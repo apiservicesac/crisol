@@ -5,7 +5,7 @@ use crisol_core::{
 };
 use sqlx::Row;
 
-use crate::records::{GroupRow, HierarchyResolver, SearchExecutor};
+use crate::records::{GroupCombination, GroupRow, HierarchyResolver, SearchExecutor};
 use crate::sql::{
     RowDecoder, SqlIdentifier, SqlParameters, SqlStatement, TableAlias, TranslatedText,
 };
@@ -21,48 +21,101 @@ impl GroupExecutor {
         group_by: &GroupBy,
         aggregates: &[&str],
     ) -> Result<Vec<GroupRow>, OrmError> {
+        let combinations = Self::read_combinations(
+            environment,
+            model,
+            domain,
+            std::slice::from_ref(group_by),
+            aggregates,
+        )
+        .await?;
+        Ok(combinations
+            .into_iter()
+            .map(|combination| GroupRow {
+                value: combination.values.into_iter().next().unwrap_or(Value::Null),
+                count: combination.count,
+                sums: combination.sums,
+            })
+            .collect())
+    }
+
+    pub(crate) async fn read_combinations(
+        environment: &mut Environment,
+        model: &str,
+        domain: &Domain,
+        group_bys: &[GroupBy],
+        aggregates: &[&str],
+    ) -> Result<Vec<GroupCombination>, OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
-        let field_name = group_by.field_name.as_str();
-        let mut used_fields = vec![field_name];
+        let mut used_fields: Vec<&str> = group_bys
+            .iter()
+            .map(|group_by| group_by.field_name.as_str())
+            .collect();
         used_fields.extend_from_slice(aggregates);
         let access = SearchExecutor::read_access(environment, model, domain, None).await?;
         if let Some(field_access) = environment.field_access(model).await? {
             field_access.ensure_visible(&used_fields)?;
         }
-        let field = schema.field(field_name)?;
-        if !field.has_column() {
-            return Err(
-                CrisolError::InvalidGroupBy(format!("`{field_name}` has no column")).into(),
-            );
-        }
-        let granularity = group_by.granularity_for(&field.kind)?;
         let mut parameters = SqlParameters::new();
-        let mut column = SqlIdentifier::qualified(TableAlias::SEARCH, field_name)?;
-        if field.translation.is_translated() {
-            column = TranslatedText::expression(
-                &column,
-                environment.context().language(),
-                &mut parameters,
-            );
+        let mut grouped = Vec::with_capacity(group_bys.len());
+        for group_by in group_bys {
+            let field_name = group_by.field_name.as_str();
+            let field = schema.field(field_name)?;
+            if !field.has_column() {
+                return Err(
+                    CrisolError::InvalidGroupBy(format!("`{field_name}` has no column")).into(),
+                );
+            }
+            let granularity = group_by.granularity_for(&field.kind)?;
+            let mut column = SqlIdentifier::qualified(TableAlias::SEARCH, field_name)?;
+            if field.translation.is_translated() {
+                column = TranslatedText::expression(
+                    &column,
+                    environment.context().language(),
+                    &mut parameters,
+                );
+            }
+            grouped.push((
+                field,
+                granularity,
+                Self::group_expression(field, &column, granularity)?,
+            ));
         }
-        let group_expression = Self::group_expression(field, &column, granularity)?;
         let sums: Vec<&FieldDefinition> = aggregates
             .iter()
             .map(|name| schema.field(name))
             .collect::<Result<_, _>>()?;
-        let mut selected = vec![
-            format!("{group_expression} AS group_value"),
-            "count(*)".to_owned(),
-        ];
+        let mut selected: Vec<String> = grouped
+            .iter()
+            .enumerate()
+            .map(|(position, (_, _, expression))| format!("{expression} AS group_value_{position}"))
+            .collect();
+        selected.push("count(*)".to_owned());
         for sum_field in &sums {
             selected.push(Self::sum_expression(sum_field)?);
         }
         let domain = &HierarchyResolver::resolve(environment, model, domain).await?;
         let condition =
             SearchExecutor::condition(environment, model, domain, false, &access, &mut parameters)?;
+        let positions: Vec<String> = (1..=grouped.len())
+            .map(|position| position.to_string())
+            .collect();
+        let grouping = if positions.is_empty() {
+            String::new()
+        } else {
+            let ordering: Vec<String> = positions
+                .iter()
+                .map(|position| format!("{position} NULLS LAST"))
+                .collect();
+            format!(
+                " GROUP BY {} ORDER BY {}",
+                positions.join(", "),
+                ordering.join(", ")
+            )
+        };
         let sql = format!(
-            "SELECT {} FROM {} {} WHERE {condition} GROUP BY 1 ORDER BY 1 NULLS LAST",
+            "SELECT {} FROM {} {} WHERE {condition}{grouping}",
             selected.join(", "),
             SqlIdentifier::quote(&schema.table)?,
             TableAlias::SEARCH
@@ -70,29 +123,33 @@ impl GroupExecutor {
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
             .await?;
-        let mut groups = Vec::with_capacity(rows.len());
+        let count_position = grouped.len();
+        let mut combinations = Vec::with_capacity(rows.len());
         for row in &rows {
-            let value = match granularity {
-                Some(_) => row
-                    .try_get::<Option<String>, _>(0)?
-                    .map(Value::Text)
-                    .unwrap_or(Value::Null),
-                None => RowDecoder::decode(row, 0, &field.kind)?,
-            };
+            let mut values = Vec::with_capacity(grouped.len());
+            for (position, (field, granularity, _)) in grouped.iter().enumerate() {
+                values.push(match granularity {
+                    Some(_) => row
+                        .try_get::<Option<String>, _>(position)?
+                        .map(Value::Text)
+                        .unwrap_or(Value::Null),
+                    None => RowDecoder::decode(row, position, &field.kind)?,
+                });
+            }
             let mut totals = BTreeMap::new();
             for (position, sum_field) in sums.iter().enumerate() {
                 totals.insert(
                     sum_field.name.clone(),
-                    RowDecoder::decode(row, position + 2, &sum_field.kind)?,
+                    RowDecoder::decode(row, count_position + 1 + position, &sum_field.kind)?,
                 );
             }
-            groups.push(GroupRow {
-                value,
-                count: row.try_get(1)?,
+            combinations.push(GroupCombination {
+                values,
+                count: row.try_get(count_position)?,
                 sums: totals,
             });
         }
-        Ok(groups)
+        Ok(combinations)
     }
 
     fn group_expression(
