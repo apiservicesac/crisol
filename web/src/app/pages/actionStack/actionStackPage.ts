@@ -34,7 +34,11 @@ import type { StackScreen, StackScreenKind } from './stackScreen';
     }
     @for (screen of screenSwitch.screens(); track screen.key) {
       @let shown = screen.key === screenSwitch.shown()?.key;
-      <div [class]="shown ? 'contents' : 'hidden'" [attr.data-screen]="shown ? 'shown' : 'loading'">
+      <div
+        [class]="shown ? 'contents' : 'hidden'"
+        [attr.data-screen]="shown ? 'shown' : 'loading'"
+        [attr.aria-busy]="!screenSwitch.isReady(screen.key)"
+      >
         @switch (screen.kind) {
           @case ('home') {
             <crisol-home-page />
