@@ -37,6 +37,7 @@ export function provideFormWidgets(): Provider {
       import('./binary/attachmentPreviewWidget').then((module) => module.AttachmentPreviewWidget),
     binary,
     boolean_toggle: () => import('./basic/booleanToggleWidget').then((module) => module.BooleanToggleWidget),
+    float_time: () => import('./basic/floatTimeWidget').then((module) => module.FloatTimeWidget),
     char_lookup: () => import('./basic/charLookupWidget').then((module) => module.CharLookupWidget),
     code: () => import('./basic/codeWidget').then((module) => module.CodeWidget),
     color: () => import('./basic/colorWidget').then((module) => module.ColorWidget),

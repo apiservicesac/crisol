@@ -1,3 +1,4 @@
+import { FloatTime } from './floatTime';
 import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import type { FieldValue } from '../api/types/fieldValue';
@@ -26,6 +27,9 @@ export class FieldFormatter {
     const field = presentation.field;
     if (presentation.widget === FieldWidgetName.BinarySize && typeof value === 'number') {
       return this.sizes.format(value);
+    }
+    if (presentation.widget === FieldWidgetName.FloatTime && typeof value === 'number') {
+      return FloatTime.format(value);
     }
     if (field.type === 'boolean') {
       return this.transloco.translate(value ? 'common.yes' : 'common.no');

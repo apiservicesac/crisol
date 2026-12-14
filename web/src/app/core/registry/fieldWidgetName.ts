@@ -4,6 +4,7 @@ export enum FieldWidgetName {
   BinarySize = 'binary_size',
   BooleanToggle = 'boolean_toggle',
   ColorPicker = 'color_picker',
+  FloatTime = 'float_time',
   ImageMimetype = 'image_mimetype',
   Many2manyTags = 'many2many_tags',
   Many2oneAvatar = 'many2one_avatar',
