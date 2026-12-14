@@ -42,9 +42,9 @@ use crate::routes::{
 use crate::services::{
     AdditionalIdentifiers, AdditionalIdentifiersCheck, AddressFormatProcessor, ApiKeyDuration,
     AttachmentDetailsExtension, AttachmentRule, BaseUrlRecorder, BranchSharedData,
-    DecimalPrecisions, DefaultValues, DeviceTracker, FieldAccessLink, IdentityCheck,
-    LanguageActivation, MetadataGeneration, MetadataVersion, NewUserGroups, PartnerMerge,
-    PasswordReset, RecordCreateHandler, RecordDuplicateHandler, RecordUpdateHandler,
+    CurrentSettingsDefaults, DecimalPrecisions, DefaultValues, DeviceTracker, FieldAccessLink,
+    IdentityCheck, LanguageActivation, MetadataGeneration, MetadataVersion, NewUserGroups,
+    PartnerMerge, PasswordReset, RecordCreateHandler, RecordDuplicateHandler, RecordUpdateHandler,
     ReportRenderer, ServerActionHandlers, ServerActionRunner, SessionDetails, UserIdentity,
     UserSettingsCreator, VatLabelProcessor, WebhookHandler,
 };
@@ -208,6 +208,7 @@ impl BaseModule {
         registry.change_observer(Arc::new(FieldAccessLink));
         registry.defaults_provider(Arc::new(NewUserGroups));
         registry.defaults_provider(Arc::new(DefaultValues));
+        registry.defaults_provider(Arc::new(CurrentSettingsDefaults));
         registry.record_observer(Arc::new(LanguageActivation));
         registry.record_observer(Arc::new(UserSettingsCreator));
         registry.record_observer(Arc::new(AdditionalIdentifiersCheck));

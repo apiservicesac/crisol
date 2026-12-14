@@ -221,6 +221,19 @@ async fn settings_install_and_uninstall_modules_while_the_server_runs() {
     )
     .await;
     assert_eq!(current["result"]["module_notes"], json!(true));
+    let (status, created, _) = request(
+        &router,
+        "/api/v1/models/res.config.settings/create",
+        Some(&cookie),
+        json!({ "values": {}, "fields": ["module_notes"] }),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{created}");
+    assert_eq!(
+        created["record"]["module_notes"],
+        json!(true),
+        "a new settings record starts from the current settings"
+    );
 
     save_notes_setting(&router, &cookie, false).await;
     let (status, _, _) = request(

@@ -1,11 +1,16 @@
 {
   "body": {
     "values": {
+      "active_user_count": 2,
+      "company_count": 1,
       "company_id": [
         1,
         "My Company"
       ],
-      "company_name": "My Company"
+      "company_informations": "",
+      "company_name": "My Company",
+      "language_count": 2,
+      "module_sms": false
     }
   },
   "request": "POST /api/v1/models/res.config.settings/onchange {\"values\":{}}",
