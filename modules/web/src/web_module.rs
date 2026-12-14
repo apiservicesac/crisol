@@ -11,10 +11,17 @@ pub struct WebModule;
 impl Module for WebModule {
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(ReportLayout::definition());
-        registry.model(DocumentLayout::definition().onchange(
-            &DocumentLayout::ONCHANGE_FIELDS,
-            DocumentLayout::ONCHANGE_METHOD,
-        ));
+        registry.model(
+            DocumentLayout::definition()
+                .onchange(
+                    &DocumentLayout::ONCHANGE_FIELDS,
+                    DocumentLayout::ONCHANGE_METHOD,
+                )
+                .onchange(
+                    &DocumentLayout::LOGO_ONCHANGE_FIELDS,
+                    DocumentLayout::LOGO_ONCHANGE_METHOD,
+                ),
+        );
         DocumentLayout::register_methods(registry);
         registry.extend(UserSettingsColorScheme::extension());
         registry.extend(UserColorScheme::extension());

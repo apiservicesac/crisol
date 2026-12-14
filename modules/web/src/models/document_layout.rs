@@ -8,7 +8,7 @@ use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet, SearchOptio
 use serde_json::{Value as Json, json};
 
 use super::ReportLayout;
-use crate::services::DocumentLayoutPreview;
+use crate::services::{DocumentLayoutPreview, LogoColors};
 
 #[model(
     name = "base.document.layout",
@@ -62,6 +62,25 @@ pub struct DocumentLayout {
     )]
     pub report_layout_id: Many2one<ReportLayout>,
     #[field(
+        string = "Logo Primary Color",
+        compute = "compute_logo_primary_color",
+        depends = ["logo", "company_id"]
+    )]
+    pub logo_primary_color: Option<String>,
+    #[field(
+        string = "Logo Secondary Color",
+        compute = "compute_logo_secondary_color",
+        depends = ["logo", "company_id"]
+    )]
+    pub logo_secondary_color: Option<String>,
+    #[field(
+        string = "Custom Colors",
+        help = "The colors differ from those of the logo",
+        compute = "compute_custom_colors",
+        depends = ["logo_primary_color", "logo_secondary_color", "primary_color", "secondary_color"]
+    )]
+    pub custom_colors: bool,
+    #[field(
         string = "Preview",
         text,
         compute = "compute_preview",
@@ -87,6 +106,97 @@ pub struct DocumentLayout {
 impl DocumentLayout {
     pub const ONCHANGE_FIELDS: [&'static str; 1] = ["report_layout_id"];
     pub const ONCHANGE_METHOD: &'static str = "onchange_report_layout_id";
+    pub const LOGO_ONCHANGE_FIELDS: [&'static str; 1] = ["logo"];
+    pub const LOGO_ONCHANGE_METHOD: &'static str = "onchange_logo";
+
+    #[api(private)]
+    async fn compute_logo_primary_color(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
+        let _ = records;
+        Self::logo_colors(environment, &arguments, |colors| colors.primary).await
+    }
+
+    #[api(private)]
+    async fn compute_logo_secondary_color(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
+        let _ = records;
+        Self::logo_colors(environment, &arguments, |colors| colors.secondary).await
+    }
+
+    async fn logo_colors(
+        environment: &mut Environment,
+        arguments: &Json,
+        pick: fn(LogoColors) -> String,
+    ) -> Result<Json, OrmError> {
+        let mut colors = Vec::new();
+        for record in ComputeArguments::records(arguments) {
+            colors.push(
+                LogoColors::of_record(environment, record)
+                    .await?
+                    .map_or(Json::Bool(false), |logo| Json::from(pick(logo))),
+            );
+        }
+        Ok(Json::Array(colors))
+    }
+
+    #[api(private)]
+    async fn compute_custom_colors(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
+        let _ = (environment, records);
+        let same = |record: &Json, color: &str, logo: &str| {
+            let logo = record.get(logo).and_then(Json::as_str);
+            logo.is_none()
+                || record
+                    .get(color)
+                    .and_then(Json::as_str)
+                    .map(str::to_lowercase)
+                    == logo.map(str::to_lowercase)
+        };
+        Ok(Json::Array(
+            ComputeArguments::records(&arguments)
+                .iter()
+                .map(|record| {
+                    Json::Bool(
+                        !(same(record, "primary_color", "logo_primary_color")
+                            && same(record, "secondary_color", "logo_secondary_color")),
+                    )
+                })
+                .collect(),
+        ))
+    }
+
+    #[api(private)]
+    async fn onchange_logo(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
+        let _ = records;
+        let values = ComputeArguments::values(&arguments);
+        let Some(logo) = values
+            .get("logo")
+            .and_then(Json::as_str)
+            .filter(|logo| !logo.is_empty())
+        else {
+            return Ok(json!({}));
+        };
+        let record = json!({ "logo": logo });
+        Ok(match LogoColors::of_record(environment, &record).await? {
+            Some(colors) => {
+                json!({ "primary_color": colors.primary, "secondary_color": colors.secondary })
+            }
+            None => json!({}),
+        })
+    }
 
     #[api(private)]
     async fn compute_preview(

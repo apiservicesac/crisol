@@ -136,6 +136,11 @@ msgid "Custom"
 msgstr ""
 
 #. module: web
+#: model:ir.model.fields,field_description:web.field_base_document_layout__custom_colors
+msgid "Custom Colors"
+msgstr ""
+
+#. module: web
 #: model:ir.model.fields.selection,name:web.selection__res_users__color_scheme__dark
 #: model:ir.model.fields.selection,name:web.selection__res_users_settings__color_scheme__dark
 msgid "Dark"
@@ -241,6 +246,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:web.external_layout_striped
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout
 msgid "Logo"
+msgstr ""
+
+#. module: web
+#: model:ir.model.fields,field_description:web.field_base_document_layout__logo_primary_color
+msgid "Logo Primary Color"
+msgstr ""
+
+#. module: web
+#: model:ir.model.fields,field_description:web.field_base_document_layout__logo_secondary_color
+msgid "Logo Secondary Color"
 msgstr ""
 
 #. module: web
@@ -359,6 +374,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:web.field_base_document_layout__font
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout
 msgid "Text"
+msgstr ""
+
+#. module: web
+#: model:ir.model.fields,help:web.field_base_document_layout__custom_colors
+msgid "The colors differ from those of the logo"
 msgstr ""
 
 #. module: web

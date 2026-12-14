@@ -139,6 +139,11 @@ msgid "Custom"
 msgstr "Personalizado"
 
 #. module: web
+#: model:ir.model.fields,field_description:web.field_base_document_layout__custom_colors
+msgid "Custom Colors"
+msgstr "Colores personalizados"
+
+#. module: web
 #: model:ir.model.fields.selection,name:web.selection__res_users__color_scheme__dark
 #: model:ir.model.fields.selection,name:web.selection__res_users_settings__color_scheme__dark
 msgid "Dark"
@@ -245,6 +250,16 @@ msgstr "Claro"
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout
 msgid "Logo"
 msgstr "Logotipo"
+
+#. module: web
+#: model:ir.model.fields,field_description:web.field_base_document_layout__logo_primary_color
+msgid "Logo Primary Color"
+msgstr "Color primario del logotipo"
+
+#. module: web
+#: model:ir.model.fields,field_description:web.field_base_document_layout__logo_secondary_color
+msgid "Logo Secondary Color"
+msgstr "Color secundario del logotipo"
 
 #. module: web
 #: model:ir.model.fields.selection,name:web.selection__base_document_layout__font__montserrat
@@ -363,6 +378,11 @@ msgstr "Impuesto 18%"
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout
 msgid "Text"
 msgstr "Texto"
+
+#. module: web
+#: model:ir.model.fields,help:web.field_base_document_layout__custom_colors
+msgid "The colors differ from those of the logo"
+msgstr "Los colores difieren de los del logotipo"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.view_base_document_layout

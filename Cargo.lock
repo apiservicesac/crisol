@@ -890,6 +890,7 @@ dependencies = [
  "crisol-security",
  "crisol-testkit",
  "crisol-transport",
+ "image",
  "lopdf",
  "serde_json",
  "tokio",

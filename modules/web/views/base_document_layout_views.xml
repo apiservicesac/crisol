@@ -17,6 +17,9 @@
                         <field name="logo" string="Logo" widget="image"/>
                         <field name="primary_color" widget="color"/>
                         <field name="secondary_color" widget="color"/>
+                        <field name="logo_primary_color" invisible="1"/>
+                        <field name="logo_secondary_color" invisible="1"/>
+                        <field name="custom_colors" widget="reset_logo_colors" nolabel="1" invisible="not custom_colors or not logo"/>
                         <field name="company_details" string="Address"/>
                         <field name="report_header" string="Tagline" placeholder="e.g. Global Business Solutions"/>
                         <field name="report_footer" string="Footer" placeholder="Write your phone, email, bank account, tax ID, ..."/>
