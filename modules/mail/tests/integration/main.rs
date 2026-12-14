@@ -1,4 +1,5 @@
 pub mod access_test;
+pub mod activity_plan_test;
 pub mod activity_test;
 pub mod blacklist_test;
 pub mod chatter_data_test;

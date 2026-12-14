@@ -53,6 +53,7 @@ msgstr "Activado por defecto en la suscripción."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__active
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan__active
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__active
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__active
 #: model:ir.model.fields,field_description:mail.field_mail_template__active
@@ -60,8 +61,10 @@ msgid "Active"
 msgstr "Activo"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan__template_ids
 #: model:ir.ui.menu,name:mail.menu_mail_activities_section
 #: model:mail.message.subtype,name:mail.mt_activities
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_search
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_tree
@@ -70,6 +73,11 @@ msgstr "Activo"
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_pivot
 msgid "Activities"
 msgstr "Actividades"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
+msgid "Activities To Create"
+msgstr "Actividades por crear"
 
 #. module: mail
 #: model:crisol.grant,name:mail.grant_activity_assigned
@@ -115,6 +123,19 @@ msgid "Activity Overview"
 msgstr "Visión general de las actividades"
 
 #. module: mail
+#: model:ir.model,name:mail.model_mail_activity_plan
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
+msgid "Activity Plan"
+msgstr "Plan de actividades"
+
+#. module: mail
+#: model:ir.actions.act_window,name:mail.mail_activity_plan_action
+#: model:ir.ui.menu,name:mail.menu_mail_activity_plan
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_list
+msgid "Activity Plans"
+msgstr "Planes de actividades"
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
 msgid "Activity Settings"
 msgstr "Ajustes de la actividad"
@@ -130,6 +151,8 @@ msgstr "Estado de la actividad"
 #: model:ir.model,name:mail.model_mail_activity_type
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_type_id
 #: model:ir.model.fields,field_description:mail.field_mail_activity__activity_type_id
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__activity_type_id
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__activity_type_id
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
 msgid "Activity Type"
 msgstr "Tipo de actividad"
@@ -139,6 +162,41 @@ msgstr "Tipo de actividad"
 #: model:ir.ui.menu,name:mail.menu_mail_activity_type
 msgid "Activity Types"
 msgstr "Tipos de actividad"
+
+#. module: mail
+#: model:crisol.grant,name:mail.grant_mail_activity_plan_template_system
+msgid "Activity plan steps for administrators"
+msgstr "Pasos de planes de actividades para administradores"
+
+#. module: mail
+#: model:crisol.grant,name:mail.grant_mail_activity_plan_template_user
+msgid "Activity plan steps for users"
+msgstr "Pasos de planes de actividades para usuarios"
+
+#. module: mail
+#: model:ir.model,name:mail.model_mail_activity_plan_template
+msgid "Activity plan template"
+msgstr "Plantilla de plan de actividades"
+
+#. module: mail
+#: model:crisol.grant,name:mail.grant_mail_activity_plan_system
+msgid "Activity plans for administrators"
+msgstr "Planes de actividades para administradores"
+
+#. module: mail
+#: model:crisol.grant,name:mail.grant_mail_activity_plan_user
+msgid "Activity plans for users"
+msgstr "Planes de actividades para usuarios"
+
+#. module: mail
+#: model:ir.model,name:mail.model_mail_activity_schedule
+msgid "Activity schedule plan Wizard"
+msgstr "Asistente para programar actividades"
+
+#. module: mail
+#: model:crisol.grant,name:mail.grant_mail_activity_schedule_user
+msgid "Activity scheduling for users"
+msgstr "Programación de actividades para usuarios"
 
 #. module: mail
 #: model:crisol.grant,name:mail.grant_activity_type_system
@@ -186,6 +244,11 @@ msgid "Advanced"
 msgstr "Avanzado"
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__delay_from__after_plan_date
+msgid "After Plan Date"
+msgstr "Después de la fecha del plan"
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity__activity_decoration__warning
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__decoration_type__warning
 msgid "Alert"
@@ -197,11 +260,13 @@ msgid "An internal note, posted without notifying anyone"
 msgstr "Una nota interna, publicada sin notificar a nadie"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan__res_model
 #: model:ir.model.fields,field_description:mail.field_mail_template__model_id
 msgid "Applies to"
 msgstr "Aplica a"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_search
 #: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_view_search
@@ -210,10 +275,27 @@ msgid "Archived"
 msgstr "Archivado"
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__responsible_type__on_demand
+msgid "Ask at launch"
+msgstr "Preguntar al iniciar"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__plan_on_demand_user_id
+msgid "Assigned To"
+msgstr "Asignado a"
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__user_id
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__responsible_id
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__activity_user_id
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
 msgid "Assigned to"
 msgstr "Asignado a"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__responsible_type
+msgid "Assignment"
+msgstr "Asignación"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__message_attachment_count
@@ -274,6 +356,11 @@ msgstr "Notificación automatizada dirigida"
 #: model:ir.model.fields,field_description:mail.field_mail_activity__automated
 msgid "Automated activity"
 msgstr "Actividad automatizada"
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__delay_from__before_plan_date
+msgid "Before Plan Date"
+msgstr "Antes de la fecha del plan"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_company__is_blacklisted
@@ -378,6 +465,18 @@ msgid "Choose the model the template applies to first."
 msgstr "Primero elija el modelo al que se aplica la plantilla."
 
 #. module: mail
+#. crisol-python
+#: code:modules/mail/src/models/activity_schedule.rs:0
+msgid "Choose the type of the activity to schedule."
+msgstr "Elija el tipo de la actividad a programar."
+
+#. module: mail
+#. crisol-python
+#: code:modules/mail/src/services/activity_plans.rs:0
+msgid "Choose who does the activities the plan asks for at launch."
+msgstr "Elija quién hará las actividades que el plan pregunta al iniciar."
+
+#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Comma-separated carbon copy recipients addresses"
 msgstr "Direcciones de destinatarios en copia separadas por comas"
@@ -415,6 +514,11 @@ msgstr "Comentario"
 #: model_terms:ir.ui.view,arch_db:mail.view_message_search
 msgid "Comments"
 msgstr "Comentarios"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan__company_id
+msgid "Company"
+msgstr "Compañía"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_remove_view_form
@@ -493,7 +597,19 @@ msgid "Create a new mail template"
 msgstr "Crear una nueva plantilla de correo"
 
 #. module: mail
+#: model:ir.actions.act_window,help:mail.mail_activity_plan_action
+msgid ""
+"Create an activity plan: a list of activities scheduled together on a "
+"document"
+msgstr ""
+"Cree un plan de actividades: una lista de actividades que se programan "
+"juntas en un documento"
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__create_uid
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan__create_uid
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__create_uid
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__create_uid
@@ -511,6 +627,9 @@ msgstr "Creado por"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__create_date
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan__create_date
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__create_date
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__create_date
@@ -584,11 +703,17 @@ msgstr ""
 "- correo electrónico (usa email_from o el correo electrónico)"
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__responsible_type__other
+msgid "Default user"
+msgstr "Usuario predeterminado"
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__delay_from
 msgid "Delay Type"
 msgstr "Tipo de retraso"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_unit
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__delay_unit
 msgid "Delay units"
 msgstr "Unidades de retraso"
@@ -619,6 +744,7 @@ msgstr ""
 "llena, se pondrá el nombre en su lugar."
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 #: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_remove_view_form
 msgid "Discard"
@@ -653,6 +779,11 @@ msgid "Document Followers"
 msgstr "Seguidores del documento"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__res_ids
+msgid "Document IDs"
+msgstr "ID de los documentos"
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__res_model_id
 msgid "Document Model"
 msgstr "Modelo de documento"
@@ -677,6 +808,7 @@ msgstr "Fecha de finalización"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__date_deadline
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__date_deadline
 msgid "Due Date"
 msgstr "Fecha de vencimiento"
 
@@ -948,6 +1080,11 @@ msgid "Gateway"
 msgstr "Puerta de enlace"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__has_on_demand_responsible
+msgid "Has on demand responsible"
+msgstr "Tiene responsable a pedido"
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__hidden
 msgid "Hidden"
 msgstr "Oculto"
@@ -968,6 +1105,9 @@ msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__id
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan__id
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__id
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__id
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__id
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__id
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__id
@@ -1053,6 +1193,11 @@ msgid "Internal Only"
 msgstr "Solo interno"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_count
+msgid "Interval"
+msgstr "Intervalo"
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_mail__failure_type__mail_email_invalid
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__mail_email_invalid
 msgid "Invalid email address"
@@ -1093,6 +1238,11 @@ msgid "Is a note"
 msgstr "Es una nota"
 
 #. module: mail
+#: model:ir.model.fields,help:mail.field_mail_activity_schedule__res_ids
+msgid "JSON list of the records"
+msgstr "Lista JSON de los registros"
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_mail_compose_message__res_ids
 msgid "JSON list of the records the message is posted on"
 msgstr "Lista JSON de los registros en los que se publica el mensaje"
@@ -1104,6 +1254,9 @@ msgstr "Idioma"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__write_uid
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan__write_uid
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__write_uid
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__write_uid
@@ -1121,6 +1274,9 @@ msgstr "Última actualización por"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__write_date
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan__write_date
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__write_date
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__write_date
@@ -1142,6 +1298,7 @@ msgid "Linked to"
 msgstr "Vinculado a"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 #: model_terms:ir.ui.view,arch_db:mail.view_server_action_form_mail
@@ -1347,6 +1504,7 @@ msgid "Missing email address"
 msgstr "Dirección de correo electrónico faltante"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__res_model
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__res_model
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__res_model
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
@@ -1375,6 +1533,7 @@ msgid "Multi Actions"
 msgstr "Acciones múltiples"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan__name
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__name
 #: model:ir.model.fields,field_description:mail.field_mail_followers__name
 #: model:ir.model.fields,field_description:mail.field_mail_template__name
@@ -1464,6 +1623,8 @@ msgstr "Correo normalizado"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_note
 #: model:ir.model.fields,field_description:mail.field_mail_activity__note
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__note
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__note
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__mail_post_method__note
 #: model:mail.message.subtype,name:mail.mt_note
 msgid "Note"
@@ -1667,6 +1828,17 @@ msgstr ""
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__category__phonecall
 msgid "Phonecall"
 msgstr "Llamada telefónica"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__plan_id
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__plan_id
+msgid "Plan"
+msgstr "Plan"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__plan_date
+msgid "Plan Date"
+msgstr "Fecha del plan"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity__state__planned
@@ -1875,10 +2047,21 @@ msgstr "Guardar"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__delay_count
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
 msgid "Schedule"
 msgstr "Programar"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
+msgid "Schedule Activity"
+msgstr "Programar actividad"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
+msgid "Schedule a single activity or choose a plan"
+msgstr "Programe una sola actividad o elija un plan"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__scheduled_date
@@ -1960,6 +2143,7 @@ msgid "Sent"
 msgstr "Enviado"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__sequence
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__sequence
 #: model:ir.model.fields,field_description:mail.field_mail_message_subtype__sequence
 msgid "Sequence"
@@ -2005,6 +2189,15 @@ msgid ""
 msgstr ""
 "Especificar un modelo si la actividad debería ser específica para un modelo "
 "y no estar disponible cuando se gestionan actividades para otros modelos."
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_activity_plan__res_model
+msgid ""
+"Specify a model if the plan should only be available for it; leave empty for"
+" every document"
+msgstr ""
+"Indique un modelo si el plan solo debe estar disponible para él; déjelo "
+"vacío para todos los documentos"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__state
@@ -2066,6 +2259,9 @@ msgstr "Subtipo"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__summary
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__summary
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__plan_summary
+#: model:ir.model.fields,field_description:mail.field_mail_activity_schedule__summary
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_tree
 msgid "Summary"
 msgstr "Resumen"
@@ -2118,6 +2314,17 @@ msgstr "El mensaje no tiene un registro en el que publicarse."
 #: model:ir.model.fields,help:mail.field_mail_message__preview
 msgid "The message without its tags, cut to its first characters."
 msgstr "El mensaje sin sus etiquetas, recortado a sus primeros caracteres."
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
+msgid "The plan schedules these activities:"
+msgstr "El plan programa estas actividades:"
+
+#. module: mail
+#. crisol-python
+#: code:modules/mail/src/services/activity_plans.rs:0
+msgid "The plan «%s» has been started"
+msgstr "Se inició el plan «%s»"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_partner_view_form_blacklist
@@ -2227,6 +2434,11 @@ msgstr "Valores de seguimiento"
 #: model:ir.model.fields,field_description:mail.field_mail_message__tracking_value_ids
 msgid "Tracking values"
 msgstr "Valores de seguimiento"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
+msgid "Trigger"
+msgstr "Activador"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__state
@@ -2400,6 +2612,7 @@ msgid "after previous activity deadline"
 msgstr "después de la fecha límite de actividad anterior"
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__delay_unit__days
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__delay_unit__days
 msgid "days"
 msgstr "días"
@@ -2428,9 +2641,15 @@ msgid "e.g. Discuss Proposal"
 msgstr "p. ej. Hablar sobre la propuesta"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
 #: model_terms:ir.ui.view,arch_db:mail.view_server_action_form_mail
 msgid "e.g. Discuss proposal"
 msgstr "p. ej. Discutir la propuesta"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
+msgid "e.g. Onboarding"
+msgstr "p. ej. Incorporación"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
@@ -2443,11 +2662,18 @@ msgid "e.g. They asked to receive our emails again"
 msgstr "p. ej. Pidió volver a recibir nuestros correos"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_activity_plan_view_form
+msgid "e.g. res.partner"
+msgstr "p. ej. res.partner"
+
+#. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__delay_unit__months
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__delay_unit__months
 msgid "months"
 msgstr "meses"
 
 #. module: mail
+#: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__delay_unit__weeks
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__delay_unit__weeks
 msgid "weeks"
 msgstr "semanas"

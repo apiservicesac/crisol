@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="mail_activity_plan_view_list" model="ir.ui.view">
+        <field name="name">mail.activity.plan.view.list</field>
+        <field name="model">mail.activity.plan</field>
+        <field name="arch" type="xml">
+            <list string="Activity Plans">
+                <field name="name"/>
+                <field name="res_model" optional="show"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="mail_activity_plan_view_form" model="ir.ui.view">
+        <field name="name">mail.activity.plan.view.form</field>
+        <field name="model">mail.activity.plan</field>
+        <field name="arch" type="xml">
+            <form string="Activity Plan">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Onboarding"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="res_model" placeholder="e.g. res.partner"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="company_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Activities To Create" name="activities">
+                            <field name="template_ids" nolabel="1">
+                                <list string="Activities" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="activity_type_id"/>
+                                    <field name="summary"/>
+                                    <field name="responsible_type"/>
+                                    <field name="responsible_id" invisible="responsible_type != 'other'" required="responsible_type == 'other'"/>
+                                    <field name="delay_count"/>
+                                    <field name="delay_unit"/>
+                                    <field name="delay_from"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="mail_activity_plan_action" model="ir.actions.act_window">
+        <field name="name">Activity Plans</field>
+        <field name="path">activity-plans</field>
+        <field name="res_model">mail.activity.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Create an activity plan: a list of activities scheduled together on a document</field>
+    </record>
+    <record id="mail_activity_schedule_view_form" model="ir.ui.view">
+        <field name="name">mail.activity.schedule.view.form</field>
+        <field name="model">mail.activity.schedule</field>
+        <field name="arch" type="xml">
+            <form string="Schedule Activity">
+                <field name="res_model" invisible="1"/>
+                <field name="res_ids" invisible="1"/>
+                <field name="has_on_demand_responsible" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="plan_id" placeholder="Schedule a single activity or choose a plan"/>
+                        <field name="plan_date" invisible="not plan_id" required="plan_id"/>
+                        <field name="plan_on_demand_user_id" invisible="not has_on_demand_responsible" required="has_on_demand_responsible"/>
+                        <field name="activity_type_id" invisible="plan_id" required="not plan_id"/>
+                        <field name="summary" invisible="plan_id" placeholder="e.g. Discuss proposal"/>
+                    </group>
+                    <group>
+                        <field name="date_deadline" invisible="plan_id"/>
+                        <field name="activity_user_id" invisible="plan_id"/>
+                    </group>
+                </group>
+                <field name="note" invisible="plan_id" placeholder="Log a note..."/>
+                <div invisible="not plan_id">
+                    <p class="text-muted">The plan schedules these activities:</p>
+                    <field name="plan_summary" nolabel="1"/>
+                </div>
+                <footer>
+                    <button string="Schedule" name="action_schedule_activities" type="object" class="btn-primary" invisible="plan_id"/>
+                    <button string="Schedule" name="action_schedule_plan" type="object" class="btn-primary" invisible="not plan_id"/>
+                    <button string="Discard" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</crisol>

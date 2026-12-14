@@ -126,6 +126,12 @@
         <field name="action_id" ref="mail_activity_action"/>
         <field name="sequence" type="int">10</field>
     </record>
+    <record id="menu_mail_activity_plan" model="ir.ui.menu">
+        <field name="name">Activity Plans</field>
+        <field name="parent_id" ref="menu_mail_activities_section"/>
+        <field name="action_id" ref="mail_activity_plan_action"/>
+        <field name="sequence" type="int">30</field>
+    </record>
     <record id="menu_mail_activity_type" model="ir.ui.menu">
         <field name="name">Activity Types</field>
         <field name="parent_id" ref="menu_mail_activities_section"/>

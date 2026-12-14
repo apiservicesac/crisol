@@ -8,12 +8,13 @@ use crisol_orm::{Module, RegistryBuilder};
 
 use crate::jobs::{MailQueueJob, ScheduledMessagesJob};
 use crate::models::{
-    Activity, ActivityMixin, ActivityType, Blacklist, BlacklistRemove, ComposeMessage, Follower,
-    Mail, MailTemplate, MailThread, Message, MessageSubtype, Notification, ScheduledMessage,
-    ServerActionMail, ThreadBlacklist, TrackingValue, UserNotificationPreference,
+    Activity, ActivityMixin, ActivityPlan, ActivityPlanTemplate, ActivitySchedule, ActivityType,
+    Blacklist, BlacklistRemove, ComposeMessage, Follower, Mail, MailTemplate, MailThread, Message,
+    MessageSubtype, Notification, ScheduledMessage, ServerActionMail, ThreadBlacklist,
+    TrackingValue, UserNotificationPreference,
 };
 use crate::services::{
-    ActivityCompletion, ActivityObserver, ActivityScheduleHandler, BlacklistEntries,
+    ActivityCompletion, ActivityObserver, ActivityPlans, ActivityScheduleHandler, BlacklistEntries,
     BlacklistNormalizer, ComposerSending, FollowersAddHandler, FollowersRemoveHandler,
     MailPostHandler, MailQueueTrigger, TemplateContextualAction, TemplateSaving, ThreadObserver,
 };
@@ -45,6 +46,9 @@ impl Module for MailModule {
         registry.model(Notification::definition());
         registry.model(ActivityType::definition());
         registry.model(Activity::definition());
+        registry.model(ActivityPlan::definition());
+        registry.model(ActivityPlanTemplate::definition());
+        registry.model(ActivitySchedule::definition());
         registry.model(Mail::definition());
         registry.model(ScheduledMessage::definition());
         registry.model(MailTemplate::definition());
@@ -65,6 +69,7 @@ impl Module for MailModule {
         MailThread::register_methods(registry);
         ActivityMixin::register_methods(registry);
         Activity::register_methods(registry);
+        ActivitySchedule::register_methods(registry);
         Notification::register_methods(registry);
         Mail::register_methods(registry);
         ScheduledMessage::register_methods(registry);
@@ -92,6 +97,8 @@ impl Module for MailModule {
         terms.push(TemplateSaving::NO_SUBJECT);
         terms.push(TemplateContextualAction::NO_MODEL);
         terms.extend(BlacklistEntries::MESSAGES);
+        terms.extend(ActivityPlans::MESSAGES);
+        terms.push(ActivitySchedule::NO_TYPE);
         terms
     }
 }

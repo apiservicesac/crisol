@@ -192,4 +192,35 @@
         <field name="scope">related</field>
         <field name="related_field">res_id</field>
     </record>
+    <record id="grant_mail_activity_plan_user" model="crisol.grant">
+        <field name="name">Activity plans for users</field>
+        <field name="model">mail.activity.plan</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_mail_activity_plan_system" model="crisol.grant">
+        <field name="name">Activity plans for administrators</field>
+        <field name="model">mail.activity.plan</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_mail_activity_plan_template_user" model="crisol.grant">
+        <field name="name">Activity plan steps for users</field>
+        <field name="model">mail.activity.plan.template</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_mail_activity_plan_template_system" model="crisol.grant">
+        <field name="name">Activity plan steps for administrators</field>
+        <field name="model">mail.activity.plan.template</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_mail_activity_schedule_user" model="crisol.grant">
+        <field name="name">Activity scheduling for users</field>
+        <field name="model">mail.activity.schedule</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read,write,create,unlink</field>
+        <field name="scope">own</field>
+    </record>
 </crisol>

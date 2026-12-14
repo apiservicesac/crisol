@@ -47,6 +47,10 @@ Mentions are explicit: the composer sends the partners chosen after `@` as `part
 
 Creating an activity (write access to the record, or as its assignee) makes the assignee follow the record and, when someone else assigned it, posts a `user_notification` message telling the assignee in their inbox or by email ("<user> has just assigned you the following activity"). `action_done` and `action_feedback` (`{"feedback"}`) log "<type> done: <summary>" with the original note and the feedback under the Activities subtype, then archive the activity with its done date. Cancel deletes it. The activity plans, chaining and suggested next activities are not there.
 
+## Activity plans
+
+`mail.activity.plan` lists activities to schedule together (`mail.activity.plan.template`: type, summary, note, someone fixed or asked at launch, and a delay of days, weeks or months before or after the plan date); its `res_model` limits it to one kind of document. The chatter's Activities button opens `mail.activity.schedule` for the record: without a plan it schedules one activity (type, summary, note, deadline, user; `action_schedule_activities`), with one it shows the activities and their dates (`plan_summary`), asks for the date and for the user when a step is asked at launch, and `action_schedule_plan` (`ActivityPlans::launch`) creates them and notes on the record that the plan started. Administrators keep the plans in Settings ▸ Technical ▸ Activities ▸ Activity Plans.
+
 ## Access
 
 Messages, followers and activities follow their record through the permission engine's `related` scope on the record reference `res_id` (`docs/08-permissions.md`): reading the record lets one read them, writing it lets one create, change and delete them. On top of that, users read the messages they wrote or received, write and delete the activities assigned to them, and read and mark their own notifications; tracking values follow their message. Administrators manage everything. The chatter's methods check the user's access to the record, then read and write as the superuser.

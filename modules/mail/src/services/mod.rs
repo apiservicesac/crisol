@@ -1,6 +1,7 @@
 mod activity_completion;
 mod activity_groups;
 mod activity_observer;
+mod activity_plans;
 mod activity_states;
 mod activity_summary;
 mod blacklist_entries;
@@ -41,6 +42,7 @@ mod tracking_values;
 pub use activity_completion::ActivityCompletion;
 pub use activity_groups::ActivityGroups;
 pub use activity_observer::ActivityObserver;
+pub use activity_plans::{ActivityPlanStep, ActivityPlans};
 pub use activity_states::ActivityStates;
 pub use activity_summary::ActivitySummary;
 pub use blacklist_entries::BlacklistEntries;

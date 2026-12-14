@@ -1,5 +1,8 @@
 mod activity;
 mod activity_mixin;
+mod activity_plan;
+mod activity_plan_template;
+mod activity_schedule;
 mod activity_type;
 mod blacklist;
 mod blacklist_remove;
@@ -22,6 +25,9 @@ mod user_notification_preference;
 
 pub use activity::Activity;
 pub use activity_mixin::ActivityMixin;
+pub use activity_plan::ActivityPlan;
+pub use activity_plan_template::ActivityPlanTemplate;
+pub use activity_schedule::ActivitySchedule;
 pub use activity_type::ActivityType;
 pub use blacklist::Blacklist;
 pub use blacklist_remove::BlacklistRemove;
