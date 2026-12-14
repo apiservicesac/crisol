@@ -15,6 +15,9 @@
         <field name="model">phone.blacklist</field>
         <field name="arch" type="xml">
             <form string="Add a phone number in the blacklist">
+                <header>
+                    <button name="action_unblacklist" string="Unblacklist" type="object" invisible="not active or not id"/>
+                </header>
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <group>

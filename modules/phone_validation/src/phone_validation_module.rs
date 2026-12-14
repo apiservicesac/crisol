@@ -15,7 +15,10 @@ pub struct PhoneValidationModule;
 impl Module for PhoneValidationModule {
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(MailThreadPhone::definition());
-        registry.model(PhoneBlacklist::definition());
+        registry.model(PhoneBlacklist::definition().onchange(
+            &PhoneBlacklist::ONCHANGE_FIELDS,
+            PhoneBlacklist::ONCHANGE_METHOD,
+        ));
         registry.model(PhoneBlacklistRemove::definition());
         registry.extend(
             ModelExtension::new(PhoneBlacklist::NAME)
@@ -29,6 +32,7 @@ impl Module for PhoneValidationModule {
         MailThreadPhone::register_methods(registry);
         PartnerPhone::register_methods(registry);
         PhoneBlacklistRemove::register_methods(registry);
+        PhoneBlacklist::register_methods(registry);
         registry.record_observer(Arc::new(PhoneBlacklistNormalizer));
     }
 
