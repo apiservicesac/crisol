@@ -786,5 +786,11 @@
     "daysLate": "{{count}} d",
     "today": "Today",
     "schedule": "Schedule {{type}}"
+  },
+  "users": {
+    "user": "User",
+    "login": "Login",
+    "newPassword": "New password",
+    "newPasswordOf": "New password of {{name}}"
   }
 }

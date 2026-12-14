@@ -8,6 +8,8 @@ import { Confirmation } from '../../design/confirmDialog/confirmation';
 import { ToastStore } from '../../core/feedback/toastStore';
 import type { GearAction } from '../controlPanel/gearMenu';
 import type { ListSelection } from './listSelection';
+import { ActionService } from '../../core/actions/actionService';
+import { ActionResolver } from '../../core/router/actionResolver';
 
 type BulkOperation = 'duplicate' | 'archive' | 'unarchive' | 'delete';
 
@@ -36,6 +38,9 @@ export function injectBulkActions(source: BulkActionsSource) {
   const toastStore = inject(ToastStore);
   const confirmation = inject(Confirmation);
   const errorReporter = inject(ErrorReporter);
+  const actionService = inject(ActionService);
+  const actionResolver = inject(ActionResolver);
+  const boundPrefix = 'action:';
 
   const mutation = injectMutation<BulkOperation, Error, BulkRequest>(() => ({
     mutationFn: async ({ operation, ids }) => {
@@ -79,11 +84,24 @@ export function injectBulkActions(source: BulkActionsSource) {
       },
       ...(source.creatable() ? [action('duplicate', 'copy')] : []),
       ...(source.archivable() ? [action('archive', 'archive'), action('unarchive', 'unarchive')] : []),
+      ...actionResolver.boundTo(source.model()).map((bound): GearAction => ({
+        value: `${boundPrefix}${String(bound.id)}`,
+        label: bound.name,
+        icon: 'arrowRight',
+        disabled: noSelection,
+      })),
       ...(source.deletable() ? [action('delete', 'trash')] : []),
     ];
   });
 
   const run = async (value: string): Promise<void> => {
+    if (value.startsWith(boundPrefix)) {
+      const bound = actionResolver.byId(Number(value.slice(boundPrefix.length)));
+      if (bound) {
+        await actionService.openAction(bound, [...source.selection.ids()]);
+      }
+      return;
+    }
     if (value !== 'duplicate' && value !== 'archive' && value !== 'unarchive' && value !== 'delete') {
       return;
     }

@@ -49,6 +49,8 @@ export function provideFormWidgets(): Provider {
     many2many_tags: tags,
     phone: link,
     priority: () => import('./basic/priorityWidget').then((module) => module.PriorityWidget),
+    change_password_users: () =>
+      import('./users/changePasswordUsersWidget').then((module) => module.ChangePasswordUsersWidget),
     selection_badge: () => import('./basic/selectionBadgeWidget').then((module) => module.SelectionBadgeWidget),
     timezone_mismatch: () =>
       import('../../../addons/base/widgets/timezoneMismatchWidget').then((module) => module.TimezoneMismatchWidget),

@@ -2,9 +2,18 @@ import { ActionContext } from './actionContext';
 
 describe('ActionContext', () => {
   it('reads and writes default values', () => {
-    const context = new ActionContext({ default_is_company: true, default_ids: [1], other: 2 });
-    expect(context.defaults()).toEqual({ is_company: true });
-    expect(context.withDefaults({ parent_id: 5 }).defaults()).toEqual({ is_company: true, parent_id: 5 });
+    const context = new ActionContext({
+      default_is_company: true,
+      default_tag_ids: [1, 3],
+      default_bad: [{}],
+      other: 2,
+    });
+    expect(context.defaults()).toEqual({ is_company: true, tag_ids: [1, 3] });
+    expect(context.withDefaults({ parent_id: 5 }).defaults()).toEqual({
+      is_company: true,
+      tag_ids: [1, 3],
+      parent_id: 5,
+    });
     expect(ActionContext.of('not a dict').values).toEqual({});
   });
 
@@ -12,6 +21,12 @@ describe('ActionContext', () => {
     const context = new ActionContext({ active_id_field: 'user_id' });
     expect(context.withActiveId(2).values).toEqual({ active_id_field: 'user_id', default_user_id: 2 });
     expect(context.withActiveId(null)).toBe(context);
+  });
+
+  it('gives a bound wizard every record selected in a list', () => {
+    const context = new ActionContext({ active_ids_field: 'user_ids' });
+    expect(context.withActiveIds([2, 5]).values).toEqual({ active_ids_field: 'user_ids', default_user_ids: [2, 5] });
+    expect(context.withActiveIds([])).toBe(context);
   });
 
   it('filters the records pointing at the record an action was opened from', () => {

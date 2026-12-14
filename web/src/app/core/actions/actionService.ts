@@ -66,8 +66,9 @@ export class ActionService {
     }
   }
 
-  async openAction(action: WindowAction, activeId: number | null = null): Promise<void> {
-    const context = new ActionContext(action.context).withActiveId(activeId).values;
+  async openAction(action: WindowAction, active: number | readonly number[] | null = null): Promise<void> {
+    const activeIds = active === null ? [] : typeof active === 'number' ? [active] : active;
+    const context = new ActionContext(action.context).withActiveIds(activeIds).values;
     await this.run(
       {
         type: MethodActionType.window,

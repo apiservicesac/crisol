@@ -17,7 +17,11 @@ export class ActionContext {
     const values: RecordValues = {};
     for (const [key, value] of Object.entries(this.values)) {
       const isFieldValue =
-        typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' || value === null;
+        typeof value === 'string' ||
+        typeof value === 'number' ||
+        typeof value === 'boolean' ||
+        value === null ||
+        (Array.isArray(value) && value.every((item) => typeof item === 'number'));
       if (key.startsWith(ActionContext.defaultPrefix) && isFieldValue) {
         values[key.slice(ActionContext.defaultPrefix.length)] = value;
       }
@@ -34,8 +38,21 @@ export class ActionContext {
   }
 
   withActiveId(activeId: number | null): ActionContext {
+    return this.withActiveIds(activeId === null ? [] : [activeId]);
+  }
+
+  withActiveIds(activeIds: readonly number[]): ActionContext {
     const field = this.values['active_id_field'];
-    return typeof field === 'string' && activeId !== null ? this.withDefaults({ [field]: activeId }) : this;
+    const listField = this.values['active_ids_field'];
+    const [first] = activeIds;
+    const defaults: RecordValues = {};
+    if (typeof field === 'string' && first !== undefined) {
+      defaults[field] = first;
+    }
+    if (typeof listField === 'string' && activeIds.length > 0) {
+      defaults[listField] = [...activeIds];
+    }
+    return Object.keys(defaults).length > 0 ? this.withDefaults(defaults) : this;
   }
 
   activeDomain(record: { model: string; id: number } | null): Domain {
