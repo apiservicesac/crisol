@@ -150,6 +150,7 @@
         <field name="priority">8</field>
         <field name="arch" type="xml">
             <list string="Contacts" multi_edit="1">
+                <field name="is_company" column_invisible="True"/>
                 <field name="image_128" widget="image"/>
                 <field name="complete_name" string="Name"/>
                 <field name="vat" optional="hide" readonly="1"/>
@@ -171,6 +172,7 @@
         <field name="priority">1</field>
         <field name="arch" type="xml">
             <kanban>
+                <field name="is_company" invisible="1"/>
                 <field name="image_128"/>
                 <field name="complete_name"/>
                 <field name="email"/>

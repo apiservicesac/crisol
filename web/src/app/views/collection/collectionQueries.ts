@@ -1,3 +1,4 @@
+import { ArchElementReader } from '../../core/arch/archElementReader';
 import type { Signal } from '@angular/core';
 import type { RecordApi } from '../../core/api/recordApi';
 import type { Domain } from '../../core/api/types/domain';
@@ -54,6 +55,11 @@ export class CollectionQueries {
       }
       for (const dependency of column.field.depends ?? []) {
         names.add(FieldPath.root(dependency));
+      }
+    }
+    for (const element of ArchElementReader.children(arch)) {
+      if (element.tag === 'field' && element.attrs['column_invisible'] !== undefined && element.attrs['name']) {
+        names.add(element.attrs['name']);
       }
     }
     return [...names].filter((name) => fields[name] !== undefined);

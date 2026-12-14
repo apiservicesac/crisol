@@ -14,6 +14,7 @@ import { RowHandle } from './rowHandle';
 import { RelatedTags } from '../../shared/relatedTags';
 import { BooleanCell } from './booleanCell';
 import type { ListColumn } from '../listColumn';
+import { CompanyRecord } from '../../shared/companyRecord';
 
 type CellPresentation =
   'avatar' | 'checkbox' | 'editableCheckbox' | 'toggle' | 'color' | 'priority' | 'badge' | 'tags' | 'handle' | 'text';
@@ -28,7 +29,7 @@ type CellPresentation =
       }
       @case ('avatar') {
         <span class="flex min-w-0 items-center gap-2.5">
-          <crisol-avatar size="md" [name]="text()" [src]="imageUrl()" />
+          <crisol-avatar size="md" [name]="text()" [src]="imageUrl()" [company]="company()" />
           <span class="truncate">{{ text() }}</span>
         </span>
       }
@@ -84,6 +85,7 @@ export class ListCell {
     () => !this.first() && ['char', 'text'].includes(this.column().field.type) && this.column().widget === null,
   );
   protected readonly value = computed(() => this.record()[this.column().name]);
+  protected readonly company = computed(() => CompanyRecord.is(this.record()));
   protected readonly badgeTone = computed(() => DecorationTone.of(this.column().node, this.record()));
   protected readonly text = computed(() =>
     this.formatter.format(this.value(), this.column().presentation, this.record()),

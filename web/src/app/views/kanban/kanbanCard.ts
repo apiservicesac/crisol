@@ -21,6 +21,7 @@ import { MimetypeIcon } from '../../design/icon/mimetypeIcon';
 import { ArchElementReader } from '../../core/arch/archElementReader';
 import { DecorationTone } from '../shared/decorationTone';
 import { RelatedTags } from '../shared/relatedTags';
+import { CompanyRecord } from '../shared/companyRecord';
 
 export interface CardField {
   name: string;
@@ -51,6 +52,7 @@ export class KanbanCard {
   private readonly contentUrls = inject(ContentUrls);
   readonly model = input.required<string>();
   readonly record = input.required<ServerRecord>();
+  protected readonly company = computed(() => CompanyRecord.is(this.record()));
   readonly fields = input.required<CardField[]>();
   readonly buttons = input<ArchElement[]>([]);
   readonly compact = input(false);

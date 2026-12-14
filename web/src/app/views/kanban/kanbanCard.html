@@ -6,7 +6,7 @@
   (click)="openable() && opened.emit()"
 >
   @if (hasPortrait()) {
-    <crisol-avatar [size]="compact() ? 'card' : 'kanban'" [name]="title()" [src]="imageUrl()" />
+    <crisol-avatar [size]="compact() ? 'card' : 'kanban'" [name]="title()" [src]="imageUrl()" [company]="company()" />
   } @else if (typeIcon(); as icon) {
     <span class="grid size-11 place-items-center rounded-md bg-sunken text-muted" aria-hidden="true">
       <crisol-icon [name]="icon" [size]="22" [strokeWidth]="1.5" />

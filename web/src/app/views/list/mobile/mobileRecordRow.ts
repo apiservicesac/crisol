@@ -10,6 +10,7 @@ import type { ListColumn } from '../listColumn';
 import { ServerJson } from '../../../core/api/serverJson';
 import { DecorationTone } from '../../shared/decorationTone';
 import { RelatedTags } from '../../shared/relatedTags';
+import { CompanyRecord } from '../../shared/companyRecord';
 
 @Component({
   selector: 'crisol-mobile-record-row',
@@ -22,7 +23,7 @@ import { RelatedTags } from '../../shared/relatedTags';
       (click)="opened.emit()"
     >
       @if (hasPortrait()) {
-        <crisol-avatar class="row-span-3" size="card" [name]="title()" [src]="imageUrl()" />
+        <crisol-avatar class="row-span-3" size="card" [name]="title()" [src]="imageUrl()" [company]="company()" />
       }
       <b class="truncate font-semibold">{{ title() }}</b>
       <span>
@@ -52,6 +53,7 @@ export class MobileRecordRow {
   private readonly formatter = inject(FieldFormatter);
   private readonly contentUrls = inject(ContentUrls);
   readonly record = input.required<ServerRecord>();
+  protected readonly company = computed(() => CompanyRecord.is(this.record()));
   readonly columns = input.required<ListColumn[]>();
   readonly mutedWhen = input<string | undefined>(undefined);
   protected readonly muted = computed(() => ExpressionEvaluator.evaluateModifier(this.mutedWhen(), this.record()));

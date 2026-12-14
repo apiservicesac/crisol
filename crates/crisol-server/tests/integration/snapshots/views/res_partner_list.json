@@ -8,6 +8,14 @@
       "children": [
         {
           "attrs": {
+            "column_invisible": "{\"value\":true}",
+            "name": "is_company"
+          },
+          "children": [],
+          "tag": "field"
+        },
+        {
+          "attrs": {
             "name": "image_128",
             "widget": "image"
           },
