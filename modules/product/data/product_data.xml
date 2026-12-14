@@ -6,7 +6,6 @@
         </record>
         <record id="list0" model="product.pricelist">
             <field name="name">Default</field>
-            <field name="currency_id" ref="base.USD"/>
             <field name="sequence" type="int">1</field>
         </record>
     </data>

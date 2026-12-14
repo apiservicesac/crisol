@@ -1,6 +1,10 @@
 use chrono::{DateTime, Utc};
 use crisol_core::typed::Many2one;
-use crisol_macros::model;
+use crisol_macros::{methods, model};
+use crisol_orm::{ComputeArguments, Environment, OrmError, RecordSet};
+use serde_json::Value as Json;
+
+use crate::services::PricelistRuleText;
 use crisol_module_base::models::Company;
 
 use super::{Category, Pricelist, Product, Template};
@@ -86,4 +90,51 @@ pub struct PricelistItem {
     pub price_min_margin: f64,
     #[field(string = "Max. Price Margin", digits = (16, 2), default = 0.0, help = "Specify the maximum amount of margin over the base price.")]
     pub price_max_margin: f64,
+    #[field(
+        string = "Applied On",
+        compute = "compute_name",
+        depends = ["applied_on", "categ_id", "product_tmpl_id", "product_id"]
+    )]
+    pub name: Option<String>,
+    #[field(
+        string = "Price",
+        compute = "compute_price_text",
+        depends = ["compute_price", "fixed_price", "percent_price", "base", "price_discount", "price_surcharge", "pricelist_id"]
+    )]
+    pub price: Option<String>,
+}
+
+#[methods]
+impl PricelistItem {
+    #[api(private)]
+    async fn compute_name(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
+        let _ = records;
+        let mut names = Vec::new();
+        for rule in ComputeArguments::records(&arguments) {
+            names.push(Json::String(
+                PricelistRuleText::applies_to(environment, rule).await?,
+            ));
+        }
+        Ok(Json::Array(names))
+    }
+
+    #[api(private)]
+    async fn compute_price_text(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: Json,
+    ) -> Result<Json, OrmError> {
+        let _ = records;
+        let mut prices = Vec::new();
+        for rule in ComputeArguments::records(&arguments) {
+            prices.push(Json::String(
+                PricelistRuleText::price(environment, rule).await?,
+            ));
+        }
+        Ok(Json::Array(prices))
+    }
 }

@@ -8,7 +8,9 @@ use crate::models::{
     Attribute, AttributeValue, Category, PartnerPricelist, Pricelist, PricelistItem, Product,
     Supplierinfo, Tag, Template, TemplateAttributeLine, TemplateAttributeValue,
 };
-use crate::services::{CategoryNames, PricelistEngine, VariantObserver};
+use crate::services::{
+    CategoryNames, PricelistEngine, PricelistRuleText, ProductDefaults, VariantObserver,
+};
 
 pub struct ProductModule;
 
@@ -29,11 +31,17 @@ impl Module for ProductModule {
         registry.extend(PartnerPricelist::extension());
         Product::register_methods(registry);
         Pricelist::register_methods(registry);
+        PricelistItem::register_methods(registry);
         registry.record_observer(Arc::new(VariantObserver));
         registry.record_observer(Arc::new(CategoryNames));
+        registry.defaults_provider(Arc::new(ProductDefaults));
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {
-        vec![PricelistEngine::LOOP]
+        [
+            vec![PricelistEngine::LOOP],
+            PricelistRuleText::MESSAGES.to_vec(),
+        ]
+        .concat()
     }
 }

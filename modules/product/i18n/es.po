@@ -15,6 +15,18 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: product
+#. crisol-python
+#: code:modules/product/src/services/pricelist_rule_text.rs:0
+msgid "%s with %s% discount and %s extra fee"
+msgstr "%s con %s% de descuento y %s de cargo adicional"
+
+#. module: product
+#. crisol-python
+#: code:modules/product/src/services/pricelist_rule_text.rs:0
+msgid "%s% discount"
+msgstr "%s% de descuento"
+
+#. module: product
 #: model:ir.model.fields,help:product.field_product_attribute__create_variant
 msgid ""
 "- Instantly: All possible variants are created as soon as the attribute and its values are added to a product.\n"
@@ -78,6 +90,8 @@ msgid "All"
 msgstr "Todos"
 
 #. module: product
+#. crisol-python
+#: code:modules/product/src/services/pricelist_rule_text.rs:0
 #: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__applied_on__3_global
 msgid "All Products"
 msgstr "Todos los productos"
@@ -88,12 +102,19 @@ msgid "Allow customers to set their own value"
 msgstr "Permite que los clientes indiquen su propio valor"
 
 #. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__name
+#: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
+msgid "Applied On"
+msgstr "Aplicado en"
+
+#. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__applied_on
 msgid "Apply On"
 msgstr "Aplicar a"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_attribute_view_form
+#: model_terms:ir.ui.view,arch_db:product.product_normal_form_view
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_search_view
@@ -198,6 +219,12 @@ msgid "Category"
 msgstr "Categoría"
 
 #. module: product
+#. crisol-python
+#: code:modules/product/src/services/pricelist_rule_text.rs:0
+msgid "Category: %s"
+msgstr "Categoría: %s"
+
+#. module: product
 #: model:ir.model.fields,field_description:product.field_product_category__child_id
 msgid "Child Categories"
 msgstr "Categorías hijas"
@@ -241,11 +268,18 @@ msgid "Complete Name"
 msgstr "Nombre completo"
 
 #. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
+msgid "Conditions"
+msgstr "Condiciones"
+
+#. module: product
 #: model:ir.model,name:product.model_res_partner
 msgid "Contact"
 msgstr "Contacto"
 
 #. module: product
+#. crisol-python
+#: code:modules/product/src/services/pricelist_rule_text.rs:0
 #: model:ir.model.fields,field_description:product.field_product_product__standard_price
 #: model:ir.model.fields,field_description:product.field_product_template__standard_price
 #: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__base__standard_price
@@ -425,6 +459,7 @@ msgid "Formula"
 msgstr "Fórmula"
 
 #. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_normal_form_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 msgid "General Information"
 msgstr "Información general"
@@ -530,6 +565,7 @@ msgid "International Article Number used for product identification."
 msgstr "Número internacional de artículo usado para identificar el producto."
 
 #. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_normal_form_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 msgid "Inventory"
 msgstr "Inventario"
@@ -608,6 +644,8 @@ msgid "Never"
 msgstr "Nunca"
 
 #. module: product
+#. crisol-python
+#: code:modules/product/src/services/pricelist_rule_text.rs:0
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__base_pricelist_id
 #: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__base__pricelist
 msgid "Other Pricelist"
@@ -634,9 +672,15 @@ msgid "Pills"
 msgstr "Píldoras"
 
 #. module: product
+#: model:ir.model.fields,field_description:product.field_product_pricelist_item__price
 #: model_terms:ir.ui.view,arch_db:product.product_template_kanban_view
 msgid "Price"
 msgstr "Precio"
+
+#. module: product
+#: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
+msgid "Price Computation"
+msgstr "Cálculo del precio"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__price_discount
@@ -681,6 +725,7 @@ msgstr "Nombre de la lista de precios"
 
 #. module: product
 #: model:ir.model,name:product.model_product_pricelist_item
+#: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
 msgid "Pricelist Rule"
 msgstr "Regla de lista de precios"
 
@@ -731,6 +776,7 @@ msgstr "Listas de precios para usuarios"
 #: model:ir.model,name:product.model_product_template
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__product_tmpl_id
 #: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__applied_on__1_product
+#: model_terms:ir.ui.view,arch_db:product.product_normal_form_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_search_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_tree_view
@@ -817,6 +863,7 @@ msgstr "Tipo de producto"
 #: model:ir.model,name:product.model_product_product
 #: model:ir.model.fields,field_description:product.field_product_supplierinfo__product_id
 #: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__applied_on__0_product_variant
+#: model_terms:ir.ui.view,arch_db:product.product_normal_form_view
 msgid "Product Variant"
 msgstr "Variante del producto"
 
@@ -978,10 +1025,13 @@ msgid "Sales Description"
 msgstr "Descripción de venta"
 
 #. module: product
+#. crisol-python
+#: code:modules/product/src/services/pricelist_rule_text.rs:0
 #: model:ir.model.fields,field_description:product.field_product_product__list_price
 #: model:ir.model.fields,field_description:product.field_product_product__lst_price
 #: model:ir.model.fields,field_description:product.field_product_template__list_price
 #: model:ir.model.fields.selection,name:product.selection__product_pricelist_item__base__list_price
+#: model_terms:ir.ui.view,arch_db:product.product_normal_form_view
 #: model_terms:ir.ui.view,arch_db:product.product_product_tree_view
 #: model_terms:ir.ui.view,arch_db:product.product_template_tree_view
 msgid "Sales Price"
@@ -1202,6 +1252,7 @@ msgstr "Precio unitario"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute_value__name
+#: model:ir.model.fields,field_description:product.field_product_template_attribute_value__name
 msgid "Value"
 msgstr "Valor"
 
@@ -1238,6 +1289,12 @@ msgstr "Creación de variantes"
 #: model:ir.model.fields,field_description:product.field_product_product__price_extra
 msgid "Variant Price Extra"
 msgstr "Precio adicional de la variante"
+
+#. module: product
+#. crisol-python
+#: code:modules/product/src/services/pricelist_rule_text.rs:0
+msgid "Variant: %s"
+msgstr "Variante: %s"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view

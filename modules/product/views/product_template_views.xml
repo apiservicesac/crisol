@@ -68,9 +68,15 @@
                     <div class="oe_title">
                         <label for="name" string="Product"/>
                         <h1><field name="name" placeholder="e.g. Cheese Burger"/></h1>
-                        <div>
-                            <field name="sale_ok"/><label for="sale_ok"/>
-                            <field name="purchase_ok"/><label for="purchase_ok"/>
+                        <div name="options">
+                            <span class="d-inline-flex">
+                                <field name="sale_ok"/>
+                                <label for="sale_ok"/>
+                            </span>
+                            <span class="d-inline-flex">
+                                <field name="purchase_ok"/>
+                                <label for="purchase_ok"/>
+                            </span>
                         </div>
                     </div>
                     <notebook>
@@ -158,6 +164,59 @@
                 <field name="standard_price" optional="show"/>
                 <field name="barcode" optional="hide"/>
             </list>
+        </field>
+    </record>
+    <record id="product_normal_form_view" model="ir.ui.view">
+        <field name="name">product.product.form</field>
+        <field name="model">product.product</field>
+        <field name="arch" type="xml">
+            <form string="Product Variant">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name" string="Product"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                        <field name="product_template_attribute_value_ids" widget="many2many_tags" readonly="1"/>
+                        <div name="options">
+                            <span class="d-inline-flex">
+                                <field name="sale_ok"/>
+                                <label for="sale_ok"/>
+                            </span>
+                            <span class="d-inline-flex">
+                                <field name="purchase_ok"/>
+                                <label for="purchase_ok"/>
+                            </span>
+                        </div>
+                    </div>
+                    <notebook>
+                        <page string="General Information" name="general_information">
+                            <group>
+                                <group name="group_general">
+                                    <field name="active" invisible="1"/>
+                                    <field name="product_tmpl_id" string="Product"/>
+                                    <field name="type" readonly="1"/>
+                                    <field name="uom_id" readonly="1"/>
+                                    <field name="categ_id" readonly="1"/>
+                                </group>
+                                <group name="group_standard_price">
+                                    <field name="lst_price" string="Sales Price"/>
+                                    <field name="price_extra"/>
+                                    <field name="standard_price"/>
+                                    <field name="default_code"/>
+                                    <field name="barcode"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Inventory" name="inventory">
+                            <group>
+                                <field name="weight"/>
+                                <field name="volume"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
         </field>
     </record>
     <record id="product_normal_action" model="ir.actions.act_window">
