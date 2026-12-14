@@ -1,6 +1,6 @@
 use crisol_core::Value;
 use crisol_module_base::models::User;
-use crisol_module_base::services::ConfigParameters;
+use crisol_module_base::services::DatabaseSecret;
 use crisol_orm::{Environment, OrmError};
 use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha256;
@@ -9,12 +9,10 @@ use sha2::Sha256;
 pub struct MailCodeKey;
 
 impl MailCodeKey {
-    pub const SECRET_PARAMETER: &'static str = "database.secret";
     pub const SCOPE: &'static str = "auth_totp_mail-code";
-    pub const SECRET_BYTES: usize = 32;
 
     pub async fn of(environment: &mut Environment, user_id: i64) -> Result<Vec<u8>, OrmError> {
-        let secret = Self::database_secret(environment).await?;
+        let secret = DatabaseSecret::value(environment).await?;
         let rows = environment
             .as_superuser(async |environment| {
                 environment
@@ -37,25 +35,5 @@ impl MailCodeKey {
         })?;
         mac.update(format!("{}:{user_id}:{login}:{login_date}", Self::SCOPE).as_bytes());
         Ok(mac.finalize().into_bytes().to_vec())
-    }
-
-    async fn database_secret(environment: &mut Environment) -> Result<String, OrmError> {
-        environment
-            .as_superuser(async |environment| {
-                if let Some(secret) =
-                    ConfigParameters::get_str(environment, Self::SECRET_PARAMETER).await?
-                {
-                    return Ok(secret);
-                }
-                let mut bytes = [0u8; Self::SECRET_BYTES];
-                getrandom::fill(&mut bytes).map_err(|error| {
-                    OrmError::Core(crisol_core::CrisolError::Internal(error.to_string()))
-                })?;
-                let secret: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
-                ConfigParameters::set_str(environment, Self::SECRET_PARAMETER, Some(&secret))
-                    .await?;
-                Ok(secret)
-            })
-            .await
     }
 }

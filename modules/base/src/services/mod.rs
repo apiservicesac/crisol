@@ -48,8 +48,8 @@ pub use server_actions::{
     ServerActionHandlers, ServerActionRunner, WebhookHandler,
 };
 pub use settings::{
-    BaseUrlRecorder, ConfigParameters, CurrentSettingsDefaults, DefaultValues, GeneralSettings,
-    SettingKind, SettingsField, SettingsValues,
+    BaseUrlRecorder, ConfigParameters, CurrentSettingsDefaults, DatabaseSecret, DefaultValues,
+    GeneralSettings, SettingKind, SettingsField, SettingsValues,
 };
 pub use users::{
     ApiKeyDuration, ApiKeyIssuer, DeviceRevocation, DeviceTracker, GroupImplication, IdentityCheck,

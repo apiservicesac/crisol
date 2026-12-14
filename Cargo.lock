@@ -950,7 +950,6 @@ dependencies = [
  "crisol-security",
  "crisol-testkit",
  "crisol-transport",
- "getrandom 0.4.3",
  "hmac",
  "serde_json",
  "sha2",

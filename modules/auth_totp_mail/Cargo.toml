@@ -17,7 +17,6 @@ crisol-module-base.workspace = true
 crisol-module-mail.workspace = true
 crisol-orm.workspace = true
 crisol-security.workspace = true
-getrandom.workspace = true
 hmac.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
