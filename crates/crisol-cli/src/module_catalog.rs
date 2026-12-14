@@ -11,6 +11,7 @@ use crisol_module_base_address_extended::BaseAddressExtendedModule;
 use crisol_module_base_import::BaseImportModule;
 use crisol_module_bus::BusModule;
 use crisol_module_certificate::CertificateModule;
+use crisol_module_digest::DigestModule;
 use crisol_module_l10n_pe::L10nPeModule;
 use crisol_module_mail::MailModule;
 use crisol_module_phone_validation::PhoneValidationModule;
@@ -41,6 +42,7 @@ impl ModuleCatalog {
             Arc::new(AnalyticModule),
             Arc::new(CertificateModule),
             Arc::new(PortalModule),
+            Arc::new(DigestModule),
             Arc::new(MailModule),
             Arc::new(AuthSignupModule),
             Arc::new(PhoneValidationModule),

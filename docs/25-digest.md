@@ -1,0 +1,8 @@
+# 25 · KPI digests (`digest`)
+
+Periodic emails with the key figures of the company. Settings ▸ General Settings ▸ Statistics turns them on and picks the default digest; Settings ▸ Technical ▸ Emails ▸ Digest Emails lists them.
+
+- `digest.digest` has recipients (internal users), a periodicity (daily, weekly, monthly, quarterly), the next mailing date, a company, a state (activated or deactivated) and one boolean field per figure. The module brings *Your Periodic Digest* (weekly, to the administrator) with *Connected Users* and *Messages Sent*. Users subscribe or unsubscribe themselves from the form; *Send Now* sends at once.
+- A figure is a `DigestKpi` contributed with `DigestKpis::register`: the boolean field that turns it on, its label and how to count it for a company between two moments. Apps add their own (revenue, new leads…) by extending `digest.digest` with a `kpi_*` field and registering a `DigestKpi`. `DigestKpis::figures` counts each figure turned on over the last 24 hours, 7 days and 30 days, with the change against the period before.
+- `DigestSender::send` emails every recipient the template `digest.digest_mail_main` with the figures, the next `digest.tip` the user has not received (and may see, by its group) and an unsubscribe link, then moves the next mailing date by the periodicity. The job `digest.send_due` (cron *Digest Emails*, daily) sends the activated digests that are due.
+- `GET /digest/{id}/unsubscribe?user_id=&token=` takes the user off the digest; the token is an HMAC of the digest and the user with the database secret (`DatabaseSecret`), compared in constant time.

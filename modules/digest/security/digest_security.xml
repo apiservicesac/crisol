@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="grant_digest_digest_user" model="crisol.grant">
+        <field name="name">Digests for users</field>
+        <field name="model">digest.digest</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_digest_digest_system" model="crisol.grant">
+        <field name="name">Digests for administrators</field>
+        <field name="model">digest.digest</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_digest_tip_user" model="crisol.grant">
+        <field name="name">Digest tips for users</field>
+        <field name="model">digest.tip</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_digest_tip_system" model="crisol.grant">
+        <field name="name">Digest tips for administrators</field>
+        <field name="model">digest.tip</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+</crisol>

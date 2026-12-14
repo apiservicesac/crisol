@@ -1,0 +1,426 @@
+# Translation of Crisol.
+# This file contains the translation of the following modules:
+# 	* digest
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Crisol\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: digest
+#: model:mail.template,body_html:digest.digest_mail_main
+msgid ""
+"<div style=\"font-family: sans-serif; font-size: 14px; color: #1f2937;\">\n"
+"<h2 style=\"margin: 0 0 4px 0; font-size: 20px;\"><t t-out=\"object.name\"/></h2>\n"
+"<p style=\"margin: 0 0 16px 0; color: #6b7280;\"><t t-out=\"object.company_id.name\"/></p>\n"
+"<table t-foreach=\"ctx.get('kpis') or []\" t-as=\"kpi\" style=\"width: 100%; border-collapse: collapse; margin-bottom: 16px;\">\n"
+"<tr><td colspan=\"3\" style=\"padding: 6px 0; font-weight: bold; border-bottom: 1px solid #e5e7eb;\"><t t-out=\"kpi.get('label')\"/></td></tr>\n"
+"<tr>\n"
+"<td t-foreach=\"kpi.get('columns')\" t-as=\"column\" style=\"padding: 8px 4px; vertical-align: top;\">\n"
+"<div style=\"font-size: 22px;\"><t t-out=\"column.get('value')\"/></div>\n"
+"<div style=\"color: #6b7280; font-size: 12px;\"><t t-out=\"column.get('period')\"/></div>\n"
+"<div t-if=\"column.get('margin')\" style=\"font-size: 12px;\"><t t-out=\"column.get('margin')\"/></div>\n"
+"</td>\n"
+"</tr>\n"
+"</table>\n"
+"<div t-if=\"ctx.get('tip')\" style=\"margin: 16px 0; padding: 12px; background-color: #f3f4f6;\"><t t-out=\"ctx.get('tip')\"/></div>\n"
+"<p style=\"font-size: 12px; color: #6b7280;\"><a t-att-href=\"ctx.get('unsubscribe_url')\" style=\"color: #6b7280;\">Unsubscribe</a></p>\n"
+"</div>"
+msgstr ""
+"<div style=\"font-family: sans-serif; font-size: 14px; color: #1f2937;\">\n"
+"<h2 style=\"margin: 0 0 4px 0; font-size: 20px;\"><t t-out=\"object.name\"/></h2>\n"
+"<p style=\"margin: 0 0 16px 0; color: #6b7280;\"><t t-out=\"object.company_id.name\"/></p>\n"
+"<table t-foreach=\"ctx.get('kpis') or []\" t-as=\"kpi\" style=\"width: 100%; border-collapse: collapse; margin-bottom: 16px;\">\n"
+"<tr><td colspan=\"3\" style=\"padding: 6px 0; font-weight: bold; border-bottom: 1px solid #e5e7eb;\"><t t-out=\"kpi.get('label')\"/></td></tr>\n"
+"<tr>\n"
+"<td t-foreach=\"kpi.get('columns')\" t-as=\"column\" style=\"padding: 8px 4px; vertical-align: top;\">\n"
+"<div style=\"font-size: 22px;\"><t t-out=\"column.get('value')\"/></div>\n"
+"<div style=\"color: #6b7280; font-size: 12px;\"><t t-out=\"column.get('period')\"/></div>\n"
+"<div t-if=\"column.get('margin')\" style=\"font-size: 12px;\"><t t-out=\"column.get('margin')\"/></div>\n"
+"</td>\n"
+"</tr>\n"
+"</table>\n"
+"<div t-if=\"ctx.get('tip')\" style=\"margin: 16px 0; padding: 12px; background-color: #f3f4f6;\"><t t-out=\"ctx.get('tip')\"/></div>\n"
+"<p style=\"font-size: 12px; color: #6b7280;\"><a t-att-href=\"ctx.get('unsubscribe_url')\" style=\"color: #6b7280;\">Darse de baja</a></p>\n"
+"</div>"
+
+#. module: digest
+#: model:digest.tip,tip_description:digest.digest_tip_base_0
+msgid ""
+"<div><p><b>Tip: Import your data</b></p><p>Bring contacts or any other "
+"records from a spreadsheet with Import records in the gear menu of a "
+"list.</p></div>"
+msgstr ""
+"<div><p><b>Consejo: importe sus datos</b></p><p>Traiga contactos u otros "
+"registros desde una hoja de cálculo con Importar registros en el menú de "
+"engranaje de una lista.</p></div>"
+
+#. module: digest
+#: model:digest.tip,tip_description:digest.digest_tip_mail_0
+msgid ""
+"<div><p><b>Tip: Mention people in messages</b></p><p>Type @ and a name in "
+"the chatter to notify a colleague: the message reaches their inbox even if "
+"they do not follow the record.</p></div>"
+msgstr ""
+"<div><p><b>Consejo: mencione a personas en los mensajes</b></p><p>Escriba @ "
+"y un nombre en el chatter para avisar a un colega: el mensaje llega a su "
+"bandeja aunque no siga el registro.</p></div>"
+
+#. module: digest
+#: model:digest.tip,tip_description:digest.digest_tip_mail_1
+msgid ""
+"<div><p><b>Tip: Plan your next steps</b></p><p>Schedule an activity on any "
+"record to remember a call or a meeting; it shows in the Activities menu "
+"until it is done.</p></div>"
+msgstr ""
+"<div><p><b>Consejo: planifique sus próximos pasos</b></p><p>Programe una "
+"actividad en cualquier registro para recordar una llamada o una reunión; "
+"aparece en el menú Actividades hasta que se marque como hecha.</p></div>"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
+msgid "Activate"
+msgstr "Activar"
+
+#. module: digest
+#: model:ir.model.fields.selection,name:digest.selection__digest_digest__state__activated
+msgid "Activated"
+msgstr "Activado"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_tip__group_id
+msgid "Authorized Group"
+msgstr "Grupo autorizado"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: digest
+#: model:ir.model,name:digest.model_res_config_settings
+msgid "Config Settings"
+msgstr "Ajustes de configuración"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.res_config_settings_view_form
+msgid "Configure Digest Emails"
+msgstr "Configurar los resúmenes por correo"
+
+#. module: digest
+#. crisol-python
+#: code:modules/digest/src/services/users_connected_kpi.rs:0
+#: model:ir.model.fields,field_description:digest.field_digest_digest__kpi_res_users_connected
+msgid "Connected Users"
+msgstr "Usuarios conectados"
+
+#. module: digest
+#: model:ir.actions.act_window,help:digest.digest_digest_action
+msgid ""
+"Create a digest: the key figures of the company emailed every day, week, "
+"month or quarter"
+msgstr ""
+"Cree un resumen: las cifras clave de la empresa por correo cada día, semana,"
+" mes o trimestre"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__create_uid
+#: model:ir.model.fields,field_description:digest.field_digest_tip__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__create_date
+#: model:ir.model.fields,field_description:digest.field_digest_tip__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: digest
+#: model:ir.model.fields.selection,name:digest.selection__digest_digest__periodicity__daily
+msgid "Daily"
+msgstr "Diario"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
+msgid "Deactivate"
+msgstr "Desactivar"
+
+#. module: digest
+#: model:ir.model.fields.selection,name:digest.selection__digest_digest__state__deactivated
+msgid "Deactivated"
+msgstr "Desactivado"
+
+#. module: digest
+#: model:ir.model,name:digest.model_digest_digest
+msgid "Digest"
+msgstr "Resumen"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_res_config_settings__digest_id
+msgid "Digest Email"
+msgstr "Resumen por correo"
+
+#. module: digest
+#: model:ir.actions.act_window,name:digest.digest_digest_action
+#: model:ir.cron,name:digest.ir_cron_digest_scheduler_action
+#: model:ir.model.fields,field_description:digest.field_res_config_settings__digest_emails
+#: model:ir.ui.menu,name:digest.digest_menu
+#: model_terms:ir.ui.view,arch_db:digest.res_config_settings_view_form
+msgid "Digest Emails"
+msgstr "Resúmenes por correo"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
+msgid "Digest Name"
+msgstr "Nombre del resumen"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.digest_tip_view_form
+msgid "Digest Tip"
+msgstr "Consejo del resumen"
+
+#. module: digest
+#: model:ir.actions.act_window,name:digest.digest_tip_action
+#: model:ir.model,name:digest.model_digest_tip
+#: model:ir.ui.menu,name:digest.digest_tip_menu
+#: model_terms:ir.ui.view,arch_db:digest.digest_tip_view_tree
+msgid "Digest Tips"
+msgstr "Consejos de los resúmenes"
+
+#. module: digest
+#: model:crisol.grant,name:digest.grant_digest_tip_system
+msgid "Digest tips for administrators"
+msgstr "Consejos de los resúmenes para administradores"
+
+#. module: digest
+#: model:crisol.grant,name:digest.grant_digest_tip_user
+msgid "Digest tips for users"
+msgstr "Consejos de los resúmenes para usuarios"
+
+#. module: digest
+#: model:mail.template,name:digest.digest_mail_main
+msgid "Digest: KPI Digest"
+msgstr "Resumen: resumen de indicadores"
+
+#. module: digest
+#: model:crisol.grant,name:digest.grant_digest_digest_system
+msgid "Digests for administrators"
+msgstr "Resúmenes para administradores"
+
+#. module: digest
+#: model:crisol.grant,name:digest.grant_digest_digest_user
+msgid "Digests for users"
+msgstr "Resúmenes para usuarios"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
+msgid "General"
+msgstr "General"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__id
+#: model:ir.model.fields,field_description:digest.field_digest_tip__id
+msgid "ID"
+msgstr "ID"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__is_subscribed
+msgid "Is user subscribed"
+msgstr "El usuario está suscrito"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_tree
+msgid "KPI Digest"
+msgstr "Resumen de indicadores"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
+msgid "KPIs"
+msgstr "Indicadores"
+
+#. module: digest
+#. crisol-python
+#: code:modules/digest/src/services/digest_kpis.rs:0
+msgid "Last 24 hours"
+msgstr "Últimas 24 horas"
+
+#. module: digest
+#. crisol-python
+#: code:modules/digest/src/services/digest_kpis.rs:0
+msgid "Last 30 Days"
+msgstr "Últimos 30 días"
+
+#. module: digest
+#. crisol-python
+#: code:modules/digest/src/services/digest_kpis.rs:0
+msgid "Last 7 Days"
+msgstr "Últimos 7 días"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__write_uid
+#: model:ir.model.fields,field_description:digest.field_digest_tip__write_uid
+msgid "Last updated by"
+msgstr "Última actualización por"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__write_date
+#: model:ir.model.fields,field_description:digest.field_digest_tip__write_date
+msgid "Last updated on"
+msgstr "Última actualización el"
+
+#. module: digest
+#. crisol-python
+#: code:modules/digest/src/services/messages_sent_kpi.rs:0
+#: model:ir.model.fields,field_description:digest.field_digest_digest__kpi_mail_message_total
+msgid "Messages Sent"
+msgstr "Mensajes enviados"
+
+#. module: digest
+#: model:ir.model.fields.selection,name:digest.selection__digest_digest__periodicity__monthly
+msgid "Monthly"
+msgstr "Mensual"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__name
+#: model:ir.model.fields,field_description:digest.field_digest_tip__name
+msgid "Name"
+msgstr "Nombre"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__next_run_date
+msgid "Next Mailing Date"
+msgstr "Próximo envío"
+
+#. module: digest
+#: model:ir.model.fields,help:digest.field_digest_tip__group_id
+msgid "Only the users of this group receive the tip"
+msgstr "Solo los usuarios de este grupo reciben el consejo"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__periodicity
+msgid "Periodicity"
+msgstr "Periodicidad"
+
+#. module: digest
+#: model:ir.model.fields.selection,name:digest.selection__digest_digest__periodicity__quarterly
+msgid "Quarterly"
+msgstr "Trimestral"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__user_ids
+#: model:ir.model.fields,field_description:digest.field_digest_tip__user_ids
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
+msgid "Recipients"
+msgstr "Destinatarios"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
+msgid "Send Now"
+msgstr "Enviar ahora"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.res_config_settings_view_form
+msgid "Send the key figures of the company to your users by email"
+msgstr "Envíe por correo las cifras clave de la empresa a sus usuarios"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_tip__sequence
+msgid "Sequence"
+msgstr "Secuencia"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.res_config_settings_view_form
+msgid "Statistics"
+msgstr "Estadísticas"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_digest__state
+msgid "Status"
+msgstr "Estado"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
+msgid "Subscribe"
+msgstr "Suscribirse"
+
+#. module: digest
+#. crisol-python
+#: code:modules/digest/src/services/digest_sender.rs:0
+msgid "The digest could not be delivered: %s"
+msgstr "No se pudo entregar el resumen: %s"
+
+#. module: digest
+#: model:mail.template,description:digest.digest_mail_main
+msgid "The periodic email with the key figures of the company"
+msgstr "El correo periódico con las cifras clave de la empresa"
+
+#. module: digest
+#: model:ir.model.fields,field_description:digest.field_digest_tip__tip_description
+msgid "Tip description"
+msgstr "Descripción del consejo"
+
+#. module: digest
+#: model:digest.tip,name:digest.digest_tip_base_0
+msgid "Tip: Import your data"
+msgstr "Consejo: importe sus datos"
+
+#. module: digest
+#: model:digest.tip,name:digest.digest_tip_mail_0
+msgid "Tip: Mention people in messages"
+msgstr "Consejo: mencione a personas en los mensajes"
+
+#. module: digest
+#: model:digest.tip,name:digest.digest_tip_mail_1
+msgid "Tip: Plan your next steps"
+msgstr "Consejo: planifique sus próximos pasos"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
+msgid "Unsubscribe me"
+msgstr "Darme de baja"
+
+#. module: digest
+#: model:ir.model.fields,help:digest.field_digest_tip__sequence
+msgid "Used to display digest tip in email template base on order"
+msgstr "Orden en que los consejos aparecen en los resúmenes"
+
+#. module: digest
+#: model:ir.model.fields,help:digest.field_digest_tip__user_ids
+msgid "Users having already received this tip"
+msgstr "Usuarios que ya recibieron este consejo"
+
+#. module: digest
+#: model:ir.model.fields.selection,name:digest.selection__digest_digest__periodicity__weekly
+msgid "Weekly"
+msgstr "Semanal"
+
+#. module: digest
+#: model:ir.actions.act_window,help:digest.digest_tip_action
+msgid ""
+"Write a tip: each digest carries the next tip its reader has not received"
+msgstr ""
+"Escriba un consejo: cada resumen lleva el siguiente consejo que su lector no"
+" ha recibido"
+
+#. module: digest
+#: model:digest.digest,name:digest.digest_digest_default
+msgid "Your Periodic Digest"
+msgstr "Su resumen periódico"
+
+#. module: digest
+#: model_terms:ir.ui.view,arch_db:digest.digest_digest_view_form
+msgid "e.g. Your Weekly Digest"
+msgstr "p. ej. Su resumen semanal"
+
+#. module: digest
+#: model:mail.template,subject:digest.digest_mail_main
+msgid "{{ object.company_id.name }}: {{ object.name }}"
+msgstr "{{ object.company_id.name }}: {{ object.name }}"

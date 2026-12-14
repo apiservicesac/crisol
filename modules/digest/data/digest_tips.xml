@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <data noupdate="1">
+        <record id="digest_tip_mail_0" model="digest.tip">
+            <field name="name">Tip: Mention people in messages</field>
+            <field name="sequence" type="int">100</field>
+            <field name="group_id" ref="base.group_user"/>
+            <field name="tip_description"><![CDATA[<div><p><b>Tip: Mention people in messages</b></p><p>Type @ and a name in the chatter to notify a colleague: the message reaches their inbox even if they do not follow the record.</p></div>]]></field>
+        </record>
+        <record id="digest_tip_mail_1" model="digest.tip">
+            <field name="name">Tip: Plan your next steps</field>
+            <field name="sequence" type="int">200</field>
+            <field name="group_id" ref="base.group_user"/>
+            <field name="tip_description"><![CDATA[<div><p><b>Tip: Plan your next steps</b></p><p>Schedule an activity on any record to remember a call or a meeting; it shows in the Activities menu until it is done.</p></div>]]></field>
+        </record>
+        <record id="digest_tip_base_0" model="digest.tip">
+            <field name="name">Tip: Import your data</field>
+            <field name="sequence" type="int">300</field>
+            <field name="group_id" ref="base.group_user"/>
+            <field name="tip_description"><![CDATA[<div><p><b>Tip: Import your data</b></p><p>Bring contacts or any other records from a spreadsheet with Import records in the gear menu of a list.</p></div>]]></field>
+        </record>
+    </data>
+</crisol>

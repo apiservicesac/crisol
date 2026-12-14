@@ -22,6 +22,7 @@ members = [
     "modules/analytic",
     "modules/certificate",
     "modules/portal",
+    "modules/digest",
     "modules/resource",
     "modules/uom",
     "modules/base_address_extended",
@@ -56,6 +57,7 @@ crisol-module-product = { version = "0.1.0", path = "modules/product" }
 crisol-module-analytic = { version = "0.1.0", path = "modules/analytic" }
 crisol-module-certificate = { version = "0.1.0", path = "modules/certificate" }
 crisol-module-portal = { version = "0.1.0", path = "modules/portal" }
+crisol-module-digest = { version = "0.1.0", path = "modules/digest" }
 crisol-module-resource = { version = "0.1.0", path = "modules/resource" }
 crisol-module-uom = { version = "0.1.0", path = "modules/uom" }
 crisol-module-base-address-extended = { version = "0.1.0", path = "modules/base_address_extended" }

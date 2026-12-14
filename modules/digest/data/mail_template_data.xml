@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <data noupdate="1">
+        <record id="digest_mail_main" model="mail.template">
+            <field name="name">Digest: KPI Digest</field>
+            <field name="model_id" ref="model_digest_digest"/>
+            <field name="subject">{{ object.company_id.name }}: {{ object.name }}</field>
+            <field name="email_from">{{ object.company_id.email }}</field>
+            <field name="description">The periodic email with the key figures of the company</field>
+            <field name="auto_delete">True</field>
+            <field name="body_html"><![CDATA[<div style="font-family: sans-serif; font-size: 14px; color: #1f2937;">
+<h2 style="margin: 0 0 4px 0; font-size: 20px;"><t t-out="object.name"/></h2>
+<p style="margin: 0 0 16px 0; color: #6b7280;"><t t-out="object.company_id.name"/></p>
+<table t-foreach="ctx.get('kpis') or []" t-as="kpi" style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+<tr><td colspan="3" style="padding: 6px 0; font-weight: bold; border-bottom: 1px solid #e5e7eb;"><t t-out="kpi.get('label')"/></td></tr>
+<tr>
+<td t-foreach="kpi.get('columns')" t-as="column" style="padding: 8px 4px; vertical-align: top;">
+<div style="font-size: 22px;"><t t-out="column.get('value')"/></div>
+<div style="color: #6b7280; font-size: 12px;"><t t-out="column.get('period')"/></div>
+<div t-if="column.get('margin')" style="font-size: 12px;"><t t-out="column.get('margin')"/></div>
+</td>
+</tr>
+</table>
+<div t-if="ctx.get('tip')" style="margin: 16px 0; padding: 12px; background-color: #f3f4f6;"><t t-out="ctx.get('tip')"/></div>
+<p style="font-size: 12px; color: #6b7280;"><a t-att-href="ctx.get('unsubscribe_url')" style="color: #6b7280;">Unsubscribe</a></p>
+</div>]]></field>
+        </record>
+    </data>
+</crisol>

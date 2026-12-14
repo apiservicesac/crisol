@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="digest_digest_view_tree" model="ir.ui.view">
+        <field name="name">digest.digest.list</field>
+        <field name="model">digest.digest</field>
+        <field name="arch" type="xml">
+            <list string="KPI Digest">
+                <field name="name"/>
+                <field name="periodicity"/>
+                <field name="next_run_date"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+    <record id="digest_digest_view_form" model="ir.ui.view">
+        <field name="name">digest.digest.form</field>
+        <field name="model">digest.digest</field>
+        <field name="arch" type="xml">
+            <form string="KPI Digest">
+                <header>
+                    <button name="action_send" type="object" string="Send Now" class="btn-primary" invisible="state == 'deactivated'"/>
+                    <button name="action_subscribe" type="object" string="Subscribe" invisible="is_subscribed"/>
+                    <button name="action_unsubscribe" type="object" string="Unsubscribe me" invisible="not is_subscribed"/>
+                    <button name="action_toggle_state" type="object" string="Deactivate" invisible="state == 'deactivated'"/>
+                    <button name="action_toggle_state" type="object" string="Activate" invisible="state == 'activated'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Digest Name"/>
+                        <h1><field name="name" placeholder="e.g. Your Weekly Digest"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="periodicity"/>
+                            <field name="next_run_date"/>
+                            <field name="is_subscribed" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="company_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="kpis" string="KPIs">
+                            <group name="kpi_general" string="General">
+                                <field name="kpi_res_users_connected"/>
+                                <field name="kpi_mail_message_total"/>
+                            </group>
+                        </page>
+                        <page name="recipients" string="Recipients">
+                            <field name="user_ids" widget="many2many_tags" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="digest_digest_action" model="ir.actions.act_window">
+        <field name="name">Digest Emails</field>
+        <field name="path">digests</field>
+        <field name="res_model">digest.digest</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Create a digest: the key figures of the company emailed every day, week, month or quarter</field>
+    </record>
+    <record id="digest_tip_view_tree" model="ir.ui.view">
+        <field name="name">digest.tip.list</field>
+        <field name="model">digest.tip</field>
+        <field name="arch" type="xml">
+            <list string="Digest Tips">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="group_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="digest_tip_view_form" model="ir.ui.view">
+        <field name="name">digest.tip.form</field>
+        <field name="model">digest.tip</field>
+        <field name="arch" type="xml">
+            <form string="Digest Tip">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="group_id"/>
+                        <field name="sequence"/>
+                    </group>
+                    <field name="tip_description" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="digest_tip_action" model="ir.actions.act_window">
+        <field name="name">Digest Tips</field>
+        <field name="path">digest-tips</field>
+        <field name="res_model">digest.tip</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Write a tip: each digest carries the next tip its reader has not received</field>
+    </record>
+    <record id="digest_menu" model="ir.ui.menu">
+        <field name="name">Digest Emails</field>
+        <field name="parent_id" ref="base.menu_email"/>
+        <field name="action_id" ref="digest_digest_action"/>
+        <field name="sequence" type="int">50</field>
+    </record>
+    <record id="digest_tip_menu" model="ir.ui.menu">
+        <field name="name">Digest Tips</field>
+        <field name="parent_id" ref="base.menu_email"/>
+        <field name="action_id" ref="digest_tip_action"/>
+        <field name="sequence" type="int">51</field>
+    </record>
+</crisol>

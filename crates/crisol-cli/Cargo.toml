@@ -20,6 +20,7 @@ crisol-module-base-import.workspace = true
 crisol-module-bus.workspace = true
 crisol-module-analytic.workspace = true
 crisol-module-certificate.workspace = true
+crisol-module-digest.workspace = true
 crisol-module-portal.workspace = true
 crisol-module-product.workspace = true
 crisol-module-resource.workspace = true

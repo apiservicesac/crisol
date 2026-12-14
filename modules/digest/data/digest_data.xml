@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <data noupdate="1">
+        <record id="digest_digest_default" model="digest.digest">
+            <field name="name">Your Periodic Digest</field>
+            <field name="periodicity">weekly</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="user_ids" refs="base.user_admin"/>
+            <field name="kpi_res_users_connected">True</field>
+            <field name="kpi_mail_message_total">True</field>
+        </record>
+    </data>
+</crisol>

@@ -762,6 +762,7 @@ dependencies = [
  "crisol-module-base-import",
  "crisol-module-bus",
  "crisol-module-certificate",
+ "crisol-module-digest",
  "crisol-module-l10n-pe",
  "crisol-module-mail",
  "crisol-module-phone-validation",
@@ -1046,6 +1047,27 @@ dependencies = [
  "serde_json",
  "tokio",
  "x509-parser",
+]
+
+[[package]]
+name = "crisol-module-digest"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "crisol-core",
+ "crisol-hooks",
+ "crisol-macros",
+ "crisol-module-base",
+ "crisol-module-bus",
+ "crisol-module-mail",
+ "crisol-orm",
+ "crisol-testkit",
+ "crisol-transport",
+ "hmac",
+ "serde_json",
+ "sha2",
+ "subtle",
+ "tokio",
 ]
 
 [[package]]

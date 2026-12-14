@@ -1,0 +1,19 @@
+name = "digest"
+version = "0.1.0"
+summary = "KPI digests by email"
+shortdesc = "KPI Digests"
+description = "Periodic emails to the users who follow them with the key figures of each app over the last day, week and month, compared with the period before, and a tip."
+author = "Crisol"
+category = "Productivity"
+license = "Other OSI approved licence"
+icon = "mail-check"
+depends = ["mail"]
+data = [
+    "security/digest_security.xml",
+    "data/digest_data.xml",
+    "data/digest_tips.xml",
+    "data/mail_template_data.xml",
+    "data/ir_cron_data.xml",
+    "views/digest_views.xml",
+    "views/res_config_settings_views.xml",
+]
