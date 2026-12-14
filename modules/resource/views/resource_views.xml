@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="resource_calendar_form" model="ir.ui.view">
+        <field name="name">resource.calendar.form</field>
+        <field name="model">resource.calendar</field>
+        <field name="arch" type="xml">
+            <form string="Working Time">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Standard 40 hours/week"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="tz"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="hours_per_day" widget="float_time"/>
+                            <field name="full_time_required_hours" widget="float_time"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Working Hours" name="working_hours">
+                            <field name="attendance_ids" nolabel="1">
+                                <list string="Working Time" editable="bottom">
+                                    <field name="name"/>
+                                    <field name="dayofweek"/>
+                                    <field name="day_period"/>
+                                    <field name="hour_from" widget="float_time"/>
+                                    <field name="hour_to" widget="float_time"/>
+                                    <field name="date_from" optional="hide"/>
+                                    <field name="date_to" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Time Off" name="leaves">
+                            <field name="leave_ids" nolabel="1">
+                                <list string="Time Off" editable="bottom">
+                                    <field name="name"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                    <field name="resource_id"/>
+                                    <field name="time_type"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="resource_calendar_tree" model="ir.ui.view">
+        <field name="name">resource.calendar.list</field>
+        <field name="model">resource.calendar</field>
+        <field name="arch" type="xml">
+            <list string="Working Time">
+                <field name="name"/>
+                <field name="hours_per_day" widget="float_time"/>
+                <field name="tz"/>
+                <field name="company_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_resource_calendar_form" model="ir.actions.act_window">
+        <field name="name">Working Schedules</field>
+        <field name="path">working-schedules</field>
+        <field name="res_model">resource.calendar</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Define working hours and time table that could be scheduled to your project members</field>
+    </record>
+    <record id="resource_resource_tree" model="ir.ui.view">
+        <field name="name">resource.resource.list</field>
+        <field name="model">resource.resource</field>
+        <field name="arch" type="xml">
+            <list string="Resources" editable="top">
+                <field name="name"/>
+                <field name="resource_type"/>
+                <field name="user_id"/>
+                <field name="calendar_id"/>
+                <field name="time_efficiency" optional="hide"/>
+                <field name="tz" optional="hide"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_resource_resource_tree" model="ir.actions.act_window">
+        <field name="name">Resources</field>
+        <field name="path">resources</field>
+        <field name="res_model">resource.resource</field>
+        <field name="view_mode">list</field>
+        <field name="help">Add the people and equipment that follow a working schedule</field>
+    </record>
+    <record id="resource_calendar_leaves_tree" model="ir.ui.view">
+        <field name="name">resource.calendar.leaves.list</field>
+        <field name="model">resource.calendar.leaves</field>
+        <field name="arch" type="xml">
+            <list string="Time Off" editable="top">
+                <field name="name"/>
+                <field name="calendar_id"/>
+                <field name="resource_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="time_type"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_resource_calendar_leaves_tree" model="ir.actions.act_window">
+        <field name="name">Resource Time Off</field>
+        <field name="path">resource-time-off</field>
+        <field name="res_model">resource.calendar.leaves</field>
+        <field name="view_mode">list</field>
+        <field name="help">Add the public holidays and other time off of a schedule or of one resource</field>
+    </record>
+    <record id="menu_resource_config" model="ir.ui.menu">
+        <field name="name">Resource</field>
+        <field name="parent_id" ref="base.menu_custom"/>
+        <field name="sequence" type="int">70</field>
+    </record>
+    <record id="menu_resource_calendar" model="ir.ui.menu">
+        <field name="name">Working Schedules</field>
+        <field name="parent_id" ref="menu_resource_config"/>
+        <field name="action_id" ref="action_resource_calendar_form"/>
+        <field name="sequence" type="int">1</field>
+    </record>
+    <record id="menu_resource_resource" model="ir.ui.menu">
+        <field name="name">Resources</field>
+        <field name="parent_id" ref="menu_resource_config"/>
+        <field name="action_id" ref="action_resource_resource_tree"/>
+        <field name="sequence" type="int">2</field>
+    </record>
+    <record id="menu_view_resource_calendar_leaves_search" model="ir.ui.menu">
+        <field name="name">Resource Time Off</field>
+        <field name="parent_id" ref="menu_resource_config"/>
+        <field name="action_id" ref="action_resource_calendar_leaves_tree"/>
+        <field name="sequence" type="int">3</field>
+    </record>
+</crisol>

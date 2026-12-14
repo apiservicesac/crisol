@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="grant_resource_calendar_user" model="crisol.grant">
+        <field name="name">Working schedules for users</field>
+        <field name="model">resource.calendar</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_resource_calendar_system" model="crisol.grant">
+        <field name="name">Working schedules for administrators</field>
+        <field name="model">resource.calendar</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+    <record id="grant_resource_calendar_attendance_user" model="crisol.grant">
+        <field name="name">Working hours for users</field>
+        <field name="model">resource.calendar.attendance</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_resource_calendar_attendance_system" model="crisol.grant">
+        <field name="name">Working hours for administrators</field>
+        <field name="model">resource.calendar.attendance</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_resource_calendar_leaves_user" model="crisol.grant">
+        <field name="name">Time off for users</field>
+        <field name="model">resource.calendar.leaves</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_resource_calendar_leaves_system" model="crisol.grant">
+        <field name="name">Time off for administrators</field>
+        <field name="model">resource.calendar.leaves</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
+    <record id="grant_resource_resource_user" model="crisol.grant">
+        <field name="name">Resources for users</field>
+        <field name="model">resource.resource</field>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_resource_resource_system" model="crisol.grant">
+        <field name="name">Resources for administrators</field>
+        <field name="model">resource.resource</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink,archive</field>
+    </record>
+</crisol>

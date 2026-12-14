@@ -1,0 +1,15 @@
+name = "resource"
+version = "0.1.0"
+summary = "Working schedules, time off and resources"
+shortdesc = "Resource"
+description = "Working schedules with their hours per weekday, the time off of a company or of one resource, and the people and equipment that follow a schedule, to count working hours and plan deadlines in working days."
+author = "Crisol"
+category = "Hidden"
+license = "Other OSI approved licence"
+icon = "calendar-clock"
+depends = ["base"]
+data = [
+    "security/resource_security.xml",
+    "data/resource_data.xml",
+    "views/resource_views.xml",
+]
