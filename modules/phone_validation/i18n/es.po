@@ -15,9 +15,69 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: phone_validation
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist__active
+msgid "Active"
+msgstr "Activo"
+
+#. module: phone_validation
+#: model_terms:ir.ui.view,arch_db:phone_validation.phone_blacklist_view_form
+msgid "Add a phone number in the blacklist"
+msgstr "Agregar un número a la lista negra"
+
+#. module: phone_validation
+#: model:ir.actions.act_window,help:phone_validation.phone_blacklist_action
+msgid "Add a phone number to the blacklist: automated text messages skip it"
+msgstr "Agregue un número a la lista negra: los SMS automáticos lo omiten"
+
+#. module: phone_validation
+#: model_terms:ir.ui.view,arch_db:phone_validation.phone_blacklist_view_form
+#: model_terms:ir.ui.view,arch_db:phone_validation.phone_blacklist_view_search
+msgid "Archived"
+msgstr "Archivado"
+
+#. module: phone_validation
+#: model_terms:ir.ui.view,arch_db:phone_validation.res_partner_view_form_phone_blacklist
+msgid "Blacklisted"
+msgstr "En lista negra"
+
+#. module: phone_validation
+#: model:ir.model.fields,field_description:phone_validation.field_res_company__phone_sanitized_blacklisted
+#: model:ir.model.fields,field_description:phone_validation.field_res_partner__phone_sanitized_blacklisted
+#: model:ir.model.fields,field_description:phone_validation.field_res_users__phone_sanitized_blacklisted
+msgid "Blacklisted Phone"
+msgstr "Teléfono en lista negra"
+
+#. module: phone_validation
+#: model_terms:ir.ui.view,arch_db:phone_validation.phone_blacklist_view_tree
+msgid "Blacklisted on"
+msgstr "En lista negra desde"
+
+#. module: phone_validation
+#: model_terms:ir.ui.view,arch_db:phone_validation.phone_blacklist_remove_view_form
+msgid "Confirm"
+msgstr "Confirmar"
+
+#. module: phone_validation
 #: model:ir.model,name:phone_validation.model_res_partner
 msgid "Contact"
 msgstr "Contacto"
+
+#. module: phone_validation
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist__create_uid
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist_remove__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: phone_validation
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist__create_date
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist_remove__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: phone_validation
+#: model_terms:ir.ui.view,arch_db:phone_validation.phone_blacklist_remove_view_form
+msgid "Discard"
+msgstr "Descartar"
 
 #. module: phone_validation
 #: model:ir.model.fields,help:phone_validation.field_res_company__phone_sanitized
@@ -29,6 +89,12 @@ msgid ""
 msgstr ""
 "Campo utilizado para almacenar el número de teléfono depurado. Ayuda a "
 "acelerar las búsquedas y las comparaciones."
+
+#. module: phone_validation
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist__id
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist_remove__id
+msgid "ID"
+msgstr "ID"
 
 #. module: phone_validation
 #. crisol-python
@@ -49,10 +115,43 @@ msgid "Impossible number %s: too many digits."
 msgstr "Número imposible %s: hay demasiados dígitos."
 
 #. module: phone_validation
+#: model:ir.model.fields,help:phone_validation.field_res_company__phone_sanitized_blacklisted
+#: model:ir.model.fields,help:phone_validation.field_res_partner__phone_sanitized_blacklisted
+#: model:ir.model.fields,help:phone_validation.field_res_users__phone_sanitized_blacklisted
+msgid ""
+"Indicates if a blacklisted sanitized phone number is a phone number. Helps "
+"distinguish which number is blacklisted when there is a mobile and phone "
+"field on the model."
+msgstr "Indica si el número de teléfono normalizado está en la lista negra."
+
+#. module: phone_validation
 #. crisol-python
 #: code:modules/phone_validation/src/services/phone_number_error.rs:0
 msgid "Invalid number %s: probably incorrect prefix."
 msgstr "Número no válido %s: prefijo probablemente incorrecto."
+
+#. module: phone_validation
+#. crisol-python
+#: code:modules/phone_validation/src/services/phone_blacklist_entries.rs:0
+msgid "Invalid phone number."
+msgstr "Número de teléfono no válido."
+
+#. module: phone_validation
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist__write_uid
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist_remove__write_uid
+msgid "Last updated by"
+msgstr "Última actualización por"
+
+#. module: phone_validation
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist__write_date
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist_remove__write_date
+msgid "Last updated on"
+msgstr "Última actualización el"
+
+#. module: phone_validation
+#: model:ir.model.fields,help:phone_validation.field_phone_blacklist__number
+msgid "Number should be E164 formatted"
+msgstr "El número debe estar en formato E164"
 
 #. module: phone_validation
 #: model:ir.ui.menu,name:phone_validation.phone_menu_main
@@ -60,6 +159,16 @@ msgid "Phone / SMS"
 msgstr "Teléfono / SMS"
 
 #. module: phone_validation
+#: model:ir.actions.act_window,name:phone_validation.phone_blacklist_action
+#: model:ir.model,name:phone_validation.model_phone_blacklist
+#: model:ir.ui.menu,name:phone_validation.phone_blacklist_menu
+#: model_terms:ir.ui.view,arch_db:phone_validation.phone_blacklist_view_tree
+msgid "Phone Blacklist"
+msgstr "Lista negra de teléfonos"
+
+#. module: phone_validation
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist__number
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist_remove__phone
 #: model:ir.model.fields,field_description:phone_validation.field_res_company__phone_mobile_search
 #: model:ir.model.fields,field_description:phone_validation.field_res_partner__phone_mobile_search
 #: model:ir.model.fields,field_description:phone_validation.field_res_users__phone_mobile_search
@@ -67,10 +176,25 @@ msgid "Phone Number"
 msgstr "Número de teléfono"
 
 #. module: phone_validation
+#: model:crisol.grant,name:phone_validation.grant_phone_blacklist_system
+msgid "Phone blacklist for administrators"
+msgstr "Lista negra de teléfonos para administradores"
+
+#. module: phone_validation
 #. crisol-python
 #: code:modules/phone_validation/src/services/phone_search.rs:0
 msgid "Please enter at least 3 characters when searching a Phone number."
 msgstr "Introduzca al menos 3 caracteres cuando busque un número de teléfono."
+
+#. module: phone_validation
+#: model:ir.model.fields,field_description:phone_validation.field_phone_blacklist_remove__reason
+msgid "Reason"
+msgstr "Motivo"
+
+#. module: phone_validation
+#: model:ir.model,name:phone_validation.model_phone_blacklist_remove
+msgid "Remove phone from blacklist"
+msgstr "Quitar un teléfono de la lista negra"
 
 #. module: phone_validation
 #: model:ir.model.fields,field_description:phone_validation.field_res_company__phone_sanitized
@@ -80,7 +204,48 @@ msgid "Sanitized Number"
 msgstr "Número depurado"
 
 #. module: phone_validation
+#: model_terms:ir.ui.view,arch_db:phone_validation.phone_blacklist_view_search
+msgid "Search Phone Blacklist"
+msgstr "Buscar en la lista negra de teléfonos"
+
+#. module: phone_validation
+#: model_terms:ir.ui.view,arch_db:phone_validation.res_partner_view_form_phone_blacklist
+msgid ""
+"This phone number is blacklisted for automated text messages. Click to "
+"unblacklist."
+msgstr ""
+"Este número está en la lista negra de SMS automáticos. Haga clic para "
+"quitarlo."
+
+#. module: phone_validation
 #. crisol-python
 #: code:modules/phone_validation/src/services/phone_number_error.rs:0
 msgid "Unable to parse %(phone)s: %(error)s"
 msgstr "No se puede analizar %(phone)s: %(error)s"
+
+#. module: phone_validation
+#: model_terms:ir.ui.view,arch_db:phone_validation.phone_blacklist_remove_view_form
+msgid "Unblacklist Phone Number"
+msgstr "Quitar número de la lista negra"
+
+#. module: phone_validation
+#: model:crisol.grant,name:phone_validation.grant_phone_blacklist_remove_system
+msgid "Unblacklist phone wizard for administrators"
+msgstr ""
+"Asistente para quitar teléfonos de la lista negra para administradores"
+
+#. module: phone_validation
+#. crisol-python
+#: code:modules/phone_validation/src/services/phone_blacklist_entries.rs:0
+msgid "Unblock Reason: %s"
+msgstr "Motivo del desbloqueo: %s"
+
+#. module: phone_validation
+#: model_terms:ir.ui.view,arch_db:phone_validation.phone_blacklist_view_form
+msgid "e.g. +51 987 654 321"
+msgstr "p. ej. +51 987 654 321"
+
+#. module: phone_validation
+#: model_terms:ir.ui.view,arch_db:phone_validation.phone_blacklist_remove_view_form
+msgid "e.g. They asked to receive our text messages again"
+msgstr "p. ej. Pidió volver a recibir nuestros SMS"

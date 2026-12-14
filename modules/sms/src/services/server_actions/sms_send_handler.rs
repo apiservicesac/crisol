@@ -3,6 +3,7 @@ use crisol_module_base::services::ServerActionHandler;
 use crisol_module_mail::services::{
     EmailLayout, MessagePoster, PostedMessage, QwebTemplateRenderer,
 };
+use crisol_module_phone_validation::services::PhoneBlacklistEntries;
 use crisol_orm::{Environment, OrmError};
 use serde_json::{Value as Json, json};
 
@@ -50,6 +51,11 @@ impl SmsSendHandler {
                     .await?
                     .as_str()
                     .map(str::to_owned);
+            if let Some(number) = &number
+                && PhoneBlacklistEntries::is_blacklisted(environment, number).await?
+            {
+                continue;
+            }
             let country = SmsRecipients::country(environment, model, *id).await?;
             if method == Self::WITH_NOTE {
                 let recipient = SmsRecipient {

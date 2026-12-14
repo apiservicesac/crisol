@@ -120,3 +120,48 @@ async fn sms_actions_send_with_or_without_a_note() {
         "a note sends nothing"
     );
 }
+
+#[tokio::test]
+async fn sms_actions_skip_blacklisted_numbers() {
+    let (_fixture, mut environment) = SmsFixture::create("sms_server_action_blacklist").await;
+    let ana = SmsFixture::contact(&mut environment, "Ana", Some("987654321")).await;
+    let luis = SmsFixture::contact(&mut environment, "Luis", Some("912345678")).await;
+    let model = environment
+        .reference(&ExternalIdentifier::from_static("base.model_res_partner"))
+        .await
+        .unwrap();
+    let template = environment
+        .create(
+            "sms.template",
+            vec![
+                FieldValues::new()
+                    .with("name", "Promotion")
+                    .with("model_id", model)
+                    .with("body", "Hola {{ object.name }}, hay ofertas"),
+            ],
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let sanitized = environment
+        .browse("res.partner", vec![ana])
+        .read(&mut environment, &["phone_sanitized"])
+        .await
+        .unwrap()[0]
+        .get("phone_sanitized")
+        .and_then(Value::as_text)
+        .unwrap()
+        .to_owned();
+    environment
+        .create(
+            "phone.blacklist",
+            vec![FieldValues::new().with("number", sanitized.as_str())],
+        )
+        .await
+        .unwrap();
+    run_sms_action(&mut environment, template, "sms", &[ana, luis]).await;
+    assert_eq!(
+        bodies(&mut environment, "sms.sms", json!([]), "body").await,
+        vec![Value::from("Hola Luis, hay ofertas")]
+    );
+}

@@ -10,6 +10,8 @@ icon = "phone"
 depends = ["base", "mail"]
 auto_install = true
 data = [
+    "security/phone_validation_security.xml",
     "views/res_partner_views.xml",
+    "views/phone_blacklist_views.xml",
     "views/phone_menus.xml",
 ]

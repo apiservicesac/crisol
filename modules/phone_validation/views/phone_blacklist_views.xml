@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="phone_blacklist_view_tree" model="ir.ui.view">
+        <field name="name">phone.blacklist.view.list</field>
+        <field name="model">phone.blacklist</field>
+        <field name="arch" type="xml">
+            <list string="Phone Blacklist">
+                <field name="number"/>
+                <field name="create_date" string="Blacklisted on"/>
+            </list>
+        </field>
+    </record>
+    <record id="phone_blacklist_view_form" model="ir.ui.view">
+        <field name="name">phone.blacklist.view.form</field>
+        <field name="model">phone.blacklist</field>
+        <field name="arch" type="xml">
+            <form string="Add a phone number in the blacklist">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="number" placeholder="e.g. +51 987 654 321"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="phone_blacklist_view_search" model="ir.ui.view">
+        <field name="name">phone.blacklist.view.search</field>
+        <field name="model">phone.blacklist</field>
+        <field name="arch" type="xml">
+            <search string="Search Phone Blacklist">
+                <field name="number"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="phone_blacklist_remove_view_form" model="ir.ui.view">
+        <field name="name">phone.blacklist.remove.view.form</field>
+        <field name="model">phone.blacklist.remove</field>
+        <field name="arch" type="xml">
+            <form string="Unblacklist Phone Number">
+                <group>
+                    <field name="phone"/>
+                    <field name="reason" placeholder="e.g. They asked to receive our text messages again"/>
+                </group>
+                <footer>
+                    <button name="action_unblacklist_apply" string="Confirm" type="object" class="btn-primary"/>
+                    <button string="Discard" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="phone_blacklist_action" model="ir.actions.act_window">
+        <field name="name">Phone Blacklist</field>
+        <field name="path">phone-blacklist</field>
+        <field name="res_model">phone.blacklist</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Add a phone number to the blacklist: automated text messages skip it</field>
+    </record>
+    <record id="res_partner_view_form_phone_blacklist" model="ir.ui.view">
+        <field name="name">res.partner.view.form.inherit.phone.blacklist</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='phone']" position="after">
+                <field name="phone_sanitized_blacklisted" invisible="1"/>
+                <button name="phone_action_blacklist_remove" type="object" class="btn-link text-danger" string="Blacklisted" title="This phone number is blacklisted for automated text messages. Click to unblacklist." invisible="not phone_sanitized_blacklisted"/>
+            </xpath>
+        </field>
+    </record>
+</crisol>

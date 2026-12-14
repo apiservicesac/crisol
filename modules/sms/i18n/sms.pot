@@ -416,6 +416,11 @@ msgid "POST"
 msgstr ""
 
 #. module: sms
+#: model:ir.model,name:sms.model_phone_blacklist
+msgid "Phone Blacklist"
+msgstr ""
+
+#. module: sms
 #: model:ir.model.fields.selection,name:sms.selection__sms_composer__composition_mode__comment
 msgid "Post on a document"
 msgstr ""

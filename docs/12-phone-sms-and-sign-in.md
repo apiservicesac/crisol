@@ -25,6 +25,10 @@ When a contact form changes `phone` or `country_id`, the onchange method `onchan
 
 The phone blacklist (`phone.blacklist`, its mixin fields and wizard) is left out, as the email blacklist was in phase 2.6.
 
+### Phone blacklist
+
+`phone.blacklist` keeps numbers in E164 (`PhoneBlacklistNormalizer` sanitizes them with the company's country, refuses what is not a number, and the list is unique and archived instead of deleted). `mail.thread.phone` gives contacts `phone_sanitized_blacklisted`, and the contact form shows Blacklisted beside the phone, whose `phone_action_blacklist_remove` opens `phone.blacklist.remove`: Confirm archives the entry and notes the reason. Administrators keep the list in Settings ▸ Technical ▸ Phone / SMS ▸ Phone Blacklist. Automated SMS (the Send SMS server action) skip blacklisted numbers; a message written to a contact still goes out.
+
 ## SMS (`sms`)
 
 `sms` depends on `base`, `mail` and `phone_validation` and installs itself with them. Crisol sends SMS through a gateway configured in General Settings ▸ Contacts ▸ Send SMS:

@@ -5,4 +5,10 @@
         <field name="parent_id" ref="base.menu_custom"/>
         <field name="sequence" type="int">3</field>
     </record>
+    <record id="phone_blacklist_menu" model="ir.ui.menu">
+        <field name="name">Phone Blacklist</field>
+        <field name="parent_id" ref="phone_menu_main"/>
+        <field name="action_id" ref="phone_blacklist_action"/>
+        <field name="sequence" type="int">10</field>
+    </record>
 </crisol>
