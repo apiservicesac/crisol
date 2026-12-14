@@ -1,0 +1,15 @@
+{
+  "body": {
+    "groups": [
+      {
+        "aggregates": {},
+        "count": 5,
+        "domain": [],
+        "labels": [],
+        "values": []
+      }
+    ]
+  },
+  "request": "POST /api/v1/models/res.partner/read_group_combinations {\"aggregates\":[],\"domain\":[[\"name\",\"ilike\",\"a\"]],\"groupby\":[]}",
+  "status": 200
+}

@@ -1,0 +1,83 @@
+{
+  "body": {
+    "groups": [
+      {
+        "aggregates": {},
+        "count": 1,
+        "domain": [
+          [
+            "is_company",
+            "=",
+            false
+          ],
+          [
+            "parent_id",
+            "=",
+            4
+          ]
+        ],
+        "labels": [
+          "No",
+          "Acme"
+        ],
+        "values": [
+          false,
+          [
+            4,
+            "Acme"
+          ]
+        ]
+      },
+      {
+        "aggregates": {},
+        "count": 2,
+        "domain": [
+          [
+            "is_company",
+            "=",
+            false
+          ],
+          [
+            "parent_id",
+            "=",
+            false
+          ]
+        ],
+        "labels": [
+          "No",
+          "None"
+        ],
+        "values": [
+          false,
+          false
+        ]
+      },
+      {
+        "aggregates": {},
+        "count": 2,
+        "domain": [
+          [
+            "is_company",
+            "=",
+            true
+          ],
+          [
+            "parent_id",
+            "=",
+            false
+          ]
+        ],
+        "labels": [
+          "Yes",
+          "None"
+        ],
+        "values": [
+          true,
+          false
+        ]
+      }
+    ]
+  },
+  "request": "POST /api/v1/models/res.partner/read_group_combinations {\"aggregates\":[],\"domain\":[[\"name\",\"ilike\",\"a\"]],\"groupby\":[\"is_company\",\"parent_id\"]}",
+  "status": 200
+}

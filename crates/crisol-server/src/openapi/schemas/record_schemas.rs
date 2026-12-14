@@ -128,6 +128,33 @@ impl RecordSchemas {
                     }
                 }
             }));
+        schemas.insert(
+            "GroupCombinationsRequest".to_owned(),
+            json!({
+                "type": "object",
+                "properties": {
+                    "domain": OpenApiSchemas::reference("Domain"),
+                    "groupby": { "type": "array", "items": { "type": "string" }, "example": ["country_id", "date_order:month"], "description": "Empty: the totals as one group" },
+                    "aggregates": OpenApiSchemas::strings(),
+                    "context": OpenApiSchemas::reference("RequestContext")
+                }
+            }),
+        );
+        schemas.insert("GroupCombinationsAnswer".to_owned(), json!({
+                "type": "object", "required": ["groups"],
+                "properties": {
+                    "groups": { "type": "array", "items": {
+                        "type": "object", "required": ["values", "labels", "count", "aggregates", "domain"],
+                        "properties": {
+                            "values": { "type": "array", "description": "One value per field of groupby: [id, name] for a many2one, false when empty" },
+                            "labels": { "type": "array", "items": { "type": "string" } },
+                            "count": { "type": "integer" },
+                            "aggregates": { "type": "object", "additionalProperties": { "type": ["number", "string"], "description": "A sum; monetary ones are decimal strings" } },
+                            "domain": OpenApiSchemas::reference("Domain")
+                        }
+                    } }
+                }
+            }));
         schemas.insert("ExportRequest".to_owned(), json!({ "type": "object", "required": ["ids", "fields"], "properties": { "ids": OpenApiSchemas::ids(), "fields": OpenApiSchemas::strings() } }));
         schemas.insert(
             "ImportRequest".to_owned(),

@@ -319,6 +319,22 @@ async fn record_snapshots() {
     .await;
     demo.snapshot(
         "records",
+        "read_group_combinations",
+        "POST",
+        &format!("{records}/read_group_combinations"),
+        json!({ "domain": [["name", "ilike", "a"]], "groupby": ["is_company", "parent_id"], "aggregates": [] }),
+    )
+    .await;
+    demo.snapshot(
+        "records",
+        "read_group_combinations_totals",
+        "POST",
+        &format!("{records}/read_group_combinations"),
+        json!({ "domain": [["name", "ilike", "a"]], "groupby": [], "aggregates": [] }),
+    )
+    .await;
+    demo.snapshot(
+        "records",
         "write_refused",
         "POST",
         "/api/v1/models/res.users/write",

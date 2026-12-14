@@ -220,6 +220,23 @@ The chatter, the inbox and the activity menu are model methods called through `/
 
 `groupby` accepts char, selection, boolean, many2one (value `[id, "name"]`) and date fields (`"date_order:month"`, value `"2026-12"`; `day`, `month` or `year`, `month` when none is given). `aggregates` lists integer, float and monetary fields; they are summed, and monetary sums and totals are decimal strings, never rounded. Each group's `domain` lists its records when combined with the request domain. Groups are ordered by label, empty values last.
 
+`/api/v1/models/{model}/read_group_combinations` groups by several fields at once, for pivot tables and charts:
+
+```json
+{ "domain": [], "groupby": ["country_id", "date_order:year"], "aggregates": ["amount_total"] }
+```
+→
+```json
+{
+  "groups": [
+    { "values": [[1, "Peru"], "2026"], "labels": ["Peru", "2026"], "count": 4, "aggregates": { "amount_total": "4250" },
+      "domain": [["country_id", "=", 1], ["date_order", ">=", "2026-01-01"], ["date_order", "<", "2027-01-01"]] }
+  ]
+}
+```
+
+One group per combination of values that has records, ordered field by field; an empty `groupby` answers the totals as one group with no values. Fields, aggregates and domains follow `read_group`.
+
 ## Search views
 
 Besides `<field>`, the search arch may contain predefined filters and groupings, rendered in the search menu:

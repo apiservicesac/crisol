@@ -47,6 +47,10 @@ impl CrisolServer {
                 "/models/{model}/read_group",
                 post(GroupEndpoints::read_group),
             )
+            .route(
+                "/models/{model}/read_group_combinations",
+                post(GroupEndpoints::read_group_combinations),
+            )
             .route("/models/{model}/export", post(RecordEndpoints::export))
             .route("/models/{model}/import", post(RecordEndpoints::import))
             .route(

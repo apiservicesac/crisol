@@ -167,6 +167,12 @@ impl OpenApiDocument {
                 "ReadGroupAnswer",
             ),
             (
+                "read_group_combinations",
+                "Group records by several fields at once, with counts and sums",
+                "GroupCombinationsRequest",
+                "GroupCombinationsAnswer",
+            ),
+            (
                 "export",
                 "Read records to export (the export operation)",
                 "ExportRequest",

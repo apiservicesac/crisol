@@ -6,7 +6,7 @@ use crisol_core::{DateGranularity, DomainParser, FieldKind, GroupBy, Value};
 use serde_json::{Map, Value as JsonValue, json};
 
 use crate::request_scope::RequestScope;
-use crate::requests::ReadGroupRequest;
+use crate::requests::{GroupCombinationsRequest, ReadGroupRequest};
 use crate::responses::{DisplayNames, GroupTotals, ValueLabeler};
 use crate::{ApiResult, ServerState};
 
@@ -81,6 +81,98 @@ impl GroupEndpoints {
         Ok(Json(
             json!({ "groups": rendered, "totals": totals.to_json() }),
         ))
+    }
+
+    pub(crate) async fn read_group_combinations(
+        State(state): State<ServerState>,
+        mut scope: RequestScope,
+        Path(model): Path<String>,
+        Json(request): Json<GroupCombinationsRequest>,
+    ) -> ApiResult {
+        let registry = state.registry.current();
+        let schema = registry.model(&model)?;
+        let group_bys: Vec<GroupBy> = request
+            .groupby
+            .iter()
+            .map(|text| GroupBy::parse(text))
+            .collect::<Result<_, _>>()?;
+        let mut grouped = Vec::with_capacity(group_bys.len());
+        for group_by in &group_bys {
+            let field = schema.field(&group_by.field_name)?;
+            grouped.push((field, group_by.granularity_for(&field.kind)?));
+        }
+        let domain = DomainParser::parse(&request.domain)?;
+        request.context.apply(&mut scope.environment);
+        let aggregates: Vec<&str> = request.aggregates.iter().map(String::as_str).collect();
+        let combinations = scope
+            .environment
+            .read_group_combinations(&model, &domain, &group_bys, &aggregates)
+            .await?;
+        let mut names = Vec::with_capacity(grouped.len());
+        for (position, (field, _)) in grouped.iter().enumerate() {
+            names.push(match &field.kind {
+                FieldKind::Many2one { comodel, .. } => {
+                    let ids: Vec<i64> = combinations
+                        .iter()
+                        .filter_map(|combination| combination.values[position].as_integer())
+                        .collect();
+                    DisplayNames::resolve(&mut scope.environment, comodel, &ids).await?
+                }
+                _ => HashMap::new(),
+            });
+        }
+        let labels = state
+            .field_labels
+            .labels(&mut scope.environment, schema)
+            .await?;
+        let labelers: Vec<ValueLabeler> = names
+            .iter()
+            .map(|field_names| ValueLabeler {
+                translations: &state.translations,
+                language: &scope.user.language,
+                labels: &labels,
+                names: field_names,
+            })
+            .collect();
+        let mut rendered = Vec::with_capacity(combinations.len());
+        for combination in &combinations {
+            let mut values = Vec::with_capacity(grouped.len());
+            let mut texts = Vec::with_capacity(grouped.len());
+            let mut conditions = Vec::new();
+            for (((field, granularity), value), labeler) in
+                grouped.iter().zip(&combination.values).zip(&labelers)
+            {
+                values.push(match (&field.kind, value) {
+                    (FieldKind::Many2one { .. }, Value::Integer(id)) => {
+                        json!([id, labeler.label(field, value)])
+                    }
+                    (_, other) => other.to_json(),
+                });
+                texts.push(match (value, granularity) {
+                    (Value::Text(bucket), Some(_)) => bucket.clone(),
+                    _ => labeler.label(field, value),
+                });
+                if let JsonValue::Array(parts) =
+                    Self::group_domain(&field.name, value, *granularity)
+                {
+                    conditions.extend(parts);
+                }
+            }
+            let sums: Map<String, JsonValue> = combination
+                .sums
+                .iter()
+                .map(|(name, sum)| (name.clone(), sum.to_json()))
+                .collect();
+            rendered.push(json!({
+                "values": values,
+                "labels": texts,
+                "count": combination.count,
+                "aggregates": sums,
+                "domain": conditions,
+            }));
+        }
+        scope.commit().await?;
+        Ok(Json(json!({ "groups": rendered })))
     }
 
     fn group_domain(

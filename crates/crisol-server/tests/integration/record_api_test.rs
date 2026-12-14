@@ -616,3 +616,53 @@ async fn copy_answers_the_new_records_in_order() {
     assert_eq!(read["records"][1]["name"], "Café Altura");
     assert_eq!(read["records"][0]["city"], "Cusco");
 }
+
+#[tokio::test]
+async fn combinations_name_each_many2one_from_its_own_model() {
+    let server = TestServer::start("api_group_combinations").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let models = "/api/v1/models";
+    let (_, holding, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Holding Andina", "is_company": true } }),
+        )
+        .await;
+    let holding = holding["id"].as_i64().unwrap();
+    let (_, country, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.country/read"),
+            Some(&cookie),
+            json!({ "ids": [holding], "fields": ["name"] }),
+        )
+        .await;
+    let country_name = country["records"][0]["name"].as_str().unwrap().to_owned();
+    let (_, child, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Ana Ruiz", "parent_id": holding, "country_id": holding } }),
+        )
+        .await;
+    let (status, answer, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/read_group_combinations"),
+            Some(&cookie),
+            json!({ "domain": [["id", "=", child["id"]]], "groupby": ["parent_id", "country_id"] }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert_eq!(
+        answer["groups"][0]["labels"],
+        json!(["Holding Andina", country_name])
+    );
+    assert_eq!(
+        answer["groups"][0]["values"][1],
+        json!([holding, country_name])
+    );
+}
