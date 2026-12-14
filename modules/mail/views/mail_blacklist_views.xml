@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="mail_blacklist_view_list" model="ir.ui.view">
+        <field name="name">mail.blacklist.view.list</field>
+        <field name="model">mail.blacklist</field>
+        <field name="arch" type="xml">
+            <list string="Blacklist">
+                <field name="email"/>
+                <field name="create_date" string="Blacklisted on"/>
+            </list>
+        </field>
+    </record>
+    <record id="mail_blacklist_view_form" model="ir.ui.view">
+        <field name="name">mail.blacklist.view.form</field>
+        <field name="model">mail.blacklist</field>
+        <field name="arch" type="xml">
+            <form string="Add Email Blacklist">
+                <header>
+                    <button name="mail_action_blacklist_remove" string="Unblacklist" type="object" invisible="not active or not id"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="email"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="mail_blacklist_view_search" model="ir.ui.view">
+        <field name="name">mail.blacklist.view.search</field>
+        <field name="model">mail.blacklist</field>
+        <field name="arch" type="xml">
+            <search string="Search Blacklist">
+                <field name="email"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="mail_blacklist_remove_view_form" model="ir.ui.view">
+        <field name="name">mail.blacklist.remove.view.form</field>
+        <field name="model">mail.blacklist.remove</field>
+        <field name="arch" type="xml">
+            <form string="Unblacklist Email Address">
+                <group>
+                    <field name="email"/>
+                    <field name="reason" placeholder="e.g. They asked to receive our emails again"/>
+                </group>
+                <footer>
+                    <button name="action_unblacklist_apply" string="Confirm" type="object" class="btn-primary"/>
+                    <button string="Discard" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="mail_blacklist_action" model="ir.actions.act_window">
+        <field name="name">Blacklisted Email Addresses</field>
+        <field name="path">email-blacklist</field>
+        <field name="res_model">mail.blacklist</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Add an email address to the blacklist</field>
+    </record>
+    <record id="res_partner_view_form_blacklist" model="ir.ui.view">
+        <field name="name">res.partner.view.form.inherit.mail.blacklist</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='email']" position="after">
+                <field name="is_blacklisted" invisible="1"/>
+                <button name="mail_action_blacklist_remove" type="object" class="btn-link text-danger" string="Blacklisted" title="This email is blacklisted for mass mailings. Click to unblacklist." invisible="not is_blacklisted"/>
+            </xpath>
+        </field>
+    </record>
+</crisol>

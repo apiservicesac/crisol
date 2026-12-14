@@ -54,6 +54,7 @@ msgstr "Activado por defecto en la suscripción."
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__active
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__active
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist__active
 #: model:ir.model.fields,field_description:mail.field_mail_template__active
 msgid "Active"
 msgstr "Activo"
@@ -155,6 +156,11 @@ msgid "Add Context Action"
 msgstr "Añadir acción contextual"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_view_form
+msgid "Add Email Blacklist"
+msgstr "Agregar correo a la lista negra"
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__followers
 msgid "Add Followers"
 msgstr "Añadir seguidores"
@@ -163,6 +169,11 @@ msgstr "Añadir seguidores"
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "Add a report..."
 msgstr "Agregar un informe..."
+
+#. module: mail
+#: model:ir.actions.act_window,help:mail.mail_blacklist_action
+msgid "Add an email address to the blacklist"
+msgstr "Agregue una dirección de correo a la lista negra"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__partner_ids
@@ -187,6 +198,8 @@ msgstr "Aplica a"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_search
+#: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_view_form
+#: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_view_search
 #: model_terms:ir.ui.view,arch_db:mail.view_email_template_search
 msgid "Archived"
 msgstr "Archivado"
@@ -198,6 +211,7 @@ msgid "Assigned to"
 msgstr "Asignado a"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist__message_attachment_count
 #: model:ir.model.fields,field_description:mail.field_res_company__message_attachment_count
 #: model:ir.model.fields,field_description:mail.field_res_partner__message_attachment_count
 #: model:ir.model.fields,field_description:mail.field_res_users__message_attachment_count
@@ -253,6 +267,30 @@ msgstr "Notificación automatizada dirigida"
 #: model:ir.model.fields,field_description:mail.field_mail_activity__automated
 msgid "Automated activity"
 msgstr "Actividad automatizada"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_res_company__is_blacklisted
+#: model:ir.model.fields,field_description:mail.field_res_partner__is_blacklisted
+#: model:ir.model.fields,field_description:mail.field_res_users__is_blacklisted
+#: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_view_list
+msgid "Blacklist"
+msgstr "Lista negra"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.res_partner_view_form_blacklist
+msgid "Blacklisted"
+msgstr "En lista negra"
+
+#. module: mail
+#: model:ir.actions.act_window,name:mail.mail_blacklist_action
+#: model:ir.ui.menu,name:mail.mail_blacklist_menu
+msgid "Blacklisted Email Addresses"
+msgstr "Direcciones de correo en lista negra"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_view_list
+msgid "Blacklisted on"
+msgstr "En lista negra desde"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__body_html
@@ -358,6 +396,11 @@ msgid "Comments"
 msgstr "Comentarios"
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_remove_view_form
+msgid "Confirm"
+msgstr "Confirmar"
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_mail__failure_type__mail_smtp
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__mail_smtp
 msgid "Connection failed (outgoing mail server problem)"
@@ -430,6 +473,8 @@ msgstr "Crear una nueva plantilla de correo"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__create_uid
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist__create_uid
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_followers__create_uid
 #: model:ir.model.fields,field_description:mail.field_mail_mail__create_uid
@@ -444,6 +489,8 @@ msgstr "Creado por"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__create_date
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist__create_date
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_followers__create_date
 #: model:ir.model.fields,field_description:mail.field_mail_mail__create_date
@@ -549,6 +596,7 @@ msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_form_popup
+#: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_remove_view_form
 msgid "Discard"
 msgstr "Descartar"
 
@@ -634,6 +682,7 @@ msgid "Dynamic User (based on record)"
 msgstr "Usuario dinámico (según el registro)"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__email
 #: model:ir.model.fields,field_description:mail.field_mail_followers__email
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__mail_post_method__email
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__notification_type__email
@@ -642,6 +691,11 @@ msgstr "Usuario dinámico (según el registro)"
 #: model:mail.activity.type,summary:mail.mail_activity_data_email
 msgid "Email"
 msgstr "Correo electrónico"
+
+#. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist__email
+msgid "Email Address"
+msgstr "Dirección de correo electrónico"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
@@ -695,6 +749,11 @@ msgstr ""
 "Dirección de correo electrónico a la que se redireccionarán las respuestas "
 "cuando se envíen correos electrónicos masivos; solo se utiliza cuando la "
 "respuesta no está registrada en el hilo de conversación original."
+
+#. module: mail
+#: model:crisol.grant,name:mail.grant_blacklist_system
+msgid "Email blacklist for administrators"
+msgstr "Lista negra de correos para administradores"
 
 #. module: mail
 #: model:ir.model,name:mail.model_mail_compose_message
@@ -886,6 +945,8 @@ msgstr ""
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__id
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__id
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist__id
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__id
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__id
 #: model:ir.model.fields,field_description:mail.field_mail_followers__id
 #: model:ir.model.fields,field_description:mail.field_mail_mail__id
@@ -914,6 +975,17 @@ msgstr ""
 "de la fecha. Si se establece, el correo electrónico se enviará lo antes "
 "posible. A menos que se especifique una zona horaria, se considerará que "
 "está en la zona horaria UTC."
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_res_company__is_blacklisted
+#: model:ir.model.fields,help:mail.field_res_partner__is_blacklisted
+#: model:ir.model.fields,help:mail.field_res_users__is_blacklisted
+msgid ""
+"If the email address is on the blacklist, the contact won't receive mass "
+"mailing anymore, from any list"
+msgstr ""
+"Si la dirección de correo está en la lista negra, el contacto ya no recibirá"
+" envíos masivos de ninguna lista"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__res_users__notification_type__inbox
@@ -957,11 +1029,18 @@ msgid "Invalid email address"
 msgstr "Dirección de correo electrónico no válida"
 
 #. module: mail
+#. crisol-python
+#: code:modules/mail/src/services/blacklist_entries.rs:0
+msgid "Invalid email address."
+msgstr "Dirección de correo electrónico no válida."
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_followers__is_active
 msgid "Is Active"
 msgstr "Está Activo"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist__message_is_follower
 #: model:ir.model.fields,field_description:mail.field_res_company__message_is_follower
 #: model:ir.model.fields,field_description:mail.field_res_partner__message_is_follower
 #: model:ir.model.fields,field_description:mail.field_res_users__message_is_follower
@@ -991,6 +1070,8 @@ msgstr "Idioma"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__write_uid
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist__write_uid
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_followers__write_uid
 #: model:ir.model.fields,field_description:mail.field_mail_mail__write_uid
@@ -1005,6 +1086,8 @@ msgstr "Última actualización por"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__write_date
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist__write_date
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_followers__write_date
 #: model:ir.model.fields,field_description:mail.field_mail_mail__write_date
@@ -1044,6 +1127,11 @@ msgstr "Correo electrónico"
 #: model:ir.model.fields,field_description:mail.field_mail_message__mail_activity_type_id
 msgid "Mail Activity Type"
 msgstr "Tipo de actividad del correo electrónico"
+
+#. module: mail
+#: model:ir.model,name:mail.model_mail_blacklist
+msgid "Mail Blacklist"
+msgstr "Lista negra de correos"
 
 #. module: mail
 #: model:ir.model,name:mail.model_mail_tracking_value
@@ -1325,6 +1413,13 @@ msgid "None"
 msgstr "Ninguno"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_res_company__email_normalized
+#: model:ir.model.fields,field_description:mail.field_res_partner__email_normalized
+#: model:ir.model.fields,field_description:mail.field_res_users__email_normalized
+msgid "Normalized Email"
+msgstr "Correo normalizado"
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_ir_actions_server__activity_note
 #: model:ir.model.fields,field_description:mail.field_mail_activity__note
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__mail_post_method__note
@@ -1578,6 +1673,11 @@ msgid "Ready to Send"
 msgstr "Listo para enviar"
 
 #. module: mail
+#: model:ir.model.fields,field_description:mail.field_mail_blacklist_remove__reason
+msgid "Reason"
+msgstr "Motivo"
+
+#. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_mail__state__received
 msgid "Received"
 msgstr "Recibido"
@@ -1646,6 +1746,11 @@ msgstr "Eliminar acción contextual"
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__remove_followers
 msgid "Remove Followers"
 msgstr "Quitar seguidores"
+
+#. module: mail
+#: model:ir.model,name:mail.model_mail_blacklist_remove
+msgid "Remove email from blacklist wizard"
+msgstr "Asistente para quitar un correo de la lista negra"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_value__field_info
@@ -1730,6 +1835,11 @@ msgstr "Programar"
 #: model:ir.model.fields,field_description:mail.field_mail_mail__scheduled_date
 msgid "Scheduled Send Date"
 msgstr "Fecha de envío programada"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_view_search
+msgid "Search Blacklist"
+msgstr "Buscar en la lista negra"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__ir_actions_server__state__mail_post
@@ -1939,10 +2049,33 @@ msgid "The message without its tags, cut to its first characters."
 msgstr "El mensaje sin sus etiquetas, recortado a sus primeros caracteres."
 
 #. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.res_partner_view_form_blacklist
+msgid "This email is blacklisted for mass mailings. Click to unblacklist."
+msgstr ""
+"Este correo está en la lista negra de envíos masivos. Haga clic para "
+"quitarlo."
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_blacklist__email
+msgid "This field is case insensitive."
+msgstr "Este campo no distingue mayúsculas de minúsculas."
+
+#. module: mail
 #: model:ir.model.fields,help:mail.field_mail_template__description
 msgid "This field is used for internal description of the template's usage."
 msgstr ""
 "Este campo se utiliza para la descripción interna del uso de la plantilla."
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_res_company__email_normalized
+#: model:ir.model.fields,help:mail.field_res_partner__email_normalized
+#: model:ir.model.fields,help:mail.field_res_users__email_normalized
+msgid ""
+"This field is used to search on email address as the primary email field can"
+" contain more than strictly an email address."
+msgstr ""
+"Este campo se usa para buscar por dirección de correo, ya que el campo de "
+"correo principal puede contener más que solo una dirección."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_mail__auto_delete
@@ -2036,6 +2169,27 @@ msgstr "Tipo"
 #: model:ir.model.fields,help:mail.field_mail_activity_type__delay_from
 msgid "Type of delay"
 msgstr "Tipo de retraso"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_view_form
+msgid "Unblacklist"
+msgstr "Quitar de la lista negra"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_remove_view_form
+msgid "Unblacklist Email Address"
+msgstr "Quitar dirección de la lista negra"
+
+#. module: mail
+#: model:crisol.grant,name:mail.grant_blacklist_remove_system
+msgid "Unblacklist wizard for administrators"
+msgstr "Asistente para quitar de la lista negra para administradores"
+
+#. module: mail
+#. crisol-python
+#: code:modules/mail/src/services/blacklist_entries.rs:0
+msgid "Unblock Reason: %s"
+msgstr "Motivo del desbloqueo: %s"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_tree
@@ -2211,6 +2365,11 @@ msgstr "p. ej. Discutir la propuesta"
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
 msgid "e.g. Schedule a meeting"
 msgstr "p. ej. programar una reunión"
+
+#. module: mail
+#: model_terms:ir.ui.view,arch_db:mail.mail_blacklist_remove_view_form
+msgid "e.g. They asked to receive our emails again"
+msgstr "p. ej. Pidió volver a recibir nuestros correos"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_type__delay_unit__months

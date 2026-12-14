@@ -1,5 +1,6 @@
 pub mod access_test;
 pub mod activity_test;
+pub mod blacklist_test;
 pub mod chatter_data_test;
 pub mod composer_test;
 pub mod mail_queue_test;

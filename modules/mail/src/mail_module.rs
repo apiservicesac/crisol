@@ -8,14 +8,14 @@ use crisol_orm::{Module, RegistryBuilder};
 
 use crate::jobs::MailQueueJob;
 use crate::models::{
-    Activity, ActivityMixin, ActivityType, ComposeMessage, Follower, Mail, MailTemplate,
-    MailThread, Message, MessageSubtype, Notification, ServerActionMail, TrackingValue,
-    UserNotificationPreference,
+    Activity, ActivityMixin, ActivityType, Blacklist, BlacklistRemove, ComposeMessage, Follower,
+    Mail, MailTemplate, MailThread, Message, MessageSubtype, Notification, ServerActionMail,
+    ThreadBlacklist, TrackingValue, UserNotificationPreference,
 };
 use crate::services::{
-    ActivityCompletion, ActivityObserver, ActivityScheduleHandler, ComposerSending,
-    FollowersAddHandler, FollowersRemoveHandler, MailPostHandler, MailQueueTrigger,
-    TemplateContextualAction, TemplateSaving, ThreadObserver,
+    ActivityCompletion, ActivityObserver, ActivityScheduleHandler, BlacklistEntries,
+    BlacklistNormalizer, ComposerSending, FollowersAddHandler, FollowersRemoveHandler,
+    MailPostHandler, MailQueueTrigger, TemplateContextualAction, TemplateSaving, ThreadObserver,
 };
 use crisol_module_base::services::ServerActionHandlers;
 
@@ -26,6 +26,7 @@ impl MailModule {
         ModelExtension::new(Partner::NAME)
             .inherit(MailThread::NAME)
             .inherit(ActivityMixin::NAME)
+            .inherit(ThreadBlacklist::NAME)
             .tracking("name", 1)
             .tracking("email", 1)
             .tracking("phone", 2)
@@ -49,6 +50,14 @@ impl Module for MailModule {
         registry.model(ComposeMessage::definition());
         registry.model(MailThread::definition());
         registry.model(ActivityMixin::definition());
+        registry.model(ThreadBlacklist::definition());
+        registry.model(Blacklist::definition());
+        registry.model(BlacklistRemove::definition());
+        registry.extend(
+            ModelExtension::new(Blacklist::NAME)
+                .tracking("email", 1)
+                .tracking("active", 2),
+        );
         registry.extend(Self::partner_extension());
         registry.extend(UserNotificationPreference::extension());
         registry.extend(ServerActionMail::extension());
@@ -59,9 +68,13 @@ impl Module for MailModule {
         Mail::register_methods(registry);
         MailTemplate::register_methods(registry);
         ComposeMessage::register_methods(registry);
+        ThreadBlacklist::register_methods(registry);
+        Blacklist::register_methods(registry);
+        BlacklistRemove::register_methods(registry);
         registry.record_observer(Arc::new(ThreadObserver));
         registry.record_observer(Arc::new(ActivityObserver));
         registry.record_observer(Arc::new(MailQueueTrigger));
+        registry.record_observer(Arc::new(BlacklistNormalizer));
         JobHandlers::register(registry, MailQueueJob);
         ServerActionHandlers::register(registry, MailPostHandler);
         ServerActionHandlers::register(registry, FollowersAddHandler);
@@ -75,6 +88,7 @@ impl Module for MailModule {
         terms.extend(ComposerSending::MESSAGES);
         terms.push(TemplateSaving::NO_SUBJECT);
         terms.push(TemplateContextualAction::NO_MODEL);
+        terms.extend(BlacklistEntries::MESSAGES);
         terms
     }
 }

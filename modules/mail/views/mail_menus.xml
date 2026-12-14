@@ -72,6 +72,12 @@
         <field name="action_id" ref="action_email_template_tree_all"/>
         <field name="sequence" type="int">10</field>
     </record>
+    <record id="mail_blacklist_menu" model="ir.ui.menu">
+        <field name="name">Blacklisted Email Addresses</field>
+        <field name="parent_id" ref="base.menu_email"/>
+        <field name="action_id" ref="mail_blacklist_action"/>
+        <field name="sequence" type="int">20</field>
+    </record>
     <record id="mail_menu_technical" model="ir.ui.menu">
         <field name="name">Discuss</field>
         <field name="parent_id" ref="base.menu_custom"/>

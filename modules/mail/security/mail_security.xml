@@ -163,4 +163,17 @@
         <field name="group_id" ref="base.group_system"/>
         <field name="operations">read,write,create,unlink,archive</field>
     </record>
+    <record id="grant_blacklist_system" model="crisol.grant">
+        <field name="name">Email blacklist for administrators</field>
+        <field name="model">mail.blacklist</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,archive,create,unlink</field>
+    </record>
+    <record id="grant_blacklist_remove_system" model="crisol.grant">
+        <field name="name">Unblacklist wizard for administrators</field>
+        <field name="model">mail.blacklist.remove</field>
+        <field name="group_id" ref="base.group_system"/>
+        <field name="operations">read,write,create,unlink</field>
+        <field name="scope">own</field>
+    </record>
 </crisol>

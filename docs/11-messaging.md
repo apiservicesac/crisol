@@ -103,6 +103,10 @@ Internal users create their own compositions and may create templates; editing a
 
 In the chatter, Send message's expand button opens the composer with what was typed, the attachments and the mentioned partners. It writes with the chatter's editor: plain text in paragraphs, so a template's formatting is shown as its text. Choosing a template fills the subject, the text and the recipients; Save as new template keeps the composition.
 
+## Blacklist
+
+`mail.blacklist` keeps email addresses, normalized (`EmailNormalizer`: the address inside `Name <address>`, trimmed and lowercased) on create and write by `BlacklistNormalizer`, unique and archived instead of deleted. `mail.thread.blacklist` gives the documents that inherit it a stored `email_normalized` and a computed `is_blacklisted`; contacts inherit it, and their form shows Blacklisted beside the email, whose `mail_action_blacklist_remove` opens `mail.blacklist.remove`: Confirm (`action_unblacklist_apply`) archives the entry and notes the reason in its chatter. `add_email` (`BlacklistEntries::add`) blacklists an address again by unarchiving its entry. Administrators manage the list in Settings ▸ Technical ▸ Email ▸ Blacklisted Email Addresses. The blacklist is for mass mailings: notifications and emails sent to a contact still go out.
+
 ## Invitations and password resets (`auth_signup`)
 
 - **Invite New Users** in General Settings: `res.users.web_create_users` (base) creates a user per address (login, email and name are the address); `auth_signup` overrides it to email each one `auth_signup.set_password_email`. The widget lists the users who never logged in.
