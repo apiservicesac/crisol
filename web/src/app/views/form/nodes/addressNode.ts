@@ -39,7 +39,16 @@ import { FieldNode } from './fieldNode';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddressNode {
-  static readonly sharedLineFields: ReadonlySet<string> = new Set(['city', 'state_id', 'state', 'zip']);
+  static readonly lineGroups: ReadonlyMap<string, string> = new Map([
+    ['city', 'city'],
+    ['city_id', 'city'],
+    ['state_id', 'city'],
+    ['state', 'city'],
+    ['zip', 'city'],
+    ['street_name', 'street'],
+    ['street_number', 'street'],
+    ['street_number2', 'street'],
+  ]);
 
   private readonly form = inject(FormContext);
   private readonly formatter = inject(FieldFormatter);
@@ -79,11 +88,10 @@ export class AddressNode {
       if (ExpressionEvaluator.evaluateModifier(element.attrs['invisible'], values)) {
         continue;
       }
-      const shared = AddressNode.sharedLineFields.has(element.attrs['name'] ?? '');
+      const group = AddressNode.lineGroups.get(element.attrs['name'] ?? '');
       const previous = lines.at(-1);
-      const previousShared =
-        previous !== undefined && AddressNode.sharedLineFields.has(previous[0]?.attrs['name'] ?? '');
-      if (shared && previousShared) {
+      const previousGroup = AddressNode.lineGroups.get(previous?.[0]?.attrs['name'] ?? '');
+      if (previous !== undefined && group !== undefined && group === previousGroup) {
         previous.push(element);
       } else {
         lines.push([element]);
