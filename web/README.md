@@ -138,6 +138,15 @@ The router lives under `/crisol`. The menu is not in the URL: the URL is the bre
 - No component stylesheets: Tailwind classes built only from the tokens. Every visible string goes through Transloco.
 - Type assertions live only in `core/api/serverJson.ts`, where the server JSON is trusted to match the contract.
 
+## Responsiveness
+
+A click never looks dead, and each screen costs as few round trips as possible, which is what a distant user feels:
+
+- **Screens.** `ScreenSwitch` shows a screen of another app at once, with its skeleton (list, kanban, form, settings); within the same app the previous screen stays up to 150 ms, so a quick answer swaps them without a flash. Waits longer than 400 ms show the loader in the bottom-right corner (`LoadingIndicator`); there is no top progress bar.
+- **Code.** The stack page loads while signing in (`FlaggedRoutePreloading`), and every installed view, widget and addon loads while the browser is idle (`AddonPreloader`).
+- **Metadata.** Fields, views, navigation and favorites are kept in IndexedDB under the session's `metadata_version` (`MetadataCache`, `docs/03-api.md`), and the fields, views and favorites each app opens with are fetched while idle (`MetadataPrefetcher`). An action's favorites are asked with its fields and views, not after them.
+- **Budgets.** `e2e/responsiveness.spec.ts` delays every request by 500 ms and counts the round trips, one after the other, of signing in, opening an app (first time, again, after a reload), the settings and a record, against the budgets at its top; it also checks that an app shows its name and skeleton while the server has not answered. Lower a budget when a change saves a round trip; never raise one without saying why in the commit.
+
 ## Menus and developer mode
 
 The navbar shows the menus of `GET /api/v1/navigation` as the server sends them (`core/menus/menuStore.ts`; `core/api/menuApi.ts` fetches the actions and menus once and gives each menu its action): a leaf is a link, a submenu a dropdown with one section per nested submenu, and the Settings app starts with General Settings (its first menu). The client hides nothing on its own: which menus a user sees is decided by their groups on the server. Developer mode (Settings ▸ General Settings ▸ Developer Tools, kept in this browser by `core/preferences/developerModeStore.ts`) sends `X-Crisol-Debug: 1` with every request, so the menus and view elements of Technical Features (`base.group_no_one`) come back for internal users; the navigation and view queries key on it, so switching it fetches them again. Without it the Settings navbar reads General Settings and Users & Companies; with it, Translations and Technical are added, and Users & Companies lists Groups and Privileges. Currencies and their rates are in Contacts ▸ Configuration ▸ Localization until Invoicing exists.
